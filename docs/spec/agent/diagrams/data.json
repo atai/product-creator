@@ -1,0 +1,310 @@
+{
+  "kind": "diagram",
+  "mode": "data",
+  "nodes": [
+    {
+      "id": "feature:app.settings.edit",
+      "kind": "feature",
+      "ref": "app.settings.edit",
+      "label": "Edit the app settings",
+      "lifecycle": "implemented",
+      "bounded_context": "app",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
+    },
+    {
+      "id": "feature:catalog.diagram.build",
+      "kind": "feature",
+      "ref": "catalog.diagram.build",
+      "label": "Build the diagram data of a mode",
+      "lifecycle": "implemented",
+      "bounded_context": "catalog",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "feature:catalog.diagram.show",
+      "kind": "feature",
+      "ref": "catalog.diagram.show",
+      "label": "Show the catalog diagram in modes",
+      "lifecycle": "implemented",
+      "bounded_context": "catalog",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
+    },
+    {
+      "id": "feature:catalog.problems.show",
+      "kind": "feature",
+      "ref": "catalog.problems.show",
+      "label": "Show the problems of the catalog",
+      "lifecycle": "implemented",
+      "bounded_context": "catalog",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
+    },
+    {
+      "id": "feature:catalog.unlinked.show",
+      "kind": "feature",
+      "ref": "catalog.unlinked.show",
+      "label": "Show unlinked features",
+      "lifecycle": "implemented",
+      "bounded_context": "catalog",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
+    },
+    {
+      "id": "feature:interfaces.openapi.generate",
+      "kind": "feature",
+      "ref": "interfaces.openapi.generate",
+      "label": "Generate OpenAPI specs",
+      "lifecycle": "implemented",
+      "bounded_context": "interfaces",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "feature:interfaces.operation.list",
+      "kind": "feature",
+      "ref": "interfaces.operation.list",
+      "label": "List interface operations",
+      "lifecycle": "implemented",
+      "bounded_context": "interfaces",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "feature:mcp.actions.log",
+      "kind": "feature",
+      "ref": "mcp.actions.log",
+      "label": "Log agent actions",
+      "lifecycle": "implemented",
+      "bounded_context": "mcp",
+      "component": "5b6d1c0e-8d0f-4a52-9e0b-7d3c1b8f2a64"
+    },
+    {
+      "id": "feature:mcp.relay.connect",
+      "kind": "feature",
+      "ref": "mcp.relay.connect",
+      "label": "Reach the app remotely through the relay",
+      "lifecycle": "implemented",
+      "bounded_context": "mcp",
+      "component": "5b6d1c0e-8d0f-4a52-9e0b-7d3c1b8f2a64"
+    },
+    {
+      "id": "feature:mcp.server.serve",
+      "kind": "feature",
+      "ref": "mcp.server.serve",
+      "label": "Serve MCP to local agents",
+      "lifecycle": "implemented",
+      "bounded_context": "mcp",
+      "component": "5b6d1c0e-8d0f-4a52-9e0b-7d3c1b8f2a64"
+    },
+    {
+      "id": "feature:project.component.edit",
+      "kind": "feature",
+      "ref": "project.component.edit",
+      "label": "Edit projects, services and libraries",
+      "lifecycle": "implemented",
+      "bounded_context": "project",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
+    },
+    {
+      "id": "feature:project.layout.import",
+      "kind": "feature",
+      "ref": "project.layout.import",
+      "label": "Import services and libraries on first open",
+      "lifecycle": "implemented",
+      "bounded_context": "project",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "feature:sync.code.link",
+      "kind": "feature",
+      "ref": "sync.code.link",
+      "label": "Link code to features",
+      "lifecycle": "implemented",
+      "bounded_context": "sync",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "hub:business_object",
+      "kind": "hub",
+      "ref": "business_object",
+      "label": "Business object",
+      "lifecycle": "implemented",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
+      "count": 13
+    },
+    {
+      "id": "hub:feature",
+      "kind": "hub",
+      "ref": "feature",
+      "label": "Feature",
+      "lifecycle": "implemented",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
+      "count": 17
+    },
+    {
+      "id": "hub:project",
+      "kind": "hub",
+      "ref": "project",
+      "label": "Project",
+      "lifecycle": "implemented",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
+      "count": 14
+    },
+    {
+      "id": "hub:stream",
+      "kind": "hub",
+      "ref": "stream",
+      "label": "Stream",
+      "lifecycle": "implemented",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
+      "count": 10
+    },
+    {
+      "id": "hub:workflow",
+      "kind": "hub",
+      "ref": "workflow",
+      "label": "Workflow",
+      "lifecycle": "implemented",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
+      "count": 12
+    },
+    {
+      "id": "object:action_log_entry",
+      "kind": "object",
+      "ref": "action_log_entry",
+      "label": "Action log entry",
+      "lifecycle": "implemented",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "object:code_link",
+      "kind": "object",
+      "ref": "code_link",
+      "label": "Code link",
+      "lifecycle": "implemented",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "object:component",
+      "kind": "object",
+      "ref": "component",
+      "label": "Component",
+      "lifecycle": "implemented",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "object:interface_operation",
+      "kind": "object",
+      "ref": "interface_operation",
+      "label": "Interface operation",
+      "lifecycle": "implemented",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "object:mcp_settings",
+      "kind": "object",
+      "ref": "mcp_settings",
+      "label": "MCP settings",
+      "lifecycle": "implemented",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "object:validation_issue",
+      "kind": "object",
+      "ref": "validation_issue",
+      "label": "Validation issue",
+      "lifecycle": "implemented",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    }
+  ],
+  "edges": [
+    {
+      "source": "object:action_log_entry",
+      "target": "feature:app.settings.edit",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:code_link",
+      "target": "feature:sync.code.link",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:component",
+      "target": "feature:interfaces.openapi.generate",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:interface_operation",
+      "target": "feature:interfaces.operation.list",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:mcp_settings",
+      "target": "feature:mcp.relay.connect",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:mcp_settings",
+      "target": "feature:mcp.server.serve",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:validation_issue",
+      "target": "feature:catalog.diagram.build",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:validation_issue",
+      "target": "feature:catalog.diagram.show",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:validation_issue",
+      "target": "feature:catalog.problems.show",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:validation_issue",
+      "target": "feature:catalog.unlinked.show",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "feature:app.settings.edit",
+      "target": "object:mcp_settings",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:mcp.actions.log",
+      "target": "object:action_log_entry",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:project.component.edit",
+      "target": "object:component",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:project.layout.import",
+      "target": "object:component",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:sync.code.link",
+      "target": "object:code_link",
+      "kind": "write",
+      "label": ""
+    }
+  ],
+  "unlinked": [],
+  "notShown": 32
+}

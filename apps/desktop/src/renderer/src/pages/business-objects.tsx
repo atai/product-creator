@@ -11,11 +11,13 @@ import { t } from '@/i18n';
 export default function BusinessObjectsPage() {
   const searchParams = useSearchParams();
   const selectedApp = searchParams.get('app') || '';
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  // ?id=<object id>: opened from another page (e.g. the diagram, PRODUCTCREATOR-51): that object, expanded
+  const openId = searchParams.get('id') || '';
+  const [expanded, setExpanded] = useState<Record<string, boolean>>(openId ? { [openId]: true } : {});
   const [expandedChildren, setExpandedChildren] = useState<Record<string, boolean>>({});
   const [businessObjects, setBusinessObjects] = useState<BusinessObject[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(openId);
 
   useEffect(() => {
     const loadObjects = async () => {

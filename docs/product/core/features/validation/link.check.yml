@@ -1,0 +1,98 @@
+id: validation.link.check
+name: Find unlinked features and unread objects
+bounded_context: validation
+entity: link
+action: check
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: 'Design checks that find planning gaps in the links of the catalog: a feature that nothing connects to the rest of the product, and an entity that is written but never read.'
+objects:
+  - id: feature
+    access: read
+  - id: business_object
+    access: read
+  - id: workflow
+    access: read
+  - id: stream
+    access: read
+  - id: project
+    access: read
+actors:
+  - product_owner
+  - ai_agent
+calls: []
+requirements:
+  - id: R1
+    text: A feature with no call (either way), no workflow step, no stream stage, no event shared with another feature, workflow, system, component or stream, and no object shared with another feature is reported as feature_unlinked (intended warning)
+    priority: must
+  - id: R2
+    text: An entity that features write, but no feature reads and no read object holds as a field, is reported as object_never_read (intended warning)
+    priority: must
+  - id: R3
+    text: A feature that keeps its own state declares both write and read of that object, and is then not reported
+    priority: should
+acceptance:
+  - id: A1
+    covers:
+      - R1
+    text: An isolated feature is reported; a feature linked only by a shared object, an event of a system or a stream stage is not
+    verify: pnpm --filter @pc/core test design
+  - id: A2
+    covers:
+      - R2
+      - R3
+    text: An entity written and never read is reported; one also read by its writer, or held by a read object, is not
+    verify: pnpm --filter @pc/core test design
+decisions:
+  - id: D1
+    decision: Advisory like the other design checks (intended warning, info in advisory mode, capped for drafts)
+    reason: New checks must not block saves of an existing catalog
+    date: '2026-11-29'
+    status: accepted
+tickets:
+  - PRODUCTCREATOR-51
+i18n:
+  ru:
+    name: Поиск несвязанных фич и непрочитанных объектов
+    description: 'Проверки проектирования, которые находят пробелы в связях каталога: фичу, которую ничто не связывает с остальным продуктом, и сущность, которую пишут, но не читают.'
+    requirements:
+      R1:
+        text: Фича без вызовов (в обе стороны), шагов workflow, этапов потока, событий, общих с другой фичей, workflow, системой, компонентом или потоком, и без объектов, общих с другой фичей, получает feature_unlinked (уровень warning)
+      R2:
+        text: Сущность, которую фичи пишут, но ни одна не читает и ни один читаемый объект не содержит в поле, получает object_never_read (уровень warning)
+      R3:
+        text: Фича, которая хранит собственное состояние, указывает и запись, и чтение объекта, и тогда не получает замечания
+    acceptance:
+      A1:
+        text: Изолированная фича получает замечание; фича, связанная только общим объектом, событием системы или этапом потока, — нет
+      A2:
+        text: Сущность, которую пишут и не читают, получает замечание; та, что читает её же писатель или содержит читаемый объект, — нет
+    decisions:
+      D1:
+        decision: Рекомендательные, как остальные проверки проектирования (уровень warning, info в режиме advisory, ограничение для черновиков)
+        reason: Новые проверки не должны блокировать сохранение существующего каталога
+    _source:
+      name: 858e0911
+      description: '88692599'
+      requirements:
+        R1:
+          text: 553c9104
+        R2:
+          text: 89ab3a13
+        R3:
+          text: 51d7fe16
+      acceptance:
+        A1:
+          text: a4630427
+        A2:
+          text: 2b0ea602
+      decisions:
+        D1:
+          decision: efb4e07c
+          reason: faa9f21e
+source_file: validation/design.ts
+code_refs: []

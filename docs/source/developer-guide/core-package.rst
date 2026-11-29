@@ -98,6 +98,9 @@ HTTP handlers
      - streams
    * - ``GET /api/graph``
      - event graph
+   * - ``GET /api/diagram?mode=events|data|calls&bounded_context=&app=&lifecycle=&focus=&expand=``
+     - diagram modes (``src/diagram/build.ts``): nodes, edges, unlinked entries; the spec uses the same
+       builder for its Mermaid diagrams (``src/spec/mermaid.ts``)
    * - ``POST /api/validate``
      - JSON Schema validation of a feature
    * - ``GET /api/validation?app=`` / ``POST /api/validate-plan``

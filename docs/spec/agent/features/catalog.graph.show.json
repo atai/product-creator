@@ -3,12 +3,12 @@
   "component": "desktop",
   "feature": {
     "id": "catalog.graph.show",
-    "name": "Show the event graph",
+    "name": "Show calls and workflows",
     "bounded_context": "catalog",
     "entity": "graph",
     "action": "show",
     "lifecycle": "implemented",
-    "description": "Features and the links between them: calls, consecutive workflow steps and events, coloured by lifecycle.",
+    "description": "Mode Calls and workflows of the catalog diagram: calls between features and consecutive workflow steps, coloured by lifecycle. Events are the mode Events and streams.",
     "source_file": "renderer/src/pages/graph.tsx",
     "objects": [
       {
@@ -19,7 +19,7 @@
     "requirements": [
       {
         "id": "R1",
-        "text": "Calls, workflow steps and events are drawn as arrows of their own style, with a legend"
+        "text": "Calls and workflow steps are drawn as arrows of their own style, with a legend"
       },
       {
         "id": "R2",
@@ -36,7 +36,7 @@
         "covers": [
           "R1"
         ],
-        "text": "/api/graph returns calls, workflow and event edges between the shown features",
+        "text": "/api/diagram?mode=calls returns the calls and workflow-step edges between the shown features",
         "verify": "pnpm --filter @pc/core test features"
       },
       {
@@ -50,8 +50,9 @@
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-7",
-      "PRODUCTCREATOR-35"
+      "PRODUCTCREATOR-35",
+      "PRODUCTCREATOR-51",
+      "PRODUCTCREATOR-7"
     ],
     "screens": [
       {
@@ -63,11 +64,11 @@
     ],
     "i18n": {
       "ru": {
-        "name": "Граф событий",
-        "description": "Фичи и связи между ними: вызовы, соседние шаги процессов и события, цвет — по статусу.",
+        "name": "Вызовы и workflow",
+        "description": "Режим «Вызовы и workflow» схемы каталога: вызовы между фичами и соседние шаги workflow, цвет — по статусу. События — режим «События и потоки».",
         "requirements": {
           "R1": {
-            "text": "Вызовы, шаги процессов и события рисуются стрелками своего стиля, есть легенда"
+            "text": "Вызовы и шаги workflow рисуются стрелками своего стиля, есть легенда"
           },
           "R2": {
             "text": "Узел по размеру вмещает своё название, узлы не перекрываются"
@@ -78,7 +79,7 @@
         },
         "acceptance": {
           "A1": {
-            "text": "/api/graph возвращает связи вызовов, процессов и событий между показанными фичами"
+            "text": "/api/diagram?mode=calls возвращает связи вызовов и шагов workflow между показанными фичами"
           },
           "A2": {
             "text": "Каждое название видно целиком, у подписанных стрелок видны начало и наконечник (скриншот catalog.graph.show S1)"
@@ -90,11 +91,11 @@
           }
         },
         "_source": {
-          "name": "3e6be095",
-          "description": "4756bd40",
+          "name": "3ce2c206",
+          "description": "2de004e3",
           "requirements": {
             "R1": {
-              "text": "6dfdf35d"
+              "text": "f0338c27"
             },
             "R2": {
               "text": "21366baf"
@@ -105,7 +106,7 @@
           },
           "acceptance": {
             "A1": {
-              "text": "80ae96f9"
+              "text": "95eef9cd"
             },
             "A2": {
               "text": "51077d13"
@@ -201,7 +202,9 @@
       ]
     }
   ],
-  "calledBy": [],
+  "calledBy": [
+    "catalog.diagram.show"
+  ],
   "workflows": [],
   "screenshots": [
     {

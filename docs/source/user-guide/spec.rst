@@ -9,22 +9,24 @@ What is in it
 
 **For people** — ``<language>/spec.md``, one per project language (see :ref:`spec-languages`):
 
-#. *Product*: description, vision, goals, actors, external systems and glossary (``product-creator.yml``, see
-   :doc:`projects-and-services`).
+#. *Product*: description, vision, goals, actors, external systems, the diagram *Events and streams* and
+   the glossary (``product-creator.yml``, see :doc:`projects-and-services`).
 #. *Features* in ``approved``, ``implemented`` and ``deprecated``, grouped by bounded context, with
    requirements, acceptance criteria, constraints, decisions, open questions, business objects and
    tickets (linked to the tracker).
-#. *Data*: business objects with their fields and the features that use them.
+#. *Data*: the diagram *Data flow*, then the business objects with their fields and the features that use
+   them.
 #. *Workflows* with their steps.
 #. *Streams*: goal, KPIs and a table of stages — the events that start and end each, the features and
-   workflows doing its work and who performs it (actors, external systems). Drafts are marked by their
-   status; removed streams are left out.
+   workflows doing its work and who performs it (actors, external systems), and a diagram of the stream.
+   Drafts are marked by their status; removed streams are left out.
 #. *Drafts*: features in ``draft``, apart from the agreed ones.
 #. *Problems*: every validation problem of the catalog.
 
 **For agents** — ``agent/``: ``manifest.json`` (product context, counts, ``ready``, the list of entries,
 all problems) and one small JSON file per feature, business object, workflow and stream (``streams/<id>.json``: stages
-with the features, workflows, actors and systems they name, resolved). A feature file holds
+with the features, workflows, actors and systems they name, resolved), plus the graph data of the diagrams
+(``diagrams/events.json``, ``diagrams/data.json``: nodes, edges and unlinked entries, no layout). A feature file holds
 the feature with its acceptance ``verify`` commands and code places, the business objects it uses with
 their fields, the features that call it and its workflows. An agent reads the manifest and loads only
 the entries a task needs.
@@ -32,6 +34,20 @@ the entries a task needs.
 Each view gets the fields marked for it in the schema (``x-audience``): people do not see ``verify``,
 ``source_file``, ``code_refs`` or ``calls``; agents do not see ``owner`` or ``tags``. Removed entries
 are left out.
+
+**Diagrams** are `Mermaid <https://mermaid.js.org>`_ blocks inside the Markdown: GitHub and the **Doc**
+page draw them, and they stay readable as text. They are built from the model (PRODUCTCREATOR-51):
+
+- *Events and streams*: who emits each event and who consumes it — features, workflows, external systems,
+  services with runtime events — and the stages of every stream as a group, each linked (dotted line) to
+  the features, workflows and systems doing its work. An event nobody emits or consumes ends in a flag.
+- *Data flow*: a thick arrow from a feature to the object it writes, a dotted one from an object to a
+  feature that reads it. Value objects are inside their entity; an object used by many features is one
+  node with the count.
+
+A feature without links of a diagram's kind is not drawn there; the diagram says how many are left out.
+Features that nothing links to the product are reported as ``feature_unlinked`` (*Problems*). Labels are
+in the language of the spec; drafts are dashed, entries with problems red.
 
 **Problems are part of the spec.** A model with errors produces a spec that says *Not ready* on top
 (``ready: false`` for agents), and every problem is shown next to the entry it belongs to.

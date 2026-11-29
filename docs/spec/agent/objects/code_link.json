@@ -32,6 +32,10 @@
     {
       "id": "sync.code.link",
       "access": "write"
+    },
+    {
+      "id": "sync.code.link",
+      "access": "read"
     }
   ],
   "issues": []

@@ -1,3 +1,4 @@
+import { renderMermaid } from './mermaid';
 import featureSchema from '../../schema/feature.schema.json';
 import workflowSchema from '../../schema/workflow.schema.json';
 import streamSchema from '../../schema/stream.schema.json';
@@ -140,6 +141,13 @@ export function renderHuman(spec: SpecModel, m: Messages): string {
     out.push('', `### ${m.components}`, '', `| ${m.component} | ${m.runtimeEvents} |`, '| --- | --- |');
     for (const c of emitting) out.push(`| ${cell(c.name)} | ${(c.emits ?? []).map((e) => `\`${e}\``).join(', ')} |`);
   }
+  // the product as events and streams (PRODUCTCREATOR-51): who starts work and what follows
+  const streamNames = new Map(spec.streams.map((st) => [st.data.stream, st.data.name ?? st.data.stream]));
+  const eventsDiagram = renderMermaid(spec.diagrams.events, streamNames);
+  if (eventsDiagram) {
+    out.push('', `### ${m.eventsDiagram}`, '', eventsDiagram, '', `*${m.diagramLegend}*`);
+    if (spec.diagrams.events.notShown) out.push('', `*${m.notShown(spec.diagrams.events.notShown)}*`);
+  }
   if (p.glossary?.length) {
     out.push('', `### ${m.glossary}`, '', `| ${m.term} | ${m.definition} |`, '| --- | --- |');
     for (const t of p.glossary) out.push(`| ${cell(t.term)} | ${cell(t.definition)} |`);
@@ -156,6 +164,8 @@ export function renderHuman(spec: SpecModel, m: Messages): string {
     const name = ref ? objectNames.get(typeKey(ref)) : undefined;
     return `\`${cell(type)}\`${name ? ` — ${cell(name)}` : ''}`;
   };
+  const dataDiagram = renderMermaid(spec.diagrams.data);
+  if (dataDiagram) out.push('', `### ${m.dataDiagram}`, '', dataDiagram, '', `*${m.dataLegend}*`);
   for (const entry of spec.objects) {
     const o = forAudience(entry.data, businessObjectSchema, 'human') as Partial<BusinessObject>;
     out.push('', `### ${cell(o.name)} (\`${entry.data.id}\`)`, '', `*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle}* · ${m.objectKind[kindOf(entry.data)]} · ${m.component}: ${entry.component.name}`);
@@ -212,6 +222,9 @@ export function renderHuman(spec: SpecModel, m: Messages): string {
         out.push(`| **${stage.id}** ${cell(stage.name)} | ${events(stage.entry_events)} | ${events(stage.exit_events)} | ${work} | ${who} |`);
       }
     }
+    const diagram = spec.diagrams.streams[entry.data.stream];
+    const drawn = diagram ? renderMermaid(diagram, streamNames) : null;
+    if (drawn) out.push('', `**${m.streamDiagram}**`, '', drawn);
     out.push(...issueLines(m, entry.issues));
   }
   if (!spec.streams.length) out.push('', m.none);

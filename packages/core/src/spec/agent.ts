@@ -7,7 +7,7 @@ import type { SpecModel } from './build';
 
 /**
  * Agent view of the spec (PRODUCTCREATOR-35): a manifest and one small JSON chunk per feature, business object,
- * workflow and stream (PRODUCTCREATOR-43), so an agent reads the manifest and loads only what a task needs. Fields for agents (`x-audience`
+ * workflow and stream (PRODUCTCREATOR-43) and the graph data of the diagrams (PRODUCTCREATOR-51), so an agent reads the manifest and loads only what a task needs. Fields for agents (`x-audience`
  * agent / both) only. Every chunk carries the issues of its entry.
  */
 export const AGENT_FORMAT = 'product-creator.spec/1';
@@ -18,7 +18,7 @@ const json = (value: unknown) => JSON.stringify(value, null, 2) + '\n';
 const fileName = (id: string) => id.replace(/[^A-Za-z0-9_.-]/g, '_') + '.json';
 
 export interface AgentEntry {
-  kind: 'feature' | 'business_object' | 'workflow' | 'stream';
+  kind: 'feature' | 'business_object' | 'workflow' | 'stream' | 'diagram';
   id: string;
   name: string;
   lifecycle: string;
@@ -79,6 +79,14 @@ export function renderAgent(spec: SpecModel, meta: { labelsLanguage: string; lab
     }));
     const stream = { ...forAudience(st.data, streamSchema, 'agent'), stages };
     add('stream', st.data.stream, st.data.name ?? st.data.stream, st.data.lifecycle, st.component.slug, 'streams', { kind: 'stream', component: st.component.slug, stream, issues: st.issues }, st.issues.length);
+  }
+
+  // graph data of the event and data modes (PRODUCTCREATOR-51, spec.diagram.render R3): nodes and edges, no layout;
+  // node issues as codes (the messages are in the chunks of the entries)
+  for (const [mode, diagram] of [['events', spec.diagrams.events], ['data', spec.diagrams.data]] as const) {
+    const nodes = diagram.nodes.map(({ issues, ...n }) => ({ ...n, ...(issues.length ? { issues: issues.map((i) => i.code) } : {}) }));
+    const unlinked = diagram.unlinked.map(({ kind, id, code }) => ({ kind, id, code }));
+    add('diagram', mode, mode, 'implemented', '', 'diagrams', { kind: 'diagram', mode, nodes, edges: diagram.edges, unlinked, notShown: diagram.notShown }, diagram.nodes.filter((n) => n.issues.length).length);
   }
 
   files['manifest.json'] = json({

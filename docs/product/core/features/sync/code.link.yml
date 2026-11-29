@@ -16,6 +16,8 @@ objects:
     access: write
   - id: code_link
     access: write
+  - id: code_link
+    access: read
 actors:
   - ai_agent
   - developer

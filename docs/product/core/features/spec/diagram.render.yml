@@ -1,0 +1,147 @@
+id: spec.diagram.render
+name: Diagrams in the spec
+bounded_context: spec
+entity: diagram
+action: render
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: 'The spec carries the diagrams: the human spec in every language gets the events-and-streams diagram of the product and one per stream, and the data diagram; the agent bundle gets the graph data of these modes.'
+calls:
+  - catalog.diagram.build
+objects:
+  - id: feature
+    access: read
+  - id: workflow
+    access: read
+  - id: stream
+    access: read
+  - id: project
+    access: read
+  - id: business_object
+    access: read
+actors:
+  - client
+  - product_owner
+  - ai_agent
+requirements:
+  - id: R1
+    text: The human spec has a diagram of events and streams of the product, one diagram per stream in its section and a data diagram in the objects section
+    priority: must
+  - id: R2
+    text: Diagram labels are in the language of the spec (names of entries translated, ids kept)
+    priority: must
+  - id: R3
+    text: The agent bundle has the nodes and edges of the event and data modes (ids, kinds, events, access), without layout
+    priority: must
+  - id: R4
+    text: The diagrams are generated from the model; generating twice gives the same output
+    priority: must
+  - id: R5
+    text: The Doc page shows the diagrams of the spec
+    priority: must
+acceptance:
+  - id: A1
+    covers:
+      - R1
+      - R2
+    text: The ru spec of this repo shows the error stream diagram with Russian names
+    verify: pnpm --filter @pc/core test diagram
+  - id: A2
+    covers:
+      - R3
+    text: The agent bundle has graph data that lists app.error.report → app.error.reported → glitchtip
+    verify: pnpm --filter @pc/core test diagram
+  - id: A3
+    covers:
+      - R4
+    text: Two generations give byte-identical files
+    verify: pnpm --filter @pc/core test diagram
+  - id: A4
+    covers:
+      - R5
+    text: The Doc page renders the diagrams
+    verify: 'PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/doc (development.rst): the Doc page draws the ```mermaid blocks as SVG'
+tickets:
+  - PRODUCTCREATOR-51
+i18n:
+  ru:
+    name: Схемы в ТЗ
+    description: 'ТЗ содержит схемы: ТЗ для людей на каждом языке получает схему событий и потоков продукта, по схеме на каждый поток и схему данных; пакет для агентов — данные графа этих режимов.'
+    requirements:
+      R1:
+        text: В ТЗ для людей есть схема событий и потоков продукта, по схеме на поток в его разделе и схема данных в разделе объектов
+      R2:
+        text: Подписи схем на языке ТЗ (имена записей переведены, id сохраняются)
+      R3:
+        text: В пакете для агентов есть узлы и связи режимов событий и данных (id, виды, события, доступ), без раскладки
+      R4:
+        text: Схемы строятся из модели; две генерации дают одинаковый результат
+      R5:
+        text: Страница Doc показывает схемы ТЗ
+    acceptance:
+      A1:
+        text: ru ТЗ этого репозитория показывает схему потока ошибок с русскими именами
+      A2:
+        text: В пакете для агентов есть данные графа с app.error.report → app.error.reported → glitchtip
+      A3:
+        text: Две генерации дают побайтно одинаковые файлы
+      A4:
+        text: Страница Doc отображает схемы
+    _source:
+      name: ad0713c9
+      description: e2ac7fd5
+      requirements:
+        R1:
+          text: 51d195df
+        R2:
+          text: 6f2847ff
+        R3:
+          text: 6259c630
+        R4:
+          text: e26a273a
+        R5:
+          text: 7f6f3c04
+      acceptance:
+        A1:
+          text: d74b5602
+        A2:
+          text: a50f6ce8
+        A3:
+          text: 5fd3d406
+        A4:
+          text: 277cb5b6
+      open_questions:
+        Q1:
+          question: f0de7138
+      decisions:
+        D1:
+          decision: 720db667
+          reason: 8b5cdee8
+    decisions:
+      D1:
+        decision: Схемы — блоки Mermaid внутри Markdown-ТЗ
+        reason: 'Текст в ТЗ: рисуется GitHub и страницей Doc, читается агентами, построчные изменения в git, без движка раскладки в Node'
+decisions:
+  - id: D1
+    decision: Diagrams are Mermaid blocks inside the Markdown spec
+    reason: 'Text in the spec: drawn by GitHub and the Doc page, readable by agents, line diffs in git, no layout engine in Node'
+    date: '2026-11-29'
+    status: accepted
+source_file: spec/mermaid.ts
+code_refs:
+  - component: core
+    file: spec/build.ts
+    role: diagrams of the spec
+  - component: core
+    file: spec/human.ts
+    role: human spec
+  - component: core
+    file: spec/agent.ts
+    role: agent bundle
+  - component: desktop
+    file: renderer/src/components/MermaidDiagram.tsx
+    role: Doc page

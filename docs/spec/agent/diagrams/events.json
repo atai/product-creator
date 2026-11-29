@@ -1,0 +1,230 @@
+{
+  "kind": "diagram",
+  "mode": "events",
+  "nodes": [
+    {
+      "id": "feature:app.error.report",
+      "kind": "feature",
+      "ref": "app.error.report",
+      "label": "Report app errors to GlitchTip",
+      "lifecycle": "implemented",
+      "bounded_context": "app",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
+    },
+    {
+      "id": "feature:app.update.install",
+      "kind": "feature",
+      "ref": "app.update.install",
+      "label": "Update the app",
+      "lifecycle": "implemented",
+      "bounded_context": "app",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
+    },
+    {
+      "id": "service:desktop",
+      "kind": "service",
+      "ref": "desktop",
+      "label": "Desktop app (Electron)",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
+    },
+    {
+      "id": "stage:app.error_lifecycle/ST1",
+      "kind": "stage",
+      "ref": "ST1",
+      "label": "Caught and scrubbed",
+      "stream": "app.error_lifecycle",
+      "order": 0,
+      "lifecycle": "implemented",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168",
+      "members": [
+        "app.error.report"
+      ]
+    },
+    {
+      "id": "stage:app.error_lifecycle/ST2",
+      "kind": "stage",
+      "ref": "ST2",
+      "label": "Grouped with a readable stack",
+      "stream": "app.error_lifecycle",
+      "order": 1,
+      "lifecycle": "implemented",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168",
+      "members": [
+        "ci",
+        "glitchtip"
+      ]
+    },
+    {
+      "id": "stage:app.error_lifecycle/ST3",
+      "kind": "stage",
+      "ref": "ST3",
+      "label": "Triaged into a ticket",
+      "stream": "app.error_lifecycle",
+      "order": 2,
+      "lifecycle": "implemented",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168",
+      "members": [
+        "developer",
+        "youtrack"
+      ]
+    },
+    {
+      "id": "stage:app.error_lifecycle/ST4",
+      "kind": "stage",
+      "ref": "ST4",
+      "label": "Fixed and released",
+      "stream": "app.error_lifecycle",
+      "order": 3,
+      "lifecycle": "implemented",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168",
+      "members": [
+        "developer",
+        "ci",
+        "github"
+      ]
+    },
+    {
+      "id": "stage:app.error_lifecycle/ST5",
+      "kind": "stage",
+      "ref": "ST5",
+      "label": "Delivered to the user",
+      "stream": "app.error_lifecycle",
+      "order": 4,
+      "lifecycle": "implemented",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168",
+      "members": [
+        "app.update.install"
+      ]
+    },
+    {
+      "id": "system:github",
+      "kind": "system",
+      "ref": "github",
+      "label": "GitHub"
+    },
+    {
+      "id": "system:glitchtip",
+      "kind": "system",
+      "ref": "glitchtip",
+      "label": "GlitchTip"
+    },
+    {
+      "id": "system:youtrack",
+      "kind": "system",
+      "ref": "youtrack",
+      "label": "YouTrack"
+    }
+  ],
+  "edges": [
+    {
+      "source": "feature:app.error.report",
+      "target": "stage:app.error_lifecycle/ST2",
+      "kind": "event",
+      "label": "app.error.reported"
+    },
+    {
+      "source": "feature:app.error.report",
+      "target": "system:glitchtip",
+      "kind": "event",
+      "label": "app.error.reported"
+    },
+    {
+      "source": "service:desktop",
+      "target": "stage:app.error_lifecycle/ST1",
+      "kind": "event",
+      "label": "app.error.raised"
+    },
+    {
+      "source": "system:github",
+      "target": "feature:app.update.install",
+      "kind": "event",
+      "label": "github.release.published"
+    },
+    {
+      "source": "system:github",
+      "target": "stage:app.error_lifecycle/ST5",
+      "kind": "event",
+      "label": "github.release.published"
+    },
+    {
+      "source": "system:glitchtip",
+      "target": "stage:app.error_lifecycle/ST3",
+      "kind": "event",
+      "label": "glitchtip.issue.created"
+    },
+    {
+      "source": "system:glitchtip",
+      "target": "system:youtrack",
+      "kind": "event",
+      "label": "glitchtip.issue.created"
+    },
+    {
+      "source": "system:youtrack",
+      "target": "stage:app.error_lifecycle/ST4",
+      "kind": "event",
+      "label": "youtrack.issue.created"
+    },
+    {
+      "source": "system:youtrack",
+      "target": "system:github",
+      "kind": "event",
+      "label": "youtrack.issue.created"
+    },
+    {
+      "source": "stage:app.error_lifecycle/ST1",
+      "target": "stage:app.error_lifecycle/ST2",
+      "kind": "next",
+      "label": "app.error.reported"
+    },
+    {
+      "source": "stage:app.error_lifecycle/ST2",
+      "target": "stage:app.error_lifecycle/ST3",
+      "kind": "next",
+      "label": "glitchtip.issue.created"
+    },
+    {
+      "source": "stage:app.error_lifecycle/ST3",
+      "target": "stage:app.error_lifecycle/ST4",
+      "kind": "next",
+      "label": "youtrack.issue.created"
+    },
+    {
+      "source": "stage:app.error_lifecycle/ST4",
+      "target": "stage:app.error_lifecycle/ST5",
+      "kind": "next",
+      "label": "github.release.published"
+    },
+    {
+      "source": "stage:app.error_lifecycle/ST1",
+      "target": "feature:app.error.report",
+      "kind": "work",
+      "label": ""
+    },
+    {
+      "source": "stage:app.error_lifecycle/ST2",
+      "target": "system:glitchtip",
+      "kind": "work",
+      "label": ""
+    },
+    {
+      "source": "stage:app.error_lifecycle/ST3",
+      "target": "system:youtrack",
+      "kind": "work",
+      "label": ""
+    },
+    {
+      "source": "stage:app.error_lifecycle/ST4",
+      "target": "system:github",
+      "kind": "work",
+      "label": ""
+    },
+    {
+      "source": "stage:app.error_lifecycle/ST5",
+      "target": "feature:app.update.install",
+      "kind": "work",
+      "label": ""
+    }
+  ],
+  "unlinked": [],
+  "notShown": 43
+}

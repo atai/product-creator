@@ -6,6 +6,7 @@ import { catalogSchemas } from '../validation/schemas';
 import productSchema from '../../schema/product.schema.json';
 import type { BusinessObject, Feature, Stream, Workflow } from '../types';
 import { validateModel, type CatalogModel, type ValidationIssue } from '../validation/model';
+import { buildDiagram, type Diagram } from '../diagram/build';
 import { readScreensResult, screenFile, screensDir, SCREENS_DIR } from '../screens/index';
 import * as fs from 'fs';
 import type { FeatureScreen } from '../types';
@@ -66,6 +67,8 @@ export interface SpecModel {
   workflows: SpecEntry<Workflow>[];
   /** Streams across stages (PRODUCTCREATOR-43) */
   streams: SpecEntry<Stream>[];
+  /** Diagrams of the spec (PRODUCTCREATOR-51): events and streams of the product, data, one per stream; labels in `language` */
+  diagrams: { events: Diagram; data: Diagram; streams: Record<string, Diagram> };
   /** All issues of the project's entries */
   issues: ValidationIssue[];
   counts: { errors: number; warnings: number; infos: number };
@@ -177,11 +180,32 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
       .sort(byId),
     workflows: workflows.map((e) => ({ data: tr(e.data, catalogSchemas.workflow), component: components.get(e.component) as SpecComponent, issues: issuesOf('workflow', e.data.workflow) })).sort(byId),
     streams: streams.map((e) => ({ data: tr(e.data, catalogSchemas.stream), component: components.get(e.component) as SpecComponent, issues: issuesOf('stream', e.data.stream) })).sort(byId),
+    diagrams: { events: emptyDiagram('events'), data: emptyDiagram('data'), streams: {} },
     issues,
     counts: { errors: issues.filter((i) => i.severity === 'error').length, warnings: issues.filter((i) => i.severity === 'warning').length, infos: issues.filter((i) => i.severity === 'info').length },
   };
   result.untranslated = untranslated;
+
+  // diagrams from the same model (catalog.diagram.build), relabelled with the names of this language
+  const labels = new Map<string, string>([
+    ...result.features.map((f) => [`feature:${f.data.id}`, f.data.name] as const),
+    ...result.objects.flatMap((o) => [[`object:${o.data.id}`, o.data.name] as const, [`hub:${o.data.id}`, o.data.name] as const]),
+    ...result.workflows.map((w) => [`workflow:${w.data.workflow}`, w.data.name ?? w.data.workflow] as const),
+    ...(result.project.systems ?? []).map((x) => [`system:${x.id}`, x.name] as const),
+    ...result.streams.flatMap((st) => (st.data.stages ?? []).map((stage) => [`stage:${st.data.stream}/${stage.id}`, stage.name] as const)),
+  ]);
+  const scope = { components: project.components.map((c) => c.id), issues };
+  const relabel = (d: Diagram): Diagram => ({ ...d, nodes: d.nodes.map((n) => ({ ...n, label: labels.get(n.id) ?? n.label })) });
+  result.diagrams = {
+    events: relabel(buildDiagram(model, 'events', scope)),
+    data: relabel(buildDiagram(model, 'data', scope)),
+    streams: Object.fromEntries(result.streams.map((st) => [st.data.stream, relabel(buildDiagram(model, 'events', { ...scope, stream: st.data.stream }))])),
+  };
   return result;
+}
+
+function emptyDiagram(mode: Diagram['mode']): Diagram {
+  return { mode, nodes: [], edges: [], unlinked: [], notShown: 0 };
 }
 
 function readScreensResultSafe(project: ProjectModel) {

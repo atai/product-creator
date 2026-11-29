@@ -1,0 +1,508 @@
+{
+  "kind": "feature",
+  "component": "core",
+  "feature": {
+    "id": "spec.diagram.render",
+    "name": "Diagrams in the spec",
+    "bounded_context": "spec",
+    "entity": "diagram",
+    "action": "render",
+    "lifecycle": "implemented",
+    "description": "The spec carries the diagrams: the human spec in every language gets the events-and-streams diagram of the product and one per stream, and the data diagram; the agent bundle gets the graph data of these modes.",
+    "calls": [
+      "catalog.diagram.build"
+    ],
+    "source_file": "spec/mermaid.ts",
+    "objects": [
+      {
+        "id": "feature",
+        "access": "read"
+      },
+      {
+        "id": "workflow",
+        "access": "read"
+      },
+      {
+        "id": "stream",
+        "access": "read"
+      },
+      {
+        "id": "project",
+        "access": "read"
+      },
+      {
+        "id": "business_object",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "client",
+      "product_owner",
+      "ai_agent"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "The human spec has a diagram of events and streams of the product, one diagram per stream in its section and a data diagram in the objects section",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "Diagram labels are in the language of the spec (names of entries translated, ids kept)",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "The agent bundle has the nodes and edges of the event and data modes (ids, kinds, events, access), without layout",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "The diagrams are generated from the model; generating twice gives the same output",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "The Doc page shows the diagrams of the spec",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2"
+        ],
+        "text": "The ru spec of this repo shows the error stream diagram with Russian names",
+        "verify": "pnpm --filter @pc/core test diagram"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R3"
+        ],
+        "text": "The agent bundle has graph data that lists app.error.report → app.error.reported → glitchtip",
+        "verify": "pnpm --filter @pc/core test diagram"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R4"
+        ],
+        "text": "Two generations give byte-identical files",
+        "verify": "pnpm --filter @pc/core test diagram"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R5"
+        ],
+        "text": "The Doc page renders the diagrams",
+        "verify": "PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/doc (development.rst): the Doc page draws the ```mermaid blocks as SVG"
+      }
+    ],
+    "decisions": [
+      {
+        "id": "D1",
+        "decision": "Diagrams are Mermaid blocks inside the Markdown spec",
+        "reason": "Text in the spec: drawn by GitHub and the Doc page, readable by agents, line diffs in git, no layout engine in Node",
+        "date": "2026-11-29",
+        "status": "accepted"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "core",
+        "file": "spec/build.ts",
+        "role": "diagrams of the spec"
+      },
+      {
+        "component": "core",
+        "file": "spec/human.ts",
+        "role": "human spec"
+      },
+      {
+        "component": "core",
+        "file": "spec/agent.ts",
+        "role": "agent bundle"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/components/MermaidDiagram.tsx",
+        "role": "Doc page"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-51"
+    ],
+    "i18n": {
+      "ru": {
+        "name": "Схемы в ТЗ",
+        "description": "ТЗ содержит схемы: ТЗ для людей на каждом языке получает схему событий и потоков продукта, по схеме на каждый поток и схему данных; пакет для агентов — данные графа этих режимов.",
+        "requirements": {
+          "R1": {
+            "text": "В ТЗ для людей есть схема событий и потоков продукта, по схеме на поток в его разделе и схема данных в разделе объектов"
+          },
+          "R2": {
+            "text": "Подписи схем на языке ТЗ (имена записей переведены, id сохраняются)"
+          },
+          "R3": {
+            "text": "В пакете для агентов есть узлы и связи режимов событий и данных (id, виды, события, доступ), без раскладки"
+          },
+          "R4": {
+            "text": "Схемы строятся из модели; две генерации дают одинаковый результат"
+          },
+          "R5": {
+            "text": "Страница Doc показывает схемы ТЗ"
+          }
+        },
+        "acceptance": {
+          "A1": {
+            "text": "ru ТЗ этого репозитория показывает схему потока ошибок с русскими именами"
+          },
+          "A2": {
+            "text": "В пакете для агентов есть данные графа с app.error.report → app.error.reported → glitchtip"
+          },
+          "A3": {
+            "text": "Две генерации дают побайтно одинаковые файлы"
+          },
+          "A4": {
+            "text": "Страница Doc отображает схемы"
+          }
+        },
+        "_source": {
+          "name": "ad0713c9",
+          "description": "e2ac7fd5",
+          "requirements": {
+            "R1": {
+              "text": "51d195df"
+            },
+            "R2": {
+              "text": "6f2847ff"
+            },
+            "R3": {
+              "text": "6259c630"
+            },
+            "R4": {
+              "text": "e26a273a"
+            },
+            "R5": {
+              "text": "7f6f3c04"
+            }
+          },
+          "acceptance": {
+            "A1": {
+              "text": "d74b5602"
+            },
+            "A2": {
+              "text": "a50f6ce8"
+            },
+            "A3": {
+              "text": "5fd3d406"
+            },
+            "A4": {
+              "text": "277cb5b6"
+            }
+          },
+          "open_questions": {
+            "Q1": {
+              "question": "f0de7138"
+            }
+          },
+          "decisions": {
+            "D1": {
+              "decision": "720db667",
+              "reason": "8b5cdee8"
+            }
+          }
+        },
+        "decisions": {
+          "D1": {
+            "decision": "Схемы — блоки Mermaid внутри Markdown-ТЗ",
+            "reason": "Текст в ТЗ: рисуется GitHub и страницей Doc, читается агентами, построчные изменения в git, без движка раскладки в Node"
+          }
+        }
+      }
+    }
+  },
+  "objects": [
+    {
+      "id": "feature",
+      "access": "read",
+      "name": "Feature",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "<bounded_context>.<entity>.<action>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "calls",
+          "type": "feature[]"
+        },
+        {
+          "name": "objects",
+          "type": "feature.object_ref[]",
+          "description": "With access read | write"
+        },
+        {
+          "name": "source_file",
+          "type": "string?"
+        },
+        {
+          "name": "actors",
+          "type": "string[]"
+        },
+        {
+          "name": "requirements",
+          "type": "feature.requirement[]"
+        },
+        {
+          "name": "acceptance",
+          "type": "feature.acceptance[]"
+        },
+        {
+          "name": "constraints",
+          "type": "feature.constraint[]"
+        },
+        {
+          "name": "decisions",
+          "type": "feature.decision[]"
+        },
+        {
+          "name": "open_questions",
+          "type": "feature.question[]"
+        },
+        {
+          "name": "code_refs",
+          "type": "feature.code_ref[]",
+          "description": "component, file, symbol, role"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "screens",
+          "type": "feature.screen[]",
+          "description": "screenshots for the spec"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "access": "read",
+      "name": "Workflow",
+      "fields": [
+        {
+          "name": "workflow",
+          "type": "string",
+          "description": "<context>.<name>"
+        },
+        {
+          "name": "name",
+          "type": "string?"
+        },
+        {
+          "name": "steps",
+          "type": "feature[]"
+        },
+        {
+          "name": "compensations",
+          "type": "json?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "stream",
+      "access": "read",
+      "name": "Stream",
+      "fields": [
+        {
+          "name": "stream",
+          "type": "string",
+          "description": "<context>.<name>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "goal",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "owner",
+          "type": "string?"
+        },
+        {
+          "name": "kpis",
+          "type": "stream.kpi[]"
+        },
+        {
+          "name": "stages",
+          "type": "stream.stage[]"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "project",
+      "access": "read",
+      "name": "Project",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "description": "Stable id, never changes"
+        },
+        {
+          "name": "slug",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "catalogRoot",
+          "type": "string",
+          "description": "Folder of the component catalogs, e.g. docs/product"
+        },
+        {
+          "name": "components",
+          "type": "component[]"
+        },
+        {
+          "name": "vision",
+          "type": "text?"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "G1… with text"
+        },
+        {
+          "name": "actors",
+          "type": "project.actor[]",
+          "description": "id, name, description"
+        },
+        {
+          "name": "glossary",
+          "type": "project.glossary_term[]"
+        },
+        {
+          "name": "systems",
+          "type": "project.system[]"
+        },
+        {
+          "name": "tracker",
+          "type": "json?",
+          "description": "issueUrl with {id}"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "business_object",
+      "access": "read",
+      "name": "Business object",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "fields",
+          "type": "business_object.field[]",
+          "description": "name, type, description"
+        },
+        {
+          "name": "tables",
+          "type": "json?",
+          "description": "Physical tables (from Prisma)"
+        },
+        {
+          "name": "kind",
+          "type": "enum<entity|value|computed>?",
+          "description": "default entity"
+        },
+        {
+          "name": "computedBy",
+          "type": "feature[]",
+          "description": "features that produce a computed object"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    }
+  ],
+  "calledBy": [],
+  "workflows": [],
+  "issues": []
+}

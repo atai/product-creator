@@ -192,4 +192,51 @@ describe('design checks (PRODUCTCREATOR-34)', () => {
     expect(found.filter((c) => c.startsWith('stream_event_unknown'))).toEqual([]);
     expect(found).toContain('library_emits:core:emits[0]');
   });
+  // validation.link.check A1 (R1)
+  it('feature_unlinked: an isolated feature; links by call, workflow, stream stage, event or shared object count', () => {
+    const p = { ...project(), systems: [{ id: 'tracker', name: 'Tracker', consumes: ['app.error.reported'] }] };
+    const stream: Stream = { stream: 'app.flow', name: 'Flow', goal: 'g', lifecycle: 'draft', stages: [{ id: 'ST1', name: 'S', entry_events: ['x.started'], exit_events: ['x.done'], features: ['app.staged.do'] }] };
+    const found = codes(
+      design(
+        model(
+          {
+            features: [
+              feature('app.alone.do', 'app'),
+              feature('app.alone2.do', 'app', { objects: [{ id: 'note', access: 'write' }] }), // the object is its own only
+              feature('app.caller.do', 'app', { calls: ['app.callee.do'] }),
+              feature('app.callee.do', 'app'),
+              feature('app.step.do', 'app'),
+              feature('app.staged.do', 'app'),
+              feature('app.report.do', 'app', { emits: ['app.error.reported'] }), // consumed by a system only
+              feature('app.writer.do', 'app', { objects: [{ id: 'order', access: 'write' }] }),
+              feature('app.reader.do', 'app', { objects: [{ id: 'order', access: 'read' }] }),
+            ],
+            workflows: [workflow('app.flow', ['app.step.do'])],
+            objects: [object('order'), object('note')],
+            streams: [{ data: stream, component: 'app' }],
+          },
+          p
+        )
+      )
+    ).filter((c) => c.startsWith('feature_unlinked'));
+    expect(found).toEqual(['feature_unlinked:app.alone.do', 'feature_unlinked:app.alone2.do']);
+  });
+
+  // validation.link.check A2 (R2, R3)
+  it('object_never_read: an entity written and never read; read by its writer or held by a read object is fine', () => {
+    const found = codes(
+      design(
+        model({
+          features: [
+            feature('app.log.write', 'app', { objects: [{ id: 'log_entry', access: 'write' }] }),
+            feature('app.sync.run', 'app', { objects: [{ id: 'mapping', access: 'write' }, { id: 'mapping', access: 'read' }] }),
+            feature('app.order.edit', 'app', { objects: [{ id: 'line', access: 'write' }, { id: 'order', access: 'write' }] }),
+            feature('app.order.show', 'app', { objects: [{ id: 'order', access: 'read' }] }),
+          ],
+          objects: [object('log_entry'), object('mapping'), object('line'), object('order', { fields: [{ name: 'lines', type: 'line[]' }] })],
+        })
+      )
+    ).filter((c) => c.startsWith('object_never_read'));
+    expect(found).toEqual(['object_never_read:log_entry']);
+  });
 });

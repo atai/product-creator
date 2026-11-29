@@ -1,0 +1,293 @@
+{
+  "kind": "feature",
+  "component": "desktop",
+  "feature": {
+    "id": "catalog.unlinked.show",
+    "name": "Show unlinked features",
+    "bounded_context": "catalog",
+    "entity": "unlinked",
+    "action": "show",
+    "lifecycle": "implemented",
+    "description": "Mode Unlinked: features that nothing links to the rest of the product and entities that are written but never read, as a list with the reason and a link to fix it, instead of nodes floating on the canvas.",
+    "calls": [
+      "catalog.diagram.build"
+    ],
+    "source_file": "renderer/src/pages/graph.tsx",
+    "objects": [
+      {
+        "id": "feature",
+        "access": "read"
+      },
+      {
+        "id": "business_object",
+        "access": "read"
+      },
+      {
+        "id": "validation_issue",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "product_owner",
+      "developer",
+      "ai_agent"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "The list shows every feature with feature_unlinked and every entity with object_never_read or object_never_written, with the message of the check",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "An item opens its entry for editing",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "Unlinked features are not drawn as free nodes in the other modes; those modes say how many are left out and link to this list",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2"
+        ],
+        "text": "An isolated feature appears with its reason; a click opens it",
+        "verify": "PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=\"/graph?mode=unlinked\" PC_SMOKE_SCREENSHOT=<png> (development.rst): an isolated feature is listed with its reason and opens on click"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R3"
+        ],
+        "text": "The other modes do not draw it and show the count with a link to this mode",
+        "verify": "PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=\"/graph?mode=events\" PC_SMOKE_SCREENSHOT=<png> (development.rst): the other modes show the count of left-out features with a link to Unlinked"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-51"
+    ],
+    "i18n": {
+      "ru": {
+        "name": "Несвязанные фичи",
+        "description": "Режим «Несвязанные»: фичи, которые ничто не связывает с продуктом, и сущности, которые пишут, но не читают, — списком с причиной и ссылкой на исправление, а не узлами, висящими на полотне.",
+        "requirements": {
+          "R1": {
+            "text": "Список показывает каждую фичу с feature_unlinked и каждую сущность с object_never_read или object_never_written с сообщением проверки"
+          },
+          "R2": {
+            "text": "Элемент открывает свою запись для правки"
+          },
+          "R3": {
+            "text": "Несвязанные фичи не рисуются свободными узлами в других режимах; эти режимы показывают, сколько их пропущено, и ссылаются на этот список"
+          }
+        },
+        "acceptance": {
+          "A1": {
+            "text": "Изолированная фича появляется с причиной; клик её открывает"
+          },
+          "A2": {
+            "text": "Другие режимы её не рисуют и показывают счётчик со ссылкой на этот режим"
+          }
+        },
+        "_source": {
+          "name": "01948744",
+          "description": "01d4eaf6",
+          "requirements": {
+            "R1": {
+              "text": "e7af72a3"
+            },
+            "R2": {
+              "text": "f5a83781"
+            },
+            "R3": {
+              "text": "f6004047"
+            }
+          },
+          "acceptance": {
+            "A1": {
+              "text": "6fd1de44"
+            },
+            "A2": {
+              "text": "48a882db"
+            }
+          }
+        }
+      }
+    }
+  },
+  "objects": [
+    {
+      "id": "feature",
+      "access": "read",
+      "name": "Feature",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "<bounded_context>.<entity>.<action>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "calls",
+          "type": "feature[]"
+        },
+        {
+          "name": "objects",
+          "type": "feature.object_ref[]",
+          "description": "With access read | write"
+        },
+        {
+          "name": "source_file",
+          "type": "string?"
+        },
+        {
+          "name": "actors",
+          "type": "string[]"
+        },
+        {
+          "name": "requirements",
+          "type": "feature.requirement[]"
+        },
+        {
+          "name": "acceptance",
+          "type": "feature.acceptance[]"
+        },
+        {
+          "name": "constraints",
+          "type": "feature.constraint[]"
+        },
+        {
+          "name": "decisions",
+          "type": "feature.decision[]"
+        },
+        {
+          "name": "open_questions",
+          "type": "feature.question[]"
+        },
+        {
+          "name": "code_refs",
+          "type": "feature.code_ref[]",
+          "description": "component, file, symbol, role"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "screens",
+          "type": "feature.screen[]",
+          "description": "screenshots for the spec"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "business_object",
+      "access": "read",
+      "name": "Business object",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "fields",
+          "type": "business_object.field[]",
+          "description": "name, type, description"
+        },
+        {
+          "name": "tables",
+          "type": "json?",
+          "description": "Physical tables (from Prisma)"
+        },
+        {
+          "name": "kind",
+          "type": "enum<entity|value|computed>?",
+          "description": "default entity"
+        },
+        {
+          "name": "computedBy",
+          "type": "feature[]",
+          "description": "features that produce a computed object"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "validation_issue",
+      "access": "read",
+      "name": "Validation issue",
+      "fields": [
+        {
+          "name": "severity",
+          "type": "enum<error|warning>"
+        },
+        {
+          "name": "code",
+          "type": "string",
+          "description": "e.g. unknown_feature, duplicate_item_id"
+        },
+        {
+          "name": "kind",
+          "type": "enum<feature|workflow|business_object>"
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Id of the entry with the problem"
+        },
+        {
+          "name": "field",
+          "type": "string?"
+        },
+        {
+          "name": "message",
+          "type": "text"
+        },
+        {
+          "name": "file",
+          "type": "string?"
+        },
+        {
+          "name": "component",
+          "type": "component?"
+        }
+      ]
+    }
+  ],
+  "calledBy": [
+    "catalog.diagram.show"
+  ],
+  "workflows": [],
+  "issues": []
+}

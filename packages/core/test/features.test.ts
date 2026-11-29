@@ -150,6 +150,14 @@ describe('validation and graph API (PRODUCTCREATOR-34, -35)', () => {
         { source: 'orders.order.create', target: 'orders.order.cancel', kind: 'workflow', label: 'orders.checkout' },
       ])
     );
+
+    // catalog.diagram.build (PRODUCTCREATOR-51): the same links through the diagram API, mode by mode
+    const diagram = (await get('/api/diagram?mode=calls')) as { mode: string; edges: { source: string; target: string; kind: string }[] };
+    expect(diagram.mode).toBe('calls');
+    expect(diagram.edges.map((e) => `${e.source}>${e.kind}>${e.target}`)).toEqual(
+      expect.arrayContaining(['feature:orders.order.create>calls>feature:orders.order.cancel', 'feature:orders.order.create>step>feature:orders.order.cancel'])
+    );
+    expect((await dispatch(new Request('http://pc.local/api/diagram?mode=nope'))).status).toBe(400);
   });
 });
 

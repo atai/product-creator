@@ -52,6 +52,48 @@ Product Creator keeps the logic of a product (features, data, workflows) as YAML
 | --- | --- |
 | Desktop app (Electron) | `app.error.raised` |
 
+### Events and streams
+
+```mermaid
+flowchart TB
+  subgraph s1["From an error to the fixed release"]
+    direction LR
+    n4["ST1 Caught and scrubbed"]
+    n5["ST2 Grouped with a readable stack"]
+    n6["ST3 Triaged into a ticket"]
+    n7["ST4 Fixed and released"]
+    n8["ST5 Delivered to the user"]
+  end
+  n1("Report app errors to GlitchTip")
+  n2("Update the app")
+  n3[/"Desktop app (Electron)"/]
+  n9{{"GitHub"}}
+  n10{{"GlitchTip"}}
+  n11{{"YouTrack"}}
+  n1 -->|"app.error.reported"| n5
+  n1 -->|"app.error.reported"| n10
+  n3 -->|"app.error.raised"| n4
+  n9 -->|"github.release.published"| n2
+  n9 -->|"github.release.published"| n8
+  n10 -->|"glitchtip.issue.created"| n6
+  n10 -->|"glitchtip.issue.created"| n11
+  n11 -->|"youtrack.issue.created"| n7
+  n11 -->|"youtrack.issue.created"| n9
+  n4 -->|"app.error.reported"| n5
+  n5 -->|"glitchtip.issue.created"| n6
+  n6 -->|"youtrack.issue.created"| n7
+  n7 -->|"github.release.published"| n8
+  n4 -.- n1
+  n5 -.- n10
+  n6 -.- n11
+  n7 -.- n9
+  n8 -.- n2
+```
+
+*Rounded: feature · hexagon: external system · parallelogram: service · flag: event nobody emits or consumes · arrow: event · dotted line: work of a stream stage · dashed: draft · red: has problems*
+
+*43 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
+
 ### Glossary
 
 | Term | Definition |
@@ -156,6 +198,91 @@ Signed releases update automatically; a check can be started from the menu.
 
 ### catalog
 
+#### Show data through objects (`catalog.dataflow.show`)
+
+*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+
+Mode Data: which features write an object and which read it, feature → object → feature. Hub objects used by many features are collapsed so that the picture stays readable.
+
+**Actors:** Product owner, Developer, AI agent
+
+**Requirements**
+
+- **R1** Nodes: features and entities; a write edge goes from a feature to an object, a read edge from an object to a feature, in two styles
+- **R2** Value objects are shown inside the entity that holds them, not as nodes
+- **R3** An object used by more features than a threshold is collapsed to one node with a count; a click expands it
+- **R4** An entity written and never read, or read and never written, is marked
+- **R5** Choosing an object shows its writers and readers only *(should)*
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2): mcp_settings shows app.settings.edit writing it and mcp.server.serve, mcp.relay.connect reading it
+- **A2** (covers R3, R5): feature is collapsed by default; expanding it or choosing it shows all its writers and readers
+- **A3** (covers R4): An object with object_never_read or object_never_written is marked
+
+**Decisions**
+
+- **D1** This mode shows data flow between features; the class diagram of objects (fields, relations, cardinality) is PRODUCTCREATOR-49 — Two different questions: who changes the data, and how the data is structured (2026-11-29)
+
+**Business objects:** `feature` (read), `workflow` (read), `stream` (read), `project` (read), `business_object` (read)
+
+#### Build the diagram data of a mode (`catalog.diagram.build`)
+
+*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+
+Builds the nodes and edges of a diagram mode from the model: events and streams, data through objects, calls and workflows. One builder for the app, the spec and the agent bundle.
+
+**Actors:** AI agent, Developer
+
+**Requirements**
+
+- **R1** For a mode and filters (context, component, lifecycle, focus entry) it returns nodes and edges with ids, kinds, labels (events, access) and the issues of each node
+- **R2** Events: emitters and consumers of an event among features, workflows, systems, services and stream stages, including dangling ends
+- **R3** Data: feature → entity edges for write, entity → feature for read; values folded into their entity; hub objects above a threshold folded with a count
+- **R4** Unlinked features and unread entities are returned apart, with the message of their check, not as nodes
+- **R5** The same model gives the same output (stable order)
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R5): Building a mode twice gives equal output; filters and focus reduce the nodes
+- **A2** (covers R2): The events mode of this repo has app.error.report → app.error.reported → glitchtip and desktop → app.error.raised
+- **A3** (covers R3): The data mode has app.settings.edit → mcp_settings → mcp.server.serve; feature is folded
+- **A4** (covers R4): An isolated feature is in the unlinked part, not among the nodes
+
+**Business objects:** `feature` (read), `workflow` (read), `stream` (read), `project` (read), `business_object` (read), `validation_issue` (read)
+
+#### Show the catalog diagram in modes (`catalog.diagram.show`)
+
+*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+
+One diagram page with modes, each answering one question: events and streams, data through objects, calls and workflows, unlinked features. Shared interactions for every mode.
+
+**Actors:** Product owner, Developer, AI agent
+
+**Requirements**
+
+- **R1** The page has the modes Events and streams, Data, Calls and workflows and Unlinked; the mode is part of the URL
+- **R2** A click on a node opens its entry (feature, object, workflow, stream, system, service)
+- **R3** Focus on one entry shows it with its direct neighbours; the rest is hidden
+- **R4** Filters: bounded context, component, lifecycle (drafts shown as drafts, removed hidden)
+- **R5** Every mode has a legend of its node and edge styles
+- **R6** An entry with problems (validation issues) is marked on the diagram and the mark lists them *(should)*
+- **R7** The diagram exports to SVG and PNG *(should)*
+
+**Acceptance criteria**
+
+- **A1** (covers R1): Each mode opens from its URL and shows its own content
+- **A2** (covers R2, R3): A click opens the entry; focus shows only the entry and its neighbours
+- **A3** (covers R4, R5): Filters change what is shown; the legend matches the styles used
+- **A4** (covers R6): A feature with a design issue is marked and the mark names the issue
+- **A5** (covers R7): Exported SVG and PNG show the current view
+
+**Decisions**
+
+- **D1** Settings of the diagram (mode, filters, focus, zoom) are saved by the screen state of PRODUCTCREATOR-50 — One place for screen state of all pages (2026-11-29)
+
+**Business objects:** `feature` (read), `workflow` (read), `stream` (read), `project` (read), `business_object` (read), `validation_issue` (read)
+
 #### Create and edit a feature (`catalog.feature.edit`)
 
 *implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32)
@@ -188,21 +315,45 @@ Creates or changes a feature card with its spec; the save is validated before wr
 
 **Business objects:** `feature` (write)
 
-#### Show the event graph (`catalog.graph.show`)
+#### Show events and streams (`catalog.flow.show`)
 
-*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35)
+*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
 
-Features and the links between them: calls, consecutive workflow steps and events, coloured by lifecycle.
+Mode Events and streams: who starts work and what follows. Emitters and consumers of every event: features, workflows, external systems and services (runtime events); streams as lanes of their stages.
+
+**Actors:** Product owner, Developer, AI agent
 
 **Requirements**
 
-- **R1** Calls, workflow steps and events are drawn as arrows of their own style, with a legend
+- **R1** Nodes: features, workflows, external systems and services that emit runtime events, each with its own style
+- **R2** An edge goes from an emitter to a consumer of an event and is labelled with the event
+- **R3** A stream is drawn as lanes of its stages in order; a stage holds its features, workflows and performers, its entry and exit events are visible
+- **R4** An event nobody emits or nobody consumes is drawn as a dangling edge in the problem style
+- **R5** Choosing a stream shows only that stream with its stages *(should)*
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2): The error stream of this repo shows desktop → app.error.raised → app.error.report → app.error.reported → GlitchTip
+- **A2** (covers R3, R5): Choosing app.error_lifecycle shows its five stages in order with their work and events
+- **A3** (covers R4): A consumed event without an emitter is drawn dangling and marked
+
+**Business objects:** `feature` (read), `workflow` (read), `stream` (read), `project` (read), `business_object` (read)
+
+#### Show calls and workflows (`catalog.graph.show`)
+
+*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
+
+Mode Calls and workflows of the catalog diagram: calls between features and consecutive workflow steps, coloured by lifecycle. Events are the mode Events and streams.
+
+**Requirements**
+
+- **R1** Calls and workflow steps are drawn as arrows of their own style, with a legend
 - **R2** A node is as large as its name and no two nodes overlap
 - **R3** A labelled arrow is long enough for its label plus a margin at both ends
 
 **Acceptance criteria**
 
-- **A1** (covers R1): /api/graph returns calls, workflow and event edges between the shown features
+- **A1** (covers R1): /api/diagram?mode=calls returns the calls and workflow-step edges between the shown features
 - **A2** (covers R2, R3): Every name is shown in full and labelled arrows show their start and head (screenshot catalog.graph.show S1)
 
 **Screens**
@@ -349,6 +500,27 @@ Texts of features, business objects, workflows and the product context in the ot
 - **A3** (covers R1): An agent sets languages, writes a translation and reads the spec in that language
 
 **Business objects:** `feature` (write), `workflow` (write), `stream` (write), `business_object` (write), `project` (write)
+
+#### Show unlinked features (`catalog.unlinked.show`)
+
+*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+
+Mode Unlinked: features that nothing links to the rest of the product and entities that are written but never read, as a list with the reason and a link to fix it, instead of nodes floating on the canvas.
+
+**Actors:** Product owner, Developer, AI agent
+
+**Requirements**
+
+- **R1** The list shows every feature with feature_unlinked and every entity with object_never_read or object_never_written, with the message of the check
+- **R2** An item opens its entry for editing
+- **R3** Unlinked features are not drawn as free nodes in the other modes; those modes say how many are left out and link to this list
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2): An isolated feature appears with its reason; a click opens it
+- **A2** (covers R3): The other modes do not draw it and show the count with a link to this mode
+
+**Business objects:** `feature` (read), `business_object` (read), `validation_issue` (read)
 
 #### Create and edit a workflow (`catalog.workflow.edit`)
 
@@ -699,6 +871,35 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 - **D1** One bundle per project: every live feature, object and workflow — Answers Q1. Scoped bundles (component, release by tickets) are PRODUCTCREATOR-38 (2026-11-28)
 - **D2** Chunk budget 16 KB; a larger chunk is flagged overBudget in the manifest — Answers Q2. An agent loads one chunk per task; the flag shows entries to split (2026-11-28)
 
+#### Diagrams in the spec (`spec.diagram.render`)
+
+*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+
+The spec carries the diagrams: the human spec in every language gets the events-and-streams diagram of the product and one per stream, and the data diagram; the agent bundle gets the graph data of these modes.
+
+**Actors:** Client, Product owner, AI agent
+
+**Requirements**
+
+- **R1** The human spec has a diagram of events and streams of the product, one diagram per stream in its section and a data diagram in the objects section
+- **R2** Diagram labels are in the language of the spec (names of entries translated, ids kept)
+- **R3** The agent bundle has the nodes and edges of the event and data modes (ids, kinds, events, access), without layout
+- **R4** The diagrams are generated from the model; generating twice gives the same output
+- **R5** The Doc page shows the diagrams of the spec
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2): The ru spec of this repo shows the error stream diagram with Russian names
+- **A2** (covers R3): The agent bundle has graph data that lists app.error.report → app.error.reported → glitchtip
+- **A3** (covers R4): Two generations give byte-identical files
+- **A4** (covers R5): The Doc page renders the diagrams
+
+**Decisions**
+
+- **D1** Diagrams are Mermaid blocks inside the Markdown spec — Text in the spec: drawn by GitHub and the Doc page, readable by agents, line diffs in git, no layout engine in Node (2026-11-29)
+
+**Business objects:** `feature` (read), `workflow` (read), `stream` (read), `project` (read), `business_object` (read)
+
 #### Render the spec for people (`spec.document.render`)
 
 *implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37)
@@ -774,7 +975,7 @@ Code sync matches exported code functions to existing features: linked / propose
 
 - **D1** calls are set when a code function is linked; later runs skip linked features and do not refresh calls — Current behaviour: hand-edited calls are never overwritten; to refresh, unlink and link again
 
-**Business objects:** `feature` (write), `code_link` (write)
+**Business objects:** `feature` (write), `code_link` (write), `code_link` (read)
 
 #### Import business objects from Prisma (`sync.schema.import`)
 
@@ -882,6 +1083,31 @@ Finds entries with the same or a similar name or id.
 
 - **A1** (covers R1): find_duplicates finds the same entity.action and similar names, also in other components
 
+#### Find unlinked features and unread objects (`validation.link.check`)
+
+*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+
+Design checks that find planning gaps in the links of the catalog: a feature that nothing connects to the rest of the product, and an entity that is written but never read.
+
+**Actors:** Product owner, AI agent
+
+**Requirements**
+
+- **R1** A feature with no call (either way), no workflow step, no stream stage, no event shared with another feature, workflow, system, component or stream, and no object shared with another feature is reported as feature_unlinked (intended warning)
+- **R2** An entity that features write, but no feature reads and no read object holds as a field, is reported as object_never_read (intended warning)
+- **R3** A feature that keeps its own state declares both write and read of that object, and is then not reported *(should)*
+
+**Acceptance criteria**
+
+- **A1** (covers R1): An isolated feature is reported; a feature linked only by a shared object, an event of a system or a stream stage is not
+- **A2** (covers R2, R3): An entity written and never read is reported; one also read by its writer, or held by a read object, is not
+
+**Decisions**
+
+- **D1** Advisory like the other design checks (intended warning, info in advisory mode, capped for drafts) — New checks must not block saves of an existing catalog (2026-11-29)
+
+**Business objects:** `feature` (read), `business_object` (read), `workflow` (read), `stream` (read), `project` (read)
+
 #### Validate the catalog (`validation.model.validate`)
 
 *implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32)
@@ -945,6 +1171,53 @@ Every save (UI, MCP) is checked before and after the change; it is rejected only
 
 ## 3. Data
 
+### Data flow
+
+```mermaid
+flowchart TB
+  n1("Edit the app settings")
+  n2("Build the diagram data of a mode")
+  n3("Show the catalog diagram in modes")
+  n4("Show the problems of the catalog")
+  n5("Show unlinked features")
+  n6("Generate OpenAPI specs")
+  n7("List interface operations")
+  n8("Log agent actions")
+  n9("Reach the app remotely through the relay")
+  n10("Serve MCP to local agents")
+  n11("Edit projects, services and libraries")
+  n12("Import services and libraries on first open")
+  n13("Link code to features")
+  n14[("Business object (13)")]
+  n15[("Feature (17)")]
+  n16[("Project (14)")]
+  n17[("Stream (10)")]
+  n18[("Workflow (12)")]
+  n19[("Action log entry")]
+  n20[("Code link")]
+  n21[("Component")]
+  n22[("Interface operation")]
+  n23[("MCP settings")]
+  n24[("Validation issue")]
+  n19 -.-> n1
+  n20 -.-> n13
+  n21 -.-> n6
+  n22 -.-> n7
+  n23 -.-> n9
+  n23 -.-> n10
+  n24 -.-> n2
+  n24 -.-> n3
+  n24 -.-> n4
+  n24 -.-> n5
+  n1 ==> n23
+  n8 ==> n19
+  n11 ==> n21
+  n12 ==> n21
+  n13 ==> n20
+```
+
+*Thick arrow: the feature writes the object · dotted arrow: the feature reads it · (n): an object used by n features, folded*
+
 ### Action log entry (`action_log_entry`)
 
 *implemented* · stored entity · Component: Core package
@@ -978,7 +1251,7 @@ A data entity of the product: business-objects/<id>.yml
 | computedBy | `feature[]` — Feature | features that produce a computed object |
 | i18n | `translation[]` — Translation |  |
 
-**Used by:** Create and edit a business object (write), Translate the catalog content (write), Read the catalog through MCP (read), Import business objects from Prisma (write), Show what a change affects (read), Validate the catalog (read)
+**Used by:** Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Create and edit a business object (write), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Diagrams in the spec (read), Import business objects from Prisma (write), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
 
 ### Field (`business_object.field`)
 
@@ -1005,7 +1278,7 @@ Link of a code function to a feature: .sync-mapping.json of a catalog
 | status | `enum<linked\|proposed\|candidate\|stale>` |  |
 | lastSync | `datetime` |  |
 
-**Used by:** Link code to features (write)
+**Used by:** Link code to features (write), Link code to features (read)
 
 ### Component (`component`)
 
@@ -1053,7 +1326,7 @@ A business capability: features/<context>/<entity>.<action>.yml
 | screens | `feature.screen[]` — Screen | screenshots for the spec |
 | i18n | `translation[]` — Translation |  |
 
-**Used by:** Create and edit a feature (write), Show the event graph (read), Show the entity × action matrix (read), Plan and check a stream (read), Translate the catalog content (write), Read the catalog through MCP (read), Move functions/ folders to features/ (write), Link code to features (write), Show what a change affects (read), Validate the catalog (read)
+**Used by:** Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Create and edit a feature (write), Show events and streams (read), Show calls and workflows (read), Show the entity × action matrix (read), Plan and check a stream (read), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Move functions/ folders to features/ (write), Diagrams in the spec (read), Link code to features (write), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
 
 ### Acceptance criterion (`feature.acceptance`)
 
@@ -1216,7 +1489,7 @@ A repository opened in Product Creator; product-creator.yml at its root
 | tracker | `json?` | issueUrl with {id} |
 | i18n | `translation[]` — Translation |  |
 
-**Used by:** Plan and check a stream (read), Translate the catalog content (write), Edit projects, services and libraries (write), Edit the product context (write), Import services and libraries on first open (write), Describe external systems (write), Open projects (read), Streams in the spec (read)
+**Used by:** Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Plan and check a stream (read), Translate the catalog content (write), Edit projects, services and libraries (write), Edit the product context (write), Import services and libraries on first open (write), Describe external systems (write), Open projects (read), Diagrams in the spec (read), Streams in the spec (read), Find unlinked features and unread objects (read)
 
 ### Actor (`project.actor`)
 
@@ -1285,7 +1558,7 @@ A value stream from a start event to an outcome, in stages: streams/<context>.<n
 | tickets | `string[]` |  |
 | i18n | `translation[]` — Translation |  |
 
-**Used by:** Create and edit a stream (write), Plan and check a stream (write), Translate the catalog content (write), Streams in the spec (read)
+**Used by:** Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Create and edit a stream (write), Plan and check a stream (write), Translate the catalog content (write), Diagrams in the spec (read), Streams in the spec (read), Find unlinked features and unread objects (read)
 
 ### Stream KPI (`stream.kpi`)
 
@@ -1332,7 +1605,7 @@ The i18n.<lang> block of a catalog entry or of the product context: translated t
 
 *implemented* · computed (not stored) · Component: Core package
 
-**Computed by:** Validate the catalog (`validation.model.validate`)
+**Computed by:** Find unlinked features and unread objects (`validation.link.check`), Validate the catalog (`validation.model.validate`)
 
 A problem of the model found by validation (not stored; computed)
 
@@ -1347,7 +1620,7 @@ A problem of the model found by validation (not stored; computed)
 | file | `string?` |  |
 | component | `component?` — Component |  |
 
-**Used by:** Show the problems of the catalog (read)
+**Used by:** Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show the problems of the catalog (read), Show unlinked features (read)
 
 ### Workflow (`workflow`)
 
@@ -1366,7 +1639,7 @@ An ordered sequence of features: workflows/<key>.yml
 | tickets | `string[]` |  |
 | i18n | `translation[]` — Translation |  |
 
-**Used by:** Plan and check a stream (read), Translate the catalog content (write), Create and edit a workflow (write), Read the catalog through MCP (read), Show what a change affects (read), Validate the catalog (read)
+**Used by:** Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Plan and check a stream (read), Translate the catalog content (write), Create and edit a workflow (write), Read the catalog through MCP (read), Diagrams in the spec (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
 
 ## 4. Workflows
 
@@ -1437,6 +1710,44 @@ From an unhandled error on a user machine to the release with the fix installed 
 | **ST3** Triaged into a ticket | `glitchtip.issue.created` | `youtrack.issue.created` |  | Developer, YouTrack |
 | **ST4** Fixed and released | `youtrack.issue.created` | `github.release.published` |  | Developer, CI, GitHub |
 | **ST5** Delivered to the user | `github.release.published` | `app.update.installed` | Update the app (`app.update.install`) |  |
+
+**Diagram**
+
+```mermaid
+flowchart TB
+  subgraph s1["From an error to the fixed release"]
+    direction LR
+    n4["ST1 Caught and scrubbed"]
+    n5["ST2 Grouped with a readable stack"]
+    n6["ST3 Triaged into a ticket"]
+    n7["ST4 Fixed and released"]
+    n8["ST5 Delivered to the user"]
+  end
+  n1("Report app errors to GlitchTip")
+  n2("Update the app")
+  n3[/"Desktop app (Electron)"/]
+  n9{{"GitHub"}}
+  n10{{"GlitchTip"}}
+  n11{{"YouTrack"}}
+  n1 -->|"app.error.reported"| n5
+  n1 -->|"app.error.reported"| n10
+  n3 -->|"app.error.raised"| n4
+  n9 -->|"github.release.published"| n2
+  n9 -->|"github.release.published"| n8
+  n10 -->|"glitchtip.issue.created"| n6
+  n10 -->|"glitchtip.issue.created"| n11
+  n11 -->|"youtrack.issue.created"| n7
+  n11 -->|"youtrack.issue.created"| n9
+  n4 -->|"app.error.reported"| n5
+  n5 -->|"glitchtip.issue.created"| n6
+  n6 -->|"youtrack.issue.created"| n7
+  n7 -->|"github.release.published"| n8
+  n4 -.- n1
+  n5 -.- n10
+  n6 -.- n11
+  n7 -.- n9
+  n8 -.- n2
+```
 
 ## 6. Problems
 

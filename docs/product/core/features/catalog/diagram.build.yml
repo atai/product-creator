@@ -1,0 +1,120 @@
+id: catalog.diagram.build
+name: Build the diagram data of a mode
+bounded_context: catalog
+entity: diagram
+action: build
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: 'Builds the nodes and edges of a diagram mode from the model: events and streams, data through objects, calls and workflows. One builder for the app, the spec and the agent bundle.'
+objects:
+  - id: feature
+    access: read
+  - id: workflow
+    access: read
+  - id: stream
+    access: read
+  - id: project
+    access: read
+  - id: business_object
+    access: read
+  - id: validation_issue
+    access: read
+actors:
+  - ai_agent
+  - developer
+requirements:
+  - id: R1
+    text: For a mode and filters (context, component, lifecycle, focus entry) it returns nodes and edges with ids, kinds, labels (events, access) and the issues of each node
+    priority: must
+  - id: R2
+    text: 'Events: emitters and consumers of an event among features, workflows, systems, services and stream stages, including dangling ends'
+    priority: must
+  - id: R3
+    text: 'Data: feature → entity edges for write, entity → feature for read; values folded into their entity; hub objects above a threshold folded with a count'
+    priority: must
+  - id: R4
+    text: Unlinked features and unread entities are returned apart, with the message of their check, not as nodes
+    priority: must
+  - id: R5
+    text: The same model gives the same output (stable order)
+    priority: must
+acceptance:
+  - id: A1
+    covers:
+      - R1
+      - R5
+    text: Building a mode twice gives equal output; filters and focus reduce the nodes
+    verify: pnpm --filter @pc/core test diagram
+  - id: A2
+    covers:
+      - R2
+    text: The events mode of this repo has app.error.report → app.error.reported → glitchtip and desktop → app.error.raised
+    verify: pnpm --filter @pc/core test diagram
+  - id: A3
+    covers:
+      - R3
+    text: The data mode has app.settings.edit → mcp_settings → mcp.server.serve; feature is folded
+    verify: pnpm --filter @pc/core test diagram
+  - id: A4
+    covers:
+      - R4
+    text: An isolated feature is in the unlinked part, not among the nodes
+    verify: pnpm --filter @pc/core test diagram
+tickets:
+  - PRODUCTCREATOR-51
+i18n:
+  ru:
+    name: Построение данных схемы
+    description: 'Строит узлы и связи режима схемы из модели: события и потоки, данные через объекты, вызовы и workflow. Один построитель для приложения, ТЗ и пакета для агентов.'
+    requirements:
+      R1:
+        text: Для режима и фильтров (контекст, компонент, статус, запись в фокусе) возвращает узлы и связи с id, видами, подписями (события, доступ) и замечаниями каждого узла
+      R2:
+        text: 'События: отправители и получатели события среди фич, workflow, систем, сервисов и этапов потоков, включая висящие концы'
+      R3:
+        text: 'Данные: связи фича → сущность для записи, сущность → фича для чтения; значения свёрнуты в свою сущность; объекты-хабы выше порога свёрнуты со счётчиком'
+      R4:
+        text: Несвязанные фичи и непрочитанные сущности возвращаются отдельно, с сообщением своей проверки, а не узлами
+      R5:
+        text: Одна и та же модель даёт одинаковый результат (стабильный порядок)
+    acceptance:
+      A1:
+        text: Двойное построение даёт одинаковый результат; фильтры и фокус уменьшают число узлов
+      A2:
+        text: Режим событий этого репозитория содержит app.error.report → app.error.reported → glitchtip и desktop → app.error.raised
+      A3:
+        text: Режим данных содержит app.settings.edit → mcp_settings → mcp.server.serve; feature свёрнут
+      A4:
+        text: Изолированная фича находится в несвязанной части, а не среди узлов
+    _source:
+      name: 3d747a00
+      description: 22e4e5c0
+      requirements:
+        R1:
+          text: 937d0ad9
+        R2:
+          text: a9a9633c
+        R3:
+          text: 01b8be4a
+        R4:
+          text: cc69f24a
+        R5:
+          text: 8e7bf66a
+      acceptance:
+        A1:
+          text: 84f2026f
+        A2:
+          text: 2156be5a
+        A3:
+          text: e3188404
+        A4:
+          text: 1f3e1c2f
+source_file: diagram/build.ts
+code_refs:
+  - component: core
+    file: http/routes/diagram/route.ts
+    role: GET /api/diagram

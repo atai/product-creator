@@ -23,6 +23,8 @@ export const DESIGN_CHECKS = {
   event_not_consumed: { intended: 'warning', title: 'An event is emitted but nothing consumes it' },
   event_not_emitted: { intended: 'warning', title: 'An event is consumed but nothing emits it' },
   object_never_written: { intended: 'warning', title: 'An entity is read but no feature writes it' },
+  object_never_read: { intended: 'warning', title: 'An entity is written but no feature reads it' },
+  feature_unlinked: { intended: 'warning', title: 'Nothing links a feature to the rest of the product' },
   object_unused: { intended: 'warning', title: 'No feature or other object uses the object' },
   value_unused: { intended: 'warning', title: 'No field uses the value object' },
   tables_on_non_entity: { intended: 'warning', title: 'A value or computed object has tables' },
@@ -222,6 +224,59 @@ export function designIssues(model: CatalogModel, context: DesignContext): Valid
       });
     }
   }
+  // an entity that features write but nothing reads (validation.link.check R2, R3): a feature that keeps its own
+  // state declares read as well; an entity held as a field of a read object is read with it
+  const readThroughHolder = (id: string) => (typedBy.get(id) ?? []).some((holder) => readers.has(holder));
+  for (const o of model.objects.filter(live)) {
+    const id = o.data.id;
+    if (kindOf(o.data) === 'entity' && writers.has(id) && !readers.has(id) && !readThroughHolder(id))
+      add('object_never_read', oEntry(o), undefined, `Written by ${(writers.get(id) ?? []).join(', ')}, but no feature reads it and no read object holds it. Add the feature that reads or shows it (objects: access read); a feature that keeps its own state declares both write and read.`);
+  }
+
+  // ------------------------------------------------------------------ links (validation.link.check R1)
+  // a feature that nothing connects to the rest of the product: no call either way, no workflow, no stream
+  // stage, no event shared with someone else, no object shared with another feature
+  const linked = new Set<string>();
+  for (const e of model.features.filter(live)) {
+    for (const target of e.data.calls ?? []) {
+      if (target === e.data.id) continue;
+      linked.add(e.data.id);
+      linked.add(target);
+    }
+  }
+  for (const w of model.workflows.filter(live)) {
+    for (const step of w.data.steps ?? []) linked.add(step);
+    for (const [step, compensation] of Object.entries(w.data.compensations ?? {})) [step, compensation].forEach((id) => linked.add(id));
+  }
+  for (const st of streams) for (const stage of st.data.stages ?? []) (stage.features ?? []).forEach((id) => linked.add(id));
+  const eventEmitters = new Map<string, Set<string>>();
+  const eventConsumers = new Map<string, Set<string>>();
+  const note = (map: Map<string, Set<string>>, ev: string, who: string) => map.set(ev, (map.get(ev) ?? new Set()).add(who));
+  for (const e of model.features.filter(live)) {
+    (e.data.emits ?? []).forEach((ev) => note(eventEmitters, ev, `feature:${e.data.id}`));
+    (e.data.consumes ?? []).forEach((ev) => note(eventConsumers, ev, `feature:${e.data.id}`));
+  }
+  for (const w of model.workflows.filter(live)) (w.data.emits ?? []).forEach((ev) => note(eventEmitters, ev, `workflow:${w.data.workflow}`));
+  for (const st of streams) for (const stage of st.data.stages ?? []) [...(stage.entry_events ?? []), ...(stage.exit_events ?? [])].forEach((ev) => note(eventConsumers, ev, `stream:${st.data.stream}`));
+  for (const project of context.projects) {
+    for (const component of project.components) if (component.kind !== 'library') (component.emits ?? []).forEach((ev) => note(eventEmitters, ev, `component:${component.id}`));
+    for (const system of project.systems ?? []) {
+      (system.emits ?? []).forEach((ev) => note(eventEmitters, ev, `system:${system.id}`));
+      (system.consumes ?? []).forEach((ev) => note(eventConsumers, ev, `system:${system.id}`));
+    }
+  }
+  const othersThan = (set: Set<string> | undefined, self: string) => [...(set ?? [])].some((who) => who !== self);
+  const objectUsers = (id: string) => [...(readers.get(id) ?? []), ...(writers.get(id) ?? [])];
+  for (const e of model.features.filter(live)) {
+    const id = e.data.id;
+    if (linked.has(id)) continue;
+    const self = `feature:${id}`;
+    const byEvent = (e.data.emits ?? []).some((ev) => othersThan(eventConsumers.get(ev), self)) || (e.data.consumes ?? []).some((ev) => othersThan(eventEmitters.get(ev), self));
+    const byObject = (e.data.objects ?? []).some((ref) => objectUsers(ref.id).some((user) => user !== id));
+    if (!byEvent && !byObject)
+      add('feature_unlinked', fEntry(e), undefined, `Nothing links this feature to the rest of the product: no call, workflow step, stream stage, event shared with someone else or object shared with another feature. Add the link that is missing (objects, events, calls), or check that the feature belongs here.`);
+  }
+
   for (const e of model.features.filter(live)) {
     (e.data.objects ?? []).forEach((ref, i) => {
       const target = objects.get(ref.id);

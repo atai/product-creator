@@ -56,6 +56,13 @@ export interface Messages {
   systems: string;
   components: string;
   runtimeEvents: string;
+  /** Diagrams (PRODUCTCREATOR-51) */
+  eventsDiagram: string;
+  dataDiagram: string;
+  streamDiagram: string;
+  diagramLegend: string;
+  dataLegend: string;
+  notShown: (count: number) => string;
   system: string;
   streams: string;
   goal: string;
@@ -134,6 +141,12 @@ const en: Messages = {
   systems: 'External systems',
   components: 'Components',
   runtimeEvents: 'Runtime events',
+  eventsDiagram: 'Events and streams',
+  dataDiagram: 'Data flow',
+  streamDiagram: 'Diagram',
+  diagramLegend: 'Rounded: feature · hexagon: external system · parallelogram: service · flag: event nobody emits or consumes · arrow: event · dotted line: work of a stream stage · dashed: draft · red: has problems',
+  dataLegend: 'Thick arrow: the feature writes the object · dotted arrow: the feature reads it · (n): an object used by n features, folded',
+  notShown: (count) => `${count} feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).`,
   system: 'System',
   streams: 'Streams',
   goal: 'Goal',
@@ -210,6 +223,12 @@ const ru: Messages = {
   systems: 'Внешние системы',
   components: 'Компоненты',
   runtimeEvents: 'События процесса',
+  eventsDiagram: 'События и потоки',
+  dataDiagram: 'Движение данных',
+  streamDiagram: 'Схема',
+  diagramLegend: 'Скруглённый: фича · шестиугольник: внешняя система · параллелограмм: сервис · флажок: событие, которое никто не отправляет или не получает · стрелка: событие · пунктирная линия: работа этапа потока · пунктирная рамка: черновик · красный: есть проблемы',
+  dataLegend: 'Толстая стрелка: фича пишет объект · пунктирная: фича его читает · (n): объект, который используют n фич, свёрнут',
+  notShown: (count) => `Фич не на схеме: ${count} — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).`,
   system: 'Система',
   streams: 'Потоки',
   goal: 'Цель',
@@ -286,6 +305,12 @@ const de: Messages = {
   systems: 'Externe Systeme',
   components: 'Komponenten',
   runtimeEvents: 'Laufzeit-Ereignisse',
+  eventsDiagram: 'Ereignisse und Streams',
+  dataDiagram: 'Datenfluss',
+  streamDiagram: 'Diagramm',
+  diagramLegend: 'Abgerundet: Feature · Sechseck: externes System · Parallelogramm: Dienst · Fahne: Ereignis ohne Sender oder Empfänger · Pfeil: Ereignis · gepunktete Linie: Arbeit einer Stream-Stufe · gestrichelter Rahmen: Entwurf · rot: hat Probleme',
+  dataLegend: 'Dicker Pfeil: das Feature schreibt das Objekt · gepunktet: es liest es · (n): ein Objekt, das n Features nutzen, zusammengefasst',
+  notShown: (count) => `${count} Feature(s) fehlen in diesem Diagramm: sie haben keine Verbindung dieser Art (siehe Features; unverbundene stehen unter Probleme).`,
   system: 'System',
   streams: 'Streams',
   goal: 'Ziel',

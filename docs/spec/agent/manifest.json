@@ -156,7 +156,7 @@
     "errors": 0,
     "warnings": 0,
     "infos": 0,
-    "features": 38,
+    "features": 45,
     "objects": 27,
     "workflows": 3,
     "streams": 1
@@ -196,6 +196,36 @@
     },
     {
       "kind": "feature",
+      "id": "catalog.dataflow.show",
+      "name": "Show data through objects",
+      "lifecycle": "implemented",
+      "component": "desktop",
+      "file": "features/catalog.dataflow.show.json",
+      "bytes": 12446,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "catalog.diagram.build",
+      "name": "Build the diagram data of a mode",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "features/catalog.diagram.build.json",
+      "bytes": 13902,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "catalog.diagram.show",
+      "name": "Show the catalog diagram in modes",
+      "lifecycle": "implemented",
+      "component": "desktop",
+      "file": "features/catalog.diagram.show.json",
+      "bytes": 15281,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
       "id": "catalog.feature.edit",
       "name": "Create and edit a feature",
       "lifecycle": "implemented",
@@ -206,12 +236,22 @@
     },
     {
       "kind": "feature",
+      "id": "catalog.flow.show",
+      "name": "Show events and streams",
+      "lifecycle": "implemented",
+      "component": "desktop",
+      "file": "features/catalog.flow.show.json",
+      "bytes": 12350,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
       "id": "catalog.graph.show",
-      "name": "Show the event graph",
+      "name": "Show calls and workflows",
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.graph.show.json",
-      "bytes": 5906,
+      "bytes": 6097,
       "issues": 0
     },
     {
@@ -272,6 +312,16 @@
       "component": "core",
       "file": "features/catalog.translation.edit.json",
       "bytes": 11080,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "catalog.unlinked.show",
+      "name": "Show unlinked features",
+      "lifecycle": "implemented",
+      "component": "desktop",
+      "file": "features/catalog.unlinked.show.json",
+      "bytes": 8272,
       "issues": 0
     },
     {
@@ -436,6 +486,16 @@
     },
     {
       "kind": "feature",
+      "id": "spec.diagram.render",
+      "name": "Diagrams in the spec",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "features/spec.diagram.render.json",
+      "bytes": 13497,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
       "id": "spec.document.render",
       "name": "Render the spec for people",
       "lifecycle": "implemented",
@@ -461,7 +521,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/sync.code.link.json",
-      "bytes": 4174,
+      "bytes": 4750,
       "issues": 0
     },
     {
@@ -516,6 +576,16 @@
     },
     {
       "kind": "feature",
+      "id": "validation.link.check",
+      "name": "Find unlinked features and unread objects",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "features/validation.link.check.json",
+      "bytes": 12024,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
       "id": "validation.model.validate",
       "name": "Validate the catalog",
       "lifecycle": "implemented",
@@ -561,7 +631,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/business_object.json",
-      "bytes": 1628,
+      "bytes": 2132,
       "issues": 0
     },
     {
@@ -581,7 +651,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/code_link.json",
-      "bytes": 768,
+      "bytes": 834,
       "issues": 0
     },
     {
@@ -601,7 +671,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/feature.json",
-      "bytes": 2632,
+      "bytes": 3136,
       "issues": 0
     },
     {
@@ -711,7 +781,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/project.json",
-      "bytes": 2132,
+      "bytes": 2563,
       "issues": 0
     },
     {
@@ -761,7 +831,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/stream.json",
-      "bytes": 1775,
+      "bytes": 2206,
       "issues": 0
     },
     {
@@ -801,7 +871,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/validation_issue.json",
-      "bytes": 1223,
+      "bytes": 1472,
       "issues": 0
     },
     {
@@ -811,7 +881,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/workflow.json",
-      "bytes": 1422,
+      "bytes": 1853,
       "issues": 0
     },
     {
@@ -852,6 +922,26 @@
       "component": "desktop",
       "file": "streams/app.error_lifecycle.json",
       "bytes": 6636,
+      "issues": 0
+    },
+    {
+      "kind": "diagram",
+      "id": "events",
+      "name": "events",
+      "lifecycle": "implemented",
+      "component": "",
+      "file": "diagrams/events.json",
+      "bytes": 5788,
+      "issues": 0
+    },
+    {
+      "kind": "diagram",
+      "id": "data",
+      "name": "data",
+      "lifecycle": "implemented",
+      "component": "",
+      "file": "diagrams/data.json",
+      "bytes": 8535,
       "issues": 0
     }
   ],

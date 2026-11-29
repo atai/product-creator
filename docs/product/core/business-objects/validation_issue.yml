@@ -26,4 +26,5 @@ fields:
 tables: []
 kind: computed
 computedBy:
+  - validation.link.check
   - validation.model.validate

@@ -4,7 +4,7 @@
 
 *Сгенерировано из каталога Product Creator. Не редактируйте этот файл: измените каталог и сгенерируйте заново.*
 
-*276 текст(ов) ещё не переведены и показаны на основном языке (en), с пометкой EN.*
+*280 текст(ов) ещё не переведены и показаны на основном языке (en), с пометкой EN.*
 
 ## Содержание
 
@@ -53,6 +53,48 @@ Product Creator хранит логику продукта (фичи, данны
 | Компонент | События процесса |
 | --- | --- |
 | Desktop app (Electron) | `app.error.raised` |
+
+### События и потоки
+
+```mermaid
+flowchart TB
+  subgraph s1["От ошибки до исправленного релиза"]
+    direction LR
+    n4["ST1 Поймана и очищена"]
+    n5["ST2 Сгруппирована, стек читаем"]
+    n6["ST3 Разобрана в задачу"]
+    n7["ST4 Исправлена и выпущена"]
+    n8["ST5 Доставлена пользователю"]
+  end
+  n1("Отправка ошибок приложения в GlitchTip")
+  n2("Update the app [EN]")
+  n3[/"Desktop app (Electron)"/]
+  n9{{"GitHub"}}
+  n10{{"GlitchTip"}}
+  n11{{"YouTrack"}}
+  n1 -->|"app.error.reported"| n5
+  n1 -->|"app.error.reported"| n10
+  n3 -->|"app.error.raised"| n4
+  n9 -->|"github.release.published"| n2
+  n9 -->|"github.release.published"| n8
+  n10 -->|"glitchtip.issue.created"| n6
+  n10 -->|"glitchtip.issue.created"| n11
+  n11 -->|"youtrack.issue.created"| n7
+  n11 -->|"youtrack.issue.created"| n9
+  n4 -->|"app.error.reported"| n5
+  n5 -->|"glitchtip.issue.created"| n6
+  n6 -->|"youtrack.issue.created"| n7
+  n7 -->|"github.release.published"| n8
+  n4 -.- n1
+  n5 -.- n10
+  n6 -.- n11
+  n7 -.- n9
+  n8 -.- n2
+```
+
+*Скруглённый: фича · шестиугольник: внешняя система · параллелограмм: сервис · флажок: событие, которое никто не отправляет или не получает · стрелка: событие · пунктирная линия: работа этапа потока · пунктирная рамка: черновик · красный: есть проблемы*
+
+*Фич не на схеме: 43 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
 
 ### Глоссарий
 
@@ -158,6 +200,91 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 ### catalog
 
+#### Данные через объекты (`catalog.dataflow.show`)
+
+*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+
+Режим «Данные»: какие фичи пишут объект и какие читают, фича → объект → фича. Объекты-хабы, которые использует много фич, свёрнуты, чтобы картинка оставалась читаемой.
+
+**Участники:** Владелец продукта, Разработчик, ИИ-агент
+
+**Требования**
+
+- **R1** Узлы: фичи и сущности; связь записи идёт от фичи к объекту, чтения — от объекта к фиче, двумя стилями
+- **R2** Значения показаны внутри сущности, которая их содержит, а не отдельными узлами
+- **R3** Объект, который использует больше фич, чем порог, свёрнут в один узел со счётчиком; клик его разворачивает
+- **R4** Сущность, которую пишут и не читают или читают и не пишут, помечена
+- **R5** Выбор объекта показывает только его писателей и читателей *(желательно)*
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R2): mcp_settings показывает, что его пишет app.settings.edit, а читают mcp.server.serve и mcp.relay.connect
+- **A2** (покрывает R3, R5): feature по умолчанию свёрнут; разворот или выбор показывает всех его писателей и читателей
+- **A3** (покрывает R4): Объект с object_never_read или object_never_written помечен
+
+**Решения**
+
+- **D1** This mode shows data flow between features; the class diagram of objects (fields, relations, cardinality) is PRODUCTCREATOR-49 [EN] — Two different questions: who changes the data, and how the data is structured [EN] (2026-11-29)
+
+**Бизнес-объекты:** `feature` (чтение), `workflow` (чтение), `stream` (чтение), `project` (чтение), `business_object` (чтение)
+
+#### Построение данных схемы (`catalog.diagram.build`)
+
+*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+
+Строит узлы и связи режима схемы из модели: события и потоки, данные через объекты, вызовы и workflow. Один построитель для приложения, ТЗ и пакета для агентов.
+
+**Участники:** ИИ-агент, Разработчик
+
+**Требования**
+
+- **R1** Для режима и фильтров (контекст, компонент, статус, запись в фокусе) возвращает узлы и связи с id, видами, подписями (события, доступ) и замечаниями каждого узла
+- **R2** События: отправители и получатели события среди фич, workflow, систем, сервисов и этапов потоков, включая висящие концы
+- **R3** Данные: связи фича → сущность для записи, сущность → фича для чтения; значения свёрнуты в свою сущность; объекты-хабы выше порога свёрнуты со счётчиком
+- **R4** Несвязанные фичи и непрочитанные сущности возвращаются отдельно, с сообщением своей проверки, а не узлами
+- **R5** Одна и та же модель даёт одинаковый результат (стабильный порядок)
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R5): Двойное построение даёт одинаковый результат; фильтры и фокус уменьшают число узлов
+- **A2** (покрывает R2): Режим событий этого репозитория содержит app.error.report → app.error.reported → glitchtip и desktop → app.error.raised
+- **A3** (покрывает R3): Режим данных содержит app.settings.edit → mcp_settings → mcp.server.serve; feature свёрнут
+- **A4** (покрывает R4): Изолированная фича находится в несвязанной части, а не среди узлов
+
+**Бизнес-объекты:** `feature` (чтение), `workflow` (чтение), `stream` (чтение), `project` (чтение), `business_object` (чтение), `validation_issue` (чтение)
+
+#### Схема каталога в режимах (`catalog.diagram.show`)
+
+*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+
+Одна страница схемы с режимами, каждый отвечает на свой вопрос: события и потоки, данные через объекты, вызовы и workflow, несвязанные фичи. Общие действия во всех режимах.
+
+**Участники:** Владелец продукта, Разработчик, ИИ-агент
+
+**Требования**
+
+- **R1** На странице есть режимы «События и потоки», «Данные», «Вызовы и workflow» и «Несвязанные»; режим — часть URL
+- **R2** Клик по узлу открывает его запись (фичу, объект, workflow, поток, систему, сервис)
+- **R3** Фокус на записи показывает её и прямых соседей; остальное скрыто
+- **R4** Фильтры: контекст, компонент, статус (черновики показаны как черновики, удалённые скрыты)
+- **R5** У каждого режима есть легенда стилей узлов и связей
+- **R6** Запись с проблемами (замечаниями проверки) помечена на схеме, отметка их перечисляет *(желательно)*
+- **R7** Схема экспортируется в SVG и PNG *(желательно)*
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1): Каждый режим открывается по своему URL и показывает своё содержимое
+- **A2** (покрывает R2, R3): Клик открывает запись; фокус показывает только запись и её соседей
+- **A3** (покрывает R4, R5): Фильтры меняют показанное; легенда соответствует используемым стилям
+- **A4** (покрывает R6): Фича с замечанием помечена, отметка называет замечание
+- **A5** (покрывает R7): SVG и PNG показывают текущий вид
+
+**Решения**
+
+- **D1** Settings of the diagram (mode, filters, focus, zoom) are saved by the screen state of PRODUCTCREATOR-50 [EN] — One place for screen state of all pages [EN] (2026-11-29)
+
+**Бизнес-объекты:** `feature` (чтение), `workflow` (чтение), `stream` (чтение), `project` (чтение), `business_object` (чтение), `validation_issue` (чтение)
+
 #### Создание и изменение фичи (`catalog.feature.edit`)
 
 *реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32)
@@ -190,21 +317,45 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 **Бизнес-объекты:** `feature` (запись)
 
-#### Граф событий (`catalog.graph.show`)
+#### События и потоки (`catalog.flow.show`)
 
-*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35)
+*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
 
-Фичи и связи между ними: вызовы, соседние шаги процессов и события, цвет — по статусу.
+Режим «События и потоки»: кто запускает работу и что идёт дальше. Отправители и получатели каждого события: фичи, workflow, внешние системы и сервисы (события процесса); потоки — дорожки их этапов.
+
+**Участники:** Владелец продукта, Разработчик, ИИ-агент
 
 **Требования**
 
-- **R1** Вызовы, шаги процессов и события рисуются стрелками своего стиля, есть легенда
+- **R1** Узлы: фичи, workflow, внешние системы и сервисы, отправляющие события процесса, каждый своим стилем
+- **R2** Связь идёт от отправителя к получателю события и подписана событием
+- **R3** Поток нарисован дорожками этапов по порядку; этап содержит свои фичи, workflow и исполнителей, видны события входа и выхода
+- **R4** Событие, которое никто не отправляет или не получает, нарисовано висящей связью в стиле проблемы
+- **R5** Выбор потока показывает только его с этапами *(желательно)*
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R2): Поток ошибок этого репозитория показывает desktop → app.error.raised → app.error.report → app.error.reported → GlitchTip
+- **A2** (покрывает R3, R5): Выбор app.error_lifecycle показывает пять этапов по порядку с их работой и событиями
+- **A3** (покрывает R4): Потребляемое событие без отправителя нарисовано висящим и помечено
+
+**Бизнес-объекты:** `feature` (чтение), `workflow` (чтение), `stream` (чтение), `project` (чтение), `business_object` (чтение)
+
+#### Вызовы и workflow (`catalog.graph.show`)
+
+*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
+
+Режим «Вызовы и workflow» схемы каталога: вызовы между фичами и соседние шаги workflow, цвет — по статусу. События — режим «События и потоки».
+
+**Требования**
+
+- **R1** Вызовы и шаги workflow рисуются стрелками своего стиля, есть легенда
 - **R2** Узел по размеру вмещает своё название, узлы не перекрываются
 - **R3** Стрелка с подписью длиннее подписи на отступ с обеих сторон
 
 **Критерии приёмки**
 
-- **A1** (покрывает R1): /api/graph возвращает связи вызовов, процессов и событий между показанными фичами
+- **A1** (покрывает R1): /api/diagram?mode=calls возвращает связи вызовов и шагов workflow между показанными фичами
 - **A2** (покрывает R2, R3): Каждое название видно целиком, у подписанных стрелок видны начало и наконечник (скриншот catalog.graph.show S1)
 
 **Экраны**
@@ -351,6 +502,27 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 - **A3** (покрывает R1): Агент задаёт языки, пишет перевод и читает ТЗ на этом языке
 
 **Бизнес-объекты:** `feature` (запись), `workflow` (запись), `stream` (запись), `business_object` (запись), `project` (запись)
+
+#### Несвязанные фичи (`catalog.unlinked.show`)
+
+*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+
+Режим «Несвязанные»: фичи, которые ничто не связывает с продуктом, и сущности, которые пишут, но не читают, — списком с причиной и ссылкой на исправление, а не узлами, висящими на полотне.
+
+**Участники:** Владелец продукта, Разработчик, ИИ-агент
+
+**Требования**
+
+- **R1** Список показывает каждую фичу с feature_unlinked и каждую сущность с object_never_read или object_never_written с сообщением проверки
+- **R2** Элемент открывает свою запись для правки
+- **R3** Несвязанные фичи не рисуются свободными узлами в других режимах; эти режимы показывают, сколько их пропущено, и ссылаются на этот список
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R2): Изолированная фича появляется с причиной; клик её открывает
+- **A2** (покрывает R3): Другие режимы её не рисуют и показывают счётчик со ссылкой на этот режим
+
+**Бизнес-объекты:** `feature` (чтение), `business_object` (чтение), `validation_issue` (чтение)
 
 #### Создание и изменение процесса (`catalog.workflow.edit`)
 
@@ -701,6 +873,35 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 - **D1** One bundle per project: every live feature, object and workflow [EN] — Answers Q1. Scoped bundles (component, release by tickets) are PRODUCTCREATOR-38 [EN] (2026-11-28)
 - **D2** Chunk budget 16 KB; a larger chunk is flagged overBudget in the manifest [EN] — Answers Q2. An agent loads one chunk per task; the flag shows entries to split [EN] (2026-11-28)
 
+#### Схемы в ТЗ (`spec.diagram.render`)
+
+*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+
+ТЗ содержит схемы: ТЗ для людей на каждом языке получает схему событий и потоков продукта, по схеме на каждый поток и схему данных; пакет для агентов — данные графа этих режимов.
+
+**Участники:** Заказчик, Владелец продукта, ИИ-агент
+
+**Требования**
+
+- **R1** В ТЗ для людей есть схема событий и потоков продукта, по схеме на поток в его разделе и схема данных в разделе объектов
+- **R2** Подписи схем на языке ТЗ (имена записей переведены, id сохраняются)
+- **R3** В пакете для агентов есть узлы и связи режимов событий и данных (id, виды, события, доступ), без раскладки
+- **R4** Схемы строятся из модели; две генерации дают одинаковый результат
+- **R5** Страница Doc показывает схемы ТЗ
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R2): ru ТЗ этого репозитория показывает схему потока ошибок с русскими именами
+- **A2** (покрывает R3): В пакете для агентов есть данные графа с app.error.report → app.error.reported → glitchtip
+- **A3** (покрывает R4): Две генерации дают побайтно одинаковые файлы
+- **A4** (покрывает R5): Страница Doc отображает схемы
+
+**Решения**
+
+- **D1** Схемы — блоки Mermaid внутри Markdown-ТЗ — Текст в ТЗ: рисуется GitHub и страницей Doc, читается агентами, построчные изменения в git, без движка раскладки в Node (2026-11-29)
+
+**Бизнес-объекты:** `feature` (чтение), `workflow` (чтение), `stream` (чтение), `project` (чтение), `business_object` (чтение)
+
 #### ТЗ для людей (`spec.document.render`)
 
 *реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37)
@@ -776,7 +977,7 @@ Code sync matches exported code functions to existing features: linked / propose
 
 - **D1** calls are set when a code function is linked; later runs skip linked features and do not refresh calls [EN] — Current behaviour: hand-edited calls are never overwritten; to refresh, unlink and link again [EN]
 
-**Бизнес-объекты:** `feature` (запись), `code_link` (запись)
+**Бизнес-объекты:** `feature` (запись), `code_link` (запись), `code_link` (чтение)
 
 #### Import business objects from Prisma [EN] (`sync.schema.import`)
 
@@ -884,6 +1085,31 @@ Finds entries with the same or a similar name or id. [EN]
 
 - **A1** (покрывает R1): find_duplicates finds the same entity.action and similar names, also in other components [EN]
 
+#### Поиск несвязанных фич и непрочитанных объектов (`validation.link.check`)
+
+*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+
+Проверки проектирования, которые находят пробелы в связях каталога: фичу, которую ничто не связывает с остальным продуктом, и сущность, которую пишут, но не читают.
+
+**Участники:** Владелец продукта, ИИ-агент
+
+**Требования**
+
+- **R1** Фича без вызовов (в обе стороны), шагов workflow, этапов потока, событий, общих с другой фичей, workflow, системой, компонентом или потоком, и без объектов, общих с другой фичей, получает feature_unlinked (уровень warning)
+- **R2** Сущность, которую фичи пишут, но ни одна не читает и ни один читаемый объект не содержит в поле, получает object_never_read (уровень warning)
+- **R3** Фича, которая хранит собственное состояние, указывает и запись, и чтение объекта, и тогда не получает замечания *(желательно)*
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1): Изолированная фича получает замечание; фича, связанная только общим объектом, событием системы или этапом потока, — нет
+- **A2** (покрывает R2, R3): Сущность, которую пишут и не читают, получает замечание; та, что читает её же писатель или содержит читаемый объект, — нет
+
+**Решения**
+
+- **D1** Рекомендательные, как остальные проверки проектирования (уровень warning, info в режиме advisory, ограничение для черновиков) — Новые проверки не должны блокировать сохранение существующего каталога (2026-11-29)
+
+**Бизнес-объекты:** `feature` (чтение), `business_object` (чтение), `workflow` (чтение), `stream` (чтение), `project` (чтение)
+
 #### Validate the catalog [EN] (`validation.model.validate`)
 
 *реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32)
@@ -947,6 +1173,53 @@ Every save (UI, MCP) is checked before and after the change; it is rejected only
 
 ## 3. Данные
 
+### Движение данных
+
+```mermaid
+flowchart TB
+  n1("Edit the app settings [EN]")
+  n2("Построение данных схемы")
+  n3("Схема каталога в режимах")
+  n4("Проблемы каталога")
+  n5("Несвязанные фичи")
+  n6("Generate OpenAPI specs [EN]")
+  n7("List interface operations [EN]")
+  n8("Log agent actions [EN]")
+  n9("Reach the app remotely through the relay [EN]")
+  n10("Serve MCP to local agents [EN]")
+  n11("Изменение проектов, сервисов и библиотек")
+  n12("Import services and libraries on first open [EN]")
+  n13("Link code to features [EN]")
+  n14[("Business object [EN] (13)")]
+  n15[("Feature [EN] (17)")]
+  n16[("Project [EN] (14)")]
+  n17[("Поток (10)")]
+  n18[("Workflow [EN] (12)")]
+  n19[("Action log entry [EN]")]
+  n20[("Code link [EN]")]
+  n21[("Component [EN]")]
+  n22[("Interface operation [EN]")]
+  n23[("MCP settings [EN]")]
+  n24[("Validation issue [EN]")]
+  n19 -.-> n1
+  n20 -.-> n13
+  n21 -.-> n6
+  n22 -.-> n7
+  n23 -.-> n9
+  n23 -.-> n10
+  n24 -.-> n2
+  n24 -.-> n3
+  n24 -.-> n4
+  n24 -.-> n5
+  n1 ==> n23
+  n8 ==> n19
+  n11 ==> n21
+  n12 ==> n21
+  n13 ==> n20
+```
+
+*Толстая стрелка: фича пишет объект · пунктирная: фича его читает · (n): объект, который используют n фич, свёрнут*
+
 ### Action log entry [EN] (`action_log_entry`)
 
 *реализовано* · хранимая сущность · Компонент: Core package
@@ -980,7 +1253,7 @@ A data entity of the product: business-objects/<id>.yml [EN]
 | computedBy | `feature[]` — Feature [EN] | features that produce a computed object [EN] |
 | i18n | `translation[]` — Перевод |  |
 
-**Используется в:** Create and edit a business object [EN] (запись), Перевод содержимого каталога (запись), Read the catalog through MCP [EN] (чтение), Import business objects from Prisma [EN] (запись), Show what a change affects [EN] (чтение), Validate the catalog [EN] (чтение)
+**Используется в:** Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), События и потоки (чтение), Create and edit a business object [EN] (запись), Перевод содержимого каталога (запись), Несвязанные фичи (чтение), Read the catalog through MCP [EN] (чтение), Схемы в ТЗ (чтение), Import business objects from Prisma [EN] (запись), Show what a change affects [EN] (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Validate the catalog [EN] (чтение)
 
 ### Field [EN] (`business_object.field`)
 
@@ -1007,7 +1280,7 @@ Link of a code function to a feature: .sync-mapping.json of a catalog [EN]
 | status | `enum<linked\|proposed\|candidate\|stale>` |  |
 | lastSync | `datetime` |  |
 
-**Используется в:** Link code to features [EN] (запись)
+**Используется в:** Link code to features [EN] (запись), Link code to features [EN] (чтение)
 
 ### Component [EN] (`component`)
 
@@ -1055,7 +1328,7 @@ A business capability: features/<context>/<entity>.<action>.yml [EN]
 | screens | `feature.screen[]` — Screen [EN] | screenshots for the spec [EN] |
 | i18n | `translation[]` — Перевод |  |
 
-**Используется в:** Создание и изменение фичи (запись), Граф событий (чтение), Матрица «сущность × действие» (чтение), Планирование и проверка потока (чтение), Перевод содержимого каталога (запись), Read the catalog through MCP [EN] (чтение), Move functions/ folders to features/ [EN] (запись), Link code to features [EN] (запись), Show what a change affects [EN] (чтение), Validate the catalog [EN] (чтение)
+**Используется в:** Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), Создание и изменение фичи (запись), События и потоки (чтение), Вызовы и workflow (чтение), Матрица «сущность × действие» (чтение), Планирование и проверка потока (чтение), Перевод содержимого каталога (запись), Несвязанные фичи (чтение), Read the catalog through MCP [EN] (чтение), Move functions/ folders to features/ [EN] (запись), Схемы в ТЗ (чтение), Link code to features [EN] (запись), Show what a change affects [EN] (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Validate the catalog [EN] (чтение)
 
 ### Acceptance criterion [EN] (`feature.acceptance`)
 
@@ -1218,7 +1491,7 @@ A repository opened in Product Creator; product-creator.yml at its root [EN]
 | tracker | `json?` | issueUrl with {id} [EN] |
 | i18n | `translation[]` — Перевод |  |
 
-**Используется в:** Планирование и проверка потока (чтение), Перевод содержимого каталога (запись), Изменение проектов, сервисов и библиотек (запись), Изменение контекста продукта (запись), Import services and libraries on first open [EN] (запись), Описание внешних систем (запись), Open projects [EN] (чтение), Потоки в ТЗ (чтение)
+**Используется в:** Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), События и потоки (чтение), Планирование и проверка потока (чтение), Перевод содержимого каталога (запись), Изменение проектов, сервисов и библиотек (запись), Изменение контекста продукта (запись), Import services and libraries on first open [EN] (запись), Описание внешних систем (запись), Open projects [EN] (чтение), Схемы в ТЗ (чтение), Потоки в ТЗ (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение)
 
 ### Actor [EN] (`project.actor`)
 
@@ -1287,7 +1560,7 @@ A goal of the product [EN]
 | tickets | `string[]` |  |
 | i18n | `translation[]` — Перевод |  |
 
-**Используется в:** Create and edit a stream [EN] (запись), Планирование и проверка потока (запись), Перевод содержимого каталога (запись), Потоки в ТЗ (чтение)
+**Используется в:** Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), События и потоки (чтение), Create and edit a stream [EN] (запись), Планирование и проверка потока (запись), Перевод содержимого каталога (запись), Схемы в ТЗ (чтение), Потоки в ТЗ (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение)
 
 ### KPI потока (`stream.kpi`)
 
@@ -1334,7 +1607,7 @@ A goal of the product [EN]
 
 *реализовано* · вычисляемый (не хранится) · Компонент: Core package
 
-**Вычисляется в:** Validate the catalog [EN] (`validation.model.validate`)
+**Вычисляется в:** Поиск несвязанных фич и непрочитанных объектов (`validation.link.check`), Validate the catalog [EN] (`validation.model.validate`)
 
 A problem of the model found by validation (not stored; computed) [EN]
 
@@ -1349,7 +1622,7 @@ A problem of the model found by validation (not stored; computed) [EN]
 | file | `string?` |  |
 | component | `component?` — Component [EN] |  |
 
-**Используется в:** Проблемы каталога (чтение)
+**Используется в:** Построение данных схемы (чтение), Схема каталога в режимах (чтение), Проблемы каталога (чтение), Несвязанные фичи (чтение)
 
 ### Workflow [EN] (`workflow`)
 
@@ -1368,7 +1641,7 @@ An ordered sequence of features: workflows/<key>.yml [EN]
 | tickets | `string[]` |  |
 | i18n | `translation[]` — Перевод |  |
 
-**Используется в:** Планирование и проверка потока (чтение), Перевод содержимого каталога (запись), Создание и изменение процесса (запись), Read the catalog through MCP [EN] (чтение), Show what a change affects [EN] (чтение), Validate the catalog [EN] (чтение)
+**Используется в:** Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), События и потоки (чтение), Планирование и проверка потока (чтение), Перевод содержимого каталога (запись), Создание и изменение процесса (запись), Read the catalog through MCP [EN] (чтение), Схемы в ТЗ (чтение), Show what a change affects [EN] (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Validate the catalog [EN] (чтение)
 
 ## 4. Процессы
 
@@ -1439,6 +1712,44 @@ Design checks pass, then the agent bundle and the human spec are generated. [EN]
 | **ST3** Разобрана в задачу | `glitchtip.issue.created` | `youtrack.issue.created` |  | Разработчик, YouTrack |
 | **ST4** Исправлена и выпущена | `youtrack.issue.created` | `github.release.published` |  | Разработчик, CI, GitHub |
 | **ST5** Доставлена пользователю | `github.release.published` | `app.update.installed` | Update the app [EN] (`app.update.install`) |  |
+
+**Схема**
+
+```mermaid
+flowchart TB
+  subgraph s1["От ошибки до исправленного релиза"]
+    direction LR
+    n4["ST1 Поймана и очищена"]
+    n5["ST2 Сгруппирована, стек читаем"]
+    n6["ST3 Разобрана в задачу"]
+    n7["ST4 Исправлена и выпущена"]
+    n8["ST5 Доставлена пользователю"]
+  end
+  n1("Отправка ошибок приложения в GlitchTip")
+  n2("Update the app [EN]")
+  n3[/"Desktop app (Electron)"/]
+  n9{{"GitHub"}}
+  n10{{"GlitchTip"}}
+  n11{{"YouTrack"}}
+  n1 -->|"app.error.reported"| n5
+  n1 -->|"app.error.reported"| n10
+  n3 -->|"app.error.raised"| n4
+  n9 -->|"github.release.published"| n2
+  n9 -->|"github.release.published"| n8
+  n10 -->|"glitchtip.issue.created"| n6
+  n10 -->|"glitchtip.issue.created"| n11
+  n11 -->|"youtrack.issue.created"| n7
+  n11 -->|"youtrack.issue.created"| n9
+  n4 -->|"app.error.reported"| n5
+  n5 -->|"glitchtip.issue.created"| n6
+  n6 -->|"youtrack.issue.created"| n7
+  n7 -->|"github.release.published"| n8
+  n4 -.- n1
+  n5 -.- n10
+  n6 -.- n11
+  n7 -.- n9
+  n8 -.- n2
+```
 
 ## 6. Проблемы
 

@@ -70,6 +70,22 @@
   },
   "usedBy": [
     {
+      "id": "catalog.dataflow.show",
+      "access": "read"
+    },
+    {
+      "id": "catalog.diagram.build",
+      "access": "read"
+    },
+    {
+      "id": "catalog.diagram.show",
+      "access": "read"
+    },
+    {
+      "id": "catalog.flow.show",
+      "access": "read"
+    },
+    {
       "id": "catalog.stream.plan",
       "access": "read"
     },
@@ -98,7 +114,15 @@
       "access": "read"
     },
     {
+      "id": "spec.diagram.render",
+      "access": "read"
+    },
+    {
       "id": "spec.stream.render",
+      "access": "read"
+    },
+    {
+      "id": "validation.link.check",
       "access": "read"
     }
   ],

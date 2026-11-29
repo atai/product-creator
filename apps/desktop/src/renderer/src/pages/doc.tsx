@@ -3,6 +3,7 @@ import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { WorkspaceProjectInfo } from '../../../shared/ipc';
 import { t } from '@/i18n';
+import MermaidDiagram from '@/components/MermaidDiagram';
 
 /**
  * Doc page (PRODUCTCREATOR-35): the human view of the spec generated from the catalog, the same Markdown that
@@ -52,7 +53,19 @@ const md: Components = {
   ul: ({ children }) => <ul className="list-disc pl-6 my-2 space-y-1 text-fg-2">{children}</ul>,
   ol: ({ children }) => <ol className="list-decimal pl-6 my-2 space-y-1 text-fg-2">{children}</ol>,
   blockquote: ({ children }) => <blockquote className="my-3 rounded border-l-4 border-warn-border-strong bg-warn-soft px-4 py-2 text-warn-fg">{children}</blockquote>,
-  code: ({ children }) => <code className="rounded bg-surface-muted px-1 py-0.5 font-mono text-sm">{children}</code>,
+  // ```mermaid blocks are diagrams of the spec (PRODUCTCREATOR-51); other code blocks stay code
+  pre: ({ node, children }) => {
+    const first = node?.children[0];
+    const classes = first?.type === 'element' ? first.properties.className : undefined;
+    if (Array.isArray(classes) && classes.includes('language-mermaid')) return <>{children}</>;
+    return <pre className="my-3 overflow-x-auto rounded bg-surface-muted p-2 font-mono text-sm">{children}</pre>;
+  },
+  code: ({ className, children }) =>
+    className?.includes('language-mermaid') ? (
+      <MermaidDiagram source={String(children).replace(/\n$/, '')} />
+    ) : (
+      <code className="rounded bg-surface-muted px-1 py-0.5 font-mono text-sm">{children}</code>
+    ),
   a: ({ href, children }) => (
     <a href={href} target="_blank" rel="noreferrer" className="text-accent-fg underline">
       {children}

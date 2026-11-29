@@ -222,9 +222,23 @@ Views
 * **Features / Objects / Workflows / Streams** — search, filter, create and edit. A feature page
   shows where it is implemented, the business objects it uses and what depends on it.
 * **Problems** — validation errors and warnings of the catalog (see below), with links to the entries.
-* **Presentation → Graph** — features and the links between them: ``calls`` (solid arrow), consecutive
-  workflow steps (dashed, labelled with the workflow) and events (dotted, emits → consumes). Nodes are
-  sized to their names and laid out in layers along the arrows; features without links are listed below.
+* **Presentation → Graph** — the diagram of the catalog in modes (PRODUCTCREATOR-51); the mode, filters and
+  focus are part of the address:
+
+  - *Events and streams*: who emits each event and who consumes it — features, workflows, external
+    systems, services with runtime events — and every stream as a box of its stages; a dotted line joins a
+    stage to the features, workflows and systems doing its work; an event nobody emits or consumes ends in a
+    flag. *Stream* shows one stream only.
+  - *Data*: a thick arrow from a feature to the object it writes, a dotted one from an object to a feature
+    that reads it. Value objects are inside their entity; an object used by many features is one node with
+    the count — a click expands it.
+  - *Calls and workflows*: ``calls`` (solid) and consecutive workflow steps (dashed).
+  - *Unlinked*: features that nothing links to the product (``feature_unlinked``) and objects written but
+    never read or read but never written, with the reason and a link to fix it. The other modes never draw
+    them; they say how many features they leave out.
+
+  Filters: bounded context, lifecycle (drafts are dashed). Click opens an entry, right click focuses it with
+  its neighbours, hovering lists its problems (red border). **Export PNG / SVG** saves the current view.
 * **Presentation → Matrix** — entity × action coverage per bounded context.
 * **Presentation → Doc** — the specification (ТЗ) generated from the catalog, see :doc:`spec`.
 
@@ -307,6 +321,15 @@ warning from them.
    * - ``object_never_written``
      - warning
      - An entity is read but no feature writes it
+   * - ``object_never_read``
+     - warning
+     - An entity is written but no feature reads it and no read object holds it as a field. A feature that keeps
+       its own state (e.g. code sync and its links) lists the object twice: ``access: write`` and ``access: read``
+   * - ``feature_unlinked``
+     - warning
+     - Nothing links a feature to the rest of the product: no call either way, no workflow step or
+       compensation, no stream stage, no event shared with another feature, workflow, system, service or stream,
+       and no object shared with another feature. Usually a missing ``objects`` entry or event
    * - ``object_unused`` / ``value_unused``
      - warning
      - No feature or field uses the object; no field uses the value object

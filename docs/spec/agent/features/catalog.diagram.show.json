@@ -1,0 +1,561 @@
+{
+  "kind": "feature",
+  "component": "desktop",
+  "feature": {
+    "id": "catalog.diagram.show",
+    "name": "Show the catalog diagram in modes",
+    "bounded_context": "catalog",
+    "entity": "diagram",
+    "action": "show",
+    "lifecycle": "implemented",
+    "description": "One diagram page with modes, each answering one question: events and streams, data through objects, calls and workflows, unlinked features. Shared interactions for every mode.",
+    "calls": [
+      "catalog.flow.show",
+      "catalog.dataflow.show",
+      "catalog.graph.show",
+      "catalog.unlinked.show"
+    ],
+    "source_file": "renderer/src/pages/graph.tsx",
+    "objects": [
+      {
+        "id": "feature",
+        "access": "read"
+      },
+      {
+        "id": "workflow",
+        "access": "read"
+      },
+      {
+        "id": "stream",
+        "access": "read"
+      },
+      {
+        "id": "project",
+        "access": "read"
+      },
+      {
+        "id": "business_object",
+        "access": "read"
+      },
+      {
+        "id": "validation_issue",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "product_owner",
+      "developer",
+      "ai_agent"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "The page has the modes Events and streams, Data, Calls and workflows and Unlinked; the mode is part of the URL",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "A click on a node opens its entry (feature, object, workflow, stream, system, service)",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "Focus on one entry shows it with its direct neighbours; the rest is hidden",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "Filters: bounded context, component, lifecycle (drafts shown as drafts, removed hidden)",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "Every mode has a legend of its node and edge styles",
+        "priority": "must"
+      },
+      {
+        "id": "R6",
+        "text": "An entry with problems (validation issues) is marked on the diagram and the mark lists them",
+        "priority": "should"
+      },
+      {
+        "id": "R7",
+        "text": "The diagram exports to SVG and PNG",
+        "priority": "should"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1"
+        ],
+        "text": "Each mode opens from its URL and shows its own content",
+        "verify": "PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=\"/graph?mode=events\" PC_SMOKE_SCREENSHOT=<png> (development.rst): mode tabs; /graph?mode=data|calls|unlinked open their mode"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R2",
+          "R3"
+        ],
+        "text": "A click opens the entry; focus shows only the entry and its neighbours",
+        "verify": "PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=\"/graph?mode=events&focus=system:glitchtip\" PC_SMOKE_SCREENSHOT=<png> (development.rst): only GlitchTip and its neighbours remain"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R4",
+          "R5"
+        ],
+        "text": "Filters change what is shown; the legend matches the styles used",
+        "verify": "PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=\"/graph?mode=events\" PC_SMOKE_SCREENSHOT=<png> (development.rst): legend matches the drawn styles; filters change the nodes"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R6"
+        ],
+        "text": "A feature with a design issue is marked and the mark names the issue",
+        "verify": "PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=\"/graph?mode=events\" PC_SMOKE_SCREENSHOT=<png> (development.rst): a node with issues has a red border and hover lists them"
+      },
+      {
+        "id": "A5",
+        "covers": [
+          "R7"
+        ],
+        "text": "Exported SVG and PNG show the current view",
+        "verify": "PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=\"/graph?mode=events\" PC_SMOKE_SCREENSHOT=<png> (development.rst): Export PNG / SVG download the view"
+      }
+    ],
+    "decisions": [
+      {
+        "id": "D1",
+        "decision": "Settings of the diagram (mode, filters, focus, zoom) are saved by the screen state of PRODUCTCREATOR-50",
+        "reason": "One place for screen state of all pages",
+        "date": "2026-11-29",
+        "status": "accepted"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "desktop",
+        "file": "renderer/src/pages/business-objects.tsx",
+        "role": "open an object by ?id="
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-51"
+    ],
+    "i18n": {
+      "ru": {
+        "name": "Схема каталога в режимах",
+        "description": "Одна страница схемы с режимами, каждый отвечает на свой вопрос: события и потоки, данные через объекты, вызовы и workflow, несвязанные фичи. Общие действия во всех режимах.",
+        "requirements": {
+          "R1": {
+            "text": "На странице есть режимы «События и потоки», «Данные», «Вызовы и workflow» и «Несвязанные»; режим — часть URL"
+          },
+          "R2": {
+            "text": "Клик по узлу открывает его запись (фичу, объект, workflow, поток, систему, сервис)"
+          },
+          "R3": {
+            "text": "Фокус на записи показывает её и прямых соседей; остальное скрыто"
+          },
+          "R4": {
+            "text": "Фильтры: контекст, компонент, статус (черновики показаны как черновики, удалённые скрыты)"
+          },
+          "R5": {
+            "text": "У каждого режима есть легенда стилей узлов и связей"
+          },
+          "R6": {
+            "text": "Запись с проблемами (замечаниями проверки) помечена на схеме, отметка их перечисляет"
+          },
+          "R7": {
+            "text": "Схема экспортируется в SVG и PNG"
+          }
+        },
+        "acceptance": {
+          "A1": {
+            "text": "Каждый режим открывается по своему URL и показывает своё содержимое"
+          },
+          "A2": {
+            "text": "Клик открывает запись; фокус показывает только запись и её соседей"
+          },
+          "A3": {
+            "text": "Фильтры меняют показанное; легенда соответствует используемым стилям"
+          },
+          "A4": {
+            "text": "Фича с замечанием помечена, отметка называет замечание"
+          },
+          "A5": {
+            "text": "SVG и PNG показывают текущий вид"
+          }
+        },
+        "_source": {
+          "name": "f3700e6b",
+          "description": "92f9f556",
+          "requirements": {
+            "R1": {
+              "text": "5beebd25"
+            },
+            "R2": {
+              "text": "066242f0"
+            },
+            "R3": {
+              "text": "76388d92"
+            },
+            "R4": {
+              "text": "9012e8e7"
+            },
+            "R5": {
+              "text": "8d808cee"
+            },
+            "R6": {
+              "text": "c46abeed"
+            },
+            "R7": {
+              "text": "40a87cef"
+            }
+          },
+          "acceptance": {
+            "A1": {
+              "text": "42f1befa"
+            },
+            "A2": {
+              "text": "bbfbea2b"
+            },
+            "A3": {
+              "text": "37c9f9ff"
+            },
+            "A4": {
+              "text": "317da110"
+            },
+            "A5": {
+              "text": "22e9b31e"
+            }
+          }
+        }
+      }
+    }
+  },
+  "objects": [
+    {
+      "id": "feature",
+      "access": "read",
+      "name": "Feature",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "<bounded_context>.<entity>.<action>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "calls",
+          "type": "feature[]"
+        },
+        {
+          "name": "objects",
+          "type": "feature.object_ref[]",
+          "description": "With access read | write"
+        },
+        {
+          "name": "source_file",
+          "type": "string?"
+        },
+        {
+          "name": "actors",
+          "type": "string[]"
+        },
+        {
+          "name": "requirements",
+          "type": "feature.requirement[]"
+        },
+        {
+          "name": "acceptance",
+          "type": "feature.acceptance[]"
+        },
+        {
+          "name": "constraints",
+          "type": "feature.constraint[]"
+        },
+        {
+          "name": "decisions",
+          "type": "feature.decision[]"
+        },
+        {
+          "name": "open_questions",
+          "type": "feature.question[]"
+        },
+        {
+          "name": "code_refs",
+          "type": "feature.code_ref[]",
+          "description": "component, file, symbol, role"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "screens",
+          "type": "feature.screen[]",
+          "description": "screenshots for the spec"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "access": "read",
+      "name": "Workflow",
+      "fields": [
+        {
+          "name": "workflow",
+          "type": "string",
+          "description": "<context>.<name>"
+        },
+        {
+          "name": "name",
+          "type": "string?"
+        },
+        {
+          "name": "steps",
+          "type": "feature[]"
+        },
+        {
+          "name": "compensations",
+          "type": "json?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "stream",
+      "access": "read",
+      "name": "Stream",
+      "fields": [
+        {
+          "name": "stream",
+          "type": "string",
+          "description": "<context>.<name>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "goal",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "owner",
+          "type": "string?"
+        },
+        {
+          "name": "kpis",
+          "type": "stream.kpi[]"
+        },
+        {
+          "name": "stages",
+          "type": "stream.stage[]"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "project",
+      "access": "read",
+      "name": "Project",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "description": "Stable id, never changes"
+        },
+        {
+          "name": "slug",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "catalogRoot",
+          "type": "string",
+          "description": "Folder of the component catalogs, e.g. docs/product"
+        },
+        {
+          "name": "components",
+          "type": "component[]"
+        },
+        {
+          "name": "vision",
+          "type": "text?"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "G1… with text"
+        },
+        {
+          "name": "actors",
+          "type": "project.actor[]",
+          "description": "id, name, description"
+        },
+        {
+          "name": "glossary",
+          "type": "project.glossary_term[]"
+        },
+        {
+          "name": "systems",
+          "type": "project.system[]"
+        },
+        {
+          "name": "tracker",
+          "type": "json?",
+          "description": "issueUrl with {id}"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "business_object",
+      "access": "read",
+      "name": "Business object",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "fields",
+          "type": "business_object.field[]",
+          "description": "name, type, description"
+        },
+        {
+          "name": "tables",
+          "type": "json?",
+          "description": "Physical tables (from Prisma)"
+        },
+        {
+          "name": "kind",
+          "type": "enum<entity|value|computed>?",
+          "description": "default entity"
+        },
+        {
+          "name": "computedBy",
+          "type": "feature[]",
+          "description": "features that produce a computed object"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "validation_issue",
+      "access": "read",
+      "name": "Validation issue",
+      "fields": [
+        {
+          "name": "severity",
+          "type": "enum<error|warning>"
+        },
+        {
+          "name": "code",
+          "type": "string",
+          "description": "e.g. unknown_feature, duplicate_item_id"
+        },
+        {
+          "name": "kind",
+          "type": "enum<feature|workflow|business_object>"
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Id of the entry with the problem"
+        },
+        {
+          "name": "field",
+          "type": "string?"
+        },
+        {
+          "name": "message",
+          "type": "text"
+        },
+        {
+          "name": "file",
+          "type": "string?"
+        },
+        {
+          "name": "component",
+          "type": "component?"
+        }
+      ]
+    }
+  ],
+  "calledBy": [],
+  "workflows": [],
+  "issues": []
+}

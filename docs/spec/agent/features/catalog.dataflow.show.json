@@ -1,0 +1,458 @@
+{
+  "kind": "feature",
+  "component": "desktop",
+  "feature": {
+    "id": "catalog.dataflow.show",
+    "name": "Show data through objects",
+    "bounded_context": "catalog",
+    "entity": "dataflow",
+    "action": "show",
+    "lifecycle": "implemented",
+    "description": "Mode Data: which features write an object and which read it, feature → object → feature. Hub objects used by many features are collapsed so that the picture stays readable.",
+    "calls": [
+      "catalog.diagram.build"
+    ],
+    "source_file": "renderer/src/pages/graph.tsx",
+    "objects": [
+      {
+        "id": "feature",
+        "access": "read"
+      },
+      {
+        "id": "workflow",
+        "access": "read"
+      },
+      {
+        "id": "stream",
+        "access": "read"
+      },
+      {
+        "id": "project",
+        "access": "read"
+      },
+      {
+        "id": "business_object",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "product_owner",
+      "developer",
+      "ai_agent"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Nodes: features and entities; a write edge goes from a feature to an object, a read edge from an object to a feature, in two styles",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "Value objects are shown inside the entity that holds them, not as nodes",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "An object used by more features than a threshold is collapsed to one node with a count; a click expands it",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "An entity written and never read, or read and never written, is marked",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "Choosing an object shows its writers and readers only",
+        "priority": "should"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2"
+        ],
+        "text": "mcp_settings shows app.settings.edit writing it and mcp.server.serve, mcp.relay.connect reading it",
+        "verify": "PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=\"/graph?mode=data\" PC_SMOKE_SCREENSHOT=<png> (development.rst): app.settings.edit → MCP settings → mcp.server.serve, mcp.relay.connect"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R3",
+          "R5"
+        ],
+        "text": "feature is collapsed by default; expanding it or choosing it shows all its writers and readers",
+        "verify": "PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=\"/graph?mode=data\" PC_SMOKE_SCREENSHOT=<png> (development.rst): Feature (n) is folded; a click expands it"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R4"
+        ],
+        "text": "An object with object_never_read or object_never_written is marked",
+        "verify": "PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=\"/graph?mode=data\" PC_SMOKE_SCREENSHOT=<png> (development.rst): objects with object_never_read/written have a red border"
+      }
+    ],
+    "decisions": [
+      {
+        "id": "D1",
+        "decision": "This mode shows data flow between features; the class diagram of objects (fields, relations, cardinality) is PRODUCTCREATOR-49",
+        "reason": "Two different questions: who changes the data, and how the data is structured",
+        "date": "2026-11-29",
+        "status": "accepted"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-51"
+    ],
+    "i18n": {
+      "ru": {
+        "name": "Данные через объекты",
+        "description": "Режим «Данные»: какие фичи пишут объект и какие читают, фича → объект → фича. Объекты-хабы, которые использует много фич, свёрнуты, чтобы картинка оставалась читаемой.",
+        "requirements": {
+          "R1": {
+            "text": "Узлы: фичи и сущности; связь записи идёт от фичи к объекту, чтения — от объекта к фиче, двумя стилями"
+          },
+          "R2": {
+            "text": "Значения показаны внутри сущности, которая их содержит, а не отдельными узлами"
+          },
+          "R3": {
+            "text": "Объект, который использует больше фич, чем порог, свёрнут в один узел со счётчиком; клик его разворачивает"
+          },
+          "R4": {
+            "text": "Сущность, которую пишут и не читают или читают и не пишут, помечена"
+          },
+          "R5": {
+            "text": "Выбор объекта показывает только его писателей и читателей"
+          }
+        },
+        "acceptance": {
+          "A1": {
+            "text": "mcp_settings показывает, что его пишет app.settings.edit, а читают mcp.server.serve и mcp.relay.connect"
+          },
+          "A2": {
+            "text": "feature по умолчанию свёрнут; разворот или выбор показывает всех его писателей и читателей"
+          },
+          "A3": {
+            "text": "Объект с object_never_read или object_never_written помечен"
+          }
+        },
+        "_source": {
+          "name": "7af7a9be",
+          "description": "8c8d1b0b",
+          "requirements": {
+            "R1": {
+              "text": "9bdfe2b9"
+            },
+            "R2": {
+              "text": "af3cad2d"
+            },
+            "R3": {
+              "text": "63168a99"
+            },
+            "R4": {
+              "text": "09ba9909"
+            },
+            "R5": {
+              "text": "52a68ecb"
+            }
+          },
+          "acceptance": {
+            "A1": {
+              "text": "2597cd56"
+            },
+            "A2": {
+              "text": "4d2c6a83"
+            },
+            "A3": {
+              "text": "a8d6f661"
+            }
+          }
+        }
+      }
+    }
+  },
+  "objects": [
+    {
+      "id": "feature",
+      "access": "read",
+      "name": "Feature",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "<bounded_context>.<entity>.<action>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "calls",
+          "type": "feature[]"
+        },
+        {
+          "name": "objects",
+          "type": "feature.object_ref[]",
+          "description": "With access read | write"
+        },
+        {
+          "name": "source_file",
+          "type": "string?"
+        },
+        {
+          "name": "actors",
+          "type": "string[]"
+        },
+        {
+          "name": "requirements",
+          "type": "feature.requirement[]"
+        },
+        {
+          "name": "acceptance",
+          "type": "feature.acceptance[]"
+        },
+        {
+          "name": "constraints",
+          "type": "feature.constraint[]"
+        },
+        {
+          "name": "decisions",
+          "type": "feature.decision[]"
+        },
+        {
+          "name": "open_questions",
+          "type": "feature.question[]"
+        },
+        {
+          "name": "code_refs",
+          "type": "feature.code_ref[]",
+          "description": "component, file, symbol, role"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "screens",
+          "type": "feature.screen[]",
+          "description": "screenshots for the spec"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "access": "read",
+      "name": "Workflow",
+      "fields": [
+        {
+          "name": "workflow",
+          "type": "string",
+          "description": "<context>.<name>"
+        },
+        {
+          "name": "name",
+          "type": "string?"
+        },
+        {
+          "name": "steps",
+          "type": "feature[]"
+        },
+        {
+          "name": "compensations",
+          "type": "json?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "stream",
+      "access": "read",
+      "name": "Stream",
+      "fields": [
+        {
+          "name": "stream",
+          "type": "string",
+          "description": "<context>.<name>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "goal",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "owner",
+          "type": "string?"
+        },
+        {
+          "name": "kpis",
+          "type": "stream.kpi[]"
+        },
+        {
+          "name": "stages",
+          "type": "stream.stage[]"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "project",
+      "access": "read",
+      "name": "Project",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "description": "Stable id, never changes"
+        },
+        {
+          "name": "slug",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "catalogRoot",
+          "type": "string",
+          "description": "Folder of the component catalogs, e.g. docs/product"
+        },
+        {
+          "name": "components",
+          "type": "component[]"
+        },
+        {
+          "name": "vision",
+          "type": "text?"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "G1… with text"
+        },
+        {
+          "name": "actors",
+          "type": "project.actor[]",
+          "description": "id, name, description"
+        },
+        {
+          "name": "glossary",
+          "type": "project.glossary_term[]"
+        },
+        {
+          "name": "systems",
+          "type": "project.system[]"
+        },
+        {
+          "name": "tracker",
+          "type": "json?",
+          "description": "issueUrl with {id}"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "business_object",
+      "access": "read",
+      "name": "Business object",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "fields",
+          "type": "business_object.field[]",
+          "description": "name, type, description"
+        },
+        {
+          "name": "tables",
+          "type": "json?",
+          "description": "Physical tables (from Prisma)"
+        },
+        {
+          "name": "kind",
+          "type": "enum<entity|value|computed>?",
+          "description": "default entity"
+        },
+        {
+          "name": "computedBy",
+          "type": "feature[]",
+          "description": "features that produce a computed object"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    }
+  ],
+  "calledBy": [
+    "catalog.diagram.show"
+  ],
+  "workflows": [],
+  "issues": []
+}
