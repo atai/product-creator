@@ -1,5 +1,5 @@
 import { getStorage } from '../storage';
-import type { EntityKind } from '../validation/model';
+import { idOf, type EntityKind } from '../validation/model';
 import { rejectInvalidSave } from '../validation/guard';
 
 /**
@@ -77,6 +77,26 @@ export function createGetByIdHandler<T>(
  *   'workflow'
  * );
  */
+/**
+ * Where a save writes: the chosen component (appId), or — when none is chosen ("All apps") — the component the
+ * entry is stored in now. Only a new entry needs a component.
+ */
+export function resolveSaveTarget(
+  storage: Awaited<ReturnType<typeof getStorage>>,
+  kind: EntityKind,
+  id: string,
+  appId: string | undefined
+): { root: string; appId: string } | { error: string } {
+  if (appId) {
+    const app = storage.getAppById(appId);
+    return app?.directory ? { root: app.directory, appId } : { error: 'App not found or directory not configured' };
+  }
+  const root = id ? storage.getEntryRoot(kind, id) : null;
+  const owner = root ? storage.getAllApps().find((a) => a.directory === root)?.id : undefined;
+  if (root && owner) return { root, appId: owner };
+  return { error: `Choose the app (component) for the new ${kind.replace('_', ' ')}: it is not stored anywhere yet` };
+}
+
 export function createSaveHandler<T>(
   saver: (
     storage: Awaited<ReturnType<typeof getStorage>>,
@@ -100,24 +120,13 @@ export function createSaveHandler<T>(
         );
       }
 
-      if (!appId) {
-        return Response.json(
-          { error: 'App ID is required' },
-          { status: 400 }
-        );
-      }
-
       const storage = await getStorage();
-      const app = storage.getAppById(appId);
-      if (!app || !app.directory) {
-        return Response.json(
-          { error: 'App not found or directory not configured' },
-          { status: 400 }
-        );
-      }
+      // without a kind there is no stored entry to fall back to: the component must be chosen
+      const target = validateAs ? resolveSaveTarget(storage, validateAs, idOf(validateAs, entity), appId) : resolveSaveTarget(storage, 'feature', '', appId);
+      if ('error' in target) return Response.json({ error: target.error }, { status: 400 });
 
-      const targetRoot = app.directory;
-      const rejected = validateAs ? rejectInvalidSave(storage, validateAs, entity, appId) : null;
+      const targetRoot = target.root;
+      const rejected = validateAs ? rejectInvalidSave(storage, validateAs, entity, target.appId) : null;
       if (rejected) return rejected;
       const result = await saver(storage, entity as T, targetRoot);
 

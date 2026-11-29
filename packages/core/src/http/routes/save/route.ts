@@ -3,6 +3,7 @@ import { validators } from '../../../validation/schemas';
 import logger from '../../../logger';
 import { Feature } from '../../../types';
 import { rejectInvalidSave } from '../../../validation/guard';
+import { resolveSaveTarget } from '../../handlers';
 
 const validate = validators.feature;
 
@@ -22,26 +23,15 @@ export async function POST(request: Request) {
       fullData: JSON.stringify(data)
     });
 
-    // Validate appId is provided and get directory from app
-    if (!appId) {
-      logger.warn('App ID not provided');
-      return Response.json(
-        { error: 'App ID is required' },
-        { status: 400 }
-      );
-    }
-
+    // the chosen app, or — with "All apps" — the component the feature is stored in now
     const storage = await getStorage();
-    const app = storage.getAppById(appId);
-    if (!app || !app.directory) {
-      logger.warn('App not found or directory missing', { appId });
-      return Response.json(
-        { error: 'App not found or directory not configured' },
-        { status: 400 }
-      );
+    const target = resolveSaveTarget(storage, 'feature', typeof data.id === 'string' ? data.id : '', appId);
+    if ('error' in target) {
+      logger.warn('No component to save into', { appId, id: data.id });
+      return Response.json({ error: target.error }, { status: 400 });
     }
 
-    const targetRoot = app.directory;
+    const targetRoot = target.root;
 
     // Validate
     const valid = validate(data);
@@ -70,7 +60,7 @@ export async function POST(request: Request) {
     }
 
     // References, duplicates and the other model rules (PRODUCTCREATOR-29)
-    const rejected = rejectInvalidSave(storage, 'feature', data, appId);
+    const rejected = rejectInvalidSave(storage, 'feature', data, target.appId);
     if (rejected) return rejected;
 
     const existing = storage.getFeatureById(data.id);

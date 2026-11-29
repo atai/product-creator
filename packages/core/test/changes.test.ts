@@ -275,3 +275,20 @@ describe('creation and change dates (catalog.entry.stamp)', () => {
     expect(JSON.parse(files['agent/features/orders.order.create.json']).feature).toMatchObject({ created: '2026-11-29T08:00:00Z', updated: '2026-11-29T10:30:00Z' });
   });
 });
+
+// regression: with "All apps" (no appId) an existing entry is saved where it is stored
+describe('saving without a chosen app', () => {
+  it('an existing workflow and feature are saved into their component; a new one asks for the app', async () => {
+    write(path.relative(root, path.join(catalog, 'workflows/orders.flow.yml')), 'workflow: orders.flow\nname: Flow\nlifecycle: implemented\nsteps:\n  - orders.order.create\n');
+    await load();
+    const workflow = { workflow: 'orders.flow', name: 'Order flow', lifecycle: 'implemented', steps: ['orders.order.create', 'orders.order.notify'] };
+    const saved = await post('/api/save-workflow', { workflow });
+    expect(saved.body).toEqual({ success: true });
+    expect(fs.readFileSync(path.join(catalog, 'workflows/orders.flow.yml'), 'utf8')).toContain('name: Order flow');
+    const feature = { ...(await getStorage()).getFeatureById('orders.order.create'), description: 'saved without an app' };
+    expect(await post('/api/save', { data: feature })).toMatchObject({ status: 200 });
+    expect(fs.readFileSync(featureFile('orders.order.create'), 'utf8')).toContain('saved without an app');
+    const fresh = await post('/api/save-workflow', { workflow: { ...workflow, workflow: 'orders.other' } });
+    expect(fresh).toMatchObject({ status: 400, body: { error: expect.stringContaining('Choose the app') } });
+  });
+});
