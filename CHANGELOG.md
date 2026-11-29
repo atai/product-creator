@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-29
+
+### Added
+- Add i18n field to business objects and features ([418a457](https://github.com/atai/product-creator/commit/418a45745319b57fb42b3d92182f7b06bdfeab89))
+
+### Changed
+- PRODUCTCREATOR-59 Creation and change dates of catalog entries ([1b351f1](https://github.com/atai/product-creator/commit/1b351f1f48efe93532009cb38c14b76ff02c9648))
+- PRODUCTCREATOR-44 Changes of existing entries: plan, check, implement, spec, MCP and UI; PRODUCTCREATOR-47 change lifecycle stream ([84a79ba](https://github.com/atai/product-creator/commit/84a79ba2b34e9c22646517cbd743c34725019ae3))
+- PRODUCTCREATOR-51 Catalog diagram in modes (events and streams, data, calls, unlinked) and Mermaid diagrams in the spec ([611b8cc](https://github.com/atai/product-creator/commit/611b8cc17ac8e3c03d13010057fd8f1caaf2da51))
+- PRODUCTCREATOR-26 Error stream implemented; spec regenerated. ([9025944](https://github.com/atai/product-creator/commit/9025944d1fe1c1032fcbe70cfb40484336743ecc))
+
 ## [0.3.1] - 2026-11-29
 
 ### Changed
