@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ErrorEvent } from '@sentry/electron/renderer';
 import {
+  appPath,
   DATA_COLLECTION,
   errorReportingMode,
   EXCLUDED_MAIN_INTEGRATIONS,
@@ -81,6 +82,20 @@ describe('error reporting scrubber', () => {
     ).toEqual({ category: 'electron.net', data: { method: 'GET', url: 'https://relay.example/x', status_code: 200 } });
     const event = { type: undefined, breadcrumbs: [{ category: 'console', message: 'x' }, { category: 'ui.click', message: 'button pcmcp_tok' }] } as ErrorEvent;
     expect(scrubEvent(event).breadcrumbs).toEqual([{ category: 'ui.click', message: `button ${FILTERED}` }]);
+  });
+
+  it('keeps files of the app as app:/// paths, also when the app is installed in a home folder', () => {
+    expect(appPath('file:///Users/alice/Applications/Product Creator.app/Contents/Resources/app.asar/out/renderer/assets/index-x.js')).toBe('app:///out/renderer/assets/index-x.js');
+    expect(appPath('C:\\Users\\carol\\AppData\\Local\\Programs\\product-creator\\resources\\app.asar\\out\\main\\index.js')).toBe('app:///out/main/index.js');
+    const event = {
+      type: undefined,
+      exception: { values: [{ type: 'Error', value: 'x', stacktrace: { frames: [{ filename: 'file:///Users/alice/Product Creator.app/Contents/Resources/app.asar/out/renderer/assets/index-x.js' }] } }] },
+      debug_meta: { images: [{ type: 'sourcemap', code_file: 'file:///Users/alice/Product Creator.app/Contents/Resources/app.asar/out/renderer/assets/index-x.js', debug_id: 'd1' }] },
+    } as ErrorEvent;
+    const out = scrubEvent(event);
+    expect(out.exception?.values?.[0]?.stacktrace?.frames?.[0]?.filename).toBe('app:///out/renderer/assets/index-x.js');
+    expect(out.debug_meta?.images?.[0]).toEqual({ type: 'sourcemap', code_file: 'app:///out/renderer/assets/index-x.js', debug_id: 'd1' });
+    expect(JSON.stringify(out)).not.toContain('alice');
   });
 
   it('cuts a hash route URL', () => {

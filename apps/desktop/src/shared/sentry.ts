@@ -103,12 +103,26 @@ function scrubDeep(value: unknown, depth = 0): unknown {
   return out;
 }
 
+/**
+ * A file of the app itself becomes `app:///<path inside app.asar>` (`app:///out/renderer/assets/index-x.js`):
+ * the install folder can be inside the user's home (Windows: C:\Users\<name>\AppData\Local\Programs), and
+ * GlitchTip matches frames to source maps (debug ids) by this path, so it must not be scrubbed away.
+ */
+export function appPath(path: string): string {
+  const match = /^(?:file:\/\/)?.*?[\\/]app\.asar(?:\.unpacked)?[\\/](.*)$/i.exec(path);
+  return match ? `app:///${(match[1] ?? '').replace(/\\/g, '/')}` : path;
+}
+
+function scrubPath(path: string): string {
+  return scrubText(appPath(path));
+}
+
 function scrubFrame(frame: StackFrame): StackFrame {
   const { vars: _vars, pre_context: _pre, context_line: _line, post_context: _post, ...rest } = frame;
   return {
     ...rest,
-    ...(rest.filename ? { filename: scrubText(rest.filename) } : {}),
-    ...(rest.abs_path ? { abs_path: scrubText(rest.abs_path) } : {}),
+    ...(rest.filename ? { filename: scrubPath(rest.filename) } : {}),
+    ...(rest.abs_path ? { abs_path: scrubPath(rest.abs_path) } : {}),
     ...(rest.module ? { module: scrubText(rest.module) } : {}),
   };
 }
@@ -158,6 +172,12 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent {
   if (out.contexts) out.contexts = scrubDeep(out.contexts) as ErrorEvent['contexts'];
   if (out.tags) out.tags = scrubDeep(out.tags) as ErrorEvent['tags'];
   if (out.transaction) out.transaction = scrubUrl(out.transaction);
+  if (out.debug_meta?.images) {
+    out.debug_meta = {
+      ...out.debug_meta,
+      images: out.debug_meta.images.map((image) => ('code_file' in image && typeof image.code_file === 'string' ? { ...image, code_file: scrubPath(image.code_file) } : image)),
+    };
+  }
   return out;
 }
 
