@@ -1,14 +1,24 @@
 import { getStorage } from '../../../storage';
 import logger from '../../../logger';
 import { parsePlanChanges, planIssues } from '../../../validation/plan';
+import { checkPlanIntoChange, parseChangeTarget } from '../../../change/write';
 
-/** POST /api/validate-plan { changes: [{ kind, op?, data?, id?, component? }] }: issues the changes would add; nothing is written */
+/**
+ * POST /api/validate-plan { changes: [{ kind, op?, data?, id?, component? }], change? }: issues the changes would
+ * add; nothing is written. With `change` the plan is checked as written into that change, against the planned
+ * model (the catalog with the other changes applied) (PRODUCTCREATOR-44).
+ */
 export async function POST(request: Request) {
   try {
-    const parsed = parsePlanChanges(await request.json());
+    const body = await request.json();
+    const parsed = parsePlanChanges(body);
     if ('error' in parsed) return Response.json({ error: parsed.error }, { status: 400 });
+    const target = parseChangeTarget(body);
+    if ('error' in target) return Response.json({ error: target.error }, { status: 400 });
     const storage = await getStorage();
-    return Response.json(planIssues(storage.modelSnapshot(), parsed.changes));
+    if (!target.target) return Response.json(planIssues(storage.modelSnapshot(), parsed.changes));
+    const result = checkPlanIntoChange(storage, parsed.changes, target.target);
+    return 'error' in result ? Response.json(result, { status: 400 }) : Response.json(result);
   } catch (error) {
     logger.error('Failed to validate a plan', { error });
     return Response.json({ error: 'Internal server error' }, { status: 500 });

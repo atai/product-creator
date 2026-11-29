@@ -39,12 +39,34 @@ function actorNames(spec: SpecModel, ids: string[] | undefined): string {
   return (ids ?? []).map((id) => names.get(id) ?? id).join(', ');
 }
 
+/** GitHub-style anchor of a heading: lower case, punctuation dropped, spaces → hyphens */
+export function headingAnchor(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s-]/gu, '')
+    .trim()
+    .replace(/\s/g, '-');
+}
+
+/** `*Pending change: [X](#…)*` lines for an entry with pending changes (PRODUCTCREATOR-44) */
+function pendingLines(spec: SpecModel, m: Messages, kind: string, id: string): string[] {
+  const ids = spec.pending[`${kind}:${id}`];
+  if (!ids?.length) return [];
+  return ['', `*${m.pendingChange}: ${ids.map((c) => `[${c}](#${headingAnchor(changeHeading(spec, c))})`).join(', ')}*`];
+}
+
+function changeHeading(spec: SpecModel, id: string): string {
+  const c = spec.changes.find((x) => x.data.change === id);
+  return `${id}: ${c?.data.name ?? id}`;
+}
+
 function featureSection(spec: SpecModel, m: Messages, entry: SpecFeature): string[] {
   const f = forAudience(entry.data, featureSchema, 'human') as Partial<Feature>;
   const out: string[] = ['', `#### ${cell(f.name)} (\`${entry.data.id}\`)`, ''];
   const meta = [`*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle}*`, `${m.component}: ${entry.component.name}`];
   if (f.tickets?.length) meta.push(`${m.tickets}: ${tickets(spec, f.tickets)}`);
   out.push(meta.join(' · '));
+  out.push(...pendingLines(spec, m, 'feature', entry.data.id));
   if (f.description) out.push('', f.description);
   if (f.actors?.length) out.push('', `**${m.actors}:** ${actorNames(spec, f.actors)}`);
   if (f.requirements?.length) {
@@ -108,7 +130,7 @@ export function renderHuman(spec: SpecModel, m: Messages): string {
   const agreed = spec.features.filter((f) => f.data.lifecycle !== 'draft');
   const drafts = spec.features.filter((f) => f.data.lifecycle === 'draft');
   const featureName = new Map(spec.features.map((f) => [f.data.id, f.data.name]));
-  const sections = [m.product, m.features, m.data, m.workflows, m.streams, ...(drafts.length ? [m.drafts] : []), m.problems];
+  const sections = [m.product, m.features, m.data, m.workflows, m.streams, ...(spec.changes.length ? [m.changes] : []), ...(drafts.length ? [m.drafts] : []), m.problems];
   const status = spec.counts.errors ? m.statusErrors(spec.counts.errors, spec.counts.warnings) : spec.counts.warnings ? m.statusWarnings(spec.counts.warnings) : spec.counts.infos ? m.statusHints(spec.counts.infos) : m.statusClean;
 
   // errors and warnings are a highlighted block; a clean model (hints at most) is a plain line
@@ -169,6 +191,7 @@ export function renderHuman(spec: SpecModel, m: Messages): string {
   for (const entry of spec.objects) {
     const o = forAudience(entry.data, businessObjectSchema, 'human') as Partial<BusinessObject>;
     out.push('', `### ${cell(o.name)} (\`${entry.data.id}\`)`, '', `*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle}* · ${m.objectKind[kindOf(entry.data)]} · ${m.component}: ${entry.component.name}`);
+    out.push(...pendingLines(spec, m, 'business_object', entry.data.id));
     if (o.computedBy?.length) out.push('', `**${m.computedBy}:** ${o.computedBy.map((id) => `${featureName.get(id) ?? id} (\`${id}\`)`).join(', ')}`);
     if (o.tickets?.length) out.push('', `${m.tickets}: ${tickets(spec, o.tickets)}`);
     if (o.description) out.push('', o.description);
@@ -185,6 +208,7 @@ export function renderHuman(spec: SpecModel, m: Messages): string {
   for (const entry of spec.workflows) {
     const w = forAudience(entry.data, workflowSchema, 'human') as Partial<Workflow>;
     out.push('', `### ${cell(w.name ?? entry.data.workflow)} (\`${entry.data.workflow}\`)`, '', `*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle ?? '?'}*`);
+    out.push(...pendingLines(spec, m, 'workflow', entry.data.workflow));
     if (w.tickets?.length) out.push('', `${m.tickets}: ${tickets(spec, w.tickets)}`);
     if (w.description) out.push('', w.description);
     if (w.steps?.length) {
@@ -207,6 +231,7 @@ export function renderHuman(spec: SpecModel, m: Messages): string {
     const meta = [`*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle ?? '?'}*`, `${m.component}: ${entry.component.name}`];
     if (st.tickets?.length) meta.push(`${m.tickets}: ${tickets(spec, st.tickets)}`);
     out.push('', `### ${cell(st.name ?? entry.data.stream)} (\`${entry.data.stream}\`)`, '', meta.join(' · '));
+    out.push(...pendingLines(spec, m, 'stream', entry.data.stream));
     if (st.goal) out.push('', `**${m.goal}:** ${cell(st.goal)}`);
     if (st.description) out.push('', st.description);
     if (st.kpis?.length) {
@@ -228,6 +253,36 @@ export function renderHuman(spec: SpecModel, m: Messages): string {
     out.push(...issueLines(m, entry.issues));
   }
   if (!spec.streams.length) out.push('', m.none);
+
+  // planned changes (PRODUCTCREATOR-44): per change and entry, what is added, removed and changed
+  if (spec.changes.length) {
+    h2(m.changes);
+    out.push('', `*${m.changesNote}*`);
+    const label = (field: string) => `\`${field}\``;
+    for (const c of spec.changes) {
+      const meta = [`*${m.lifecycle[c.data.lifecycle as keyof typeof m.lifecycle] ?? c.data.lifecycle}*`, `${m.component}: ${c.component.name}`];
+      if (c.data.tickets?.length) meta.push(`${m.tickets}: ${tickets(spec, c.data.tickets)}`);
+      out.push('', `### ${cell(changeHeading(spec, c.data.change))}`, '', meta.join(' · '));
+      if (c.data.description) out.push('', c.data.description);
+      for (const e of c.entries) {
+        const name = String(e.proposed?.name ?? e.current?.name ?? e.id);
+        const state = e.op === 'delete' ? m.entryRemoved : e.isNew ? m.entryNew : m.entryChanged;
+        out.push('', `**${m.entryKind[e.kind]} ${cell(name)}** (\`${e.id}\`) — ${state}`);
+        if (e.stale) out.push('', `> ${m.staleEntry}`);
+        if (e.op === 'delete' || e.isNew) {
+          if (e.isNew && e.proposed?.description) out.push('', cell(String(e.proposed.description)));
+          continue;
+        }
+        const lines = [
+          ...e.diff.added.map((d) => `- ${m.added}: ${label(d.field)}${d.key ? ` **${cell(d.key)}**` : ''}${d.text ? ` ${cell(d.text)}` : ''}`),
+          ...e.diff.removed.map((d) => `- ${m.removedItems}: ${label(d.field)}${d.key ? ` **${cell(d.key)}**` : ''}${d.text ? ` ${cell(d.text)}` : ''}`),
+          ...e.diff.changed.map((d) => `- ${m.changedItems}: ${label(d.field)}${d.key ? ` **${cell(d.key)}**` : ''}: ${cell(d.from) || '—'} → ${cell(d.to) || '—'}`),
+        ];
+        if (lines.length) out.push('', ...lines);
+      }
+      out.push(...issueLines(m, c.issues));
+    }
+  }
 
   if (drafts.length) {
     h2(m.drafts);

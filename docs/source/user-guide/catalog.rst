@@ -96,6 +96,51 @@ enforce them come with the design checks (`PRODUCTCREATOR-34
      - Gone from the code, kept for history
      - Nothing may reference it. Left out of specs, the graph and the matrix.
 
+.. _changes:
+
+Changes of existing entries
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The lifecycle belongs to a whole entry, so new work on an entry that is already ``approved`` or
+``implemented`` is planned as a **change** (`PRODUCTCREATOR-44
+<https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44>`_): ``changes/<id>.yml`` in a component catalog holds the
+proposed versions of the entries it touches (features, business objects, workflows, streams; new ones and
+removals too) and goes ``draft → approved → implemented`` on its own. The entries stay as they are — an
+implemented feature stays implemented — until the change is implemented. One change per task; its id is
+usually the ticket key.
+
+.. code-block:: yaml
+
+   change: PRODUCTCREATOR-47
+   name: Catalog change lifecycle as a stream
+   lifecycle: draft
+   tickets: [PRODUCTCREATOR-47]
+   entries:
+     - kind: feature
+       id: mcp.plan.check
+       op: upsert            # or delete
+       base: 3f2a91c0e4b7    # fingerprint of the entry when it was proposed
+       data: { ... }         # the full proposed entry
+     - kind: stream
+       id: catalog.change_lifecycle
+       component: <component id>   # where a new entry goes
+       data: { ... }
+
+* **Plan into a change**: MCP ``apply_plan`` / ``validate_plan`` with ``change`` (an id, or id, name,
+  description, tickets), or ``POST /api/apply-plan`` with ``change``. A plan is checked against the
+  *planned model*: the catalog with the other draft and approved changes applied.
+* **Checks** (shown on the change, in *Problems* and in the spec): what the change brings to the planned
+  model (the same model and design checks, at most warnings while the change is a draft);
+  ``change_stale`` — the entry was edited after the proposal (the proposal would overwrite the edit:
+  propose it again); ``change_conflict`` — two changes propose the same entry;
+  ``change_unknown_entry`` — a removal or an edit of an entry that does not exist.
+* **Review**: **Changes** lists the changes; a change page shows per entry what is added, removed and
+  changed, and has *Approve*, *Back to draft*, *Drop* and *Implement*. An entry with a pending change shows
+  a banner with a link.
+* **Implement** (when the code is done): the proposed versions are written into the entries at once (or
+  nothing is written), and the change becomes ``implemented`` and stays as the record of what changed. A
+  draft, stale or conflicting change is refused.
+
 .. _feature-spec:
 
 Spec of a feature

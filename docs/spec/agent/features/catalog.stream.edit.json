@@ -14,7 +14,23 @@
       {
         "id": "stream",
         "access": "write"
+      },
+      {
+        "id": "feature",
+        "access": "read"
+      },
+      {
+        "id": "workflow",
+        "access": "read"
+      },
+      {
+        "id": "project",
+        "access": "read"
       }
+    ],
+    "actors": [
+      "ai_agent",
+      "product_owner"
     ],
     "requirements": [
       {
@@ -24,6 +40,30 @@
       {
         "id": "R2",
         "text": "A stage runs existing workflows and waits for events something emits"
+      },
+      {
+        "id": "R3",
+        "text": "A stream has id like a workflow, name, goal, description, lifecycle, owner, tickets, KPIs (K1…) and stages (ST1…) with entry and exit events, features, workflows and performers (actor or system)"
+      },
+      {
+        "id": "R4",
+        "text": "validate_plan and apply_plan take streams; a save that adds an error is rejected"
+      },
+      {
+        "id": "R5",
+        "text": "Unknown stage features, workflows and performers, duplicate stream ids, repeated KPI or stage ids are reported"
+      },
+      {
+        "id": "R6",
+        "text": "A stage using removed, draft or deprecated features or workflows is reported like a workflow step"
+      },
+      {
+        "id": "R7",
+        "text": "Texts of a stream are translatable and checked for staleness"
+      },
+      {
+        "id": "R8",
+        "text": "The stream form edits every field, keeps unknown ones, and has language tabs"
       }
     ],
     "acceptance": [
@@ -35,6 +75,33 @@
         ],
         "text": "Stream schema, unknown workflows and unknown stage events are reported",
         "verify": "pnpm --filter @pc/core test design"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R3",
+          "R5",
+          "R6",
+          "R7"
+        ],
+        "text": "Schema, references, lifecycle and translation checks of streams",
+        "verify": "pnpm --filter @pc/core test streams"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R4"
+        ],
+        "text": "An agent applies a plan with a stream; a stream with an unknown feature is rejected",
+        "verify": "pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R8"
+        ],
+        "text": "The stream form has no hard-coded texts and its catalogs are complete",
+        "verify": "pnpm --filter desktop test i18n"
       }
     ],
     "decisions": [
@@ -43,6 +110,13 @@
         "decision": "Streams stay and are validated: schema, stage workflows, stage events",
         "reason": "They describe the business process the workflows serve",
         "date": "2026-11-28"
+      },
+      {
+        "id": "D2",
+        "decision": "The stream schema is rewritten without migration; rules.unique_function_per_stage is removed",
+        "reason": "No project has streams; the rule was never checked",
+        "date": "2026-11-28",
+        "status": "accepted"
       }
     ],
     "code_refs": [
@@ -50,12 +124,108 @@
         "component": "desktop",
         "file": "renderer/src/pages/streams-id.tsx",
         "role": "UI"
+      },
+      {
+        "component": "core",
+        "file": "validation/model.ts",
+        "role": "references"
+      },
+      {
+        "component": "core",
+        "file": "validation/plan.ts",
+        "role": "plans"
+      },
+      {
+        "component": "core",
+        "file": "validation/design.ts",
+        "role": "stream checks"
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-7",
-      "PRODUCTCREATOR-34"
-    ]
+      "PRODUCTCREATOR-34",
+      "PRODUCTCREATOR-43",
+      "PRODUCTCREATOR-7"
+    ],
+    "i18n": {
+      "ru": {
+        "requirements": {
+          "R3": {
+            "text": "У потока есть id как у процесса, название, цель, описание, статус, владелец, задачи, KPI (K1…) и этапы (ST1…) с событиями входа и выхода, фичами, процессами и исполнителями (участник или система)"
+          },
+          "R4": {
+            "text": "validate_plan и apply_plan принимают потоки; сохранение, которое добавляет ошибку, отклоняется"
+          },
+          "R5": {
+            "text": "Неизвестные фичи, процессы и исполнители этапов, повторные id потоков, повторные id KPI и этапов обнаруживаются"
+          },
+          "R6": {
+            "text": "Этап, использующий удалённые, черновые или устаревшие фичи и процессы, обнаруживается так же, как шаг процесса"
+          },
+          "R7": {
+            "text": "Тексты потока переводятся и проверяются на устаревание"
+          },
+          "R8": {
+            "text": "Форма потока редактирует все поля, сохраняет неизвестные и имеет вкладки языков"
+          }
+        },
+        "acceptance": {
+          "A2": {
+            "text": "Проверки схемы, ссылок, статусов и переводов потоков"
+          },
+          "A3": {
+            "text": "Агент применяет план с потоком; поток с неизвестной фичей отклоняется"
+          },
+          "A4": {
+            "text": "В форме потока нет текстов, вписанных в код, а каталоги полны"
+          }
+        },
+        "decisions": {
+          "D2": {
+            "decision": "Схема потока переписана без миграции; rules.unique_function_per_stage убран",
+            "reason": "Ни в одном проекте нет потоков; правило никогда не проверялось"
+          }
+        },
+        "_source": {
+          "requirements": {
+            "R3": {
+              "text": "aaddb554"
+            },
+            "R4": {
+              "text": "10a99507"
+            },
+            "R5": {
+              "text": "62ff011c"
+            },
+            "R6": {
+              "text": "d92aa45a"
+            },
+            "R7": {
+              "text": "19b5f9c7"
+            },
+            "R8": {
+              "text": "ca0b4e96"
+            }
+          },
+          "acceptance": {
+            "A2": {
+              "text": "52c1a87f"
+            },
+            "A3": {
+              "text": "3e4bbac5"
+            },
+            "A4": {
+              "text": "7e372038"
+            }
+          },
+          "decisions": {
+            "D2": {
+              "decision": "1f9ceaec",
+              "reason": "9202ba62"
+            }
+          }
+        }
+      }
+    }
   },
   "objects": [
     {
@@ -99,6 +269,189 @@
         {
           "name": "tickets",
           "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "feature",
+      "access": "read",
+      "name": "Feature",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "<bounded_context>.<entity>.<action>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "calls",
+          "type": "feature[]"
+        },
+        {
+          "name": "objects",
+          "type": "feature.object_ref[]",
+          "description": "With access read | write"
+        },
+        {
+          "name": "source_file",
+          "type": "string?"
+        },
+        {
+          "name": "actors",
+          "type": "string[]"
+        },
+        {
+          "name": "requirements",
+          "type": "feature.requirement[]"
+        },
+        {
+          "name": "acceptance",
+          "type": "feature.acceptance[]"
+        },
+        {
+          "name": "constraints",
+          "type": "feature.constraint[]"
+        },
+        {
+          "name": "decisions",
+          "type": "feature.decision[]"
+        },
+        {
+          "name": "open_questions",
+          "type": "feature.question[]"
+        },
+        {
+          "name": "code_refs",
+          "type": "feature.code_ref[]",
+          "description": "component, file, symbol, role"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "screens",
+          "type": "feature.screen[]",
+          "description": "screenshots for the spec"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "access": "read",
+      "name": "Workflow",
+      "fields": [
+        {
+          "name": "workflow",
+          "type": "string",
+          "description": "<context>.<name>"
+        },
+        {
+          "name": "name",
+          "type": "string?"
+        },
+        {
+          "name": "steps",
+          "type": "feature[]"
+        },
+        {
+          "name": "compensations",
+          "type": "json?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "project",
+      "access": "read",
+      "name": "Project",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "description": "Stable id, never changes"
+        },
+        {
+          "name": "slug",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "catalogRoot",
+          "type": "string",
+          "description": "Folder of the component catalogs, e.g. docs/product"
+        },
+        {
+          "name": "components",
+          "type": "component[]"
+        },
+        {
+          "name": "vision",
+          "type": "text?"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "G1… with text"
+        },
+        {
+          "name": "actors",
+          "type": "project.actor[]",
+          "description": "id, name, description"
+        },
+        {
+          "name": "glossary",
+          "type": "project.glossary_term[]"
+        },
+        {
+          "name": "systems",
+          "type": "project.system[]"
+        },
+        {
+          "name": "tracker",
+          "type": "json?",
+          "description": "issueUrl with {id}"
         },
         {
           "name": "i18n",

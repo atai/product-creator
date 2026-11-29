@@ -18,6 +18,7 @@ export default function Header() {
     '/matrix',
     '/workflows',
     '/streams',
+    '/changes',
     '/business-objects',
     '/features',
     '/doc',
@@ -130,6 +131,7 @@ export default function Header() {
                 { label: t('nav.workflows'), path: '/workflows' },
                 { label: t('nav.features'), path: '/features' },
                 { label: t('nav.streams'), path: '/streams' },
+                { label: t('nav.changes'), path: '/changes' },
                 { label: t('nav.interfaces'), path: '/interfaces' },
                 { label: t('nav.problems'), path: '/problems' },
               ].map((item) => (

@@ -3,6 +3,7 @@ import featureSchema from '../../schema/feature.schema.json';
 import workflowSchema from '../../schema/workflow.schema.json';
 import businessObjectSchema from '../../schema/business-object.schema.json';
 import streamSchema from '../../schema/stream.schema.json';
+import changeSchema from '../../schema/change.schema.json';
 
 /**
  * One Ajv instance for all catalog schemas (model validation, save routes, MCP).
@@ -20,6 +21,10 @@ export const catalogSchemas: Record<SchemaKind, object> = {
   business_object: businessObjectSchema,
   stream: streamSchema,
 };
+
+/** A change (PRODUCTCREATOR-44) is not an entry kind: it holds proposed entries of the kinds above */
+export { changeSchema };
+export const validateChange: ValidateFunction = ajv.compile(changeSchema);
 
 export const validators: Record<SchemaKind, ValidateFunction> = {
   feature: ajv.compile(featureSchema),

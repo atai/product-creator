@@ -56,6 +56,18 @@ export interface Messages {
   systems: string;
   components: string;
   runtimeEvents: string;
+  /** Changes (PRODUCTCREATOR-44) */
+  changes: string;
+  changesNote: string;
+  pendingChange: string;
+  entryKind: Record<'feature' | 'business_object' | 'workflow' | 'stream', string>;
+  entryNew: string;
+  entryRemoved: string;
+  entryChanged: string;
+  added: string;
+  removedItems: string;
+  changedItems: string;
+  staleEntry: string;
   /** Diagrams (PRODUCTCREATOR-51) */
   eventsDiagram: string;
   dataDiagram: string;
@@ -141,6 +153,17 @@ const en: Messages = {
   systems: 'External systems',
   components: 'Components',
   runtimeEvents: 'Runtime events',
+  changes: 'Changes',
+  changesNote: 'Planned changes of entries that exist or are new: the entries above show the current state until a change is implemented.',
+  pendingChange: 'Pending change',
+  entryKind: { feature: 'Feature', business_object: 'Business object', workflow: 'Workflow', stream: 'Stream' },
+  entryNew: 'new',
+  entryRemoved: 'removed',
+  entryChanged: 'changed',
+  added: 'Added',
+  removedItems: 'Removed',
+  changedItems: 'Changed',
+  staleEntry: 'The entry was edited after this proposal: the change must be proposed again.',
   eventsDiagram: 'Events and streams',
   dataDiagram: 'Data flow',
   streamDiagram: 'Diagram',
@@ -223,6 +246,17 @@ const ru: Messages = {
   systems: 'Внешние системы',
   components: 'Компоненты',
   runtimeEvents: 'События процесса',
+  changes: 'Изменения',
+  changesNote: 'Запланированные изменения существующих и новых записей: разделы выше показывают текущее состояние, пока изменение не реализовано.',
+  pendingChange: 'Ожидающее изменение',
+  entryKind: { feature: 'Фича', business_object: 'Бизнес-объект', workflow: 'Workflow', stream: 'Поток' },
+  entryNew: 'новая запись',
+  entryRemoved: 'удаляется',
+  entryChanged: 'изменяется',
+  added: 'Добавлено',
+  removedItems: 'Удалено',
+  changedItems: 'Изменено',
+  staleEntry: 'Запись изменили после этого предложения: изменение нужно предложить заново.',
   eventsDiagram: 'События и потоки',
   dataDiagram: 'Движение данных',
   streamDiagram: 'Схема',
@@ -305,6 +339,17 @@ const de: Messages = {
   systems: 'Externe Systeme',
   components: 'Komponenten',
   runtimeEvents: 'Laufzeit-Ereignisse',
+  changes: 'Änderungen',
+  changesNote: 'Geplante Änderungen bestehender und neuer Einträge: die Abschnitte oben zeigen den aktuellen Stand, bis eine Änderung umgesetzt ist.',
+  pendingChange: 'Offene Änderung',
+  entryKind: { feature: 'Feature', business_object: 'Geschäftsobjekt', workflow: 'Workflow', stream: 'Stream' },
+  entryNew: 'neu',
+  entryRemoved: 'entfernt',
+  entryChanged: 'geändert',
+  added: 'Hinzugefügt',
+  removedItems: 'Entfernt',
+  changedItems: 'Geändert',
+  staleEntry: 'Der Eintrag wurde nach diesem Vorschlag geändert: die Änderung muss neu vorgeschlagen werden.',
   eventsDiagram: 'Ereignisse und Streams',
   dataDiagram: 'Datenfluss',
   streamDiagram: 'Diagramm',

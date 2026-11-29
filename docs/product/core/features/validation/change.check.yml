@@ -1,0 +1,111 @@
+id: validation.change.check
+name: Check changes
+bounded_context: validation
+entity: change
+action: check
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: 'Checks of changes: the planned model must be as valid as the current one, a proposal must still fit the entry it changes, and two changes must not propose different versions of one entry.'
+objects:
+  - id: change
+    access: read
+  - id: feature
+    access: read
+  - id: workflow
+    access: read
+  - id: stream
+    access: read
+  - id: business_object
+    access: read
+actors:
+  - product_owner
+  - ai_agent
+  - ci
+requirements:
+  - id: R1
+    text: The planned model is validated with the model and design checks; an issue that the change brings is reported on the change with its entry and field
+    priority: must
+  - id: R2
+    text: 'change_stale: the base of a proposed entry differs from the fingerprint of the current entry (the entry was edited after the proposal)'
+    priority: must
+  - id: R3
+    text: 'change_conflict: two draft or approved changes propose the same entry'
+    priority: must
+  - id: R4
+    text: 'change_unknown_entry: an upsert with a base or a delete names an entry that does not exist'
+    priority: must
+  - id: R5
+    text: 'Severity follows the lifecycle of the change, like entries: a draft change gets at most warnings'
+    priority: must
+acceptance:
+  - id: A1
+    covers:
+      - R1
+      - R5
+    text: A draft change that adds a call to a missing feature gets unknown_feature on the change as a warning; approved, as an error
+    verify: pnpm --filter @pc/core test changes
+  - id: A2
+    covers:
+      - R2
+    text: Editing a feature after a change proposed it reports change_stale
+    verify: pnpm --filter @pc/core test changes
+  - id: A3
+    covers:
+      - R3
+      - R4
+    text: Two changes of one feature report change_conflict; a delete of a missing entry reports change_unknown_entry
+    verify: pnpm --filter @pc/core test changes
+tickets:
+  - PRODUCTCREATOR-44
+i18n:
+  ru:
+    name: Проверка изменений
+    description: 'Проверки изменений: планируемая модель должна быть так же корректна, как текущая, предложение должно соответствовать записи, которую меняет, а два изменения не должны предлагать разные версии одной записи.'
+    requirements:
+      R1:
+        text: Планируемая модель проверяется проверками модели и проектирования; замечание, которое вносит изменение, показывается на изменении с его записью и полем
+      R2:
+        text: 'change_stale: base предлагаемой записи не совпадает с отпечатком текущей записи (запись правили после предложения)'
+      R3:
+        text: 'change_conflict: два изменения draft или approved предлагают одну и ту же запись'
+      R4:
+        text: 'change_unknown_entry: upsert с base или delete называет несуществующую запись'
+      R5:
+        text: 'Уровень следует статусу изменения, как у записей: черновик изменения получает не больше предупреждений'
+    acceptance:
+      A1:
+        text: Черновик изменения, добавляющий вызов несуществующей фичи, получает unknown_feature на изменении как предупреждение; согласованный — как ошибку
+      A2:
+        text: Правка фичи после предложения её изменения даёт change_stale
+      A3:
+        text: Два изменения одной фичи дают change_conflict; удаление несуществующей записи даёт change_unknown_entry
+    _source:
+      name: 01a78dc3
+      description: 6b4aa00c
+      requirements:
+        R1:
+          text: f15943c2
+        R2:
+          text: 8b694f86
+        R3:
+          text: 455661a4
+        R4:
+          text: 637bc445
+        R5:
+          text: 975b4cf4
+      acceptance:
+        A1:
+          text: 28959b53
+        A2:
+          text: 0141468e
+        A3:
+          text: 132000c9
+source_file: change/check.ts
+code_refs:
+  - component: core
+    file: validation/model.ts
+    role: validateModel

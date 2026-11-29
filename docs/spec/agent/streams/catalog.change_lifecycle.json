@@ -1,0 +1,256 @@
+{
+  "kind": "stream",
+  "component": "core",
+  "stream": {
+    "stream": "catalog.change_lifecycle",
+    "name": "The life of a catalog change",
+    "goal": "Every change of the product is planned, agreed and checked before it is built, and its spec is released with the code",
+    "description": "From a task in the tracker to a released spec: an agent plans the change, the product owner approves it, it is built and implemented in the catalog, and the release publishes the spec with the code.",
+    "lifecycle": "implemented",
+    "kpis": [
+      {
+        "id": "K1",
+        "name": "Changes implemented without a stale or conflict refusal",
+        "target": "100%"
+      },
+      {
+        "id": "K2",
+        "name": "Time from the task to the released spec",
+        "target": "< 1 week"
+      }
+    ],
+    "stages": [
+      {
+        "id": "ST1",
+        "name": "Planned",
+        "entry_events": [
+          "youtrack.issue.created"
+        ],
+        "exit_events": [
+          "catalog.change.proposed"
+        ],
+        "features": [
+          {
+            "id": "catalog.change.plan",
+            "name": "Plan a change of existing entries",
+            "lifecycle": "implemented",
+            "component": "core",
+            "emits": [
+              "catalog.change.proposed"
+            ],
+            "consumes": []
+          }
+        ],
+        "workflows": [
+          {
+            "id": "agent.plan_change",
+            "name": "Agent plans and writes a catalog change",
+            "lifecycle": "implemented",
+            "steps": [
+              "validation.duplicates.find",
+              "mcp.catalog.read",
+              "mcp.plan.check",
+              "mcp.catalog.write"
+            ]
+          }
+        ],
+        "performed_by": [
+          {
+            "kind": "actor",
+            "id": "ai_agent",
+            "name": "AI agent",
+            "description": "Reads and changes the catalog through MCP, locally or through the relay"
+          }
+        ]
+      },
+      {
+        "id": "ST2",
+        "name": "Approved",
+        "entry_events": [
+          "catalog.change.proposed"
+        ],
+        "exit_events": [
+          "catalog.change.approved"
+        ],
+        "features": [
+          {
+            "id": "validation.change.check",
+            "name": "Check changes",
+            "lifecycle": "implemented",
+            "component": "core",
+            "emits": [],
+            "consumes": []
+          },
+          {
+            "id": "catalog.change.review",
+            "name": "Review and approve a change",
+            "lifecycle": "implemented",
+            "component": "desktop",
+            "emits": [
+              "catalog.change.approved"
+            ],
+            "consumes": []
+          }
+        ],
+        "performed_by": [
+          {
+            "kind": "actor",
+            "id": "product_owner",
+            "name": "Product owner",
+            "description": "Plans features, approves specs"
+          }
+        ],
+        "workflows": []
+      },
+      {
+        "id": "ST3",
+        "name": "Built",
+        "entry_events": [
+          "catalog.change.approved"
+        ],
+        "exit_events": [
+          "catalog.change.implemented"
+        ],
+        "features": [
+          {
+            "id": "sync.code.link",
+            "name": "Link code to features",
+            "lifecycle": "implemented",
+            "component": "core",
+            "emits": [],
+            "consumes": []
+          },
+          {
+            "id": "catalog.change.apply",
+            "name": "Implement a change",
+            "lifecycle": "implemented",
+            "component": "core",
+            "emits": [
+              "catalog.change.implemented"
+            ],
+            "consumes": []
+          }
+        ],
+        "performed_by": [
+          {
+            "kind": "actor",
+            "id": "developer",
+            "name": "Developer",
+            "description": "Builds features, links code, runs sync"
+          },
+          {
+            "kind": "actor",
+            "id": "ai_agent",
+            "name": "AI agent",
+            "description": "Reads and changes the catalog through MCP, locally or through the relay"
+          }
+        ],
+        "workflows": []
+      },
+      {
+        "id": "ST4",
+        "name": "Released",
+        "entry_events": [
+          "catalog.change.implemented"
+        ],
+        "exit_events": [
+          "github.release.published"
+        ],
+        "workflows": [
+          {
+            "id": "spec.release",
+            "name": "Release a spec",
+            "lifecycle": "implemented",
+            "steps": [
+              "validation.design.check",
+              "spec.bundle.generate",
+              "spec.document.render"
+            ]
+          }
+        ],
+        "performed_by": [
+          {
+            "kind": "actor",
+            "id": "ci",
+            "name": "CI",
+            "description": "Checks the catalog on every push"
+          },
+          {
+            "kind": "system",
+            "id": "github",
+            "name": "GitHub",
+            "description": "Source code, CI and the releases the app updates from",
+            "emits": [
+              "github.release.published"
+            ],
+            "consumes": [
+              "youtrack.issue.created"
+            ]
+          }
+        ],
+        "features": []
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-47",
+      "PRODUCTCREATOR-44"
+    ],
+    "i18n": {
+      "ru": {
+        "name": "Жизнь изменения каталога",
+        "goal": "Каждое изменение продукта планируется, согласуется и проверяется до того, как его делают, а его ТЗ выпускается вместе с кодом",
+        "description": "От задачи в трекере до выпущенного ТЗ: агент планирует изменение, владелец продукта его согласует, его делают и реализуют в каталоге, а релиз публикует ТЗ вместе с кодом.",
+        "kpis": {
+          "K1": {
+            "name": "Изменения, реализованные без отказа из-за устаревания или конфликта"
+          },
+          "K2": {
+            "name": "Время от задачи до выпущенного ТЗ"
+          }
+        },
+        "stages": {
+          "ST1": {
+            "name": "Запланировано"
+          },
+          "ST2": {
+            "name": "Согласовано"
+          },
+          "ST3": {
+            "name": "Сделано"
+          },
+          "ST4": {
+            "name": "Выпущено"
+          }
+        },
+        "_source": {
+          "name": "a5609d19",
+          "goal": "495d12f0",
+          "description": "7755aea4",
+          "kpis": {
+            "K1": {
+              "name": "10d75432"
+            },
+            "K2": {
+              "name": "aeaf18b3"
+            }
+          },
+          "stages": {
+            "ST1": {
+              "name": "fb6f7c93"
+            },
+            "ST2": {
+              "name": "87b42e40"
+            },
+            "ST3": {
+              "name": "cfe0e6cb"
+            },
+            "ST4": {
+              "name": "f33deea9"
+            }
+          }
+        }
+      }
+    }
+  },
+  "issues": []
+}

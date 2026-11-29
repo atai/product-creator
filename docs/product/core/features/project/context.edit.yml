@@ -26,6 +26,16 @@ requirements:
     text: An agent reads the context with get_project and changes it with update_project
   - id: R4
     text: Ticket keys of entries link to the tracker
+  - id: R5
+    text: 'systems in product-creator.yml: id, name, description, emits, consumes; ids unique and different from actor ids'
+  - id: R6
+    text: Events a system emits count as emitted, events it consumes as consumed, in the event checks
+  - id: R7
+    text: Names and descriptions of systems are translatable like actors
+  - id: R8
+    text: Systems are edited in the Workspace project form and through MCP get_project / update_project
+  - id: R9
+    text: The spec lists the external systems in the product section
 acceptance:
   - id: A1
     covers:
@@ -43,6 +53,27 @@ acceptance:
       - R4
     text: Ticket keys become tracker links (issueUrl with {id}) in the spec
     verify: pnpm --filter @pc/core test spec model
+  - id: A4
+    covers:
+      - R5
+    text: updateProject saves systems and rejects duplicate ids, ids of actors and bad event names
+    verify: pnpm --filter @pc/core test model
+  - id: A5
+    covers:
+      - R6
+    text: A stream stage waiting for an event a system emits is not reported
+    verify: pnpm --filter @pc/core test streams
+  - id: A6
+    covers:
+      - R8
+    text: An agent adds a system with update_project and reads it with get_project
+    verify: pnpm --filter @pc/mcp test server
+  - id: A7
+    covers:
+      - R7
+      - R9
+    text: The human spec lists the systems, translated in ru
+    verify: pnpm --filter @pc/core test spec
 screens:
   - id: S1
     title: Workspace with the project and its components
@@ -56,6 +87,9 @@ code_refs:
     file: tools.ts
     symbol: update_project
     role: MCP
+  - component: core
+    file: validation/design.ts
+    role: checks
 i18n:
   ru:
     name: Изменение контекста продукта
@@ -69,6 +103,16 @@ i18n:
         text: Агент читает контекст через get_project и меняет его через update_project
       R4:
         text: Ключи задач у записей становятся ссылками на трекер
+      R5:
+        text: 'systems в product-creator.yml: id, name, description, emits, consumes; id уникальны и не совпадают с id участников'
+      R6:
+        text: События, которые публикует система, считаются опубликованными, а которые она принимает — принятыми, в проверках событий
+      R7:
+        text: Названия и описания систем переводятся, как у участников
+      R8:
+        text: Системы редактируются в форме проекта в Workspace и через MCP get_project / update_project
+      R9:
+        text: ТЗ перечисляет внешние системы в разделе о продукте
     acceptance:
       A1:
         text: updateProject сохраняет, сохраняет при других изменениях и очищает контекст, а неверные id отклоняет
@@ -76,6 +120,14 @@ i18n:
         text: get_project возвращает то, что записал update_project; неверный id цели отклоняется
       A3:
         text: Ключи задач становятся ссылками на трекер (issueUrl с {id}) в ТЗ
+      A4:
+        text: updateProject сохраняет системы и отклоняет повторные id, id участников и неверные имена событий
+      A5:
+        text: Этап потока, который ждёт событие системы, не считается ошибкой
+      A6:
+        text: Агент добавляет систему через update_project и читает её через get_project
+      A7:
+        text: ТЗ для людей перечисляет системы, на ru — в переводе
     screens:
       S1:
         title: Рабочая область с проектом и его компонентами
@@ -91,6 +143,16 @@ i18n:
           text: 49cfd5db
         R4:
           text: ebb41fe9
+        R5:
+          text: 852ce12a
+        R6:
+          text: 7765bc50
+        R7:
+          text: fe17d019
+        R8:
+          text: b2a3af7f
+        R9:
+          text: ab8f1e82
       acceptance:
         A1:
           text: ec454ca6
@@ -98,6 +160,30 @@ i18n:
           text: 1ca6ecb3
         A3:
           text: 6287029c
+        A4:
+          text: cbdd6f34
+        A5:
+          text: 021dbdb5
+        A6:
+          text: b3933fdc
+        A7:
+          text: d8c7a6d3
       screens:
         S1:
           title: 715e12b8
+      decisions:
+        D1:
+          decision: 57a349a0
+          reason: c8227139
+    decisions:
+      D1:
+        decision: Внешние источники событий — системы в контексте продукта, отдельно от участников
+        reason: Участники — люди и роли; у системы есть события. Найдено при планировании PRODUCTCREATOR-26
+decisions:
+  - id: D1
+    decision: External emitters are systems in the product context, apart from actors
+    reason: Actors are people and roles; a system has events. Found while planning PRODUCTCREATOR-26
+    date: '2026-11-28'
+    status: accepted
+tickets:
+  - PRODUCTCREATOR-43

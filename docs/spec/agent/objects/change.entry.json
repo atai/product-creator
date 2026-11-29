@@ -1,0 +1,57 @@
+{
+  "kind": "business_object",
+  "component": "core",
+  "object": {
+    "id": "change.entry",
+    "name": "Changed entry",
+    "description": "One entry of a change: the proposed version of a feature, business object, workflow or stream, or its removal",
+    "owner": "atai",
+    "lifecycle": "implemented",
+    "kind": "value",
+    "active": true,
+    "fields": [
+      {
+        "name": "kind",
+        "type": "enum<feature|business_object|workflow|stream>"
+      },
+      {
+        "name": "id",
+        "type": "string"
+      },
+      {
+        "name": "op",
+        "type": "enum<upsert|delete>"
+      },
+      {
+        "name": "component",
+        "type": "component?",
+        "description": "where a new entry goes"
+      },
+      {
+        "name": "base",
+        "type": "string?",
+        "description": "fingerprint of the entry when the change was proposed; absent for a new entry"
+      },
+      {
+        "name": "data",
+        "type": "json?",
+        "description": "the proposed entry"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-44"
+    ],
+    "i18n": {
+      "ru": {
+        "name": "Изменяемая запись",
+        "description": "Одна запись изменения: предлагаемая версия фичи, бизнес-объекта, workflow или потока либо её удаление",
+        "_source": {
+          "name": "3409af29",
+          "description": "0a741756"
+        }
+      }
+    }
+  },
+  "usedBy": [],
+  "issues": []
+}

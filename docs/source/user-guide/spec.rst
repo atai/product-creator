@@ -20,13 +20,17 @@ What is in it
 #. *Streams*: goal, KPIs and a table of stages — the events that start and end each, the features and
    workflows doing its work and who performs it (actors, external systems), and a diagram of the stream.
    Drafts are marked by their status; removed streams are left out.
+#. *Changes* (when there are any): every draft or approved change (see :ref:`changes`) with, per entry,
+   what it adds, removes and changes; an entry with a pending change links to it.
 #. *Drafts*: features in ``draft``, apart from the agreed ones.
 #. *Problems*: every validation problem of the catalog.
 
 **For agents** — ``agent/``: ``manifest.json`` (product context, counts, ``ready``, the list of entries,
 all problems) and one small JSON file per feature, business object, workflow and stream (``streams/<id>.json``: stages
 with the features, workflows, actors and systems they name, resolved), plus the graph data of the diagrams
-(``diagrams/events.json``, ``diagrams/data.json``: nodes, edges and unlinked entries, no layout). A feature file holds
+(``diagrams/events.json``, ``diagrams/data.json``: nodes, edges and unlinked entries, no layout) and one file
+per pending change (``changes/<id>.json``: the current and the proposed version of each entry, the
+difference and the issues). A feature file holds
 the feature with its acceptance ``verify`` commands and code places, the business objects it uses with
 their fields, the features that call it and its workflows. An agent reads the manifest and loads only
 the entries a task needs.

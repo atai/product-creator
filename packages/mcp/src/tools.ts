@@ -109,6 +109,28 @@ const summarize = (kind: Kind, e: Rec): Rec => {
   }
 };
 
+/** Pending (draft, approved) changes of a project per entry: `<kind>|<id>` → change ids (PRODUCTCREATOR-44) */
+interface ChangeRow {
+  change: string;
+  name: string;
+  lifecycle: string;
+  tickets: string[];
+  component?: string;
+  entries: { kind: string; id: string; op: string }[];
+  errors: number;
+  warnings: number;
+}
+async function pendingChanges(host: McpHost, project: ProjectModel): Promise<Map<string, string[]>> {
+  const ids = new Set(project.components.map((c) => c.id));
+  const rows = (await api(host, 'GET', '/api/changes')) as ChangeRow[];
+  const pending = new Map<string, string[]>();
+  for (const c of rows) {
+    if ((c.lifecycle !== 'draft' && c.lifecycle !== 'approved') || (c.component && !ids.has(c.component))) continue;
+    for (const e of c.entries) pending.set(`${e.kind}|${e.id}`, [...(pending.get(`${e.kind}|${e.id}`) ?? []), c.change]);
+  }
+  return pending;
+}
+
 async function listEntries(host: McpHost, kind: Kind, component: ComponentModel): Promise<Rec[]> {
   return (await api(host, 'GET', `${KINDS[kind].list}?app=${encodeURIComponent(component.id)}`)) as Rec[];
 }
@@ -211,6 +233,23 @@ function projectView<T extends { component?: string; file?: string }>(project: P
     .map((i) => ({ ...i, component: i.component ? slugs.get(i.component) ?? i.component : undefined, ...(i.file ? { file: relativeSpec(project, i.file) } : {}) }));
 }
 
+/** A change to plan into (PRODUCTCREATOR-44): an id (the ticket key), or the id with name, description and tickets */
+const changeArg = z
+  .union([
+    z.string(),
+    z.object({
+      id: z.string(),
+      name: z.string().optional(),
+      description: z.string().optional(),
+      tickets: z.array(z.string()).optional(),
+      i18n: z.record(z.string(), z.object({ name: z.string().optional(), description: z.string().optional() })).optional().describe('Translations of name and description: { ru: { name, description } }'),
+    }),
+  ])
+  .optional()
+  .describe(
+    'Plan into a change instead of the entries (PRODUCTCREATOR-44): the proposed versions go to changes/<id>.yml (a draft, created if missing) and the entries stay as they are until the change is approved and implemented. Use it for work on entries that are approved or implemented; the id is usually the ticket key.'
+  );
+
 const planChangeSchema = z.object({
   kind: z.enum(['feature', 'business_object', 'workflow', 'stream', 'function']).describe("Entry type ('function' = old name of 'feature')"),
   op: z.enum(['upsert', 'delete']).optional().describe('upsert (default): create or replace the entry with data; delete: remove entry `id`'),
@@ -220,7 +259,7 @@ const planChangeSchema = z.object({
 });
 
 /** Tools that change files; offered only to read-write principals (named in the server instructions for read-only ones) */
-export const WRITE_TOOLS = ['apply_plan', 'update_project', 'update_component', 'capture_screens', 'create_catalog_entry', 'update_catalog_entry', 'sync_code_apply', 'sync_schema_apply', 'generate_openapi'] as const;
+export const WRITE_TOOLS = ['apply_plan', 'implement_change', 'set_change_lifecycle', 'update_project', 'update_component', 'capture_screens', 'create_catalog_entry', 'update_catalog_entry', 'sync_code_apply', 'sync_schema_apply', 'generate_openapi'] as const;
 
 /** All tools. `write: true` tools exist only for read-write principals. */
 export function registerTools(server: McpServer, ctx: ToolContext): void {
@@ -290,10 +329,12 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       const p = resolveProject(host, project);
       const components = component ? [resolveComponent(p, component)] : p.components;
       const rows: Rec[] = [];
+      const pending = await pendingChanges(host, p);
       for (const c of components) {
         for (const e of await listEntries(host, kind, c)) {
           if (query && !JSON.stringify(e).toLowerCase().includes(query.toLowerCase())) continue;
-          rows.push({ component: c.slug, ...summarize(kind, e) });
+          const changes = pending.get(`${kind}|${KINDS[kind].idOf(e)}`);
+          rows.push({ component: c.slug, ...summarize(kind, e), ...(changes ? { pendingChanges: changes } : {}) });
         }
       }
       const start = offset ?? 0;
@@ -349,7 +390,10 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       const p = resolveProject(host, project);
       for (const c of component ? [resolveComponent(p, component)] : p.components) {
         const hit = (await listEntries(host, kind, c)).find((e) => KINDS[kind].idOf(e) === id);
-        if (hit) return { component: c.slug, entry: hit };
+        if (hit) {
+          const changes = (await pendingChanges(host, p)).get(`${kind}|${id}`);
+          return { component: c.slug, entry: hit, ...(changes ? { pendingChanges: changes } : {}) };
+        }
       }
       throw new ToolError(`${kind} "${id}" not found in project ${p.slug}`);
     }
@@ -396,12 +440,12 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       title: 'Check a plan before writing',
       description:
         'Check proposed catalog changes (new or changed features, workflows, business objects, streams; deletions) against the model without writing anything. Returns ok=false and the errors the plan would add (unknown features/objects/types, duplicates, schema), plus problems the touched entries already have. Write tools run the same check and reject changes that add errors.',
-      input: { project: projectArg, changes: z.array(planChangeSchema).min(1).max(200) },
+      input: { project: projectArg, changes: z.array(planChangeSchema).min(1).max(200), change: changeArg },
     },
-    async ({ project, changes }) => {
+    async ({ project, changes, change }) => {
       const p = resolveProject(host, project);
       const body = changes.map((ch) => ({ ...ch, component: ch.component ? resolveComponent(p, ch.component).id : undefined }));
-      const res = (await api(host, 'POST', '/api/validate-plan', { changes: body })) as { ok: boolean; introduced: Issue[]; existing: Issue[] };
+      const res = (await api(host, 'POST', '/api/validate-plan', { changes: body, ...(change ? { change } : {}) })) as { ok: boolean; introduced: Issue[]; existing: Issue[] };
       return { ok: res.ok, introduced: projectView(p, res.introduced, true), existing: projectView(p, res.existing, true) };
     }
   );
@@ -531,15 +575,89 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       title: 'Apply a plan',
       write: true,
       description:
-        'Write several catalog changes at once (same `changes` as validate_plan: upserts and deletes of features, business objects, workflows, streams). The plan is checked as a whole, so entries that reference each other can be written together in any order. Nothing is written if the plan adds errors (the issues are returned); a failed write rolls back the changes already made. `component` is required for new entries.',
-      input: { project: projectArg, changes: z.array(planChangeSchema).min(1).max(200) },
+        'Write several catalog changes at once (same `changes` as validate_plan: upserts and deletes of features, business objects, workflows, streams). The plan is checked as a whole, so entries that reference each other can be written together in any order. Nothing is written if the plan adds errors (the issues are returned); a failed write rolls back the changes already made. `component` is required for new entries. With `change` the plan is written into that change (changes/<id>.yml) and checked against the planned model; the entries are not touched.',
+      input: { project: projectArg, changes: z.array(planChangeSchema).min(1).max(200), change: changeArg },
     },
-    async ({ project, changes }) => {
+    async ({ project, changes, change }) => {
       const p = resolveProject(host, project);
       const body = changes.map((ch) => ({ ...ch, component: ch.component ? resolveComponent(p, ch.component).id : undefined }));
-      const res = (await api(host, 'POST', '/api/apply-plan', { changes: body })) as { applied: { kind: string; op: string; id: string; created: boolean }[]; warnings: Issue[] };
+      const res = (await api(host, 'POST', '/api/apply-plan', { changes: body, ...(change ? { change } : {}) })) as {
+        applied?: { kind: string; op: string; id: string; created: boolean }[];
+        change?: string;
+        created?: boolean;
+        proposed?: { kind: string; op: string; id: string }[];
+        warnings: Issue[];
+      };
       await host.changed?.();
+      if (res.change) return { change: res.change, created: res.created, proposed: res.proposed, warnings: projectView(p, res.warnings, true) };
       return { applied: res.applied, warnings: projectView(p, res.warnings, true) };
+    }
+  );
+
+  // changes of the catalog (PRODUCTCREATOR-44, mcp.change.manage)
+  define(
+    'list_changes',
+    {
+      title: 'List planned changes',
+      description:
+        'Planned changes of a project (changes/<id>.yml): id, name, lifecycle (draft → approved → implemented, or removed), tickets, the entries each proposes and its issue counts. A change holds proposed versions of entries; the entries stay as they are until it is implemented.',
+      input: { project: projectArg, lifecycle: z.enum(['draft', 'approved', 'implemented', 'removed']).optional() },
+    },
+    async ({ project, lifecycle }) => {
+      const p = resolveProject(host, project);
+      const ids = new Set(p.components.map((c) => c.id));
+      const slugs = new Map(p.components.map((c) => [c.id, c.slug]));
+      const rows = (await api(host, 'GET', '/api/changes')) as ChangeRow[];
+      return rows.filter((c) => (!c.component || ids.has(c.component)) && (!lifecycle || c.lifecycle === lifecycle)).map((c) => ({ ...c, component: c.component ? slugs.get(c.component) : undefined }));
+    }
+  );
+
+  define(
+    'get_change',
+    {
+      title: 'Get a planned change',
+      description:
+        'A change with, per entry, the current and the proposed version (`current`, `data`), whether the entry was edited since the proposal (`stale`), and the issues of the change (what it brings to the planned model; change_stale, change_conflict, change_unknown_entry).',
+      input: { project: projectArg, id: z.string() },
+    },
+    async ({ project, id }) => {
+      const p = resolveProject(host, project);
+      const res = (await api(host, 'GET', `/api/change?id=${encodeURIComponent(id)}`)) as { change: Rec; component?: string; issues: Issue[] };
+      return { change: res.change, component: p.components.find((c) => c.id === res.component)?.slug, issues: projectView(p, res.issues, true) };
+    }
+  );
+
+  define(
+    'set_change_lifecycle',
+    {
+      title: 'Approve or drop a change',
+      write: true,
+      description:
+        'Set the lifecycle of a change: approved (agreed, ready to build), draft (back to work) or removed (dropped). Approve only what the product owner agreed. Implementing is implement_change.',
+      input: { project: projectArg, id: z.string(), lifecycle: z.enum(['draft', 'approved', 'removed']) },
+    },
+    async ({ project, id, lifecycle }) => {
+      resolveProject(host, project);
+      const res = (await api(host, 'POST', '/api/change-lifecycle', { id, lifecycle })) as Rec;
+      await host.changed?.();
+      return res;
+    }
+  );
+
+  define(
+    'implement_change',
+    {
+      title: 'Implement a change',
+      write: true,
+      description:
+        'Write an approved change into its entries (all of them, or nothing) and mark it implemented; it stays as the record of what changed. A draft, stale or conflicting change is refused with the reason. Implement when the code of the change is done.',
+      input: { project: projectArg, id: z.string() },
+    },
+    async ({ project, id }) => {
+      const p = resolveProject(host, project);
+      const res = (await api(host, 'POST', '/api/implement-change', { id })) as Rec & { warnings?: Issue[] };
+      await host.changed?.();
+      return { ...res, ...(res.warnings ? { warnings: projectView(p, res.warnings, true) } : {}) };
     }
   );
 

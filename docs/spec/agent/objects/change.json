@@ -1,0 +1,87 @@
+{
+  "kind": "business_object",
+  "component": "core",
+  "object": {
+    "id": "change",
+    "name": "Change",
+    "description": "A planned change of the catalog: proposed versions of entries that go draft → approved → implemented together, usually one per ticket: changes/<id>.yml",
+    "owner": "atai",
+    "lifecycle": "implemented",
+    "active": true,
+    "fields": [
+      {
+        "name": "change",
+        "type": "string",
+        "description": "id, e.g. the ticket key"
+      },
+      {
+        "name": "name",
+        "type": "string"
+      },
+      {
+        "name": "description",
+        "type": "text?"
+      },
+      {
+        "name": "lifecycle",
+        "type": "enum<draft|approved|implemented|removed>"
+      },
+      {
+        "name": "owner",
+        "type": "string?"
+      },
+      {
+        "name": "tickets",
+        "type": "string[]"
+      },
+      {
+        "name": "entries",
+        "type": "change.entry[]"
+      },
+      {
+        "name": "i18n",
+        "type": "translation[]"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-44"
+    ],
+    "i18n": {
+      "ru": {
+        "name": "Изменение",
+        "description": "Запланированное изменение каталога: предлагаемые версии записей, которые вместе проходят draft → approved → implemented, обычно одно на задачу: changes/<id>.yml",
+        "_source": {
+          "name": "c0bf75bd",
+          "description": "c71743ab"
+        }
+      }
+    }
+  },
+  "usedBy": [
+    {
+      "id": "catalog.change.apply",
+      "access": "write"
+    },
+    {
+      "id": "catalog.change.plan",
+      "access": "write"
+    },
+    {
+      "id": "catalog.change.review",
+      "access": "write"
+    },
+    {
+      "id": "mcp.change.manage",
+      "access": "write"
+    },
+    {
+      "id": "spec.change.render",
+      "access": "read"
+    },
+    {
+      "id": "validation.change.check",
+      "access": "read"
+    }
+  ],
+  "issues": []
+}

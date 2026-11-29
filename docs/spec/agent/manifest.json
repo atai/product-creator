@@ -156,10 +156,11 @@
     "errors": 0,
     "warnings": 0,
     "infos": 0,
-    "features": 45,
-    "objects": 27,
+    "features": 48,
+    "objects": 29,
     "workflows": 3,
-    "streams": 1
+    "streams": 2,
+    "changes": 0
   },
   "chunkBudgetBytes": 16000,
   "screenshotsBase": "..",
@@ -192,6 +193,36 @@
       "component": "desktop",
       "file": "features/app.update.install.json",
       "bytes": 1386,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "catalog.change.apply",
+      "name": "Implement a change",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "features/catalog.change.apply.json",
+      "bytes": 10881,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "catalog.change.plan",
+      "name": "Plan a change of existing entries",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "features/catalog.change.plan.json",
+      "bytes": 13873,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "catalog.change.review",
+      "name": "Review and approve a change",
+      "lifecycle": "implemented",
+      "component": "desktop",
+      "file": "features/catalog.change.review.json",
+      "bytes": 11588,
       "issues": 0
     },
     {
@@ -291,17 +322,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.stream.edit.json",
-      "bytes": 2587,
-      "issues": 0
-    },
-    {
-      "kind": "feature",
-      "id": "catalog.stream.plan",
-      "name": "Plan and check a stream",
-      "lifecycle": "implemented",
-      "component": "core",
-      "file": "features/catalog.stream.plan.json",
-      "bytes": 12367,
+      "bytes": 12567,
       "issues": 0
     },
     {
@@ -386,6 +407,16 @@
     },
     {
       "kind": "feature",
+      "id": "mcp.change.manage",
+      "name": "Work with changes through MCP",
+      "lifecycle": "implemented",
+      "component": "mcp",
+      "file": "features/mcp.change.manage.json",
+      "bytes": 11098,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
       "id": "mcp.plan.check",
       "name": "Check plans through MCP",
       "lifecycle": "implemented",
@@ -441,7 +472,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/project.context.edit.json",
-      "bytes": 6815,
+      "bytes": 11762,
       "issues": 0
     },
     {
@@ -452,16 +483,6 @@
       "component": "core",
       "file": "features/project.layout.import.json",
       "bytes": 4316,
-      "issues": 0
-    },
-    {
-      "kind": "feature",
-      "id": "project.system.edit",
-      "name": "Describe external systems",
-      "lifecycle": "implemented",
-      "component": "core",
-      "file": "features/project.system.edit.json",
-      "bytes": 8144,
       "issues": 0
     },
     {
@@ -481,7 +502,17 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.bundle.generate.json",
-      "bytes": 2106,
+      "bytes": 5943,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "spec.change.render",
+      "name": "Changes in the spec",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "features/spec.change.render.json",
+      "bytes": 10981,
       "issues": 0
     },
     {
@@ -501,17 +532,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/spec.document.render.json",
-      "bytes": 5647,
-      "issues": 0
-    },
-    {
-      "kind": "feature",
-      "id": "spec.stream.render",
-      "name": "Streams in the spec",
-      "lifecycle": "implemented",
-      "component": "core",
-      "file": "features/spec.stream.render.json",
-      "bytes": 6417,
+      "bytes": 9761,
       "issues": 0
     },
     {
@@ -542,6 +563,16 @@
       "component": "desktop",
       "file": "features/validation.catalog.lint.json",
       "bytes": 1441,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "validation.change.check",
+      "name": "Check changes",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "features/validation.change.check.json",
+      "bytes": 11716,
       "issues": 0
     },
     {
@@ -631,7 +662,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/business_object.json",
-      "bytes": 2132,
+      "bytes": 2563,
       "issues": 0
     },
     {
@@ -642,6 +673,26 @@
       "component": "core",
       "file": "objects/business_object.field.json",
       "bytes": 599,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "change",
+      "name": "Change",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "objects/change.json",
+      "bytes": 2021,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "change.entry",
+      "name": "Changed entry",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "objects/change.entry.json",
+      "bytes": 1507,
       "issues": 0
     },
     {
@@ -671,7 +722,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/feature.json",
-      "bytes": 3136,
+      "bytes": 3567,
       "issues": 0
     },
     {
@@ -781,7 +832,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/project.json",
-      "bytes": 2563,
+      "bytes": 2565,
       "issues": 0
     },
     {
@@ -831,7 +882,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/stream.json",
-      "bytes": 2206,
+      "bytes": 2639,
       "issues": 0
     },
     {
@@ -881,7 +932,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/workflow.json",
-      "bytes": 1853,
+      "bytes": 2284,
       "issues": 0
     },
     {
@@ -925,13 +976,23 @@
       "issues": 0
     },
     {
+      "kind": "stream",
+      "id": "catalog.change_lifecycle",
+      "name": "The life of a catalog change",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "streams/catalog.change_lifecycle.json",
+      "bytes": 7423,
+      "issues": 0
+    },
+    {
       "kind": "diagram",
       "id": "events",
       "name": "events",
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/events.json",
-      "bytes": 5788,
+      "bytes": 12233,
       "issues": 0
     },
     {
@@ -941,7 +1002,7 @@
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/data.json",
-      "bytes": 8535,
+      "bytes": 11348,
       "issues": 0
     }
   ],

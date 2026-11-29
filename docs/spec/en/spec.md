@@ -58,41 +58,72 @@ Product Creator keeps the logic of a product (features, data, workflows) as YAML
 flowchart TB
   subgraph s1["From an error to the fixed release"]
     direction LR
-    n4["ST1 Caught and scrubbed"]
-    n5["ST2 Grouped with a readable stack"]
-    n6["ST3 Triaged into a ticket"]
-    n7["ST4 Fixed and released"]
-    n8["ST5 Delivered to the user"]
+    n10["ST1 Caught and scrubbed"]
+    n11["ST2 Grouped with a readable stack"]
+    n12["ST3 Triaged into a ticket"]
+    n13["ST4 Fixed and released"]
+    n14["ST5 Delivered to the user"]
+  end
+  subgraph s2["The life of a catalog change"]
+    direction LR
+    n15["ST1 Planned"]
+    n16["ST2 Approved"]
+    n17["ST3 Built"]
+    n18["ST4 Released"]
   end
   n1("Report app errors to GlitchTip")
   n2("Update the app")
-  n3[/"Desktop app (Electron)"/]
-  n9{{"GitHub"}}
-  n10{{"GlitchTip"}}
-  n11{{"YouTrack"}}
-  n1 -->|"app.error.reported"| n5
-  n1 -->|"app.error.reported"| n10
-  n3 -->|"app.error.raised"| n4
-  n9 -->|"github.release.published"| n2
-  n9 -->|"github.release.published"| n8
-  n10 -->|"glitchtip.issue.created"| n6
-  n10 -->|"glitchtip.issue.created"| n11
-  n11 -->|"youtrack.issue.created"| n7
-  n11 -->|"youtrack.issue.created"| n9
-  n4 -->|"app.error.reported"| n5
-  n5 -->|"glitchtip.issue.created"| n6
-  n6 -->|"youtrack.issue.created"| n7
-  n7 -->|"github.release.published"| n8
-  n4 -.- n1
-  n5 -.- n10
-  n6 -.- n11
-  n7 -.- n9
-  n8 -.- n2
+  n3("Implement a change")
+  n4("Plan a change of existing entries")
+  n5("Review and approve a change")
+  n6("Work with changes through MCP")
+  n7("Link code to features")
+  n8("Check changes")
+  n9[/"Desktop app (Electron)"/]
+  n19{{"GitHub"}}
+  n20{{"GlitchTip"}}
+  n21{{"YouTrack"}}
+  n22[["Agent plans and writes a catalog change"]]
+  n23[["Release a spec"]]
+  n1 -->|"app.error.reported"| n11
+  n1 -->|"app.error.reported"| n20
+  n3 -->|"catalog.change.implemented"| n18
+  n4 -->|"catalog.change.proposed"| n16
+  n5 -->|"catalog.change.approved"| n17
+  n6 -->|"catalog.change.approved"| n17
+  n9 -->|"app.error.raised"| n10
+  n19 -->|"github.release.published"| n2
+  n19 -->|"github.release.published"| n14
+  n20 -->|"glitchtip.issue.created"| n12
+  n20 -->|"glitchtip.issue.created"| n21
+  n21 -->|"youtrack.issue.created"| n13
+  n21 -->|"youtrack.issue.created"| n15
+  n21 -->|"youtrack.issue.created"| n19
+  n10 -->|"app.error.reported"| n11
+  n11 -->|"glitchtip.issue.created"| n12
+  n12 -->|"youtrack.issue.created"| n13
+  n13 -->|"github.release.published"| n14
+  n15 -->|"catalog.change.proposed"| n16
+  n16 -->|"catalog.change.approved"| n17
+  n17 -->|"catalog.change.implemented"| n18
+  n10 -.- n1
+  n11 -.- n20
+  n12 -.- n21
+  n13 -.- n19
+  n14 -.- n2
+  n15 -.- n4
+  n15 -.- n22
+  n16 -.- n5
+  n16 -.- n8
+  n17 -.- n3
+  n17 -.- n7
+  n18 -.- n19
+  n18 -.- n23
 ```
 
 *Rounded: feature · hexagon: external system · parallelogram: service · flag: event nobody emits or consumes · arrow: event · dotted line: work of a stream stage · dashed: draft · red: has problems*
 
-*43 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
+*40 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
 
 ### Glossary
 
@@ -197,6 +228,86 @@ Signed releases update automatically; a check can be started from the menu.
 **Consumes:** `github.release.published`
 
 ### catalog
+
+#### Implement a change (`catalog.change.apply`)
+
+*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
+
+When the work of a change is done, implementing it writes the proposed versions into the entries (or removes them) and marks the change implemented.
+
+**Actors:** Developer, AI agent
+
+**Requirements**
+
+- **R1** Implementing an approved change writes every proposed entry (upsert) or removes it (delete) in one step; nothing is written when one of them would fail
+- **R2** A stale or conflicting change cannot be implemented; the refusal names the entries
+- **R3** After it the change is implemented, keeps its entries as the record of what changed, and is not checked or applied again
+- **R4** A draft change cannot be implemented; approving is a lifecycle change of the change itself
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R3): Implementing a change writes the feature files as proposed and sets the change to implemented
+- **A2** (covers R2, R4): A stale change and a draft change are refused with the reason; no file changes
+
+**Business objects:** `change` (write), `feature` (write), `workflow` (write), `stream` (write), `business_object` (write)
+
+**Emits:** `catalog.change.implemented`
+
+#### Plan a change of existing entries (`catalog.change.plan`)
+
+*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
+
+A change holds proposed versions of entries without touching them: an implemented feature stays implemented while its change is drafted and approved. Plans can write into a change instead of the entries.
+
+**Actors:** Product owner, AI agent
+
+**Requirements**
+
+- **R1** A change is an entry of the catalog (changes/<id>.yml) with name, lifecycle draft\|approved\|implemented, tickets and entries (kind, id, op upsert\|delete, component, base, data)
+- **R2** validate_plan and apply_plan take a change id: the changes of the plan are written into that change (created if missing), the entries themselves stay as they are
+- **R3** An entry proposed for an existing entry records the fingerprint of the current entry as base
+- **R4** The planned model is the current model with the draft and approved changes applied; an entry new in a change exists only there
+- **R5** Texts of proposed entries are stamped for translation like the entries (i18n _source) *(should)*
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R3): Saving a change keeps every field; an upsert of an existing entry has the fingerprint of that entry as base
+- **A2** (covers R2): apply_plan with a change writes the change file and leaves the feature file unchanged
+- **A3** (covers R4): The planned model has the proposed version and the new entries; the current model does not
+- **A4** (covers R5): A translated text of a proposed entry is not reported stale after the plan
+
+**Decisions**
+
+- **D1** A change is a file of its own with full proposed versions of the entries, one change per task (decision of the product owner, 2026-11-29) — A task touches several entries (e.g. a new stream and events of several features); full versions make diffs and conflicts simple (2026-11-29)
+
+**Business objects:** `change` (write), `feature` (read), `workflow` (read), `stream` (read), `business_object` (read)
+
+**Emits:** `catalog.change.proposed`
+
+#### Review and approve a change (`catalog.change.review`)
+
+*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
+
+Pages for changes: the list with status and tickets, a change with the per-entry difference to the current state, approve and implement; an entry with a pending change shows it.
+
+**Actors:** Product owner, Developer
+
+**Requirements**
+
+- **R1** The Changes page lists changes with name, status, tickets and the number of entries and issues
+- **R2** A change page shows, per entry, the difference to the current version (added, changed, removed items and texts) and the issues of the change
+- **R3** Approve sets the change to approved; Implement runs catalog.change.apply and shows a refusal with its reason
+- **R4** A feature, object, workflow or stream page shows a banner for each pending change of the entry with a link
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2): The change of PRODUCTCREATOR-47 is listed and its page shows the added events per feature
+- **A2** (covers R3): Approve and Implement change the status; a stale change is refused with the entries named
+- **A3** (covers R4): The page of a feature in the change shows the banner
+
+**Business objects:** `change` (write), `feature` (read), `workflow` (read), `stream` (read), `business_object` (read)
+
+**Emits:** `catalog.change.approved`
 
 #### Show data through objects (`catalog.dataflow.show`)
 
@@ -430,51 +541,34 @@ The Problems page lists validation errors and warnings with links to the entries
 
 #### Create and edit a stream (`catalog.stream.edit`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34)
+*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
 
 Creates or changes a stream: a business process with stages, KPIs and workflows per stage.
+
+**Actors:** AI agent, Product owner
 
 **Requirements**
 
 - **R1** Streams are saved as YAML in streams/
 - **R2** A stage runs existing workflows and waits for events something emits
+- **R3** A stream has id like a workflow, name, goal, description, lifecycle, owner, tickets, KPIs (K1…) and stages (ST1…) with entry and exit events, features, workflows and performers (actor or system)
+- **R4** validate_plan and apply_plan take streams; a save that adds an error is rejected
+- **R5** Unknown stage features, workflows and performers, duplicate stream ids, repeated KPI or stage ids are reported
+- **R6** A stage using removed, draft or deprecated features or workflows is reported like a workflow step
+- **R7** Texts of a stream are translatable and checked for staleness
+- **R8** The stream form edits every field, keeps unknown ones, and has language tabs
 
 **Acceptance criteria**
 
 - **A1** (covers R1, R2): Stream schema, unknown workflows and unknown stage events are reported
+- **A2** (covers R3, R5, R6, R7): Schema, references, lifecycle and translation checks of streams
+- **A3** (covers R4): An agent applies a plan with a stream; a stream with an unknown feature is rejected
+- **A4** (covers R8): The stream form has no hard-coded texts and its catalogs are complete
 
 **Decisions**
 
 - **D1** Streams stay and are validated: schema, stage workflows, stage events — They describe the business process the workflows serve (2026-11-28)
-
-**Business objects:** `stream` (write)
-
-#### Plan and check a stream (`catalog.stream.plan`)
-
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43)
-
-A stream is a full catalog entry: lifecycle, tickets, translations, stages with ids that name their features, workflows and performers; it is planned and checked like features and workflows.
-
-**Actors:** Product owner, AI agent
-
-**Requirements**
-
-- **R1** A stream has id like a workflow, name, goal, description, lifecycle, owner, tickets, KPIs (K1…) and stages (ST1…) with entry and exit events, features, workflows and performers (actor or system)
-- **R2** validate_plan and apply_plan take streams; a save that adds an error is rejected
-- **R3** Unknown stage features, workflows and performers, duplicate stream ids, repeated KPI or stage ids are reported
-- **R4** A stage using removed, draft or deprecated features or workflows is reported like a workflow step
-- **R5** Texts of a stream are translatable and checked for staleness
-- **R6** The stream form edits every field, keeps unknown ones, and has language tabs
-
-**Acceptance criteria**
-
-- **A1** (covers R1, R3, R4, R5): Schema, references, lifecycle and translation checks of streams
-- **A2** (covers R2): An agent applies a plan with a stream; a stream with an unknown feature is rejected
-- **A3** (covers R6): The stream form has no hard-coded texts and its catalogs are complete
-
-**Decisions**
-
-- **D1** The stream schema is rewritten without migration; rules.unique_function_per_stage is removed — No project has streams; the rule was never checked (2026-11-28)
+- **D2** The stream schema is rewritten without migration; rules.unique_function_per_stage is removed — No project has streams; the rule was never checked (2026-11-28)
 
 **Business objects:** `stream` (write), `feature` (read), `workflow` (read), `project` (read)
 
@@ -640,6 +734,32 @@ apply_plan, create_catalog_entry, update_catalog_entry, update_project; writes a
 - **A3** (covers R4): Read-only server instructions name Settings → MCP → scope
 - **A4** (covers R2): update_catalog_entry merges the patch; null removes the field
 
+#### Work with changes through MCP (`mcp.change.manage`)
+
+*implemented* · Component: MCP server package · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
+
+Agents plan into a change, read changes and implement them through MCP, with the same checks as the app.
+
+**Actors:** AI agent
+
+**Requirements**
+
+- **R1** validate_plan and apply_plan accept change (id, name, tickets); the result says which change was written
+- **R2** list_changes and get_change return changes with status, tickets, entries (current and proposed) and issues
+- **R3** implement_change (write scope) implements an approved change or returns the refusal
+- **R4** list_catalog and get_catalog_entry mark entries that have pending changes *(should)*
+- **R5** set_change_lifecycle (write scope) approves a change, sets it back to draft or drops it; an agent approves only what the product owner agreed
+
+**Acceptance criteria**
+
+- **A1** (covers R1): apply_plan with a change writes the change, not the entries
+- **A2** (covers R2, R4): get_change returns both versions; get_catalog_entry of a changed feature names the change
+- **A3** (covers R3, R5): implement_change of a draft change is refused; of an approved one writes the entries
+
+**Business objects:** `change` (write), `feature` (read), `workflow` (read), `stream` (read), `business_object` (read)
+
+**Emits:** `catalog.change.approved`
+
 #### Check plans through MCP (`mcp.plan.check`)
 
 *implemented* · Component: MCP server package · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
@@ -745,7 +865,7 @@ Edits the project and its components in the app; the YAML files are the database
 
 #### Edit the product context (`project.context.edit`)
 
-*implemented* · Component: Core package
+*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43)
 
 Vision, goals, actors, glossary and tracker of a project, stored in product-creator.yml: the first part of a spec.
 
@@ -757,12 +877,25 @@ Vision, goals, actors, glossary and tracker of a project, stored in product-crea
 - **R2** Goal ids, actor ids and glossary terms are unique; actor ids use a-z, 0-9, _; the tracker URL contains {id}
 - **R3** An agent reads the context with get_project and changes it with update_project
 - **R4** Ticket keys of entries link to the tracker
+- **R5** systems in product-creator.yml: id, name, description, emits, consumes; ids unique and different from actor ids
+- **R6** Events a system emits count as emitted, events it consumes as consumed, in the event checks
+- **R7** Names and descriptions of systems are translatable like actors
+- **R8** Systems are edited in the Workspace project form and through MCP get_project / update_project
+- **R9** The spec lists the external systems in the product section
 
 **Acceptance criteria**
 
 - **A1** (covers R1, R2): updateProject saves, keeps and clears the context and rejects bad ids
 - **A2** (covers R3): get_project returns what update_project wrote; a bad goal id is rejected
 - **A3** (covers R4): Ticket keys become tracker links (issueUrl with {id}) in the spec
+- **A4** (covers R5): updateProject saves systems and rejects duplicate ids, ids of actors and bad event names
+- **A5** (covers R6): A stream stage waiting for an event a system emits is not reported
+- **A6** (covers R8): An agent adds a system with update_project and reads it with get_project
+- **A7** (covers R7, R9): The human spec lists the systems, translated in ru
+
+**Decisions**
+
+- **D1** External emitters are systems in the product context, apart from actors — Actors are people and roles; a system has events. Found while planning PRODUCTCREATOR-26 (2026-11-28)
 
 **Screens**
 
@@ -793,35 +926,6 @@ When a repository is opened for the first time, services and libraries are found
 
 **Business objects:** `project` (write), `component` (write)
 
-#### Describe external systems (`project.system.edit`)
-
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43)
-
-External systems the product works with (error tracker, issue tracker, release host) in the product context, with the events they emit and consume, so streams can pass through them.
-
-**Actors:** Product owner, AI agent
-
-**Requirements**
-
-- **R1** systems in product-creator.yml: id, name, description, emits, consumes; ids unique and different from actor ids
-- **R2** Events a system emits count as emitted, events it consumes as consumed, in the event checks
-- **R3** Names and descriptions of systems are translatable like actors
-- **R4** Systems are edited in the Workspace project form and through MCP get_project / update_project
-- **R5** The spec lists the external systems in the product section
-
-**Acceptance criteria**
-
-- **A1** (covers R1): updateProject saves systems and rejects duplicate ids, ids of actors and bad event names
-- **A2** (covers R2): A stream stage waiting for an event a system emits is not reported
-- **A3** (covers R4): An agent adds a system with update_project and reads it with get_project
-- **A4** (covers R3, R5): The human spec lists the systems, translated in ru
-
-**Decisions**
-
-- **D1** External emitters are systems in the product context, apart from actors — Actors are people and roles; a system has events. Found while planning PRODUCTCREATOR-26 (2026-11-28)
-
-**Business objects:** `project` (write)
-
 #### Open projects (`project.workspace.open`)
 
 *implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-6](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-6), [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9)
@@ -850,7 +954,7 @@ Opens one or several project folders: from the command line, from the current fo
 
 #### Generate the agent spec bundle (`spec.bundle.generate`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35)
+*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43)
 
 Manifest and small chunks per feature, component and interface group, with ids, contracts, objects, acceptance with verify and code anchors.
 
@@ -860,16 +964,42 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 - **R1** Unresolved validation issues are part of the bundle next to the affected feature
 - **R2** Fields marked x-audience: human are left out
+- **R3** The agent bundle has streams/<id>.json with the stages and the features, workflows and systems they name
 
 **Acceptance criteria**
 
 - **A1** (covers R1, R2): The manifest lists entries with their issues; chunks carry agent fields only, with resolved objects
 - **A2** (covers R1): An agent reads the manifest and one chunk through MCP get_spec
+- **A3** (covers R3): The manifest lists stream chunks; get_spec returns one
 
 **Decisions**
 
 - **D1** One bundle per project: every live feature, object and workflow — Answers Q1. Scoped bundles (component, release by tickets) are PRODUCTCREATOR-38 (2026-11-28)
 - **D2** Chunk budget 16 KB; a larger chunk is flagged overBudget in the manifest — Answers Q2. An agent loads one chunk per task; the flag shows entries to split (2026-11-28)
+
+**Business objects:** `stream` (read), `project` (read)
+
+#### Changes in the spec (`spec.change.render`)
+
+*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44)
+
+The spec shows the current state and the planned changes: people see what each change adds, changes and removes per entry; agents get the proposed entries.
+
+**Actors:** Client, Product owner, AI agent
+
+**Requirements**
+
+- **R1** The human spec has a section Changes: per draft or approved change its name, status, tickets and, per entry, the added, changed and removed items (requirements, acceptance, fields, stages, events) and changed texts
+- **R2** An entry with a pending change says so next to it, with a link to the change
+- **R3** The agent bundle has changes/<id>.json with the change, the current and the proposed version of each entry and the issues of the change
+- **R4** Implemented changes are not shown as pending
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2): The ru spec shows the change of PRODUCTCREATOR-47 with the events it adds to features; those features link to it
+- **A2** (covers R3, R4): The agent bundle has changes/<id>.json with current and proposed versions; an implemented change is not in Changes
+
+**Business objects:** `change` (read), `feature` (read), `workflow` (read), `stream` (read), `business_object` (read)
 
 #### Diagrams in the spec (`spec.diagram.render`)
 
@@ -902,11 +1032,11 @@ The spec carries the diagrams: the human spec in every language gets the events-
 
 #### Render the spec for people (`spec.document.render`)
 
-*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37)
+*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43)
 
 The Doc page renders the human spec (ТЗ) from the model, per project language, and writes it as Markdown. HTML/PDF export belongs to PRODUCTCREATOR-19.
 
-**Actors:** Client, Product owner
+**Actors:** AI agent, Client, Product owner
 
 **Requirements**
 
@@ -914,11 +1044,14 @@ The Doc page renders the human spec (ТЗ) from the model, per project language,
 - **R2** Problems are shown next to the affected feature
 - **R3** Fields marked x-audience: agent are left out
 - **R4** The spec is shown in every project language; untranslated text is marked with the primary language
+- **R5** The human spec has a Streams section: goal, KPIs and a stage table with events in and out, features, workflows and performers, and the problems of the stream
+- **R6** Removed streams are left out; draft ones are marked
 
 **Acceptance criteria**
 
 - **A1** (covers R1, R2, R3): The human view says Not ready on top when the model has errors, shows problems next to the entry and leaves out agent fields
 - **A2** (covers R4): A spec is written per project language with untranslated text marked
+- **A3** (covers R5, R6): The human spec renders a stream with its stages in en and ru
 
 **Decisions**
 
@@ -929,25 +1062,6 @@ The Doc page renders the human spec (ТЗ) from the model, per project language,
 ![S1 — The generated spec on the Doc page](../screens/spec.document.render/S1.png)
 
 *S1 — The generated spec on the Doc page*
-
-#### Streams in the spec (`spec.stream.render`)
-
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43)
-
-Both specs show the streams: people read a section per stream with goal, KPIs and stages; agents get one chunk per stream with its stages resolved.
-
-**Actors:** Client, AI agent
-
-**Requirements**
-
-- **R1** The human spec has a Streams section: goal, KPIs and a stage table with events in and out, features, workflows and performers, and the problems of the stream
-- **R2** The agent bundle has streams/<id>.json with the stages and the features, workflows and systems they name
-- **R3** Removed streams are left out; draft ones are marked
-
-**Acceptance criteria**
-
-- **A1** (covers R1, R3): The human spec renders a stream with its stages in en and ru
-- **A2** (covers R2): The manifest lists stream chunks; get_spec returns one
 
 **Business objects:** `stream` (read), `project` (read)
 
@@ -1019,6 +1133,30 @@ Schema sync creates and updates business objects from a Prisma schema.
 
 - **A1** (covers R3): pnpm catalog:lint is a CI step
 - **A2** (covers R1, R2): lint exits with 1 on errors and --json prints the counts and issues
+
+#### Check changes (`validation.change.check`)
+
+*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44)
+
+Checks of changes: the planned model must be as valid as the current one, a proposal must still fit the entry it changes, and two changes must not propose different versions of one entry.
+
+**Actors:** Product owner, AI agent, CI
+
+**Requirements**
+
+- **R1** The planned model is validated with the model and design checks; an issue that the change brings is reported on the change with its entry and field
+- **R2** change_stale: the base of a proposed entry differs from the fingerprint of the current entry (the entry was edited after the proposal)
+- **R3** change_conflict: two draft or approved changes propose the same entry
+- **R4** change_unknown_entry: an upsert with a base or a delete names an entry that does not exist
+- **R5** Severity follows the lifecycle of the change, like entries: a draft change gets at most warnings
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R5): A draft change that adds a call to a missing feature gets unknown_feature on the change as a warning; approved, as an error
+- **A2** (covers R2): Editing a feature after a change proposed it reports change_stale
+- **A3** (covers R3, R4): Two changes of one feature report change_conflict; a delete of a missing entry reports change_unknown_entry
+
+**Business objects:** `change` (read), `feature` (read), `workflow` (read), `stream` (read), `business_object` (read)
 
 #### Show what a change affects (`validation.change.impact`)
 
@@ -1176,44 +1314,57 @@ Every save (UI, MCP) is checked before and after the change; it is rejected only
 ```mermaid
 flowchart TB
   n1("Edit the app settings")
-  n2("Build the diagram data of a mode")
-  n3("Show the catalog diagram in modes")
-  n4("Show the problems of the catalog")
-  n5("Show unlinked features")
-  n6("Generate OpenAPI specs")
-  n7("List interface operations")
-  n8("Log agent actions")
-  n9("Reach the app remotely through the relay")
-  n10("Serve MCP to local agents")
-  n11("Edit projects, services and libraries")
-  n12("Import services and libraries on first open")
-  n13("Link code to features")
-  n14[("Business object (13)")]
-  n15[("Feature (17)")]
-  n16[("Project (14)")]
-  n17[("Stream (10)")]
-  n18[("Workflow (12)")]
-  n19[("Action log entry")]
-  n20[("Code link")]
-  n21[("Component")]
-  n22[("Interface operation")]
-  n23[("MCP settings")]
-  n24[("Validation issue")]
-  n19 -.-> n1
-  n20 -.-> n13
-  n21 -.-> n6
-  n22 -.-> n7
-  n23 -.-> n9
-  n23 -.-> n10
-  n24 -.-> n2
-  n24 -.-> n3
-  n24 -.-> n4
-  n24 -.-> n5
-  n1 ==> n23
-  n8 ==> n19
-  n11 ==> n21
-  n12 ==> n21
-  n13 ==> n20
+  n2("Implement a change")
+  n3("Plan a change of existing entries")
+  n4("Review and approve a change")
+  n5("Build the diagram data of a mode")
+  n6("Show the catalog diagram in modes")
+  n7("Show the problems of the catalog")
+  n8("Show unlinked features")
+  n9("Generate OpenAPI specs")
+  n10("List interface operations")
+  n11("Log agent actions")
+  n12("Work with changes through MCP")
+  n13("Reach the app remotely through the relay")
+  n14("Serve MCP to local agents")
+  n15("Edit projects, services and libraries")
+  n16("Import services and libraries on first open")
+  n17("Changes in the spec")
+  n18("Link code to features")
+  n19("Check changes")
+  n20[("Business object (19)")]
+  n21[("Feature (23)")]
+  n22[("Project (14)")]
+  n23[("Stream (16)")]
+  n24[("Workflow (18)")]
+  n25[("Action log entry")]
+  n26[("Change")]
+  n27[("Code link")]
+  n28[("Component")]
+  n29[("Interface operation")]
+  n30[("MCP settings")]
+  n31[("Validation issue")]
+  n25 -.-> n1
+  n26 -.-> n17
+  n26 -.-> n19
+  n27 -.-> n18
+  n28 -.-> n9
+  n29 -.-> n10
+  n30 -.-> n13
+  n30 -.-> n14
+  n31 -.-> n5
+  n31 -.-> n6
+  n31 -.-> n7
+  n31 -.-> n8
+  n1 ==> n30
+  n2 ==> n26
+  n3 ==> n26
+  n4 ==> n26
+  n11 ==> n25
+  n12 ==> n26
+  n15 ==> n28
+  n16 ==> n28
+  n18 ==> n27
 ```
 
 *Thick arrow: the feature writes the object · dotted arrow: the feature reads it · (n): an object used by n features, folded*
@@ -1251,7 +1402,7 @@ A data entity of the product: business-objects/<id>.yml
 | computedBy | `feature[]` — Feature | features that produce a computed object |
 | i18n | `translation[]` — Translation |  |
 
-**Used by:** Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Create and edit a business object (write), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Diagrams in the spec (read), Import business objects from Prisma (write), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Create and edit a business object (write), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Changes in the spec (read), Diagrams in the spec (read), Import business objects from Prisma (write), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
 
 ### Field (`business_object.field`)
 
@@ -1264,6 +1415,44 @@ A field of a business object
 | name | `string` |  |
 | type | `string` | scalar or business object, with ? and [] |
 | description | `text?` |  |
+
+### Change (`change`)
+
+*implemented* · stored entity · Component: Core package
+
+Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44)
+
+A planned change of the catalog: proposed versions of entries that go draft → approved → implemented together, usually one per ticket: changes/<id>.yml
+
+| Field | Type | Description |
+| --- | --- | --- |
+| change | `string` | id, e.g. the ticket key |
+| name | `string` |  |
+| description | `text?` |  |
+| lifecycle | `enum<draft\|approved\|implemented\|removed>` |  |
+| owner | `string?` |  |
+| tickets | `string[]` |  |
+| entries | `change.entry[]` — Changed entry |  |
+| i18n | `translation[]` — Translation |  |
+
+**Used by:** Implement a change (write), Plan a change of existing entries (write), Review and approve a change (write), Work with changes through MCP (write), Changes in the spec (read), Check changes (read)
+
+### Changed entry (`change.entry`)
+
+*implemented* · value object (part of other objects, not stored on its own) · Component: Core package
+
+Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44)
+
+One entry of a change: the proposed version of a feature, business object, workflow or stream, or its removal
+
+| Field | Type | Description |
+| --- | --- | --- |
+| kind | `enum<feature\|business_object\|workflow\|stream>` |  |
+| id | `string` |  |
+| op | `enum<upsert\|delete>` |  |
+| component | `component?` — Component | where a new entry goes |
+| base | `string?` | fingerprint of the entry when the change was proposed; absent for a new entry |
+| data | `json?` | the proposed entry |
 
 ### Code link (`code_link`)
 
@@ -1326,7 +1515,7 @@ A business capability: features/<context>/<entity>.<action>.yml
 | screens | `feature.screen[]` — Screen | screenshots for the spec |
 | i18n | `translation[]` — Translation |  |
 
-**Used by:** Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Create and edit a feature (write), Show events and streams (read), Show calls and workflows (read), Show the entity × action matrix (read), Plan and check a stream (read), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Move functions/ folders to features/ (write), Diagrams in the spec (read), Link code to features (write), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Create and edit a feature (write), Show events and streams (read), Show calls and workflows (read), Show the entity × action matrix (read), Create and edit a stream (read), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Move functions/ folders to features/ (write), Changes in the spec (read), Diagrams in the spec (read), Link code to features (write), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
 
 ### Acceptance criterion (`feature.acceptance`)
 
@@ -1489,7 +1678,7 @@ A repository opened in Product Creator; product-creator.yml at its root
 | tracker | `json?` | issueUrl with {id} |
 | i18n | `translation[]` — Translation |  |
 
-**Used by:** Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Plan and check a stream (read), Translate the catalog content (write), Edit projects, services and libraries (write), Edit the product context (write), Import services and libraries on first open (write), Describe external systems (write), Open projects (read), Diagrams in the spec (read), Streams in the spec (read), Find unlinked features and unread objects (read)
+**Used by:** Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Create and edit a stream (read), Translate the catalog content (write), Edit projects, services and libraries (write), Edit the product context (write), Import services and libraries on first open (write), Open projects (read), Generate the agent spec bundle (read), Diagrams in the spec (read), Render the spec for people (read), Find unlinked features and unread objects (read)
 
 ### Actor (`project.actor`)
 
@@ -1558,7 +1747,7 @@ A value stream from a start event to an outcome, in stages: streams/<context>.<n
 | tickets | `string[]` |  |
 | i18n | `translation[]` — Translation |  |
 
-**Used by:** Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Create and edit a stream (write), Plan and check a stream (write), Translate the catalog content (write), Diagrams in the spec (read), Streams in the spec (read), Find unlinked features and unread objects (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Create and edit a stream (write), Translate the catalog content (write), Work with changes through MCP (read), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Render the spec for people (read), Check changes (read), Find unlinked features and unread objects (read)
 
 ### Stream KPI (`stream.kpi`)
 
@@ -1639,7 +1828,7 @@ An ordered sequence of features: workflows/<key>.yml
 | tickets | `string[]` |  |
 | i18n | `translation[]` — Translation |  |
 
-**Used by:** Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Plan and check a stream (read), Translate the catalog content (write), Create and edit a workflow (write), Read the catalog through MCP (read), Diagrams in the spec (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Create and edit a stream (read), Translate the catalog content (write), Create and edit a workflow (write), Read the catalog through MCP (read), Work with changes through MCP (read), Changes in the spec (read), Diagrams in the spec (read), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
 
 ## 4. Workflows
 
@@ -1747,6 +1936,66 @@ flowchart TB
   n6 -.- n11
   n7 -.- n9
   n8 -.- n2
+```
+
+### The life of a catalog change (`catalog.change_lifecycle`)
+
+*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47), [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44)
+
+**Goal:** Every change of the product is planned, agreed and checked before it is built, and its spec is released with the code
+
+From a task in the tracker to a released spec: an agent plans the change, the product owner approves it, it is built and implemented in the catalog, and the release publishes the spec with the code.
+
+**KPIs**
+
+- **K1** Changes implemented without a stale or conflict refusal (target: 100%)
+- **K2** Time from the task to the released spec (target: < 1 week)
+
+| Stage | Starts on | Ends on | Features and workflows | Performed by |
+| --- | --- | --- | --- | --- |
+| **ST1** Planned | `youtrack.issue.created` | `catalog.change.proposed` | Plan a change of existing entries (`catalog.change.plan`), Agent plans and writes a catalog change (`agent.plan_change`) | AI agent |
+| **ST2** Approved | `catalog.change.proposed` | `catalog.change.approved` | Check changes (`validation.change.check`), Review and approve a change (`catalog.change.review`) | Product owner |
+| **ST3** Built | `catalog.change.approved` | `catalog.change.implemented` | Link code to features (`sync.code.link`), Implement a change (`catalog.change.apply`) | Developer, AI agent |
+| **ST4** Released | `catalog.change.implemented` | `github.release.published` | Release a spec (`spec.release`) | CI, GitHub |
+
+**Diagram**
+
+```mermaid
+flowchart TB
+  subgraph s1["The life of a catalog change"]
+    direction LR
+    n7["ST1 Planned"]
+    n8["ST2 Approved"]
+    n9["ST3 Built"]
+    n10["ST4 Released"]
+  end
+  n1("Implement a change")
+  n2("Plan a change of existing entries")
+  n3("Review and approve a change")
+  n4("Work with changes through MCP")
+  n5("Link code to features")
+  n6("Check changes")
+  n11{{"GitHub"}}
+  n12{{"YouTrack"}}
+  n13[["Agent plans and writes a catalog change"]]
+  n14[["Release a spec"]]
+  n1 -->|"catalog.change.implemented"| n10
+  n2 -->|"catalog.change.proposed"| n8
+  n3 -->|"catalog.change.approved"| n9
+  n4 -->|"catalog.change.approved"| n9
+  n12 -->|"youtrack.issue.created"| n7
+  n12 -->|"youtrack.issue.created"| n11
+  n7 -->|"catalog.change.proposed"| n8
+  n8 -->|"catalog.change.approved"| n9
+  n9 -->|"catalog.change.implemented"| n10
+  n7 -.- n2
+  n7 -.- n13
+  n8 -.- n3
+  n8 -.- n6
+  n9 -.- n1
+  n9 -.- n5
+  n10 -.- n11
+  n10 -.- n14
 ```
 
 ## 6. Problems

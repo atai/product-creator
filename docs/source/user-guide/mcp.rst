@@ -111,8 +111,10 @@ name from ``list_projects``) as an argument.
        of its type
    * - ``validate_plan``
      - read
-     - Check proposed changes (``upsert`` / ``delete`` of features, objects, workflows) against the
-       catalog without writing; returns the errors the plan would introduce
+     - Check proposed changes (``upsert`` / ``delete`` of features, objects, workflows, streams) against
+       the catalog without writing; returns the errors the plan would introduce. With ``change``: as
+       written into that change, against the planned model. ``list_catalog`` and ``get_catalog_entry``
+       name the pending changes of an entry (``pendingChanges``)
    * - ``validate_catalog``
      - read
      - All validation problems of a project or component (see :ref:`validation`)
@@ -131,7 +133,20 @@ name from ``list_projects``) as an argument.
      - read-write
      - Write several changes at once (same input as ``validate_plan``). The plan is checked as a whole,
        so entries that reference each other are written together in any order; nothing is written if
-       it adds errors, and a failed write is rolled back. Use it instead of many single writes
+       it adds errors, and a failed write is rolled back. Use it instead of many single writes. With
+       ``change`` (an id, or id, name, description, tickets) the plan goes into that change instead of the
+       entries — the way to plan new work on approved or implemented entries (see :ref:`changes`)
+   * - ``list_changes`` / ``get_change``
+     - read
+     - Planned changes with status, tickets, entries and issue counts / one change with the current and the
+       proposed version of each entry and its issues
+   * - ``set_change_lifecycle``
+     - read-write
+     - Approve a change (only what the product owner agreed), set it back to draft, or drop it
+   * - ``implement_change``
+     - read-write
+     - Write an approved change into its entries and mark it implemented; a draft, stale or conflicting
+       change is refused
    * - ``capture_screens``
      - read-write
      - Run the screenshot commands of the project (``screenshots``) for the screens features declare, wait

@@ -18,7 +18,7 @@ const json = (value: unknown) => JSON.stringify(value, null, 2) + '\n';
 const fileName = (id: string) => id.replace(/[^A-Za-z0-9_.-]/g, '_') + '.json';
 
 export interface AgentEntry {
-  kind: 'feature' | 'business_object' | 'workflow' | 'stream' | 'diagram';
+  kind: 'feature' | 'business_object' | 'workflow' | 'stream' | 'diagram' | 'change';
   id: string;
   name: string;
   lifecycle: string;
@@ -81,6 +81,12 @@ export function renderAgent(spec: SpecModel, meta: { labelsLanguage: string; lab
     add('stream', st.data.stream, st.data.name ?? st.data.stream, st.data.lifecycle, st.component.slug, 'streams', { kind: 'stream', component: st.component.slug, stream, issues: st.issues }, st.issues.length);
   }
 
+  // pending changes (PRODUCTCREATOR-44, spec.change.render R3): current and proposed version of every entry
+  for (const c of spec.changes) {
+    const entries = c.entries.map((e) => ({ kind: e.kind, id: e.id, op: e.op, new: e.isNew, stale: e.stale, current: e.current, proposed: e.proposed, diff: e.diff }));
+    add('change', c.data.change, c.data.name, c.data.lifecycle, c.component.slug, 'changes', { kind: 'change', component: c.component.slug, change: { ...c.data, entries: undefined }, entries, issues: c.issues }, c.issues.length);
+  }
+
   // graph data of the event and data modes (PRODUCTCREATOR-51, spec.diagram.render R3): nodes and edges, no layout;
   // node issues as codes (the messages are in the chunks of the entries)
   for (const [mode, diagram] of [['events', spec.diagrams.events], ['data', spec.diagrams.data]] as const) {
@@ -96,7 +102,7 @@ export function renderAgent(spec: SpecModel, meta: { labelsLanguage: string; lab
     labels: { language: meta.labelsLanguage, ...(meta.labelsFallback ? { fallback: true } : {}) },
     components: spec.components,
     ready: spec.counts.errors === 0,
-    counts: { ...spec.counts, features: spec.features.length, objects: spec.objects.length, workflows: spec.workflows.length, streams: spec.streams.length },
+    counts: { ...spec.counts, features: spec.features.length, objects: spec.objects.length, workflows: spec.workflows.length, streams: spec.streams.length, changes: spec.changes.length },
     chunkBudgetBytes: CHUNK_BUDGET_BYTES,
     /** screenshots[].file are relative to the spec folder (the parent of this bundle) */
     screenshotsBase: '..',

@@ -14,6 +14,7 @@ source_file: renderer/src/pages/doc.tsx
 calls:
   - validation.model.validate
 actors:
+  - ai_agent
   - client
   - product_owner
 requirements:
@@ -25,10 +26,15 @@ requirements:
     text: 'Fields marked x-audience: agent are left out'
   - id: R4
     text: The spec is shown in every project language; untranslated text is marked with the primary language
+  - id: R5
+    text: 'The human spec has a Streams section: goal, KPIs and a stage table with events in and out, features, workflows and performers, and the problems of the stream'
+  - id: R6
+    text: Removed streams are left out; draft ones are marked
 tickets:
   - PRODUCTCREATOR-19
   - PRODUCTCREATOR-35
   - PRODUCTCREATOR-37
+  - PRODUCTCREATOR-43
 screens:
   - id: S1
     title: The generated spec on the Doc page
@@ -53,6 +59,10 @@ i18n:
         text: 'Поля с x-audience: agent не выводятся'
       R4:
         text: ТЗ показывается на каждом языке проекта; непереведённый текст помечен основным языком
+      R5:
+        text: 'В ТЗ для людей есть раздел «Потоки»: цель, KPI и таблица этапов с событиями входа и выхода, фичами, процессами и исполнителями, а также проблемы потока'
+      R6:
+        text: Удалённые потоки не выводятся; черновые помечены
     screens:
       S1:
         title: Сгенерированное ТЗ на странице Doc
@@ -72,6 +82,10 @@ i18n:
           text: bae11980
         R4:
           text: bd43d03f
+        R5:
+          text: c4bfd460
+        R6:
+          text: 7dbf8a89
       decisions:
         D1:
           decision: a0a2530b
@@ -84,11 +98,15 @@ i18n:
           text: 7861e7b3
         A2:
           text: 1da76c74
+        A3:
+          text: 98c4d095
     acceptance:
       A1:
         text: ТЗ для людей сообщает «Не готово» в начале, если в модели есть ошибки, показывает проблемы рядом с записью и не выводит поля для агентов
       A2:
         text: ТЗ пишется на каждом языке проекта, непереведённый текст помечен
+      A3:
+        text: ТЗ для людей показывает поток с этапами на en и ru
 acceptance:
   - id: A1
     covers:
@@ -102,3 +120,18 @@ acceptance:
       - R4
     text: A spec is written per project language with untranslated text marked
     verify: pnpm --filter @pc/core test spec
+  - id: A3
+    covers:
+      - R5
+      - R6
+    text: The human spec renders a stream with its stages in en and ru
+    verify: pnpm --filter @pc/core test spec
+objects:
+  - id: stream
+    access: read
+  - id: project
+    access: read
+code_refs:
+  - component: core
+    file: spec/human.ts
+    role: streams section

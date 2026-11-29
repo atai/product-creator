@@ -1,0 +1,110 @@
+id: mcp.change.manage
+name: Work with changes through MCP
+bounded_context: mcp
+entity: change
+action: manage
+owner: atai
+lifecycle: implemented
+tags: []
+emits:
+  - catalog.change.approved
+consumes: []
+apis: []
+description: Agents plan into a change, read changes and implement them through MCP, with the same checks as the app.
+source_file: tools.ts
+calls:
+  - catalog.change.plan
+  - catalog.change.apply
+objects:
+  - id: change
+    access: write
+  - id: feature
+    access: read
+  - id: workflow
+    access: read
+  - id: stream
+    access: read
+  - id: business_object
+    access: read
+actors:
+  - ai_agent
+requirements:
+  - id: R1
+    text: validate_plan and apply_plan accept change (id, name, tickets); the result says which change was written
+    priority: must
+  - id: R2
+    text: list_changes and get_change return changes with status, tickets, entries (current and proposed) and issues
+    priority: must
+  - id: R3
+    text: implement_change (write scope) implements an approved change or returns the refusal
+    priority: must
+  - id: R4
+    text: list_catalog and get_catalog_entry mark entries that have pending changes
+    priority: should
+  - id: R5
+    text: set_change_lifecycle (write scope) approves a change, sets it back to draft or drops it; an agent approves only what the product owner agreed
+    priority: must
+acceptance:
+  - id: A1
+    covers:
+      - R1
+    text: apply_plan with a change writes the change, not the entries
+    verify: pnpm --filter @pc/mcp test server
+  - id: A2
+    covers:
+      - R2
+      - R4
+    text: get_change returns both versions; get_catalog_entry of a changed feature names the change
+    verify: pnpm --filter @pc/mcp test server
+  - id: A3
+    covers:
+      - R3
+      - R5
+    text: implement_change of a draft change is refused; of an approved one writes the entries
+    verify: pnpm --filter @pc/mcp test server
+tickets:
+  - PRODUCTCREATOR-44
+  - PRODUCTCREATOR-47
+i18n:
+  ru:
+    name: Работа с изменениями через MCP
+    description: Агенты планируют в изменение, читают изменения и реализуют их через MCP с теми же проверками, что и приложение.
+    requirements:
+      R1:
+        text: validate_plan и apply_plan принимают change (id, имя, задачи); результат называет записанное изменение
+      R2:
+        text: list_changes и get_change возвращают изменения со статусом, задачами, записями (текущей и предлагаемой версией) и замечаниями
+      R3:
+        text: implement_change (запись) реализует согласованное изменение или возвращает отказ
+      R4:
+        text: list_catalog и get_catalog_entry отмечают записи с ожидающими изменениями
+      R5:
+        text: set_change_lifecycle (запись) согласует изменение, возвращает его в черновик или отменяет; агент согласует только то, что согласовал владелец продукта
+    acceptance:
+      A1:
+        text: apply_plan с изменением пишет изменение, а не записи
+      A2:
+        text: get_change возвращает обе версии; get_catalog_entry изменённой фичи называет изменение
+      A3:
+        text: implement_change черновика отклоняется; согласованного — пишет записи
+    _source:
+      name: 979617a2
+      description: ac59d0ec
+      requirements:
+        R1:
+          text: 8a134592
+        R2:
+          text: abc5e9e9
+        R3:
+          text: 0567e412
+        R4:
+          text: e4d3db51
+        R5:
+          text: c2de7657
+      acceptance:
+        A1:
+          text: 7620248f
+        A2:
+          text: be49a568
+        A3:
+          text: 1339e528

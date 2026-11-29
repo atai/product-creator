@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { LIFECYCLES, type Lifecycle, type Workflow } from '@pc/core/types';
 import FormHelpHint from '@/components/FormHelpHint';
+import PendingChanges from '@/components/PendingChanges';
 import { t } from '@/i18n';
 import workflowSchema from '@pc/core/schema/workflow.schema.json';
 import { LanguageTabs, TranslationEditor, useProjectLanguages } from '@/components/TranslationEditor';
@@ -197,6 +198,7 @@ export default function WorkflowEditPage() {
           </h1>
           <FormHelpHint hintKey="workflowDetail" />
         </div>
+        <PendingChanges kind="workflow" id={workflowId} />
 
         {error && (
           <div className="mb-6 p-4 bg-danger-muted border border-danger-border-soft rounded text-danger-fg">

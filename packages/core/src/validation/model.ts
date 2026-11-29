@@ -1,6 +1,7 @@
 import type { ErrorObject } from 'ajv';
 import { validators } from './schemas';
-import { FEATURE_SPEC_LISTS, type BusinessObject, type Feature, type Stream, type Workflow } from '../types';
+import { changeIssues, type ChangeCode } from '../change/check';
+import { FEATURE_SPEC_LISTS, type BusinessObject, type Change, type Feature, type Stream, type Workflow } from '../types';
 import type { ProjectModel } from '../project/model';
 import { designIssues, type DesignCode } from './design';
 
@@ -45,10 +46,12 @@ export interface CatalogModel {
   workflows: ModelEntry<Workflow>[];
   objects: ModelEntry<BusinessObject>[];
   streams?: ModelEntry<Stream>[];
+  /** Planned changes (PRODUCTCREATOR-44); the entries above are the current state */
+  changes?: ModelEntry<Change>[];
   /** Set by storage.modelSnapshot(); without it design checks do not run */
   context?: DesignContext;
   /** Ids defined by more than one file (only one of them is in the lists above) */
-  duplicates?: { kind: EntityKind; id: string; files: string[] }[];
+  duplicates?: { kind: EntityKind | 'change'; id: string; files: string[] }[];
 }
 
 export type IssueCode =
@@ -67,10 +70,12 @@ export type IssueCode =
   | 'screen_missing'
   | 'screen_failed'
   | 'unknown_workflow'
+  /** changes (PRODUCTCREATOR-44) */
+  | ChangeCode
   | DesignCode;
 
 export type Severity = 'error' | 'warning' | 'info';
-export type IssueKind = EntityKind | 'component' | 'project';
+export type IssueKind = EntityKind | 'component' | 'project' | 'change';
 
 export interface ValidationIssue {
   severity: Severity;
@@ -352,6 +357,8 @@ export function validateModel(model: CatalogModel): ValidationIssue[] {
   issues.push(...duplicateNames('business_object', model.objects as ModelEntry<{ name?: string; id?: string }>[]));
   issues.push(...duplicateNames('stream', (model.streams ?? []) as ModelEntry<{ name?: string; id?: string }>[]));
   if (model.context) issues.push(...designIssues(model, model.context));
+  // planned changes (PRODUCTCREATOR-44): checked on models without changes, so this does not recurse
+  if (model.changes?.length) issues.push(...changeIssues(model));
   return issues;
 }
 

@@ -1,0 +1,601 @@
+change: PRODUCTCREATOR-47
+name: The life of a catalog change as a stream
+lifecycle: implemented
+entries:
+  - kind: feature
+    id: catalog.change.plan
+    op: upsert
+    base: 93b2bf02a51b
+    data:
+      id: catalog.change.plan
+      name: Plan a change of existing entries
+      bounded_context: catalog
+      entity: change
+      action: plan
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits:
+        - catalog.change.proposed
+      consumes: []
+      apis: []
+      description: 'A change holds proposed versions of entries without touching them: an implemented feature stays implemented while its change is drafted and approved. Plans can write into a change instead of the entries.'
+      source_file: change/model.ts
+      calls:
+        - validation.change.check
+      objects:
+        - id: change
+          access: write
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: business_object
+          access: read
+      actors:
+        - product_owner
+        - ai_agent
+      requirements:
+        - id: R1
+          text: A change is an entry of the catalog (changes/<id>.yml) with name, lifecycle draft|approved|implemented, tickets and entries (kind, id, op upsert|delete, component, base, data)
+          priority: must
+        - id: R2
+          text: 'validate_plan and apply_plan take a change id: the changes of the plan are written into that change (created if missing), the entries themselves stay as they are'
+          priority: must
+        - id: R3
+          text: An entry proposed for an existing entry records the fingerprint of the current entry as base
+          priority: must
+        - id: R4
+          text: The planned model is the current model with the draft and approved changes applied; an entry new in a change exists only there
+          priority: must
+        - id: R5
+          text: Texts of proposed entries are stamped for translation like the entries (i18n _source)
+          priority: should
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R3
+          text: Saving a change keeps every field; an upsert of an existing entry has the fingerprint of that entry as base
+          verify: pnpm --filter @pc/core test changes
+        - id: A2
+          covers:
+            - R2
+          text: apply_plan with a change writes the change file and leaves the feature file unchanged
+          verify: pnpm --filter @pc/core test changes
+        - id: A3
+          covers:
+            - R4
+          text: The planned model has the proposed version and the new entries; the current model does not
+          verify: pnpm --filter @pc/core test changes
+        - id: A4
+          covers:
+            - R5
+          text: A translated text of a proposed entry is not reported stale after the plan
+          verify: pnpm --filter @pc/core test changes
+      tickets:
+        - PRODUCTCREATOR-44
+        - PRODUCTCREATOR-47
+      i18n:
+        ru:
+          name: Планирование изменения существующих записей
+          description: 'Изменение хранит предлагаемые версии записей, не трогая их: реализованная фича остаётся реализованной, пока её изменение готовится и согласуется. План может записывать в изменение вместо самих записей.'
+          requirements:
+            R1:
+              text: Изменение — запись каталога (changes/<id>.yml) с именем, статусом draft|approved|implemented, задачами и записями (kind, id, op upsert|delete, component, base, data)
+            R2:
+              text: 'validate_plan и apply_plan принимают id изменения: изменения плана записываются в это изменение (создаётся, если нет), сами записи остаются как есть'
+            R3:
+              text: Предлагаемая версия существующей записи хранит отпечаток текущей записи как base
+            R4:
+              text: Планируемая модель — текущая модель с применёнными изменениями draft и approved; новая запись изменения существует только в ней
+            R5:
+              text: Тексты предлагаемых записей получают отметки перевода, как сами записи (i18n _source)
+          acceptance:
+            A1:
+              text: Сохранение изменения сохраняет все поля; upsert существующей записи хранит её отпечаток как base
+            A2:
+              text: apply_plan с изменением пишет файл изменения и не меняет файл фичи
+            A3:
+              text: В планируемой модели есть предлагаемая версия и новые записи; в текущей — нет
+            A4:
+              text: Переведённый текст предлагаемой записи после плана не считается устаревшим
+          decisions:
+            D1:
+              decision: Изменение — отдельный файл с полными предлагаемыми версиями записей, одно изменение на задачу (решение владельца продукта, 2026-11-29)
+              reason: Задача затрагивает несколько записей (например, новый поток и события нескольких фич); полные версии упрощают сравнение и конфликты
+          _source:
+            name: 3d1c74f7
+            description: dda85bd8
+            requirements:
+              R1:
+                text: f8700b95
+              R2:
+                text: 729cb436
+              R3:
+                text: 93cf8585
+              R4:
+                text: 692aa40d
+              R5:
+                text: 4fc31113
+            acceptance:
+              A1:
+                text: b85e6663
+              A2:
+                text: 28483b77
+              A3:
+                text: 12947af4
+              A4:
+                text: 71ea2f2e
+            decisions:
+              D1:
+                decision: 7b983ae6
+                reason: b4f35f8b
+      decisions:
+        - id: D1
+          decision: A change is a file of its own with full proposed versions of the entries, one change per task (decision of the product owner, 2026-11-29)
+          reason: A task touches several entries (e.g. a new stream and events of several features); full versions make diffs and conflicts simple
+          date: '2026-11-29'
+          status: accepted
+      code_refs:
+        - component: core
+          file: change/write.ts
+          role: plan into a change
+        - component: core
+          file: http/routes/apply-plan/route.ts
+          role: POST /api/apply-plan
+        - component: core
+          file: storage.ts
+          role: changes/<id>.yml
+  - kind: feature
+    id: catalog.change.review
+    op: upsert
+    base: efc6f094e673
+    data:
+      id: catalog.change.review
+      name: Review and approve a change
+      bounded_context: catalog
+      entity: change
+      action: review
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits:
+        - catalog.change.approved
+      consumes: []
+      apis: []
+      description: 'Pages for changes: the list with status and tickets, a change with the per-entry difference to the current state, approve and implement; an entry with a pending change shows it.'
+      source_file: renderer/src/pages/changes-id.tsx
+      calls:
+        - catalog.change.apply
+      objects:
+        - id: change
+          access: write
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: business_object
+          access: read
+      actors:
+        - product_owner
+        - developer
+      requirements:
+        - id: R1
+          text: The Changes page lists changes with name, status, tickets and the number of entries and issues
+          priority: must
+        - id: R2
+          text: A change page shows, per entry, the difference to the current version (added, changed, removed items and texts) and the issues of the change
+          priority: must
+        - id: R3
+          text: Approve sets the change to approved; Implement runs catalog.change.apply and shows a refusal with its reason
+          priority: must
+        - id: R4
+          text: A feature, object, workflow or stream page shows a banner for each pending change of the entry with a link
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: The change of PRODUCTCREATOR-47 is listed and its page shows the added events per feature
+          verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/changes/<id> PC_SMOKE_SCREENSHOT=<png> (development.rst)
+        - id: A2
+          covers:
+            - R3
+          text: Approve and Implement change the status; a stale change is refused with the entries named
+          verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/changes/<id> PC_SMOKE_SCREENSHOT=<png> (development.rst)
+        - id: A3
+          covers:
+            - R4
+          text: The page of a feature in the change shows the banner
+          verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/changes/<id> PC_SMOKE_SCREENSHOT=<png> (development.rst)
+      tickets:
+        - PRODUCTCREATOR-44
+        - PRODUCTCREATOR-47
+      i18n:
+        ru:
+          name: Просмотр и согласование изменения
+          description: 'Страницы изменений: список со статусом и задачами, изменение с разницей с текущим состоянием по каждой записи, согласование и реализация; запись с ожидающим изменением показывает его.'
+          requirements:
+            R1:
+              text: Страница «Изменения» перечисляет изменения с именем, статусом, задачами, числом записей и замечаний
+            R2:
+              text: Страница изменения показывает по каждой записи разницу с текущей версией (добавленные, изменённые, удалённые пункты и тексты) и замечания изменения
+            R3:
+              text: «Согласовать» переводит изменение в approved; «Реализовать» вызывает catalog.change.apply и показывает отказ с причиной
+            R4:
+              text: Страница фичи, объекта, workflow или потока показывает баннер для каждого ожидающего изменения записи со ссылкой
+          acceptance:
+            A1:
+              text: Изменение PRODUCTCREATOR-47 есть в списке, его страница показывает добавленные события по фичам
+            A2:
+              text: «Согласовать» и «Реализовать» меняют статус; устаревшее изменение отклоняется с названными записями
+            A3:
+              text: Страница фичи из изменения показывает баннер
+          _source:
+            name: 207cc13b
+            description: 3f12e943
+            requirements:
+              R1:
+                text: 7235b2dd
+              R2:
+                text: edd6dcf8
+              R3:
+                text: 5175ca77
+              R4:
+                text: 0da5bbcc
+            acceptance:
+              A1:
+                text: 47991d13
+              A2:
+                text: ce03e9aa
+              A3:
+                text: 16b0fde9
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/changes.tsx
+          role: list
+        - component: desktop
+          file: renderer/src/components/PendingChanges.tsx
+          role: banner
+  - kind: feature
+    id: mcp.change.manage
+    op: upsert
+    base: 22a4cc9e1102
+    data:
+      id: mcp.change.manage
+      name: Work with changes through MCP
+      bounded_context: mcp
+      entity: change
+      action: manage
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits:
+        - catalog.change.approved
+      consumes: []
+      apis: []
+      description: Agents plan into a change, read changes and implement them through MCP, with the same checks as the app.
+      source_file: tools.ts
+      calls:
+        - catalog.change.plan
+        - catalog.change.apply
+      objects:
+        - id: change
+          access: write
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: business_object
+          access: read
+      actors:
+        - ai_agent
+      requirements:
+        - id: R1
+          text: validate_plan and apply_plan accept change (id, name, tickets); the result says which change was written
+          priority: must
+        - id: R2
+          text: list_changes and get_change return changes with status, tickets, entries (current and proposed) and issues
+          priority: must
+        - id: R3
+          text: implement_change (write scope) implements an approved change or returns the refusal
+          priority: must
+        - id: R4
+          text: list_catalog and get_catalog_entry mark entries that have pending changes
+          priority: should
+        - id: R5
+          text: set_change_lifecycle (write scope) approves a change, sets it back to draft or drops it; an agent approves only what the product owner agreed
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: apply_plan with a change writes the change, not the entries
+          verify: pnpm --filter @pc/mcp test server
+        - id: A2
+          covers:
+            - R2
+            - R4
+          text: get_change returns both versions; get_catalog_entry of a changed feature names the change
+          verify: pnpm --filter @pc/mcp test server
+        - id: A3
+          covers:
+            - R3
+            - R5
+          text: implement_change of a draft change is refused; of an approved one writes the entries
+          verify: pnpm --filter @pc/mcp test server
+      tickets:
+        - PRODUCTCREATOR-44
+        - PRODUCTCREATOR-47
+      i18n:
+        ru:
+          name: Работа с изменениями через MCP
+          description: Агенты планируют в изменение, читают изменения и реализуют их через MCP с теми же проверками, что и приложение.
+          requirements:
+            R1:
+              text: validate_plan и apply_plan принимают change (id, имя, задачи); результат называет записанное изменение
+            R2:
+              text: list_changes и get_change возвращают изменения со статусом, задачами, записями (текущей и предлагаемой версией) и замечаниями
+            R3:
+              text: implement_change (запись) реализует согласованное изменение или возвращает отказ
+            R4:
+              text: list_catalog и get_catalog_entry отмечают записи с ожидающими изменениями
+            R5:
+              text: set_change_lifecycle (запись) согласует изменение, возвращает его в черновик или отменяет; агент согласует только то, что согласовал владелец продукта
+          acceptance:
+            A1:
+              text: apply_plan с изменением пишет изменение, а не записи
+            A2:
+              text: get_change возвращает обе версии; get_catalog_entry изменённой фичи называет изменение
+            A3:
+              text: implement_change черновика отклоняется; согласованного — пишет записи
+          _source:
+            name: 979617a2
+            description: ac59d0ec
+            requirements:
+              R1:
+                text: 8a134592
+              R2:
+                text: abc5e9e9
+              R3:
+                text: 0567e412
+              R4:
+                text: e4d3db51
+              R5:
+                text: c2de7657
+            acceptance:
+              A1:
+                text: 7620248f
+              A2:
+                text: be49a568
+              A3:
+                text: 1339e528
+  - kind: feature
+    id: catalog.change.apply
+    op: upsert
+    base: 48e03155aba3
+    data:
+      id: catalog.change.apply
+      name: Implement a change
+      bounded_context: catalog
+      entity: change
+      action: apply
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits:
+        - catalog.change.implemented
+      consumes: []
+      apis: []
+      description: When the work of a change is done, implementing it writes the proposed versions into the entries (or removes them) and marks the change implemented.
+      source_file: change/write.ts
+      calls:
+        - validation.change.check
+      objects:
+        - id: change
+          access: write
+        - id: feature
+          access: write
+        - id: workflow
+          access: write
+        - id: stream
+          access: write
+        - id: business_object
+          access: write
+      actors:
+        - developer
+        - ai_agent
+      requirements:
+        - id: R1
+          text: Implementing an approved change writes every proposed entry (upsert) or removes it (delete) in one step; nothing is written when one of them would fail
+          priority: must
+        - id: R2
+          text: A stale or conflicting change cannot be implemented; the refusal names the entries
+          priority: must
+        - id: R3
+          text: After it the change is implemented, keeps its entries as the record of what changed, and is not checked or applied again
+          priority: must
+        - id: R4
+          text: A draft change cannot be implemented; approving is a lifecycle change of the change itself
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R3
+          text: Implementing a change writes the feature files as proposed and sets the change to implemented
+          verify: pnpm --filter @pc/core test changes
+        - id: A2
+          covers:
+            - R2
+            - R4
+          text: A stale change and a draft change are refused with the reason; no file changes
+          verify: pnpm --filter @pc/core test changes
+      tickets:
+        - PRODUCTCREATOR-44
+        - PRODUCTCREATOR-47
+      i18n:
+        ru:
+          name: Реализация изменения
+          description: Когда работа по изменению сделана, его реализация записывает предлагаемые версии в записи (или удаляет их) и переводит изменение в implemented.
+          requirements:
+            R1:
+              text: Реализация согласованного изменения записывает каждую предлагаемую запись (upsert) или удаляет её (delete) за один шаг; если хоть одна запись не проходит, ничего не пишется
+            R2:
+              text: Устаревшее или конфликтующее изменение нельзя реализовать; отказ называет записи
+            R3:
+              text: После этого изменение в статусе implemented хранит свои записи как историю изменения и больше не проверяется и не применяется
+            R4:
+              text: Черновик изменения реализовать нельзя; согласование — смена статуса самого изменения
+          acceptance:
+            A1:
+              text: Реализация изменения записывает файлы фич как предложено и переводит изменение в implemented
+            A2:
+              text: Устаревшее изменение и черновик отклоняются с причиной; файлы не меняются
+          _source:
+            name: 41cf4cf9
+            description: db9ed9cf
+            requirements:
+              R1:
+                text: 9234416f
+              R2:
+                text: 1dc965c7
+              R3:
+                text: bbad7377
+              R4:
+                text: 64ec11c7
+            acceptance:
+              A1:
+                text: 01433f79
+              A2:
+                text: 5ff674c0
+      code_refs:
+        - component: core
+          file: http/routes/implement-change/route.ts
+          role: POST /api/implement-change
+        - component: core
+          file: http/routes/change-lifecycle/route.ts
+          role: POST /api/change-lifecycle
+  - kind: stream
+    id: catalog.change_lifecycle
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    data:
+      stream: catalog.change_lifecycle
+      name: The life of a catalog change
+      lifecycle: implemented
+      owner: atai
+      goal: Every change of the product is planned, agreed and checked before it is built, and its spec is released with the code
+      description: 'From a task in the tracker to a released spec: an agent plans the change, the product owner approves it, it is built and implemented in the catalog, and the release publishes the spec with the code.'
+      tickets:
+        - PRODUCTCREATOR-47
+        - PRODUCTCREATOR-44
+      kpis:
+        - id: K1
+          name: Changes implemented without a stale or conflict refusal
+          target: 100%
+        - id: K2
+          name: Time from the task to the released spec
+          target: < 1 week
+      stages:
+        - id: ST1
+          name: Planned
+          entry_events:
+            - youtrack.issue.created
+          exit_events:
+            - catalog.change.proposed
+          features:
+            - catalog.change.plan
+          workflows:
+            - agent.plan_change
+          performed_by:
+            - ai_agent
+        - id: ST2
+          name: Approved
+          entry_events:
+            - catalog.change.proposed
+          exit_events:
+            - catalog.change.approved
+          features:
+            - validation.change.check
+            - catalog.change.review
+          performed_by:
+            - product_owner
+        - id: ST3
+          name: Built
+          entry_events:
+            - catalog.change.approved
+          exit_events:
+            - catalog.change.implemented
+          features:
+            - sync.code.link
+            - catalog.change.apply
+          performed_by:
+            - developer
+            - ai_agent
+        - id: ST4
+          name: Released
+          entry_events:
+            - catalog.change.implemented
+          exit_events:
+            - github.release.published
+          workflows:
+            - spec.release
+          performed_by:
+            - ci
+            - github
+      i18n:
+        ru:
+          name: Жизнь изменения каталога
+          goal: Каждое изменение продукта планируется, согласуется и проверяется до того, как его делают, а его ТЗ выпускается вместе с кодом
+          description: 'От задачи в трекере до выпущенного ТЗ: агент планирует изменение, владелец продукта его согласует, его делают и реализуют в каталоге, а релиз публикует ТЗ вместе с кодом.'
+          kpis:
+            K1:
+              name: Изменения, реализованные без отказа из-за устаревания или конфликта
+            K2:
+              name: Время от задачи до выпущенного ТЗ
+          stages:
+            ST1:
+              name: Запланировано
+            ST2:
+              name: Согласовано
+            ST3:
+              name: Сделано
+            ST4:
+              name: Выпущено
+          _source:
+            name: a5609d19
+            goal: 495d12f0
+            description: 7755aea4
+            kpis:
+              K1:
+                name: 10d75432
+              K2:
+                name: aeaf18b3
+            stages:
+              ST1:
+                name: fb6f7c93
+              ST2:
+                name: 87b42e40
+              ST3:
+                name: cfe0e6cb
+              ST4:
+                name: f33deea9
+description: Describes how a change of the catalog goes from a task to a released spec, with the events of the features that move it.
+tickets:
+  - PRODUCTCREATOR-47
+i18n:
+  ru:
+    name: Жизнь изменения каталога как поток
+    description: Описывает, как изменение каталога проходит путь от задачи до выпущенного ТЗ, с событиями фич, которые его двигают.
+    _source:
+      name: 1a8b401b
+      description: ee9953bb

@@ -363,6 +363,34 @@ describe('tools (read-write token)', () => {
     await client.close();
   });
 
+  it('plans into a change, reads it and implements it (PRODUCTCREATOR-44, mcp.change.manage)', async () => {
+    const { client } = await connect(bearer());
+    const call = async (name: string, args: Record<string, unknown>) => client.callTool({ name, arguments: { project: project.slug, ...args } });
+    const f = { id: 'orders.order.ship', name: 'Ship', bounded_context: 'orders', entity: 'order', action: 'ship', owner: 'team-a', lifecycle: 'approved', description: 'Ships an order' };
+    expect((await call('apply_plan', { changes: [{ kind: 'feature', data: f, component: 'svc' }] })).isError).toBeFalsy();
+
+    // R1: the plan goes into the change, the feature stays
+    const planned = json(await call('apply_plan', { change: { id: 'PRJ-44', name: 'Track shipping', tickets: ['PRJ-44'] }, changes: [{ kind: 'feature', data: { ...f, description: 'Ships and tracks an order' } }] }));
+    expect(planned).toMatchObject({ change: 'PRJ-44', created: true, proposed: [{ kind: 'feature', id: 'orders.order.ship', op: 'upsert' }] });
+    expect(json(await call('get_catalog_entry', { kind: 'feature', id: 'orders.order.ship' }))).toMatchObject({ entry: { description: 'Ships an order' }, pendingChanges: ['PRJ-44'] });
+    expect(json(await call('list_catalog', { kind: 'feature', query: 'orders.order.ship' })).items[0].pendingChanges).toEqual(['PRJ-44']);
+
+    // R2: list and read with both versions
+    expect(json(await call('list_changes', {}))).toEqual([expect.objectContaining({ change: 'PRJ-44', lifecycle: 'draft', tickets: ['PRJ-44'], component: 'svc' })]);
+    const read = json(await call('get_change', { id: 'PRJ-44' }));
+    expect(read.change.entries[0]).toMatchObject({ current: { description: 'Ships an order' }, data: { description: 'Ships and tracks an order' }, stale: false });
+
+    // R3: a draft is refused; approved, it is written into the feature
+    const refused = await call('implement_change', { id: 'PRJ-44' });
+    expect(refused.isError).toBe(true);
+    expect(text(refused)).toContain('only an approved change');
+    expect(json(await call('set_change_lifecycle', { id: 'PRJ-44', lifecycle: 'approved' }))).toMatchObject({ lifecycle: 'approved' });
+    expect(json(await call('implement_change', { id: 'PRJ-44' }))).toMatchObject({ lifecycle: 'implemented' });
+    expect(json(await call('get_catalog_entry', { kind: 'feature', id: 'orders.order.ship' }))).toMatchObject({ entry: { description: 'Ships and tracks an order' } });
+    expect(json(await call('get_catalog_entry', { kind: 'feature', id: 'orders.order.ship' })).pendingChanges).toBeUndefined();
+    await client.close();
+  });
+
   it('reads and updates the product context (PRODUCTCREATOR-33)', async () => {
     const { client } = await connect(bearer());
     const call = async (name: string, args: Record<string, unknown>) => client.callTool({ name, arguments: { project: project.slug, ...args } });

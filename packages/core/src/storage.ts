@@ -4,13 +4,13 @@ import * as path from 'path';
 import type { FSWatcher } from 'chokidar';
 import chokidar from 'chokidar';
 import logger from './logger';
-import { Feature, Workflow, Stream, BusinessObject, Project, AppEntity } from './types';
+import { Feature, Workflow, Stream, BusinessObject, Project, AppEntity, type Change } from './types';
 import type { CatalogModel, DesignContext, EntityKind, ModelEntry } from './validation/model';
 import { readProject, type ProjectModel } from './project/model';
 import { loadOpenApiSpec } from './interfaces/openapi';
 import { operationKey } from './validation/design';
 import { stampTranslations } from './i18n';
-import { catalogSchemas } from './validation/schemas';
+import { catalogSchemas, changeSchema } from './validation/schemas';
 
 /** Store table of each validated catalog kind */
 const CATALOG_TABLES: Record<EntityKind, string> = { feature: 'features', workflow: 'workflows', business_object: 'business_objects', stream: 'streams' };
@@ -22,6 +22,7 @@ import {
   LEGACY_FEATURES_DIR,
   workflowConfig,
   streamConfig,
+  changeConfig,
   businessObjectConfig,
   projectConfig,
   appConfig,
@@ -52,7 +53,7 @@ const MANIFEST_READONLY_ERROR =
 let storageOptions: StorageOptions = {};
 
 /** Folders of a component catalog that hold entity YAML files */
-const CATALOG_DIRS = [FEATURES_DIR, LEGACY_FEATURES_DIR, 'workflows', 'streams', 'business-objects'];
+const CATALOG_DIRS = [FEATURES_DIR, LEGACY_FEATURES_DIR, 'workflows', 'streams', 'business-objects', 'changes'];
 
 /** A YAML file of the features table: `<catalog>/features/…` or the old `<catalog>/functions/…` */
 function isFeatureFile(filePath: string): boolean {
@@ -78,6 +79,8 @@ class FunctionStorage {
   private featureRepo: BaseRepository<Feature>;
   private workflowRepo: BaseRepository<Workflow>;
   private streamRepo: BaseRepository<Stream>;
+  /** Planned changes of the catalog (PRODUCTCREATOR-44) */
+  private changeRepo: BaseRepository<Change>;
   private businessObjectRepo: BaseRepository<BusinessObject>;
   private projectRepo: BaseRepository<Project>;
   private appRepo: BaseRepository<AppEntity>;
@@ -119,6 +122,8 @@ class FunctionStorage {
       { trackSources: true }
     );
 
+    this.changeRepo = new BaseRepository(this.store, this.fileSystem, changeConfig, [], { trackSources: true });
+
     this.businessObjectRepo = new BaseRepository(
       this.store,
       this.fileSystem,
@@ -154,6 +159,7 @@ class FunctionStorage {
       edges: {},
       workflows: {},
       streams: {},
+      changes: {},
       business_objects: {},
       projects: {},
       apps: {},
@@ -203,6 +209,7 @@ class FunctionStorage {
       totalFeatures += await this.loadFromDirectory(this.featureRepo, appDir, FEATURES_DIR);
       totalWorkflows += await this.loadFromDirectory(this.workflowRepo, appDir, 'workflows');
       totalStreams += await this.loadFromDirectory(this.streamRepo, appDir, 'streams');
+      await this.loadFromDirectory(this.changeRepo, appDir, 'changes');
       totalBusinessObjects += await this.loadFromDirectory(this.businessObjectRepo, appDir, 'business-objects');
     }
 
@@ -357,6 +364,8 @@ class FunctionStorage {
       await this.workflowRepo.loadFile(filePath);
     } else if (filePath.includes('/streams/')) {
       await this.streamRepo.loadFile(filePath);
+    } else if (filePath.includes('/changes/')) {
+      await this.changeRepo.loadFile(filePath);
     } else if (filePath.includes('/business-objects/')) {
       await this.businessObjectRepo.loadFile(filePath);
     } else if (filePath.includes('/projects/')) {
@@ -376,6 +385,8 @@ class FunctionStorage {
       this.workflowRepo.removeByFilePath(filePath);
     } else if (filePath.includes('/streams/')) {
       this.streamRepo.removeByFilePath(filePath);
+    } else if (filePath.includes('/changes/')) {
+      this.changeRepo.removeByFilePath(filePath);
     } else if (filePath.includes('/business-objects/')) {
       this.businessObjectRepo.removeByFilePath(filePath);
     } else if (filePath.includes('/projects/')) {
@@ -468,6 +479,36 @@ class FunctionStorage {
     return this.streamRepo.getById(id);
   }
 
+  // Changes (PRODUCTCREATOR-44)
+  getAllChanges(): Change[] {
+    return this.changeRepo.getAll();
+  }
+
+  getChangeById(id: string): Change | null {
+    return this.changeRepo.getById(id);
+  }
+
+  /** Catalog folder a change is stored in */
+  getChangeRoot(id: string): string | null {
+    const file = this.getFilePath('changes', id);
+    return file ? this.getRootForFilePath(file) : null;
+  }
+
+  /** Saves a change; its own texts and the texts of its proposed entries get translation stamps (PRODUCTCREATOR-37) */
+  async saveChange(data: Change, targetRoot: string) {
+    const previous = this.getChangeById(data.change);
+    const entries = data.entries.map((entry) => {
+      if (entry.op === 'delete' || !entry.data || !(entry.kind in catalogSchemas)) return entry;
+      const before = previous?.entries.find((e) => e.kind === entry.kind && e.id === entry.id)?.data ?? this.getEntry(entry.kind, entry.id);
+      return { ...entry, data: stampTranslations(before ?? null, entry.data, catalogSchemas[entry.kind]) as Record<string, unknown> };
+    });
+    return await this.changeRepo.save(stampTranslations(previous, { ...data, entries }, changeSchema), targetRoot);
+  }
+
+  deleteChange(id: string): boolean {
+    return this.deleteRowFile('changes', id);
+  }
+
   async saveStream(data: Stream, targetRoot?: string) {
     return await this.streamRepo.save(stampTranslations(this.getStreamById(data.stream), data, catalogSchemas.stream), targetRoot!);
   }
@@ -505,6 +546,7 @@ class FunctionStorage {
       ['business_object', this.businessObjectRepo],
       ['stream', this.streamRepo],
     ] as const;
+    for (const [id, files] of Object.entries(this.changeRepo.getDuplicateSources())) duplicates.push({ kind: 'change', id, files });
     for (const [kind, repo] of repos) {
       for (const [id, files] of Object.entries(repo.getDuplicateSources())) duplicates.push({ kind, id, files });
     }
@@ -513,6 +555,7 @@ class FunctionStorage {
       workflows: entries('workflows', this.getAllWorkflows(), (w) => w.workflow),
       objects: entries('business_objects', this.getAllBusinessObjects(), (o) => o.id),
       streams: entries('streams', this.getAllStreams(), (st) => st.stream),
+      changes: entries('changes', this.getAllChanges(), (c) => c.change),
       duplicates,
       context: this.designContext(),
     };

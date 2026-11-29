@@ -7,6 +7,7 @@ import { LIFECYCLES, type Feature, type Lifecycle, type Stream, type StreamStage
 import streamSchema from '@pc/core/schema/stream.schema.json';
 import FormHelpHint from '@/components/FormHelpHint';
 import { LanguageTabs, TranslationEditor, useProjectLanguages } from '@/components/TranslationEditor';
+import PendingChanges from '@/components/PendingChanges';
 import { t } from '@/i18n';
 
 /**
@@ -272,6 +273,7 @@ export default function StreamEditPage() {
           <h1 className="text-3xl font-bold text-fg">{isNew ? t('st.newTitle') : t('st.editTitle')}</h1>
           <FormHelpHint hintKey="streamDetail" />
         </div>
+        <PendingChanges kind="stream" id={streamId} />
 
         {error && <div className="mb-6 p-4 bg-danger-muted border border-danger-border-soft rounded text-danger-fg">{error}</div>}
 

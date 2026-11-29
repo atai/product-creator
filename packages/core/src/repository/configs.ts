@@ -1,6 +1,6 @@
 import * as path from 'path';
 import { EntityConfig } from './types';
-import { Feature, Workflow, Stream, BusinessObject, Project, AppEntity, type Lifecycle } from '../types';
+import { Feature, Workflow, Stream, BusinessObject, Project, AppEntity, type Change, type Lifecycle } from '../types';
 
 /** Catalog folder of features (PRODUCTCREATOR-28) */
 export const FEATURES_DIR = 'features';
@@ -318,3 +318,32 @@ export const appConfig: EntityConfig<AppEntity> = {
     servicePath: row.servicePath ? (row.servicePath as string) : undefined,
   }),
 };
+
+/**
+ * Configuration for Change repository (PRODUCTCREATOR-44): changes/<id>.yml
+ */
+export const changeConfig: EntityConfig<Change> = keepAllFields({
+  tableName: 'changes',
+  subdirectory: 'changes',
+
+  getIdField: (entity) => entity.change,
+
+  getFileName: (entity) => `${entity.change}.yml`,
+
+  validateRequired: (entity) => (entity.change ? null : 'Missing required field: change'),
+
+  toRow: (entity, filePath) => ({
+    change: entity.change,
+    name: entity.name || '',
+    ...(entity.lifecycle ? { lifecycle: entity.lifecycle } : {}),
+    entries: JSON.stringify(entity.entries || []),
+    filePath,
+  }),
+
+  fromRow: (row) => ({
+    change: row.change as string,
+    name: row.name as string,
+    lifecycle: row.lifecycle as Change['lifecycle'],
+    entries: JSON.parse((row.entries as string) || '[]'),
+  }),
+});

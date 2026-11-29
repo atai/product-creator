@@ -204,6 +204,34 @@ export interface Stream {
   i18n?: Translations;
 }
 
+export type ChangeLifecycle = 'draft' | 'approved' | 'implemented' | 'removed';
+export type ChangeEntryKind = 'feature' | 'business_object' | 'workflow' | 'stream';
+
+/** One entry of a change: the proposed version of an entry, or its removal (PRODUCTCREATOR-44) */
+export interface ChangeEntry {
+  kind: ChangeEntryKind;
+  id: string;
+  op?: 'upsert' | 'delete';
+  /** Component id a new entry goes to */
+  component?: string;
+  /** Fingerprint of the entry when the change was proposed (absent for a new entry) */
+  base?: string;
+  /** The proposed entry (upsert) */
+  data?: Record<string, unknown>;
+}
+
+/** A planned change of the catalog: changes/<id>.yml (PRODUCTCREATOR-44) */
+export interface Change {
+  change: string;
+  name: string;
+  description?: string;
+  lifecycle: ChangeLifecycle;
+  owner?: string;
+  tickets?: string[];
+  entries: ChangeEntry[];
+  i18n?: Translations;
+}
+
 export interface BusinessObjectField {
   name: string;
   type: string;

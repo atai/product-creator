@@ -1,0 +1,120 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Change",
+  "description": "A planned change of the catalog (PRODUCTCREATOR-44): proposed versions of existing or new entries that go draft → approved → implemented together, usually one per task. The entries it changes stay as they are until the change is implemented.",
+  "type": "object",
+  "required": [
+    "change",
+    "name",
+    "lifecycle",
+    "entries"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "change": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+      "description": "Change identifier, e.g. the ticket key (PRODUCTCREATOR-47)",
+      "x-audience": "both"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the change does",
+      "x-audience": "both",
+      "x-translatable": true
+    },
+    "description": {
+      "type": "string",
+      "description": "Why and how",
+      "x-audience": "both",
+      "x-translatable": true
+    },
+    "lifecycle": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "approved",
+        "implemented",
+        "removed"
+      ],
+      "x-audience": "both",
+      "description": "draft: being worked out; approved: agreed, ready to build; implemented: written into the entries (kept as the record of what changed); removed: dropped"
+    },
+    "owner": {
+      "type": "string",
+      "description": "Who drives the change",
+      "x-audience": "human"
+    },
+    "tickets": {
+      "type": "array",
+      "x-audience": "both",
+      "default": [],
+      "description": "Tracker issues this entry is planned or built in, e.g. PRODUCTCREATOR-34 (YouTrack/Jira key) or #12 (GitHub). Linked with tracker.issueUrl of product-creator.yml.",
+      "items": {
+        "type": "string",
+        "pattern": "^([A-Z][A-Z0-9_]*-|#)[1-9][0-9]*$",
+        "description": "Issue key: PROJECT-123 or #123"
+      }
+    },
+    "entries": {
+      "type": "array",
+      "x-audience": "both",
+      "description": "The entries the change proposes",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "id"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "feature",
+              "business_object",
+              "workflow",
+              "stream"
+            ],
+            "description": "Kind of the entry"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Id of the entry (feature id, object id, workflow key, stream id)"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "upsert",
+              "delete"
+            ],
+            "default": "upsert",
+            "description": "upsert: the proposed version replaces the entry or creates it; delete: the entry is removed"
+          },
+          "component": {
+            "type": "string",
+            "description": "Component (id) a new entry goes to"
+          },
+          "base": {
+            "type": "string",
+            "description": "Fingerprint of the entry when the change was proposed; absent for a new entry. A different current fingerprint means the entry was edited since (change_stale)"
+          },
+          "data": {
+            "type": "object",
+            "description": "The proposed entry (for upsert), valid by the schema of its kind"
+          }
+        }
+      }
+    },
+    "i18n": {
+      "type": "object",
+      "x-audience": "both",
+      "description": "Translations (PRODUCTCREATOR-37): i18n.<language> holds the translatable fields (x-translatable) in that language; list items are keyed by their id (or x-i18n-key); _source keeps fingerprints of the translated primary texts (set on save) to detect stale translations.",
+      "additionalProperties": {
+        "type": "object"
+      }
+    }
+  }
+}

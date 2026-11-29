@@ -12,6 +12,33 @@
       "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
     },
     {
+      "id": "feature:catalog.change.apply",
+      "kind": "feature",
+      "ref": "catalog.change.apply",
+      "label": "Implement a change",
+      "lifecycle": "implemented",
+      "bounded_context": "catalog",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "feature:catalog.change.plan",
+      "kind": "feature",
+      "ref": "catalog.change.plan",
+      "label": "Plan a change of existing entries",
+      "lifecycle": "implemented",
+      "bounded_context": "catalog",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "feature:catalog.change.review",
+      "kind": "feature",
+      "ref": "catalog.change.review",
+      "label": "Review and approve a change",
+      "lifecycle": "implemented",
+      "bounded_context": "catalog",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
+    },
+    {
       "id": "feature:catalog.diagram.build",
       "kind": "feature",
       "ref": "catalog.diagram.build",
@@ -75,6 +102,15 @@
       "component": "5b6d1c0e-8d0f-4a52-9e0b-7d3c1b8f2a64"
     },
     {
+      "id": "feature:mcp.change.manage",
+      "kind": "feature",
+      "ref": "mcp.change.manage",
+      "label": "Work with changes through MCP",
+      "lifecycle": "implemented",
+      "bounded_context": "mcp",
+      "component": "5b6d1c0e-8d0f-4a52-9e0b-7d3c1b8f2a64"
+    },
+    {
       "id": "feature:mcp.relay.connect",
       "kind": "feature",
       "ref": "mcp.relay.connect",
@@ -111,6 +147,15 @@
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
     },
     {
+      "id": "feature:spec.change.render",
+      "kind": "feature",
+      "ref": "spec.change.render",
+      "label": "Changes in the spec",
+      "lifecycle": "implemented",
+      "bounded_context": "spec",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
       "id": "feature:sync.code.link",
       "kind": "feature",
       "ref": "sync.code.link",
@@ -120,13 +165,22 @@
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
     },
     {
+      "id": "feature:validation.change.check",
+      "kind": "feature",
+      "ref": "validation.change.check",
+      "label": "Check changes",
+      "lifecycle": "implemented",
+      "bounded_context": "validation",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
       "id": "hub:business_object",
       "kind": "hub",
       "ref": "business_object",
       "label": "Business object",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 13
+      "count": 19
     },
     {
       "id": "hub:feature",
@@ -135,7 +189,7 @@
       "label": "Feature",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 17
+      "count": 23
     },
     {
       "id": "hub:project",
@@ -153,7 +207,7 @@
       "label": "Stream",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 10
+      "count": 16
     },
     {
       "id": "hub:workflow",
@@ -162,7 +216,7 @@
       "label": "Workflow",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 12
+      "count": 18
     },
     {
       "id": "object:action_log_entry",
@@ -171,6 +225,18 @@
       "label": "Action log entry",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "object:change",
+      "kind": "object",
+      "ref": "change",
+      "label": "Change",
+      "lifecycle": "implemented",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
+      "members": [
+        "change.entry",
+        "translation"
+      ]
     },
     {
       "id": "object:code_link",
@@ -217,6 +283,18 @@
     {
       "source": "object:action_log_entry",
       "target": "feature:app.settings.edit",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:change",
+      "target": "feature:spec.change.render",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:change",
+      "target": "feature:validation.change.check",
       "kind": "read",
       "label": ""
     },
@@ -281,8 +359,32 @@
       "label": ""
     },
     {
+      "source": "feature:catalog.change.apply",
+      "target": "object:change",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:catalog.change.plan",
+      "target": "object:change",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:catalog.change.review",
+      "target": "object:change",
+      "kind": "write",
+      "label": ""
+    },
+    {
       "source": "feature:mcp.actions.log",
       "target": "object:action_log_entry",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:mcp.change.manage",
+      "target": "object:change",
       "kind": "write",
       "label": ""
     },
@@ -306,5 +408,5 @@
     }
   ],
   "unlinked": [],
-  "notShown": 32
+  "notShown": 29
 }

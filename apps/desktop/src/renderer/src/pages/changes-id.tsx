@@ -1,0 +1,158 @@
+import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { entryDiff, type EntryDiff } from '@pc/core/change/diff';
+import { t, type MessageKey } from '@/i18n';
+import ValidationIssues, { entryHref, type Issue } from '@/components/ValidationIssues';
+
+/**
+ * A change of the catalog (PRODUCTCREATOR-44, catalog.change.review R2, R3): per entry the difference between
+ * the current and the proposed version, the issues of the change; approve, back to draft, drop, implement.
+ */
+type Lifecycle = 'draft' | 'approved' | 'implemented' | 'removed';
+type Kind = 'feature' | 'business_object' | 'workflow' | 'stream';
+interface Entry {
+  kind: Kind;
+  id: string;
+  op: 'upsert' | 'delete';
+  base?: string;
+  stale: boolean;
+  current: Record<string, unknown> | null;
+  data?: Record<string, unknown>;
+}
+interface ChangeView {
+  change: { change: string; name: string; description?: string; lifecycle: Lifecycle; tickets?: string[]; entries: Entry[] };
+  component?: string;
+  issues: Issue[];
+}
+
+const KIND_TITLE: Record<Kind, MessageKey> = { feature: 'changes.kind.feature', business_object: 'changes.kind.business_object', workflow: 'changes.kind.workflow', stream: 'changes.kind.stream' };
+
+function DiffList({ diff }: { diff: EntryDiff }) {
+  const item = (prefix: string, cls: string, field: string, key?: string, text?: string) => (
+    <li className={cls}>
+      <span className="font-medium">{prefix}</span> <code className="text-xs">{field}</code>
+      {key && <b> {key}</b>} {text}
+    </li>
+  );
+  if (!diff.added.length && !diff.removed.length && !diff.changed.length) return <p className="text-sm text-meta">{t('changes.noDifference')}</p>;
+  return (
+    <ul className="space-y-1 text-sm">
+      {diff.added.map((d) => item('+', 'text-success-fg', d.field, d.key, d.text))}
+      {diff.removed.map((d) => item('−', 'text-danger-fg', d.field, d.key, d.text))}
+      {diff.changed.map((d) => (
+        <li key={`${d.field}|${d.key}`} className="text-fg">
+          <span className="font-medium">~</span> <code className="text-xs">{d.field}</code>
+          {d.key && <b> {d.key}</b>}: <span className="text-danger-fg line-through">{d.from || '—'}</span> → <span className="text-success-fg">{d.to || '—'}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function ChangePage() {
+  const id = String(useParams().id ?? '');
+  const [view, setView] = useState<ChangeView | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(() => {
+    fetch(`/api/change?id=${encodeURIComponent(id)}`)
+      .then(async (r) => {
+        const body = await r.json();
+        if (!r.ok) throw new Error(body.error ?? r.statusText);
+        setView(body as ChangeView);
+      })
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
+  }, [id]);
+  useEffect(load, [load]);
+
+  const act = async (url: string, body: object) => {
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const res = await r.json();
+      if (!r.ok) setError(res.error ?? r.statusText);
+      load();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!view) return <div className="min-h-full p-8">{error ? <div className="text-danger-fg">{error}</div> : <p className="text-meta">{t('common.loading')}</p>}</div>;
+  const c = view.change;
+  const button = 'px-4 py-2 rounded text-sm disabled:opacity-50';
+  return (
+    <div className="min-h-full p-8">
+      <div className="max-w-5xl mx-auto">
+        <Link href="/changes" className="text-sm text-accent-fg underline">
+          ← {t('changes.title')}
+        </Link>
+        <h1 className="mt-2 text-2xl font-bold text-fg">
+          {c.change}: {c.name}
+        </h1>
+        <p className="mt-1 text-sm text-fg-2">
+          {t(`changes.lifecycle.${c.lifecycle}`)}
+          {c.tickets?.length ? ` · ${c.tickets.join(', ')}` : ''}
+        </p>
+        {c.description && <p className="mt-3 text-fg-2">{c.description}</p>}
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          {c.lifecycle === 'draft' && (
+            <button disabled={busy} className={`${button} bg-accent text-on hover:bg-accent-hover`} onClick={() => act('/api/change-lifecycle', { id, lifecycle: 'approved' })}>
+              {t('changes.approve')}
+            </button>
+          )}
+          {c.lifecycle === 'approved' && (
+            <>
+              <button disabled={busy} className={`${button} bg-accent text-on hover:bg-accent-hover`} onClick={() => act('/api/implement-change', { id })}>
+                {t('changes.implement')}
+              </button>
+              <button disabled={busy} className={`${button} border border-border-strong bg-surface text-fg`} onClick={() => act('/api/change-lifecycle', { id, lifecycle: 'draft' })}>
+                {t('changes.backToDraft')}
+              </button>
+            </>
+          )}
+          {(c.lifecycle === 'draft' || c.lifecycle === 'approved') && (
+            <button disabled={busy} className={`${button} border border-danger-border bg-surface text-danger-fg`} onClick={() => window.confirm(t('changes.dropConfirm')) && act('/api/change-lifecycle', { id, lifecycle: 'removed' })}>
+              {t('changes.drop')}
+            </button>
+          )}
+        </div>
+        {error && <div className="mt-4 rounded border border-danger-border bg-danger-soft p-3 text-sm text-danger-fg" role="alert">{error}</div>}
+
+        {view.issues.length > 0 && (
+          <section className="mt-6 bg-surface rounded shadow p-4">
+            <h2 className="font-semibold mb-2">{t('changes.issues')}</h2>
+            <ValidationIssues issues={view.issues} showEntry={false} />
+          </section>
+        )}
+
+        <section className="mt-6 space-y-4">
+          {c.entries.map((e) => {
+            const name = String(e.data?.name ?? e.current?.name ?? e.id);
+            const state = e.op === 'delete' ? t('changes.stateRemoved') : !e.current ? t('changes.stateNew') : t('changes.stateChanged');
+            return (
+              <article key={`${e.kind}|${e.id}`} className="bg-surface rounded shadow p-4">
+                <h3 className="font-semibold text-fg">
+                  {t(KIND_TITLE[e.kind])}{' '}
+                  {e.current ? (
+                    <Link href={entryHref(e.kind, e.id)} className="text-accent-fg underline">
+                      {name}
+                    </Link>
+                  ) : (
+                    name
+                  )}{' '}
+                  <code className="text-xs text-meta">{e.id}</code> <span className="ml-1 text-sm font-normal text-fg-2">— {state}</span>
+                </h3>
+                {e.stale && <p className="mt-2 rounded bg-warn-soft px-2 py-1 text-sm text-warn-fg">{t('changes.stale')}</p>}
+                <div className="mt-2">{e.op === 'delete' ? null : <DiffList diff={entryDiff(e.current, e.data)} />}</div>
+              </article>
+            );
+          })}
+        </section>
+      </div>
+    </div>
+  );
+}

@@ -9,6 +9,7 @@ import FormHelpHint from '@/components/FormHelpHint';
 import ImpactPanel from '@/components/ImpactPanel';
 import FeatureSpecView, { FeatureLinksView } from '../components/FeatureSpecView';
 import LifecycleBadge from '../components/LifecycleBadge';
+import PendingChanges from '@/components/PendingChanges';
 import { t } from '@/i18n';
 import featureSchema from '@pc/core/schema/feature.schema.json';
 import { localize } from '@pc/core/i18n/text';
@@ -74,6 +75,7 @@ export default function FeatureDetail() {
       ) : (
         <div className="min-h-full p-8">
           <div className="max-w-7xl mx-auto">
+            <PendingChanges kind="feature" id={feature.id} />
             <div className="mb-8 flex justify-between items-center">
               <div>
                 <div className="flex items-center">

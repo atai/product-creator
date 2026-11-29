@@ -1,0 +1,28 @@
+import { getStorage } from '../../../storage';
+import logger from '../../../logger';
+import { validateModel } from '../../../validation/model';
+import { currentEntry, currentModel, entryFingerprint } from '../../../change/model';
+
+/**
+ * GET /api/change?id=: a change with, per entry, the current and the proposed version and whether the entry
+ * changed since the proposal; plus the issues of the change (PRODUCTCREATOR-44).
+ */
+export async function GET(request: Request) {
+  try {
+    const id = new URL(request.url).searchParams.get('id');
+    if (!id) return Response.json({ error: 'id is required' }, { status: 400 });
+    const storage = await getStorage();
+    const model = storage.modelSnapshot();
+    const entry = (model.changes ?? []).find((c) => c.data.change === id);
+    if (!entry) return Response.json({ error: `change "${id}" does not exist` }, { status: 404 });
+    const now = currentModel(model);
+    const entries = entry.data.entries.map((e) => {
+      const current = currentEntry(now, e.kind, e.id);
+      return { ...e, op: e.op ?? 'upsert', current: current?.data ?? null, stale: Boolean(current && e.base && entryFingerprint(current.data) !== e.base) };
+    });
+    return Response.json({ change: { ...entry.data, entries }, component: entry.component, issues: validateModel(model).filter((i) => i.kind === 'change' && i.id === id) });
+  } catch (error) {
+    logger.error('Failed to read a change', { error });
+    return Response.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}

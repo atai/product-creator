@@ -46,6 +46,18 @@
   },
   "usedBy": [
     {
+      "id": "catalog.change.apply",
+      "access": "write"
+    },
+    {
+      "id": "catalog.change.plan",
+      "access": "read"
+    },
+    {
+      "id": "catalog.change.review",
+      "access": "read"
+    },
+    {
       "id": "catalog.dataflow.show",
       "access": "read"
     },
@@ -62,7 +74,7 @@
       "access": "read"
     },
     {
-      "id": "catalog.stream.plan",
+      "id": "catalog.stream.edit",
       "access": "read"
     },
     {
@@ -78,7 +90,19 @@
       "access": "read"
     },
     {
+      "id": "mcp.change.manage",
+      "access": "read"
+    },
+    {
+      "id": "spec.change.render",
+      "access": "read"
+    },
+    {
       "id": "spec.diagram.render",
+      "access": "read"
+    },
+    {
+      "id": "validation.change.check",
       "access": "read"
     },
     {

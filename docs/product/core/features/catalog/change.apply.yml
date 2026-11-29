@@ -1,0 +1,101 @@
+id: catalog.change.apply
+name: Implement a change
+bounded_context: catalog
+entity: change
+action: apply
+owner: atai
+lifecycle: implemented
+tags: []
+emits:
+  - catalog.change.implemented
+consumes: []
+apis: []
+description: When the work of a change is done, implementing it writes the proposed versions into the entries (or removes them) and marks the change implemented.
+source_file: change/write.ts
+calls:
+  - validation.change.check
+objects:
+  - id: change
+    access: write
+  - id: feature
+    access: write
+  - id: workflow
+    access: write
+  - id: stream
+    access: write
+  - id: business_object
+    access: write
+actors:
+  - developer
+  - ai_agent
+requirements:
+  - id: R1
+    text: Implementing an approved change writes every proposed entry (upsert) or removes it (delete) in one step; nothing is written when one of them would fail
+    priority: must
+  - id: R2
+    text: A stale or conflicting change cannot be implemented; the refusal names the entries
+    priority: must
+  - id: R3
+    text: After it the change is implemented, keeps its entries as the record of what changed, and is not checked or applied again
+    priority: must
+  - id: R4
+    text: A draft change cannot be implemented; approving is a lifecycle change of the change itself
+    priority: must
+acceptance:
+  - id: A1
+    covers:
+      - R1
+      - R3
+    text: Implementing a change writes the feature files as proposed and sets the change to implemented
+    verify: pnpm --filter @pc/core test changes
+  - id: A2
+    covers:
+      - R2
+      - R4
+    text: A stale change and a draft change are refused with the reason; no file changes
+    verify: pnpm --filter @pc/core test changes
+tickets:
+  - PRODUCTCREATOR-44
+  - PRODUCTCREATOR-47
+i18n:
+  ru:
+    name: Реализация изменения
+    description: Когда работа по изменению сделана, его реализация записывает предлагаемые версии в записи (или удаляет их) и переводит изменение в implemented.
+    requirements:
+      R1:
+        text: Реализация согласованного изменения записывает каждую предлагаемую запись (upsert) или удаляет её (delete) за один шаг; если хоть одна запись не проходит, ничего не пишется
+      R2:
+        text: Устаревшее или конфликтующее изменение нельзя реализовать; отказ называет записи
+      R3:
+        text: После этого изменение в статусе implemented хранит свои записи как историю изменения и больше не проверяется и не применяется
+      R4:
+        text: Черновик изменения реализовать нельзя; согласование — смена статуса самого изменения
+    acceptance:
+      A1:
+        text: Реализация изменения записывает файлы фич как предложено и переводит изменение в implemented
+      A2:
+        text: Устаревшее изменение и черновик отклоняются с причиной; файлы не меняются
+    _source:
+      name: 41cf4cf9
+      description: db9ed9cf
+      requirements:
+        R1:
+          text: 9234416f
+        R2:
+          text: 1dc965c7
+        R3:
+          text: bbad7377
+        R4:
+          text: 64ec11c7
+      acceptance:
+        A1:
+          text: 01433f79
+        A2:
+          text: 5ff674c0
+code_refs:
+  - component: core
+    file: http/routes/implement-change/route.ts
+    role: POST /api/implement-change
+  - component: core
+    file: http/routes/change-lifecycle/route.ts
+    role: POST /api/change-lifecycle

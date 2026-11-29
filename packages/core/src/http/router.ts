@@ -20,6 +20,10 @@ import * as r_card from './routes/card/route';
 import * as r_card_root from './routes/card-root/route';
 import * as r_graph from './routes/graph/route';
 import * as r_diagram from './routes/diagram/route';
+import * as r_changes from './routes/changes/route';
+import * as r_change from './routes/change/route';
+import * as r_change_lifecycle from './routes/change-lifecycle/route';
+import * as r_implement_change from './routes/implement-change/route';
 import * as r_index from './routes/index/route';
 import * as r_interfaces from './routes/interfaces/route';
 import * as r_projects__id_ from './routes/projects/[id]/route';
@@ -79,6 +83,11 @@ export const routes: RouteEntry[] = [
   compile('graph', r_graph as RouteModule),
   // diagram modes (PRODUCTCREATOR-51)
   compile('diagram', r_diagram as RouteModule),
+  // changes of the catalog (PRODUCTCREATOR-44)
+  compile('changes', r_changes as RouteModule),
+  compile('change', r_change as RouteModule),
+  compile('change-lifecycle', r_change_lifecycle as RouteModule),
+  compile('implement-change', r_implement_change as RouteModule),
   compile('index', r_index as RouteModule),
   compile('interfaces', r_interfaces as RouteModule),
   compile('projects', r_projects as RouteModule),

@@ -104,7 +104,13 @@ HTTP handlers
    * - ``POST /api/validate``
      - JSON Schema validation of a feature
    * - ``GET /api/validation?app=`` / ``POST /api/validate-plan``
-     - model validation of the catalog / of proposed changes
+     - model validation of the catalog / of proposed changes (``change``: into that change)
+   * - ``POST /api/apply-plan``
+     - write a plan atomically, or into a change with ``change`` (``src/change/write.ts``)
+   * - ``GET /api/changes?app=`` / ``GET /api/change?id=``
+     - planned changes (``src/change``): list / one change with current and proposed versions and issues
+   * - ``POST /api/change-lifecycle`` / ``POST /api/implement-change``
+     - approve, back to draft or drop a change / write an approved change into its entries
    * - ``GET /api/impact?kind=&id=`` / ``GET /api/duplicates?kind=&name=&id=``
      - impact of a change / similar entries
    * - ``GET|POST /api/projects``, ``/api/projects/[id]``, ``GET|POST /api/apps``, ``/api/apps/[id]``

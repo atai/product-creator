@@ -1,0 +1,142 @@
+id: catalog.change.plan
+name: Plan a change of existing entries
+bounded_context: catalog
+entity: change
+action: plan
+owner: atai
+lifecycle: implemented
+tags: []
+emits:
+  - catalog.change.proposed
+consumes: []
+apis: []
+description: 'A change holds proposed versions of entries without touching them: an implemented feature stays implemented while its change is drafted and approved. Plans can write into a change instead of the entries.'
+source_file: change/model.ts
+calls:
+  - validation.change.check
+objects:
+  - id: change
+    access: write
+  - id: feature
+    access: read
+  - id: workflow
+    access: read
+  - id: stream
+    access: read
+  - id: business_object
+    access: read
+actors:
+  - product_owner
+  - ai_agent
+requirements:
+  - id: R1
+    text: A change is an entry of the catalog (changes/<id>.yml) with name, lifecycle draft|approved|implemented, tickets and entries (kind, id, op upsert|delete, component, base, data)
+    priority: must
+  - id: R2
+    text: 'validate_plan and apply_plan take a change id: the changes of the plan are written into that change (created if missing), the entries themselves stay as they are'
+    priority: must
+  - id: R3
+    text: An entry proposed for an existing entry records the fingerprint of the current entry as base
+    priority: must
+  - id: R4
+    text: The planned model is the current model with the draft and approved changes applied; an entry new in a change exists only there
+    priority: must
+  - id: R5
+    text: Texts of proposed entries are stamped for translation like the entries (i18n _source)
+    priority: should
+acceptance:
+  - id: A1
+    covers:
+      - R1
+      - R3
+    text: Saving a change keeps every field; an upsert of an existing entry has the fingerprint of that entry as base
+    verify: pnpm --filter @pc/core test changes
+  - id: A2
+    covers:
+      - R2
+    text: apply_plan with a change writes the change file and leaves the feature file unchanged
+    verify: pnpm --filter @pc/core test changes
+  - id: A3
+    covers:
+      - R4
+    text: The planned model has the proposed version and the new entries; the current model does not
+    verify: pnpm --filter @pc/core test changes
+  - id: A4
+    covers:
+      - R5
+    text: A translated text of a proposed entry is not reported stale after the plan
+    verify: pnpm --filter @pc/core test changes
+tickets:
+  - PRODUCTCREATOR-44
+  - PRODUCTCREATOR-47
+i18n:
+  ru:
+    name: Планирование изменения существующих записей
+    description: 'Изменение хранит предлагаемые версии записей, не трогая их: реализованная фича остаётся реализованной, пока её изменение готовится и согласуется. План может записывать в изменение вместо самих записей.'
+    requirements:
+      R1:
+        text: Изменение — запись каталога (changes/<id>.yml) с именем, статусом draft|approved|implemented, задачами и записями (kind, id, op upsert|delete, component, base, data)
+      R2:
+        text: 'validate_plan и apply_plan принимают id изменения: изменения плана записываются в это изменение (создаётся, если нет), сами записи остаются как есть'
+      R3:
+        text: Предлагаемая версия существующей записи хранит отпечаток текущей записи как base
+      R4:
+        text: Планируемая модель — текущая модель с применёнными изменениями draft и approved; новая запись изменения существует только в ней
+      R5:
+        text: Тексты предлагаемых записей получают отметки перевода, как сами записи (i18n _source)
+    acceptance:
+      A1:
+        text: Сохранение изменения сохраняет все поля; upsert существующей записи хранит её отпечаток как base
+      A2:
+        text: apply_plan с изменением пишет файл изменения и не меняет файл фичи
+      A3:
+        text: В планируемой модели есть предлагаемая версия и новые записи; в текущей — нет
+      A4:
+        text: Переведённый текст предлагаемой записи после плана не считается устаревшим
+    decisions:
+      D1:
+        decision: Изменение — отдельный файл с полными предлагаемыми версиями записей, одно изменение на задачу (решение владельца продукта, 2026-11-29)
+        reason: Задача затрагивает несколько записей (например, новый поток и события нескольких фич); полные версии упрощают сравнение и конфликты
+    _source:
+      name: 3d1c74f7
+      description: dda85bd8
+      requirements:
+        R1:
+          text: f8700b95
+        R2:
+          text: 729cb436
+        R3:
+          text: 93cf8585
+        R4:
+          text: 692aa40d
+        R5:
+          text: 4fc31113
+      acceptance:
+        A1:
+          text: b85e6663
+        A2:
+          text: 28483b77
+        A3:
+          text: 12947af4
+        A4:
+          text: 71ea2f2e
+      decisions:
+        D1:
+          decision: 7b983ae6
+          reason: b4f35f8b
+decisions:
+  - id: D1
+    decision: A change is a file of its own with full proposed versions of the entries, one change per task (decision of the product owner, 2026-11-29)
+    reason: A task touches several entries (e.g. a new stream and events of several features); full versions make diffs and conflicts simple
+    date: '2026-11-29'
+    status: accepted
+code_refs:
+  - component: core
+    file: change/write.ts
+    role: plan into a change
+  - component: core
+    file: http/routes/apply-plan/route.ts
+    role: POST /api/apply-plan
+  - component: core
+    file: storage.ts
+    role: changes/<id>.yml

@@ -10,6 +10,7 @@ emits: []
 consumes: []
 apis: []
 description: Manifest and small chunks per feature, component and interface group, with ids, contracts, objects, acceptance with verify and code anchors.
+source_file: spec/agent.ts
 calls:
   - validation.model.validate
 actors:
@@ -19,9 +20,11 @@ requirements:
     text: Unresolved validation issues are part of the bundle next to the affected feature
   - id: R2
     text: 'Fields marked x-audience: human are left out'
+  - id: R3
+    text: The agent bundle has streams/<id>.json with the stages and the features, workflows and systems they name
 tickets:
   - PRODUCTCREATOR-35
-source_file: spec/agent.ts
+  - PRODUCTCREATOR-43
 decisions:
   - id: D1
     decision: 'One bundle per project: every live feature, object and workflow'
@@ -45,3 +48,32 @@ acceptance:
       - R1
     text: An agent reads the manifest and one chunk through MCP get_spec
     verify: pnpm --filter @pc/mcp test server
+  - id: A3
+    covers:
+      - R3
+    text: The manifest lists stream chunks; get_spec returns one
+    verify: pnpm --filter @pc/mcp test server
+i18n:
+  ru:
+    requirements:
+      R3:
+        text: В пакете для агентов есть streams/<id>.json с этапами и фичами, процессами и системами, которые они называют
+    acceptance:
+      A3:
+        text: Манифест перечисляет фрагменты потоков; get_spec возвращает один из них
+    _source:
+      requirements:
+        R3:
+          text: 2c06e67d
+      acceptance:
+        A3:
+          text: d7e04c2f
+objects:
+  - id: stream
+    access: read
+  - id: project
+    access: read
+code_refs:
+  - component: core
+    file: spec/build.ts
+    role: model

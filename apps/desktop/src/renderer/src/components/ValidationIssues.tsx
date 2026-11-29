@@ -5,7 +5,7 @@ import { t } from '@/i18n';
 export interface Issue {
   severity: 'error' | 'warning' | 'info';
   code: string;
-  kind: 'feature' | 'workflow' | 'business_object' | 'stream' | 'component' | 'project';
+  kind: 'feature' | 'workflow' | 'business_object' | 'stream' | 'component' | 'project' | 'change';
   id: string;
   field?: string;
   message: string;
@@ -28,7 +28,8 @@ export function entryHref(kind: Issue['kind'], id: string, app?: string): string
   if (kind === 'workflow') return `/workflows/${encodeURIComponent(id)}${q}`;
   if (kind === 'stream') return `/streams/${encodeURIComponent(id)}${q}`;
   if (kind === 'component' || kind === 'project') return `/workspace`;
-  return `/business-objects${q}`;
+  if (kind === 'change') return `/changes/${encodeURIComponent(id)}`;
+  return `/business-objects?id=${encodeURIComponent(id)}${app ? `&app=${encodeURIComponent(app)}` : ''}`;
 }
 
 export default function ValidationIssues({ issues, app, showEntry = true }: { issues: Issue[]; app?: string; showEntry?: boolean }) {

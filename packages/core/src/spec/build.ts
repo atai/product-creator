@@ -4,7 +4,10 @@ import { primaryLanguage } from '../project/model';
 import { localize } from '../i18n';
 import { catalogSchemas } from '../validation/schemas';
 import productSchema from '../../schema/product.schema.json';
-import type { BusinessObject, Feature, Stream, Workflow } from '../types';
+import type { BusinessObject, Change, ChangeEntryKind, Feature, Stream, Workflow } from '../types';
+import { changeSchema } from '../validation/schemas';
+import { currentEntry, currentModel, entryFingerprint, isLive } from '../change/model';
+import { entryDiff, type EntryDiff } from '../change/diff';
 import { validateModel, type CatalogModel, type ValidationIssue } from '../validation/model';
 import { buildDiagram, type Diagram } from '../diagram/build';
 import { readScreensResult, screenFile, screensDir, SCREENS_DIR } from '../screens/index';
@@ -53,6 +56,27 @@ export interface SpecObject extends SpecEntry<BusinessObject> {
   usedBy: { id: string; access: 'read' | 'write' }[];
 }
 
+/** One entry of a pending change in the spec (PRODUCTCREATOR-44): both versions in the spec language and the difference */
+export interface SpecChangeEntry {
+  kind: ChangeEntryKind;
+  id: string;
+  op: 'upsert' | 'delete';
+  /** The entry is new (no current version) */
+  isNew: boolean;
+  /** The entry was edited after the proposal */
+  stale: boolean;
+  current: Record<string, unknown> | null;
+  proposed: Record<string, unknown> | null;
+  diff: EntryDiff;
+}
+
+export interface SpecChange {
+  data: Change;
+  component: SpecComponent;
+  issues: ValidationIssue[];
+  entries: SpecChangeEntry[];
+}
+
 export interface SpecModel {
   project: { id: string; slug: string; name: string; description?: string } & Omit<ProductContext, 'spec'>;
   /** Language of this spec (PRODUCTCREATOR-37) */
@@ -69,6 +93,10 @@ export interface SpecModel {
   streams: SpecEntry<Stream>[];
   /** Diagrams of the spec (PRODUCTCREATOR-51): events and streams of the product, data, one per stream; labels in `language` */
   diagrams: { events: Diagram; data: Diagram; streams: Record<string, Diagram> };
+  /** Pending (draft and approved) changes of the project (PRODUCTCREATOR-44) */
+  changes: SpecChange[];
+  /** `<kind>:<id>` → ids of the pending changes that propose that entry */
+  pending: Record<string, string[]>;
   /** All issues of the project's entries */
   issues: ValidationIssue[];
   counts: { errors: number; warnings: number; infos: number };
@@ -118,7 +146,7 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
       return { screen, file: localized ? `${SCREENS_DIR}/${language}/${file}` : `${SCREENS_DIR}/${file}`, exists: exists || localized, ...(result && !result.ok ? { error: result.error ?? 'capture failed' } : {}) };
     });
   const issuesOf = (kind: ValidationIssue['kind'], id: string) => issues.filter((i) => i.kind === kind && i.id === id);
-  const mine = <T>(entries: CatalogModel['features' | 'objects' | 'workflows'] | NonNullable<CatalogModel['streams']>) =>
+  const mine = <T>(entries: CatalogModel['features' | 'objects' | 'workflows'] | NonNullable<CatalogModel['streams']> | NonNullable<CatalogModel['changes']>) =>
     (entries as { data: T; component?: string }[]).filter((e) => e.component && components.has(e.component)) as { data: T; component: string }[];
 
   const features = mine<Feature>(model.features).filter((e) => e.data.lifecycle !== 'removed');
@@ -181,9 +209,24 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
     workflows: workflows.map((e) => ({ data: tr(e.data, catalogSchemas.workflow), component: components.get(e.component) as SpecComponent, issues: issuesOf('workflow', e.data.workflow) })).sort(byId),
     streams: streams.map((e) => ({ data: tr(e.data, catalogSchemas.stream), component: components.get(e.component) as SpecComponent, issues: issuesOf('stream', e.data.stream) })).sort(byId),
     diagrams: { events: emptyDiagram('events'), data: emptyDiagram('data'), streams: {} },
+    changes: [],
+    pending: {},
     issues,
     counts: { errors: issues.filter((i) => i.severity === 'error').length, warnings: issues.filter((i) => i.severity === 'warning').length, infos: issues.filter((i) => i.severity === 'info').length },
   };
+  // pending changes (PRODUCTCREATOR-44): what each proposes, against the current entries, in this language
+  const now = currentModel(model);
+  for (const c of mine<Change>(model.changes ?? []).filter((e) => isLive(e.data)).sort((a, b) => a.data.change.localeCompare(b.data.change))) {
+    const entries: SpecChangeEntry[] = c.data.entries.map((e) => {
+      const current = currentEntry(now, e.kind, e.id);
+      const schema = catalogSchemas[e.kind];
+      const proposed = e.op === 'delete' || !e.data ? null : (tr(e.data, schema) as Record<string, unknown>);
+      const before = current ? (tr(current.data, schema) as Record<string, unknown>) : null;
+      return { kind: e.kind, id: e.id, op: e.op ?? 'upsert', isNew: !current, stale: Boolean(current && e.base && entryFingerprint(current.data) !== e.base), current: before, proposed, diff: entryDiff(before, proposed) };
+    });
+    for (const e of entries) (result.pending[`${e.kind}:${e.id}`] ??= []).push(c.data.change);
+    result.changes.push({ data: tr(c.data, changeSchema), component: components.get(c.component) as SpecComponent, issues: issuesOf('change', c.data.change), entries });
+  }
   result.untranslated = untranslated;
 
   // diagrams from the same model (catalog.diagram.build), relabelled with the names of this language

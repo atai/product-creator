@@ -21,6 +21,60 @@
       "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
     },
     {
+      "id": "feature:catalog.change.apply",
+      "kind": "feature",
+      "ref": "catalog.change.apply",
+      "label": "Implement a change",
+      "lifecycle": "implemented",
+      "bounded_context": "catalog",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "feature:catalog.change.plan",
+      "kind": "feature",
+      "ref": "catalog.change.plan",
+      "label": "Plan a change of existing entries",
+      "lifecycle": "implemented",
+      "bounded_context": "catalog",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "feature:catalog.change.review",
+      "kind": "feature",
+      "ref": "catalog.change.review",
+      "label": "Review and approve a change",
+      "lifecycle": "implemented",
+      "bounded_context": "catalog",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
+    },
+    {
+      "id": "feature:mcp.change.manage",
+      "kind": "feature",
+      "ref": "mcp.change.manage",
+      "label": "Work with changes through MCP",
+      "lifecycle": "implemented",
+      "bounded_context": "mcp",
+      "component": "5b6d1c0e-8d0f-4a52-9e0b-7d3c1b8f2a64"
+    },
+    {
+      "id": "feature:sync.code.link",
+      "kind": "feature",
+      "ref": "sync.code.link",
+      "label": "Link code to features",
+      "lifecycle": "implemented",
+      "bounded_context": "sync",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "feature:validation.change.check",
+      "kind": "feature",
+      "ref": "validation.change.check",
+      "label": "Check changes",
+      "lifecycle": "implemented",
+      "bounded_context": "validation",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
       "id": "service:desktop",
       "kind": "service",
       "ref": "desktop",
@@ -97,6 +151,67 @@
       ]
     },
     {
+      "id": "stage:catalog.change_lifecycle/ST1",
+      "kind": "stage",
+      "ref": "ST1",
+      "label": "Planned",
+      "stream": "catalog.change_lifecycle",
+      "order": 0,
+      "lifecycle": "implemented",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
+      "members": [
+        "catalog.change.plan",
+        "agent.plan_change",
+        "ai_agent"
+      ]
+    },
+    {
+      "id": "stage:catalog.change_lifecycle/ST2",
+      "kind": "stage",
+      "ref": "ST2",
+      "label": "Approved",
+      "stream": "catalog.change_lifecycle",
+      "order": 1,
+      "lifecycle": "implemented",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
+      "members": [
+        "validation.change.check",
+        "catalog.change.review",
+        "product_owner"
+      ]
+    },
+    {
+      "id": "stage:catalog.change_lifecycle/ST3",
+      "kind": "stage",
+      "ref": "ST3",
+      "label": "Built",
+      "stream": "catalog.change_lifecycle",
+      "order": 2,
+      "lifecycle": "implemented",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
+      "members": [
+        "sync.code.link",
+        "catalog.change.apply",
+        "developer",
+        "ai_agent"
+      ]
+    },
+    {
+      "id": "stage:catalog.change_lifecycle/ST4",
+      "kind": "stage",
+      "ref": "ST4",
+      "label": "Released",
+      "stream": "catalog.change_lifecycle",
+      "order": 3,
+      "lifecycle": "implemented",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
+      "members": [
+        "spec.release",
+        "ci",
+        "github"
+      ]
+    },
+    {
       "id": "system:github",
       "kind": "system",
       "ref": "github",
@@ -113,6 +228,22 @@
       "kind": "system",
       "ref": "youtrack",
       "label": "YouTrack"
+    },
+    {
+      "id": "workflow:agent.plan_change",
+      "kind": "workflow",
+      "ref": "agent.plan_change",
+      "label": "Agent plans and writes a catalog change",
+      "lifecycle": "implemented",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "workflow:spec.release",
+      "kind": "workflow",
+      "ref": "spec.release",
+      "label": "Release a spec",
+      "lifecycle": "implemented",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
     }
   ],
   "edges": [
@@ -127,6 +258,30 @@
       "target": "system:glitchtip",
       "kind": "event",
       "label": "app.error.reported"
+    },
+    {
+      "source": "feature:catalog.change.apply",
+      "target": "stage:catalog.change_lifecycle/ST4",
+      "kind": "event",
+      "label": "catalog.change.implemented"
+    },
+    {
+      "source": "feature:catalog.change.plan",
+      "target": "stage:catalog.change_lifecycle/ST2",
+      "kind": "event",
+      "label": "catalog.change.proposed"
+    },
+    {
+      "source": "feature:catalog.change.review",
+      "target": "stage:catalog.change_lifecycle/ST3",
+      "kind": "event",
+      "label": "catalog.change.approved"
+    },
+    {
+      "source": "feature:mcp.change.manage",
+      "target": "stage:catalog.change_lifecycle/ST3",
+      "kind": "event",
+      "label": "catalog.change.approved"
     },
     {
       "source": "service:desktop",
@@ -166,6 +321,12 @@
     },
     {
       "source": "system:youtrack",
+      "target": "stage:catalog.change_lifecycle/ST1",
+      "kind": "event",
+      "label": "youtrack.issue.created"
+    },
+    {
+      "source": "system:youtrack",
       "target": "system:github",
       "kind": "event",
       "label": "youtrack.issue.created"
@@ -193,6 +354,24 @@
       "target": "stage:app.error_lifecycle/ST5",
       "kind": "next",
       "label": "github.release.published"
+    },
+    {
+      "source": "stage:catalog.change_lifecycle/ST1",
+      "target": "stage:catalog.change_lifecycle/ST2",
+      "kind": "next",
+      "label": "catalog.change.proposed"
+    },
+    {
+      "source": "stage:catalog.change_lifecycle/ST2",
+      "target": "stage:catalog.change_lifecycle/ST3",
+      "kind": "next",
+      "label": "catalog.change.approved"
+    },
+    {
+      "source": "stage:catalog.change_lifecycle/ST3",
+      "target": "stage:catalog.change_lifecycle/ST4",
+      "kind": "next",
+      "label": "catalog.change.implemented"
     },
     {
       "source": "stage:app.error_lifecycle/ST1",
@@ -223,8 +402,56 @@
       "target": "feature:app.update.install",
       "kind": "work",
       "label": ""
+    },
+    {
+      "source": "stage:catalog.change_lifecycle/ST1",
+      "target": "feature:catalog.change.plan",
+      "kind": "work",
+      "label": ""
+    },
+    {
+      "source": "stage:catalog.change_lifecycle/ST1",
+      "target": "workflow:agent.plan_change",
+      "kind": "work",
+      "label": ""
+    },
+    {
+      "source": "stage:catalog.change_lifecycle/ST2",
+      "target": "feature:catalog.change.review",
+      "kind": "work",
+      "label": ""
+    },
+    {
+      "source": "stage:catalog.change_lifecycle/ST2",
+      "target": "feature:validation.change.check",
+      "kind": "work",
+      "label": ""
+    },
+    {
+      "source": "stage:catalog.change_lifecycle/ST3",
+      "target": "feature:catalog.change.apply",
+      "kind": "work",
+      "label": ""
+    },
+    {
+      "source": "stage:catalog.change_lifecycle/ST3",
+      "target": "feature:sync.code.link",
+      "kind": "work",
+      "label": ""
+    },
+    {
+      "source": "stage:catalog.change_lifecycle/ST4",
+      "target": "system:github",
+      "kind": "work",
+      "label": ""
+    },
+    {
+      "source": "stage:catalog.change_lifecycle/ST4",
+      "target": "workflow:spec.release",
+      "kind": "work",
+      "label": ""
     }
   ],
   "unlinked": [],
-  "notShown": 43
+  "notShown": 40
 }

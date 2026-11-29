@@ -1,0 +1,416 @@
+{
+  "kind": "feature",
+  "component": "core",
+  "feature": {
+    "id": "catalog.change.apply",
+    "name": "Implement a change",
+    "bounded_context": "catalog",
+    "entity": "change",
+    "action": "apply",
+    "lifecycle": "implemented",
+    "emits": [
+      "catalog.change.implemented"
+    ],
+    "description": "When the work of a change is done, implementing it writes the proposed versions into the entries (or removes them) and marks the change implemented.",
+    "calls": [
+      "validation.change.check"
+    ],
+    "source_file": "change/write.ts",
+    "objects": [
+      {
+        "id": "change",
+        "access": "write"
+      },
+      {
+        "id": "feature",
+        "access": "write"
+      },
+      {
+        "id": "workflow",
+        "access": "write"
+      },
+      {
+        "id": "stream",
+        "access": "write"
+      },
+      {
+        "id": "business_object",
+        "access": "write"
+      }
+    ],
+    "actors": [
+      "developer",
+      "ai_agent"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Implementing an approved change writes every proposed entry (upsert) or removes it (delete) in one step; nothing is written when one of them would fail",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "A stale or conflicting change cannot be implemented; the refusal names the entries",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "After it the change is implemented, keeps its entries as the record of what changed, and is not checked or applied again",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "A draft change cannot be implemented; approving is a lifecycle change of the change itself",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R3"
+        ],
+        "text": "Implementing a change writes the feature files as proposed and sets the change to implemented",
+        "verify": "pnpm --filter @pc/core test changes"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R2",
+          "R4"
+        ],
+        "text": "A stale change and a draft change are refused with the reason; no file changes",
+        "verify": "pnpm --filter @pc/core test changes"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "core",
+        "file": "http/routes/implement-change/route.ts",
+        "role": "POST /api/implement-change"
+      },
+      {
+        "component": "core",
+        "file": "http/routes/change-lifecycle/route.ts",
+        "role": "POST /api/change-lifecycle"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-44",
+      "PRODUCTCREATOR-47"
+    ],
+    "i18n": {
+      "ru": {
+        "name": "Реализация изменения",
+        "description": "Когда работа по изменению сделана, его реализация записывает предлагаемые версии в записи (или удаляет их) и переводит изменение в implemented.",
+        "requirements": {
+          "R1": {
+            "text": "Реализация согласованного изменения записывает каждую предлагаемую запись (upsert) или удаляет её (delete) за один шаг; если хоть одна запись не проходит, ничего не пишется"
+          },
+          "R2": {
+            "text": "Устаревшее или конфликтующее изменение нельзя реализовать; отказ называет записи"
+          },
+          "R3": {
+            "text": "После этого изменение в статусе implemented хранит свои записи как историю изменения и больше не проверяется и не применяется"
+          },
+          "R4": {
+            "text": "Черновик изменения реализовать нельзя; согласование — смена статуса самого изменения"
+          }
+        },
+        "acceptance": {
+          "A1": {
+            "text": "Реализация изменения записывает файлы фич как предложено и переводит изменение в implemented"
+          },
+          "A2": {
+            "text": "Устаревшее изменение и черновик отклоняются с причиной; файлы не меняются"
+          }
+        },
+        "_source": {
+          "name": "41cf4cf9",
+          "description": "db9ed9cf",
+          "requirements": {
+            "R1": {
+              "text": "9234416f"
+            },
+            "R2": {
+              "text": "1dc965c7"
+            },
+            "R3": {
+              "text": "bbad7377"
+            },
+            "R4": {
+              "text": "64ec11c7"
+            }
+          },
+          "acceptance": {
+            "A1": {
+              "text": "01433f79"
+            },
+            "A2": {
+              "text": "5ff674c0"
+            }
+          }
+        }
+      }
+    }
+  },
+  "objects": [
+    {
+      "id": "change",
+      "access": "write",
+      "name": "Change",
+      "fields": [
+        {
+          "name": "change",
+          "type": "string",
+          "description": "id, e.g. the ticket key"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|removed>"
+        },
+        {
+          "name": "owner",
+          "type": "string?"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "entries",
+          "type": "change.entry[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "feature",
+      "access": "write",
+      "name": "Feature",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "<bounded_context>.<entity>.<action>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "calls",
+          "type": "feature[]"
+        },
+        {
+          "name": "objects",
+          "type": "feature.object_ref[]",
+          "description": "With access read | write"
+        },
+        {
+          "name": "source_file",
+          "type": "string?"
+        },
+        {
+          "name": "actors",
+          "type": "string[]"
+        },
+        {
+          "name": "requirements",
+          "type": "feature.requirement[]"
+        },
+        {
+          "name": "acceptance",
+          "type": "feature.acceptance[]"
+        },
+        {
+          "name": "constraints",
+          "type": "feature.constraint[]"
+        },
+        {
+          "name": "decisions",
+          "type": "feature.decision[]"
+        },
+        {
+          "name": "open_questions",
+          "type": "feature.question[]"
+        },
+        {
+          "name": "code_refs",
+          "type": "feature.code_ref[]",
+          "description": "component, file, symbol, role"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "screens",
+          "type": "feature.screen[]",
+          "description": "screenshots for the spec"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "access": "write",
+      "name": "Workflow",
+      "fields": [
+        {
+          "name": "workflow",
+          "type": "string",
+          "description": "<context>.<name>"
+        },
+        {
+          "name": "name",
+          "type": "string?"
+        },
+        {
+          "name": "steps",
+          "type": "feature[]"
+        },
+        {
+          "name": "compensations",
+          "type": "json?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "stream",
+      "access": "write",
+      "name": "Stream",
+      "fields": [
+        {
+          "name": "stream",
+          "type": "string",
+          "description": "<context>.<name>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "goal",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "owner",
+          "type": "string?"
+        },
+        {
+          "name": "kpis",
+          "type": "stream.kpi[]"
+        },
+        {
+          "name": "stages",
+          "type": "stream.stage[]"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "business_object",
+      "access": "write",
+      "name": "Business object",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "fields",
+          "type": "business_object.field[]",
+          "description": "name, type, description"
+        },
+        {
+          "name": "tables",
+          "type": "json?",
+          "description": "Physical tables (from Prisma)"
+        },
+        {
+          "name": "kind",
+          "type": "enum<entity|value|computed>?",
+          "description": "default entity"
+        },
+        {
+          "name": "computedBy",
+          "type": "feature[]",
+          "description": "features that produce a computed object"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    }
+  ],
+  "calledBy": [
+    "catalog.change.review",
+    "mcp.change.manage"
+  ],
+  "workflows": [],
+  "issues": []
+}

@@ -6,6 +6,7 @@ import { BusinessObject } from '@pc/core/types';
 import CatalogPageLayout from '@/components/CatalogPageLayout';
 import ImpactPanel from '@/components/ImpactPanel';
 import LifecycleBadge from '../components/LifecycleBadge';
+import PendingChanges from '@/components/PendingChanges';
 import { t } from '@/i18n';
 
 export default function BusinessObjectsPage() {
@@ -181,6 +182,7 @@ export default function BusinessObjectsPage() {
                     {isExpanded && (
                       <tr className="bg-bg">
                         <td colSpan={6} className="px-6 py-6">
+                          <PendingChanges kind="business_object" id={bo.id} />
                           <div className="grid gap-6 md:grid-cols-2">
                             <section>
                               <h3 className="text-sm font-semibold text-fg mb-3">

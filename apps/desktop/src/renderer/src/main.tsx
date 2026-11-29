@@ -16,6 +16,8 @@ import Workflows from '@/pages/workflows';
 import WorkflowView from '@/pages/workflows-id';
 import Streams from '@/pages/streams';
 import StreamView from '@/pages/streams-id';
+import Changes from '@/pages/changes';
+import ChangeView from '@/pages/changes-id';
 import Graph from '@/pages/graph';
 import Matrix from '@/pages/matrix';
 import Doc from '@/pages/doc';
@@ -61,6 +63,8 @@ function render() {
               <Route path="/workflows/:id" element={<WorkflowView />} />
               <Route path="/streams" element={<Streams />} />
               <Route path="/streams/:id" element={<StreamView />} />
+              <Route path="/changes" element={<Changes />} />
+              <Route path="/changes/:id" element={<ChangeView />} />
               <Route path="/graph" element={<Graph />} />
               <Route path="/matrix" element={<Matrix />} />
               <Route path="/doc" element={<Doc />} />

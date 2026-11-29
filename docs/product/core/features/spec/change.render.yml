@@ -1,0 +1,101 @@
+id: spec.change.render
+name: Changes in the spec
+bounded_context: spec
+entity: change
+action: render
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: 'The spec shows the current state and the planned changes: people see what each change adds, changes and removes per entry; agents get the proposed entries.'
+objects:
+  - id: change
+    access: read
+  - id: feature
+    access: read
+  - id: workflow
+    access: read
+  - id: stream
+    access: read
+  - id: business_object
+    access: read
+actors:
+  - client
+  - product_owner
+  - ai_agent
+requirements:
+  - id: R1
+    text: 'The human spec has a section Changes: per draft or approved change its name, status, tickets and, per entry, the added, changed and removed items (requirements, acceptance, fields, stages, events) and changed texts'
+    priority: must
+  - id: R2
+    text: An entry with a pending change says so next to it, with a link to the change
+    priority: must
+  - id: R3
+    text: The agent bundle has changes/<id>.json with the change, the current and the proposed version of each entry and the issues of the change
+    priority: must
+  - id: R4
+    text: Implemented changes are not shown as pending
+    priority: must
+acceptance:
+  - id: A1
+    covers:
+      - R1
+      - R2
+    text: The ru spec shows the change of PRODUCTCREATOR-47 with the events it adds to features; those features link to it
+    verify: pnpm --filter @pc/core test changes
+  - id: A2
+    covers:
+      - R3
+      - R4
+    text: The agent bundle has changes/<id>.json with current and proposed versions; an implemented change is not in Changes
+    verify: pnpm --filter @pc/core test changes
+tickets:
+  - PRODUCTCREATOR-44
+i18n:
+  ru:
+    name: Изменения в ТЗ
+    description: 'ТЗ показывает текущее состояние и запланированные изменения: людям — что каждое изменение добавляет, меняет и удаляет в каждой записи; агентам — предлагаемые записи.'
+    requirements:
+      R1:
+        text: 'В ТЗ для людей есть раздел «Изменения»: для каждого изменения draft или approved — имя, статус, задачи и по каждой записи добавленные, изменённые и удалённые пункты (требования, приёмка, поля, этапы, события) и изменённые тексты'
+      R2:
+        text: У записи с ожидающим изменением рядом указано это изменение со ссылкой
+      R3:
+        text: В пакете для агентов есть changes/<id>.json с изменением, текущей и предлагаемой версией каждой записи и замечаниями изменения
+      R4:
+        text: Реализованные изменения не показываются как ожидающие
+    acceptance:
+      A1:
+        text: ru ТЗ показывает изменение PRODUCTCREATOR-47 с событиями, которые оно добавляет фичам; эти фичи ссылаются на него
+      A2:
+        text: В пакете для агентов есть changes/<id>.json с текущей и предлагаемой версией; реализованного изменения в разделе нет
+    _source:
+      name: 5954b118
+      description: '469208e1'
+      requirements:
+        R1:
+          text: 4ca0d9d6
+        R2:
+          text: 88f1f1e3
+        R3:
+          text: 3ab5dcb2
+        R4:
+          text: b65159c4
+      acceptance:
+        A1:
+          text: 36063bfe
+        A2:
+          text: 61b6808d
+source_file: spec/human.ts
+code_refs:
+  - component: core
+    file: change/diff.ts
+    role: difference of an entry
+  - component: core
+    file: spec/build.ts
+    role: pending changes
+  - component: core
+    file: spec/agent.ts
+    role: changes/<id>.json

@@ -1,0 +1,412 @@
+{
+  "kind": "feature",
+  "component": "core",
+  "feature": {
+    "id": "spec.change.render",
+    "name": "Changes in the spec",
+    "bounded_context": "spec",
+    "entity": "change",
+    "action": "render",
+    "lifecycle": "implemented",
+    "description": "The spec shows the current state and the planned changes: people see what each change adds, changes and removes per entry; agents get the proposed entries.",
+    "source_file": "spec/human.ts",
+    "objects": [
+      {
+        "id": "change",
+        "access": "read"
+      },
+      {
+        "id": "feature",
+        "access": "read"
+      },
+      {
+        "id": "workflow",
+        "access": "read"
+      },
+      {
+        "id": "stream",
+        "access": "read"
+      },
+      {
+        "id": "business_object",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "client",
+      "product_owner",
+      "ai_agent"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "The human spec has a section Changes: per draft or approved change its name, status, tickets and, per entry, the added, changed and removed items (requirements, acceptance, fields, stages, events) and changed texts",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "An entry with a pending change says so next to it, with a link to the change",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "The agent bundle has changes/<id>.json with the change, the current and the proposed version of each entry and the issues of the change",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "Implemented changes are not shown as pending",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2"
+        ],
+        "text": "The ru spec shows the change of PRODUCTCREATOR-47 with the events it adds to features; those features link to it",
+        "verify": "pnpm --filter @pc/core test changes"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R3",
+          "R4"
+        ],
+        "text": "The agent bundle has changes/<id>.json with current and proposed versions; an implemented change is not in Changes",
+        "verify": "pnpm --filter @pc/core test changes"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "core",
+        "file": "change/diff.ts",
+        "role": "difference of an entry"
+      },
+      {
+        "component": "core",
+        "file": "spec/build.ts",
+        "role": "pending changes"
+      },
+      {
+        "component": "core",
+        "file": "spec/agent.ts",
+        "role": "changes/<id>.json"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-44"
+    ],
+    "i18n": {
+      "ru": {
+        "name": "Изменения в ТЗ",
+        "description": "ТЗ показывает текущее состояние и запланированные изменения: людям — что каждое изменение добавляет, меняет и удаляет в каждой записи; агентам — предлагаемые записи.",
+        "requirements": {
+          "R1": {
+            "text": "В ТЗ для людей есть раздел «Изменения»: для каждого изменения draft или approved — имя, статус, задачи и по каждой записи добавленные, изменённые и удалённые пункты (требования, приёмка, поля, этапы, события) и изменённые тексты"
+          },
+          "R2": {
+            "text": "У записи с ожидающим изменением рядом указано это изменение со ссылкой"
+          },
+          "R3": {
+            "text": "В пакете для агентов есть changes/<id>.json с изменением, текущей и предлагаемой версией каждой записи и замечаниями изменения"
+          },
+          "R4": {
+            "text": "Реализованные изменения не показываются как ожидающие"
+          }
+        },
+        "acceptance": {
+          "A1": {
+            "text": "ru ТЗ показывает изменение PRODUCTCREATOR-47 с событиями, которые оно добавляет фичам; эти фичи ссылаются на него"
+          },
+          "A2": {
+            "text": "В пакете для агентов есть changes/<id>.json с текущей и предлагаемой версией; реализованного изменения в разделе нет"
+          }
+        },
+        "_source": {
+          "name": "5954b118",
+          "description": "469208e1",
+          "requirements": {
+            "R1": {
+              "text": "4ca0d9d6"
+            },
+            "R2": {
+              "text": "88f1f1e3"
+            },
+            "R3": {
+              "text": "3ab5dcb2"
+            },
+            "R4": {
+              "text": "b65159c4"
+            }
+          },
+          "acceptance": {
+            "A1": {
+              "text": "36063bfe"
+            },
+            "A2": {
+              "text": "61b6808d"
+            }
+          }
+        }
+      }
+    }
+  },
+  "objects": [
+    {
+      "id": "change",
+      "access": "read",
+      "name": "Change",
+      "fields": [
+        {
+          "name": "change",
+          "type": "string",
+          "description": "id, e.g. the ticket key"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|removed>"
+        },
+        {
+          "name": "owner",
+          "type": "string?"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "entries",
+          "type": "change.entry[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "feature",
+      "access": "read",
+      "name": "Feature",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "<bounded_context>.<entity>.<action>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "calls",
+          "type": "feature[]"
+        },
+        {
+          "name": "objects",
+          "type": "feature.object_ref[]",
+          "description": "With access read | write"
+        },
+        {
+          "name": "source_file",
+          "type": "string?"
+        },
+        {
+          "name": "actors",
+          "type": "string[]"
+        },
+        {
+          "name": "requirements",
+          "type": "feature.requirement[]"
+        },
+        {
+          "name": "acceptance",
+          "type": "feature.acceptance[]"
+        },
+        {
+          "name": "constraints",
+          "type": "feature.constraint[]"
+        },
+        {
+          "name": "decisions",
+          "type": "feature.decision[]"
+        },
+        {
+          "name": "open_questions",
+          "type": "feature.question[]"
+        },
+        {
+          "name": "code_refs",
+          "type": "feature.code_ref[]",
+          "description": "component, file, symbol, role"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "screens",
+          "type": "feature.screen[]",
+          "description": "screenshots for the spec"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "access": "read",
+      "name": "Workflow",
+      "fields": [
+        {
+          "name": "workflow",
+          "type": "string",
+          "description": "<context>.<name>"
+        },
+        {
+          "name": "name",
+          "type": "string?"
+        },
+        {
+          "name": "steps",
+          "type": "feature[]"
+        },
+        {
+          "name": "compensations",
+          "type": "json?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "stream",
+      "access": "read",
+      "name": "Stream",
+      "fields": [
+        {
+          "name": "stream",
+          "type": "string",
+          "description": "<context>.<name>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "goal",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "owner",
+          "type": "string?"
+        },
+        {
+          "name": "kpis",
+          "type": "stream.kpi[]"
+        },
+        {
+          "name": "stages",
+          "type": "stream.stage[]"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "business_object",
+      "access": "read",
+      "name": "Business object",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "fields",
+          "type": "business_object.field[]",
+          "description": "name, type, description"
+        },
+        {
+          "name": "tables",
+          "type": "json?",
+          "description": "Physical tables (from Prisma)"
+        },
+        {
+          "name": "kind",
+          "type": "enum<entity|value|computed>?",
+          "description": "default entity"
+        },
+        {
+          "name": "computedBy",
+          "type": "feature[]",
+          "description": "features that produce a computed object"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    }
+  ],
+  "calledBy": [],
+  "workflows": [],
+  "issues": []
+}

@@ -1,0 +1,597 @@
+change: merge-43-features
+name: Merge the stream features of PRODUCTCREATOR-43 back into the features they extend
+lifecycle: implemented
+entries:
+  - kind: feature
+    id: catalog.stream.edit
+    op: upsert
+    base: f4b0174ebc2f
+    data:
+      id: catalog.stream.edit
+      name: Create and edit a stream
+      bounded_context: catalog
+      entity: stream
+      action: edit
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Creates or changes a stream: a business process with stages, KPIs and workflows per stage.'
+      source_file: http/routes/save-stream/route.ts
+      objects:
+        - id: stream
+          access: write
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: project
+          access: read
+      requirements:
+        - id: R1
+          text: Streams are saved as YAML in streams/
+        - id: R2
+          text: A stage runs existing workflows and waits for events something emits
+        - id: R3
+          text: A stream has id like a workflow, name, goal, description, lifecycle, owner, tickets, KPIs (K1…) and stages (ST1…) with entry and exit events, features, workflows and performers (actor or system)
+        - id: R4
+          text: validate_plan and apply_plan take streams; a save that adds an error is rejected
+        - id: R5
+          text: Unknown stage features, workflows and performers, duplicate stream ids, repeated KPI or stage ids are reported
+        - id: R6
+          text: A stage using removed, draft or deprecated features or workflows is reported like a workflow step
+        - id: R7
+          text: Texts of a stream are translatable and checked for staleness
+        - id: R8
+          text: The stream form edits every field, keeps unknown ones, and has language tabs
+      tickets:
+        - PRODUCTCREATOR-34
+        - PRODUCTCREATOR-43
+        - PRODUCTCREATOR-7
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/streams-id.tsx
+          role: UI
+        - component: core
+          file: validation/model.ts
+          role: references
+        - component: core
+          file: validation/plan.ts
+          role: plans
+        - component: core
+          file: validation/design.ts
+          role: stream checks
+      decisions:
+        - id: D1
+          decision: 'Streams stay and are validated: schema, stage workflows, stage events'
+          reason: They describe the business process the workflows serve
+          date: '2026-11-28'
+        - id: D2
+          decision: The stream schema is rewritten without migration; rules.unique_function_per_stage is removed
+          reason: No project has streams; the rule was never checked
+          date: '2026-11-28'
+          status: accepted
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: Stream schema, unknown workflows and unknown stage events are reported
+          verify: pnpm --filter @pc/core test design
+        - id: A2
+          covers:
+            - R3
+            - R5
+            - R6
+            - R7
+          text: Schema, references, lifecycle and translation checks of streams
+          verify: pnpm --filter @pc/core test streams
+        - id: A3
+          covers:
+            - R4
+          text: An agent applies a plan with a stream; a stream with an unknown feature is rejected
+          verify: pnpm --filter @pc/mcp test server
+        - id: A4
+          covers:
+            - R8
+          text: The stream form has no hard-coded texts and its catalogs are complete
+          verify: pnpm --filter desktop test i18n
+      i18n:
+        ru:
+          requirements:
+            R3:
+              text: У потока есть id как у процесса, название, цель, описание, статус, владелец, задачи, KPI (K1…) и этапы (ST1…) с событиями входа и выхода, фичами, процессами и исполнителями (участник или система)
+            R4:
+              text: validate_plan и apply_plan принимают потоки; сохранение, которое добавляет ошибку, отклоняется
+            R5:
+              text: Неизвестные фичи, процессы и исполнители этапов, повторные id потоков, повторные id KPI и этапов обнаруживаются
+            R6:
+              text: Этап, использующий удалённые, черновые или устаревшие фичи и процессы, обнаруживается так же, как шаг процесса
+            R7:
+              text: Тексты потока переводятся и проверяются на устаревание
+            R8:
+              text: Форма потока редактирует все поля, сохраняет неизвестные и имеет вкладки языков
+          acceptance:
+            A2:
+              text: Проверки схемы, ссылок, статусов и переводов потоков
+            A3:
+              text: Агент применяет план с потоком; поток с неизвестной фичей отклоняется
+            A4:
+              text: В форме потока нет текстов, вписанных в код, а каталоги полны
+          decisions:
+            D2:
+              decision: Схема потока переписана без миграции; rules.unique_function_per_stage убран
+              reason: Ни в одном проекте нет потоков; правило никогда не проверялось
+          _source:
+            requirements:
+              R3:
+                text: aaddb554
+              R4:
+                text: 10a99507
+              R5:
+                text: 62ff011c
+              R6:
+                text: d92aa45a
+              R7:
+                text: 19b5f9c7
+              R8:
+                text: ca0b4e96
+            acceptance:
+              A2:
+                text: 52c1a87f
+              A3:
+                text: 3e4bbac5
+              A4:
+                text: 7e372038
+            decisions:
+              D2:
+                decision: 1f9ceaec
+                reason: 9202ba62
+      actors:
+        - ai_agent
+        - product_owner
+  - kind: feature
+    id: spec.document.render
+    op: upsert
+    base: ac899719d75d
+    data:
+      id: spec.document.render
+      name: Render the spec for people
+      bounded_context: spec
+      entity: document
+      action: render
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: The Doc page renders the human spec (ТЗ) from the model, per project language, and writes it as Markdown. HTML/PDF export belongs to PRODUCTCREATOR-19.
+      source_file: renderer/src/pages/doc.tsx
+      calls:
+        - validation.model.validate
+      actors:
+        - ai_agent
+        - client
+        - product_owner
+      requirements:
+        - id: R1
+          text: A spec with errors says so on top
+        - id: R2
+          text: Problems are shown next to the affected feature
+        - id: R3
+          text: 'Fields marked x-audience: agent are left out'
+        - id: R4
+          text: The spec is shown in every project language; untranslated text is marked with the primary language
+        - id: R5
+          text: 'The human spec has a Streams section: goal, KPIs and a stage table with events in and out, features, workflows and performers, and the problems of the stream'
+        - id: R6
+          text: Removed streams are left out; draft ones are marked
+      tickets:
+        - PRODUCTCREATOR-19
+        - PRODUCTCREATOR-35
+        - PRODUCTCREATOR-37
+        - PRODUCTCREATOR-43
+      screens:
+        - id: S1
+          title: The generated spec on the Doc page
+          path: /doc
+          wait: article
+      decisions:
+        - id: D1
+          decision: One human spec per project language; one agent bundle in the primary language
+          reason: People read their language, agents need one stable source; translations are optional, so missing ones fall back to the primary text (PRODUCTCREATOR-37)
+          date: '2026-11-28'
+          status: accepted
+      i18n:
+        ru:
+          name: ТЗ для людей
+          description: Страница Doc показывает ТЗ для людей, построенное по модели, на каждом языке проекта и записывает его в Markdown. Экспорт в HTML/PDF — в PRODUCTCREATOR-19.
+          requirements:
+            R1:
+              text: ТЗ с ошибками сообщает об этом в начале
+            R2:
+              text: Проблемы показаны рядом с фичей, к которой относятся
+            R3:
+              text: 'Поля с x-audience: agent не выводятся'
+            R4:
+              text: ТЗ показывается на каждом языке проекта; непереведённый текст помечен основным языком
+            R5:
+              text: 'В ТЗ для людей есть раздел «Потоки»: цель, KPI и таблица этапов с событиями входа и выхода, фичами, процессами и исполнителями, а также проблемы потока'
+            R6:
+              text: Удалённые потоки не выводятся; черновые помечены
+          screens:
+            S1:
+              title: Сгенерированное ТЗ на странице Doc
+          decisions:
+            D1:
+              decision: Отдельное ТЗ для людей на каждом языке проекта; один пакет для агентов на основном языке
+              reason: Люди читают на своём языке, агентам нужен один стабильный источник; переводы необязательны, поэтому вместо отсутствующих показывается основной текст (PRODUCTCREATOR-37)
+          _source:
+            name: d50fad81
+            description: 776d3e20
+            requirements:
+              R1:
+                text: 71b913b9
+              R2:
+                text: bc5b0433
+              R3:
+                text: bae11980
+              R4:
+                text: bd43d03f
+              R5:
+                text: c4bfd460
+              R6:
+                text: 7dbf8a89
+            decisions:
+              D1:
+                decision: a0a2530b
+                reason: ec23f00d
+            screens:
+              S1:
+                title: d252d5bc
+            acceptance:
+              A1:
+                text: 7861e7b3
+              A2:
+                text: 1da76c74
+              A3:
+                text: 98c4d095
+          acceptance:
+            A1:
+              text: ТЗ для людей сообщает «Не готово» в начале, если в модели есть ошибки, показывает проблемы рядом с записью и не выводит поля для агентов
+            A2:
+              text: ТЗ пишется на каждом языке проекта, непереведённый текст помечен
+            A3:
+              text: ТЗ для людей показывает поток с этапами на en и ru
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+            - R3
+          text: The human view says Not ready on top when the model has errors, shows problems next to the entry and leaves out agent fields
+          verify: pnpm --filter @pc/core test spec
+        - id: A2
+          covers:
+            - R4
+          text: A spec is written per project language with untranslated text marked
+          verify: pnpm --filter @pc/core test spec
+        - id: A3
+          covers:
+            - R5
+            - R6
+          text: The human spec renders a stream with its stages in en and ru
+          verify: pnpm --filter @pc/core test spec
+      objects:
+        - id: stream
+          access: read
+        - id: project
+          access: read
+      code_refs:
+        - component: core
+          file: spec/human.ts
+          role: streams section
+  - kind: feature
+    id: spec.bundle.generate
+    op: upsert
+    base: 01362af2aa94
+    data:
+      id: spec.bundle.generate
+      name: Generate the agent spec bundle
+      bounded_context: spec
+      entity: bundle
+      action: generate
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Manifest and small chunks per feature, component and interface group, with ids, contracts, objects, acceptance with verify and code anchors.
+      source_file: spec/agent.ts
+      calls:
+        - validation.model.validate
+      actors:
+        - ai_agent
+      requirements:
+        - id: R1
+          text: Unresolved validation issues are part of the bundle next to the affected feature
+        - id: R2
+          text: 'Fields marked x-audience: human are left out'
+        - id: R3
+          text: The agent bundle has streams/<id>.json with the stages and the features, workflows and systems they name
+      tickets:
+        - PRODUCTCREATOR-35
+        - PRODUCTCREATOR-43
+      decisions:
+        - id: D1
+          decision: 'One bundle per project: every live feature, object and workflow'
+          reason: Answers Q1. Scoped bundles (component, release by tickets) are PRODUCTCREATOR-38
+          date: '2026-11-28'
+          status: accepted
+        - id: D2
+          decision: Chunk budget 16 KB; a larger chunk is flagged overBudget in the manifest
+          reason: Answers Q2. An agent loads one chunk per task; the flag shows entries to split
+          date: '2026-11-28'
+          status: accepted
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: The manifest lists entries with their issues; chunks carry agent fields only, with resolved objects
+          verify: pnpm --filter @pc/core test spec
+        - id: A2
+          covers:
+            - R1
+          text: An agent reads the manifest and one chunk through MCP get_spec
+          verify: pnpm --filter @pc/mcp test server
+        - id: A3
+          covers:
+            - R3
+          text: The manifest lists stream chunks; get_spec returns one
+          verify: pnpm --filter @pc/mcp test server
+      i18n:
+        ru:
+          requirements:
+            R3:
+              text: В пакете для агентов есть streams/<id>.json с этапами и фичами, процессами и системами, которые они называют
+          acceptance:
+            A3:
+              text: Манифест перечисляет фрагменты потоков; get_spec возвращает один из них
+          _source:
+            requirements:
+              R3:
+                text: 2c06e67d
+            acceptance:
+              A3:
+                text: d7e04c2f
+      objects:
+        - id: stream
+          access: read
+        - id: project
+          access: read
+      code_refs:
+        - component: core
+          file: spec/build.ts
+          role: model
+  - kind: feature
+    id: project.context.edit
+    op: upsert
+    base: e70079494059
+    data:
+      id: project.context.edit
+      name: Edit the product context
+      bounded_context: project
+      entity: context
+      action: edit
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Vision, goals, actors, glossary and tracker of a project, stored in product-creator.yml: the first part of a spec.'
+      source_file: project/model.ts
+      objects:
+        - id: project
+          access: write
+      actors:
+        - ai_agent
+        - product_owner
+      requirements:
+        - id: R1
+          text: Vision, goals (G1…), actors, glossary and tracker are saved in product-creator.yml and survive other project edits
+        - id: R2
+          text: Goal ids, actor ids and glossary terms are unique; actor ids use a-z, 0-9, _; the tracker URL contains {id}
+        - id: R3
+          text: An agent reads the context with get_project and changes it with update_project
+        - id: R4
+          text: Ticket keys of entries link to the tracker
+        - id: R5
+          text: 'systems in product-creator.yml: id, name, description, emits, consumes; ids unique and different from actor ids'
+        - id: R6
+          text: Events a system emits count as emitted, events it consumes as consumed, in the event checks
+        - id: R7
+          text: Names and descriptions of systems are translatable like actors
+        - id: R8
+          text: Systems are edited in the Workspace project form and through MCP get_project / update_project
+        - id: R9
+          text: The spec lists the external systems in the product section
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: updateProject saves, keeps and clears the context and rejects bad ids
+          verify: pnpm --filter @pc/core test model
+        - id: A2
+          covers:
+            - R3
+          text: get_project returns what update_project wrote; a bad goal id is rejected
+          verify: pnpm --filter @pc/mcp test server
+        - id: A3
+          covers:
+            - R4
+          text: Ticket keys become tracker links (issueUrl with {id}) in the spec
+          verify: pnpm --filter @pc/core test spec model
+        - id: A4
+          covers:
+            - R5
+          text: updateProject saves systems and rejects duplicate ids, ids of actors and bad event names
+          verify: pnpm --filter @pc/core test model
+        - id: A5
+          covers:
+            - R6
+          text: A stream stage waiting for an event a system emits is not reported
+          verify: pnpm --filter @pc/core test streams
+        - id: A6
+          covers:
+            - R8
+          text: An agent adds a system with update_project and reads it with get_project
+          verify: pnpm --filter @pc/mcp test server
+        - id: A7
+          covers:
+            - R7
+            - R9
+          text: The human spec lists the systems, translated in ru
+          verify: pnpm --filter @pc/core test spec
+      screens:
+        - id: S1
+          title: Workspace with the project and its components
+          path: /workspace
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/workspace.tsx
+          symbol: ProjectForm
+          role: UI
+        - component: mcp
+          file: tools.ts
+          symbol: update_project
+          role: MCP
+        - component: core
+          file: validation/design.ts
+          role: checks
+      i18n:
+        ru:
+          name: Изменение контекста продукта
+          description: 'Видение, цели, участники, глоссарий и трекер проекта хранятся в product-creator.yml: это первая часть ТЗ.'
+          requirements:
+            R1:
+              text: Видение, цели (G1…), участники, глоссарий и трекер сохраняются в product-creator.yml и не теряются при других изменениях проекта
+            R2:
+              text: Id целей, id участников и термины глоссария уникальны; id участников — из a-z, 0-9, _; URL трекера содержит {id}
+            R3:
+              text: Агент читает контекст через get_project и меняет его через update_project
+            R4:
+              text: Ключи задач у записей становятся ссылками на трекер
+            R5:
+              text: 'systems в product-creator.yml: id, name, description, emits, consumes; id уникальны и не совпадают с id участников'
+            R6:
+              text: События, которые публикует система, считаются опубликованными, а которые она принимает — принятыми, в проверках событий
+            R7:
+              text: Названия и описания систем переводятся, как у участников
+            R8:
+              text: Системы редактируются в форме проекта в Workspace и через MCP get_project / update_project
+            R9:
+              text: ТЗ перечисляет внешние системы в разделе о продукте
+          acceptance:
+            A1:
+              text: updateProject сохраняет, сохраняет при других изменениях и очищает контекст, а неверные id отклоняет
+            A2:
+              text: get_project возвращает то, что записал update_project; неверный id цели отклоняется
+            A3:
+              text: Ключи задач становятся ссылками на трекер (issueUrl с {id}) в ТЗ
+            A4:
+              text: updateProject сохраняет системы и отклоняет повторные id, id участников и неверные имена событий
+            A5:
+              text: Этап потока, который ждёт событие системы, не считается ошибкой
+            A6:
+              text: Агент добавляет систему через update_project и читает её через get_project
+            A7:
+              text: ТЗ для людей перечисляет системы, на ru — в переводе
+          screens:
+            S1:
+              title: Рабочая область с проектом и его компонентами
+          _source:
+            name: 8027a8a9
+            description: f4cf54f1
+            requirements:
+              R1:
+                text: '25273840'
+              R2:
+                text: 19700ac2
+              R3:
+                text: 49cfd5db
+              R4:
+                text: ebb41fe9
+              R5:
+                text: 852ce12a
+              R6:
+                text: 7765bc50
+              R7:
+                text: fe17d019
+              R8:
+                text: b2a3af7f
+              R9:
+                text: ab8f1e82
+            acceptance:
+              A1:
+                text: ec454ca6
+              A2:
+                text: 1ca6ecb3
+              A3:
+                text: 6287029c
+              A4:
+                text: cbdd6f34
+              A5:
+                text: 021dbdb5
+              A6:
+                text: b3933fdc
+              A7:
+                text: d8c7a6d3
+            screens:
+              S1:
+                title: 715e12b8
+            decisions:
+              D1:
+                decision: 57a349a0
+                reason: c8227139
+          decisions:
+            D1:
+              decision: Внешние источники событий — системы в контексте продукта, отдельно от участников
+              reason: Участники — люди и роли; у системы есть события. Найдено при планировании PRODUCTCREATOR-26
+      decisions:
+        - id: D1
+          decision: External emitters are systems in the product context, apart from actors
+          reason: Actors are people and roles; a system has events. Found while planning PRODUCTCREATOR-26
+          date: '2026-11-28'
+          status: accepted
+      tickets:
+        - PRODUCTCREATOR-43
+  - kind: feature
+    id: catalog.stream.plan
+    op: delete
+    base: 21a52b199c4f
+  - kind: feature
+    id: spec.stream.render
+    op: delete
+    base: ddad80d762a0
+  - kind: feature
+    id: project.system.edit
+    op: delete
+    base: 4dbb1a9245af
+description: In PRODUCTCREATOR-43 the new abilities of streams, the spec and the product context were planned as separate features, because a change of an implemented feature could not be planned yet. With changes (PRODUCTCREATOR-44) they go back into catalog.stream.edit, spec.document.render, spec.bundle.generate and project.context.edit.
+tickets:
+  - PRODUCTCREATOR-43
+  - PRODUCTCREATOR-44
+i18n:
+  ru:
+    name: Слить фичи потоков из PRODUCTCREATOR-43 обратно в фичи, которые они расширяют
+    description: 'В PRODUCTCREATOR-43 новые возможности потоков, ТЗ и контекста продукта пришлось запланировать отдельными фичами: изменение реализованной фичи тогда нельзя было запланировать. С изменениями (PRODUCTCREATOR-44) они возвращаются в catalog.stream.edit, spec.document.render, spec.bundle.generate и project.context.edit.'
+    _source:
+      name: 1aaf0e29
+      description: 48a105e2

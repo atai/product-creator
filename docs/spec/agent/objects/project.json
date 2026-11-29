@@ -86,7 +86,7 @@
       "access": "read"
     },
     {
-      "id": "catalog.stream.plan",
+      "id": "catalog.stream.edit",
       "access": "read"
     },
     {
@@ -106,11 +106,11 @@
       "access": "write"
     },
     {
-      "id": "project.system.edit",
-      "access": "write"
+      "id": "project.workspace.open",
+      "access": "read"
     },
     {
-      "id": "project.workspace.open",
+      "id": "spec.bundle.generate",
       "access": "read"
     },
     {
@@ -118,7 +118,7 @@
       "access": "read"
     },
     {
-      "id": "spec.stream.render",
+      "id": "spec.document.render",
       "access": "read"
     },
     {
