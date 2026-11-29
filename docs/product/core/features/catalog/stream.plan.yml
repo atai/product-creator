@@ -122,3 +122,12 @@ code_refs:
   - component: desktop
     file: renderer/src/pages/streams-id.tsx
     role: UI
+objects:
+  - id: stream
+    access: write
+  - id: feature
+    access: read
+  - id: workflow
+    access: read
+  - id: project
+    access: read

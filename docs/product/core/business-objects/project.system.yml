@@ -1,0 +1,25 @@
+id: project.system
+name: External system
+description: A system outside the product that emits or consumes events (tracker, error tracker, CI); stages name it as a performer
+owner: atai
+lifecycle: implemented
+fields:
+  - name: id
+    type: string
+    description: a-z, 0-9, _; not an actor id
+  - name: name
+    type: string
+  - name: description
+    type: text?
+  - name: emits
+    type: string[]
+  - name: consumes
+    type: string[]
+i18n:
+  ru:
+    name: Внешняя система
+    description: Система вне продукта, которая отправляет или потребляет события (трекер, трекер ошибок, CI); этапы указывают её как исполнителя
+    _source:
+      name: 5deb12a6
+      description: 8f298f63
+kind: value

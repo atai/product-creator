@@ -14,6 +14,10 @@
       {
         "id": "mcp_settings",
         "access": "write"
+      },
+      {
+        "id": "action_log_entry",
+        "access": "read"
       }
     ],
     "actors": [
@@ -86,6 +90,34 @@
         {
           "name": "relayEnabled",
           "type": "boolean"
+        }
+      ]
+    },
+    {
+      "id": "action_log_entry",
+      "access": "read",
+      "name": "Action log entry",
+      "fields": [
+        {
+          "name": "at",
+          "type": "datetime"
+        },
+        {
+          "name": "tool",
+          "type": "string"
+        },
+        {
+          "name": "args",
+          "type": "json",
+          "description": "Compacted arguments"
+        },
+        {
+          "name": "ok",
+          "type": "boolean"
+        },
+        {
+          "name": "caller",
+          "type": "enum<local|relay>"
         }
       ]
     }

@@ -37,10 +37,22 @@
       {
         "name": "tickets",
         "type": "string[]"
+      },
+      {
+        "name": "i18n",
+        "type": "translation[]"
       }
     ]
   },
   "usedBy": [
+    {
+      "id": "catalog.stream.plan",
+      "access": "read"
+    },
+    {
+      "id": "catalog.translation.edit",
+      "access": "write"
+    },
     {
       "id": "catalog.workflow.edit",
       "access": "write"

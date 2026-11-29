@@ -14,6 +14,8 @@ source_file: renderer/src/pages/settings.tsx
 objects:
   - id: mcp_settings
     access: write
+  - id: action_log_entry
+    access: read
 code_refs:
   - component: desktop
     file: main/settings.ts

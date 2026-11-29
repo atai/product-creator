@@ -1,0 +1,21 @@
+id: stream.kpi
+name: Stream KPI
+description: A measure of a stream with its target
+owner: atai
+lifecycle: implemented
+fields:
+  - name: id
+    type: string
+    description: K1…
+  - name: name
+    type: string
+  - name: target
+    type: string?
+i18n:
+  ru:
+    name: KPI потока
+    description: Показатель потока и его цель
+    _source:
+      name: 628331df
+      description: 3ec04e5b
+kind: value

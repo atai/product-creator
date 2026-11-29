@@ -1,0 +1,25 @@
+id: translation
+name: Translation
+description: 'The i18n.<lang> block of a catalog entry or of the product context: translated texts by field path and fingerprints of their source texts (_source)'
+owner: atai
+lifecycle: implemented
+fields:
+  - name: language
+    type: string
+    description: project language code
+  - name: path
+    type: string
+    description: field path, e.g. requirements.R1.text
+  - name: text
+    type: text
+  - name: source
+    type: string
+    description: fingerprint of the source text; a change makes the translation stale
+i18n:
+  ru:
+    name: Перевод
+    description: 'Блок i18n.<lang> записи каталога или контекста продукта: переведённые тексты по пути поля и отпечатки исходных текстов (_source)'
+    _source:
+      name: 6fbd766b
+      description: ff13629f
+kind: value

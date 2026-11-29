@@ -10,6 +10,24 @@
     "lifecycle": "implemented",
     "description": "A stream is a full catalog entry: lifecycle, tickets, translations, stages with ids that name their features, workflows and performers; it is planned and checked like features and workflows.",
     "source_file": "validation/design.ts",
+    "objects": [
+      {
+        "id": "stream",
+        "access": "write"
+      },
+      {
+        "id": "feature",
+        "access": "read"
+      },
+      {
+        "id": "workflow",
+        "access": "read"
+      },
+      {
+        "id": "project",
+        "access": "read"
+      }
+    ],
     "actors": [
       "product_owner",
       "ai_agent"
@@ -188,7 +206,239 @@
       }
     }
   },
-  "objects": [],
+  "objects": [
+    {
+      "id": "stream",
+      "access": "write",
+      "name": "Stream",
+      "fields": [
+        {
+          "name": "stream",
+          "type": "string",
+          "description": "<context>.<name>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "goal",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "owner",
+          "type": "string?"
+        },
+        {
+          "name": "kpis",
+          "type": "stream.kpi[]"
+        },
+        {
+          "name": "stages",
+          "type": "stream.stage[]"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "feature",
+      "access": "read",
+      "name": "Feature",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "<bounded_context>.<entity>.<action>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "calls",
+          "type": "feature[]"
+        },
+        {
+          "name": "objects",
+          "type": "feature.object_ref[]",
+          "description": "With access read | write"
+        },
+        {
+          "name": "source_file",
+          "type": "string?"
+        },
+        {
+          "name": "actors",
+          "type": "string[]"
+        },
+        {
+          "name": "requirements",
+          "type": "feature.requirement[]"
+        },
+        {
+          "name": "acceptance",
+          "type": "feature.acceptance[]"
+        },
+        {
+          "name": "constraints",
+          "type": "feature.constraint[]"
+        },
+        {
+          "name": "decisions",
+          "type": "feature.decision[]"
+        },
+        {
+          "name": "open_questions",
+          "type": "feature.question[]"
+        },
+        {
+          "name": "code_refs",
+          "type": "feature.code_ref[]",
+          "description": "component, file, symbol, role"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "screens",
+          "type": "feature.screen[]",
+          "description": "screenshots for the spec"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "access": "read",
+      "name": "Workflow",
+      "fields": [
+        {
+          "name": "workflow",
+          "type": "string",
+          "description": "<context>.<name>"
+        },
+        {
+          "name": "name",
+          "type": "string?"
+        },
+        {
+          "name": "steps",
+          "type": "feature[]"
+        },
+        {
+          "name": "compensations",
+          "type": "json?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "project",
+      "access": "read",
+      "name": "Project",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "description": "Stable id, never changes"
+        },
+        {
+          "name": "slug",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "catalogRoot",
+          "type": "string",
+          "description": "Folder of the component catalogs, e.g. docs/product"
+        },
+        {
+          "name": "components",
+          "type": "component[]"
+        },
+        {
+          "name": "vision",
+          "type": "text?"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "G1… with text"
+        },
+        {
+          "name": "actors",
+          "type": "project.actor[]",
+          "description": "id, name, description"
+        },
+        {
+          "name": "glossary",
+          "type": "project.glossary_term[]"
+        },
+        {
+          "name": "systems",
+          "type": "project.system[]"
+        },
+        {
+          "name": "tracker",
+          "type": "json?",
+          "description": "issueUrl with {id}"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    }
+  ],
   "calledBy": [],
   "workflows": [],
   "issues": []

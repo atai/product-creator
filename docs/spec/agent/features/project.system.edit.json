@@ -10,6 +10,12 @@
     "lifecycle": "implemented",
     "description": "External systems the product works with (error tracker, issue tracker, release host) in the product context, with the events they emit and consume, so streams can pass through them.",
     "source_file": "project/model.ts",
+    "objects": [
+      {
+        "id": "project",
+        "access": "write"
+      }
+    ],
     "actors": [
       "product_owner",
       "ai_agent"
@@ -185,7 +191,72 @@
       }
     }
   },
-  "objects": [],
+  "objects": [
+    {
+      "id": "project",
+      "access": "write",
+      "name": "Project",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "description": "Stable id, never changes"
+        },
+        {
+          "name": "slug",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "catalogRoot",
+          "type": "string",
+          "description": "Folder of the component catalogs, e.g. docs/product"
+        },
+        {
+          "name": "components",
+          "type": "component[]"
+        },
+        {
+          "name": "vision",
+          "type": "text?"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "G1… with text"
+        },
+        {
+          "name": "actors",
+          "type": "project.actor[]",
+          "description": "id, name, description"
+        },
+        {
+          "name": "glossary",
+          "type": "project.glossary_term[]"
+        },
+        {
+          "name": "systems",
+          "type": "project.system[]"
+        },
+        {
+          "name": "tracker",
+          "type": "json?",
+          "description": "issueUrl with {id}"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    }
+  ],
   "calledBy": [],
   "workflows": [],
   "issues": []

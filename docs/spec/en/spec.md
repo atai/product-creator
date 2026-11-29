@@ -128,7 +128,7 @@ Settings: run the MCP server, its scope, port and token; remote access through t
 - **A1** (covers R1): SettingsStore generates, keeps and regenerates the token
 - **A2** (covers R2): A token change ends local sessions
 
-**Business objects:** `mcp_settings` (write)
+**Business objects:** `mcp_settings` (write), `action_log_entry` (read)
 
 #### Update the app (`app.update.install`)
 
@@ -296,6 +296,8 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 
 - **D1** Streams stay and are validated: schema, stage workflows, stage events — They describe the business process the workflows serve (2026-11-28)
 
+**Business objects:** `stream` (write)
+
 #### Plan and check a stream (`catalog.stream.plan`)
 
 *implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43)
@@ -323,6 +325,8 @@ A stream is a full catalog entry: lifecycle, tickets, translations, stages with 
 
 - **D1** The stream schema is rewritten without migration; rules.unique_function_per_stage is removed — No project has streams; the rule was never checked (2026-11-28)
 
+**Business objects:** `stream` (write), `feature` (read), `workflow` (read), `project` (read)
+
 #### Translate the catalog content (`catalog.translation.edit`)
 
 *implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37)
@@ -343,6 +347,8 @@ Texts of features, business objects, workflows and the product context in the ot
 - **A1** (covers R1, R2): Languages are saved in product-creator.yml; translatable paths come from the schemas
 - **A2** (covers R3, R4): A changed primary text makes the translation stale; removed items and unknown languages are reported
 - **A3** (covers R1): An agent sets languages, writes a translation and reads the spec in that language
+
+**Business objects:** `feature` (write), `workflow` (write), `stream` (write), `business_object` (write), `project` (write)
 
 #### Create and edit a workflow (`catalog.workflow.edit`)
 
@@ -642,6 +648,8 @@ External systems the product works with (error tracker, issue tracker, release h
 
 - **D1** External emitters are systems in the product context, apart from actors — Actors are people and roles; a system has events. Found while planning PRODUCTCREATOR-26 (2026-11-28)
 
+**Business objects:** `project` (write)
+
 #### Open projects (`project.workspace.open`)
 
 *implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-6](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-6), [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9)
@@ -739,6 +747,8 @@ Both specs show the streams: people read a section per stream with goal, KPIs an
 
 - **A1** (covers R1, R3): The human spec renders a stream with its stages in en and ru
 - **A2** (covers R2): The manifest lists stream chunks; get_spec returns one
+
+**Business objects:** `stream` (read), `project` (read)
 
 ### sync
 
@@ -949,7 +959,7 @@ One MCP tool call recorded in the action log
 | ok | `boolean` |  |
 | caller | `enum<local\|relay>` |  |
 
-**Used by:** Log agent actions (write)
+**Used by:** Edit the app settings (read), Log agent actions (write)
 
 ### Business object (`business_object`)
 
@@ -966,8 +976,9 @@ A data entity of the product: business-objects/<id>.yml
 | tables | `json?` | Physical tables (from Prisma) |
 | kind | `enum<entity\|value\|computed>?` | default entity |
 | computedBy | `feature[]` — Feature | features that produce a computed object |
+| i18n | `translation[]` — Translation |  |
 
-**Used by:** Create and edit a business object (write), Read the catalog through MCP (read), Import business objects from Prisma (write), Show what a change affects (read), Validate the catalog (read)
+**Used by:** Create and edit a business object (write), Translate the catalog content (write), Read the catalog through MCP (read), Import business objects from Prisma (write), Show what a change affects (read), Validate the catalog (read)
 
 ### Field (`business_object.field`)
 
@@ -1040,8 +1051,9 @@ A business capability: features/<context>/<entity>.<action>.yml
 | code_refs | `feature.code_ref[]` — Code place | component, file, symbol, role |
 | tickets | `string[]` |  |
 | screens | `feature.screen[]` — Screen | screenshots for the spec |
+| i18n | `translation[]` — Translation |  |
 
-**Used by:** Create and edit a feature (write), Show the event graph (read), Show the entity × action matrix (read), Read the catalog through MCP (read), Move functions/ folders to features/ (write), Link code to features (write), Show what a change affects (read), Validate the catalog (read)
+**Used by:** Create and edit a feature (write), Show the event graph (read), Show the entity × action matrix (read), Plan and check a stream (read), Translate the catalog content (write), Read the catalog through MCP (read), Move functions/ folders to features/ (write), Link code to features (write), Show what a change affects (read), Validate the catalog (read)
 
 ### Acceptance criterion (`feature.acceptance`)
 
@@ -1200,9 +1212,11 @@ A repository opened in Product Creator; product-creator.yml at its root
 | goals | `project.goal[]` — Goal | G1… with text |
 | actors | `project.actor[]` — Actor | id, name, description |
 | glossary | `project.glossary_term[]` — Glossary term |  |
+| systems | `project.system[]` — External system |  |
 | tracker | `json?` | issueUrl with {id} |
+| i18n | `translation[]` — Translation |  |
 
-**Used by:** Edit projects, services and libraries (write), Edit the product context (write), Import services and libraries on first open (write), Open projects (read)
+**Used by:** Plan and check a stream (read), Translate the catalog content (write), Edit projects, services and libraries (write), Edit the product context (write), Import services and libraries on first open (write), Describe external systems (write), Open projects (read), Streams in the spec (read)
 
 ### Actor (`project.actor`)
 
@@ -1237,6 +1251,82 @@ A goal of the product
 | --- | --- | --- |
 | id | `string` | G1, … |
 | text | `text` |  |
+
+### External system (`project.system`)
+
+*implemented* · value object (part of other objects, not stored on its own) · Component: Core package
+
+A system outside the product that emits or consumes events (tracker, error tracker, CI); stages name it as a performer
+
+| Field | Type | Description |
+| --- | --- | --- |
+| id | `string` | a-z, 0-9, _; not an actor id |
+| name | `string` |  |
+| description | `text?` |  |
+| emits | `string[]` |  |
+| consumes | `string[]` |  |
+
+### Stream (`stream`)
+
+*implemented* · stored entity · Component: Core package
+
+A value stream from a start event to an outcome, in stages: streams/<context>.<name>.yml
+
+| Field | Type | Description |
+| --- | --- | --- |
+| stream | `string` | <context>.<name> |
+| name | `string` |  |
+| goal | `text` |  |
+| description | `text?` |  |
+| lifecycle | `enum<draft\|approved\|implemented\|deprecated\|removed>` |  |
+| owner | `string?` |  |
+| kpis | `stream.kpi[]` — Stream KPI |  |
+| stages | `stream.stage[]` — Stream stage |  |
+| tickets | `string[]` |  |
+| i18n | `translation[]` — Translation |  |
+
+**Used by:** Create and edit a stream (write), Plan and check a stream (write), Translate the catalog content (write), Streams in the spec (read)
+
+### Stream KPI (`stream.kpi`)
+
+*implemented* · value object (part of other objects, not stored on its own) · Component: Core package
+
+A measure of a stream with its target
+
+| Field | Type | Description |
+| --- | --- | --- |
+| id | `string` | K1… |
+| name | `string` |  |
+| target | `string?` |  |
+
+### Stream stage (`stream.stage`)
+
+*implemented* · value object (part of other objects, not stored on its own) · Component: Core package
+
+A stage of a stream: the events that start and end it and who does the work
+
+| Field | Type | Description |
+| --- | --- | --- |
+| id | `string` | ST1… |
+| name | `string` |  |
+| entry_events | `string[]` |  |
+| exit_events | `string[]` |  |
+| features | `feature[]` — Feature |  |
+| workflows | `workflow[]` — Workflow |  |
+| performed_by | `string[]` | actor or system ids of the project |
+
+### Translation (`translation`)
+
+*implemented* · value object (part of other objects, not stored on its own) · Component: Core package
+
+The i18n.<lang> block of a catalog entry or of the product context: translated texts by field path and fingerprints of their source texts (_source)
+
+| Field | Type | Description |
+| --- | --- | --- |
+| language | `string` | project language code |
+| path | `string` | field path, e.g. requirements.R1.text |
+| text | `text` |  |
+| source | `string` | fingerprint of the source text; a change makes the translation stale |
 
 ### Validation issue (`validation_issue`)
 
@@ -1274,8 +1364,9 @@ An ordered sequence of features: workflows/<key>.yml
 | lifecycle | `enum<draft\|approved\|implemented\|deprecated\|removed>` |  |
 | description | `text?` |  |
 | tickets | `string[]` |  |
+| i18n | `translation[]` — Translation |  |
 
-**Used by:** Create and edit a workflow (write), Read the catalog through MCP (read), Show what a change affects (read), Validate the catalog (read)
+**Used by:** Plan and check a stream (read), Translate the catalog content (write), Create and edit a workflow (write), Read the catalog through MCP (read), Show what a change affects (read), Validate the catalog (read)
 
 ## 4. Workflows
 

@@ -4,7 +4,7 @@
 
 *Сгенерировано из каталога Product Creator. Не редактируйте этот файл: измените каталог и сгенерируйте заново.*
 
-*268 текст(ов) ещё не переведены и показаны на основном языке (en), с пометкой EN.*
+*276 текст(ов) ещё не переведены и показаны на основном языке (en), с пометкой EN.*
 
 ## Содержание
 
@@ -130,7 +130,7 @@ Settings: run the MCP server, its scope, port and token; remote access through t
 - **A1** (покрывает R1): SettingsStore generates, keeps and regenerates the token [EN]
 - **A2** (покрывает R2): A token change ends local sessions [EN]
 
-**Бизнес-объекты:** `mcp_settings` (запись)
+**Бизнес-объекты:** `mcp_settings` (запись), `action_log_entry` (чтение)
 
 #### Update the app [EN] (`app.update.install`)
 
@@ -298,6 +298,8 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 
 - **D1** Streams stay and are validated: schema, stage workflows, stage events [EN] — They describe the business process the workflows serve [EN] (2026-11-28)
 
+**Бизнес-объекты:** `stream` (запись)
+
 #### Планирование и проверка потока (`catalog.stream.plan`)
 
 *реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43)
@@ -325,6 +327,8 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 
 - **D1** Схема потока переписана без миграции; rules.unique_function_per_stage убран — Ни в одном проекте нет потоков; правило никогда не проверялось (2026-11-28)
 
+**Бизнес-объекты:** `stream` (запись), `feature` (чтение), `workflow` (чтение), `project` (чтение)
+
 #### Перевод содержимого каталога (`catalog.translation.edit`)
 
 *реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37)
@@ -345,6 +349,8 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 - **A1** (покрывает R1, R2): Языки сохраняются в product-creator.yml; переводимые пути берутся из схем
 - **A2** (покрывает R3, R4): Изменённый основной текст делает перевод устаревшим; удалённые элементы и неизвестные языки обнаруживаются
 - **A3** (покрывает R1): Агент задаёт языки, пишет перевод и читает ТЗ на этом языке
+
+**Бизнес-объекты:** `feature` (запись), `workflow` (запись), `stream` (запись), `business_object` (запись), `project` (запись)
 
 #### Создание и изменение процесса (`catalog.workflow.edit`)
 
@@ -644,6 +650,8 @@ When a repository is opened for the first time, services and libraries are found
 
 - **D1** Внешние источники событий — системы в контексте продукта, отдельно от участников — Участники — люди и роли; у системы есть события. Найдено при планировании PRODUCTCREATOR-26 (2026-11-28)
 
+**Бизнес-объекты:** `project` (запись)
+
 #### Open projects [EN] (`project.workspace.open`)
 
 *реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-6](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-6), [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9)
@@ -741,6 +749,8 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 - **A1** (покрывает R1, R3): ТЗ для людей показывает поток с этапами на en и ru
 - **A2** (покрывает R2): Манифест перечисляет фрагменты потоков; get_spec возвращает один из них
+
+**Бизнес-объекты:** `stream` (чтение), `project` (чтение)
 
 ### sync
 
@@ -951,7 +961,7 @@ One MCP tool call recorded in the action log [EN]
 | ok | `boolean` |  |
 | caller | `enum<local\|relay>` |  |
 
-**Используется в:** Log agent actions [EN] (запись)
+**Используется в:** Edit the app settings [EN] (чтение), Log agent actions [EN] (запись)
 
 ### Business object [EN] (`business_object`)
 
@@ -968,8 +978,9 @@ A data entity of the product: business-objects/<id>.yml [EN]
 | tables | `json?` | Physical tables (from Prisma) [EN] |
 | kind | `enum<entity\|value\|computed>?` | default entity [EN] |
 | computedBy | `feature[]` — Feature [EN] | features that produce a computed object [EN] |
+| i18n | `translation[]` — Перевод |  |
 
-**Используется в:** Create and edit a business object [EN] (запись), Read the catalog through MCP [EN] (чтение), Import business objects from Prisma [EN] (запись), Show what a change affects [EN] (чтение), Validate the catalog [EN] (чтение)
+**Используется в:** Create and edit a business object [EN] (запись), Перевод содержимого каталога (запись), Read the catalog through MCP [EN] (чтение), Import business objects from Prisma [EN] (запись), Show what a change affects [EN] (чтение), Validate the catalog [EN] (чтение)
 
 ### Field [EN] (`business_object.field`)
 
@@ -1042,8 +1053,9 @@ A business capability: features/<context>/<entity>.<action>.yml [EN]
 | code_refs | `feature.code_ref[]` — Code place [EN] | component, file, symbol, role [EN] |
 | tickets | `string[]` |  |
 | screens | `feature.screen[]` — Screen [EN] | screenshots for the spec [EN] |
+| i18n | `translation[]` — Перевод |  |
 
-**Используется в:** Создание и изменение фичи (запись), Граф событий (чтение), Матрица «сущность × действие» (чтение), Read the catalog through MCP [EN] (чтение), Move functions/ folders to features/ [EN] (запись), Link code to features [EN] (запись), Show what a change affects [EN] (чтение), Validate the catalog [EN] (чтение)
+**Используется в:** Создание и изменение фичи (запись), Граф событий (чтение), Матрица «сущность × действие» (чтение), Планирование и проверка потока (чтение), Перевод содержимого каталога (запись), Read the catalog through MCP [EN] (чтение), Move functions/ folders to features/ [EN] (запись), Link code to features [EN] (запись), Show what a change affects [EN] (чтение), Validate the catalog [EN] (чтение)
 
 ### Acceptance criterion [EN] (`feature.acceptance`)
 
@@ -1202,9 +1214,11 @@ A repository opened in Product Creator; product-creator.yml at its root [EN]
 | goals | `project.goal[]` — Goal [EN] | G1… with text [EN] |
 | actors | `project.actor[]` — Actor [EN] | id, name, description [EN] |
 | glossary | `project.glossary_term[]` — Glossary term [EN] |  |
+| systems | `project.system[]` — Внешняя система |  |
 | tracker | `json?` | issueUrl with {id} [EN] |
+| i18n | `translation[]` — Перевод |  |
 
-**Используется в:** Изменение проектов, сервисов и библиотек (запись), Изменение контекста продукта (запись), Import services and libraries on first open [EN] (запись), Open projects [EN] (чтение)
+**Используется в:** Планирование и проверка потока (чтение), Перевод содержимого каталога (запись), Изменение проектов, сервисов и библиотек (запись), Изменение контекста продукта (запись), Import services and libraries on first open [EN] (запись), Описание внешних систем (запись), Open projects [EN] (чтение), Потоки в ТЗ (чтение)
 
 ### Actor [EN] (`project.actor`)
 
@@ -1239,6 +1253,82 @@ A goal of the product [EN]
 | --- | --- | --- |
 | id | `string` | G1, … [EN] |
 | text | `text` |  |
+
+### Внешняя система (`project.system`)
+
+*реализовано* · объект-значение (часть других объектов, отдельно не хранится) · Компонент: Core package
+
+Система вне продукта, которая отправляет или потребляет события (трекер, трекер ошибок, CI); этапы указывают её как исполнителя
+
+| Поле | Тип | Описание |
+| --- | --- | --- |
+| id | `string` | a-z, 0-9, _; not an actor id [EN] |
+| name | `string` |  |
+| description | `text?` |  |
+| emits | `string[]` |  |
+| consumes | `string[]` |  |
+
+### Поток (`stream`)
+
+*реализовано* · хранимая сущность · Компонент: Core package
+
+Поток ценности от стартового события до результата, по этапам: streams/<context>.<name>.yml
+
+| Поле | Тип | Описание |
+| --- | --- | --- |
+| stream | `string` | <context>.<name> [EN] |
+| name | `string` |  |
+| goal | `text` |  |
+| description | `text?` |  |
+| lifecycle | `enum<draft\|approved\|implemented\|deprecated\|removed>` |  |
+| owner | `string?` |  |
+| kpis | `stream.kpi[]` — KPI потока |  |
+| stages | `stream.stage[]` — Этап потока |  |
+| tickets | `string[]` |  |
+| i18n | `translation[]` — Перевод |  |
+
+**Используется в:** Create and edit a stream [EN] (запись), Планирование и проверка потока (запись), Перевод содержимого каталога (запись), Потоки в ТЗ (чтение)
+
+### KPI потока (`stream.kpi`)
+
+*реализовано* · объект-значение (часть других объектов, отдельно не хранится) · Компонент: Core package
+
+Показатель потока и его цель
+
+| Поле | Тип | Описание |
+| --- | --- | --- |
+| id | `string` | K1… [EN] |
+| name | `string` |  |
+| target | `string?` |  |
+
+### Этап потока (`stream.stage`)
+
+*реализовано* · объект-значение (часть других объектов, отдельно не хранится) · Компонент: Core package
+
+Этап потока: события, которые его начинают и завершают, и кто выполняет работу
+
+| Поле | Тип | Описание |
+| --- | --- | --- |
+| id | `string` | ST1… [EN] |
+| name | `string` |  |
+| entry_events | `string[]` |  |
+| exit_events | `string[]` |  |
+| features | `feature[]` — Feature [EN] |  |
+| workflows | `workflow[]` — Workflow [EN] |  |
+| performed_by | `string[]` | actor or system ids of the project [EN] |
+
+### Перевод (`translation`)
+
+*реализовано* · объект-значение (часть других объектов, отдельно не хранится) · Компонент: Core package
+
+Блок i18n.<lang> записи каталога или контекста продукта: переведённые тексты по пути поля и отпечатки исходных текстов (_source)
+
+| Поле | Тип | Описание |
+| --- | --- | --- |
+| language | `string` | project language code [EN] |
+| path | `string` | field path, e.g. requirements.R1.text [EN] |
+| text | `text` |  |
+| source | `string` | fingerprint of the source text; a change makes the translation stale [EN] |
 
 ### Validation issue [EN] (`validation_issue`)
 
@@ -1276,8 +1366,9 @@ An ordered sequence of features: workflows/<key>.yml [EN]
 | lifecycle | `enum<draft\|approved\|implemented\|deprecated\|removed>` |  |
 | description | `text?` |  |
 | tickets | `string[]` |  |
+| i18n | `translation[]` — Перевод |  |
 
-**Используется в:** Создание и изменение процесса (запись), Read the catalog through MCP [EN] (чтение), Show what a change affects [EN] (чтение), Validate the catalog [EN] (чтение)
+**Используется в:** Планирование и проверка потока (чтение), Перевод содержимого каталога (запись), Создание и изменение процесса (запись), Read the catalog through MCP [EN] (чтение), Show what a change affects [EN] (чтение), Validate the catalog [EN] (чтение)
 
 ## 4. Процессы
 

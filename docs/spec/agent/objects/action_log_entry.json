@@ -34,6 +34,10 @@
   },
   "usedBy": [
     {
+      "id": "app.settings.edit",
+      "access": "read"
+    },
+    {
       "id": "mcp.actions.log",
       "access": "write"
     }

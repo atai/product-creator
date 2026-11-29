@@ -40,12 +40,20 @@
         "name": "computedBy",
         "type": "feature[]",
         "description": "features that produce a computed object"
+      },
+      {
+        "name": "i18n",
+        "type": "translation[]"
       }
     ]
   },
   "usedBy": [
     {
       "id": "catalog.object.edit",
+      "access": "write"
+    },
+    {
+      "id": "catalog.translation.edit",
       "access": "write"
     },
     {

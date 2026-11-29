@@ -155,6 +155,10 @@
           "name": "screens",
           "type": "feature.screen[]",
           "description": "screenshots for the spec"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
         }
       ]
     },
@@ -194,6 +198,10 @@
           "name": "computedBy",
           "type": "feature[]",
           "description": "features that produce a computed object"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
         }
       ]
     },
@@ -230,6 +238,10 @@
         {
           "name": "tickets",
           "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
         }
       ]
     }

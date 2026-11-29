@@ -54,13 +54,29 @@
         "type": "project.glossary_term[]"
       },
       {
+        "name": "systems",
+        "type": "project.system[]"
+      },
+      {
         "name": "tracker",
         "type": "json?",
         "description": "issueUrl with {id}"
+      },
+      {
+        "name": "i18n",
+        "type": "translation[]"
       }
     ]
   },
   "usedBy": [
+    {
+      "id": "catalog.stream.plan",
+      "access": "read"
+    },
+    {
+      "id": "catalog.translation.edit",
+      "access": "write"
+    },
     {
       "id": "project.component.edit",
       "access": "write"
@@ -74,7 +90,15 @@
       "access": "write"
     },
     {
+      "id": "project.system.edit",
+      "access": "write"
+    },
+    {
       "id": "project.workspace.open",
+      "access": "read"
+    },
+    {
+      "id": "spec.stream.render",
       "access": "read"
     }
   ],

@@ -23,4 +23,6 @@ fields:
   - name: computedBy
     type: feature[]
     description: features that produce a computed object
+  - name: i18n
+    type: translation[]
 tables: []

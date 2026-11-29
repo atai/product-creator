@@ -114,9 +114,17 @@
           "type": "project.glossary_term[]"
         },
         {
+          "name": "systems",
+          "type": "project.system[]"
+        },
+        {
           "name": "tracker",
           "type": "json?",
           "description": "issueUrl with {id}"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
         }
       ]
     }

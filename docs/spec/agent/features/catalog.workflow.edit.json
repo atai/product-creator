@@ -129,6 +129,10 @@
         {
           "name": "tickets",
           "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
         }
       ]
     }

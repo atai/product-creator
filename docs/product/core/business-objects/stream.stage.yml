@@ -1,0 +1,30 @@
+id: stream.stage
+name: Stream stage
+description: 'A stage of a stream: the events that start and end it and who does the work'
+owner: atai
+lifecycle: implemented
+fields:
+  - name: id
+    type: string
+    description: ST1…
+  - name: name
+    type: string
+  - name: entry_events
+    type: string[]
+  - name: exit_events
+    type: string[]
+  - name: features
+    type: feature[]
+  - name: workflows
+    type: workflow[]
+  - name: performed_by
+    type: string[]
+    description: actor or system ids of the project
+i18n:
+  ru:
+    name: Этап потока
+    description: 'Этап потока: события, которые его начинают и завершают, и кто выполняет работу'
+    _source:
+      name: 6cd7264c
+      description: 3dc34902
+kind: value

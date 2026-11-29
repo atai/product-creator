@@ -10,6 +10,7 @@ emits: []
 consumes: []
 apis: []
 description: External systems the product works with (error tracker, issue tracker, release host) in the product context, with the events they emit and consume, so streams can pass through them.
+source_file: project/model.ts
 actors:
   - product_owner
   - ai_agent
@@ -109,7 +110,6 @@ i18n:
         D1:
           decision: 57a349a0
           reason: c8227139
-source_file: project/model.ts
 code_refs:
   - component: desktop
     file: renderer/src/pages/workspace.tsx
@@ -120,3 +120,6 @@ code_refs:
   - component: core
     file: validation/design.ts
     role: checks
+objects:
+  - id: project
+    access: write

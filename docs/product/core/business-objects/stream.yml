@@ -1,0 +1,34 @@
+id: stream
+name: Stream
+description: 'A value stream from a start event to an outcome, in stages: streams/<context>.<name>.yml'
+owner: atai
+lifecycle: implemented
+fields:
+  - name: stream
+    type: string
+    description: <context>.<name>
+  - name: name
+    type: string
+  - name: goal
+    type: text
+  - name: description
+    type: text?
+  - name: lifecycle
+    type: enum<draft|approved|implemented|deprecated|removed>
+  - name: owner
+    type: string?
+  - name: kpis
+    type: stream.kpi[]
+  - name: stages
+    type: stream.stage[]
+  - name: tickets
+    type: string[]
+  - name: i18n
+    type: translation[]
+i18n:
+  ru:
+    name: Поток
+    description: 'Поток ценности от стартового события до результата, по этапам: streams/<context>.<name>.yml'
+    _source:
+      name: 1eec3071
+      description: ed2745d9

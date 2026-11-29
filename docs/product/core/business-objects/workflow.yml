@@ -1,8 +1,9 @@
 id: workflow
 name: Workflow
-description: 'An ordered sequence of features: workflows/<key>.yml'
 owner: atai
 lifecycle: implemented
+description: 'An ordered sequence of features: workflows/<key>.yml'
+active: true
 fields:
   - name: workflow
     type: string
@@ -19,3 +20,6 @@ fields:
     type: text?
   - name: tickets
     type: string[]
+  - name: i18n
+    type: translation[]
+tables: []

@@ -82,3 +82,14 @@ i18n:
           text: 4d346100
         A3:
           text: 39536edc
+objects:
+  - id: feature
+    access: write
+  - id: workflow
+    access: write
+  - id: stream
+    access: write
+  - id: business_object
+    access: write
+  - id: project
+    access: write

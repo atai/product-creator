@@ -10,6 +10,12 @@
     "lifecycle": "implemented",
     "description": "Creates or changes a stream: a business process with stages, KPIs and workflows per stage.",
     "source_file": "http/routes/save-stream/route.ts",
+    "objects": [
+      {
+        "id": "stream",
+        "access": "write"
+      }
+    ],
     "requirements": [
       {
         "id": "R1",
@@ -51,7 +57,56 @@
       "PRODUCTCREATOR-34"
     ]
   },
-  "objects": [],
+  "objects": [
+    {
+      "id": "stream",
+      "access": "write",
+      "name": "Stream",
+      "fields": [
+        {
+          "name": "stream",
+          "type": "string",
+          "description": "<context>.<name>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "goal",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "owner",
+          "type": "string?"
+        },
+        {
+          "name": "kpis",
+          "type": "stream.kpi[]"
+        },
+        {
+          "name": "stages",
+          "type": "stream.stage[]"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    }
+  ],
   "calledBy": [
     "mcp.catalog.write"
   ],

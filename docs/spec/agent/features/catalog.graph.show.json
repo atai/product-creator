@@ -193,6 +193,10 @@
           "name": "screens",
           "type": "feature.screen[]",
           "description": "screenshots for the spec"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
         }
       ]
     }

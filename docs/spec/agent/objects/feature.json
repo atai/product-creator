@@ -76,6 +76,10 @@
         "name": "screens",
         "type": "feature.screen[]",
         "description": "screenshots for the spec"
+      },
+      {
+        "name": "i18n",
+        "type": "translation[]"
       }
     ]
   },
@@ -91,6 +95,14 @@
     {
       "id": "catalog.matrix.show",
       "access": "read"
+    },
+    {
+      "id": "catalog.stream.plan",
+      "access": "read"
+    },
+    {
+      "id": "catalog.translation.edit",
+      "access": "write"
     },
     {
       "id": "mcp.catalog.read",

@@ -157,7 +157,7 @@
     "warnings": 0,
     "infos": 0,
     "features": 38,
-    "objects": 22,
+    "objects": 27,
     "workflows": 3,
     "streams": 1
   },
@@ -181,7 +181,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/app.settings.edit.json",
-      "bytes": 2107,
+      "bytes": 2739,
       "issues": 0
     },
     {
@@ -201,7 +201,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.feature.edit.json",
-      "bytes": 7411,
+      "bytes": 7492,
       "issues": 0
     },
     {
@@ -211,7 +211,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.graph.show.json",
-      "bytes": 5825,
+      "bytes": 5906,
       "issues": 0
     },
     {
@@ -221,7 +221,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.matrix.show.json",
-      "bytes": 4378,
+      "bytes": 4459,
       "issues": 0
     },
     {
@@ -231,7 +231,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.object.edit.json",
-      "bytes": 2289,
+      "bytes": 2370,
       "issues": 0
     },
     {
@@ -251,7 +251,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.stream.edit.json",
-      "bytes": 1515,
+      "bytes": 2587,
       "issues": 0
     },
     {
@@ -261,7 +261,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.stream.plan.json",
-      "bytes": 7001,
+      "bytes": 12367,
       "issues": 0
     },
     {
@@ -271,7 +271,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.translation.edit.json",
-      "bytes": 4586,
+      "bytes": 11080,
       "issues": 0
     },
     {
@@ -281,7 +281,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.workflow.edit.json",
-      "bytes": 3639,
+      "bytes": 3720,
       "issues": 0
     },
     {
@@ -321,7 +321,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.catalog.read.json",
-      "bytes": 5093,
+      "bytes": 5336,
       "issues": 0
     },
     {
@@ -371,7 +371,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/project.catalog.migrate.json",
-      "bytes": 3120,
+      "bytes": 3201,
       "issues": 0
     },
     {
@@ -381,7 +381,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/project.component.edit.json",
-      "bytes": 6044,
+      "bytes": 6212,
       "issues": 0
     },
     {
@@ -391,7 +391,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/project.context.edit.json",
-      "bytes": 6647,
+      "bytes": 6815,
       "issues": 0
     },
     {
@@ -401,7 +401,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/project.layout.import.json",
-      "bytes": 4148,
+      "bytes": 4316,
       "issues": 0
     },
     {
@@ -411,7 +411,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/project.system.edit.json",
-      "bytes": 6620,
+      "bytes": 8144,
       "issues": 0
     },
     {
@@ -421,7 +421,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/project.workspace.open.json",
-      "bytes": 3181,
+      "bytes": 3349,
       "issues": 0
     },
     {
@@ -451,7 +451,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.stream.render.json",
-      "bytes": 3850,
+      "bytes": 6417,
       "issues": 0
     },
     {
@@ -461,7 +461,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/sync.code.link.json",
-      "bytes": 4093,
+      "bytes": 4174,
       "issues": 0
     },
     {
@@ -471,7 +471,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/sync.schema.import.json",
-      "bytes": 2558,
+      "bytes": 2639,
       "issues": 0
     },
     {
@@ -491,7 +491,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.change.impact.json",
-      "bytes": 4836,
+      "bytes": 5079,
       "issues": 0
     },
     {
@@ -521,7 +521,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.model.validate.json",
-      "bytes": 5849,
+      "bytes": 6092,
       "issues": 0
     },
     {
@@ -551,7 +551,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/action_log_entry.json",
-      "bytes": 785,
+      "bytes": 854,
       "issues": 0
     },
     {
@@ -561,7 +561,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/business_object.json",
-      "bytes": 1478,
+      "bytes": 1628,
       "issues": 0
     },
     {
@@ -601,7 +601,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/feature.json",
-      "bytes": 2411,
+      "bytes": 2632,
       "issues": 0
     },
     {
@@ -711,7 +711,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/project.json",
-      "bytes": 1690,
+      "bytes": 2132,
       "issues": 0
     },
     {
@@ -746,6 +746,56 @@
     },
     {
       "kind": "business_object",
+      "id": "project.system",
+      "name": "External system",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "objects/project.system.json",
+      "bytes": 1265,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "stream",
+      "name": "Stream",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "objects/stream.json",
+      "bytes": 1775,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "stream.kpi",
+      "name": "Stream KPI",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "objects/stream.kpi.json",
+      "bytes": 817,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "stream.stage",
+      "name": "Stream stage",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "objects/stream.stage.json",
+      "bytes": 1322,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "translation",
+      "name": "Translation",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "objects/translation.json",
+      "bytes": 1338,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
       "id": "validation_issue",
       "name": "Validation issue",
       "lifecycle": "implemented",
@@ -761,7 +811,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/workflow.json",
-      "bytes": 1201,
+      "bytes": 1422,
       "issues": 0
     },
     {
