@@ -1,3 +1,4 @@
+import type { ErrorReportingMode } from './sentry';
 /** IPC contract between main, preload and renderer */
 import type { ComponentInput, ComponentModel, OpenApiGenerate, ProjectModel, ProjectPatch } from '@pc/core/project/model';
 import type { ComponentGenerateInfo, GenerateEvent, GenerateStatus } from '@pc/core/interfaces/generator';
@@ -97,6 +98,8 @@ export interface UiLanguageInfo {
 
 export interface PcBridge {
   api(request: ApiRequest): Promise<ApiResponse>;
+  /** Error reporting to GlitchTip is on in this window (PRODUCTCREATOR-26): a release build with a DSN */
+  errorReporting: ErrorReportingMode;
   ui: {
     language(): Promise<UiLanguageInfo>;
     setLanguage(value: UiLanguageInfo['setting']): Promise<UiLanguageInfo>;

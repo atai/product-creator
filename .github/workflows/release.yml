@@ -159,6 +159,14 @@ jobs:
           # Windows stays unsigned by decision; WIN_CSC_* is only passed through in case a cert is ever added
           WIN_CSC_LINK: ${{ matrix.target == 'win' && secrets.WIN_CSC_LINK || '' }}
           WIN_CSC_KEY_PASSWORD: ${{ matrix.target == 'win' && secrets.WIN_CSC_KEY_PASSWORD || '' }}
+          # Error reporting (PRODUCTCREATOR-26): the DSN is built into the app; the source maps of the release are
+          # uploaded to GlitchTip and removed before packaging (scripts/sourcemaps.mjs). Without the secrets the
+          # release still builds: it reports nothing / its stacks stay minified, and the job summary says so.
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_URL: https://error.y.ecooz.net
+          SENTRY_ORG: ecooz
+          SENTRY_PROJECT: product-creator
         run: pnpm desktop:dist
 
       - name: Verify macOS signature and notarization

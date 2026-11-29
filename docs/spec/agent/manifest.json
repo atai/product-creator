@@ -60,8 +60,7 @@
           "glitchtip.issue.created"
         ],
         "consumes": [
-          "app.error.reported",
-          "app.sourcemaps.uploaded"
+          "app.error.reported"
         ]
       },
       {
@@ -157,7 +156,7 @@
     "errors": 0,
     "warnings": 0,
     "infos": 0,
-    "features": 39,
+    "features": 38,
     "objects": 22,
     "workflows": 3,
     "streams": 1
@@ -169,10 +168,10 @@
       "kind": "feature",
       "id": "app.error.report",
       "name": "Report app errors to GlitchTip",
-      "lifecycle": "draft",
+      "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/app.error.report.json",
-      "bytes": 8768,
+      "bytes": 13333,
       "issues": 0
     },
     {
@@ -183,16 +182,6 @@
       "component": "desktop",
       "file": "features/app.settings.edit.json",
       "bytes": 2107,
-      "issues": 0
-    },
-    {
-      "kind": "feature",
-      "id": "app.sourcemaps.upload",
-      "name": "Upload the source maps of a release",
-      "lifecycle": "draft",
-      "component": "desktop",
-      "file": "features/app.sourcemaps.upload.json",
-      "bytes": 3414,
       "issues": 0
     },
     {
@@ -809,10 +798,10 @@
       "kind": "stream",
       "id": "app.error_lifecycle",
       "name": "From an error to the fixed release",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "desktop",
       "file": "streams/app.error_lifecycle.json",
-      "bytes": 6809,
+      "bytes": 6633,
       "issues": 0
     }
   ],

@@ -1,11 +1,7 @@
 stream: app.error_lifecycle
 name: From an error to the fixed release
-lifecycle: draft
-owner: atai
 goal: Errors of users are found and fixed without their help
-description: From an unhandled error on a user machine to the release with the fix installed on that machine.
-tickets:
-  - PRODUCTCREATOR-26
+lifecycle: approved
 kpis:
   - id: K1
     name: Releases whose stacks are symbolicated
@@ -28,9 +24,8 @@ stages:
       - app.error.reported
     exit_events:
       - glitchtip.issue.created
-    features:
-      - app.sourcemaps.upload
     performed_by:
+      - ci
       - glitchtip
   - id: ST3
     name: Triaged into a ticket
@@ -59,6 +54,10 @@ stages:
       - app.update.installed
     features:
       - app.update.install
+owner: atai
+description: From an unhandled error on a user machine to the release with the fix installed on that machine.
+tickets:
+  - PRODUCTCREATOR-26
 i18n:
   ru:
     name: От ошибки до исправленного релиза

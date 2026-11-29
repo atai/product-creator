@@ -46,7 +46,6 @@ systems:
       - glitchtip.issue.created
     consumes:
       - app.error.reported
-      - app.sourcemaps.uploaded
   - id: youtrack
     name: YouTrack
     description: Issue tracker of the project (ecooz.youtrack.cloud)

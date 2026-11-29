@@ -6,7 +6,7 @@
     "name": "From an error to the fixed release",
     "goal": "Errors of users are found and fixed without their help",
     "description": "From an unhandled error on a user machine to the release with the fix installed on that machine.",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "kpis": [
       {
         "id": "K1",
@@ -33,7 +33,7 @@
           {
             "id": "app.error.report",
             "name": "Report app errors to GlitchTip",
-            "lifecycle": "draft",
+            "lifecycle": "implemented",
             "component": "desktop",
             "emits": [
               "app.error.reported"
@@ -53,19 +53,13 @@
         "exit_events": [
           "glitchtip.issue.created"
         ],
-        "features": [
-          {
-            "id": "app.sourcemaps.upload",
-            "name": "Upload the source maps of a release",
-            "lifecycle": "draft",
-            "component": "desktop",
-            "emits": [
-              "app.sourcemaps.uploaded"
-            ],
-            "consumes": []
-          }
-        ],
         "performed_by": [
+          {
+            "kind": "actor",
+            "id": "ci",
+            "name": "CI",
+            "description": "Checks the catalog on every push"
+          },
           {
             "kind": "system",
             "id": "glitchtip",
@@ -75,11 +69,11 @@
               "glitchtip.issue.created"
             ],
             "consumes": [
-              "app.error.reported",
-              "app.sourcemaps.uploaded"
+              "app.error.reported"
             ]
           }
         ],
+        "features": [],
         "workflows": []
       },
       {

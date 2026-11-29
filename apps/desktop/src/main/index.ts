@@ -17,6 +17,7 @@ import { DEFAULT_MCP_PORT, DEFAULT_MCP_PORT_DEV, SettingsStore } from './setting
 import { McpController } from './mcp';
 import { RelayController } from './relay';
 import { attachMacMultiDisplayResizeGuard } from './resizeGuard';
+import { errorReportingArguments, initErrorReporting } from './sentry';
 
 // Settings and data folder. Must run before anything reads userData and before the single-instance lock:
 // a development run (not packaged) uses '<appData>/Product Creator Dev' and never touches the installed
@@ -28,6 +29,9 @@ const userDataDir = resolveUserDataDir({
 });
 if (userDataDir) app.setPath('userData', userDataDir);
 mkdirSync(app.getPath('userData'), { recursive: true });
+
+// Error reporting to GlitchTip (PRODUCTCREATOR-26): release builds with a DSN only, before app.ready
+initErrorReporting();
 
 // File logs of @pc/core go to the user data dir, never into the opened project
 process.env.PC_LOG_DIR ??= path.join(app.getPath('userData'), 'logs');
@@ -303,6 +307,8 @@ function createWindow() {
       preload: path.join(__dirname, '../preload/index.js'),
       contextIsolation: true,
       sandbox: false,
+      // the preload tells the renderer whether to start its error reporting
+      additionalArguments: errorReportingArguments(),
     },
   });
   mainWindow = win;

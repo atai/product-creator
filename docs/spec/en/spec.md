@@ -11,8 +11,7 @@ The model has no validation problems.
 3. Data
 4. Workflows
 5. Streams
-6. Drafts
-7. Problems
+6. Problems
 
 ## 1. Product
 
@@ -43,7 +42,7 @@ Product Creator keeps the logic of a product (features, data, workflows) as YAML
 
 | System | Description | Emits | Consumes |
 | --- | --- | --- | --- |
-| GlitchTip | Self-hosted error tracker (Sentry protocol) of ecooz, error.y.ecooz.net | `glitchtip.issue.created` | `app.error.reported`, `app.sourcemaps.uploaded` |
+| GlitchTip | Self-hosted error tracker (Sentry protocol) of ecooz, error.y.ecooz.net | `glitchtip.issue.created` | `app.error.reported` |
 | YouTrack | Issue tracker of the project (ecooz.youtrack.cloud) | `youtrack.issue.created` | `glitchtip.issue.created` |
 | GitHub | Source code, CI and the releases the app updates from | `github.release.published` | `youtrack.issue.created` |
 
@@ -69,6 +68,47 @@ Product Creator keeps the logic of a product (features, data, workflows) as YAML
 ## 2. Features
 
 ### app
+
+#### Report app errors to GlitchTip (`app.error.report`)
+
+*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-26](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26)
+
+Unhandled errors of the desktop app (main process, renderer, MCP server) are sent to the self-hosted GlitchTip (Sentry protocol) of ecooz, with the app version, without project content.
+
+**Actors:** Developer
+
+**Requirements**
+
+- **R1** Unhandled errors and promise rejections of the main process, the renderer and the MCP server are reported
+- **R2** An event carries release product-creator@<version> and environment production, or prerelease for a version with a pre-release tag
+- **R3** Reporting is on only in builds that have a DSN; the DSN is set by the release workflow, so local and dev builds send nothing
+- **R4** No catalog or YAML content, file contents or user paths leave the machine; MCP tokens (pcmcp_), relay keys (rld_, rly_) and Bearer values are removed from events and breadcrumbs
+- **R5** Stack traces of a release are readable: the release build uploads the source maps of main, preload and renderer for release product-creator@<version> before packaging
+- **R6** The packaged app contains no .map files
+- **R7** Without the upload token the release still builds and says that the source maps were not uploaded *(should)*
+
+**Acceptance criteria**
+
+- **A1** (covers R4): The scrubber removes tokens, keys, Bearer values, user paths and request bodies from an event and its breadcrumbs
+- **A2** (covers R2, R3): Options: disabled without a DSN; release and environment follow the version
+- **A3** (covers R1, R5): A test error of a packaged release build is in GlitchTip with its release, environment and a symbolicated stack
+- **A4** (covers R6): After the source maps step out/ has no .map files
+- **A5** (covers R7): Without the upload token the source maps step exits with success and prints that the maps were not uploaded
+
+**Constraints**
+
+- **C1** *security* Nothing about the user is collected (dataCollection: no user or IP, headers, cookies, bodies, query strings, frame variables); the host name and extra are removed from every event
+- **C2** *performance* No tracing: tracesSampleRate 0; reporting adds no work to the UI thread
+
+**Decisions**
+
+- **D1** Self-hosted GlitchTip error.y.ecooz.net, org ecooz, project product-creator — The pattern of monkey-mobile; Consolieri desktop, named in the ticket, has no error reporting (2026-11-28)
+- **D2** Always on in release builds, no opt-out — Decided by the product owner; the user docs say what is sent (2026-11-28)
+- **D3** DSN injected at build time from a GitHub Actions secret, never in the repository — Same as the mobile apps (build-time env); a build without it is a no-op (2026-11-28)
+- **D4** Native crash dumps, console breadcrumbs, screenshots and local variables of frames are not sent — They can carry catalog content (process memory, log lines naming files and entries, values of variables); R4 forbids it (2026-11-29)
+- **D5** Source maps are part of this feature, uploaded by the release build (apps/desktop/scripts/sourcemaps.mjs from dist.mjs, secrets in release.yml), with debug ids — Readable stacks are what the feature promises (R5); the upload is a build step, not a separate capability of the product (2026-11-29)
+
+**Emits:** `app.error.reported`
 
 #### Edit the app settings (`app.settings.edit`)
 
@@ -1288,7 +1328,7 @@ Design checks pass, then the agent bundle and the human spec are generated.
 
 ### From an error to the fixed release (`app.error_lifecycle`)
 
-*draft* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-26](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26)
+*approved* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-26](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26)
 
 **Goal:** Errors of users are found and fixed without their help
 
@@ -1302,73 +1342,11 @@ From an unhandled error on a user machine to the release with the fix installed 
 | Stage | Starts on | Ends on | Features and workflows | Performed by |
 | --- | --- | --- | --- | --- |
 | **ST1** Caught and scrubbed | `app.error.raised` | `app.error.reported` | Report app errors to GlitchTip (`app.error.report`) |  |
-| **ST2** Grouped with a readable stack | `app.error.reported` | `glitchtip.issue.created` | Upload the source maps of a release (`app.sourcemaps.upload`) | GlitchTip |
+| **ST2** Grouped with a readable stack | `app.error.reported` | `glitchtip.issue.created` |  | CI, GlitchTip |
 | **ST3** Triaged into a ticket | `glitchtip.issue.created` | `youtrack.issue.created` |  | Developer, YouTrack |
 | **ST4** Fixed and released | `youtrack.issue.created` | `github.release.published` |  | Developer, CI, GitHub |
 | **ST5** Delivered to the user | `github.release.published` | `app.update.installed` | Update the app (`app.update.install`) |  |
 
-## 6. Drafts
-
-*Not agreed yet: these features may still change.*
-
-### app
-
-#### Report app errors to GlitchTip (`app.error.report`)
-
-*draft* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-26](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26)
-
-Unhandled errors of the desktop app (main process, renderer, MCP server) are sent to the self-hosted GlitchTip (Sentry protocol) of ecooz, with the app version, without project content.
-
-**Actors:** Developer
-
-**Requirements**
-
-- **R1** Unhandled errors and promise rejections of the main process, the renderer and the MCP server are reported
-- **R2** An event carries release product-creator@<version> and environment production, or prerelease for a version with a pre-release tag
-- **R3** Reporting is on only in builds that have a DSN; the DSN is set by the release workflow, so local and dev builds send nothing
-- **R4** No catalog or YAML content, file contents or user paths leave the machine; MCP tokens (pcmcp_), relay keys (rld_, rly_) and Bearer values are removed from events and breadcrumbs
-- **R5** Stack traces of a release are readable (source maps of that release)
-
-**Acceptance criteria**
-
-- **A1** (covers R4): The scrubber removes tokens, keys, Bearer values, user paths and request bodies from an event and its breadcrumbs
-- **A2** (covers R2, R3): Options: disabled without a DSN; release and environment follow the version
-- **A3** (covers R1, R5): A test error of a packaged release build is in GlitchTip with its release, environment and a symbolicated stack
-
-**Constraints**
-
-- **C1** *security* sendDefaultPii is off; no IP, user name or home path in events
-- **C2** *performance* No tracing: tracesSampleRate 0; reporting adds no work to the UI thread
-
-**Decisions**
-
-- **D1** Self-hosted GlitchTip error.y.ecooz.net, org ecooz, project product-creator — The pattern of monkey-mobile; Consolieri desktop, named in the ticket, has no error reporting (2026-11-28)
-- **D2** Always on in release builds, no opt-out — Decided by the product owner; the user docs say what is sent (2026-11-28)
-- **D3** DSN injected at build time from a GitHub Actions secret, never in the repository — Same as the mobile apps (build-time env); a build without it is a no-op (2026-11-28)
-
-**Emits:** `app.error.reported`
-
-#### Upload the source maps of a release (`app.sourcemaps.upload`)
-
-*draft* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-26](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26)
-
-The release workflow uploads the source maps of the main, preload and renderer bundles to GlitchTip for the release, then removes them from the packaged app.
-
-**Actors:** CI
-
-**Requirements**
-
-- **R1** Source maps of main, preload and renderer are uploaded for release product-creator@<version> before packaging
-- **R2** The packaged app contains no .map files
-- **R3** Without the upload token the release still builds and says that maps were not uploaded *(should)*
-
-**Acceptance criteria**
-
-- **A1** (covers R2): After the strip step out/ has no .map files
-- **A2** (covers R1): The release in GlitchTip has the uploaded maps; a test error is symbolicated
-
-**Emits:** `app.sourcemaps.uploaded`
-
-## 7. Problems
+## 6. Problems
 
 The model has no validation problems.

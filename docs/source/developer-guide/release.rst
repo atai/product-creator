@@ -176,6 +176,12 @@ names and formats as in Consolieri, so the values can be copied from there):
      - macOS notarization (alternative)
      - Apple ID, app-specific password, 10-character Team ID; used only when the API key set is
        incomplete
+   * - ``SENTRY_DSN``
+     - all (error reporting)
+     - DSN of the GlitchTip project ``ecooz/product-creator``; built into the app
+   * - ``SENTRY_AUTH_TOKEN``
+     - all (source maps)
+     - GlitchTip API token with release write access; uploads the source maps of the release
 
 No Windows secrets are needed: Windows builds are published unsigned.
 
@@ -186,6 +192,63 @@ In a good macOS release log you see ``identityName=Developer ID Application: …
 strategy: App Store Connect API key``, ``notarization successful`` and
 ``source=Notarized Developer ID`` from ``spctl``. ``Apple Development: …`` means the wrong certificate
 was exported.
+
+Error reporting (GlitchTip)
+---------------------------
+
+Release builds report unhandled errors of the main process (including the MCP server), the preload and
+the renderer to the self-hosted GlitchTip ``https://error.y.ecooz.net`` (Sentry protocol, project
+``ecooz/product-creator``) with ``@sentry/electron``
+(`PRODUCTCREATOR-26 <https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26>`_, feature
+``app.error.report``, stream ``app.error_lifecycle``).
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
+
+   * - File
+     - Purpose
+   * - ``apps/desktop/src/shared/sentry.ts``
+     - Release (``product-creator@<version>``), environment (``production``, or ``prerelease`` for a
+       version with a pre-release tag), what is collected and the scrubber of events and breadcrumbs
+   * - ``apps/desktop/src/main/sentry.ts``
+     - ``initErrorReporting()`` before ``app.ready``; passes ``--pc-error-reporting=on|test`` to the window
+   * - ``apps/desktop/src/renderer/src/sentry.ts``
+     - Renderer SDK, started only when the main process reports; events go through the main process
+   * - ``apps/desktop/scripts/sourcemaps.mjs``
+     - Run by ``dist.mjs`` before electron-builder: injects debug ids, uploads the source maps for the
+       release, then removes every ``.map`` from ``out/``
+   * - ``apps/desktop/scripts/sentry-check-release.mjs``
+     - ``pnpm sentry:check-release [version]``: acceptance against GlitchTip
+
+**When it is on.** Only in a packaged build whose ``SENTRY_DSN`` was set at build time (the Release
+workflow). Local, CI and dev builds have an empty DSN and initialize nothing. There is no opt-out in the
+app (product decision); the user guide (:doc:`../user-guide/installation`, *Error reports*) says what is sent.
+
+**What leaves the machine.** No user or IP, no host name, no request bodies, headers, cookies or query
+strings, no local variables of stack frames, no source lines, no ``extra``. Native crash dumps, console
+breadcrumbs and screenshots are off. Every text is scrubbed: MCP tokens (``pcmcp_``), relay keys
+(``rld_``, ``rly_``), ``Bearer``/``Basic`` values and paths inside a home folder are replaced; an error
+message keeps its first line (parsers quote YAML or JSON content after it); hash routes keep their first
+segment (``#/features/<id>`` → ``#/features``), because the rest names catalog entries. Tracing is off.
+
+**Source maps.** Production builds emit *hidden* maps (no ``sourceMappingURL`` in the bundles).
+``sentry-cli sourcemaps inject`` adds debug ids, ``sentry-cli sourcemaps upload --release`` sends them as an
+artifact bundle (GlitchTip 7 accepts them), and the maps are removed before packaging;
+``electron-builder.yml`` also excludes ``**/*.map``. Without ``SENTRY_AUTH_TOKEN`` the release still builds
+and the job summary says the maps were not uploaded (a warning when the build has a DSN).
+
+**Checking a release.** Start the installed release once with ``PC_ERROR_REPORT_TEST=1``: the main
+process and the renderer each raise an unhandled *Product Creator error reporting test* error a few
+seconds after start (the main one shows Electron's error dialog). Then:
+
+.. code-block:: bash
+
+   SENTRY_URL=https://error.y.ecooz.net SENTRY_ORG=ecooz SENTRY_PROJECT=product-creator \
+   SENTRY_AUTH_TOKEN=... pnpm sentry:check-release 0.3.0
+
+It passes when both events exist for that release, with an environment and a stack mapped to the
+TypeScript sources.
 
 Package size
 ------------

@@ -13,8 +13,7 @@
 3. Данные
 4. Процессы
 5. Потоки
-6. Черновики
-7. Проблемы
+6. Проблемы
 
 ## 1. Продукт
 
@@ -45,7 +44,7 @@ Product Creator хранит логику продукта (фичи, данны
 
 | Система | Описание | Публикует события | Обрабатывает события |
 | --- | --- | --- | --- |
-| GlitchTip | Self-hosted трекер ошибок ecooz (протокол Sentry), error.y.ecooz.net | `glitchtip.issue.created` | `app.error.reported`, `app.sourcemaps.uploaded` |
+| GlitchTip | Self-hosted трекер ошибок ecooz (протокол Sentry), error.y.ecooz.net | `glitchtip.issue.created` | `app.error.reported` |
 | YouTrack | Трекер задач проекта (ecooz.youtrack.cloud) | `youtrack.issue.created` | `glitchtip.issue.created` |
 | GitHub | Исходный код, CI и релизы, из которых обновляется приложение | `github.release.published` | `youtrack.issue.created` |
 
@@ -71,6 +70,47 @@ Product Creator хранит логику продукта (фичи, данны
 ## 2. Фичи
 
 ### app
+
+#### Отправка ошибок приложения в GlitchTip (`app.error.report`)
+
+*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-26](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26)
+
+Необработанные ошибки desktop-приложения (main-процесс, renderer, MCP-сервер) отправляются в self-hosted GlitchTip (протокол Sentry) ecooz с версией приложения и без содержимого проектов.
+
+**Участники:** Разработчик
+
+**Требования**
+
+- **R1** Отправляются необработанные ошибки и отклонённые промисы main-процесса, renderer и MCP-сервера
+- **R2** У события есть release product-creator@<версия> и environment production, или prerelease для версии с pre-release тегом
+- **R3** Отправка включена только в сборках с DSN; DSN задаёт релизный workflow, поэтому локальные и dev-сборки ничего не отправляют
+- **R4** Содержимое каталога и YAML, содержимое файлов и пути пользователя не покидают машину; MCP-токены (pcmcp_), ключи релея (rld_, rly_) и значения Bearer удаляются из событий и breadcrumbs
+- **R5** Стеки релиза читаемы: релизная сборка до упаковки загружает source maps main, preload и renderer для релиза product-creator@<версия>
+- **R6** В собранном приложении нет файлов .map
+- **R7** Без токена загрузки релиз всё равно собирается и сообщает, что source maps не загружены *(желательно)*
+
+**Критерии приёмки**
+
+- **A1** (покрывает R4): Очистка удаляет токены, ключи, значения Bearer, пути пользователя и тела запросов из события и его breadcrumbs
+- **A2** (покрывает R2, R3): Настройки: без DSN отправка выключена; release и environment следуют версии
+- **A3** (покрывает R1, R5): Тестовая ошибка собранной релизной сборки видна в GlitchTip с её release, environment и символизированным стеком
+- **A4** (покрывает R6): После шага source maps в out/ нет файлов .map
+- **A5** (покрывает R7): Без токена загрузки шаг source maps завершается успешно и сообщает, что карты не загружены
+
+**Ограничения**
+
+- **C1** *security* О пользователе ничего не собирается (dataCollection: нет пользователя и IP, заголовков, cookies, тел, query-строк, переменных кадров); имя хоста и extra удаляются из каждого события
+- **C2** *performance* Без трассировки: tracesSampleRate 0; отправка не нагружает UI-поток
+
+**Решения**
+
+- **D1** Self-hosted GlitchTip error.y.ecooz.net, org ecooz, проект product-creator — Паттерн monkey-mobile; в Consolieri desktop, указанном в тикете, отправки ошибок нет (2026-11-28)
+- **D2** Всегда включено в релизных сборках, без отключения — Решение владельца продукта; в документации для пользователей описано, что отправляется (2026-11-28)
+- **D3** DSN подставляется при сборке из секрета GitHub Actions и никогда не хранится в репозитории — Как в мобильных приложениях (env на этапе сборки); сборка без DSN ничего не делает (2026-11-28)
+- **D4** Нативные дампы падений, breadcrumbs консоли, скриншоты и локальные переменные кадров не отправляются — В них может оказаться содержимое каталога (память процесса, строки логов с именами файлов и записей, значения переменных); R4 это запрещает (2026-11-29)
+- **D5** Source maps — часть этой фичи; их загружает релизная сборка (apps/desktop/scripts/sourcemaps.mjs из dist.mjs, секреты в release.yml), с debug id — Читаемые стеки — то, что обещает фича (R5); загрузка — шаг сборки, а не отдельная возможность продукта (2026-11-29)
+
+**Публикует события:** `app.error.reported`
 
 #### Edit the app settings [EN] (`app.settings.edit`)
 
@@ -1290,7 +1330,7 @@ Design checks pass, then the agent bundle and the human spec are generated. [EN]
 
 ### От ошибки до исправленного релиза (`app.error_lifecycle`)
 
-*черновик* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-26](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26)
+*согласовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-26](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26)
 
 **Цель:** Ошибки пользователей находятся и исправляются без их участия
 
@@ -1304,73 +1344,11 @@ Design checks pass, then the agent bundle and the human spec are generated. [EN]
 | Этап | Начинается по | Завершается по | Фичи и процессы | Исполнители |
 | --- | --- | --- | --- | --- |
 | **ST1** Поймана и очищена | `app.error.raised` | `app.error.reported` | Отправка ошибок приложения в GlitchTip (`app.error.report`) |  |
-| **ST2** Сгруппирована, стек читаем | `app.error.reported` | `glitchtip.issue.created` | Загрузка source maps релиза (`app.sourcemaps.upload`) | GlitchTip |
+| **ST2** Сгруппирована, стек читаем | `app.error.reported` | `glitchtip.issue.created` |  | CI, GlitchTip |
 | **ST3** Разобрана в задачу | `glitchtip.issue.created` | `youtrack.issue.created` |  | Разработчик, YouTrack |
 | **ST4** Исправлена и выпущена | `youtrack.issue.created` | `github.release.published` |  | Разработчик, CI, GitHub |
 | **ST5** Доставлена пользователю | `github.release.published` | `app.update.installed` | Update the app [EN] (`app.update.install`) |  |
 
-## 6. Черновики
-
-*Ещё не согласовано: эти фичи могут измениться.*
-
-### app
-
-#### Отправка ошибок приложения в GlitchTip (`app.error.report`)
-
-*черновик* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-26](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26)
-
-Необработанные ошибки desktop-приложения (main-процесс, renderer, MCP-сервер) отправляются в self-hosted GlitchTip (протокол Sentry) ecooz с версией приложения и без содержимого проектов.
-
-**Участники:** Разработчик
-
-**Требования**
-
-- **R1** Отправляются необработанные ошибки и отклонённые промисы main-процесса, renderer и MCP-сервера
-- **R2** У события есть release product-creator@<версия> и environment production, или prerelease для версии с pre-release тегом
-- **R3** Отправка включена только в сборках с DSN; DSN задаёт релизный workflow, поэтому локальные и dev-сборки ничего не отправляют
-- **R4** Содержимое каталога и YAML, содержимое файлов и пути пользователя не покидают машину; MCP-токены (pcmcp_), ключи релея (rld_, rly_) и значения Bearer удаляются из событий и breadcrumbs
-- **R5** Стеки релиза читаемы (source maps этого релиза)
-
-**Критерии приёмки**
-
-- **A1** (покрывает R4): Очистка удаляет токены, ключи, значения Bearer, пути пользователя и тела запросов из события и его breadcrumbs
-- **A2** (покрывает R2, R3): Настройки: без DSN отправка выключена; release и environment следуют версии
-- **A3** (покрывает R1, R5): Тестовая ошибка собранной релизной сборки видна в GlitchTip с её release, environment и символизированным стеком
-
-**Ограничения**
-
-- **C1** *security* sendDefaultPii выключен; в событиях нет IP, имени пользователя и домашнего пути
-- **C2** *performance* Без трассировки: tracesSampleRate 0; отправка не нагружает UI-поток
-
-**Решения**
-
-- **D1** Self-hosted GlitchTip error.y.ecooz.net, org ecooz, проект product-creator — Паттерн monkey-mobile; в Consolieri desktop, указанном в тикете, отправки ошибок нет (2026-11-28)
-- **D2** Всегда включено в релизных сборках, без отключения — Решение владельца продукта; в документации для пользователей описано, что отправляется (2026-11-28)
-- **D3** DSN подставляется при сборке из секрета GitHub Actions и никогда не хранится в репозитории — Как в мобильных приложениях (env на этапе сборки); сборка без DSN ничего не делает (2026-11-28)
-
-**Публикует события:** `app.error.reported`
-
-#### Загрузка source maps релиза (`app.sourcemaps.upload`)
-
-*черновик* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-26](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26)
-
-Релизный workflow загружает source maps бандлов main, preload и renderer в GlitchTip для релиза, затем удаляет их из собранного приложения.
-
-**Участники:** CI
-
-**Требования**
-
-- **R1** Source maps main, preload и renderer загружаются для релиза product-creator@<версия> до упаковки
-- **R2** В собранном приложении нет файлов .map
-- **R3** Без токена загрузки релиз всё равно собирается и сообщает, что карты не загружены *(желательно)*
-
-**Критерии приёмки**
-
-- **A1** (покрывает R2): После шага очистки в out/ нет файлов .map
-- **A2** (покрывает R1): У релиза в GlitchTip есть загруженные карты; тестовая ошибка символизирована
-
-**Публикует события:** `app.sourcemaps.uploaded`
-
-## 7. Проблемы
+## 6. Проблемы
 
 В модели нет проблем валидации.

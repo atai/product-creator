@@ -1,3 +1,4 @@
+import { initRendererErrorReporting } from './sentry';
 import './api-bridge';
 import './globals.css';
 import { StrictMode, Suspense } from 'react';
@@ -32,6 +33,8 @@ function LegacyFunction() {
   const { id = '' } = useParams();
   return <Navigate to={`/features/${encodeURIComponent(id)}${useLocation().search}`} replace />;
 }
+
+initRendererErrorReporting();
 
 // Header and pages read apps/projects once; reload when the set of opened projects changes
 window.pc.onWorkspaceChanged(() => window.location.reload());

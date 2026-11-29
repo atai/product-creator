@@ -11,6 +11,7 @@
     "desktop:start": "pnpm --filter desktop start",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "node --test scripts/version-manager.test.mjs && pnpm -r --if-present test",
+    "sentry:check-release": "node apps/desktop/scripts/sentry-check-release.mjs",
     "docs": "make -C docs html SPHINXOPTS=-W",
     "lint": "eslint apps/desktop packages/core packages/mcp",
     "catalog:lint": "node apps/desktop/bin/product-creator.mjs lint . --warnings",

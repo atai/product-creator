@@ -13,3 +13,5 @@ allowBuilds:
   unrs-resolver: true
   # Squirrel.Windows helper of electron-builder; not used (NSIS target)
   electron-winstaller: false
+  # the binary comes from the platform package (@sentry/cli-<os>); its postinstall download is not needed
+  '@sentry/cli': false

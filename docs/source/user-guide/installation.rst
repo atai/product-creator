@@ -53,6 +53,19 @@ The installed app starts with the remembered workspace (empty on the first start
 **File → Open Project Folder…**, or pass folders on the command line, e.g.
 ``open -a "Product Creator" --args ~/git/repo`` on macOS.
 
+Error reports
+-------------
+
+Released versions send their unhandled errors to the error tracker of the Product Creator developers
+(GlitchTip at ``error.y.ecooz.net``), so that errors are found and fixed without a report from you.
+This cannot be switched off in the app. Builds from source send nothing.
+
+An error report contains the error type, its first line and the stack trace in the app code, the app
+version, the operating system, the Electron version and the screen of the app where it happened (for
+example *Features*, never which feature). It never contains your projects: no catalog or YAML content,
+no file contents, no paths inside your home folder, no MCP tokens or relay keys, no user name, host name or
+IP address.
+
 Install from source
 -------------------
 

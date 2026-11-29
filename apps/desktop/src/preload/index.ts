@@ -1,8 +1,10 @@
 import { contextBridge, ipcRenderer } from 'electron';
+import { errorReportingMode } from '../shared/sentry';
 import { IPC, type GenerateEvent, type McpStatus, type PcBridge, type RelayView, type WorkspaceInfo } from '../shared/ipc';
 
 const bridge: PcBridge = {
   api: (request) => ipcRenderer.invoke(IPC.api, request),
+  errorReporting: errorReportingMode(process.argv),
   ui: {
     language: () => ipcRenderer.invoke(IPC.uiLanguageGet),
     setLanguage: (value) => ipcRenderer.invoke(IPC.uiLanguageSet, value),

@@ -7,11 +7,12 @@
     "bounded_context": "app",
     "entity": "error",
     "action": "report",
-    "lifecycle": "draft",
+    "lifecycle": "implemented",
     "emits": [
       "app.error.reported"
     ],
     "description": "Unhandled errors of the desktop app (main process, renderer, MCP server) are sent to the self-hosted GlitchTip (Sentry protocol) of ecooz, with the app version, without project content.",
+    "source_file": "shared/sentry.ts",
     "actors": [
       "developer"
     ],
@@ -38,8 +39,18 @@
       },
       {
         "id": "R5",
-        "text": "Stack traces of a release are readable (source maps of that release)",
+        "text": "Stack traces of a release are readable: the release build uploads the source maps of main, preload and renderer for release product-creator@<version> before packaging",
         "priority": "must"
+      },
+      {
+        "id": "R6",
+        "text": "The packaged app contains no .map files",
+        "priority": "must"
+      },
+      {
+        "id": "R7",
+        "text": "Without the upload token the release still builds and says that the source maps were not uploaded",
+        "priority": "should"
       }
     ],
     "acceptance": [
@@ -68,13 +79,29 @@
         ],
         "text": "A test error of a packaged release build is in GlitchTip with its release, environment and a symbolicated stack",
         "verify": "pnpm sentry:check-release"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R6"
+        ],
+        "text": "After the source maps step out/ has no .map files",
+        "verify": "pnpm --filter desktop test sourcemaps"
+      },
+      {
+        "id": "A5",
+        "covers": [
+          "R7"
+        ],
+        "text": "Without the upload token the source maps step exits with success and prints that the maps were not uploaded",
+        "verify": "pnpm --filter desktop test sourcemaps"
       }
     ],
     "constraints": [
       {
         "id": "C1",
         "kind": "security",
-        "text": "sendDefaultPii is off; no IP, user name or home path in events"
+        "text": "Nothing about the user is collected (dataCollection: no user or IP, headers, cookies, bodies, query strings, frame variables); the host name and extra are removed from every event"
       },
       {
         "id": "C2",
@@ -103,6 +130,37 @@
         "reason": "Same as the mobile apps (build-time env); a build without it is a no-op",
         "date": "2026-11-28",
         "status": "accepted"
+      },
+      {
+        "id": "D4",
+        "decision": "Native crash dumps, console breadcrumbs, screenshots and local variables of frames are not sent",
+        "reason": "They can carry catalog content (process memory, log lines naming files and entries, values of variables); R4 forbids it",
+        "date": "2026-11-29",
+        "status": "accepted"
+      },
+      {
+        "id": "D5",
+        "decision": "Source maps are part of this feature, uploaded by the release build (apps/desktop/scripts/sourcemaps.mjs from dist.mjs, secrets in release.yml), with debug ids",
+        "reason": "Readable stacks are what the feature promises (R5); the upload is a build step, not a separate capability of the product",
+        "date": "2026-11-29",
+        "status": "accepted"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "desktop",
+        "file": "main/sentry.ts",
+        "role": "main process"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/sentry.ts",
+        "role": "renderer"
+      },
+      {
+        "component": "desktop",
+        "file": "shared/sentry.test.ts",
+        "role": "tests"
       }
     ],
     "tickets": [
@@ -126,12 +184,18 @@
             "text": "Содержимое каталога и YAML, содержимое файлов и пути пользователя не покидают машину; MCP-токены (pcmcp_), ключи релея (rld_, rly_) и значения Bearer удаляются из событий и breadcrumbs"
           },
           "R5": {
-            "text": "Стеки релиза читаемы (source maps этого релиза)"
+            "text": "Стеки релиза читаемы: релизная сборка до упаковки загружает source maps main, preload и renderer для релиза product-creator@<версия>"
+          },
+          "R6": {
+            "text": "В собранном приложении нет файлов .map"
+          },
+          "R7": {
+            "text": "Без токена загрузки релиз всё равно собирается и сообщает, что source maps не загружены"
           }
         },
         "constraints": {
           "C1": {
-            "text": "sendDefaultPii выключен; в событиях нет IP, имени пользователя и домашнего пути"
+            "text": "О пользователе ничего не собирается (dataCollection: нет пользователя и IP, заголовков, cookies, тел, query-строк, переменных кадров); имя хоста и extra удаляются из каждого события"
           },
           "C2": {
             "text": "Без трассировки: tracesSampleRate 0; отправка не нагружает UI-поток"
@@ -149,6 +213,14 @@
           "D3": {
             "decision": "DSN подставляется при сборке из секрета GitHub Actions и никогда не хранится в репозитории",
             "reason": "Как в мобильных приложениях (env на этапе сборки); сборка без DSN ничего не делает"
+          },
+          "D4": {
+            "decision": "Нативные дампы падений, breadcrumbs консоли, скриншоты и локальные переменные кадров не отправляются",
+            "reason": "В них может оказаться содержимое каталога (память процесса, строки логов с именами файлов и записей, значения переменных); R4 это запрещает"
+          },
+          "D5": {
+            "decision": "Source maps — часть этой фичи; их загружает релизная сборка (apps/desktop/scripts/sourcemaps.mjs из dist.mjs, секреты в release.yml), с debug id",
+            "reason": "Читаемые стеки — то, что обещает фича (R5); загрузка — шаг сборки, а не отдельная возможность продукта"
           }
         },
         "acceptance": {
@@ -160,6 +232,12 @@
           },
           "A3": {
             "text": "Тестовая ошибка собранной релизной сборки видна в GlitchTip с её release, environment и символизированным стеком"
+          },
+          "A4": {
+            "text": "После шага source maps в out/ нет файлов .map"
+          },
+          "A5": {
+            "text": "Без токена загрузки шаг source maps завершается успешно и сообщает, что карты не загружены"
           }
         },
         "_source": {
@@ -179,7 +257,13 @@
               "text": "5efdaae2"
             },
             "R5": {
-              "text": "a9551514"
+              "text": "44ee3845"
+            },
+            "R6": {
+              "text": "99df0940"
+            },
+            "R7": {
+              "text": "c6782f58"
             }
           },
           "acceptance": {
@@ -191,11 +275,17 @@
             },
             "A3": {
               "text": "7430ce2c"
+            },
+            "A4": {
+              "text": "ebb64df7"
+            },
+            "A5": {
+              "text": "87ee773a"
             }
           },
           "constraints": {
             "C1": {
-              "text": "674fc069"
+              "text": "6a9a4fc0"
             },
             "C2": {
               "text": "ba9b54b7"
@@ -213,6 +303,14 @@
             "D3": {
               "decision": "7dd559ac",
               "reason": "3e385be8"
+            },
+            "D4": {
+              "decision": "b46d8058",
+              "reason": "b199bdf1"
+            },
+            "D5": {
+              "decision": "32231e3b",
+              "reason": "be38aea8"
             }
           }
         }
@@ -220,9 +318,7 @@
     }
   },
   "objects": [],
-  "calledBy": [
-    "app.sourcemaps.upload"
-  ],
+  "calledBy": [],
   "workflows": [],
   "issues": []
 }

@@ -21,6 +21,7 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@prisma/prisma-schema-wasm": "6.19.0-26.2ba551f319ab1df4bc874a89965d8b3641056773",
+    "@sentry/electron": "8.4.0",
     "ajv": "^8.20.0",
     "chokidar": "^4.0.3",
     "cytoscape-dagre": "2.5.0",
@@ -38,6 +39,7 @@
     "@pc/core": "workspace:*",
     "@pc/design-system": "workspace:*",
     "@pc/mcp": "workspace:*",
+    "@sentry/cli": "3.8.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/cytoscape": "^3.31.0",
     "@types/cytoscape-dagre": "2.3.3",

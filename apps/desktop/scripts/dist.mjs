@@ -17,6 +17,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sourcemaps } from './sourcemaps.mjs';
 
 const appDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const env = process.env;
@@ -31,7 +32,7 @@ function note(level, message) {
   console.log(`[dist] ${level}: ${message}`);
   // GitHub Actions annotation + job summary
   if (env.GITHUB_ACTIONS) {
-    console.log(`::${level === 'warning' ? 'warning' : 'notice'}::${message}`);
+    console.log(`::${level === 'error' ? 'error' : level === 'warning' ? 'warning' : 'notice'}::${message}`);
     if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, `- **${level}**: ${message}\n`);
   }
 }
@@ -100,6 +101,10 @@ if (missing.length) {
     process.exit(1);
   }
 }
+
+// Source maps (PRODUCTCREATOR-26): uploaded to GlitchTip when configured, then removed from out/ before packaging
+const mapsStatus = sourcemaps({ appDir, env, log: (level, message) => note(level, message) });
+if (mapsStatus !== 0) process.exit(mapsStatus);
 
 if (!args.some((arg) => arg.startsWith('--publish') || arg === '-p')) args.push('--publish', 'never');
 // Copyright year range: repo created 2022 → year of this build (release year)
