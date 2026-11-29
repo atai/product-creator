@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-29
+
+### Changed
+- Enhance Sentry release check functionality ([29a68e5](https://github.com/atai/product-creator/commit/29a68e5ea2866ebdc6f4e72b8bf6a7e58b8d375a))
+- PRODUCTCREATOR-43 … (события сервисов) и PRODUCTCREATOR-26 Error reporting to GlitchTip: @sentry/electron in main and renderer, scrubbing, source maps of releases, check-release. ([c6ca869](https://github.com/atai/product-creator/commit/c6ca8695030e9bf88e7eae7fb5edd9cce9261a3a))
+- PRODUCTCREATOR-43 Runtime events of services: update_component in MCP, components table in the spec, Runtime events field; desktop emits app.error.raised ([d47dffa](https://github.com/atai/product-creator/commit/d47dffa4ec1ccd36cc42339e59ae8f48f447d019))
+
 ## [0.2.2] - 2026-11-28
 
 ### Added
