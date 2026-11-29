@@ -649,6 +649,8 @@ export const en = {
   "ws.codeBaseHint": "default: source path",
   "ws.command": "Command",
   "ws.commandHint": "e.g. pnpm run generate:openapi — run as written; list its output file in “OpenAPI specs” above",
+  "ws.componentEmits": "Runtime events",
+  "ws.componentEmitsHint": "events the running service emits by itself, not through a feature (e.g. app.error.raised); comma-separated; libraries have none",
   "ws.componentSlugHint": "unique in the project; renaming keeps the id",
   "ws.cwd": "Working directory",
   "ws.cwdHint": "relative to the project root; default: {path}",

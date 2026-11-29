@@ -136,6 +136,10 @@ name from ``list_projects``) as an argument.
      - read-write
      - Run the screenshot commands of the project (``screenshots``) for the screens features declare, wait
        for the end and return the report (see :ref:`spec-screenshots`)
+   * - ``update_component``
+     - read-write
+     - Change the description, ``dependsOn`` or the runtime events (``emits``) of a service or library;
+       paths and the OpenAPI command are changed in the app
    * - ``update_project``
      - read-write
      - Change name, description, vision, goals, actors, glossary, tracker, ``languages`` or the

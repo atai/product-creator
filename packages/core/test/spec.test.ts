@@ -74,11 +74,13 @@ describe('spec generation (PRODUCTCREATOR-35)', () => {
     };
     const removed: Stream = { ...delivery, stream: 'shop.old', name: 'Old', lifecycle: 'removed' };
     const m = { ...model(), streams: [{ data: delivery, component: 'c1' }, { data: removed, component: 'c1' }] };
-    const p = project({ languages: ['en', 'ru'], systems: [{ id: 'carrier', name: 'Carrier', emits: ['parcel.delivered'], consumes: ['order.created'] }] });
+    const base = project();
+    const p = project({ languages: ['en', 'ru'], systems: [{ id: 'carrier', name: 'Carrier', emits: ['parcel.delivered'], consumes: ['order.created'] }], components: [{ ...base.components[0], emits: ['cart.ready'] }] });
     const { files } = generateSpec(p, m);
     const en = files['en/spec.md'];
     expect(en).toContain('### External systems');
     expect(en).toMatch(/\| Carrier \| {2}\| `parcel.delivered` \| `order.created` \|/);
+    expect(en).toContain('| API | `cart.ready` |');
     expect(en).toContain('## 5. Streams');
     expect(en).toContain('### From order to delivery (`shop.delivery`)');
     expect(en).toContain('**K1** Delivered on time (target: 95%)');

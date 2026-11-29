@@ -629,6 +629,7 @@ function ComponentForm({
 }) {
   const [v, setV] = useState<ComponentInput>(value);
   const [specs, setSpecs] = useState((value.openapi ?? []).join('\n'));
+  const [emits, setEmits] = useState((value.emits ?? []).join(', '));
   const [gen, setGen] = useState({
     command: value.openapiGenerate?.command ?? '',
     cwd: value.openapiGenerate?.cwd ?? '',
@@ -648,6 +649,7 @@ function ComponentForm({
         onSave({
           ...v,
           openapi: specs.split('\n').map((s) => s.trim()).filter(Boolean),
+          emits: emits.split(/[\s,]+/).filter(Boolean),
           openapiGenerate: gen.command.trim()
             ? { command: gen.command.trim(), cwd: gen.cwd.trim() || undefined, timeoutSec: gen.timeoutSec ? Number(gen.timeoutSec) : undefined }
             : undefined,
@@ -682,6 +684,11 @@ function ComponentForm({
       <Field label={t('common.description')}>
         <input className={input} value={v.description ?? ''} onChange={(e) => set('description', e.target.value)} />
       </Field>
+      {v.kind === 'service' && (
+        <Field label={t('ws.componentEmits')} hint={t('ws.componentEmitsHint')}>
+          <input className={`${input} font-mono`} value={emits} placeholder="app.error.raised" onChange={(e) => setEmits(e.target.value)} />
+        </Field>
+      )}
       <Field label={t('ws.openapiSpecs')} hint={t('ws.openapiSpecsHint')}>
         <textarea className={input} rows={2} value={specs} onChange={(e) => setSpecs(e.target.value)} />
       </Field>

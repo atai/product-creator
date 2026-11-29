@@ -109,7 +109,7 @@ describe('tools (read-write token)', () => {
   it('lists the tools including write tools', async () => {
     const { client } = await connect(bearer());
     const names = (await client.listTools()).tools.map((t) => t.name);
-    expect(names).toEqual(expect.arrayContaining(['list_projects', 'list_components', 'list_catalog', 'get_catalog_entry', 'get_schema', 'get_object', 'find_duplicates', 'impact_of_change', 'validate_plan', 'validate_catalog', 'sync_code_preview', 'get_project', 'get_spec', 'update_project', 'capture_screens', 'apply_plan', 'create_catalog_entry', 'update_catalog_entry', 'sync_code_apply', 'generate_openapi']));
+    expect(names).toEqual(expect.arrayContaining(['list_projects', 'list_components', 'list_catalog', 'get_catalog_entry', 'get_schema', 'get_object', 'find_duplicates', 'impact_of_change', 'validate_plan', 'validate_catalog', 'sync_code_preview', 'get_project', 'get_spec', 'update_project', 'update_component', 'capture_screens', 'apply_plan', 'create_catalog_entry', 'update_catalog_entry', 'sync_code_apply', 'generate_openapi']));
     await client.close();
   });
 
@@ -354,6 +354,12 @@ describe('tools (read-write token)', () => {
     const chunk = json(await call('get_spec', { entry: entry.file }));
     expect(chunk.stream.stages[1].performed_by[0]).toMatchObject({ kind: 'system', id: 'glitchtip' });
     expect(json(await call('get_spec', { human: true })).markdown).toContain('From an error to the fix');
+
+    // a running service emits runtime events by itself; a bad event name is rejected
+    const updated = json(await call('update_component', { component: 'svc', emits: ['app.error.raised'] }));
+    expect(updated.emits).toEqual(['app.error.raised']);
+    expect(json(await call('list_components', {})).find((c: { slug: string }) => c.slug === 'svc').emits).toEqual(['app.error.raised']);
+    expect((await call('update_component', { component: 'svc', emits: ['Error Raised'] })).isError).toBe(true);
     await client.close();
   });
 

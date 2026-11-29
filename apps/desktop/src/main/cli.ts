@@ -157,7 +157,7 @@ async function spec(folders: string[], flags: Set<string>, io: CliIo, language?:
       const { dir, files } = writeSpec(project, generated);
       const { errors, warnings } = generated.spec.counts;
       io.log(`${project.name}: ${files.length} file(s) in ${path.relative(io.cwd, dir) || dir}`);
-      io.log(`  ${generated.spec.features.length} feature(s), ${generated.spec.objects.length} object(s), ${generated.spec.workflows.length} workflow(s)`);
+      io.log(`  ${generated.spec.features.length} feature(s), ${generated.spec.objects.length} object(s), ${generated.spec.workflows.length} workflow(s), ${generated.spec.streams.length} stream(s)`);
       for (const l of generated.languages) {
         io.log(`  ${l.file}${l.untranslated ? `: ${l.untranslated} text(s) not translated` : ''}${l.labelsFallback ? ` (no labels for "${l.language}", headings in ${l.labelsLanguage})` : ''}`);
       }

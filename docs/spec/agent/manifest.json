@@ -140,7 +140,10 @@
       "id": "ec457b8f-8d3a-4187-a38d-0e91adba0168",
       "slug": "desktop",
       "name": "Desktop app (Electron)",
-      "kind": "service"
+      "kind": "service",
+      "emits": [
+        "app.error.raised"
+      ]
     },
     {
       "id": "5b6d1c0e-8d0f-4a52-9e0b-7d3c1b8f2a64",
@@ -153,7 +156,7 @@
   "counts": {
     "errors": 0,
     "warnings": 0,
-    "infos": 1,
+    "infos": 0,
     "features": 39,
     "objects": 22,
     "workflows": 3,
@@ -809,18 +812,9 @@
       "lifecycle": "draft",
       "component": "desktop",
       "file": "streams/app.error_lifecycle.json",
-      "bytes": 7414,
-      "issues": 1
+      "bytes": 6809,
+      "issues": 0
     }
   ],
-  "issues": [
-    {
-      "severity": "info",
-      "code": "stream_event_unknown",
-      "kind": "stream",
-      "id": "app.error_lifecycle",
-      "field": "stages[0].entry_events",
-      "message": "Stage \"Caught and scrubbed\" waits for \"app.error.raised\", which no feature, workflow or system emits. Add the emitter (a feature, or a system in product-creator.yml), or fix the event name."
-    }
-  ]
+  "issues": []
 }

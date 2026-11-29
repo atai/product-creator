@@ -245,18 +245,5 @@
       }
     }
   },
-  "issues": [
-    {
-      "severity": "info",
-      "intended": "warning",
-      "check": "design",
-      "code": "stream_event_unknown",
-      "kind": "stream",
-      "id": "app.error_lifecycle",
-      "field": "stages[0].entry_events",
-      "message": "Stage \"Caught and scrubbed\" waits for \"app.error.raised\", which no feature, workflow or system emits. Add the emitter (a feature, or a system in product-creator.yml), or fix the event name.",
-      "file": "/Users/ra/git/product-creator/docs/product/desktop/streams/app.error_lifecycle.yml",
-      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
-    }
-  ]
+  "issues": []
 }

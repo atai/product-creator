@@ -651,6 +651,8 @@ export const de: Record<MessageKey, string> = {
   "ws.codeBaseHint": "Standard: Quellpfad",
   "ws.command": "Befehl",
   "ws.commandHint": "z. B. pnpm run generate:openapi — wird wie geschrieben ausgeführt; die Ausgabedatei oben unter „OpenAPI-Spezifikationen“ eintragen",
+  "ws.componentEmits": "Laufzeit-Ereignisse",
+  "ws.componentEmitsHint": "Ereignisse, die der laufende Dienst selbst sendet, nicht über eine Funktion (z. B. app.error.raised); kommagetrennt; Bibliotheken haben keine",
   "ws.componentSlugHint": "eindeutig im Projekt; beim Umbenennen bleibt die ID",
   "ws.cwd": "Arbeitsverzeichnis",
   "ws.cwdHint": "relativ zur Projektwurzel; Standard: {path}",

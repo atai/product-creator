@@ -345,7 +345,7 @@ warning from them.
      - A feature names an actor the project does not define (when it defines actors)
    * - ``stream_event_unknown``
      - warning
-     - A stream stage waits for an event no feature, workflow or external system emits
+     - A stream stage waits for an event no feature, workflow, external system or running service emits
    * - ``stream_stage_not_implemented``
      - error
      - An implemented stream has a stage whose features or workflows are not implemented (draft, removed
@@ -356,6 +356,10 @@ warning from them.
    * - ``stage_without_work``
      - warning
      - A stage names no feature, workflow or performer
+   * - ``library_emits``
+     - error
+     - A library declares runtime events (``emits`` in ``library.pc.yml``); declare them on the service
+       that runs the library
 
 **Advisory by default.** While the checks are new they are *advisory*: every design check is reported one
 level below its intended severity — an intended error is a warning, an intended warning is ``info``. So

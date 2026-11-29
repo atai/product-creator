@@ -651,6 +651,8 @@ export const ru: Record<MessageKey, string> = {
   "ws.codeBaseHint": "по умолчанию: путь к исходникам",
   "ws.command": "Команда",
   "ws.commandHint": "например pnpm run generate:openapi — выполняется как написано; укажите её выходной файл в «Спецификации OpenAPI» выше",
+  "ws.componentEmits": "События процесса",
+  "ws.componentEmitsHint": "события, которые работающий сервис публикует сам, а не через фичу (например app.error.raised); через запятую; у библиотек их нет",
   "ws.componentSlugHint": "уникален в проекте; при переименовании id сохраняется",
   "ws.cwd": "Рабочая папка",
   "ws.cwdHint": "относительно корня проекта; по умолчанию: {path}",

@@ -1,6 +1,6 @@
 # Product Creator: Техническое задание
 
-Ошибок и предупреждений нет; 1 подсказ(ок) по проектированию в разделе «Проблемы».
+В модели нет проблем валидации.
 
 *Сгенерировано из каталога Product Creator. Не редактируйте этот файл: измените каталог и сгенерируйте заново.*
 
@@ -48,6 +48,12 @@ Product Creator хранит логику продукта (фичи, данны
 | GlitchTip | Self-hosted трекер ошибок ecooz (протокол Sentry), error.y.ecooz.net | `glitchtip.issue.created` | `app.error.reported`, `app.sourcemaps.uploaded` |
 | YouTrack | Трекер задач проекта (ecooz.youtrack.cloud) | `youtrack.issue.created` | `glitchtip.issue.created` |
 | GitHub | Исходный код, CI и релизы, из которых обновляется приложение | `github.release.published` | `youtrack.issue.created` |
+
+### Компоненты
+
+| Компонент | События процесса |
+| --- | --- |
+| Desktop app (Electron) | `app.error.raised` |
 
 ### Глоссарий
 
@@ -1367,6 +1373,4 @@ Design checks pass, then the agent bundle and the human spec are generated. [EN]
 
 ## 7. Проблемы
 
-| Уровень | Запись | Поле | Сообщение |
-| --- | --- | --- | --- |
-| подсказка | `app.error_lifecycle` | `stages[0].entry_events` | Stage "Caught and scrubbed" waits for "app.error.raised", which no feature, workflow or system emits. Add the emitter (a feature, or a system in product-creator.yml), or fix the event name. |
+В модели нет проблем валидации.

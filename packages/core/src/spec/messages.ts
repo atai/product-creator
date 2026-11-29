@@ -54,6 +54,8 @@ export interface Messages {
   steps: string;
   compensation: string;
   systems: string;
+  components: string;
+  runtimeEvents: string;
   system: string;
   streams: string;
   goal: string;
@@ -130,6 +132,8 @@ const en: Messages = {
   steps: 'Steps',
   compensation: 'compensation',
   systems: 'External systems',
+  components: 'Components',
+  runtimeEvents: 'Runtime events',
   system: 'System',
   streams: 'Streams',
   goal: 'Goal',
@@ -204,6 +208,8 @@ const ru: Messages = {
   steps: 'Шаги',
   compensation: 'компенсация',
   systems: 'Внешние системы',
+  components: 'Компоненты',
+  runtimeEvents: 'События процесса',
   system: 'Система',
   streams: 'Потоки',
   goal: 'Цель',
@@ -278,6 +284,8 @@ const de: Messages = {
   steps: 'Schritte',
   compensation: 'Kompensation',
   systems: 'Externe Systeme',
+  components: 'Komponenten',
+  runtimeEvents: 'Laufzeit-Ereignisse',
   system: 'System',
   streams: 'Streams',
   goal: 'Ziel',

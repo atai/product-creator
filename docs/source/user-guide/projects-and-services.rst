@@ -150,6 +150,15 @@ and descriptions are translatable.
      - frontend/openapi.yaml
    dependsOn:
      - 8974bf01-4559-4951-98f3-94ee7dcd0013   # UUID of a library
+   emits:                                 # runtime events of the running service (optional)
+     - web.error.raised
+
+**Runtime events** (``emits``, services only) are events the running service emits by itself, not
+through a feature: an unhandled error, a start, a scheduled job. They count as emitted in the event
+checks, so a stream can start with "an error happened in the app". An event caused by a feature belongs
+to that feature. A library has no runtime events: it runs inside a service, so its events are declared
+on that service (``library_emits`` otherwise). Edited in **Workspace → Edit** (*Runtime events*) and
+through MCP ``update_component``.
 
 A service whose spec is produced by a command uses the object form of ``openapi``:
 

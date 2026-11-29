@@ -2,7 +2,7 @@ import * as path from 'path';
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import { updateProject, type ComponentModel, type ProjectModel } from '@pc/core/project/model';
+import { saveComponent, updateProject, type ComponentModel, type ProjectModel } from '@pc/core/project/model';
 import { catalogSchemas } from '@pc/core/validation/schemas';
 import type { ActionLog } from './audit.js';
 import { compactArgs } from './audit.js';
@@ -75,6 +75,7 @@ const componentSummary = (c: ComponentModel) => ({
   openapi: c.openapi,
   openapiGenerate: Boolean(c.openapiGenerate),
   dependsOn: c.dependsOn,
+  emits: c.emits,
 });
 
 async function api(host: McpHost, method: string, url: string, body?: unknown): Promise<unknown> {
@@ -219,7 +220,7 @@ const planChangeSchema = z.object({
 });
 
 /** Tools that change files; offered only to read-write principals (named in the server instructions for read-only ones) */
-export const WRITE_TOOLS = ['apply_plan', 'update_project', 'capture_screens', 'create_catalog_entry', 'update_catalog_entry', 'sync_code_apply', 'sync_schema_apply', 'generate_openapi'] as const;
+export const WRITE_TOOLS = ['apply_plan', 'update_project', 'update_component', 'capture_screens', 'create_catalog_entry', 'update_catalog_entry', 'sync_code_apply', 'sync_schema_apply', 'generate_openapi'] as const;
 
 /** All tools. `write: true` tools exist only for read-write principals. */
 export function registerTools(server: McpServer, ctx: ToolContext): void {
@@ -588,6 +589,35 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       const next = updateProject(p.root, patch);
       await host.changed?.();
       return { updated: next.slug, changed: Object.keys(patch) };
+    }
+  );
+
+  define(
+    'update_component',
+    {
+      title: 'Update a service or library',
+      write: true,
+      description:
+        'Change the description, the components it depends on, or the runtime events of a component (*.pc.yml). `emits`: events the running service emits by itself, not through a feature (unhandled errors, start, scheduled jobs), e.g. app.error.raised; a library declares none (it runs inside a service). Omitted fields stay; a list replaces the whole list ([] clears it). Paths and the OpenAPI command are changed in the app.',
+      input: {
+        project: projectArg,
+        component: componentArg,
+        description: z.string().optional(),
+        dependsOn: z.array(z.string()).optional().describe('Component ids or slugs'),
+        emits: z.array(z.string()).optional().describe('Runtime events, dotted (app.error.raised)'),
+      },
+    },
+    async ({ project, component, description, dependsOn, emits }) => {
+      const p = resolveProject(host, project);
+      const c = resolveComponent(p, component);
+      const saved = saveComponent(p.root, {
+        ...c,
+        ...(description !== undefined ? { description } : {}),
+        ...(dependsOn !== undefined ? { dependsOn: dependsOn.map((d) => resolveComponent(p, d).id) } : {}),
+        ...(emits !== undefined ? { emits } : {}),
+      });
+      await host.changed?.();
+      return componentSummary(saved);
     }
   );
 

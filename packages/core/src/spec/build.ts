@@ -20,6 +20,8 @@ export interface SpecComponent {
   slug: string;
   name: string;
   kind: 'service' | 'library';
+  /** Runtime events of the running component (PRODUCTCREATOR-43) */
+  emits?: string[];
 }
 
 export interface SpecEntry<T> {
@@ -89,7 +91,7 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
     untranslated += l.untranslated;
     return l.data;
   };
-  const components = new Map<string, SpecComponent>(project.components.map((c) => [c.id, { id: c.id, slug: c.slug, name: c.name, kind: c.kind }]));
+  const components = new Map<string, SpecComponent>(project.components.map((c) => [c.id, { id: c.id, slug: c.slug, name: c.name, kind: c.kind, ...(c.emits?.length ? { emits: c.emits } : {}) }]));
   // issues of the project's entries; duplicate ids carry files instead of a component
   const inProject = (i: ValidationIssue) => (i.component !== undefined && components.has(i.component)) || (!!i.file && path.resolve(i.file).startsWith(path.resolve(project.root) + path.sep));
   const issues = validateModel(model).filter(inProject);

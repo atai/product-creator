@@ -134,6 +134,12 @@ export function renderHuman(spec: SpecModel, m: Messages): string {
     out.push('', `### ${m.systems}`, '', `| ${m.system} | ${m.description} | ${m.emits} | ${m.consumes} |`, '| --- | --- | --- | --- |');
     for (const x of p.systems) out.push(`| ${cell(x.name)} | ${cell(x.description)} | ${events(x.emits)} | ${events(x.consumes)} |`);
   }
+  // components that emit events by themselves (PRODUCTCREATOR-43); the event checks count them
+  const emitting = spec.components.filter((c) => c.emits?.length);
+  if (emitting.length) {
+    out.push('', `### ${m.components}`, '', `| ${m.component} | ${m.runtimeEvents} |`, '| --- | --- |');
+    for (const c of emitting) out.push(`| ${cell(c.name)} | ${(c.emits ?? []).map((e) => `\`${e}\``).join(', ')} |`);
+  }
   if (p.glossary?.length) {
     out.push('', `### ${m.glossary}`, '', `| ${m.term} | ${m.definition} |`, '| --- | --- |');
     for (const t of p.glossary) out.push(`| ${cell(t.term)} | ${cell(t.definition)} |`);
