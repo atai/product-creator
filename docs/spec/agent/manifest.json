@@ -798,10 +798,10 @@
       "kind": "stream",
       "id": "app.error_lifecycle",
       "name": "From an error to the fixed release",
-      "lifecycle": "approved",
+      "lifecycle": "implemented",
       "component": "desktop",
       "file": "streams/app.error_lifecycle.json",
-      "bytes": 6633,
+      "bytes": 6636,
       "issues": 0
     }
   ],

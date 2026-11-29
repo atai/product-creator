@@ -1,7 +1,7 @@
 stream: app.error_lifecycle
 name: From an error to the fixed release
 goal: Errors of users are found and fixed without their help
-lifecycle: approved
+lifecycle: implemented
 kpis:
   - id: K1
     name: Releases whose stacks are symbolicated

@@ -1328,7 +1328,7 @@ Design checks pass, then the agent bundle and the human spec are generated.
 
 ### From an error to the fixed release (`app.error_lifecycle`)
 
-*approved* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-26](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26)
+*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-26](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26)
 
 **Goal:** Errors of users are found and fixed without their help
 

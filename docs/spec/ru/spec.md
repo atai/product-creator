@@ -1330,7 +1330,7 @@ Design checks pass, then the agent bundle and the human spec are generated. [EN]
 
 ### От ошибки до исправленного релиза (`app.error_lifecycle`)
 
-*согласовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-26](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26)
+*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-26](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26)
 
 **Цель:** Ошибки пользователей находятся и исправляются без их участия
 

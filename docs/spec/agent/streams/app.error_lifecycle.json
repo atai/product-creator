@@ -6,7 +6,7 @@
     "name": "From an error to the fixed release",
     "goal": "Errors of users are found and fixed without their help",
     "description": "From an unhandled error on a user machine to the release with the fix installed on that machine.",
-    "lifecycle": "approved",
+    "lifecycle": "implemented",
     "kpis": [
       {
         "id": "K1",
