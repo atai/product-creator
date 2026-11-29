@@ -6,6 +6,7 @@ import { useForm, useFieldArray } from 'react-hook-form';
 import { LIFECYCLES, type Lifecycle, type Workflow } from '@pc/core/types';
 import FormHelpHint from '@/components/FormHelpHint';
 import PendingChanges from '@/components/PendingChanges';
+import EntryDates from '@/components/EntryDates';
 import { t } from '@/i18n';
 import workflowSchema from '@pc/core/schema/workflow.schema.json';
 import { LanguageTabs, TranslationEditor, useProjectLanguages } from '@/components/TranslationEditor';
@@ -199,6 +200,7 @@ export default function WorkflowEditPage() {
           <FormHelpHint hintKey="workflowDetail" />
         </div>
         <PendingChanges kind="workflow" id={workflowId} />
+        {!isNew && <EntryDates entry={loaded} className="-mt-4 mb-6" />}
 
         {error && (
           <div className="mb-6 p-4 bg-danger-muted border border-danger-border-soft rounded text-danger-fg">

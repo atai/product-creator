@@ -8,6 +8,7 @@ import streamSchema from '@pc/core/schema/stream.schema.json';
 import FormHelpHint from '@/components/FormHelpHint';
 import { LanguageTabs, TranslationEditor, useProjectLanguages } from '@/components/TranslationEditor';
 import PendingChanges from '@/components/PendingChanges';
+import EntryDates from '@/components/EntryDates';
 import { t } from '@/i18n';
 
 /**
@@ -274,6 +275,7 @@ export default function StreamEditPage() {
           <FormHelpHint hintKey="streamDetail" />
         </div>
         <PendingChanges kind="stream" id={streamId} />
+        {!isNew && <EntryDates entry={loaded} className="-mt-4 mb-6" />}
 
         {error && <div className="mb-6 p-4 bg-danger-muted border border-danger-border-soft rounded text-danger-fg">{error}</div>}
 

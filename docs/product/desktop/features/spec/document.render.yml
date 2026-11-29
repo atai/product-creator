@@ -13,6 +13,11 @@ description: The Doc page renders the human spec (ТЗ) from the model, per proj
 source_file: renderer/src/pages/doc.tsx
 calls:
   - validation.model.validate
+objects:
+  - id: stream
+    access: read
+  - id: project
+    access: read
 actors:
   - ai_agent
   - client
@@ -30,11 +35,15 @@ requirements:
     text: 'The human spec has a Streams section: goal, KPIs and a stage table with events in and out, features, workflows and performers, and the problems of the stream'
   - id: R6
     text: Removed streams are left out; draft ones are marked
+  - id: R7
+    text: The meta line of every entry shows when it was added and changed
+    priority: must
 tickets:
   - PRODUCTCREATOR-19
   - PRODUCTCREATOR-35
   - PRODUCTCREATOR-37
   - PRODUCTCREATOR-43
+  - PRODUCTCREATOR-59
 screens:
   - id: S1
     title: The generated spec on the Doc page
@@ -63,6 +72,8 @@ i18n:
         text: 'В ТЗ для людей есть раздел «Потоки»: цель, KPI и таблица этапов с событиями входа и выхода, фичами, процессами и исполнителями, а также проблемы потока'
       R6:
         text: Удалённые потоки не выводятся; черновые помечены
+      R7:
+        text: Строка метаданных каждой записи показывает, когда её добавили и изменили
     screens:
       S1:
         title: Сгенерированное ТЗ на странице Doc
@@ -86,6 +97,8 @@ i18n:
           text: c4bfd460
         R6:
           text: 7dbf8a89
+        R7:
+          text: b08eb5c0
       decisions:
         D1:
           decision: a0a2530b
@@ -100,6 +113,8 @@ i18n:
           text: 1da76c74
         A3:
           text: 98c4d095
+        A4:
+          text: b5ec8497
     acceptance:
       A1:
         text: ТЗ для людей сообщает «Не готово» в начале, если в модели есть ошибки, показывает проблемы рядом с записью и не выводит поля для агентов
@@ -107,6 +122,8 @@ i18n:
         text: ТЗ пишется на каждом языке проекта, непереведённый текст помечен
       A3:
         text: ТЗ для людей показывает поток с этапами на en и ru
+      A4:
+        text: ТЗ для людей показывает «Добавлено» и «Изменено» у записи с датами
 acceptance:
   - id: A1
     covers:
@@ -126,11 +143,11 @@ acceptance:
       - R6
     text: The human spec renders a stream with its stages in en and ru
     verify: pnpm --filter @pc/core test spec
-objects:
-  - id: stream
-    access: read
-  - id: project
-    access: read
+  - id: A4
+    covers:
+      - R7
+    text: The human spec shows Added and Changed of an entry with dates
+    verify: pnpm --filter @pc/core test spec
 code_refs:
   - component: core
     file: spec/human.ts

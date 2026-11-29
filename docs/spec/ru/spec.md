@@ -4,7 +4,7 @@
 
 *Сгенерировано из каталога Product Creator. Не редактируйте этот файл: измените каталог и сгенерируйте заново.*
 
-*284 текст(ов) ещё не переведены и показаны на основном языке (en), с пометкой EN.*
+*294 текст(ов) ещё не переведены и показаны на основном языке (en), с пометкой EN.*
 
 ## Содержание
 
@@ -125,7 +125,7 @@ flowchart TB
 
 *Скруглённый: фича · шестиугольник: внешняя система · параллелограмм: сервис · флажок: событие, которое никто не отправляет или не получает · стрелка: событие · пунктирная линия: работа этапа потока · пунктирная рамка: черновик · красный: есть проблемы*
 
-*Фич не на схеме: 40 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
+*Фич не на схеме: 42 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
 
 ### Глоссарий
 
@@ -395,6 +395,58 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 - **D1** Settings of the diagram (mode, filters, focus, zoom) are saved by the screen state of PRODUCTCREATOR-50 [EN] — One place for screen state of all pages [EN] (2026-11-29)
 
 **Бизнес-объекты:** `feature` (чтение), `workflow` (чтение), `stream` (чтение), `project` (чтение), `business_object` (чтение), `validation_issue` (чтение)
+
+#### Показ дат добавления и изменения (`catalog.entry_date.show`)
+
+*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+
+Приложение показывает, когда запись добавили и изменили: на странице записи и сортируемой колонкой в списках.
+
+**Участники:** Владелец продукта, Разработчик
+
+**Требования**
+
+- **R1** Страницы фичи, workflow и потока и раскрытая строка объекта показывают «Добавлено» и «Изменено», только для чтения, в местном времени пользователя
+- **R2** Списки фич, бизнес-объектов, workflow и потоков имеют колонку «Изменено» и сортируются по ней, новые сверху
+- **R3** У записи без дат (сохранённой до появления дат) показан прочерк
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R3): Страница сохранённой фичи показывает обе даты; старая запись показывает прочерк
+- **A2** (покрывает R2): Сортировка списка фич по «Изменено» ставит последнюю изменённую фичу наверх
+
+**Бизнес-объекты:** `feature` (чтение), `business_object` (чтение), `workflow` (чтение), `stream` (чтение)
+
+#### Простановка дат добавления и изменения (`catalog.entry.stamp`)
+
+*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+
+Каждая запись каталога хранит, когда её добавили и когда в последний раз изменили её содержимое. Обе даты ставит хранилище при сохранении — единственное место, через которое проходит любая запись, поэтому приложение, MCP, планы и реализованные изменения ставят их одинаково.
+
+**Участники:** Владелец продукта, Разработчик, ИИ-агент
+
+**Требования**
+
+- **R1** У фич, бизнес-объектов, workflow, потоков и изменений есть created и updated: дата и время ISO 8601 в UTC (2026-11-28T17:46:42Z)
+- **R2** created ставится при первом сохранении записи и дальше сохраняется, в том числе при переносе в другой компонент
+- **R3** updated ставится, когда изменилось содержимое; сохранение без изменений оставляет файл и даты как есть
+- **R4** created и updated, присланные клиентом (форма, MCP, план), игнорируются: ими владеет хранилище
+- **R5** Предлагаемые версии в изменении не несут дат; реализация изменения ставит даты записям, которые она пишет; у самого изменения свои created и updated
+- **R6** Даты не входят в разницу изменения и не делают изменение устаревшим
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R2, R3): Сохранение новой фичи ставит обе даты; повторное сохранение без изменений их не трогает; изменение описания двигает только updated
+- **A2** (покрывает R4): План с другими датами записывает даты хранилища
+- **A3** (покрывает R5, R6): Изменение предлагает запись без дат; после реализации у записи новый updated и прежний created; в разнице изменения нет полей дат
+
+**Решения**
+
+- **D1** Дата и время в UTC, а не только дата — Порядок правок внутри дня виден, сортировка точная (2026-11-29)
+- **D2** Без заполнения из git: записи получают даты при первом сохранении после внедрения (владелец продукта, 2026-11-29) — Решение владельца продукта (2026-11-29)
+- **D3** Ручная правка YAML мимо приложения не обновляет даты; это описано как ограничение — Каталог правят через PC; сверка с git потребовала бы git в каждой проверке (2026-11-29)
+
+**Бизнес-объекты:** `feature` (запись), `business_object` (запись), `workflow` (запись), `stream` (запись), `change` (запись)
 
 #### Создание и изменение фичи (`catalog.feature.edit`)
 
@@ -956,7 +1008,7 @@ Opens one or several project folders: from the command line, from the current fo
 
 #### Generate the agent spec bundle [EN] (`spec.bundle.generate`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43)
+*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
 
 Manifest and small chunks per feature, component and interface group, with ids, contracts, objects, acceptance with verify and code anchors. [EN]
 
@@ -967,12 +1019,14 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 - **R1** Unresolved validation issues are part of the bundle next to the affected feature [EN]
 - **R2** Fields marked x-audience: human are left out [EN]
 - **R3** В пакете для агентов есть streams/<id>.json с этапами и фичами, процессами и системами, которые они называют
+- **R4** Фрагменты записей содержат created и updated
 
 **Критерии приёмки**
 
 - **A1** (покрывает R1, R2): The manifest lists entries with their issues; chunks carry agent fields only, with resolved objects [EN]
 - **A2** (покрывает R1): An agent reads the manifest and one chunk through MCP get_spec [EN]
 - **A3** (покрывает R3): Манифест перечисляет фрагменты потоков; get_spec возвращает один из них
+- **A4** (покрывает R4): Фрагмент фичи содержит created и updated
 
 **Решения**
 
@@ -1034,7 +1088,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 #### ТЗ для людей (`spec.document.render`)
 
-*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43)
+*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
 
 Страница Doc показывает ТЗ для людей, построенное по модели, на каждом языке проекта и записывает его в Markdown. Экспорт в HTML/PDF — в PRODUCTCREATOR-19.
 
@@ -1048,12 +1102,14 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 - **R4** ТЗ показывается на каждом языке проекта; непереведённый текст помечен основным языком
 - **R5** В ТЗ для людей есть раздел «Потоки»: цель, KPI и таблица этапов с событиями входа и выхода, фичами, процессами и исполнителями, а также проблемы потока
 - **R6** Удалённые потоки не выводятся; черновые помечены
+- **R7** Строка метаданных каждой записи показывает, когда её добавили и изменили
 
 **Критерии приёмки**
 
 - **A1** (покрывает R1, R2, R3): ТЗ для людей сообщает «Не готово» в начале, если в модели есть ошибки, показывает проблемы рядом с записью и не выводит поля для агентов
 - **A2** (покрывает R4): ТЗ пишется на каждом языке проекта, непереведённый текст помечен
 - **A3** (покрывает R5, R6): ТЗ для людей показывает поток с этапами на en и ru
+- **A4** (покрывает R7): ТЗ для людей показывает «Добавлено» и «Изменено» у записи с датами
 
 **Решения**
 
@@ -1316,57 +1372,45 @@ Every save (UI, MCP) is checked before and after the change; it is rejected only
 ```mermaid
 flowchart TB
   n1("Edit the app settings [EN]")
-  n2("Реализация изменения")
-  n3("Планирование изменения существующих записей")
-  n4("Просмотр и согласование изменения")
-  n5("Построение данных схемы")
-  n6("Схема каталога в режимах")
-  n7("Проблемы каталога")
-  n8("Несвязанные фичи")
-  n9("Generate OpenAPI specs [EN]")
-  n10("List interface operations [EN]")
-  n11("Log agent actions [EN]")
-  n12("Работа с изменениями через MCP")
-  n13("Reach the app remotely through the relay [EN]")
-  n14("Serve MCP to local agents [EN]")
-  n15("Изменение проектов, сервисов и библиотек")
-  n16("Import services and libraries on first open [EN]")
-  n17("Изменения в ТЗ")
-  n18("Link code to features [EN]")
-  n19("Проверка изменений")
-  n20[("Business object [EN] (19)")]
-  n21[("Feature [EN] (23)")]
-  n22[("Project [EN] (14)")]
-  n23[("Поток (16)")]
-  n24[("Workflow [EN] (18)")]
-  n25[("Action log entry [EN]")]
-  n26[("Изменение")]
-  n27[("Code link [EN]")]
-  n28[("Component [EN]")]
-  n29[("Interface operation [EN]")]
-  n30[("MCP settings [EN]")]
-  n31[("Validation issue [EN]")]
-  n25 -.-> n1
-  n26 -.-> n17
-  n26 -.-> n19
-  n27 -.-> n18
-  n28 -.-> n9
-  n29 -.-> n10
-  n30 -.-> n13
-  n30 -.-> n14
-  n31 -.-> n5
-  n31 -.-> n6
-  n31 -.-> n7
-  n31 -.-> n8
-  n1 ==> n30
-  n2 ==> n26
-  n3 ==> n26
-  n4 ==> n26
-  n11 ==> n25
-  n12 ==> n26
-  n15 ==> n28
-  n16 ==> n28
-  n18 ==> n27
+  n2("Построение данных схемы")
+  n3("Схема каталога в режимах")
+  n4("Проблемы каталога")
+  n5("Несвязанные фичи")
+  n6("Generate OpenAPI specs [EN]")
+  n7("List interface operations [EN]")
+  n8("Log agent actions [EN]")
+  n9("Reach the app remotely through the relay [EN]")
+  n10("Serve MCP to local agents [EN]")
+  n11("Изменение проектов, сервисов и библиотек")
+  n12("Import services and libraries on first open [EN]")
+  n13("Link code to features [EN]")
+  n14[("Business object [EN] (21)")]
+  n15[("Изменение (7)")]
+  n16[("Feature [EN] (25)")]
+  n17[("Project [EN] (14)")]
+  n18[("Поток (18)")]
+  n19[("Workflow [EN] (20)")]
+  n20[("Action log entry [EN]")]
+  n21[("Code link [EN]")]
+  n22[("Component [EN]")]
+  n23[("Interface operation [EN]")]
+  n24[("MCP settings [EN]")]
+  n25[("Validation issue [EN]")]
+  n20 -.-> n1
+  n21 -.-> n13
+  n22 -.-> n6
+  n23 -.-> n7
+  n24 -.-> n9
+  n24 -.-> n10
+  n25 -.-> n2
+  n25 -.-> n3
+  n25 -.-> n4
+  n25 -.-> n5
+  n1 ==> n24
+  n8 ==> n20
+  n11 ==> n22
+  n12 ==> n22
+  n13 ==> n21
 ```
 
 *Толстая стрелка: фича пишет объект · пунктирная: фича его читает · (n): объект, который используют n фич, свёрнут*
@@ -1391,6 +1435,8 @@ One MCP tool call recorded in the action log [EN]
 
 *реализовано* · хранимая сущность · Компонент: Core package
 
+Задачи: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+
 A data entity of the product: business-objects/<id>.yml [EN]
 
 | Поле | Тип | Описание |
@@ -1403,8 +1449,10 @@ A data entity of the product: business-objects/<id>.yml [EN]
 | kind | `enum<entity\|value\|computed>?` | default entity [EN] |
 | computedBy | `feature[]` — Feature [EN] | features that produce a computed object [EN] |
 | i18n | `translation[]` — Перевод |  |
+| created | `datetime?` | when the entry was added (set by the storage) [EN] |
+| updated | `datetime?` | when its content last changed (set by the storage) [EN] |
 
-**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), События и потоки (чтение), Create and edit a business object [EN] (запись), Перевод содержимого каталога (запись), Несвязанные фичи (чтение), Read the catalog through MCP [EN] (чтение), Работа с изменениями через MCP (чтение), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), Import business objects from Prisma [EN] (запись), Проверка изменений (чтение), Show what a change affects [EN] (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Validate the catalog [EN] (чтение)
+**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), Показ дат добавления и изменения (чтение), Простановка дат добавления и изменения (запись), События и потоки (чтение), Create and edit a business object [EN] (запись), Перевод содержимого каталога (запись), Несвязанные фичи (чтение), Read the catalog through MCP [EN] (чтение), Работа с изменениями через MCP (чтение), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), Import business objects from Prisma [EN] (запись), Проверка изменений (чтение), Show what a change affects [EN] (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Validate the catalog [EN] (чтение)
 
 ### Field [EN] (`business_object.field`)
 
@@ -1422,7 +1470,7 @@ A field of a business object [EN]
 
 *реализовано* · хранимая сущность · Компонент: Core package
 
-Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44)
+Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
 
 Запланированное изменение каталога: предлагаемые версии записей, которые вместе проходят draft → approved → implemented, обычно одно на задачу: changes/<id>.yml
 
@@ -1436,8 +1484,10 @@ A field of a business object [EN]
 | tickets | `string[]` |  |
 | entries | `change.entry[]` — Изменяемая запись |  |
 | i18n | `translation[]` — Перевод |  |
+| created | `datetime?` | when the entry was added (set by the storage) [EN] |
+| updated | `datetime?` | when its content last changed (set by the storage) [EN] |
 
-**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (запись), Просмотр и согласование изменения (запись), Работа с изменениями через MCP (запись), Изменения в ТЗ (чтение), Проверка изменений (чтение)
+**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (запись), Просмотр и согласование изменения (запись), Простановка дат добавления и изменения (запись), Работа с изменениями через MCP (запись), Изменения в ТЗ (чтение), Проверка изменений (чтение)
 
 ### Изменяемая запись (`change.entry`)
 
@@ -1495,6 +1545,8 @@ A service or library of a project; <catalog>/service.pc.yml or library.pc.yml [E
 
 *реализовано* · хранимая сущность · Компонент: Core package
 
+Задачи: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+
 A business capability: features/<context>/<entity>.<action>.yml [EN]
 
 | Поле | Тип | Описание |
@@ -1516,8 +1568,10 @@ A business capability: features/<context>/<entity>.<action>.yml [EN]
 | tickets | `string[]` |  |
 | screens | `feature.screen[]` — Screen [EN] | screenshots for the spec [EN] |
 | i18n | `translation[]` — Перевод |  |
+| created | `datetime?` | when the entry was added (set by the storage) [EN] |
+| updated | `datetime?` | when its content last changed (set by the storage) [EN] |
 
-**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), Создание и изменение фичи (запись), События и потоки (чтение), Вызовы и workflow (чтение), Матрица «сущность × действие» (чтение), Create and edit a stream [EN] (чтение), Перевод содержимого каталога (запись), Несвязанные фичи (чтение), Read the catalog through MCP [EN] (чтение), Работа с изменениями через MCP (чтение), Move functions/ folders to features/ [EN] (запись), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), Link code to features [EN] (запись), Проверка изменений (чтение), Show what a change affects [EN] (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Validate the catalog [EN] (чтение)
+**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), Показ дат добавления и изменения (чтение), Простановка дат добавления и изменения (запись), Создание и изменение фичи (запись), События и потоки (чтение), Вызовы и workflow (чтение), Матрица «сущность × действие» (чтение), Create and edit a stream [EN] (чтение), Перевод содержимого каталога (запись), Несвязанные фичи (чтение), Read the catalog through MCP [EN] (чтение), Работа с изменениями через MCP (чтение), Move functions/ folders to features/ [EN] (запись), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), Link code to features [EN] (запись), Проверка изменений (чтение), Show what a change affects [EN] (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Validate the catalog [EN] (чтение)
 
 ### Acceptance criterion [EN] (`feature.acceptance`)
 
@@ -1734,6 +1788,8 @@ A goal of the product [EN]
 
 *реализовано* · хранимая сущность · Компонент: Core package
 
+Задачи: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+
 Поток ценности от стартового события до результата, по этапам: streams/<context>.<name>.yml
 
 | Поле | Тип | Описание |
@@ -1748,8 +1804,10 @@ A goal of the product [EN]
 | stages | `stream.stage[]` — Этап потока |  |
 | tickets | `string[]` |  |
 | i18n | `translation[]` — Перевод |  |
+| created | `datetime?` | when the entry was added (set by the storage) [EN] |
+| updated | `datetime?` | when its content last changed (set by the storage) [EN] |
 
-**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), События и потоки (чтение), Create and edit a stream [EN] (запись), Перевод содержимого каталога (запись), Работа с изменениями через MCP (чтение), Generate the agent spec bundle [EN] (чтение), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), ТЗ для людей (чтение), Проверка изменений (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение)
+**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), Показ дат добавления и изменения (чтение), Простановка дат добавления и изменения (запись), События и потоки (чтение), Create and edit a stream [EN] (запись), Перевод содержимого каталога (запись), Работа с изменениями через MCP (чтение), Generate the agent spec bundle [EN] (чтение), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), ТЗ для людей (чтение), Проверка изменений (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение)
 
 ### KPI потока (`stream.kpi`)
 
@@ -1817,6 +1875,8 @@ A problem of the model found by validation (not stored; computed) [EN]
 
 *реализовано* · хранимая сущность · Компонент: Core package
 
+Задачи: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+
 An ordered sequence of features: workflows/<key>.yml [EN]
 
 | Поле | Тип | Описание |
@@ -1829,8 +1889,10 @@ An ordered sequence of features: workflows/<key>.yml [EN]
 | description | `text?` |  |
 | tickets | `string[]` |  |
 | i18n | `translation[]` — Перевод |  |
+| created | `datetime?` | when the entry was added (set by the storage) [EN] |
+| updated | `datetime?` | when its content last changed (set by the storage) [EN] |
 
-**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), События и потоки (чтение), Create and edit a stream [EN] (чтение), Перевод содержимого каталога (запись), Создание и изменение процесса (запись), Read the catalog through MCP [EN] (чтение), Работа с изменениями через MCP (чтение), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), Проверка изменений (чтение), Show what a change affects [EN] (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Validate the catalog [EN] (чтение)
+**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), Показ дат добавления и изменения (чтение), Простановка дат добавления и изменения (запись), События и потоки (чтение), Create and edit a stream [EN] (чтение), Перевод содержимого каталога (запись), Создание и изменение процесса (запись), Read the catalog through MCP [EN] (чтение), Работа с изменениями через MCP (чтение), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), Проверка изменений (чтение), Show what a change affects [EN] (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Validate the catalog [EN] (чтение)
 
 ## 4. Процессы
 

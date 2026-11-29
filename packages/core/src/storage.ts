@@ -10,6 +10,7 @@ import { readProject, type ProjectModel } from './project/model';
 import { loadOpenApiSpec } from './interfaces/openapi';
 import { operationKey } from './validation/design';
 import { stampTranslations } from './i18n';
+import { stampDates, withoutDates } from './repository/dates';
 import { catalogSchemas, changeSchema } from './validation/schemas';
 
 /** Store table of each validated catalog kind */
@@ -417,7 +418,9 @@ class FunctionStorage {
 
   async saveFeature(data: Feature, targetRoot?: string) {
     // translations get the fingerprint of the primary text they were made from (PRODUCTCREATOR-37)
-    const result = await this.featureRepo.save(stampTranslations(this.getFeatureById(data.id), data, catalogSchemas.feature), targetRoot!);
+    // dates: created / updated are the storage's (PRODUCTCREATOR-59)
+    const previous = this.getFeatureById(data.id);
+    const result = await this.featureRepo.save(stampDates(previous, stampTranslations(previous, data, catalogSchemas.feature)), targetRoot!);
     if (result.success) {
       this.buildEdges();
       this.indexEvents();
@@ -467,7 +470,8 @@ class FunctionStorage {
   }
 
   async saveWorkflow(data: Workflow, targetRoot?: string) {
-    return await this.workflowRepo.save(stampTranslations(this.getWorkflowById(data.workflow), data, catalogSchemas.workflow), targetRoot!);
+    const previous = this.getWorkflowById(data.workflow);
+    return await this.workflowRepo.save(stampDates(previous, stampTranslations(previous, data, catalogSchemas.workflow)), targetRoot!);
   }
 
   // Streams
@@ -499,10 +503,12 @@ class FunctionStorage {
     const previous = this.getChangeById(data.change);
     const entries = data.entries.map((entry) => {
       if (entry.op === 'delete' || !entry.data || !(entry.kind in catalogSchemas)) return entry;
+      // a proposed version carries no dates: implementing the change stamps the entry (PRODUCTCREATOR-59)
+      entry = { ...entry, data: withoutDates(entry.data) };
       const before = previous?.entries.find((e) => e.kind === entry.kind && e.id === entry.id)?.data ?? this.getEntry(entry.kind, entry.id);
       return { ...entry, data: stampTranslations(before ?? null, entry.data, catalogSchemas[entry.kind]) as Record<string, unknown> };
     });
-    return await this.changeRepo.save(stampTranslations(previous, { ...data, entries }, changeSchema), targetRoot);
+    return await this.changeRepo.save(stampDates(previous, stampTranslations(previous, { ...data, entries }, changeSchema)), targetRoot);
   }
 
   deleteChange(id: string): boolean {
@@ -510,7 +516,8 @@ class FunctionStorage {
   }
 
   async saveStream(data: Stream, targetRoot?: string) {
-    return await this.streamRepo.save(stampTranslations(this.getStreamById(data.stream), data, catalogSchemas.stream), targetRoot!);
+    const previous = this.getStreamById(data.stream);
+    return await this.streamRepo.save(stampDates(previous, stampTranslations(previous, data, catalogSchemas.stream)), targetRoot!);
   }
 
   // Business Objects
@@ -523,7 +530,8 @@ class FunctionStorage {
   }
 
   async saveBusinessObject(data: BusinessObject, targetRoot?: string) {
-    return await this.businessObjectRepo.save(stampTranslations(this.getBusinessObjectById(data.id), data, catalogSchemas.business_object), targetRoot!);
+    const previous = this.getBusinessObjectById(data.id);
+    return await this.businessObjectRepo.save(stampDates(previous, stampTranslations(previous, data, catalogSchemas.business_object)), targetRoot!);
   }
 
   /** Component (app) id of a catalog file */

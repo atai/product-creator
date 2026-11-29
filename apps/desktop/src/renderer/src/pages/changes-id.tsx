@@ -106,7 +106,7 @@ export default function ChangePage() {
           )}
           {c.lifecycle === 'approved' && (
             <>
-              <button disabled={busy} className={`${button} bg-accent text-on hover:bg-accent-hover`} onClick={() => act('/api/implement-change', { id })}>
+              <button disabled={busy} className={`${button} bg-accent text-on hover:bg-accent-hover`} onClick={() => window.confirm(t('changes.implementConfirm', { count: c.entries.length })) && act('/api/implement-change', { id })}>
                 {t('changes.implement')}
               </button>
               <button disabled={busy} className={`${button} border border-border-strong bg-surface text-fg`} onClick={() => act('/api/change-lifecycle', { id, lifecycle: 'draft' })}>

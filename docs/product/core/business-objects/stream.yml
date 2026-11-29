@@ -1,8 +1,9 @@
 id: stream
 name: Stream
-description: 'A value stream from a start event to an outcome, in stages: streams/<context>.<name>.yml'
 owner: atai
 lifecycle: implemented
+description: 'A value stream from a start event to an outcome, in stages: streams/<context>.<name>.yml'
+active: true
 fields:
   - name: stream
     type: string
@@ -25,6 +26,13 @@ fields:
     type: string[]
   - name: i18n
     type: translation[]
+  - name: created
+    type: datetime?
+    description: when the entry was added (set by the storage)
+  - name: updated
+    type: datetime?
+    description: when its content last changed (set by the storage)
+tables: []
 i18n:
   ru:
     name: Поток
@@ -32,3 +40,5 @@ i18n:
     _source:
       name: 1eec3071
       description: ed2745d9
+tickets:
+  - PRODUCTCREATOR-59

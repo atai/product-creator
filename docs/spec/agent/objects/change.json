@@ -41,10 +41,21 @@
       {
         "name": "i18n",
         "type": "translation[]"
+      },
+      {
+        "name": "created",
+        "type": "datetime?",
+        "description": "when the entry was added (set by the storage)"
+      },
+      {
+        "name": "updated",
+        "type": "datetime?",
+        "description": "when its content last changed (set by the storage)"
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-44"
+      "PRODUCTCREATOR-44",
+      "PRODUCTCREATOR-59"
     ],
     "i18n": {
       "ru": {
@@ -68,6 +79,10 @@
     },
     {
       "id": "catalog.change.review",
+      "access": "write"
+    },
+    {
+      "id": "catalog.entry.stamp",
       "access": "write"
     },
     {

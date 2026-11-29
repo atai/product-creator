@@ -39,6 +39,18 @@ function actorNames(spec: SpecModel, ids: string[] | undefined): string {
   return (ids ?? []).map((id) => names.get(id) ?? id).join(', ');
 }
 
+/** `added 2026-11-29 08:00 UTC · changed …` of an entry with dates (PRODUCTCREATOR-59) */
+function dateParts(m: Messages, data: { created?: string; updated?: string }): string[] {
+  const show = (iso: string) => `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
+  const parts: string[] = [];
+  if (data.created) parts.push(`${m.addedAt} ${show(data.created)}`);
+  if (data.updated && data.updated !== data.created) parts.push(`${m.changedAt} ${show(data.updated)}`);
+  return parts;
+}
+
+/** Lists shown for a new entry of a change: what is to be agreed */
+const NEW_ENTRY_LISTS = new Set(['requirements', 'acceptance', 'decisions', 'constraints', 'open_questions', 'stages', 'kpis', 'fields']);
+
 /** GitHub-style anchor of a heading: lower case, punctuation dropped, spaces → hyphens */
 export function headingAnchor(text: string): string {
   return text
@@ -63,7 +75,7 @@ function changeHeading(spec: SpecModel, id: string): string {
 function featureSection(spec: SpecModel, m: Messages, entry: SpecFeature): string[] {
   const f = forAudience(entry.data, featureSchema, 'human') as Partial<Feature>;
   const out: string[] = ['', `#### ${cell(f.name)} (\`${entry.data.id}\`)`, ''];
-  const meta = [`*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle}*`, `${m.component}: ${entry.component.name}`];
+  const meta = [`*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle}*`, `${m.component}: ${entry.component.name}`, ...dateParts(m, entry.data)];
   if (f.tickets?.length) meta.push(`${m.tickets}: ${tickets(spec, f.tickets)}`);
   out.push(meta.join(' · '));
   out.push(...pendingLines(spec, m, 'feature', entry.data.id));
@@ -190,7 +202,7 @@ export function renderHuman(spec: SpecModel, m: Messages): string {
   if (dataDiagram) out.push('', `### ${m.dataDiagram}`, '', dataDiagram, '', `*${m.dataLegend}*`);
   for (const entry of spec.objects) {
     const o = forAudience(entry.data, businessObjectSchema, 'human') as Partial<BusinessObject>;
-    out.push('', `### ${cell(o.name)} (\`${entry.data.id}\`)`, '', `*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle}* · ${m.objectKind[kindOf(entry.data)]} · ${m.component}: ${entry.component.name}`);
+    out.push('', `### ${cell(o.name)} (\`${entry.data.id}\`)`, '', [`*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle}*`, m.objectKind[kindOf(entry.data)], `${m.component}: ${entry.component.name}`, ...dateParts(m, entry.data)].join(' · '));
     out.push(...pendingLines(spec, m, 'business_object', entry.data.id));
     if (o.computedBy?.length) out.push('', `**${m.computedBy}:** ${o.computedBy.map((id) => `${featureName.get(id) ?? id} (\`${id}\`)`).join(', ')}`);
     if (o.tickets?.length) out.push('', `${m.tickets}: ${tickets(spec, o.tickets)}`);
@@ -207,7 +219,7 @@ export function renderHuman(spec: SpecModel, m: Messages): string {
   h2(m.workflows);
   for (const entry of spec.workflows) {
     const w = forAudience(entry.data, workflowSchema, 'human') as Partial<Workflow>;
-    out.push('', `### ${cell(w.name ?? entry.data.workflow)} (\`${entry.data.workflow}\`)`, '', `*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle ?? '?'}*`);
+    out.push('', `### ${cell(w.name ?? entry.data.workflow)} (\`${entry.data.workflow}\`)`, '', [`*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle ?? '?'}*`, ...dateParts(m, entry.data)].join(' · '));
     out.push(...pendingLines(spec, m, 'workflow', entry.data.workflow));
     if (w.tickets?.length) out.push('', `${m.tickets}: ${tickets(spec, w.tickets)}`);
     if (w.description) out.push('', w.description);
@@ -228,7 +240,7 @@ export function renderHuman(spec: SpecModel, m: Messages): string {
   const performer = new Map([...(p.actors ?? []).map((a) => [a.id, a.name] as const), ...(p.systems ?? []).map((x) => [x.id, x.name] as const)]);
   for (const entry of spec.streams) {
     const st = forAudience(entry.data, streamSchema, 'human') as Partial<Stream>;
-    const meta = [`*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle ?? '?'}*`, `${m.component}: ${entry.component.name}`];
+    const meta = [`*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle ?? '?'}*`, `${m.component}: ${entry.component.name}`, ...dateParts(m, entry.data)];
     if (st.tickets?.length) meta.push(`${m.tickets}: ${tickets(spec, st.tickets)}`);
     out.push('', `### ${cell(st.name ?? entry.data.stream)} (\`${entry.data.stream}\`)`, '', meta.join(' · '));
     out.push(...pendingLines(spec, m, 'stream', entry.data.stream));
@@ -260,7 +272,7 @@ export function renderHuman(spec: SpecModel, m: Messages): string {
     out.push('', `*${m.changesNote}*`);
     const label = (field: string) => `\`${field}\``;
     for (const c of spec.changes) {
-      const meta = [`*${m.lifecycle[c.data.lifecycle as keyof typeof m.lifecycle] ?? c.data.lifecycle}*`, `${m.component}: ${c.component.name}`];
+      const meta = [`*${m.lifecycle[c.data.lifecycle as keyof typeof m.lifecycle] ?? c.data.lifecycle}*`, `${m.component}: ${c.component.name}`, ...dateParts(m, c.data)];
       if (c.data.tickets?.length) meta.push(`${m.tickets}: ${tickets(spec, c.data.tickets)}`);
       out.push('', `### ${cell(changeHeading(spec, c.data.change))}`, '', meta.join(' · '));
       if (c.data.description) out.push('', c.data.description);
@@ -269,8 +281,12 @@ export function renderHuman(spec: SpecModel, m: Messages): string {
         const state = e.op === 'delete' ? m.entryRemoved : e.isNew ? m.entryNew : m.entryChanged;
         out.push('', `**${m.entryKind[e.kind]} ${cell(name)}** (\`${e.id}\`) — ${state}`);
         if (e.stale) out.push('', `> ${m.staleEntry}`);
-        if (e.op === 'delete' || e.isNew) {
-          if (e.isNew && e.proposed?.description) out.push('', cell(String(e.proposed.description)));
+        if (e.op === 'delete') continue;
+        if (e.isNew) {
+          // a new entry: its description and the items to agree on (requirements, acceptance, decisions, stages, fields)
+          if (e.proposed?.description) out.push('', cell(String(e.proposed.description)));
+          const items = e.diff.added.filter((d) => d.key && NEW_ENTRY_LISTS.has(d.field));
+          if (items.length) out.push('', ...items.map((d) => `- ${label(d.field)} **${cell(d.key)}** ${cell(d.text)}`));
           continue;
         }
         const lines = [

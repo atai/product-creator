@@ -11,7 +11,8 @@ What is in it
 
 #. *Product*: description, vision, goals, actors, external systems, the diagram *Events and streams* and
    the glossary (``product-creator.yml``, see :doc:`projects-and-services`).
-#. *Features* in ``approved``, ``implemented`` and ``deprecated``, grouped by bounded context, with
+#. *Features* in ``approved``, ``implemented`` and ``deprecated``, grouped by bounded context (the meta line of
+   every entry has its status, component, tickets and the dates it was added and changed), with
    requirements, acceptance criteria, constraints, decisions, open questions, business objects and
    tickets (linked to the tracker).
 #. *Data*: the diagram *Data flow*, then the business objects with their fields and the features that use

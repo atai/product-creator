@@ -96,6 +96,33 @@ enforce them come with the design checks (`PRODUCTCREATOR-34
      - Gone from the code, kept for history
      - Nothing may reference it. Left out of specs, the graph and the matrix.
 
+.. _entry-dates:
+
+Dates of entries
+~~~~~~~~~~~~~~~~
+
+Features, business objects, workflows, streams and changes carry ``created`` (when the entry was added) and
+``updated`` (when its content last changed), as ISO 8601 date-time in UTC (`PRODUCTCREATOR-59
+<https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59>`_):
+
+.. code-block:: yaml
+
+   created: 2026-11-28T17:46:42Z
+   updated: 2026-11-29T08:00:00Z
+
+* The storage sets them on every save — from the app, MCP, ``apply_plan`` and implemented changes. Values
+  sent by a client are ignored; a save that changes nothing keeps both dates.
+* Entries saved before the dates existed have none until their next change (no backfill from git).
+* Proposed versions in a change carry no dates; implementing the change stamps the entries. Dates are not
+  part of the difference of a change and never make it stale.
+* Entry pages show *Added* and *Changed* (local time); lists can be sorted by the last change. The spec
+  shows both in the meta line of an entry; the agent bundle carries the fields.
+
+.. note::
+
+   Editing the YAML by hand, outside the app, does not update the dates: the catalog is meant to be edited
+   through Product Creator (the app or MCP).
+
 .. _changes:
 
 Changes of existing entries

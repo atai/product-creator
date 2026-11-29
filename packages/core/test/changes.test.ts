@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import yaml from 'js-yaml';
 import { openProject, toStorageEntities, updateProject, PROJECT_FILE, type ProjectModel } from '../src/project/model';
 import { configureStorage, getStorage, resetStorage } from '../src/storage';
@@ -210,5 +210,68 @@ describe('changes in the spec (spec.change.render)', () => {
     expect(d.added).toEqual([{ field: 'requirements', key: 'R3', text: 'three' }, { field: 'emits', key: 'y' }]);
     expect(d.removed).toEqual([{ field: 'requirements', key: 'R2', text: 'two' }]);
     expect(d.changed).toEqual([{ field: 'name', from: 'A', to: 'B' }, { field: 'requirements', key: 'R1', from: 'one', to: 'one!' }]);
+  });
+});
+
+// PRODUCTCREATOR-59, catalog.entry.stamp
+describe('creation and change dates (catalog.entry.stamp)', () => {
+  const at = (iso: string) => vi.setSystemTime(new Date(iso));
+  beforeEach(() => vi.useFakeTimers({ toFake: ['Date'] }));
+  afterEach(() => vi.useRealTimers());
+
+  it('A1 (R1–R3): a new entry gets both dates; an unchanged save keeps them; a change moves updated only', async () => {
+    const storage = await getStorage();
+    at('2026-11-29T08:00:00.123Z');
+    await storage.saveFeature({ ...storage.getFeatureById('orders.order.create')!, description: 'first' }, catalog);
+    let f = (await getStorage()).getFeatureById('orders.order.create')!;
+    expect(f).toMatchObject({ created: '2026-11-29T08:00:00Z', updated: '2026-11-29T08:00:00Z' });
+    at('2026-11-29T09:00:00Z');
+    await storage.saveFeature(f, catalog);
+    f = (await getStorage()).getFeatureById('orders.order.create')!;
+    expect(f).toMatchObject({ created: '2026-11-29T08:00:00Z', updated: '2026-11-29T08:00:00Z' });
+    at('2026-11-29T10:00:00Z');
+    await storage.saveFeature({ ...f, description: 'second' }, catalog);
+    f = (await getStorage()).getFeatureById('orders.order.create')!;
+    expect(f).toMatchObject({ created: '2026-11-29T08:00:00Z', updated: '2026-11-29T10:00:00Z' });
+    const yamlText = fs.readFileSync(featureFile('orders.order.create'), 'utf8');
+    expect(yamlText).toContain('created: ');
+    expect(yamlText).toMatch(/updated: '?2026-11-29T10:00:00Z'?/);
+  });
+
+  it('A2 (R4): dates sent by a plan are ignored', async () => {
+    at('2026-11-29T11:00:00Z');
+    await post('/api/apply-plan', { changes: [await proposal('orders.order.create', { description: 'planned', created: '2000-01-01T00:00:00Z', updated: '2000-01-01T00:00:00Z' })] });
+    expect((await getStorage()).getFeatureById('orders.order.create')).toMatchObject({ created: '2026-11-29T11:00:00Z', updated: '2026-11-29T11:00:00Z' });
+  });
+
+  it('A3 (R5, R6): a proposal carries no dates; implementing stamps updated and keeps created; dates are not in the diff', async () => {
+    at('2026-11-29T12:00:00Z');
+    const storage = await getStorage();
+    await storage.saveFeature({ ...storage.getFeatureById('orders.order.create')!, description: 'v1' }, catalog);
+    at('2026-11-29T13:00:00Z');
+    await post('/api/apply-plan', { change: 'PRJ-59', changes: [await proposal('orders.order.create', { description: 'v2' })] });
+    const proposed = (await getStorage()).getChangeById('PRJ-59')!.entries[0].data!;
+    expect(proposed.created).toBeUndefined();
+    expect(proposed.updated).toBeUndefined();
+    expect(entryDiff((await getStorage()).getFeatureById('orders.order.create'), proposed).changed.map((d) => d.field)).toEqual(['description']);
+    // a no-op save of the entry does not make the change stale
+    await storage.saveFeature((await getStorage()).getFeatureById('orders.order.create')!, catalog);
+    expect(changeIssues(validateModel((await getStorage()).modelSnapshot()), 'PRJ-59')).toEqual([]);
+    expect((await getStorage()).getChangeById('PRJ-59')).toMatchObject({ created: '2026-11-29T13:00:00Z' });
+    await post('/api/change-lifecycle', { id: 'PRJ-59', lifecycle: 'approved' });
+    at('2026-11-29T14:00:00Z');
+    expect((await post('/api/implement-change', { id: 'PRJ-59' })).status).toBe(200);
+    expect((await getStorage()).getFeatureById('orders.order.create')).toMatchObject({ description: 'v2', created: '2026-11-29T12:00:00Z', updated: '2026-11-29T14:00:00Z' });
+  });
+
+  it('spec.document.render A4, spec.bundle.generate A4: the human spec shows the dates, the agent chunk carries them', async () => {
+    at('2026-11-29T08:00:00Z');
+    const storage = await getStorage();
+    await storage.saveFeature({ ...storage.getFeatureById('orders.order.create')!, description: 'first' }, catalog);
+    at('2026-11-29T10:30:00Z');
+    await storage.saveFeature({ ...(await getStorage()).getFeatureById('orders.order.create')!, description: 'second' }, catalog);
+    const files = generateSpec(project, (await getStorage()).modelSnapshot(), { languages: ['en'] }).files;
+    expect(files['en/spec.md']).toContain('added 2026-11-29 08:00 UTC · changed 2026-11-29 10:30 UTC');
+    expect(JSON.parse(files['agent/features/orders.order.create.json']).feature).toMatchObject({ created: '2026-11-29T08:00:00Z', updated: '2026-11-29T10:30:00Z' });
   });
 });

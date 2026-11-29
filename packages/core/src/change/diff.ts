@@ -5,7 +5,7 @@
  * Lists of items with an id (requirements R1…, acceptance, decisions, stages ST1…, KPIs) or a name (fields of an
  * object) are compared item by item; lists of values (emits, consumes, calls, steps, tickets, actors) as sets;
  * object references of a feature by object id; everything else as a whole value. Translations (i18n) are left
- * out: they follow the texts.
+ * out: they follow the texts; so are the dates created / updated.
  */
 export interface DiffItem {
   /** Field of the entry, e.g. requirements, emits, description */
@@ -27,7 +27,8 @@ export interface EntryDiff {
   changed: ChangedItem[];
 }
 
-const SKIP = new Set(['i18n']);
+// translations follow the texts; dates follow the content (PRODUCTCREATOR-59)
+const SKIP = new Set(['i18n', 'created', 'updated']);
 type Rec = Record<string, unknown>;
 const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -74,11 +75,17 @@ export function entryDiff(current: unknown, proposed: unknown): EntryDiff {
     if (listA && listB && [...listA, ...listB].every((x) => keyOf(x) !== null)) {
       const mapA = new Map(listA.map((x) => [keyOf(x) as string, x]));
       const mapB = new Map(listB.map((x) => [keyOf(x) as string, x]));
+      // the text of an item is what it says besides its key (a field: its type and description)
+      const textOf = (x: unknown, key: string) => {
+        const text = shortText(x);
+        if (text !== key || !isRec(x)) return text;
+        return shortText([x.type, x.description].filter((v) => typeof v === 'string' && v).join(' — '));
+      };
       for (const [key, x] of mapB) {
-        if (!mapA.has(key)) diff.added.push({ field, key, text: shortText(x) });
+        if (!mapA.has(key)) diff.added.push({ field, key, text: textOf(x, key) });
         else if (!same(mapA.get(key), x)) diff.changed.push({ field, key, from: shortText(mapA.get(key)), to: shortText(x) });
       }
-      for (const [key, x] of mapA) if (!mapB.has(key)) diff.removed.push({ field, key, text: shortText(x) });
+      for (const [key, x] of mapA) if (!mapB.has(key)) diff.removed.push({ field, key, text: textOf(x, key) });
       continue;
     }
     if (listA && listB && [...listA, ...listB].every((x) => typeof x !== 'object')) {

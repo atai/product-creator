@@ -10,6 +10,7 @@ import ImpactPanel from '@/components/ImpactPanel';
 import FeatureSpecView, { FeatureLinksView } from '../components/FeatureSpecView';
 import LifecycleBadge from '../components/LifecycleBadge';
 import PendingChanges from '@/components/PendingChanges';
+import EntryDates from '@/components/EntryDates';
 import { t } from '@/i18n';
 import featureSchema from '@pc/core/schema/feature.schema.json';
 import { localize } from '@pc/core/i18n/text';
@@ -83,6 +84,7 @@ export default function FeatureDetail() {
                   <FormHelpHint hintKey="featureDetail" />
                 </div>
                 <p className="text-muted mt-1">{feature.id}</p>
+                <EntryDates entry={feature} className="mt-1" />
               </div>
               <button
                 onClick={() => setEditMode(true)}

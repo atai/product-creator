@@ -8,6 +8,7 @@ import { createHash } from 'crypto';
 import type { Change, ChangeEntry, ChangeEntryKind } from '../types';
 import { idOf, type CatalogModel, type ModelEntry } from '../validation/model';
 import { applyPlan, type PlanChange } from '../validation/plan';
+import { withoutDates } from '../repository/dates';
 
 /** A change is live (checked, applied to the planned model) while it is a draft or approved */
 export const isLive = (c: Change) => c.lifecycle === 'draft' || c.lifecycle === 'approved';
@@ -24,9 +25,12 @@ function canonical(value: unknown): string {
   return JSON.stringify(value);
 }
 
-/** Fingerprint of an entry as it is stored; `base` of a change entry is the fingerprint when it was proposed */
+/**
+ * Fingerprint of an entry as it is stored; `base` of a change entry is the fingerprint when it was proposed.
+ * Dates are left out: they follow the content and must not make a change stale (PRODUCTCREATOR-59).
+ */
 export function entryFingerprint(data: unknown): string {
-  return createHash('sha256').update(canonical(data)).digest('hex').slice(0, 12);
+  return createHash('sha256').update(canonical(withoutDates(data))).digest('hex').slice(0, 12);
 }
 
 const list = (model: CatalogModel, kind: ChangeEntryKind): ModelEntry<unknown>[] =>

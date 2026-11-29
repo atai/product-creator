@@ -1,16 +1,20 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Stream } from '@pc/core/types';
 import { useEntityList } from '@/hooks/useEntityList';
 import CatalogPageLayout from '@/components/CatalogPageLayout';
+import { byUpdated, ChangedHeader, formatDate } from '@/components/EntryDates';
 import { t } from '@/i18n';
 import LifecycleBadge from '@/components/LifecycleBadge';
 
 export default function StreamsPage() {
   const searchParams = useSearchParams();
   const selectedApp = searchParams.get('app') || '';
+  // Changed column: newest first when on (PRODUCTCREATOR-59)
+  const [sortChanged, setSortChanged] = useState(false);
 
   // Refactored to use generic hook - eliminates duplication
   const {
@@ -76,6 +80,7 @@ export default function StreamsPage() {
                 <th className="px-6 py-3 text-left text-xs font-medium text-meta uppercase tracking-wider">
                   {t('streams.colLifecycle')}
                 </th>
+                <ChangedHeader sorted={sortChanged} onToggle={() => setSortChanged((v) => !v)} />
                 <th className="px-6 py-3 text-left text-xs font-medium text-meta uppercase tracking-wider">
                   {t('streams.colGoal')}
                 </th>
@@ -91,7 +96,7 @@ export default function StreamsPage() {
               </tr>
             </thead>
             <tbody className="bg-surface divide-y divide-border">
-              {filteredStreams.map((stream) => (
+              {(sortChanged ? byUpdated(filteredStreams) : filteredStreams).map((stream) => (
                 <tr key={stream.stream} className="hover:bg-bg">
                   <td className="px-6 py-4 whitespace-nowrap">
                     <Link
@@ -107,6 +112,7 @@ export default function StreamsPage() {
                   <td className="px-6 py-4 whitespace-nowrap">
                     {stream.lifecycle ? <LifecycleBadge lifecycle={stream.lifecycle} /> : <span className="text-xs text-danger">{t('workflows.missing')}</span>}
                   </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-meta">{formatDate(stream.updated)}</td>
                   <td className="px-6 py-4">
                     <div className="text-sm text-muted max-w-md truncate">
                       {stream.goal}

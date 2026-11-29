@@ -123,7 +123,7 @@ flowchart TB
 
 *Rounded: feature · hexagon: external system · parallelogram: service · flag: event nobody emits or consumes · arrow: event · dotted line: work of a stream stage · dashed: draft · red: has problems*
 
-*40 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
+*42 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
 
 ### Glossary
 
@@ -393,6 +393,58 @@ One diagram page with modes, each answering one question: events and streams, da
 - **D1** Settings of the diagram (mode, filters, focus, zoom) are saved by the screen state of PRODUCTCREATOR-50 — One place for screen state of all pages (2026-11-29)
 
 **Business objects:** `feature` (read), `workflow` (read), `stream` (read), `project` (read), `business_object` (read), `validation_issue` (read)
+
+#### Show creation and change dates (`catalog.entry_date.show`)
+
+*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+
+The app shows when an entry was added and changed: on the entry page, and as a sortable column of the lists.
+
+**Actors:** Product owner, Developer
+
+**Requirements**
+
+- **R1** Feature, workflow and stream pages and the expanded object row show Added and Changed, read only, in the local time of the user
+- **R2** The lists of features, business objects, workflows and streams have a Changed column and can be sorted by it, newest first
+- **R3** An entry without dates (saved before the dates existed) shows a dash
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R3): The page of a saved feature shows both dates; an older entry shows a dash
+- **A2** (covers R2): Sorting the feature list by Changed puts the last edited feature on top
+
+**Business objects:** `feature` (read), `business_object` (read), `workflow` (read), `stream` (read)
+
+#### Stamp creation and change dates (`catalog.entry.stamp`)
+
+*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+
+Every catalog entry carries when it was added and when its content last changed. The storage sets both on save, the one place every write goes through, so the app, MCP, plans and implemented changes stamp them the same way.
+
+**Actors:** Product owner, Developer, AI agent
+
+**Requirements**
+
+- **R1** Features, business objects, workflows, streams and changes have created and updated: ISO 8601 date-time in UTC (2026-11-28T17:46:42Z)
+- **R2** created is set when an entry is saved for the first time and is kept afterwards, also when the entry moves to another component
+- **R3** updated is set when the content changed; a save that changes nothing keeps the file and its dates as they are
+- **R4** created and updated sent by a client (form, MCP, plan) are ignored: the storage owns them
+- **R5** Proposed versions in a change carry no dates; implementing the change stamps the entries it writes; the change itself has its own created and updated
+- **R6** Dates are not part of the difference of a change and do not make a change stale
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2, R3): Saving a new feature stamps both dates; saving it again unchanged keeps them; changing its description moves updated only
+- **A2** (covers R4): A plan with other dates writes the storage dates
+- **A3** (covers R5, R6): A change proposes an entry without dates; after implementing, the entry has a new updated and its old created; the change diff shows no date fields
+
+**Decisions**
+
+- **D1** Date-time in UTC, not only the date — The order of edits within a day stays visible and sorting is exact (2026-11-29)
+- **D2** No backfill from git: entries get dates from their first save after this lands (product owner, 2026-11-29) — Decided by the product owner (2026-11-29)
+- **D3** Hand edits of the YAML outside the app do not update the dates; documented as a limitation — The catalog is edited through PC; checking against git would need git in every check (2026-11-29)
+
+**Business objects:** `feature` (write), `business_object` (write), `workflow` (write), `stream` (write), `change` (write)
 
 #### Create and edit a feature (`catalog.feature.edit`)
 
@@ -954,7 +1006,7 @@ Opens one or several project folders: from the command line, from the current fo
 
 #### Generate the agent spec bundle (`spec.bundle.generate`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43)
+*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
 
 Manifest and small chunks per feature, component and interface group, with ids, contracts, objects, acceptance with verify and code anchors.
 
@@ -965,12 +1017,14 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 - **R1** Unresolved validation issues are part of the bundle next to the affected feature
 - **R2** Fields marked x-audience: human are left out
 - **R3** The agent bundle has streams/<id>.json with the stages and the features, workflows and systems they name
+- **R4** Chunks of entries carry created and updated
 
 **Acceptance criteria**
 
 - **A1** (covers R1, R2): The manifest lists entries with their issues; chunks carry agent fields only, with resolved objects
 - **A2** (covers R1): An agent reads the manifest and one chunk through MCP get_spec
 - **A3** (covers R3): The manifest lists stream chunks; get_spec returns one
+- **A4** (covers R4): A feature chunk has created and updated
 
 **Decisions**
 
@@ -1032,7 +1086,7 @@ The spec carries the diagrams: the human spec in every language gets the events-
 
 #### Render the spec for people (`spec.document.render`)
 
-*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43)
+*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
 
 The Doc page renders the human spec (ТЗ) from the model, per project language, and writes it as Markdown. HTML/PDF export belongs to PRODUCTCREATOR-19.
 
@@ -1046,12 +1100,14 @@ The Doc page renders the human spec (ТЗ) from the model, per project language,
 - **R4** The spec is shown in every project language; untranslated text is marked with the primary language
 - **R5** The human spec has a Streams section: goal, KPIs and a stage table with events in and out, features, workflows and performers, and the problems of the stream
 - **R6** Removed streams are left out; draft ones are marked
+- **R7** The meta line of every entry shows when it was added and changed
 
 **Acceptance criteria**
 
 - **A1** (covers R1, R2, R3): The human view says Not ready on top when the model has errors, shows problems next to the entry and leaves out agent fields
 - **A2** (covers R4): A spec is written per project language with untranslated text marked
 - **A3** (covers R5, R6): The human spec renders a stream with its stages in en and ru
+- **A4** (covers R7): The human spec shows Added and Changed of an entry with dates
 
 **Decisions**
 
@@ -1314,57 +1370,45 @@ Every save (UI, MCP) is checked before and after the change; it is rejected only
 ```mermaid
 flowchart TB
   n1("Edit the app settings")
-  n2("Implement a change")
-  n3("Plan a change of existing entries")
-  n4("Review and approve a change")
-  n5("Build the diagram data of a mode")
-  n6("Show the catalog diagram in modes")
-  n7("Show the problems of the catalog")
-  n8("Show unlinked features")
-  n9("Generate OpenAPI specs")
-  n10("List interface operations")
-  n11("Log agent actions")
-  n12("Work with changes through MCP")
-  n13("Reach the app remotely through the relay")
-  n14("Serve MCP to local agents")
-  n15("Edit projects, services and libraries")
-  n16("Import services and libraries on first open")
-  n17("Changes in the spec")
-  n18("Link code to features")
-  n19("Check changes")
-  n20[("Business object (19)")]
-  n21[("Feature (23)")]
-  n22[("Project (14)")]
-  n23[("Stream (16)")]
-  n24[("Workflow (18)")]
-  n25[("Action log entry")]
-  n26[("Change")]
-  n27[("Code link")]
-  n28[("Component")]
-  n29[("Interface operation")]
-  n30[("MCP settings")]
-  n31[("Validation issue")]
-  n25 -.-> n1
-  n26 -.-> n17
-  n26 -.-> n19
-  n27 -.-> n18
-  n28 -.-> n9
-  n29 -.-> n10
-  n30 -.-> n13
-  n30 -.-> n14
-  n31 -.-> n5
-  n31 -.-> n6
-  n31 -.-> n7
-  n31 -.-> n8
-  n1 ==> n30
-  n2 ==> n26
-  n3 ==> n26
-  n4 ==> n26
-  n11 ==> n25
-  n12 ==> n26
-  n15 ==> n28
-  n16 ==> n28
-  n18 ==> n27
+  n2("Build the diagram data of a mode")
+  n3("Show the catalog diagram in modes")
+  n4("Show the problems of the catalog")
+  n5("Show unlinked features")
+  n6("Generate OpenAPI specs")
+  n7("List interface operations")
+  n8("Log agent actions")
+  n9("Reach the app remotely through the relay")
+  n10("Serve MCP to local agents")
+  n11("Edit projects, services and libraries")
+  n12("Import services and libraries on first open")
+  n13("Link code to features")
+  n14[("Business object (21)")]
+  n15[("Change (7)")]
+  n16[("Feature (25)")]
+  n17[("Project (14)")]
+  n18[("Stream (18)")]
+  n19[("Workflow (20)")]
+  n20[("Action log entry")]
+  n21[("Code link")]
+  n22[("Component")]
+  n23[("Interface operation")]
+  n24[("MCP settings")]
+  n25[("Validation issue")]
+  n20 -.-> n1
+  n21 -.-> n13
+  n22 -.-> n6
+  n23 -.-> n7
+  n24 -.-> n9
+  n24 -.-> n10
+  n25 -.-> n2
+  n25 -.-> n3
+  n25 -.-> n4
+  n25 -.-> n5
+  n1 ==> n24
+  n8 ==> n20
+  n11 ==> n22
+  n12 ==> n22
+  n13 ==> n21
 ```
 
 *Thick arrow: the feature writes the object · dotted arrow: the feature reads it · (n): an object used by n features, folded*
@@ -1389,6 +1433,8 @@ One MCP tool call recorded in the action log
 
 *implemented* · stored entity · Component: Core package
 
+Tickets: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+
 A data entity of the product: business-objects/<id>.yml
 
 | Field | Type | Description |
@@ -1401,8 +1447,10 @@ A data entity of the product: business-objects/<id>.yml
 | kind | `enum<entity\|value\|computed>?` | default entity |
 | computedBy | `feature[]` — Feature | features that produce a computed object |
 | i18n | `translation[]` — Translation |  |
+| created | `datetime?` | when the entry was added (set by the storage) |
+| updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Create and edit a business object (write), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Changes in the spec (read), Diagrams in the spec (read), Import business objects from Prisma (write), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Show events and streams (read), Create and edit a business object (write), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Changes in the spec (read), Diagrams in the spec (read), Import business objects from Prisma (write), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
 
 ### Field (`business_object.field`)
 
@@ -1420,7 +1468,7 @@ A field of a business object
 
 *implemented* · stored entity · Component: Core package
 
-Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44)
+Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
 
 A planned change of the catalog: proposed versions of entries that go draft → approved → implemented together, usually one per ticket: changes/<id>.yml
 
@@ -1434,8 +1482,10 @@ A planned change of the catalog: proposed versions of entries that go draft → 
 | tickets | `string[]` |  |
 | entries | `change.entry[]` — Changed entry |  |
 | i18n | `translation[]` — Translation |  |
+| created | `datetime?` | when the entry was added (set by the storage) |
+| updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (write), Review and approve a change (write), Work with changes through MCP (write), Changes in the spec (read), Check changes (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (write), Review and approve a change (write), Stamp creation and change dates (write), Work with changes through MCP (write), Changes in the spec (read), Check changes (read)
 
 ### Changed entry (`change.entry`)
 
@@ -1493,6 +1543,8 @@ A service or library of a project; <catalog>/service.pc.yml or library.pc.yml
 
 *implemented* · stored entity · Component: Core package
 
+Tickets: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+
 A business capability: features/<context>/<entity>.<action>.yml
 
 | Field | Type | Description |
@@ -1514,8 +1566,10 @@ A business capability: features/<context>/<entity>.<action>.yml
 | tickets | `string[]` |  |
 | screens | `feature.screen[]` — Screen | screenshots for the spec |
 | i18n | `translation[]` — Translation |  |
+| created | `datetime?` | when the entry was added (set by the storage) |
+| updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Create and edit a feature (write), Show events and streams (read), Show calls and workflows (read), Show the entity × action matrix (read), Create and edit a stream (read), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Move functions/ folders to features/ (write), Changes in the spec (read), Diagrams in the spec (read), Link code to features (write), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Create and edit a feature (write), Show events and streams (read), Show calls and workflows (read), Show the entity × action matrix (read), Create and edit a stream (read), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Move functions/ folders to features/ (write), Changes in the spec (read), Diagrams in the spec (read), Link code to features (write), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
 
 ### Acceptance criterion (`feature.acceptance`)
 
@@ -1732,6 +1786,8 @@ A system outside the product that emits or consumes events (tracker, error track
 
 *implemented* · stored entity · Component: Core package
 
+Tickets: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+
 A value stream from a start event to an outcome, in stages: streams/<context>.<name>.yml
 
 | Field | Type | Description |
@@ -1746,8 +1802,10 @@ A value stream from a start event to an outcome, in stages: streams/<context>.<n
 | stages | `stream.stage[]` — Stream stage |  |
 | tickets | `string[]` |  |
 | i18n | `translation[]` — Translation |  |
+| created | `datetime?` | when the entry was added (set by the storage) |
+| updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Create and edit a stream (write), Translate the catalog content (write), Work with changes through MCP (read), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Render the spec for people (read), Check changes (read), Find unlinked features and unread objects (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Show events and streams (read), Create and edit a stream (write), Translate the catalog content (write), Work with changes through MCP (read), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Render the spec for people (read), Check changes (read), Find unlinked features and unread objects (read)
 
 ### Stream KPI (`stream.kpi`)
 
@@ -1815,6 +1873,8 @@ A problem of the model found by validation (not stored; computed)
 
 *implemented* · stored entity · Component: Core package
 
+Tickets: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+
 An ordered sequence of features: workflows/<key>.yml
 
 | Field | Type | Description |
@@ -1827,8 +1887,10 @@ An ordered sequence of features: workflows/<key>.yml
 | description | `text?` |  |
 | tickets | `string[]` |  |
 | i18n | `translation[]` — Translation |  |
+| created | `datetime?` | when the entry was added (set by the storage) |
+| updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Create and edit a stream (read), Translate the catalog content (write), Create and edit a workflow (write), Read the catalog through MCP (read), Work with changes through MCP (read), Changes in the spec (read), Diagrams in the spec (read), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Show events and streams (read), Create and edit a stream (read), Translate the catalog content (write), Create and edit a workflow (write), Read the catalog through MCP (read), Work with changes through MCP (read), Changes in the spec (read), Diagrams in the spec (read), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
 
 ## 4. Workflows
 

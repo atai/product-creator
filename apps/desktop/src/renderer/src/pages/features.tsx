@@ -7,6 +7,7 @@ import Fuse from 'fuse.js';
 import { LIFECYCLES, Feature } from '@pc/core/types';
 import CatalogPageLayout from '@/components/CatalogPageLayout';
 import LifecycleBadge from '../components/LifecycleBadge';
+import { byUpdated, formatDate } from '@/components/EntryDates';
 import { t } from '@/i18n';
 
 export default function FeaturesPage() {
@@ -20,6 +21,8 @@ export default function FeaturesPage() {
     lifecycle: '',
   });
   const [loading, setLoading] = useState(true);
+  // order of the list: as loaded, or the last changed first (PRODUCTCREATOR-59)
+  const [sortBy, setSortBy] = useState<'default' | 'changed'>('default');
 
   useEffect(() => {
     // Load functions with app filter from URL
@@ -62,8 +65,8 @@ export default function FeaturesPage() {
       result = fuse.search(search).map((r) => r.item);
     }
 
-    setFilteredFunctions(result);
-  }, [search, filters, functions]);
+    setFilteredFunctions(sortBy === 'changed' ? byUpdated(result) : result);
+  }, [search, filters, functions, sortBy]);
 
   const uniqueContexts = Array.from(new Set(functions.map((f) => f.bounded_context)));
   const uniqueOwners = Array.from(new Set(functions.map((f) => f.owner)));
@@ -139,6 +142,16 @@ export default function FeaturesPage() {
                 </option>
               ))}
             </select>
+
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value === 'changed' ? 'changed' : 'default')}
+              className="px-4 py-2 border border-border-strong rounded bg-surface text-fg"
+              aria-label={t('dates.sortLabel')}
+            >
+              <option value="default">{t('dates.sortDefault')}</option>
+              <option value="changed">{t('dates.sortChanged')}</option>
+            </select>
           </div>
         </div>
       }
@@ -160,7 +173,12 @@ export default function FeaturesPage() {
                     <p className="text-sm text-muted">{func.id}</p>
                     <p className="text-sm text-meta mt-1">{func.description}</p>
                   </div>
-                  <LifecycleBadge lifecycle={func.lifecycle} />
+                  <div className="flex flex-col items-end gap-1">
+                    <LifecycleBadge lifecycle={func.lifecycle} />
+                    <span className="text-xs text-meta whitespace-nowrap" title={t('dates.changed')}>
+                      {formatDate(func.updated)}
+                    </span>
+                  </div>
                 </div>
               </Link>
             ))}

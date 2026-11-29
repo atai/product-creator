@@ -11,7 +11,13 @@ export type Lifecycle = (typeof LIFECYCLES)[number];
  * Stored in `<catalog>/features/<bounded_context>/<entity>.<action>.yml`; the old folder `functions/` is still read.
  * The implementation in code is `source_file` (file) and `calls` (features used by that code).
  */
-export interface Feature {
+/** Creation and change dates, set by the storage (PRODUCTCREATOR-59): ISO 8601 date-time in UTC */
+export interface Dated {
+  created?: string;
+  updated?: string;
+}
+
+export interface Feature extends Dated {
   id: string;
   name: string;
   bounded_context: string;
@@ -158,7 +164,7 @@ export interface GraphEdge {
   label: string;
 }
 
-export interface Workflow {
+export interface Workflow extends Dated {
   workflow: string;
   name?: string;
   description?: string;
@@ -191,7 +197,7 @@ export interface StreamKpi {
 }
 
 /** A business process across stages (PRODUCTCREATOR-43) */
-export interface Stream {
+export interface Stream extends Dated {
   stream: string;
   name: string;
   goal: string;
@@ -221,7 +227,7 @@ export interface ChangeEntry {
 }
 
 /** A planned change of the catalog: changes/<id>.yml (PRODUCTCREATOR-44) */
-export interface Change {
+export interface Change extends Dated {
   change: string;
   name: string;
   description?: string;
@@ -250,7 +256,7 @@ export interface BusinessObjectTable {
   columns?: BusinessObjectTableColumn[];
 }
 
-export interface BusinessObject {
+export interface BusinessObject extends Dated {
   id: string;
   name: string;
   description?: string;

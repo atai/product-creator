@@ -1,0 +1,87 @@
+id: catalog.entry_date.show
+name: Show creation and change dates
+bounded_context: catalog
+entity: entry_date
+action: show
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: 'The app shows when an entry was added and changed: on the entry page, and as a sortable column of the lists.'
+objects:
+  - id: feature
+    access: read
+  - id: business_object
+    access: read
+  - id: workflow
+    access: read
+  - id: stream
+    access: read
+actors:
+  - product_owner
+  - developer
+requirements:
+  - id: R1
+    text: Feature, workflow and stream pages and the expanded object row show Added and Changed, read only, in the local time of the user
+    priority: must
+  - id: R2
+    text: The lists of features, business objects, workflows and streams have a Changed column and can be sorted by it, newest first
+    priority: must
+  - id: R3
+    text: An entry without dates (saved before the dates existed) shows a dash
+    priority: must
+acceptance:
+  - id: A1
+    covers:
+      - R1
+      - R3
+    text: The page of a saved feature shows both dates; an older entry shows a dash
+    verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/features/<id> and /features with the order Last changed first (development.rst)
+  - id: A2
+    covers:
+      - R2
+    text: Sorting the feature list by Changed puts the last edited feature on top
+    verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/features/<id> and /features with the order Last changed first (development.rst)
+tickets:
+  - PRODUCTCREATOR-59
+i18n:
+  ru:
+    name: Показ дат добавления и изменения
+    description: 'Приложение показывает, когда запись добавили и изменили: на странице записи и сортируемой колонкой в списках.'
+    requirements:
+      R1:
+        text: Страницы фичи, workflow и потока и раскрытая строка объекта показывают «Добавлено» и «Изменено», только для чтения, в местном времени пользователя
+      R2:
+        text: Списки фич, бизнес-объектов, workflow и потоков имеют колонку «Изменено» и сортируются по ней, новые сверху
+      R3:
+        text: У записи без дат (сохранённой до появления дат) показан прочерк
+    acceptance:
+      A1:
+        text: Страница сохранённой фичи показывает обе даты; старая запись показывает прочерк
+      A2:
+        text: Сортировка списка фич по «Изменено» ставит последнюю изменённую фичу наверх
+    _source:
+      name: b20adc1d
+      description: 2ff87a42
+      requirements:
+        R1:
+          text: f9ffaa19
+        R2:
+          text: fdbbd193
+        R3:
+          text: 578c59e8
+      acceptance:
+        A1:
+          text: 530e4c0b
+        A2:
+          text: 2223d4f0
+source_file: renderer/src/components/EntryDates.tsx
+code_refs:
+  - component: desktop
+    file: renderer/src/pages/features.tsx
+    role: list order
+  - component: desktop
+    file: renderer/src/pages/features-id.tsx
+    role: entry page

@@ -13,6 +13,11 @@ description: Manifest and small chunks per feature, component and interface grou
 source_file: spec/agent.ts
 calls:
   - validation.model.validate
+objects:
+  - id: stream
+    access: read
+  - id: project
+    access: read
 actors:
   - ai_agent
 requirements:
@@ -22,9 +27,13 @@ requirements:
     text: 'Fields marked x-audience: human are left out'
   - id: R3
     text: The agent bundle has streams/<id>.json with the stages and the features, workflows and systems they name
+  - id: R4
+    text: Chunks of entries carry created and updated
+    priority: must
 tickets:
   - PRODUCTCREATOR-35
   - PRODUCTCREATOR-43
+  - PRODUCTCREATOR-59
 decisions:
   - id: D1
     decision: 'One bundle per project: every live feature, object and workflow'
@@ -53,26 +62,34 @@ acceptance:
       - R3
     text: The manifest lists stream chunks; get_spec returns one
     verify: pnpm --filter @pc/mcp test server
+  - id: A4
+    covers:
+      - R4
+    text: A feature chunk has created and updated
+    verify: pnpm --filter @pc/core test spec
 i18n:
   ru:
     requirements:
       R3:
         text: В пакете для агентов есть streams/<id>.json с этапами и фичами, процессами и системами, которые они называют
+      R4:
+        text: Фрагменты записей содержат created и updated
     acceptance:
       A3:
         text: Манифест перечисляет фрагменты потоков; get_spec возвращает один из них
+      A4:
+        text: Фрагмент фичи содержит created и updated
     _source:
       requirements:
         R3:
           text: 2c06e67d
+        R4:
+          text: 0b8ef36f
       acceptance:
         A3:
           text: d7e04c2f
-objects:
-  - id: stream
-    access: read
-  - id: project
-    access: read
+        A4:
+          text: b9780c08
 code_refs:
   - component: core
     file: spec/build.ts

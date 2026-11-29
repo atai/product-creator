@@ -56,6 +56,9 @@ export interface Messages {
   systems: string;
   components: string;
   runtimeEvents: string;
+  /** Dates of an entry (PRODUCTCREATOR-59) */
+  addedAt: string;
+  changedAt: string;
   /** Changes (PRODUCTCREATOR-44) */
   changes: string;
   changesNote: string;
@@ -153,6 +156,8 @@ const en: Messages = {
   systems: 'External systems',
   components: 'Components',
   runtimeEvents: 'Runtime events',
+  addedAt: 'added',
+  changedAt: 'changed',
   changes: 'Changes',
   changesNote: 'Planned changes of entries that exist or are new: the entries above show the current state until a change is implemented.',
   pendingChange: 'Pending change',
@@ -246,6 +251,8 @@ const ru: Messages = {
   systems: 'Внешние системы',
   components: 'Компоненты',
   runtimeEvents: 'События процесса',
+  addedAt: 'добавлено',
+  changedAt: 'изменено',
   changes: 'Изменения',
   changesNote: 'Запланированные изменения существующих и новых записей: разделы выше показывают текущее состояние, пока изменение не реализовано.',
   pendingChange: 'Ожидающее изменение',
@@ -339,6 +346,8 @@ const de: Messages = {
   systems: 'Externe Systeme',
   components: 'Komponenten',
   runtimeEvents: 'Laufzeit-Ereignisse',
+  addedAt: 'hinzugefügt',
+  changedAt: 'geändert',
   changes: 'Änderungen',
   changesNote: 'Geplante Änderungen bestehender und neuer Einträge: die Abschnitte oben zeigen den aktuellen Stand, bis eine Änderung umgesetzt ist.',
   pendingChange: 'Offene Änderung',

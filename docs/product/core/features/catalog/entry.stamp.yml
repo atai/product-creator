@@ -1,0 +1,161 @@
+id: catalog.entry.stamp
+name: Stamp creation and change dates
+bounded_context: catalog
+entity: entry
+action: stamp
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: Every catalog entry carries when it was added and when its content last changed. The storage sets both on save, the one place every write goes through, so the app, MCP, plans and implemented changes stamp them the same way.
+objects:
+  - id: feature
+    access: write
+  - id: business_object
+    access: write
+  - id: workflow
+    access: write
+  - id: stream
+    access: write
+  - id: change
+    access: write
+actors:
+  - product_owner
+  - developer
+  - ai_agent
+requirements:
+  - id: R1
+    text: 'Features, business objects, workflows, streams and changes have created and updated: ISO 8601 date-time in UTC (2026-11-28T17:46:42Z)'
+    priority: must
+  - id: R2
+    text: created is set when an entry is saved for the first time and is kept afterwards, also when the entry moves to another component
+    priority: must
+  - id: R3
+    text: updated is set when the content changed; a save that changes nothing keeps the file and its dates as they are
+    priority: must
+  - id: R4
+    text: 'created and updated sent by a client (form, MCP, plan) are ignored: the storage owns them'
+    priority: must
+  - id: R5
+    text: Proposed versions in a change carry no dates; implementing the change stamps the entries it writes; the change itself has its own created and updated
+    priority: must
+  - id: R6
+    text: Dates are not part of the difference of a change and do not make a change stale
+    priority: must
+acceptance:
+  - id: A1
+    covers:
+      - R1
+      - R2
+      - R3
+    text: Saving a new feature stamps both dates; saving it again unchanged keeps them; changing its description moves updated only
+    verify: pnpm --filter @pc/core test changes
+  - id: A2
+    covers:
+      - R4
+    text: A plan with other dates writes the storage dates
+    verify: pnpm --filter @pc/core test changes
+  - id: A3
+    covers:
+      - R5
+      - R6
+    text: A change proposes an entry without dates; after implementing, the entry has a new updated and its old created; the change diff shows no date fields
+    verify: pnpm --filter @pc/core test changes
+tickets:
+  - PRODUCTCREATOR-59
+i18n:
+  ru:
+    name: Простановка дат добавления и изменения
+    description: Каждая запись каталога хранит, когда её добавили и когда в последний раз изменили её содержимое. Обе даты ставит хранилище при сохранении — единственное место, через которое проходит любая запись, поэтому приложение, MCP, планы и реализованные изменения ставят их одинаково.
+    requirements:
+      R1:
+        text: 'У фич, бизнес-объектов, workflow, потоков и изменений есть created и updated: дата и время ISO 8601 в UTC (2026-11-28T17:46:42Z)'
+      R2:
+        text: created ставится при первом сохранении записи и дальше сохраняется, в том числе при переносе в другой компонент
+      R3:
+        text: updated ставится, когда изменилось содержимое; сохранение без изменений оставляет файл и даты как есть
+      R4:
+        text: 'created и updated, присланные клиентом (форма, MCP, план), игнорируются: ими владеет хранилище'
+      R5:
+        text: Предлагаемые версии в изменении не несут дат; реализация изменения ставит даты записям, которые она пишет; у самого изменения свои created и updated
+      R6:
+        text: Даты не входят в разницу изменения и не делают изменение устаревшим
+    acceptance:
+      A1:
+        text: Сохранение новой фичи ставит обе даты; повторное сохранение без изменений их не трогает; изменение описания двигает только updated
+      A2:
+        text: План с другими датами записывает даты хранилища
+      A3:
+        text: Изменение предлагает запись без дат; после реализации у записи новый updated и прежний created; в разнице изменения нет полей дат
+    decisions:
+      D1:
+        decision: Дата и время в UTC, а не только дата
+        reason: Порядок правок внутри дня виден, сортировка точная
+      D2:
+        decision: 'Без заполнения из git: записи получают даты при первом сохранении после внедрения (владелец продукта, 2026-11-29)'
+        reason: Решение владельца продукта
+      D3:
+        decision: Ручная правка YAML мимо приложения не обновляет даты; это описано как ограничение
+        reason: Каталог правят через PC; сверка с git потребовала бы git в каждой проверке
+    _source:
+      name: 3d495ceb
+      description: 3a319bdc
+      requirements:
+        R1:
+          text: d3886bf0
+        R2:
+          text: 0b3728d0
+        R3:
+          text: 3734eb66
+        R4:
+          text: 5fd98d98
+        R5:
+          text: 4a3c0cfd
+        R6:
+          text: 3f861bca
+      acceptance:
+        A1:
+          text: ea7e4164
+        A2:
+          text: bc0ad962
+        A3:
+          text: 3bcb9ebb
+      decisions:
+        D1:
+          decision: d53eebf4
+          reason: 9871af22
+        D2:
+          decision: 9d3fb113
+          reason: 1d94ecec
+        D3:
+          decision: f9114700
+          reason: e9c2f78a
+decisions:
+  - id: D1
+    decision: Date-time in UTC, not only the date
+    reason: The order of edits within a day stays visible and sorting is exact
+    date: '2026-11-29'
+    status: accepted
+  - id: D2
+    decision: 'No backfill from git: entries get dates from their first save after this lands (product owner, 2026-11-29)'
+    reason: Decided by the product owner
+    date: '2026-11-29'
+    status: accepted
+  - id: D3
+    decision: Hand edits of the YAML outside the app do not update the dates; documented as a limitation
+    reason: The catalog is edited through PC; checking against git would need git in every check
+    date: '2026-11-29'
+    status: accepted
+source_file: repository/dates.ts
+code_refs:
+  - component: core
+    file: storage.ts
+    role: stamps every save
+  - component: core
+    file: change/model.ts
+    role: fingerprint without dates
+  - component: core
+    file: change/diff.ts
+    role: diff without dates

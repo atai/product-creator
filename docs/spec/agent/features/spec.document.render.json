@@ -52,6 +52,11 @@
       {
         "id": "R6",
         "text": "Removed streams are left out; draft ones are marked"
+      },
+      {
+        "id": "R7",
+        "text": "The meta line of every entry shows when it was added and changed",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -81,6 +86,14 @@
         ],
         "text": "The human spec renders a stream with its stages in en and ru",
         "verify": "pnpm --filter @pc/core test spec"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R7"
+        ],
+        "text": "The human spec shows Added and Changed of an entry with dates",
+        "verify": "pnpm --filter @pc/core test spec"
       }
     ],
     "decisions": [
@@ -103,7 +116,8 @@
       "PRODUCTCREATOR-19",
       "PRODUCTCREATOR-35",
       "PRODUCTCREATOR-37",
-      "PRODUCTCREATOR-43"
+      "PRODUCTCREATOR-43",
+      "PRODUCTCREATOR-59"
     ],
     "screens": [
       {
@@ -135,6 +149,9 @@
           },
           "R6": {
             "text": "Удалённые потоки не выводятся; черновые помечены"
+          },
+          "R7": {
+            "text": "Строка метаданных каждой записи показывает, когда её добавили и изменили"
           }
         },
         "screens": {
@@ -169,6 +186,9 @@
             },
             "R6": {
               "text": "7dbf8a89"
+            },
+            "R7": {
+              "text": "b08eb5c0"
             }
           },
           "decisions": {
@@ -191,6 +211,9 @@
             },
             "A3": {
               "text": "98c4d095"
+            },
+            "A4": {
+              "text": "b5ec8497"
             }
           }
         },
@@ -203,6 +226,9 @@
           },
           "A3": {
             "text": "ТЗ для людей показывает поток с этапами на en и ru"
+          },
+          "A4": {
+            "text": "ТЗ для людей показывает «Добавлено» и «Изменено» у записи с датами"
           }
         }
       }
@@ -254,6 +280,16 @@
         {
           "name": "i18n",
           "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
         }
       ]
     },

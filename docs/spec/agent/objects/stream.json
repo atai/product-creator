@@ -49,7 +49,20 @@
       {
         "name": "i18n",
         "type": "translation[]"
+      },
+      {
+        "name": "created",
+        "type": "datetime?",
+        "description": "when the entry was added (set by the storage)"
+      },
+      {
+        "name": "updated",
+        "type": "datetime?",
+        "description": "when its content last changed (set by the storage)"
       }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-59"
     ],
     "i18n": {
       "ru": {
@@ -86,6 +99,14 @@
     {
       "id": "catalog.diagram.show",
       "access": "read"
+    },
+    {
+      "id": "catalog.entry_date.show",
+      "access": "read"
+    },
+    {
+      "id": "catalog.entry.stamp",
+      "access": "write"
     },
     {
       "id": "catalog.flow.show",

@@ -1,16 +1,20 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Workflow } from '@pc/core/types';
 import { useEntityList } from '@/hooks/useEntityList';
 import CatalogPageLayout from '@/components/CatalogPageLayout';
 import LifecycleBadge from '../components/LifecycleBadge';
+import { byUpdated, ChangedHeader, formatDate } from '@/components/EntryDates';
 import { t } from '@/i18n';
 
 export default function WorkflowsPage() {
   const searchParams = useSearchParams();
   const selectedApp = searchParams.get('app') || '';
+  // Changed column: newest first when on (PRODUCTCREATOR-59)
+  const [sortChanged, setSortChanged] = useState(false);
 
   // Refactored to use generic hook - eliminates duplication
   const {
@@ -76,6 +80,7 @@ export default function WorkflowsPage() {
                 <th className="px-6 py-3 text-left text-xs font-medium text-meta uppercase tracking-wider">
                   {t('common.lifecycle')}
                 </th>
+                <ChangedHeader sorted={sortChanged} onToggle={() => setSortChanged((v) => !v)} />
                 <th className="px-6 py-3 text-left text-xs font-medium text-meta uppercase tracking-wider">
                   {t('workflows.colSteps')}
                 </th>
@@ -88,7 +93,7 @@ export default function WorkflowsPage() {
               </tr>
             </thead>
             <tbody className="bg-surface divide-y divide-border">
-              {filteredWorkflows.map((workflow) => (
+              {(sortChanged ? byUpdated(filteredWorkflows) : filteredWorkflows).map((workflow) => (
                 <tr key={workflow.workflow} className="hover:bg-bg">
                   <td className="px-6 py-4 whitespace-nowrap">
                     <Link
@@ -104,6 +109,7 @@ export default function WorkflowsPage() {
                   <td className="px-6 py-4 whitespace-nowrap">
                     {workflow.lifecycle ? <LifecycleBadge lifecycle={workflow.lifecycle} /> : <span className="text-xs text-danger">{t('workflows.missing')}</span>}
                   </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-meta">{formatDate(workflow.updated)}</td>
                   <td className="px-6 py-4">
                     <div className="text-sm text-muted">
                       {t('workflows.steps', { count: workflow.steps.length })}

@@ -7,11 +7,14 @@ import CatalogPageLayout from '@/components/CatalogPageLayout';
 import ImpactPanel from '@/components/ImpactPanel';
 import LifecycleBadge from '../components/LifecycleBadge';
 import PendingChanges from '@/components/PendingChanges';
+import EntryDates, { byUpdated, ChangedHeader, formatDate } from '@/components/EntryDates';
 import { t } from '@/i18n';
 
 export default function BusinessObjectsPage() {
   const searchParams = useSearchParams();
   const selectedApp = searchParams.get('app') || '';
+  // Changed column: newest first when on (PRODUCTCREATOR-59)
+  const [sortChanged, setSortChanged] = useState(false);
   // ?id=<object id>: opened from another page (e.g. the diagram, PRODUCTCREATOR-51): that object, expanded
   const openId = searchParams.get('id') || '';
   const [expanded, setExpanded] = useState<Record<string, boolean>>(openId ? { [openId]: true } : {});
@@ -135,6 +138,7 @@ export default function BusinessObjectsPage() {
                 <th className="px-6 py-3 text-left text-xs font-medium text-meta uppercase tracking-wider">
                   {t('common.lifecycle')}
                 </th>
+                <ChangedHeader sorted={sortChanged} onToggle={() => setSortChanged((v) => !v)} />
                 <th className="px-6 py-3 text-left text-xs font-medium text-meta uppercase tracking-wider">
                   {t('common.description')}
                 </th>
@@ -144,7 +148,7 @@ export default function BusinessObjectsPage() {
               </tr>
             </thead>
             <tbody className="bg-surface divide-y divide-border">
-              {filteredItems.map((bo) => {
+              {(sortChanged ? byUpdated(filteredItems) : filteredItems).map((bo) => {
                 const isExpanded = expanded[bo.id];
                 const hasChildren = bo.childObjects && bo.childObjects.length > 0;
                 return (
@@ -166,6 +170,7 @@ export default function BusinessObjectsPage() {
                       <td className="px-6 py-4">
                         <LifecycleBadge lifecycle={bo.lifecycle} />
                       </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-meta">{formatDate(bo.updated)}</td>
                       <td className="px-6 py-4 text-sm text-muted">
                         {bo.description || '-'}
                       </td>
@@ -181,8 +186,9 @@ export default function BusinessObjectsPage() {
                     </tr>
                     {isExpanded && (
                       <tr className="bg-bg">
-                        <td colSpan={6} className="px-6 py-6">
+                        <td colSpan={7} className="px-6 py-6">
                           <PendingChanges kind="business_object" id={bo.id} />
+                          <EntryDates entry={bo} className="mb-4" />
                           <div className="grid gap-6 md:grid-cols-2">
                             <section>
                               <h3 className="text-sm font-semibold text-fg mb-3">

@@ -1,0 +1,390 @@
+{
+  "kind": "feature",
+  "component": "desktop",
+  "feature": {
+    "id": "catalog.entry_date.show",
+    "name": "Show creation and change dates",
+    "bounded_context": "catalog",
+    "entity": "entry_date",
+    "action": "show",
+    "lifecycle": "implemented",
+    "description": "The app shows when an entry was added and changed: on the entry page, and as a sortable column of the lists.",
+    "source_file": "renderer/src/components/EntryDates.tsx",
+    "objects": [
+      {
+        "id": "feature",
+        "access": "read"
+      },
+      {
+        "id": "business_object",
+        "access": "read"
+      },
+      {
+        "id": "workflow",
+        "access": "read"
+      },
+      {
+        "id": "stream",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "product_owner",
+      "developer"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Feature, workflow and stream pages and the expanded object row show Added and Changed, read only, in the local time of the user",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "The lists of features, business objects, workflows and streams have a Changed column and can be sorted by it, newest first",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "An entry without dates (saved before the dates existed) shows a dash",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R3"
+        ],
+        "text": "The page of a saved feature shows both dates; an older entry shows a dash",
+        "verify": "PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/features/<id> and /features with the order Last changed first (development.rst)"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R2"
+        ],
+        "text": "Sorting the feature list by Changed puts the last edited feature on top",
+        "verify": "PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/features/<id> and /features with the order Last changed first (development.rst)"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "desktop",
+        "file": "renderer/src/pages/features.tsx",
+        "role": "list order"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/pages/features-id.tsx",
+        "role": "entry page"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-59"
+    ],
+    "i18n": {
+      "ru": {
+        "name": "Показ дат добавления и изменения",
+        "description": "Приложение показывает, когда запись добавили и изменили: на странице записи и сортируемой колонкой в списках.",
+        "requirements": {
+          "R1": {
+            "text": "Страницы фичи, workflow и потока и раскрытая строка объекта показывают «Добавлено» и «Изменено», только для чтения, в местном времени пользователя"
+          },
+          "R2": {
+            "text": "Списки фич, бизнес-объектов, workflow и потоков имеют колонку «Изменено» и сортируются по ней, новые сверху"
+          },
+          "R3": {
+            "text": "У записи без дат (сохранённой до появления дат) показан прочерк"
+          }
+        },
+        "acceptance": {
+          "A1": {
+            "text": "Страница сохранённой фичи показывает обе даты; старая запись показывает прочерк"
+          },
+          "A2": {
+            "text": "Сортировка списка фич по «Изменено» ставит последнюю изменённую фичу наверх"
+          }
+        },
+        "_source": {
+          "name": "b20adc1d",
+          "description": "2ff87a42",
+          "requirements": {
+            "R1": {
+              "text": "f9ffaa19"
+            },
+            "R2": {
+              "text": "fdbbd193"
+            },
+            "R3": {
+              "text": "578c59e8"
+            }
+          },
+          "acceptance": {
+            "A1": {
+              "text": "530e4c0b"
+            },
+            "A2": {
+              "text": "2223d4f0"
+            }
+          }
+        }
+      }
+    }
+  },
+  "objects": [
+    {
+      "id": "feature",
+      "access": "read",
+      "name": "Feature",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "<bounded_context>.<entity>.<action>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "calls",
+          "type": "feature[]"
+        },
+        {
+          "name": "objects",
+          "type": "feature.object_ref[]",
+          "description": "With access read | write"
+        },
+        {
+          "name": "source_file",
+          "type": "string?"
+        },
+        {
+          "name": "actors",
+          "type": "string[]"
+        },
+        {
+          "name": "requirements",
+          "type": "feature.requirement[]"
+        },
+        {
+          "name": "acceptance",
+          "type": "feature.acceptance[]"
+        },
+        {
+          "name": "constraints",
+          "type": "feature.constraint[]"
+        },
+        {
+          "name": "decisions",
+          "type": "feature.decision[]"
+        },
+        {
+          "name": "open_questions",
+          "type": "feature.question[]"
+        },
+        {
+          "name": "code_refs",
+          "type": "feature.code_ref[]",
+          "description": "component, file, symbol, role"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "screens",
+          "type": "feature.screen[]",
+          "description": "screenshots for the spec"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    },
+    {
+      "id": "business_object",
+      "access": "read",
+      "name": "Business object",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "fields",
+          "type": "business_object.field[]",
+          "description": "name, type, description"
+        },
+        {
+          "name": "tables",
+          "type": "json?",
+          "description": "Physical tables (from Prisma)"
+        },
+        {
+          "name": "kind",
+          "type": "enum<entity|value|computed>?",
+          "description": "default entity"
+        },
+        {
+          "name": "computedBy",
+          "type": "feature[]",
+          "description": "features that produce a computed object"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "access": "read",
+      "name": "Workflow",
+      "fields": [
+        {
+          "name": "workflow",
+          "type": "string",
+          "description": "<context>.<name>"
+        },
+        {
+          "name": "name",
+          "type": "string?"
+        },
+        {
+          "name": "steps",
+          "type": "feature[]"
+        },
+        {
+          "name": "compensations",
+          "type": "json?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    },
+    {
+      "id": "stream",
+      "access": "read",
+      "name": "Stream",
+      "fields": [
+        {
+          "name": "stream",
+          "type": "string",
+          "description": "<context>.<name>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "goal",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "owner",
+          "type": "string?"
+        },
+        {
+          "name": "kpis",
+          "type": "stream.kpi[]"
+        },
+        {
+          "name": "stages",
+          "type": "stream.stage[]"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    }
+  ],
+  "calledBy": [],
+  "workflows": [],
+  "issues": []
+}
