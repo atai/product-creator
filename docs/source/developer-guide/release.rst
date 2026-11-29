@@ -244,8 +244,11 @@ seconds after start (the main one shows Electron's error dialog). Then:
 
 .. code-block:: bash
 
-   SENTRY_URL=https://error.y.ecooz.net SENTRY_ORG=ecooz SENTRY_PROJECT=product-creator \
-   SENTRY_AUTH_TOKEN=... pnpm sentry:check-release 0.3.0
+   pnpm sentry:check-release 0.3.0     # version defaults to apps/desktop/package.json
+
+The token comes from ``SENTRY_AUTH_TOKEN`` or ``GLITCHTIP_AUTH_TOKEN`` (``project:read``); URL, organization
+and project default to ``https://error.y.ecooz.net``, ``ecooz``, ``product-creator`` (override with
+``SENTRY_URL``, ``SENTRY_ORG``, ``SENTRY_PROJECT``).
 
 It passes when both events exist for that release, with an environment and a stack mapped to the
 TypeScript sources.
