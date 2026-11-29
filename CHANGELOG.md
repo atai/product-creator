@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-11-29
+
+### Changed
+- PRODUCTCREATOR-26 Keep app file paths (app:///) in scrubbed stacks so source maps apply when the app is installed in a home folder ([3447da3](https://github.com/atai/product-creator/commit/3447da33a548de466087ab1eda130c32801df33e))
+
 ## [0.3.0] - 2026-11-29
 
 ### Changed
