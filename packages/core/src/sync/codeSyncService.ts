@@ -4,6 +4,7 @@ import { Feature } from '../types';
 import { matchCodeToFunctions, MatchedFunction, normalizeCodeAction, suggestFeatureId, SyncAction } from './codeMatcher';
 import { loadSyncMapping, saveSyncMapping, updateMappingEntry } from './mappingStorage';
 import { getStorage } from '../storage';
+import { linkExistsInRoot } from '../codePath';
 import * as path from 'path';
 import * as fs from 'fs';
 import logger from '../logger';
@@ -284,12 +285,15 @@ export class CodeSyncService {
         existingFunctionsCount: existingFunctions.length,
       });
 
+      const projectId = storage.getAppById(this.appId)?.projectId;
       const matched = matchCodeToFunctions(
         analysisResult.allExportedFunctions,
         existingFunctions,
         mapping,
         this.functionsDirectory,
-        analysisResult.files.map((f) => f.relativePath)
+        analysisResult.files.map((f) => f.relativePath),
+        // a link that leaves the code base with ../ stays when its file exists inside the project root
+        linkExistsInRoot(projectId ? storage.getProjectRoot(projectId) : null, path.resolve(this.codeBasePath))
       );
 
       logger.info('Functions matched', {

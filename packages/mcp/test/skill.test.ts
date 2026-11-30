@@ -63,7 +63,7 @@ describe('skill (PRODUCTCREATOR-61, mcp.skill.serve)', () => {
     }
     // the hand-off: the prompt implement gives the brief to start a new agent with
     expect(text).toContain(`The prompt \`${IMPLEMENT_PROMPT}\``);
-    expect(text).toMatch(/Start a new agent with it/);
+    expect(text).toMatch(/Start the implementer as a sub-agent whenever your client can start one/);
     expect(SKILL_SUMMARY).toContain(`prompt "${IMPLEMENT_PROMPT}"`);
     // the implementer never changes the plan: no write tool, a gap goes back to the planner
     expect(IMPLEMENTER_ROLE).toMatch(/Work from the brief only/);
@@ -71,6 +71,21 @@ describe('skill (PRODUCTCREATOR-61, mcp.skill.serve)', () => {
     expect(IMPLEMENTER_ROLE).toMatch(/report it as a gap\. The planner decides/);
     expect(text).toContain(IMPLEMENTER_ROLE.split('\n').slice(1).join('\n')); // the skill holds the role as the brief gives it
     expect(text).not.toMatch(/change the plan first/);
+  });
+
+  it('A9 (PRODUCTCREATOR-52): the hand-off starts a sub-agent on a cheaper model when the client allows; one agent for both roles only without sub-agents', () => {
+    const text = skillText('write');
+    const handoff = text.slice(text.indexOf('## 4. Hand the work over'), text.indexOf('## 5.'));
+    expect(handoff).toMatch(/Start the implementer as a sub-agent whenever your client can start one/);
+    expect(handoff).toMatch(/working by this flow is\s+the request to do so/i);
+    expect(handoff).toMatch(/choose the model of a sub-agent, choose a cheaper model than your own that can still\s+do the work/);
+    expect(handoff).toMatch(/does not, use the default model/);
+    expect(handoff).toMatch(/Only when your client cannot start sub-agents, play both roles/);
+    expect(text).toMatch(/Both roles in one agent are only for a client that cannot start sub-agents/);
+    // the brief says nothing about choosing a model
+    const brief = implementBrief({ target: { change: 'X-1' }, name: 'n', lifecycle: 'approved', description: 'd', tickets: ['X-1'], update: { docs: 'docs', languages: ['en'] }, entries: [], context: { goals: [], objects: [], calls: [], code: [] }, checklist: [], issues: [], bytes: 0 } as WorkPackage, { slug: 's', name: 'S' });
+    expect(brief).not.toMatch(/\bmodel\b/i);
+    expect(IMPLEMENTER_ROLE).not.toMatch(/\bmodel\b/i);
   });
 
   it('A8 (PRODUCTCREATOR-63): the brief describes the report form with every part', () => {

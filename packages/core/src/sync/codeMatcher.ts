@@ -1,4 +1,5 @@
 import { ExportedFunction } from '../code/types';
+import { leavesCodeBase } from '../codePath';
 import { Feature } from '../types';
 import { SyncMapping } from './mappingStorage';
 
@@ -78,7 +79,9 @@ export function matchCodeToFunctions(
   mapping: SyncMapping,
   _featuresDirectory?: string,
   /** All analysed source files (relative); default: the files of the exported functions */
-  sourceFiles?: string[]
+  sourceFiles?: string[],
+  /** Does a source_file that leaves the code base with ../ exist inside the project root? Default: no, so it is stale */
+  outsideLinkExists?: (sourceFile: string) => boolean
 ): MatchedFunction[] {
   const matched: MatchedFunction[] = [];
   const used = new Set<string>();
@@ -134,16 +137,18 @@ export function matchCodeToFunctions(
     });
   }
 
-  // 3. features that point to a file which is not in the code base any more
+  // 3. features that point to a file which is not in the code base any more (or outside the project root)
   for (const f of existingFeatures) {
     if (!f.source_file || used.has(f.id) || codeFiles.has(f.source_file.replace(/\\/g, '/').toLowerCase())) continue;
+    // outside the code base (build scripts, configs, CI): code sync neither links nor unlinks it, unless the file is gone
+    if (leavesCodeBase(f.source_file) && outsideLinkExists?.(f.source_file)) continue;
     matched.push({
       exportedFunction: { name: f.name, filePath: '', relativePath: f.source_file, lineNumber: 0, isDefault: false, isAsync: false, parameters: [] },
       functionCard: f,
       functionId: f.id,
       status: 'stale',
       action: 'skip',
-      reason: `${f.source_file} is not in the code base`,
+      reason: leavesCodeBase(f.source_file) ? `${f.source_file} does not exist inside the project root` : `${f.source_file} is not in the code base`,
     });
   }
   return matched;

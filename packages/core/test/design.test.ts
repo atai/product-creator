@@ -151,6 +151,31 @@ describe('design checks (PRODUCTCREATOR-34)', () => {
     expect(codes(design(inApp)).filter((c) => c.startsWith('api_not_in_openapi'))).toEqual(['api_not_in_openapi:a.b.api:apis[1]']);
   });
 
+  it('code links may leave the code base with ../, never the project root (PRODUCTCREATOR-52, A5)', () => {
+    const linked = (id: string, source_file: string, files: string[] = [], extra: Partial<Feature> = {}) =>
+      feature(id, 'core', { lifecycle: 'implemented', source_file, code_refs: files.map((file) => ({ component: 'core', file })), ...extra });
+    const links = (f: ReturnType<typeof linked>, existing: string[] = [], checks?: ChecksSettings) =>
+      design(model({ features: [f] }, project(checks), existing)).filter((i) => /^(source_file_|code_ref_|code_path_)/.test(i.code));
+
+    // inside the project root: found where it is, also in the root itself and in a folder whose name starts with ..
+    const inside = linked('a.b.in', '../build.mjs', ['../scripts/x.mjs', '../../.github/workflows/ci.yml', '../../..cache/x.ts', '..\\scripts\\x.mjs']);
+    expect(links(inside, ['/repo/core/build.mjs', '/repo/core/scripts/x.mjs', '/repo/.github/workflows/ci.yml', '/repo/..cache/x.ts'])).toEqual([]);
+    expect(codes(links(inside, ['/repo/core/build.mjs', '/repo/.github/workflows/ci.yml', '/repo/..cache/x.ts']))).toEqual([
+      'code_ref_file_not_found:a.b.in:code_refs[0].file',
+      'code_ref_file_not_found:a.b.in:code_refs[3].file',
+    ]);
+
+    // outside: reported as such even when the file exists, and not as a missing file as well
+    const outside = linked('a.b.out', '/etc/x', ['../../../../outside.ts', 'C:\\work\\x.ts', 'c:/work/x.ts', '\\\\server\\share\\x.ts', '..\\..\\..\\outside.ts', '../../../repo2/x.ts', '/repo/core/src/x.ts']);
+    const found = links(outside, ['/etc/x', '/outside.ts', '/repo2/x.ts', '/repo/core/src/x.ts'], { mode: 'strict' });
+    expect(codes(found)).toEqual(['code_path_outside_project:a.b.out:source_file', ...[0, 1, 2, 3, 4, 5, 6].map((i) => `code_path_outside_project:a.b.out:code_refs[${i}].file`)]);
+    expect(found.every((i) => i.severity === 'error' && i.intended === 'error')).toBe(true);
+
+    // a draft is told too, as a warning; a missing file of a draft is still fine
+    const draft = links(linked('a.b.draft', '/etc/x', ['../scripts/later.mjs'], { lifecycle: 'draft' }), [], { mode: 'strict' });
+    expect(draft.map((i) => `${i.severity}:${i.code}`)).toEqual(['warning:code_path_outside_project']);
+  });
+
   it('severity: advisory shifts one level down, strict uses the intended level, overrides win, off hides, drafts stay warnings', () => {
     const parts = { features: [feature('a.b.done', 'core', { lifecycle: 'implemented', description: 'd', emits: ['x.happened'] })] };
     const sev = (checks?: ChecksSettings) => Object.fromEntries(design(model(parts, project(checks))).map((i) => [i.code, i.severity]));

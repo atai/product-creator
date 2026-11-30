@@ -1,6 +1,10 @@
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 import type { ExportedFunction } from '../src/code/types';
 import type { Feature } from '../src/types';
+import { linkExistsInRoot } from '../src/codePath';
 import { idPart, matchCodeToFunctions, suggestFeatureId } from '../src/sync/codeMatcher';
 
 const fn = (name: string, relativePath: string): ExportedFunction => ({ name, relativePath, filePath: `/repo/${relativePath}`, lineNumber: 1, isDefault: false, isAsync: false, parameters: [] });
@@ -26,6 +30,31 @@ describe('code sync matching (PRODUCTCREATOR-30)', () => {
     expect(result.formatDate.functionCard).toBeUndefined();
     const stale = Object.values(result).find((m) => m.status === 'stale');
     expect(stale).toMatchObject({ functionId: 'billing.invoice.send', action: 'skip' });
+  });
+
+  it('a link that leaves the code base with ../ is not a sync item while its file exists inside the project root (PRODUCTCREATOR-52, A2)', () => {
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-link-'));
+    const root = path.join(base, 'repo');
+    fs.mkdirSync(path.join(root, 'app', 'scripts'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'app', 'scripts', 'x.mjs'), '');
+    fs.writeFileSync(path.join(base, 'outside.mjs'), '');
+    try {
+      const codeBase = path.join(root, 'app', 'src');
+      const status = (source_file: string, projectRoot: string | null = root) =>
+        matchCodeToFunctions([], [feature('build.script.run', { source_file })], {}, '', [], linkExistsInRoot(projectRoot, codeBase)).map((m) => m.status);
+      expect(status('../scripts/x.mjs')).toEqual([]);
+      expect(status('..\\scripts\\x.mjs')).toEqual([]);
+      expect(status('../scripts/missing.mjs')).toEqual(['stale']);
+      // outside the project root, absolute: stale even when the file exists
+      expect(status('../../../outside.mjs')).toEqual(['stale']);
+      expect(status(path.join(base, 'outside.mjs'))).toEqual(['stale']);
+      expect(status('C:\\work\\x.ts')).toEqual(['stale']);
+      // the root is not known, or no check is given: nothing is known about the file
+      expect(status('../scripts/x.mjs', null)).toEqual(['stale']);
+      expect(matchCodeToFunctions([], [feature('a.b.c', { source_file: '../scripts/x.mjs' })], {}, '', []).map((m) => m.status)).toEqual(['stale']);
+    } finally {
+      fs.rmSync(base, { recursive: true, force: true });
+    }
   });
 
   it('suggested ids follow the feature id pattern', () => {

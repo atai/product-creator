@@ -32,6 +32,9 @@ requirements:
     text: A draft never gets more than a warning from a design check
   - id: R7
     text: In advisory mode (default) a check is reported one level below its intended severity and blocks nothing; strict and per-check overrides are set in product-creator.yml
+  - id: R8
+    priority: must
+    text: 'source_file and code_refs are relative to the code base of their component and may leave it with ../ (build scripts, configs, CI workflows of the repository), but never the project root: an absolute path or a path that leads outside the project root is reported (code_path_outside_project, error)'
 acceptance:
   - id: A1
     covers:
@@ -58,6 +61,11 @@ acceptance:
     when: checks run in advisory, strict, with an override and off
     then: severities follow the mode, an advisory plan is not rejected, a strict one is
     verify: pnpm --filter @pc/core test design
+  - id: A5
+    covers:
+      - R8
+    text: A code_ref ../scripts/x.mjs of an implemented feature is found; a source_file /etc/x, a code_ref ../../../../outside.ts and a Windows absolute path are reported as code_path_outside_project
+    verify: pnpm --filter @pc/core test design
 decisions:
   - id: D1
     decision: Strictness depends on lifecycle
@@ -69,7 +77,23 @@ decisions:
     date: '2026-11-28'
 tickets:
   - PRODUCTCREATOR-34
+  - PRODUCTCREATOR-52
 goals:
   - G1
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T09:33:44Z'
+i18n:
+  ru:
+    requirements:
+      R8:
+        text: 'source_file и code_refs отсчитываются от кодовой базы своего компонента и могут выходить из неё через ../ (скрипты сборки, конфиги, CI-воркфлоу репозитория), но никогда за корень проекта: абсолютный путь или путь, ведущий за корень проекта, отмечается (code_path_outside_project, ошибка)'
+    acceptance:
+      A5:
+        text: code_ref ../scripts/x.mjs реализованной фичи находится; source_file /etc/x, code_ref ../../../../outside.ts и абсолютный путь Windows отмечаются как code_path_outside_project
+    _source:
+      requirements:
+        R8:
+          text: 2ed93c17
+      acceptance:
+        A5:
+          text: df773cdb

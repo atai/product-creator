@@ -75,7 +75,10 @@ through ``storage.saveEntry`` / ``deleteEntry`` and rolls the written ones back 
 
 Trace fields of a feature: ``source_file`` (implementation), ``calls`` (features it uses),
 ``apis`` (exposed endpoints), ``emits``/``consumes`` (events), ``objects`` (``[{id, access: read|write}]``,
-business objects it uses). Planned: ``interfaces.implements`` /
+business objects it uses). ``source_file`` and ``code_refs[].file`` resolve against the ``codeBasePath`` of
+their component (else its ``path``) and may leave it with ``../``, never the project root; the design
+checks and code sync resolve them with ``resolveCodeLink`` (``packages/core/src/codePath.ts``), which
+rejects POSIX and Windows absolute paths on every OS. Planned: ``interfaces.implements`` /
 ``interfaces.calls`` (operation references, see :doc:`openapi-sync-design`).
 
 Types: ``Feature`` and ``FeatureObjectRef`` in ``packages/core/src/types.ts``; ``FunctionCard`` is a

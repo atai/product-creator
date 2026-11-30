@@ -135,7 +135,7 @@
     },
     "source_file": {
       "type": "string",
-      "description": "Main implementation file, relative to the codeBasePath of the feature's component. Set by code sync; other places go to code_refs.",
+      "description": "Main implementation file, relative to the codeBasePath of the feature's component; ../ may leave it, but never the project root. Set by code sync; other places go to code_refs.",
       "x-audience": "agent"
     },
     "objects": {
@@ -424,7 +424,7 @@
           "file": {
             "type": "string",
             "minLength": 1,
-            "description": "Path relative to the codeBasePath of that component"
+            "description": "Path relative to the codeBasePath of that component; ../ may leave it (build scripts, configs, CI workflows), but never the project root"
           },
           "symbol": {
             "type": "string",

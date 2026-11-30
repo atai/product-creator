@@ -128,7 +128,8 @@ approved plan. Work through the MCP tools, never by editing the catalog files.
   runs every verify and reports in the report form (6). It never changes the plan: a gap goes back to the
   planner.
 
-Without a second agent one agent plays both roles in turn, and still works from the brief in steps 5 and 6.
+Both roles in one agent are only for a client that cannot start sub-agents: that agent plays them in turn, and
+still works from the brief in steps 5 and 6.
 
 ## 1. Configure yourself (every session)
 
@@ -170,8 +171,14 @@ of the product owner, made in the app (*Approve* buttons) or explicitly in the c
 ## 4. Hand the work over (planner)
 
 - The prompt \`${IMPLEMENT_PROMPT}\` with the change (or a feature) gives the **brief** of the implementer: the
-  implementer role, the work package and the report form, in one message. Start a new agent with it as it is
-  (a sub-agent of your client); add only what the package cannot know (e.g. how to reach the MCP server).
+  implementer role, the work package and the report form, in one message.
+- **Start the implementer as a sub-agent whenever your client can start one.** The owner working by this flow is
+  the request to do so: do not ask again. Give it the brief as it is and add only what the package cannot know
+  (e.g. how to reach the MCP server).
+- If your client lets you choose the model of a sub-agent, choose a cheaper model than your own that can still
+  do the work; if it does not, use the default model.
+- Only when your client cannot start sub-agents, play both roles yourself: build from the brief (steps 5 and 6)
+  as if you were a fresh agent.
 - The brief is the whole hand-off: whatever the implementer needs and the package lacks belongs in the plan.
 
 ## 5. Build from the work package (implementer)

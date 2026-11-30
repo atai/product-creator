@@ -227,7 +227,10 @@ The brief comes from one call: the MCP prompt ``implement`` with ``change`` (or 
 left out when one project is open) returns one message with the implementer role, the report form, the work
 (description, tickets, goals, the checklist, what to update besides the code) and the work package as
 ``get_work_package`` returns it. An unknown change is an error. The planner starts a sub-agent with this text
-as it is.
+as it is, whenever its client can start one: working by this flow is your request to do so (PRODUCTCREATOR-52).
+If the client lets it choose the model, it takes a cheaper model than its own that can still do the work,
+otherwise the default model. One agent plays both roles only when its client cannot start sub-agents. The brief
+itself says nothing about the model.
 
 The report of the implementer has a fixed form:
 

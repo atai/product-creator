@@ -28,6 +28,9 @@ requirements:
     text: An unmatched code function is a candidate; nothing is created by default
   - id: R3
     text: A feature whose code is gone is stale; it is never marked removed automatically
+  - id: R4
+    priority: must
+    text: A feature whose source_file leaves the code base with ../ and exists inside the project root is not stale (code sync does not analyse files outside the code base, so it neither links nor unlinks it); it is stale when the file does not exist or the path is absolute or leads outside the project root
 acceptance:
   - id: A1
     covers:
@@ -36,9 +39,15 @@ acceptance:
       - R3
     text: Matching yields linked, proposed, candidate and stale items
     verify: pnpm --filter @pc/core test codeMatcher
+  - id: A2
+    covers:
+      - R4
+    text: A feature with the source_file ../scripts/x.mjs that exists is not among the sync items; the same feature is stale when the file is missing, and a source_file outside the project root is stale even when the file exists
+    verify: pnpm --filter @pc/core test codeMatcher
 tickets:
   - PRODUCTCREATOR-4
   - PRODUCTCREATOR-30
+  - PRODUCTCREATOR-52
 decisions:
   - id: D1
     decision: calls are set when a code function is linked; later runs skip linked features and do not refresh calls
@@ -46,4 +55,19 @@ decisions:
 goals:
   - G3
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T09:33:44Z'
+i18n:
+  ru:
+    requirements:
+      R4:
+        text: Фича, чей source_file выходит из кодовой базы через ../ и существует внутри корня проекта, не считается stale (синхронизация не анализирует файлы вне кодовой базы, поэтому не ставит и не снимает такую связь); stale — если файла нет, путь абсолютный или ведёт за корень проекта
+    acceptance:
+      A2:
+        text: Фичи с существующим source_file ../scripts/x.mjs нет среди элементов синхронизации; если файла нет, эта же фича — stale, а source_file за корнем проекта — stale, даже если файл существует
+    _source:
+      requirements:
+        R4:
+          text: 1815dab6
+      acceptance:
+        A2:
+          text: a55225da

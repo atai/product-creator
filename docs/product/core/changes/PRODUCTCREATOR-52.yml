@@ -1,6 +1,6 @@
 change: PRODUCTCREATOR-52
 name: Code links may leave the code base, never the project root
-lifecycle: approved
+lifecycle: implemented
 entries:
   - kind: feature
     id: validation.design.check
@@ -104,11 +104,87 @@ entries:
             acceptance:
               A5:
                 text: df773cdb
+  - kind: feature
+    id: sync.code.link
+    op: upsert
+    base: bd01d4bcaaeb
+    data:
+      id: sync.code.link
+      name: Link code to features
+      bounded_context: sync
+      entity: code
+      action: link
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Code sync matches exported code functions to existing features: linked / proposed / candidate / stale. Creates a feature only on request.'
+      source_file: sync/codeSyncService.ts
+      objects:
+        - id: feature
+          access: write
+        - id: code_link
+          access: write
+        - id: code_link
+          access: read
+      actors:
+        - ai_agent
+        - developer
+      requirements:
+        - id: R1
+          text: A matched code function proposes a link that sets source_file and calls
+        - id: R2
+          text: An unmatched code function is a candidate; nothing is created by default
+        - id: R3
+          text: A feature whose code is gone is stale; it is never marked removed automatically
+        - id: R4
+          priority: must
+          text: A feature whose source_file leaves the code base with ../ and exists inside the project root is not stale (code sync does not analyse files outside the code base, so it neither links nor unlinks it); it is stale when the file does not exist or the path is absolute or leads outside the project root
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+            - R3
+          text: Matching yields linked, proposed, candidate and stale items
+          verify: pnpm --filter @pc/core test codeMatcher
+        - id: A2
+          covers:
+            - R4
+          text: A feature with the source_file ../scripts/x.mjs that exists is not among the sync items; the same feature is stale when the file is missing, and a source_file outside the project root is stale even when the file exists
+          verify: pnpm --filter @pc/core test codeMatcher
+      tickets:
+        - PRODUCTCREATOR-4
+        - PRODUCTCREATOR-30
+        - PRODUCTCREATOR-52
+      decisions:
+        - id: D1
+          decision: calls are set when a code function is linked; later runs skip linked features and do not refresh calls
+          reason: 'Current behaviour: hand-edited calls are never overwritten; to refresh, unlink and link again'
+      goals:
+        - G3
+      i18n:
+        ru:
+          requirements:
+            R4:
+              text: Фича, чей source_file выходит из кодовой базы через ../ и существует внутри корня проекта, не считается stale (синхронизация не анализирует файлы вне кодовой базы, поэтому не ставит и не снимает такую связь); stale — если файла нет, путь абсолютный или ведёт за корень проекта
+          acceptance:
+            A2:
+              text: Фичи с существующим source_file ../scripts/x.mjs нет среди элементов синхронизации; если файла нет, эта же фича — stale, а source_file за корнем проекта — stale, даже если файл существует
+          _source:
+            requirements:
+              R4:
+                text: 1815dab6
+            acceptance:
+              A2:
+                text: a55225da
 description: Files of a component outside its code base (scripts, configs, CI workflows) are linked with ../; a path outside the project root is an error.
 tickets:
   - PRODUCTCREATOR-52
 created: '2026-11-30T07:44:07Z'
-updated: '2026-11-30T07:44:25Z'
+updated: '2026-11-30T09:33:44Z'
 i18n:
   ru:
     name: Ссылки на код могут выходить из кодовой базы, но не за корень проекта

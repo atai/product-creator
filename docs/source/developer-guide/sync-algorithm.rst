@@ -215,7 +215,10 @@ Code ↔ features sync
    camelCase → snake_case).
 
 A feature whose ``source_file`` is not among the analysed files is ``stale`` (action ``skip``;
-``unlink`` on request). Every item carries a ``reason``.
+``unlink`` on request). Every item carries a ``reason``. A ``source_file`` that leaves the code base
+(``leavesCodeBase`` in ``codePath.ts``: ``../`` or absolute) is outside the analysis: no item while
+``linkExistsInRoot`` finds the file inside the project root (``resolveCodeLink``), ``stale`` otherwise,
+also when the project root is not known.
 
 Actions (``CODE_SYNC_ACTIONS``): ``skip``, ``link`` (set ``source_file``, union ``calls`` with the
 features implementing the called code functions), ``create`` (``draft`` feature; error if the id

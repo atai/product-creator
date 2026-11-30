@@ -82,7 +82,7 @@ export interface FeatureScreen {
 export interface FeatureCodeRef {
   /** Component slug or id */
   component: string;
-  /** Relative to the codeBasePath of that component */
+  /** Relative to the codeBasePath of that component; `../` may leave it, never the project root */
   file: string;
   symbol?: string;
   /** e.g. UI, API, CLI */

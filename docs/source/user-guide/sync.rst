@@ -29,7 +29,10 @@ feature per export.
    * - ``stale``
      - skip
      - A feature points to a file that no longer exists. **unlink** removes ``source_file``; the
-       feature itself is never deleted or marked ``removed``
+       feature itself is never deleted or marked ``removed``. A ``source_file`` that leaves the code base with
+       ``../`` (a build script, a config, a CI workflow) is not analysed: it is not listed while the file
+       exists inside the project root, and it is ``stale`` when the file is missing, the path is absolute
+       or it leads outside the project root
 
 **link** sets ``source_file`` and adds the code dependencies to ``calls``; **create** writes a
 ``draft`` feature with an id derived from the path and name. Decisions are kept in

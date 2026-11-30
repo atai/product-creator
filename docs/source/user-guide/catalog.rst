@@ -62,6 +62,12 @@ functions in code.
 ``source_file`` and ``calls`` are the link to the implementation; :doc:`sync` fills them in.
 ``source_file`` is the main file in the feature's own component; a feature that also lives elsewhere
 (a UI page in another component, a CLI command) lists those places in ``code_refs``.
+Both are relative to the code base of their component (``codeBasePath``, or its folder when not set). A
+file outside the code base, such as a build script, a config or a CI workflow, is linked with ``../``:
+from the code base ``apps/desktop/src``, ``../scripts/sourcemaps.mjs`` is
+``apps/desktop/scripts/sourcemaps.mjs`` and ``../../../.github/workflows/release.yml`` is the workflow in
+the root of the repository. A path never leaves the project root: an absolute path, or one that leads
+outside the root, is reported as ``code_path_outside_project``.
 ``objects`` drives impact analysis: a change of a business object shows the features and workflows it
 affects.
 
@@ -447,6 +453,9 @@ warning from them.
    * - ``missing_source_file``, ``source_file_not_found``, ``code_ref_file_not_found``
      - error
      - An implemented feature without source_file, or its source_file / code_refs file does not exist
+   * - ``code_path_outside_project``
+     - error
+     - A source_file or code_refs path is absolute or leads outside the project root (``../`` may leave only the code base)
    * - ``code_ref_unknown_component``
      - error
      - code_refs names a component that is not in the project

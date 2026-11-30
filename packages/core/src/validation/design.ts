@@ -1,6 +1,6 @@
 import * as fs from 'fs';
-import * as path from 'path';
 import { projectLanguages, type ComponentModel, type ProjectModel } from '../project/model';
+import { resolveCodeLink } from '../codePath';
 import { translationProblems } from '../i18n';
 import { catalogSchemas } from './schemas';
 import productSchema from '../../schema/product.schema.json';
@@ -44,6 +44,7 @@ export const DESIGN_CHECKS = {
   missing_source_file: { intended: 'error', title: 'An implemented feature has no source_file' },
   source_file_not_found: { intended: 'error', title: 'The source_file does not exist' },
   code_ref_file_not_found: { intended: 'error', title: 'A code_refs file does not exist' },
+  code_path_outside_project: { intended: 'error', title: 'A source_file or code_refs path is absolute or leads outside the project root' },
   code_ref_unknown_component: { intended: 'error', title: 'code_refs names a component that is not in the project' },
   api_not_in_openapi: { intended: 'warning', title: 'An API of a feature is not an operation of the component OpenAPI spec' },
   unknown_actor: { intended: 'error', title: 'A feature names an actor the project does not define' },
@@ -65,6 +66,9 @@ export type DesignCode = keyof typeof DESIGN_CHECKS;
 
 /** `a draft`, `an implemented` */
 const an = (word: string) => `${/^[aeiou]/i.test(word) ? 'an' : 'a'} ${word}`;
+
+const resolveCodePath = (project: ProjectModel, component: ComponentModel, file: string) =>
+  resolveCodeLink(project.root, component.codeBasePath ?? component.path, file);
 
 const AGREED = new Set<Lifecycle>(['approved', 'implemented', 'deprecated']);
 const IN_CODE = new Set<Lifecycle>(['implemented', 'deprecated']);
@@ -378,10 +382,14 @@ export function designIssues(model: CatalogModel, context: DesignContext): Valid
       });
       if (!f.source_file) add('missing_source_file', fEntry(e), 'source_file', `${an(f.lifecycle).replace(/^a/, 'A')} feature needs source_file: the main file of its implementation (code sync can link it).`);
       else if (owner) {
-        const file = path.resolve(owner.project.root, owner.component.codeBasePath ?? owner.component.path, f.source_file);
-        if (!exists(file)) add('source_file_not_found', fEntry(e), 'source_file', `${f.source_file} does not exist in ${owner.component.codeBasePath ?? owner.component.path}. Fix the path, or run code sync.`);
+        const file = resolveCodePath(owner.project, owner.component, f.source_file);
+        if (file && !exists(file)) add('source_file_not_found', fEntry(e), 'source_file', `${f.source_file} does not exist in ${owner.component.codeBasePath ?? owner.component.path}. Fix the path, or run code sync.`);
       }
     }
+    // a path outside the project root is wrong at any lifecycle, whether the file exists or not
+    const outside = (field: string, file: string, component: ComponentModel) =>
+      add('code_path_outside_project', fEntry(e), field, `${file} is absolute or leads outside the project root. Use a path relative to ${component.codeBasePath ?? component.path}; ../ may leave that folder, but not the project root.`);
+    if (f.source_file && owner && !resolveCodePath(owner.project, owner.component, f.source_file)) outside('source_file', f.source_file, owner.component);
     (f.code_refs ?? []).forEach((ref, i) => {
       const project = owner?.project;
       if (!project) return;
@@ -390,7 +398,9 @@ export function designIssues(model: CatalogModel, context: DesignContext): Valid
         add('code_ref_unknown_component', fEntry(e), `code_refs[${i}].component`, `"${ref.component}" is not a component of the project (${project.components.map((c) => c.slug).join(', ')}).`);
         return;
       }
-      if (IN_CODE.has(f.lifecycle) && !exists(path.resolve(project.root, target.codeBasePath ?? target.path, ref.file))) {
+      const file = resolveCodePath(project, target, ref.file);
+      if (!file) outside(`code_refs[${i}].file`, ref.file, target);
+      else if (IN_CODE.has(f.lifecycle) && !exists(file)) {
         add('code_ref_file_not_found', fEntry(e), `code_refs[${i}].file`, `${ref.file} does not exist in ${target.slug} (${target.codeBasePath ?? target.path}). Fix the path.`);
       }
     });

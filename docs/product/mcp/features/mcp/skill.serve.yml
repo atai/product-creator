@@ -18,6 +18,7 @@ goals:
 tickets:
   - PRODUCTCREATOR-61
   - PRODUCTCREATOR-63
+  - PRODUCTCREATOR-52
 actors:
   - ai_agent
   - developer
@@ -50,6 +51,9 @@ requirements:
   - id: R8
     text: 'The report of an implementer has a fixed form: per acceptance criterion the command, pass or fail and an output excerpt; what was not verified and why; gaps of the plan; the files changed'
     priority: must
+  - id: R9
+    priority: must
+    text: The planner starts the implementer as a sub-agent whenever its client can start one; working by the flow is the request of the owner to start it. If the client lets it choose the model, it uses a cheaper model than its own that can still do the work, otherwise the default model. One agent plays both roles only when its client cannot start sub-agents
 acceptance:
   - id: A1
     covers:
@@ -93,8 +97,13 @@ acceptance:
       - R8
     text: The brief describes the report form with every part
     verify: pnpm --filter @pc/mcp test skill
+  - id: A9
+    covers:
+      - R9
+    text: The hand-off step tells the planner to start a sub-agent when the client can, says that working by the flow is the request to do so, and to choose a cheaper model that can still do the work if the client allows it (else the default model); both roles in one agent are only for clients without sub-agents; the brief says nothing about choosing a model
+    verify: pnpm --filter @pc/mcp test skill
 created: '2026-11-30T06:05:17Z'
-updated: '2026-11-30T08:03:54Z'
+updated: '2026-11-30T09:35:45Z'
 i18n:
   ru:
     name: Дать агентам метод работы с Product Creator
@@ -116,6 +125,8 @@ i18n:
         text: 'Один вызов даёт брифинг исполнителя: MCP prompt implement (изменение или фича) возвращает роль исполнителя, рабочий пакет и формат отчёта, готовые для запуска нового агента'
       R8:
         text: 'Отчёт исполнителя имеет постоянную форму: по каждому критерию приёмки команда, прошёл или нет и выдержка вывода; что не проверено и почему; дыры плана; изменённые файлы'
+      R9:
+        text: Планировщик запускает исполнителя сабагентом всегда, когда его клиент это умеет; работа по flow и есть просьба владельца его запустить. Если клиент позволяет выбрать модель, он берёт модель дешевле своей, но способную выполнить работу, иначе модель по умолчанию. Один агент играет обе роли, только если клиент не умеет запускать сабагентов
     acceptance:
       A1:
         text: Скилл называет каждый шаг flow с инструментами и правила (без самосогласования, цели, verify проверяет свой критерий)
@@ -133,6 +144,8 @@ i18n:
         text: prompts/get implement с изменением возвращает одно сообщение с ролью исполнителя, рабочим пакетом изменения и форматом отчёта; неизвестное изменение — ошибка
       A8:
         text: Брифинг описывает форму отчёта со всеми частями
+      A9:
+        text: Шаг передачи работы велит планировщику запустить сабагента, если клиент это умеет, говорит, что работа по flow и есть просьба об этом, и велит выбрать более дешёвую модель, способную выполнить работу, если клиент это позволяет (иначе модель по умолчанию); обе роли в одном агенте — только для клиентов без сабагентов; в брифинге нет указаний о выборе модели
     _source:
       name: ca19fcec
       description: 2f408dcd
@@ -153,6 +166,8 @@ i18n:
           text: ab83a935
         R8:
           text: 6e4d3c02
+        R9:
+          text: b6112719
       acceptance:
         A1:
           text: 7583c768
@@ -170,3 +185,5 @@ i18n:
           text: 8b923940
         A8:
           text: fc75e1df
+        A9:
+          text: 80cb4bfe
