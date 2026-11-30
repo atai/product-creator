@@ -640,7 +640,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.skill.serve.json",
-      "bytes": 5471,
+      "bytes": 9806,
       "issues": 0
     },
     {
@@ -1455,13 +1455,12 @@
     },
     {
       "kind": "change",
-      "id": "PRODUCTCREATOR-19-skill",
-      "name": "Skill: go or no-go, proof that the brief was read, trial of the plan and of the result",
-      "lifecycle": "approved",
+      "id": "PRODUCTCREATOR-19-links",
+      "name": "Missing links of features to the catalog objects they read",
+      "lifecycle": "draft",
       "component": "mcp",
-      "file": "changes/PRODUCTCREATOR-19-skill.json",
-      "bytes": 7033,
-      "overBudget": true,
+      "file": "changes/PRODUCTCREATOR-19-links.json",
+      "bytes": 8845,
       "issues": 0
     },
     {

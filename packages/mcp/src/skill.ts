@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type { WorkPackage } from '@pc/core/spec/work';
 
 /**
@@ -6,7 +7,8 @@ import type { WorkPackage } from '@pc/core/spec/work';
  * instructions point to it, and `product-creator skill --out` writes it as SKILL.md. It is versioned with the app.
  *
  * Two roles (PRODUCTCREATOR-63): the planner plans with the owner and hands the work over; the implementer gets
- * a brief (the prompt `implement`: the role, the work package, the report form) and works from it only.
+ * a brief (the prompt `implement`: the role, the work package, the report form) and works from it only. The brief
+ * starts with a proof of its size and ends with the same code, so that a cut brief is found (`sealBrief`).
  */
 export const SKILL_NAME = 'product-creator';
 export const SKILL_URI = 'product-creator://skill';
@@ -23,60 +25,133 @@ export const IMPLEMENT_DESCRIPTION =
 /** The read tools an implementer may use to read more than the brief */
 const READ_TOOLS = ['get_catalog_entry', 'get_work_package', 'get_spec', 'list_catalog'];
 
-/** What the implementer does and must not do (PRODUCTCREATOR-63, mcp.skill.serve R6) */
+/**
+ * The first line of the brief and of the report. The brief states it, the implementer makes it again from the text
+ * it got: the same line means that all of the brief arrived.
+ */
+export const PROOF_PREFIX = 'Brief proof:';
+/** The last line of the brief: its code is the code of the first line */
+export const END_PREFIX = 'End of the brief:';
+
+/** What the implementer does and must not do (PRODUCTCREATOR-63, mcp.skill.serve R6, R11, R15, R16) */
 export const IMPLEMENTER_ROLE = `## The implementer
 
 You build an approved change. Everything you need is in the brief; the plan was made and approved without you,
 and you do not talk to the product owner.
 
-1. Work from the brief only: the work package in the brief is the plan. Read the code places it names and whatever
-   code you need around them. To read more of the catalog use the read tools only
-   (${READ_TOOLS.map((t) => `\`${t}\``).join(', ')}).
-2. Write the code, the tests and the documentation the work needs (the docs folder of the project), and keep
+1. **Check that you have all of the brief, before any code.** Its first line states its size in bytes, its number
+   of entries and of criteria, and a code; its last line has the same code. Save it to a file exactly as you got
+   it (use the file if it came as one; never retype, shorten or summarise it), and in the folder of the file run
+   this (the file is \`brief.md\` here; on a system without \`shasum\` use \`sha256sum\`):
+
+   \`\`\`sh
+   f=brief.md
+   head -n 1 "$f"
+   code=$(head -n 1 "$f" | sed 's/.*code=//')
+   echo "${PROOF_PREFIX} size=$(printf '%s' "$(cat "$f")" | wc -c | tr -d ' ') entries=$(grep -c '^- entry: ' "$f") criteria=$(grep -c '^  verify: ' "$f") code=$(printf '%s' "$(sed -e "1s/$code/0000000000000000/" -e "\\$s/$code/0000000000000000/" "$f")" | shasum -a 256 | cut -c1-16)"
+   grep . "$f" | tail -n 1 | cut -c1-120
+   \`\`\`
+
+   It prints three lines. The second must be exactly the first, and the third must be \`${END_PREFIX} code=\` and the
+   same code. If it is not so, a command fails, or you could not read all of the brief, **stop**: write no code, and
+   report what differs, in the report form (below). The check proves that the file is complete, not that you read it:
+   read all of the file as well, in parts, to its last line, and make sure the tool did not cut long lines. The
+   package is one very long line: read it in pieces (for example by bytes, with \`head -c\` and \`tail -c\`) or formatted as
+   JSON. A file that the planner hands over with the brief comes with its size in bytes: check it with \`wc -c\` before
+   you use it, and stop the same way if it differs.
+2. Work from the brief only (and the files handed over with it): the work package in the brief is the plan. Read
+   the code places it names and whatever code you need around them. To read more of the catalog use the read tools
+   only (${READ_TOOLS.map((t) => `\`${t}\``).join(', ')}).
+3. Write the code, the tests and the documentation the work needs (the docs folder of the project), and keep
    the translations of the texts you add or change in every language of the project.
-3. Run **every** \`verify\` of the checklist and the project checks. A \`verify\` must really check its
+4. Run **every** \`verify\` of the checklist and the project checks. A \`verify\` must really check its
    criterion; if it does not, say so in the report. Never claim a check you did not run.
-4. Report in the report form (below) and stop.
+   - Break each new check of a requirement once: undo the code it guards, see the check fail, restore the code,
+     and report it.
+   - Check visual work (documents, screens) on real data of every variant of it, and look at the result yourself,
+     not only at the tests.
+   - Give every program you start a time limit, so that it ends also on an error. A script that uses MCP closes
+     its session.
+5. Report in the report form (below) and stop. If the planner asks you for a short state report instead (what is done
+   and verified, what fails and why, what you tried), give it.
 
 **Never change the plan or the catalog**: no \`apply_plan\`, \`update_catalog_entry\`, \`set_change_lifecycle\`
 or \`implement_change\`, and no edits of the catalog files by hand. When the plan has a gap (a requirement you
 cannot satisfy as written, a missing criterion, a \`verify\` that does not really check its criterion), do not
 fix the plan: report it as a gap. The planner decides. Do not commit, push or change versions.`;
 
-/** The fixed form of the report of an implementer (PRODUCTCREATOR-63, mcp.skill.serve R8) */
+/** The fixed form of the report of an implementer (PRODUCTCREATOR-63, mcp.skill.serve R8, R11, R15) */
 export const REPORT_FORM = `## The report form
 
-The report of the implementer has exactly these parts:
+The report of the implementer starts with one line, made from your own check of the brief (step 1 of your role),
+not copied from the brief: the second line that the check printed.
+
+\`${PROOF_PREFIX} size=<n> entries=<n> criteria=<n> code=<code>\`
+
+The planner does not accept a report without this line, or with other values than the brief states. Then come
+exactly these parts:
 
 1. **Checklist**: for every acceptance criterion of the checklist: the entry, the id, the \`verify\` command
    that was run, PASS or FAIL, and an excerpt of its output (test names and counts).
 2. **Project checks**: the checks of the project (typecheck, lint, tests with counts per package, docs) with
    their results.
-3. **Not verified**: what could not be verified, and why.
-4. **Gaps of the plan**: what in the plan was unclear, contradictory, missing or not checkable as written.
-5. **Files changed**: one line per file with what changed.`;
+3. **Broken checks**: for each new check of a requirement: what you undid, that the check failed (an excerpt of
+   its output), and that you restored the code.
+4. **Looked at**: what you looked at yourself (a document, a screen, a file), with which data; or that the work has
+   nothing to look at.
+5. **Not verified**: what could not be verified, and why.
+6. **Gaps of the plan**: what in the plan was unclear, contradictory, missing or not checkable as written.
+7. **Files changed**: one line per file with what changed.`;
 
 /** The parts of the report, in order (the tests and the planner check a report by them) */
-export const REPORT_PARTS = ['Checklist', 'Project checks', 'Not verified', 'Gaps of the plan', 'Files changed'] as const;
+export const REPORT_PARTS = ['Checklist', 'Project checks', 'Broken checks', 'Looked at', 'Not verified', 'Gaps of the plan', 'Files changed'] as const;
+
+const utf8 = (text: string): number => Buffer.byteLength(text, 'utf8');
+const flat = (text: string): string => text.replace(/\s+/g, ' ').trim();
+const ZERO_CODE = '0'.repeat(16);
 
 /**
- * The brief of an implementer (PRODUCTCREATOR-63, mcp.skill.serve R7): the role, the report form, the work and
- * the work package, as one text to start a new agent with.
+ * Puts the proof around the body of a brief (mcp.skill.serve R11). The first line states the size, the number of
+ * entries and of criteria, and a code; the last line has the same code. The size is the UTF-8 bytes of the whole
+ * text from its first character to the last one, without the line break at the end (the size is inside the text,
+ * so the digits are counted: the size is found by repeating until it is stable). The code is the first 16 characters
+ * of the SHA-256 of that text with both codes set to zeros, so any change of the text changes the code. The
+ * same text always gives the same code: nothing in it is random or from the clock.
+ */
+export function sealBrief(body: string, entries: number, criteria: number): string {
+  const build = (size: number, code: string) => `${PROOF_PREFIX} size=${size} entries=${entries} criteria=${criteria} code=${code}\n\n${body}\n\n${END_PREFIX} code=${code}`;
+  let size = 0;
+  for (let i = 0; ; i++) {
+    const next = utf8(build(size, ZERO_CODE));
+    if (next === size) break;
+    if (i > 20) throw new Error('The size of the brief does not settle');
+    size = next;
+  }
+  const code = createHash('sha256').update(build(size, ZERO_CODE), 'utf8').digest('hex').slice(0, 16);
+  return `${build(size, code)}\n`;
+}
+
+/**
+ * The brief of an implementer (PRODUCTCREATOR-63, mcp.skill.serve R7, R11): the role, the report form, the work and
+ * the work package, as one text to start a new agent with. Every line that the check of the role counts (an entry,
+ * a criterion) is one line of its own; free text is on one line or quoted, so it cannot be taken for one.
  */
 export function implementBrief(pkg: WorkPackage, project: { slug: string; name: string }): string {
-  const target = 'change' in pkg.target ? `change ${pkg.target.change}` : `feature ${pkg.target.feature}`;
-  const goals = pkg.context.goals.map((g) => `${g.id} ${g.name}`.trim()).join(', ');
+  const target = 'change' in pkg.target ? `change ${flat(pkg.target.change)}` : `feature ${flat(pkg.target.feature)}`;
+  const goals = pkg.context.goals.map((g) => flat(`${g.id} ${g.name}`)).join(', ');
   const update = [
-    pkg.update.docs ? `the documentation in \`${pkg.update.docs}\` (user and developer guides)` : 'the documentation of the project',
-    `the translations of the texts you add or change (languages: ${pkg.update.languages.join(', ')})`,
+    pkg.update.docs ? `the documentation in \`${flat(pkg.update.docs)}\` (user and developer guides)` : 'the documentation of the project',
+    `the translations of the texts you add or change (languages: ${pkg.update.languages.map(flat).join(', ')})`,
   ];
+  const entries = pkg.entries.length ? pkg.entries.map((e) => `- entry: ${flat(`${e.kind} ${e.id}`)} (${flat(e.op)})`).join('\n') : '- (no entries)';
   const checklist = pkg.checklist.length
-    ? pkg.checklist.map((c) => `- ${c.entry} ${c.id}: ${c.text}\n  verify: ${c.verify ? `\`${c.verify}\`` : 'none (report it as a gap)'}`).join('\n')
+    ? pkg.checklist.map((c) => `- ${flat(`${c.entry} ${c.id}`)}: ${flat(c.text)}\n  verify: ${c.verify ? `\`${flat(c.verify)}\`` : 'none (report it as a gap)'}`).join('\n')
     : '- (no acceptance criteria: report it as a gap)';
-  return `# Brief: implement the ${target} of ${project.name}
+  const description = pkg.description ? `\n\n${pkg.description.split('\n').map((l) => (l ? `> ${l}` : '>')).join('\n')}` : '';
+  const body = `# Brief: implement the ${target} of ${flat(project.name)}
 
-You are the **implementer** of the ${target} "${pkg.name}" (${pkg.lifecycle}) of the product ${project.name}
-(MCP project \`${project.slug}\`).
+You are the **implementer** of the ${target} "${flat(pkg.name)}" (${pkg.lifecycle}) of the product ${flat(project.name)}
+(MCP project \`${flat(project.slug)}\`).
 
 ${IMPLEMENTER_ROLE}
 
@@ -84,10 +159,14 @@ ${REPORT_FORM}
 
 ## The work
 
-${pkg.name}${pkg.description ? `\n\n${pkg.description}` : ''}
+${flat(pkg.name)}${description}
 
-- Tickets: ${pkg.tickets.join(', ') || 'none'}${goals ? `\n- Goals: ${goals}` : ''}
+- Tickets: ${pkg.tickets.map(flat).join(', ') || 'none'}${goals ? `\n- Goals: ${goals}` : ''}
 - Besides the code, update: ${update.join('; ')}.
+
+Entries of the work package:
+
+${entries}
 
 Checklist (run every verify):
 
@@ -100,8 +179,8 @@ touches (objects, calls, code places, goals), the issues and the checklist.
 
 \`\`\`json
 ${JSON.stringify(pkg)}
-\`\`\`
-`;
+\`\`\``;
+  return sealBrief(body, pkg.entries.length, pkg.checklist.length);
 }
 
 const READ_ONLY = `## This session is read-only
@@ -135,8 +214,7 @@ still works from the brief in steps 5 and 6.
 
 1. \`list_projects\`, then \`get_project\` for the project you work on. Note:
    - **goals** (G1, G2, …): every feature and stream must serve at least one;
-   - **languages**: the first is primary; keep the translations of the others when you change texts
-     (\`update_catalog_entry\` with \`i18n\`);
+   - **languages**: the first is primary; keep the translations of the others when you change texts${write ? '\n     (`update_catalog_entry` with `i18n`)' : ''};
    - **checks**: \`mode\` advisory (the default: design problems are reported one level milder) or strict, and
      per-code overrides;
    - **tracker**: ticket keys of entries (\`tickets\`) link there.
@@ -145,14 +223,24 @@ ${write ? '' : `\n${READ_ONLY}\n`}
 ## 2. Plan in the catalog
 
 - Look before you add: \`list_catalog\`, \`get_catalog_entry\`, \`find_duplicates\`, \`get_schema\`.
-- New entries and changes are written as a plan: \`validate_plan\`, then \`apply_plan\` with the same changes.
-  A plan that adds errors is rejected with the issues; fix the plan, never the checks.
+${write ? '- New entries and changes are written as a plan: `validate_plan`, then `apply_plan` with the same changes.\n  A plan that adds errors is rejected with the issues; fix the plan, never the checks.' : '- A plan is checked with `validate_plan`; it writes nothing. A plan that adds errors comes back with the issues; fix\n  the plan, never the checks.'}
+- **Read the size report.** ${write ? '`validate_plan` and `apply_plan` with `change` return' : '`validate_plan` with `change` returns'} \`size\`: its \`verdict\` is go, warn or
+  no-go, and \`parts\` lists each part over a limit (\`what\`, \`size\`, \`warn\`, \`block\`, \`advice\`: what to split).
+  - **warn**: split the work into smaller changes, or tell the owner about it before the approval.
+  - **no-go**: the work cannot be handed over: the prompt \`${IMPLEMENT_PROMPT}\` and \`get_work_package\` return only the
+    report. Split the plan into smaller changes or entries. Never hand the work over another way (a brief of your
+    own, \`get_change\`, files), and never edit the limits: only the owner changes them, in the project form of the app.
 - Entries that are **approved or implemented** are not edited directly: plan into a **change**
-  (\`apply_plan\` with \`change\`: the ticket key). New entries of the same ticket go into the change too, so the
+  (${write ? '`apply_plan`' : '`validate_plan`'} with \`change\`: the ticket key). New entries of the same ticket go into the change too, so the
   owner approves the whole ticket with one button.
 - Every feature: description, requirements (R1…), acceptance criteria (A1…) that cover them, each with a
   \`verify\` command that really checks it; \`goals\`; \`objects\` it reads or writes; \`tickets\`; \`source_file\`
   and \`code_refs\` where the code will be.
+- Criteria name boundary examples: a case at the edge where the rule applies, and one where it must **not** apply.
+- Compare each new requirement with the requirements of the other features for the same screen, document or file
+  (\`list_catalog\`, \`get_catalog_entry\`). Resolve each contradiction in the plan before the approval, and write into
+  the criteria what must **not** appear there.
+- A new screen: the plan has the user path (each step a person takes) and the place of each step in the menu.
 - **A \`verify\` is a command that runs now** or will run once the code exists: a test filter
   (\`pnpm --filter <pkg> test <name>\`), a script, a smoke run; it may build the app first. A placeholder or a
   description is not a verify. Settle verify commands while planning: after approval, changing them changes an
@@ -161,25 +249,49 @@ ${write ? '' : `\n${READ_ONLY}\n`}
 - To round-trip an entry, send \`get_catalog_entry\`'s \`entry\` back as \`data\` (an existing entry needs no
   \`component\`; \`created\` / \`updated\` may stay, the storage sets them).
 - Write the texts in the primary language and the translations of the other languages.
+- **Try the plan before the approval**, on a copy of the project, never on the real catalog:
+  - run every check the plan adds or tightens (each new or changed \`verify\`); where the code it needs does not exist
+    yet, run its nearest equivalent; run a check of output (a file, a document, a screen) also in another folder
+    and in another language and sort order than your own;
+  - run the checks that read the catalog (lint, spec, generated documents) with the change in it, and again on a
+    second copy where the change is **implemented** (the proposed versions written into the entries), not
+    only written;
+  - put what you find into the plan, and keep a list of what you could not try;
+  - give every program you start a time limit, so that it ends also on an error (here and in step 7), and close the
+    session of a script that uses MCP.
 
 ## 3. Wait for the approval
 
-Show the owner what you planned (the change, or the draft entries) and stop. **Never approve a change, a
-feature or any entry yourself** (\`set_change_lifecycle\` approved, lifecycle: approved): approval is the decision
-of the product owner, made in the app (*Approve* buttons) or explicitly in the conversation.
+Show the owner what you planned (the change, or the draft entries), the findings of the trial, what you could not
+try, every warn of the size report and, for a new screen, the user path with the place of each step in the menu.
+Then stop. **Never approve a change, a feature or any entry yourself** (\`set_change_lifecycle\` approved, lifecycle:
+approved): approval is the decision of the product owner, made in the app (*Approve* buttons) or explicitly in the
+conversation.
 
 ## 4. Hand the work over (planner)
 
 - The prompt \`${IMPLEMENT_PROMPT}\` with the change (or a feature) gives the **brief** of the implementer: the
-  implementer role, the work package and the report form, in one message.
-- **Start the implementer as a sub-agent whenever your client can start one.** The owner working by this flow is
-  the request to do so: do not ask again. Give it the brief as it is and add only what the package cannot know
-  (e.g. how to reach the MCP server).
+  implementer role, the work package and the report form, in one message (at no-go it is an error: step 2). The brief
+  starts with its size, its number of entries and criteria and a code, and ends with a line with the same code: the
+  implementer checks them before any code.
+- Large work goes in stages: hand over one stage, accept its report (step 7), then the next.
+- A new implementer that takes over after a stop (step 7) gets the state report as a file.
+${write ? `- Known defects go to a **new** implementer (after two rejected reports, or in a later change) as criteria added to
+  the plan with \`apply_plan\`, with the full package of each feature they concern (\`get_work_package\` with
+  \`feature\`: a package of a change holds only the differences) and the state report, each as a file. Where a
+  criterion in the package of the new implementer already covers a defect, add none: name the defect and that
+  criterion in the state report. Criteria added to an approved change set it back to draft: the owner approves it
+  again.
+` : ''}- **Start the implementer as a sub-agent whenever your client can start one.** The owner working by this flow is
+  the request to do so: do not ask again. Give it the brief whole, as the prompt returned it (best as a file:
+  never retyped, shortened or summarised), and add only what the package cannot know (e.g. how to reach the MCP
+  server) and the files this step and step 7 name (a state report${write ? ', full packages' : ''}), each with its size in bytes.
 - If your client lets you choose the model of a sub-agent, choose a cheaper model than your own that can still
   do the work; if it does not, use the default model.
 - Only when your client cannot start sub-agents, play both roles yourself: build from the brief (steps 5 and 6)
   as if you were a fresh agent.
-- The brief is the whole hand-off: whatever the implementer needs and the package lacks belongs in the plan.
+- The brief, with those files, is the whole hand-off: whatever the implementer needs and the package lacks belongs in
+  the plan.
 
 ## 5. Build from the work package (implementer)
 
@@ -207,11 +319,23 @@ of the product owner, made in the app (*Approve* buttons) or explicitly in the c
 
 ## 7. Accept the report (planner)
 
+- The report starts with the line \`${PROOF_PREFIX} size=… entries=… criteria=… code=…\`. Take the report only if that line
+  is the first line of the brief: otherwise the implementer did not check the brief; send it back.
 - Check the report against the checklist of the package: every criterion is there, with its command, PASS and
-  an output excerpt; run the verifies you doubt yourself.
-- A gap of the plan is the planner's: change the plan (a planned change of an approved change sets it back to
-  draft: the owner approves it again) and hand the rest over again. A failed criterion goes back to the
-  implementer.
+  an output excerpt; run the verifies you doubt yourself, each with a time limit.
+- The report names, for each new check of a requirement, the result of breaking it, and what the implementer looked
+  at. Without them, send it back.
+- Visual work (documents, screens): look at the result yourself, on real data of every variant, before you rely on
+  the checks.
+- An existing criterion failed, or the work breaks a requirement that the plan already has: the report goes back to
+  the same implementer. The plan does not change, and no approval is needed.
+- The plan lacks something (a missing criterion or requirement, or one that cannot be satisfied as written): that is a
+  gap of the plan, and it is the planner's. Change the plan (a planned change of an approved change sets it back to
+  draft: the owner approves it again) and hand the rest over again.
+- After two rejected reports of one implementer, stop the work and ask that implementer for a short state report (what
+  is done and verified, what fails and why, what it tried). Check it: never take a report on trust. If it cannot
+  answer, write the state report yourself from what you checked, and say so in it. Then continue with a new
+  implementer (step 4).
 
 ## 8. Implement (planner)
 
@@ -245,4 +369,4 @@ ${skillText('write')}`;
 
 /** Short form for the server instructions: the flow in one paragraph and where the skill is */
 export const SKILL_SUMMARY =
-  `Work by the Product Creator flow: get_project (goals, languages, checks) → plan (validate_plan, apply_plan; a change for approved or implemented entries) → wait for the owner's approval (never approve yourself) → hand the work over: prompt "${IMPLEMENT_PROMPT}" gives the brief of an implementer (role, work package, report form) → the implementer codes and runs every verify of the checklist, reports, never changes the plan → accept the report → implement_change. Read the full skill first: prompt "${SKILL_NAME}" or resource ${SKILL_URI}.`;
+  `Work by the Product Creator flow: get_project (goals, languages, checks) → plan (validate_plan, apply_plan; a change for approved or implemented entries; read the size verdict: at no-go split the plan, never hand it over another way) → try the plan on a copy → wait for the owner's approval (never approve yourself) → hand the work over: prompt "${IMPLEMENT_PROMPT}" gives the brief of an implementer (role, work package, report form) → the implementer checks the proof at both ends of the brief before any code, codes and runs every verify of the checklist, reports, never changes the plan → accept the report → implement_change. Read the full skill first: prompt "${SKILL_NAME}" or resource ${SKILL_URI}.`;

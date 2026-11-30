@@ -880,6 +880,8 @@ Every tool call is recorded with compacted arguments and shown in the app.
 
 *implemented* · Component: MCP server package · added 2026-11-30 05:37 UTC · changed 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45)
 
+*Pending change: [PRODUCTCREATOR-19-links](#productcreator-19-links-missing-links-of-features-to-the-catalog-objects-they-read)*
+
 list_projects, get_project, list_components, list_catalog, get_catalog_entry, get_schema, get_object, list_interfaces.
 
 **Actors:** AI agent
@@ -1024,9 +1026,7 @@ Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write sc
 
 #### Give agents the working method of Product Creator (`mcp.skill.serve`)
 
-*implemented* · Component: MCP server package · added 2026-11-30 06:05 UTC · changed 2026-11-30 09:35 UTC · Tickets: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52)
-
-*Pending change: [PRODUCTCREATOR-19-skill](#productcreator-19-skill-skill-go-or-no-go-proof-that-the-brief-was-read-trial-of-the-plan-and-of-the-result)*
+*implemented* · Component: MCP server package · added 2026-11-30 06:05 UTC · changed 2026-11-30 18:04 UTC · Tickets: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
 
 The skill an agent reads before working with Product Creator: the PC flow step by step, its rules and the tools of each step. Served by the MCP server and exported as SKILL.md.
 
@@ -1045,6 +1045,14 @@ The skill an agent reads before working with Product Creator: the PC flow step b
 - **R7** One call gives the brief of an implementer: the MCP prompt implement (change or feature) returns the implementer role, the work package and the report format, ready to start a new agent with
 - **R8** The report of an implementer has a fixed form: per acceptance criterion the command, pass or fail and an output excerpt; what was not verified and why; gaps of the plan; the files changed
 - **R9** The planner starts the implementer as a sub-agent whenever its client can start one; working by the flow is the request of the owner to start it. If the client lets it choose the model, it uses a cheaper model than its own that can still do the work, otherwise the default model. One agent plays both roles only when its client cannot start sub-agents
+- **R10** The planner reads the report of validate_plan and apply_plan. warn: split the work, or tell the owner before the approval. no-go: split it, never hand it over another way (own brief, get_change, files) and never edit limits; only the owner changes them
+- **R11** The brief starts with its size, its number of entries and criteria and a code, and ends with a line with the same code. The implementer reads all of it, in parts if needed, and checks the counts and the last line before any code; if something is missing or cut, it stops and reports. The report starts with the code and the counts; without them the planner does not accept it
+- **R12** Before the approval the planner tries the plan on a copy of the project: every check the plan adds or tightens (or its nearest equivalent; output checks also in another folder and locale) and the checks that read the catalog, with the change in it. Findings go into the plan; what cannot be tried is named to the owner
+- **R13** Planning: the trial also checks a copy where the change is implemented, not only written. Criteria name boundary examples, also where a rule must NOT apply. For a new screen the plan has the user path and the place of each step in the menu, and the owner sees them before the approval
+- **R14** Hand-over: large work goes in stages that are each accepted before the next. After two rejected reports of one implementer the planner stops it, takes a short state report and continues with a new one. Known defects are handed over as added criteria with the full packages of their features (a change holds only differences) and the state report
+- **R15** Verifying: the implementer breaks each new check of a requirement once, confirms that it fails, restores the code and reports it. Visual work (documents, screens) is checked on real data of every variant, and both the implementer and the planner look at the result; the planner does so before it relies on the checks
+- **R16** Every run of a program the planner or the implementer starts has a time limit and ends also on an error; a script that uses MCP closes its session
+- **R17** Planning: the planner compares each new requirement with the requirements of other features for the same screen, document or file, resolves contradictions before the approval, and writes into the criteria what must NOT appear there
 
 **Acceptance criteria**
 
@@ -1057,6 +1065,15 @@ The skill an agent reads before working with Product Creator: the PC flow step b
 - **A7** (covers R7): prompts/get implement with a change returns one message with the implementer role, the work package of the change and the report format; an unknown change is an error
 - **A8** (covers R8): The brief describes the report form with every part
 - **A9** (covers R9): The hand-off step tells the planner to start a sub-agent when the client can, says that working by the flow is the request to do so, and to choose a cheaper model that can still do the work if the client allows it (else the default model); both roles in one agent are only for clients without sub-agents; the brief says nothing about choosing a model
+- **A10** (covers R10, R12): The planner part has the verdicts, what is forbidden at no-go, and the trial before the approval, in both variants (read-only without apply_plan)
+- **A11** (covers R11): The size, counts and both codes fit the brief, and the code changes with any change of its content; a brief cut at any place fails the check described in it; the implementer part says to stop, and the report form asks for the code and the counts
+- **A12** (covers R13, R14): The planner part has these rules at their steps in both variants; hand-over rules that need write tools are only in the writable one; the implementer part has none of them
+- **A13** (covers R15, R16): The planner part and the brief have the rules for checks, visual work, time limits and sessions; the report form asks for the result of each broken check and for what was looked at
+- **A14** (covers R17): The planning step of the planner part has this rule in both variants; the implementer part does not have it
+
+**Decisions**
+
+- **D1** The rules come from the work on PRODUCTCREATOR-19 and 38 — Green checks hid one column instead of two and cut contracts; the narrowed rule passed its own tests; two menu entries came from the plan; a catalog with the change implemented was never tried (2026-11-30)
 
 ### project
 
@@ -1212,6 +1229,8 @@ Opens one or several project folders: from the command line, from the current fo
 
 *implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-11-30 17:32 UTC · Tickets: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
 
+*Pending change: [PRODUCTCREATOR-19-links](#productcreator-19-links-missing-links-of-features-to-the-catalog-objects-they-read)*
+
 Manifest and small chunks per feature, component and interface group, with ids, contracts, objects, acceptance with verify and code anchors.
 
 **Actors:** AI agent
@@ -1313,6 +1332,8 @@ The spec carries the diagrams: the human spec in every language gets the events-
 #### Render the spec for people (`spec.document.render`)
 
 *implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-11-30 12:16 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+
+*Pending change: [PRODUCTCREATOR-19-links](#productcreator-19-links-missing-links-of-features-to-the-catalog-objects-they-read)*
 
 The Doc page renders the human spec (ТЗ) from the model, per project language, and writes it as Markdown. Print documents, PDF and HTML are spec.document.preview and spec.document.export.
 
@@ -1461,6 +1482,8 @@ Measures a work package and its parts. The verdict is go, warn or no-go; with no
 #### Build the work package of a change or a feature (`spec.work_package.build`)
 
 *implemented* · Component: Core package · added 2026-11-30 06:05 UTC · changed 2026-11-30 14:41 UTC · Tickets: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+*Pending change: [PRODUCTCREATOR-19-links](#productcreator-19-links-missing-links-of-features-to-the-catalog-objects-they-read)*
 
 One call gives an agent the work of a change (or of a feature): what is new or changed, the context it touches and the checklist of acceptance criteria with their verify commands.
 
@@ -1705,6 +1728,8 @@ Design checks that find planning gaps in the links of the catalog: a feature tha
 #### Validate the catalog (`validation.model.validate`)
 
 *implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32)
+
+*Pending change: [PRODUCTCREATOR-19-links](#productcreator-19-links-missing-links-of-features-to-the-catalog-objects-they-read)*
 
 Checks the whole model: schemas, ids, references, field types, duplicates, spec items. One implementation for the UI, MCP and CLI.
 
@@ -2809,46 +2834,37 @@ flowchart TB
 
 *Planned changes of entries that exist or are new: the entries above show the current state until a change is implemented.*
 
-### PRODUCTCREATOR-19-skill: Skill: go or no-go, proof that the brief was read, trial of the plan and of the result
+### PRODUCTCREATOR-19-links: Missing links of features to the catalog objects they read
 
-*approved* · Component: MCP server package · added 2026-11-30 11:03 UTC · changed 2026-11-30 16:41 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+*draft* · Component: MCP server package · added 2026-11-30 18:09 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
 
-After PRODUCTCREATOR-19-gate. Update the guides.
+Only the catalog: adds links that the code already has, no code changes. After it the data diagrams, the impact and the work packages include these objects.
 
-**Feature Give agents the working method of Product Creator** (`mcp.skill.serve`) — changed
+**Feature Read the catalog through MCP** (`mcp.catalog.read`) — changed
 
-- Added: `requirements` **R10** The planner reads the report of validate_plan and apply_plan. warn: split the work, or tell the owner before the approval. no-go: split it, never hand it over another way (own brief, get_change, files) and never edit limits; only the owner changes them
-  priority: must
-- Added: `requirements` **R11** The brief starts with its size, its number of entries and criteria and a code, and ends with a line with the same code. The implementer reads all of it, in parts if needed, and checks the counts and the last line before any code; if something is missing or cut, it stops and reports. The report starts with the code and the counts; without them the planner does not accept it
-  priority: must
-- Added: `requirements` **R12** Before the approval the planner tries the plan on a copy of the project: every check the plan adds or tightens (or its nearest equivalent; output checks also in another folder and locale) and the checks that read the catalog, with the change in it. Findings go into the plan; what cannot be tried is named to the owner
-  priority: must
-- Added: `requirements` **R13** Planning: the trial also checks a copy where the change is implemented, not only written. Criteria name boundary examples, also where a rule must NOT apply. For a new screen the plan has the user path and the place of each step in the menu, and the owner sees them before the approval
-  priority: must
-- Added: `requirements` **R14** Hand-over: large work goes in stages that are each accepted before the next. After two rejected reports of one implementer the planner stops it, takes a short state report and continues with a new one. Known defects are handed over as added criteria with the full packages of their features (a change holds only differences) and the state report
-  priority: must
-- Added: `requirements` **R15** Verifying: the implementer breaks each new check of a requirement once, confirms that it fails, restores the code and reports it. Visual work (documents, screens) is checked on real data of every variant, and both the implementer and the planner look at the result; the planner does so before it relies on the checks
-  priority: must
-- Added: `requirements` **R16** Every run of a program the planner or the implementer starts has a time limit and ends also on an error; a script that uses MCP closes its session
-  priority: must
-- Added: `requirements` **R17** Planning: the planner compares each new requirement with the requirements of other features for the same screen, document or file, resolves contradictions before the approval, and writes into the criteria what must NOT appear there
-  priority: must
-- Added: `acceptance` **A10** The planner part has the verdicts, what is forbidden at no-go, and the trial before the approval, in both variants (read-only without apply_plan)
-  covers: R10, R12
-- Added: `acceptance` **A11** The size, counts and both codes fit the brief, and the code changes with any change of its content; a brief cut at any place fails the check described in it; the implementer part says to stop, and the report form asks for the code and the counts
-  covers: R11
-- Added: `acceptance` **A12** The planner part has these rules at their steps in both variants; hand-over rules that need write tools are only in the writable one; the implementer part has none of them
-  covers: R13, R14
-- Added: `acceptance` **A13** The planner part and the brief have the rules for checks, visual work, time limits and sessions; the report form asks for the result of each broken check and for what was looked at
-  covers: R15, R16
-- Added: `acceptance` **A14** The planning step of the planner part has this rule in both variants; the implementer part does not have it
-  covers: R17
-- Added: `tickets` **PRODUCTCREATOR-19** PRODUCTCREATOR-19
-- Added: `tickets` **PRODUCTCREATOR-38** PRODUCTCREATOR-38
-- Added: `decisions` **D1** The rules come from the work on PRODUCTCREATOR-19 and 38
-  reason: Green checks hid one column instead of two and cut contracts; the narrowed rule passed its own tests; two menu entries came from the plan; a catalog with the change implemented was never tried
-  date: 2026-11-30
-  status: accepted
+- Added: `objects` **stream** access: read
+
+**Feature Validate the catalog** (`validation.model.validate`) — changed
+
+- Added: `objects` **stream** access: read
+
+**Feature Generate the agent spec bundle** (`spec.bundle.generate`) — changed
+
+- Added: `objects` **feature** access: read
+- Added: `objects` **business_object** access: read
+- Added: `objects` **workflow** access: read
+
+**Feature Render the spec for people** (`spec.document.render`) — changed
+
+- Added: `objects` **feature** access: read
+- Added: `objects` **business_object** access: read
+- Added: `objects` **workflow** access: read
+
+**Feature Build the work package of a change or a feature** (`spec.work_package.build`) — changed
+
+- Added: `objects` **change** access: read
+- Added: `objects` **workflow** access: read
+- Added: `objects` **stream** access: read
 
 ## 7. Drafts
 

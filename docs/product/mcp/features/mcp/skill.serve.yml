@@ -19,6 +19,8 @@ tickets:
   - PRODUCTCREATOR-61
   - PRODUCTCREATOR-63
   - PRODUCTCREATOR-52
+  - PRODUCTCREATOR-19
+  - PRODUCTCREATOR-38
 actors:
   - ai_agent
   - developer
@@ -54,6 +56,30 @@ requirements:
   - id: R9
     priority: must
     text: The planner starts the implementer as a sub-agent whenever its client can start one; working by the flow is the request of the owner to start it. If the client lets it choose the model, it uses a cheaper model than its own that can still do the work, otherwise the default model. One agent plays both roles only when its client cannot start sub-agents
+  - id: R10
+    priority: must
+    text: 'The planner reads the report of validate_plan and apply_plan. warn: split the work, or tell the owner before the approval. no-go: split it, never hand it over another way (own brief, get_change, files) and never edit limits; only the owner changes them'
+  - id: R11
+    priority: must
+    text: The brief starts with its size, its number of entries and criteria and a code, and ends with a line with the same code. The implementer reads all of it, in parts if needed, and checks the counts and the last line before any code; if something is missing or cut, it stops and reports. The report starts with the code and the counts; without them the planner does not accept it
+  - id: R12
+    priority: must
+    text: 'Before the approval the planner tries the plan on a copy of the project: every check the plan adds or tightens (or its nearest equivalent; output checks also in another folder and locale) and the checks that read the catalog, with the change in it. Findings go into the plan; what cannot be tried is named to the owner'
+  - id: R13
+    priority: must
+    text: 'Planning: the trial also checks a copy where the change is implemented, not only written. Criteria name boundary examples, also where a rule must NOT apply. For a new screen the plan has the user path and the place of each step in the menu, and the owner sees them before the approval'
+  - id: R14
+    priority: must
+    text: 'Hand-over: large work goes in stages that are each accepted before the next. After two rejected reports of one implementer the planner stops it, takes a short state report and continues with a new one. Known defects are handed over as added criteria with the full packages of their features (a change holds only differences) and the state report'
+  - id: R15
+    priority: must
+    text: 'Verifying: the implementer breaks each new check of a requirement once, confirms that it fails, restores the code and reports it. Visual work (documents, screens) is checked on real data of every variant, and both the implementer and the planner look at the result; the planner does so before it relies on the checks'
+  - id: R16
+    priority: must
+    text: Every run of a program the planner or the implementer starts has a time limit and ends also on an error; a script that uses MCP closes its session
+  - id: R17
+    priority: must
+    text: 'Planning: the planner compares each new requirement with the requirements of other features for the same screen, document or file, resolves contradictions before the approval, and writes into the criteria what must NOT appear there'
 acceptance:
   - id: A1
     covers:
@@ -102,8 +128,42 @@ acceptance:
       - R9
     text: The hand-off step tells the planner to start a sub-agent when the client can, says that working by the flow is the request to do so, and to choose a cheaper model that can still do the work if the client allows it (else the default model); both roles in one agent are only for clients without sub-agents; the brief says nothing about choosing a model
     verify: pnpm --filter @pc/mcp test skill
+  - id: A10
+    covers:
+      - R10
+      - R12
+    text: The planner part has the verdicts, what is forbidden at no-go, and the trial before the approval, in both variants (read-only without apply_plan)
+    verify: pnpm --filter @pc/mcp test skill
+  - id: A11
+    covers:
+      - R11
+    text: The size, counts and both codes fit the brief, and the code changes with any change of its content; a brief cut at any place fails the check described in it; the implementer part says to stop, and the report form asks for the code and the counts
+    verify: pnpm --filter @pc/mcp test skill && pnpm --filter @pc/mcp test server
+  - id: A12
+    covers:
+      - R13
+      - R14
+    text: The planner part has these rules at their steps in both variants; hand-over rules that need write tools are only in the writable one; the implementer part has none of them
+    verify: pnpm --filter @pc/mcp test skill
+  - id: A13
+    covers:
+      - R15
+      - R16
+    text: The planner part and the brief have the rules for checks, visual work, time limits and sessions; the report form asks for the result of each broken check and for what was looked at
+    verify: pnpm --filter @pc/mcp test skill && pnpm --filter @pc/mcp test server
+  - id: A14
+    covers:
+      - R17
+    text: The planning step of the planner part has this rule in both variants; the implementer part does not have it
+    verify: pnpm --filter @pc/mcp test skill
+decisions:
+  - id: D1
+    decision: The rules come from the work on PRODUCTCREATOR-19 and 38
+    reason: Green checks hid one column instead of two and cut contracts; the narrowed rule passed its own tests; two menu entries came from the plan; a catalog with the change implemented was never tried
+    date: '2026-11-30'
+    status: accepted
 created: '2026-11-30T06:05:17Z'
-updated: '2026-11-30T09:35:45Z'
+updated: '2026-11-30T18:04:03Z'
 i18n:
   ru:
     name: Дать агентам метод работы с Product Creator
@@ -127,6 +187,22 @@ i18n:
         text: 'Отчёт исполнителя имеет постоянную форму: по каждому критерию приёмки команда, прошёл или нет и выдержка вывода; что не проверено и почему; дыры плана; изменённые файлы'
       R9:
         text: Планировщик запускает исполнителя сабагентом всегда, когда его клиент это умеет; работа по flow и есть просьба владельца его запустить. Если клиент позволяет выбрать модель, он берёт модель дешевле своей, но способную выполнить работу, иначе модель по умолчанию. Один агент играет обе роли, только если клиент не умеет запускать сабагентов
+      R10:
+        text: 'Планировщик читает отчёт validate_plan и apply_plan. При warn он делит работу или сообщает владельцу до утверждения. При no-go делит её, не передаёт другим способом (свой бриф, get_change, файлы) и не правит limits: их меняет только владелец'
+      R11:
+        text: В начале брифа указаны его размер, число записей и критериев и код, а в конце стоит строка с тем же кодом. Исполнитель читает его целиком, при необходимости по частям, и до начала работы сверяет числа и последнюю строку; если чего-то не хватает или текст обрезан, он останавливается и сообщает об этом. Отчёт начинается с кода и чисел; без них планировщик его не принимает
+      R12:
+        text: 'До утверждения планировщик пробует план на копии проекта: каждую проверку, которую план добавляет или ужесточает (или ближайший аналог; сравнение вывода — ещё в другой папке и с другой локалью), и проверки, читающие каталог, вместе с change. Найденное попадает в план; о том, что проверить нельзя, узнаёт владелец'
+      R13:
+        text: 'Планирование: проба проверяет и копию, где change реализован, а не только записан. В критериях есть граничные примеры, в том числе когда правило НЕ должно сработать. Для нового экрана в плане описаны путь пользователя и место каждого шага в меню, и владелец видит их до утверждения'
+      R14:
+        text: 'Передача: большая работа идёт этапами, и каждый принимается до начала следующего. После двух отклонённых отчётов планировщик останавливает исполнителя, получает краткое описание состояния и продолжает с новым. Известные дефекты передаются как новые критерии вместе с полными пакетами их фич (change содержит только различия) и описанием состояния'
+      R15:
+        text: 'Проверка: исполнитель один раз намеренно ломает каждую новую проверку требования, убеждается, что она падает, восстанавливает код и пишет об этом в отчёте. Визуальная работа (документы, экраны) проверяется на настоящих данных в каждом варианте, и результат смотрят и исполнитель, и планировщик; планировщик — до того, как полагаться на проверки'
+      R16:
+        text: У каждого запуска программы, который делают планировщик или исполнитель, есть ограничение по времени, и он завершается даже при ошибке; скрипт, работающий с MCP, закрывает свою сессию
+      R17:
+        text: 'Планирование: планировщик сверяет каждое новое требование с требованиями других фич к тому же экрану, документу или файлу, устраняет противоречия до утверждения и записывает в критерии, чего там быть НЕ должно'
     acceptance:
       A1:
         text: Скилл называет каждый шаг flow с инструментами и правила (без самосогласования, цели, verify проверяет свой критерий)
@@ -146,6 +222,16 @@ i18n:
         text: Брифинг описывает форму отчёта со всеми частями
       A9:
         text: Шаг передачи работы велит планировщику запустить сабагента, если клиент это умеет, говорит, что работа по flow и есть просьба об этом, и велит выбрать более дешёвую модель, способную выполнить работу, если клиент это позволяет (иначе модель по умолчанию); обе роли в одном агенте — только для клиентов без сабагентов; в брифинге нет указаний о выборе модели
+      A10:
+        text: В части планировщика есть решения, запреты при no-go и проба до утверждения, в обоих вариантах (для чтения — без apply_plan)
+      A11:
+        text: Размер, числа и оба кода соответствуют брифу, код меняется при любом изменении содержания; бриф, обрезанный в любом месте, не проходит описанную в нём проверку; в части исполнителя сказано остановиться, а форма отчёта требует код и числа
+      A12:
+        text: В части планировщика эти правила стоят на своих шагах в обоих вариантах; правила передачи, для которых нужны инструменты записи, есть только в варианте с записью; в части исполнителя их нет
+      A13:
+        text: В части планировщика и в брифе есть правила о проверках, визуальной работе, ограничении по времени и сессиях; форма отчёта требует результат каждой намеренной поломки и перечень просмотренного
+      A14:
+        text: На шаге планирования в части планировщика это правило есть в обоих вариантах; в части исполнителя его нет
     _source:
       name: ca19fcec
       description: 2f408dcd
@@ -168,6 +254,22 @@ i18n:
           text: 6e4d3c02
         R9:
           text: b6112719
+        R10:
+          text: f5176d4b
+        R11:
+          text: 678f82d4
+        R12:
+          text: a8b9c6e3
+        R13:
+          text: 71a7b77b
+        R14:
+          text: bd738511
+        R15:
+          text: e4507565
+        R16:
+          text: 4de532d7
+        R17:
+          text: 653cfa25
       acceptance:
         A1:
           text: 7583c768
@@ -187,3 +289,21 @@ i18n:
           text: fc75e1df
         A9:
           text: 80cb4bfe
+        A10:
+          text: d1ef846b
+        A11:
+          text: c49ed0be
+        A12:
+          text: 7f727b7d
+        A13:
+          text: da2135bf
+        A14:
+          text: 90f7ff2a
+      decisions:
+        D1:
+          decision: 462497a1
+          reason: b670bf84
+    decisions:
+      D1:
+        decision: Правила взяты из работы над PRODUCTCREATOR-19 и 38
+        reason: За зелёными проверками скрывались одна колонка вместо двух и обрезанные договоры; суженное правило прошло свои же тесты; два пункта меню появились из-за плана; каталог с реализованным change ни разу не пробовали

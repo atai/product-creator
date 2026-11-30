@@ -11,6 +11,7 @@ import { OpenApiGenerationManager } from '@pc/core/interfaces/generator';
 import { ActionLog } from '../src/audit';
 import type { McpHost } from '../src/host';
 import { McpHttpServer, RELAY_HEADERS } from '../src/server';
+import { checkBrief } from './briefCheck';
 
 const TOKEN = 'pc_test_token';
 const RELAY_KEY = 'internal-relay-key';
@@ -122,6 +123,11 @@ describe('tools (read-write token)', () => {
     expect(resource.contents[0]).toMatchObject({ mimeType: 'text/markdown' });
     expect((resource.contents[0] as { text: string }).text).toContain('get_work_package');
     expect(client.getInstructions()).toContain('product-creator://skill');
+    // PRODUCTCREATOR-19-skill: the rules of the planner come through the prompt, the resource and the instructions
+    const skill = (resource.contents[0] as { text: string }).text;
+    expect((prompt.messages[0].content as { text: string }).text).toBe(skill);
+    for (const rule of [/Read the size report/, /Try the plan before the approval/, /After two rejected reports of one implementer/, /Compare each new requirement with the requirements of the other features/, /Visual work \(documents, screens\): look at the result yourself/]) expect(skill).toMatch(rule);
+    expect(client.getInstructions()).toContain('never hand it over another way');
     await client.close();
   });
 
@@ -621,7 +627,19 @@ describe('tools (read-write token)', () => {
     expect(brief).toContain('## The implementer'); // the role
     expect(brief).toMatch(/Never change the plan or the catalog/);
     expect(brief).toContain('## The report form');
-    for (const part of ['Checklist', 'Project checks', 'Not verified', 'Gaps of the plan', 'Files changed']) expect(brief).toContain(`**${part}**`);
+    for (const part of ['Checklist', 'Project checks', 'Broken checks', 'Looked at', 'Not verified', 'Gaps of the plan', 'Files changed']) expect(brief).toContain(`**${part}**`);
+    // PRODUCTCREATOR-19-skill (R11, R15, R16): the proof at both ends, the rules of the implementer, the report starts with the code and the counts
+    const proof = checkBrief(brief);
+    expect(proof).toMatchObject({ ok: true, differs: [] });
+    expect(proof.first).toMatch(/^Brief proof: size=\d+ entries=1 criteria=1 code=[0-9a-f]{16}$/);
+    expect(brief.trimEnd().split('\n').at(-1)).toBe(`End of the brief: code=${proof.first.replace(/.*code=/, '')}`);
+    expect(Buffer.byteLength(brief.trimEnd())).toBe(Number(/size=(\d+)/.exec(proof.first)?.[1]));
+    expect(checkBrief(brief.slice(0, brief.length - 50)).ok).toBe(false); // the end of the brief lost
+    expect(checkBrief(brief.slice(0, 200) + brief.slice(600)).ok).toBe(false); // a part of the middle lost
+    expect(brief).toMatch(/Check that you have all of the brief, before any code/);
+    expect(brief).toMatch(/Break each new check of a requirement once/);
+    expect(brief).toMatch(/Give every program you start a time limit/);
+    expect(brief).toMatch(/starts with one line, made from your own check of the brief/);
     expect(brief).toContain('Stock never moves halfway'); // the description of the change
     // the work package of the change, as get_work_package returns it
     const pkg = json(await call('get_work_package', { change: 'STK-3' }));

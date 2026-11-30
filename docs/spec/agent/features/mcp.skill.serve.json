@@ -65,6 +65,46 @@
         "id": "R9",
         "text": "The planner starts the implementer as a sub-agent whenever its client can start one; working by the flow is the request of the owner to start it. If the client lets it choose the model, it uses a cheaper model than its own that can still do the work, otherwise the default model. One agent plays both roles only when its client cannot start sub-agents",
         "priority": "must"
+      },
+      {
+        "id": "R10",
+        "text": "The planner reads the report of validate_plan and apply_plan. warn: split the work, or tell the owner before the approval. no-go: split it, never hand it over another way (own brief, get_change, files) and never edit limits; only the owner changes them",
+        "priority": "must"
+      },
+      {
+        "id": "R11",
+        "text": "The brief starts with its size, its number of entries and criteria and a code, and ends with a line with the same code. The implementer reads all of it, in parts if needed, and checks the counts and the last line before any code; if something is missing or cut, it stops and reports. The report starts with the code and the counts; without them the planner does not accept it",
+        "priority": "must"
+      },
+      {
+        "id": "R12",
+        "text": "Before the approval the planner tries the plan on a copy of the project: every check the plan adds or tightens (or its nearest equivalent; output checks also in another folder and locale) and the checks that read the catalog, with the change in it. Findings go into the plan; what cannot be tried is named to the owner",
+        "priority": "must"
+      },
+      {
+        "id": "R13",
+        "text": "Planning: the trial also checks a copy where the change is implemented, not only written. Criteria name boundary examples, also where a rule must NOT apply. For a new screen the plan has the user path and the place of each step in the menu, and the owner sees them before the approval",
+        "priority": "must"
+      },
+      {
+        "id": "R14",
+        "text": "Hand-over: large work goes in stages that are each accepted before the next. After two rejected reports of one implementer the planner stops it, takes a short state report and continues with a new one. Known defects are handed over as added criteria with the full packages of their features (a change holds only differences) and the state report",
+        "priority": "must"
+      },
+      {
+        "id": "R15",
+        "text": "Verifying: the implementer breaks each new check of a requirement once, confirms that it fails, restores the code and reports it. Visual work (documents, screens) is checked on real data of every variant, and both the implementer and the planner look at the result; the planner does so before it relies on the checks",
+        "priority": "must"
+      },
+      {
+        "id": "R16",
+        "text": "Every run of a program the planner or the implementer starts has a time limit and ends also on an error; a script that uses MCP closes its session",
+        "priority": "must"
+      },
+      {
+        "id": "R17",
+        "text": "Planning: the planner compares each new requirement with the requirements of other features for the same screen, document or file, resolves contradictions before the approval, and writes into the criteria what must NOT appear there",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -141,6 +181,58 @@
         ],
         "text": "The hand-off step tells the planner to start a sub-agent when the client can, says that working by the flow is the request to do so, and to choose a cheaper model that can still do the work if the client allows it (else the default model); both roles in one agent are only for clients without sub-agents; the brief says nothing about choosing a model",
         "verify": "pnpm --filter @pc/mcp test skill"
+      },
+      {
+        "id": "A10",
+        "covers": [
+          "R10",
+          "R12"
+        ],
+        "text": "The planner part has the verdicts, what is forbidden at no-go, and the trial before the approval, in both variants (read-only without apply_plan)",
+        "verify": "pnpm --filter @pc/mcp test skill"
+      },
+      {
+        "id": "A11",
+        "covers": [
+          "R11"
+        ],
+        "text": "The size, counts and both codes fit the brief, and the code changes with any change of its content; a brief cut at any place fails the check described in it; the implementer part says to stop, and the report form asks for the code and the counts",
+        "verify": "pnpm --filter @pc/mcp test skill && pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A12",
+        "covers": [
+          "R13",
+          "R14"
+        ],
+        "text": "The planner part has these rules at their steps in both variants; hand-over rules that need write tools are only in the writable one; the implementer part has none of them",
+        "verify": "pnpm --filter @pc/mcp test skill"
+      },
+      {
+        "id": "A13",
+        "covers": [
+          "R15",
+          "R16"
+        ],
+        "text": "The planner part and the brief have the rules for checks, visual work, time limits and sessions; the report form asks for the result of each broken check and for what was looked at",
+        "verify": "pnpm --filter @pc/mcp test skill && pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A14",
+        "covers": [
+          "R17"
+        ],
+        "text": "The planning step of the planner part has this rule in both variants; the implementer part does not have it",
+        "verify": "pnpm --filter @pc/mcp test skill"
+      }
+    ],
+    "decisions": [
+      {
+        "id": "D1",
+        "decision": "The rules come from the work on PRODUCTCREATOR-19 and 38",
+        "reason": "Green checks hid one column instead of two and cut contracts; the narrowed rule passed its own tests; two menu entries came from the plan; a catalog with the change implemented was never tried",
+        "date": "2026-11-30",
+        "status": "accepted"
       }
     ],
     "code_refs": [
@@ -153,10 +245,12 @@
     "tickets": [
       "PRODUCTCREATOR-61",
       "PRODUCTCREATOR-63",
-      "PRODUCTCREATOR-52"
+      "PRODUCTCREATOR-52",
+      "PRODUCTCREATOR-19",
+      "PRODUCTCREATOR-38"
     ],
     "created": "2026-11-30T06:05:17Z",
-    "updated": "2026-11-30T09:35:45Z"
+    "updated": "2026-11-30T18:04:03Z"
   },
   "goals": [
     {
