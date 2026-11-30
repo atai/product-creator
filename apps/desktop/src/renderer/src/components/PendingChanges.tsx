@@ -12,6 +12,8 @@ export interface ChangeRow {
   entries: { kind: string; id: string; op: string }[];
   errors: number;
   warnings: number;
+  /** Last change of the change file (PRODUCTCREATOR-59) */
+  updated?: string;
 }
 
 /**

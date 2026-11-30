@@ -1,0 +1,118 @@
+change: PRODUCTCREATOR-52
+name: Code links may leave the code base, never the project root
+lifecycle: approved
+entries:
+  - kind: feature
+    id: validation.design.check
+    op: upsert
+    base: 3c098c98877e
+    data:
+      id: validation.design.check
+      name: Check the design, strictness by lifecycle
+      bounded_context: validation
+      entity: design
+      action: check
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Design-level checks: architecture (calls vs dependsOn, cycles), events, object usage and kinds, lifecycle consistency, completeness of agreed features, code links, OpenAPI, actors, streams. Advisory by default.'
+      source_file: validation/design.ts
+      calls:
+        - validation.model.validate
+      actors:
+        - ai_agent
+        - ci
+        - product_owner
+      requirements:
+        - id: R1
+          text: A feature calling a feature of a component its component does not depend on is reported
+        - id: R2
+          text: An agreed feature without requirements, with a requirement not covered by acceptance, or with open questions is reported
+        - id: R3
+          text: An agreed feature or workflow depending on a draft is reported
+        - id: R4
+          text: An implemented feature without an existing source_file is reported
+        - id: R5
+          text: References to removed entries and new references to deprecated ones are reported
+        - id: R6
+          text: A draft never gets more than a warning from a design check
+        - id: R7
+          text: In advisory mode (default) a check is reported one level below its intended severity and blocks nothing; strict and per-check overrides are set in product-creator.yml
+        - id: R8
+          priority: must
+          text: 'source_file and code_refs are relative to the code base of their component and may leave it with ../ (build scripts, configs, CI workflows of the repository), but never the project root: an absolute path or a path that leads outside the project root is reported (code_path_outside_project, error)'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: Architecture checks find calls outside dependsOn and cycles
+          verify: pnpm --filter @pc/core test design
+        - id: A2
+          covers:
+            - R2
+            - R4
+          text: Completeness and code-link checks report agreed / implemented gaps
+          verify: pnpm --filter @pc/core test design
+        - id: A3
+          covers:
+            - R3
+            - R5
+          text: Lifecycle checks report drafts, deprecated and removed references
+          verify: pnpm --filter @pc/core test design
+        - id: A4
+          covers:
+            - R6
+            - R7
+          given: the same model
+          when: checks run in advisory, strict, with an override and off
+          then: severities follow the mode, an advisory plan is not rejected, a strict one is
+          verify: pnpm --filter @pc/core test design
+        - id: A5
+          covers:
+            - R8
+          text: A code_ref ../scripts/x.mjs of an implemented feature is found; a source_file /etc/x, a code_ref ../../../../outside.ts and a Windows absolute path are reported as code_path_outside_project
+          verify: pnpm --filter @pc/core test design
+      decisions:
+        - id: D1
+          decision: Strictness depends on lifecycle
+          reason: Drafting is never blocked; agreed work must be complete
+          date: '2026-11-28'
+        - id: D2
+          decision: 'Design checks start advisory: one level below the intended severity'
+          reason: Nothing is blocked while the checks are new; strict is opt-in per project
+          date: '2026-11-28'
+      tickets:
+        - PRODUCTCREATOR-34
+        - PRODUCTCREATOR-52
+      goals:
+        - G1
+      i18n:
+        ru:
+          requirements:
+            R8:
+              text: 'source_file и code_refs отсчитываются от кодовой базы своего компонента и могут выходить из неё через ../ (скрипты сборки, конфиги, CI-воркфлоу репозитория), но никогда за корень проекта: абсолютный путь или путь, ведущий за корень проекта, отмечается (code_path_outside_project, ошибка)'
+          acceptance:
+            A5:
+              text: code_ref ../scripts/x.mjs реализованной фичи находится; source_file /etc/x, code_ref ../../../../outside.ts и абсолютный путь Windows отмечаются как code_path_outside_project
+          _source:
+            requirements:
+              R8:
+                text: 2ed93c17
+            acceptance:
+              A5:
+                text: df773cdb
+description: Files of a component outside its code base (scripts, configs, CI workflows) are linked with ../; a path outside the project root is an error.
+tickets:
+  - PRODUCTCREATOR-52
+created: '2026-11-30T07:44:07Z'
+updated: '2026-11-30T07:44:25Z'
+i18n:
+  ru:
+    name: Ссылки на код могут выходить из кодовой базы, но не за корень проекта
+    description: Файлы компонента вне его кодовой базы (скрипты, конфиги, CI-воркфлоу) указываются через ../; путь за корнем проекта — ошибка.
+    _source:
+      name: 933f45e3
+      description: dd41d664

@@ -1,7 +1,7 @@
 import { getStorage } from '../../../storage';
 import logger from '../../../logger';
 import { validateModel } from '../../../validation/model';
-import { currentEntry, currentModel, entryFingerprint } from '../../../change/model';
+import { currentEntry, currentModel, entryFingerprint, isLive } from '../../../change/model';
 
 /**
  * GET /api/change?id=: a change with, per entry, the current and the proposed version and whether the entry
@@ -18,7 +18,8 @@ export async function GET(request: Request) {
     const now = currentModel(model);
     const entries = entry.data.entries.map((e) => {
       const current = currentEntry(now, e.kind, e.id);
-      return { ...e, op: e.op ?? 'upsert', current: current?.data ?? null, stale: Boolean(current && e.base && entryFingerprint(current.data) !== e.base) };
+      // stale only means something while the change waits: an implemented change wrote these entries itself
+      return { ...e, op: e.op ?? 'upsert', current: current?.data ?? null, stale: isLive(entry.data) && Boolean(current && e.base && entryFingerprint(current.data) !== e.base) };
     });
     return Response.json({ change: { ...entry.data, entries }, component: entry.component, issues: validateModel(model).filter((i) => i.kind === 'change' && i.id === id) });
   } catch (error) {

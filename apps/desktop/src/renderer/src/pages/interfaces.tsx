@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { t } from '@/i18n';
+import CatalogPageLayout from '@/components/CatalogPageLayout';
 
 interface Operation {
   key: string;
@@ -40,9 +41,7 @@ export default function InterfacesPage() {
   }, [app]);
 
   return (
-    <div className="max-w-6xl mx-auto px-8 py-8">
-      <h1 className="text-3xl font-bold mb-2">{t('interfaces.title')}</h1>
-      <p className="text-muted text-sm mb-6">{t('interfaces.lead')}</p>
+    <CatalogPageLayout title={t('interfaces.title')} description={t('interfaces.lead')} hintKey="interfaces">
       {error && <div className="text-danger">{error}</div>}
       {data && data.length === 0 && <p className="text-meta">{t('interfaces.none')}</p>}
       {data?.map((svc) => (
@@ -81,6 +80,6 @@ export default function InterfacesPage() {
           ))}
         </section>
       ))}
-    </div>
+    </CatalogPageLayout>
   );
 }

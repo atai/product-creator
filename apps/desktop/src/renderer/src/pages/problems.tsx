@@ -32,6 +32,7 @@ export default function ProblemsPage() {
     <CatalogPageLayout
       title={t('problems.title')}
       description={t('problems.description')}
+      hintKey="problems"
       actions={
         <div className="flex items-center gap-4 text-sm">
           <select value={level} onChange={(e) => setView({ level: e.target.value })} className="border border-border-strong rounded px-2 py-1 bg-surface">

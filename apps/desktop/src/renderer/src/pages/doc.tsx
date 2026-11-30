@@ -4,6 +4,7 @@ import remarkGfm from 'remark-gfm';
 import type { WorkspaceProjectInfo } from '../../../shared/ipc';
 import { t } from '@/i18n';
 import MermaidDiagram from '@/components/MermaidDiagram';
+import FormHelpHint from '@/components/FormHelpHint';
 import { headingAnchor } from '@pc/core/spec/anchor';
 
 /** Plain text of rendered Markdown children (for the id of a heading) */
@@ -183,6 +184,10 @@ export default function DocPage() {
   return (
     <div className="min-h-full bg-bg">
       <div className="max-w-4xl mx-auto px-8 py-8">
+        <div className="mb-4 flex items-center">
+          <h1 className="text-2xl font-bold">{t('nav.doc')}</h1>
+          <FormHelpHint hintKey="doc" />
+        </div>
         <div className="mb-6 flex flex-wrap items-center gap-3">
           {projects.length > 1 && (
             <select value={projectId} onChange={(e) => setProjectId(e.target.value)} className="px-3 py-2 border border-border-strong rounded bg-surface text-fg">

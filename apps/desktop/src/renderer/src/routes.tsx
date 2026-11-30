@@ -82,7 +82,7 @@ export const PAGES: readonly Page[] = [
   { path: '/features/:id', element: <FeatureView />, crumbs: [FEATURES, { entry: 'feature' }], state: ENTRY_STATE },
   { path: '/streams', element: <Streams />, menu: { at: 'main', label: 'nav.streams' }, crumbs: [STREAMS], state: LIST_STATE },
   { path: '/streams/:id', element: <StreamView />, crumbs: [STREAMS, { entry: 'stream' }], state: ENTRY_STATE },
-  { path: '/changes', element: <Changes />, menu: { at: 'main', label: 'nav.changes' }, crumbs: [CHANGES] },
+  { path: '/changes', element: <Changes />, menu: { at: 'main', label: 'nav.changes' }, crumbs: [CHANGES], state: [...LIST_STATE, 'status'] },
   { path: '/changes/:id', element: <ChangeView />, crumbs: [CHANGES, { entry: 'change' }] },
   { path: '/interfaces', element: <InterfacesPage />, menu: { at: 'main', label: 'nav.interfaces' }, crumbs: [{ label: 'nav.interfaces', to: '/interfaces' }], state: ['app'] },
   { path: '/problems', element: <ProblemsPage />, menu: { at: 'main', label: 'nav.problems' }, crumbs: [{ label: 'nav.problems', to: '/problems' }], state: ['app', 'level', 'design'] },

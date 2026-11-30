@@ -20,6 +20,7 @@ export async function GET(request: Request) {
           tickets: c.data.tickets ?? [],
           component: c.component,
           entries: (c.data.entries ?? []).map((e) => ({ kind: e.kind, id: e.id, op: e.op ?? 'upsert' })),
+          ...(c.data.updated ? { updated: c.data.updated } : {}),
           errors: own.filter((i) => i.severity === 'error').length,
           warnings: own.filter((i) => i.severity === 'warning').length,
         };

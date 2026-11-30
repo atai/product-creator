@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import FormHelpHint from '@/components/FormHelpHint';
 import cytoscape from 'cytoscape';
 import dagre from 'cytoscape-dagre';
 import { LIFECYCLES, type Lifecycle, type Feature, type Stream } from '@pc/core/types';
@@ -450,6 +451,10 @@ export default function DiagramPage() {
   return (
     <div className="min-h-full p-8">
       <div className="max-w-7xl mx-auto">
+        <div className="mb-4 flex items-center">
+          <h1 className="text-2xl font-bold">{t('nav.graph')}</h1>
+          <FormHelpHint hintKey="graph" />
+        </div>
         <div className="mb-4 flex flex-wrap gap-2" role="tablist">
           {MODES.map((m) => (
             <button

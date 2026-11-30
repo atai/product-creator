@@ -4,6 +4,8 @@ import { useParams } from 'next/navigation';
 import { entryDiff, type EntryDiff } from '@pc/core/change/diff';
 import { t, type MessageKey } from '@/i18n';
 import ValidationIssues, { entryHref, type Issue } from '@/components/ValidationIssues';
+import FormHelpHint from '@/components/FormHelpHint';
+import EntryDates from '@/components/EntryDates';
 
 /**
  * A change of the catalog (PRODUCTCREATOR-44, catalog.change.review R2, R3): per entry the difference between
@@ -21,7 +23,7 @@ interface Entry {
   data?: Record<string, unknown>;
 }
 interface ChangeView {
-  change: { change: string; name: string; description?: string; lifecycle: Lifecycle; tickets?: string[]; entries: Entry[] };
+  change: { change: string; name: string; description?: string; lifecycle: Lifecycle; tickets?: string[]; entries: Entry[]; created?: string; updated?: string };
   component?: string;
   issues: Issue[];
 }
@@ -80,18 +82,25 @@ export default function ChangePage() {
     }
   };
 
-  if (!view) return <div className="min-h-full p-8">{error ? <div className="text-danger-fg">{error}</div> : <p className="text-meta">{t('common.loading')}</p>}</div>;
+  if (!view)
+    return (
+      <div className="min-h-full bg-bg">
+        <div className="max-w-4xl mx-auto px-8 py-8">{error ? <div className="text-danger-fg">{error}</div> : <p className="text-muted">{t('common.loading')}</p>}</div>
+      </div>
+    );
   const c = view.change;
   const button = 'px-4 py-2 rounded text-sm disabled:opacity-50';
   return (
-    <div className="min-h-full p-8">
-      <div className="max-w-5xl mx-auto">
-        <Link href="/changes" className="text-sm text-accent-fg underline">
-          ← {t('changes.title')}
-        </Link>
-        <h1 className="mt-2 text-2xl font-bold text-fg">
-          {c.change}: {c.name}
-        </h1>
+    <div className="min-h-full bg-bg">
+      {/* laid out like the other entry pages (workflow, stream): title with help, dates; the way back is the breadcrumbs */}
+      <div className="max-w-4xl mx-auto px-8 py-8">
+        <div className="mb-6 flex items-center">
+          <h1 className="text-3xl font-bold text-fg">
+            {c.change}: {c.name}
+          </h1>
+          <FormHelpHint hintKey="changeDetail" />
+        </div>
+        <EntryDates entry={c} className="-mt-4 mb-2" />
         <p className="mt-1 text-sm text-fg-2">
           {t(`changes.lifecycle.${c.lifecycle}`)}
           {c.tickets?.length ? ` · ${c.tickets.join(', ')}` : ''}
@@ -153,7 +162,13 @@ export default function ChangePage() {
                   <code className="text-xs text-meta">{e.id}</code> <span className="ml-1 text-sm font-normal text-fg-2">— {state}</span>
                 </h3>
                 {e.stale && <p className="mt-2 rounded bg-warn-soft px-2 py-1 text-sm text-warn-fg">{t('changes.stale')}</p>}
-                <div className="mt-2">{e.op === 'delete' ? null : <DiffList diff={entryDiff(e.current, e.data)} />}</div>
+                <div className="mt-2">
+                  {e.op === 'delete' ? null : c.lifecycle === 'implemented' ? (
+                    <p className="text-sm text-meta">{t('changes.implementedEntry')}</p>
+                  ) : (
+                    <DiffList diff={entryDiff(e.current, e.data)} />
+                  )}
+                </div>
               </article>
             );
           })}

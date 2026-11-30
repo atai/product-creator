@@ -4,7 +4,7 @@ bounded_context: mcp
 entity: skill
 action: serve
 owner: atai
-lifecycle: approved
+lifecycle: implemented
 tags: []
 emits: []
 consumes: []
@@ -69,7 +69,7 @@ acceptance:
     text: An agent connected to this repo follows the skill on PRODUCTCREATOR-50 without being told the flow (plan, approval, work package, code, verify, implement)
     verify: 'manual: the PRODUCTCREATOR-50 session log'
 created: '2026-11-30T06:05:17Z'
-updated: '2026-11-30T06:23:12Z'
+updated: '2026-11-30T07:42:30Z'
 i18n:
   ru:
     name: Дать агентам метод работы с Product Creator
