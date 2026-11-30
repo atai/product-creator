@@ -219,3 +219,39 @@ export function errorReportingMode(argv: readonly string[]): ErrorReportingMode 
 /** A packaged build started with this env var raises a test error in main and renderer (acceptance A3) */
 export const ERROR_REPORTING_TEST_ENV = 'PC_ERROR_REPORT_TEST';
 export const TEST_ERROR_MESSAGE = 'Product Creator error reporting test';
+
+/** A problem the core reports (PRODUCTCREATOR-62): an agent spec chunk over its budget */
+export interface CoreProblemLike {
+  code: string;
+  kind: string;
+  bytes: number;
+  budget: number;
+  count: number;
+}
+
+export interface ProblemEvent {
+  message: string;
+  level: 'error';
+  tags: Record<string, string>;
+  fingerprint: string[];
+}
+
+/**
+ * app.error.report R8: what is sent for a core problem — the kind of chunk, the size and the budget, never ids or
+ * content; one event per code and kind per session (`send` gets nothing for a kind already reported).
+ */
+export function problemReporter(send: (event: ProblemEvent) => void): (problem: CoreProblemLike) => void {
+  const seen = new Set<string>();
+  return (problem) => {
+    const key = `${problem.code}:${problem.kind}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    send({
+      message: `Agent spec ${problem.kind} over budget: ${problem.bytes} > ${problem.budget} bytes (${problem.count} chunk(s))`,
+      level: 'error',
+      tags: { problem: problem.code, kind: problem.kind, bytes: String(problem.bytes), budget: String(problem.budget), count: String(problem.count) },
+      // one issue per kind, whatever the size
+      fingerprint: [problem.code, problem.kind],
+    });
+  };
+}

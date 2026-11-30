@@ -32,11 +32,18 @@ What is in it
 that serve them, counts, ``ready``, the list of entries, all problems) and one small JSON file per feature, business object, workflow and stream (``streams/<id>.json``: stages
 with the features, workflows, actors and systems they name, resolved), plus the graph data of the diagrams
 (``diagrams/events.json``, ``diagrams/data.json``: nodes, edges and unlinked entries, no layout) and one file
-per pending change (``changes/<id>.json``: the current and the proposed version of each entry, the
-difference and the issues). A feature file holds
+per pending change (``changes/<id>.json``: the work package of the change — per entry only what it adds,
+changes or removes, the context, the checklist and the issues; the full versions are read with
+``get_catalog_entry`` / ``get_change``). A feature file holds
 the feature with its acceptance ``verify`` commands and code places, its goals with names, the business objects it uses with
 their fields, the features that call it and its workflows. An agent reads the manifest and loads only
 the entries a task needs.
+
+The bundle is in the primary language: translations (``i18n``) are not in it. Every file stays within
+**16 KB** and the manifest within **64 KB**, so an agent can read any of them at once. A file over its budget
+is marked ``overBudget`` in the manifest; the app reports it as an error (the kind of file and its size,
+nothing of the catalog), and a test generates the bundle of this repository's own catalog and fails when
+anything is over budget.
 
 To build a change or a feature an agent starts from its **work package** (MCP ``get_work_package``,
 ``/api/work-package``): only what the change adds or changes, the context it touches and the checklist of

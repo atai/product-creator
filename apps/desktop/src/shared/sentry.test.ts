@@ -7,6 +7,8 @@ import {
   EXCLUDED_MAIN_INTEGRATIONS,
   FILTERED,
   mainReportingOptions,
+  problemReporter,
+  type ProblemEvent,
   scrubBreadcrumb,
   scrubEvent,
   scrubText,
@@ -127,5 +129,32 @@ describe('error reporting options', () => {
     expect(errorReportingMode(['--pc-error-reporting=test'])).toBe('test');
     expect(errorReportingMode(['--pc-error-reporting=yes'])).toBe('off');
     expect(errorReportingMode([])).toBe('off');
+  });
+});
+
+describe('core problems (PRODUCTCREATOR-62, app.error.report R8)', () => {
+  it('an agent spec chunk over budget is one error event per kind, with size and budget and no ids', () => {
+    const sent: ProblemEvent[] = [];
+    const report = problemReporter((e) => sent.push(e));
+    report({ code: 'agent_spec_over_budget', kind: 'change', bytes: 544_286, budget: 16_000, count: 1 });
+    report({ code: 'agent_spec_over_budget', kind: 'change', bytes: 600_000, budget: 16_000, count: 2 }); // same kind: once per session
+    report({ code: 'agent_spec_over_budget', kind: 'manifest', bytes: 70_000, budget: 64_000, count: 1 });
+    expect(sent).toEqual([
+      {
+        message: 'Agent spec change over budget: 544286 > 16000 bytes (1 chunk(s))',
+        level: 'error',
+        tags: { problem: 'agent_spec_over_budget', kind: 'change', bytes: '544286', budget: '16000', count: '1' },
+        fingerprint: ['agent_spec_over_budget', 'change'],
+      },
+      expect.objectContaining({ fingerprint: ['agent_spec_over_budget', 'manifest'] }),
+    ]);
+  });
+
+  it('the event passes the scrubber unchanged in what it says', () => {
+    const sent: ProblemEvent[] = [];
+    problemReporter((e) => sent.push(e))({ code: 'agent_spec_over_budget', kind: 'feature', bytes: 17_000, budget: 16_000, count: 5 });
+    const scrubbed = scrubEvent({ type: undefined, message: sent[0].message, tags: sent[0].tags, extra: { x: 1 } } as ErrorEvent);
+    expect(scrubbed.message).toBe(sent[0].message);
+    expect(scrubbed.tags).toEqual(sent[0].tags);
   });
 });

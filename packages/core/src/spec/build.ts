@@ -10,6 +10,7 @@ import { currentEntry, currentModel, entryFingerprint, isLive } from '../change/
 import { entryDiff, type EntryDiff } from '../change/diff';
 import { validateModel, type CatalogModel, type ValidationIssue } from '../validation/model';
 import { buildDiagram, type Diagram } from '../diagram/build';
+import { buildWorkPackage, type WorkPackage } from './work';
 import { readScreensResult, screenFile, screensDir, SCREENS_DIR } from '../screens/index';
 import * as fs from 'fs';
 import type { FeatureScreen } from '../types';
@@ -77,6 +78,8 @@ export interface SpecChange {
   component: SpecComponent;
   issues: ValidationIssue[];
   entries: SpecChangeEntry[];
+  /** The work package of the change: its agent chunk (PRODUCTCREATOR-62); built for the primary language only */
+  work?: WorkPackage;
 }
 
 /** A goal of the product with what serves it (PRODUCTCREATOR-46); a feature in a stream counts for the stream's goals */
@@ -244,7 +247,13 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
       return { kind: e.kind, id: e.id, op: e.op ?? 'upsert', isNew: !current, stale: Boolean(current && e.base && entryFingerprint(current.data) !== e.base), current: before, proposed, diff: entryDiff(before, proposed) };
     });
     for (const e of entries) (result.pending[`${e.kind}:${e.id}`] ??= []).push(c.data.change);
-    result.changes.push({ data: tr(c.data, changeSchema), component: components.get(c.component) as SpecComponent, issues: issuesOf('change', c.data.change), entries });
+    result.changes.push({
+      data: tr(c.data, changeSchema),
+      component: components.get(c.component) as SpecComponent,
+      issues: issuesOf('change', c.data.change),
+      entries,
+      ...(language === primary ? { work: buildWorkPackage(project, model, { change: c.data.change }) } : {}),
+    });
   }
   result.untranslated = untranslated;
   result.goals = (result.project.goals ?? []).map((g) => ({

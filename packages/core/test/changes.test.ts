@@ -209,13 +209,13 @@ describe('changes in the spec (spec.change.render)', () => {
     expect(md).toContain('*Pending change: [PRJ-9](#prj-9-announce-cancellations)*');
   });
 
-  it('A2 (R3, R4): the agent bundle has both versions; an implemented change is not pending', async () => {
+  it('A2 (R3, R4): the agent chunk of a change is its work package (only what changes); an implemented change is not pending', async () => {
     await post('/api/apply-plan', { change: 'PRJ-10', changes: [await proposal('orders.order.create', { emits: ['orders.order.created', 'orders.order.paid'] })] });
     const files = generateSpec(project, (await getStorage()).modelSnapshot(), { languages: ['en'] }).files;
-    const chunk = JSON.parse(files['agent/changes/PRJ-10.json']) as { entries: { current: { emits: string[] }; proposed: { emits: string[] }; diff: { added: { key: string }[] } }[] };
-    expect(chunk.entries[0].current.emits).toEqual(['orders.order.created']);
-    expect(chunk.entries[0].proposed.emits).toEqual(['orders.order.created', 'orders.order.paid']);
-    expect(chunk.entries[0].diff.added).toEqual([expect.objectContaining({ key: 'orders.order.paid' })]);
+    const chunk = JSON.parse(files['agent/changes/PRJ-10.json']) as { change: { change: string }; entries: { id: string; fields: { added: { field: string; key: string }[] } }[]; checklist: unknown[] };
+    expect(chunk.change.change).toBe('PRJ-10');
+    expect(chunk.entries[0].fields.added).toEqual([expect.objectContaining({ field: 'emits', key: 'orders.order.paid' })]);
+    expect(files['agent/changes/PRJ-10.json']).not.toContain('"proposed"'); // no full versions
     await post('/api/change-lifecycle', { id: 'PRJ-10', lifecycle: 'approved' });
     await post('/api/implement-change', { id: 'PRJ-10' });
     const after = generateSpec(project, (await getStorage()).modelSnapshot(), { languages: ['en'] }).files;

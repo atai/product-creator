@@ -36,6 +36,9 @@ requirements:
   - id: R7
     text: Without the upload token the release still builds and says that the source maps were not uploaded
     priority: should
+  - id: R8
+    text: An agent spec generated in the app with a chunk or manifest over its budget is reported as an error event with the kind of chunk, its size and the budget, never entry ids or content; once per kind of chunk per session
+    priority: must
 constraints:
   - id: C1
     kind: security
@@ -97,8 +100,14 @@ acceptance:
       - R7
     text: Without the upload token the source maps step exits with success and prints that the maps were not uploaded
     verify: pnpm --filter desktop test sourcemaps
+  - id: A6
+    covers:
+      - R8
+    text: The reporter of the app sends one error event per kind with size and budget and no entry id
+    verify: pnpm --filter desktop test sentry
 tickets:
   - PRODUCTCREATOR-26
+  - PRODUCTCREATOR-62
 code_refs:
   - component: desktop
     file: main/sentry.ts
@@ -112,7 +121,7 @@ code_refs:
 goals:
   - G5
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T07:39:35Z'
 i18n:
   ru:
     name: Отправка ошибок приложения в GlitchTip
@@ -132,6 +141,8 @@ i18n:
         text: В собранном приложении нет файлов .map
       R7:
         text: Без токена загрузки релиз всё равно собирается и сообщает, что source maps не загружены
+      R8:
+        text: Пакет для агента, построенный в приложении с фрагментом или манифестом сверх бюджета, отправляется событием-ошибкой с видом фрагмента, размером и бюджетом, без id записей и содержимого; один раз на вид фрагмента за сессию
     constraints:
       C1:
         text: 'О пользователе ничего не собирается (dataCollection: нет пользователя и IP, заголовков, cookies, тел, query-строк, переменных кадров); имя хоста и extra удаляются из каждого события'
@@ -164,6 +175,8 @@ i18n:
         text: После шага source maps в out/ нет файлов .map
       A5:
         text: Без токена загрузки шаг source maps завершается успешно и сообщает, что карты не загружены
+      A6:
+        text: Обработчик приложения отправляет одно событие-ошибку на вид фрагмента с размером и бюджетом, без id записи
     _source:
       name: 41ffb8e7
       description: 022c2de4
@@ -182,6 +195,8 @@ i18n:
           text: 99df0940
         R7:
           text: c6782f58
+        R8:
+          text: 13163b7c
       acceptance:
         A1:
           text: 29cd7297
@@ -193,6 +208,8 @@ i18n:
           text: ebb64df7
         A5:
           text: 87ee773a
+        A6:
+          text: ac317936
       constraints:
         C1:
           text: 6a9a4fc0

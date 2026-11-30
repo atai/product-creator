@@ -7,6 +7,7 @@ import type { BusinessObject, Feature, Stream, Workflow } from '../src/types';
 import type { CatalogModel } from '../src/validation/model';
 import { generateSpec, specOutputDir, writeSpec } from '../src/spec/index';
 import { messagesFor } from '../src/spec/messages';
+import { setProblemReporter, type CoreProblem } from '../src/problems';
 
 let root: string;
 beforeEach(() => {
@@ -196,6 +197,43 @@ describe('spec generation (PRODUCTCREATOR-35)', () => {
     expect(JSON.parse(files['agent/streams/shop.delivery.json']).goals).toEqual([{ id: 'G1', name: 'Checkout in one minute' }]);
     const manifest = JSON.parse(files['agent/manifest.json']);
     expect(manifest.goals[0]).toMatchObject({ id: 'G1', features: ['shop.order.create'], streams: ['shop.delivery'] });
+  });
+
+  it('agent chunks are in the primary language and a change chunk holds only what it changes (PRODUCTCREATOR-62)', () => {
+    const m = model();
+    const create = m.features[0].data;
+    m.features[0] = { ...m.features[0], data: { ...create, i18n: { ru: { name: 'Создать заказ', requirements: { R1: { text: 'Покупатель создаёт заказ' } } } } } };
+    const proposed = { ...create, requirements: [...(create.requirements ?? []), { id: 'R2', text: 'A buyer gets a receipt' }] };
+    m.changes = [{ data: { change: 'SHOP-9', name: 'Receipts', lifecycle: 'draft', entries: [{ kind: 'feature', id: create.id, op: 'upsert', data: proposed }] }, component: 'c1' }];
+    const { files, overBudget } = generateSpec(project({ languages: ['en', 'ru'] }), m);
+    const feature = files['agent/features/shop.order.create.json'];
+    expect(feature).not.toContain('i18n');
+    expect(feature).not.toContain('Создать заказ');
+    const change = files['agent/changes/SHOP-9.json'];
+    const chunk = JSON.parse(change);
+    expect(chunk.entries[0].requirements.added).toEqual([{ id: 'R2', text: 'A buyer gets a receipt' }]);
+    expect(change).not.toContain('A buyer creates an order'); // the unchanged R1: no full version
+    expect(change).not.toContain('"proposed"');
+    expect(overBudget).toEqual([]);
+  });
+
+  it('a chunk over its budget is flagged and reported once per kind to the problem reporter, without ids (PRODUCTCREATOR-62)', () => {
+    const m = model();
+    const long = 'x'.repeat(400);
+    m.features[0] = { ...m.features[0], data: { ...m.features[0].data, requirements: Array.from({ length: 60 }, (_, i) => ({ id: `R${i + 1}`, text: long })) } };
+    m.features[1] = { ...m.features[1], data: { ...m.features[1].data, requirements: Array.from({ length: 60 }, (_, i) => ({ id: `R${i + 1}`, text: long })) } };
+    const reported: CoreProblem[] = [];
+    const previous = setProblemReporter((p) => reported.push(p));
+    try {
+      const { files, overBudget } = generateSpec(project(), m);
+      const manifest = JSON.parse(files['agent/manifest.json']);
+      expect(manifest.entries.find((e: { id: string }) => e.id === 'shop.order.create').overBudget).toBe(true);
+      expect(overBudget).toEqual([expect.objectContaining({ kind: 'feature', count: 2, budget: 16_000 })]);
+      expect(reported).toEqual([{ code: 'agent_spec_over_budget', kind: 'feature', bytes: overBudget[0].bytes, budget: 16_000, count: 2 }]);
+      expect(JSON.stringify(reported)).not.toContain('shop.order');
+    } finally {
+      setProblemReporter(previous);
+    }
   });
 
   it('labels follow spec.language and fall back to English when there is no catalog for it', () => {

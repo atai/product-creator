@@ -1,6 +1,6 @@
 change: PRODUCTCREATOR-62
 name: 'Agent spec within budget: no translations in chunks, work package for changes, test and report'
-lifecycle: approved
+lifecycle: implemented
 entries:
   - kind: feature
     id: spec.bundle.generate
@@ -520,7 +520,7 @@ description: Agent chunks lose the translations, a change chunk becomes its work
 tickets:
   - PRODUCTCREATOR-62
 created: '2026-11-30T06:41:08Z'
-updated: '2026-11-30T07:18:00Z'
+updated: '2026-11-30T07:39:35Z'
 i18n:
   ru:
     name: 'Пакет для агента в бюджете: без переводов во фрагментах, рабочий пакет для изменений, тест и отчёт'

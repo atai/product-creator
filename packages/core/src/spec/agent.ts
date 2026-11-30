@@ -13,6 +13,35 @@ import type { SpecModel } from './build';
 export const AGENT_FORMAT = 'product-creator.spec/1';
 /** Chunks above this size are flagged in the manifest (split the feature, or shorten it) */
 export const CHUNK_BUDGET_BYTES = 16_000;
+/** The manifest lists every entry, so it grows with the catalog; over this it should be split (PRODUCTCREATOR-62) */
+export const MANIFEST_BUDGET_BYTES = 64_000;
+
+/** The bundle is in the primary language: translations stay out of every chunk (PRODUCTCREATOR-62) */
+const primaryOnly = <T,>(data: T): T => {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return data;
+  const { i18n: _i18n, ...rest } = data as Record<string, unknown>;
+  return rest as T;
+};
+
+export interface OverBudget {
+  kind: AgentEntry['kind'] | 'manifest';
+  bytes: number;
+  budget: number;
+  count: number;
+}
+
+/** Chunks over their budget, one line per kind (the largest), for the host to report */
+export function overBudgetOf(files: Record<string, string>, entries: AgentEntry[]): OverBudget[] {
+  const byKind = new Map<OverBudget['kind'], OverBudget>();
+  const add = (kind: OverBudget['kind'], bytes: number, budget: number) => {
+    const seen = byKind.get(kind);
+    byKind.set(kind, { kind, budget, bytes: Math.max(bytes, seen?.bytes ?? 0), count: (seen?.count ?? 0) + 1 });
+  };
+  for (const e of entries) if (e.overBudget) add(e.kind, e.bytes, CHUNK_BUDGET_BYTES);
+  const manifest = files['manifest.json'];
+  if (manifest && Buffer.byteLength(manifest) > MANIFEST_BUDGET_BYTES) add('manifest', Buffer.byteLength(manifest), MANIFEST_BUDGET_BYTES);
+  return [...byKind.values()];
+}
 
 const json = (value: unknown) => JSON.stringify(value, null, 2) + '\n';
 const fileName = (id: string) => id.replace(/[^A-Za-z0-9_.-]/g, '_') + '.json';
@@ -46,7 +75,7 @@ export function renderAgent(spec: SpecModel, meta: { labelsLanguage: string; lab
   };
 
   for (const f of spec.features) {
-    const feature = forAudience(f.data, featureSchema, 'agent');
+    const feature = primaryOnly(forAudience(f.data, featureSchema, 'agent'));
     const used = (f.data.objects ?? []).map((ref) => {
       const o = objects.get(ref.id);
       return { id: ref.id, access: ref.access, ...(o ? { name: o.name, fields: o.fields } : { missing: true }) };
@@ -54,10 +83,10 @@ export function renderAgent(spec: SpecModel, meta: { labelsLanguage: string; lab
     add('feature', f.data.id, f.data.name, f.data.lifecycle, f.component.slug, 'features', { kind: 'feature', component: f.component.slug, feature, goals: goalsOf(f.goals), objects: used, calledBy: f.calledBy, workflows: f.workflows, ...(f.screens.length ? { screenshots: f.screens.map((s) => ({ id: s.screen.id, title: s.screen.title, path: s.screen.path, file: s.file, exists: s.exists, ...(s.error ? { error: s.error } : {}) })) } : {}), issues: f.issues }, f.issues.length);
   }
   for (const o of spec.objects) {
-    add('business_object', o.data.id, o.data.name, o.data.lifecycle, o.component.slug, 'objects', { kind: 'business_object', component: o.component.slug, object: forAudience(o.data, businessObjectSchema, 'agent'), usedBy: o.usedBy, issues: o.issues }, o.issues.length);
+    add('business_object', o.data.id, o.data.name, o.data.lifecycle, o.component.slug, 'objects', { kind: 'business_object', component: o.component.slug, object: primaryOnly(forAudience(o.data, businessObjectSchema, 'agent')), usedBy: o.usedBy, issues: o.issues }, o.issues.length);
   }
   for (const w of spec.workflows) {
-    add('workflow', w.data.workflow, w.data.name ?? w.data.workflow, w.data.lifecycle, w.component.slug, 'workflows', { kind: 'workflow', component: w.component.slug, workflow: forAudience(w.data, workflowSchema, 'agent'), issues: w.issues }, w.issues.length);
+    add('workflow', w.data.workflow, w.data.name ?? w.data.workflow, w.data.lifecycle, w.component.slug, 'workflows', { kind: 'workflow', component: w.component.slug, workflow: primaryOnly(forAudience(w.data, workflowSchema, 'agent')), issues: w.issues }, w.issues.length);
   }
 
   // streams (PRODUCTCREATOR-43): every stage with the features, workflows and performers it names, resolved
@@ -80,14 +109,16 @@ export function renderAgent(spec: SpecModel, meta: { labelsLanguage: string; lab
       }),
       performed_by: (stage.performed_by ?? []).map((id) => performers.get(id) ?? { id, missing: true }),
     }));
-    const stream = { ...forAudience(st.data, streamSchema, 'agent'), stages };
+    const stream = { ...primaryOnly(forAudience(st.data, streamSchema, 'agent')), stages };
     add('stream', st.data.stream, st.data.name ?? st.data.stream, st.data.lifecycle, st.component.slug, 'streams', { kind: 'stream', component: st.component.slug, stream, goals: goalsOf(st.data.goals), issues: st.issues }, st.issues.length);
   }
 
-  // pending changes (PRODUCTCREATOR-44, spec.change.render R3): current and proposed version of every entry
+  // pending changes (spec.change.render R3, PRODUCTCREATOR-62): the work package of each change — only what it adds,
+  // changes or removes, the context and the checklist; the full versions are read with get_catalog_entry / get_change
   for (const c of spec.changes) {
-    const entries = c.entries.map((e) => ({ kind: e.kind, id: e.id, op: e.op, new: e.isNew, stale: e.stale, current: e.current, proposed: e.proposed, diff: e.diff }));
-    add('change', c.data.change, c.data.name, c.data.lifecycle, c.component.slug, 'changes', { kind: 'change', component: c.component.slug, change: { ...c.data, entries: undefined }, entries, issues: c.issues }, c.issues.length);
+    const { entries: _entries, i18n: _i18n, ...change } = c.data;
+    const work = c.work ? { entries: c.work.entries, context: c.work.context, checklist: c.work.checklist, ...(c.work.readSeparately ? { readSeparately: c.work.readSeparately } : {}) } : { entries: c.entries.map((e) => ({ kind: e.kind, id: e.id, op: e.op, new: e.isNew, stale: e.stale, diff: e.diff })) };
+    add('change', c.data.change, c.data.name, c.data.lifecycle, c.component.slug, 'changes', { kind: 'change', component: c.component.slug, change, ...work, stale: c.entries.filter((e) => e.stale).map((e) => `${e.kind}:${e.id}`), issues: c.issues }, c.issues.length);
   }
 
   // graph data of the event and data modes (PRODUCTCREATOR-51, spec.diagram.render R3): nodes and edges, no layout;
@@ -98,7 +129,7 @@ export function renderAgent(spec: SpecModel, meta: { labelsLanguage: string; lab
     add('diagram', mode, mode, 'implemented', '', 'diagrams', { kind: 'diagram', mode, nodes, edges: diagram.edges, unlinked, notShown: diagram.notShown }, diagram.nodes.filter((n) => n.issues.length).length);
   }
 
-  files['manifest.json'] = json({
+  const manifest = {
     format: AGENT_FORMAT,
     project: spec.project,
     goals: spec.goals,
@@ -108,10 +139,14 @@ export function renderAgent(spec: SpecModel, meta: { labelsLanguage: string; lab
     ready: spec.counts.errors === 0,
     counts: { ...spec.counts, features: spec.features.length, objects: spec.objects.length, workflows: spec.workflows.length, streams: spec.streams.length, changes: spec.changes.length },
     chunkBudgetBytes: CHUNK_BUDGET_BYTES,
+    manifestBudgetBytes: MANIFEST_BUDGET_BYTES,
     /** screenshots[].file are relative to the spec folder (the parent of this bundle) */
     screenshotsBase: '..',
     entries,
     issues: spec.issues.map(({ severity, code, kind, id, field, message }) => ({ severity, code, kind, id, ...(field ? { field } : {}), message })),
-  });
+  };
+  files['manifest.json'] = json(manifest);
+  // the manifest over its budget says so itself
+  if (Buffer.byteLength(files['manifest.json']) > MANIFEST_BUDGET_BYTES) files['manifest.json'] = json({ ...manifest, overBudget: true });
   return files;
 }

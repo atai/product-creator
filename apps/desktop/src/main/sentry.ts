@@ -5,7 +5,8 @@
  */
 import { app } from 'electron';
 import * as Sentry from '@sentry/electron/main';
-import { ERROR_REPORTING_SWITCH, ERROR_REPORTING_TEST_ENV, EXCLUDED_MAIN_INTEGRATIONS, mainReportingOptions, TEST_ERROR_MESSAGE } from '../shared/sentry';
+import { setProblemReporter } from '@pc/core/problems';
+import { ERROR_REPORTING_SWITCH, ERROR_REPORTING_TEST_ENV, EXCLUDED_MAIN_INTEGRATIONS, mainReportingOptions, problemReporter, TEST_ERROR_MESSAGE } from '../shared/sentry';
 
 declare const __PC_SENTRY_DSN__: string;
 
@@ -20,6 +21,8 @@ export function initErrorReporting(): boolean {
     integrations: (defaults) => defaults.filter((integration) => !EXCLUDED_MAIN_INTEGRATIONS.has(integration.name)),
   });
   enabled = true;
+  // problems the core finds (an agent spec chunk over its budget, PRODUCTCREATOR-62) are errors of the app too
+  setProblemReporter(problemReporter((event) => Sentry.captureMessage(event.message, { level: event.level, tags: event.tags, fingerprint: event.fingerprint })));
   if (process.env[ERROR_REPORTING_TEST_ENV]) {
     // an unhandled error, reported through the same path as a real one
     setTimeout(() => {

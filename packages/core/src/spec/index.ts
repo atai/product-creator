@@ -3,7 +3,8 @@ import * as path from 'path';
 import { projectLanguages, type ProjectModel } from '../project/model';
 import { specOutputDir } from './output';
 import type { CatalogModel } from '../validation/model';
-import { renderAgent } from './agent';
+import { overBudgetOf, renderAgent, type AgentEntry, type OverBudget } from './agent';
+import { reportProblem } from '../problems';
 import { buildSpec, type SpecModel } from './build';
 import { renderHuman } from './human';
 import { messagesFor } from './messages';
@@ -40,6 +41,8 @@ export interface GeneratedSpec {
   /** Labels of the primary language */
   labelsLanguage: string;
   labelsFallback: boolean;
+  /** Agent chunks and the manifest over their budget, per kind (reported to the host, PRODUCTCREATOR-62) */
+  overBudget: OverBudget[];
 }
 
 /** Human specs in the given languages (default: all project languages) and the agent bundle in the primary one */
@@ -59,8 +62,11 @@ export function generateSpec(project: ProjectModel, model: CatalogModel, options
   }
   const spec = main ?? buildSpec(project, model);
   const labels = messagesFor(primary);
-  for (const [file, content] of Object.entries(renderAgent(spec, { labelsLanguage: labels.language, labelsFallback: labels.fallback }))) files[`${AGENT_DIR}/${file}`] = content;
-  return { spec, files, languages, labelsLanguage: labels.language, labelsFallback: labels.fallback };
+  const agent = renderAgent(spec, { labelsLanguage: labels.language, labelsFallback: labels.fallback });
+  for (const [file, content] of Object.entries(agent)) files[`${AGENT_DIR}/${file}`] = content;
+  const overBudget = overBudgetOf(agent, (JSON.parse(agent['manifest.json']) as { entries: AgentEntry[] }).entries);
+  for (const o of overBudget) reportProblem({ code: 'agent_spec_over_budget', ...o });
+  return { spec, files, languages, labelsLanguage: labels.language, labelsFallback: labels.fallback, overBudget };
 }
 
 /** Writes the files; every <lang>/spec.md, the old root spec.md and agent/ are replaced (no stale files), other files are kept */

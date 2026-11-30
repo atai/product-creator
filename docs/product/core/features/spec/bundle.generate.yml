@@ -33,11 +33,21 @@ requirements:
   - id: R5
     text: 'The agent bundle: feature and stream chunks carry their goals with names (a feature also the goals of its streams); the manifest lists the goals with what serves them'
     priority: must
+  - id: R6
+    text: 'Agent chunks are in the primary language only: translations (i18n) are left out of every chunk and of the manifest'
+    priority: must
+  - id: R7
+    text: Every chunk stays within 16 KB and the manifest within 64 KB; a chunk or manifest over its budget is flagged in the manifest (overBudget) and reported to the host
+    priority: must
+  - id: R8
+    text: 'The agent spec of this repository''s own catalog is generated in the tests: a chunk or the manifest over its budget fails the build'
+    priority: must
 tickets:
   - PRODUCTCREATOR-35
   - PRODUCTCREATOR-43
   - PRODUCTCREATOR-46
   - PRODUCTCREATOR-59
+  - PRODUCTCREATOR-62
 decisions:
   - id: D1
     decision: 'One bundle per project: every live feature, object and workflow'
@@ -76,6 +86,21 @@ acceptance:
       - R5
     text: The chunk of a feature has goals [{id, name}] and the manifest has G1 with its features and streams
     verify: pnpm --filter @pc/core test spec
+  - id: A6
+    covers:
+      - R6
+    text: A feature chunk of a translated feature has no i18n
+    verify: pnpm --filter @pc/core test spec
+  - id: A7
+    covers:
+      - R7
+    text: A chunk over the budget is flagged and reported once to the problem reporter with its kind, size and budget
+    verify: pnpm --filter @pc/core test spec
+  - id: A8
+    covers:
+      - R8
+    text: The test generates the agent spec of this repo and finds no chunk and no manifest over budget
+    verify: pnpm --filter @pc/core test budget
 code_refs:
   - component: core
     file: spec/build.ts
@@ -83,7 +108,7 @@ code_refs:
 goals:
   - G2
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T07:39:35Z'
 i18n:
   ru:
     requirements:
@@ -93,6 +118,12 @@ i18n:
         text: Фрагменты записей содержат created и updated
       R5:
         text: 'Пакет для агента: фрагменты фич и потоков содержат их цели с названиями (фича — и цели своих потоков); манифест перечисляет цели с тем, что им служит'
+      R6:
+        text: 'Фрагменты для агента — только на основном языке: переводы (i18n) не входят ни во фрагменты, ни в манифест'
+      R7:
+        text: Каждый фрагмент укладывается в 16 КБ, манифест — в 64 КБ; фрагмент или манифест сверх бюджета отмечается в манифесте (overBudget) и сообщается хосту
+      R8:
+        text: 'Пакет для агента по каталогу самого репозитория строится в тестах: фрагмент или манифест сверх бюджета валит сборку'
     acceptance:
       A3:
         text: Манифест перечисляет фрагменты потоков; get_spec возвращает один из них
@@ -100,6 +131,12 @@ i18n:
         text: Фрагмент фичи содержит created и updated
       A5:
         text: Фрагмент фичи содержит goals [{id, name}], а манифест — G1 с её фичами и потоками
+      A6:
+        text: Фрагмент переведённой фичи не содержит i18n
+      A7:
+        text: Фрагмент сверх бюджета отмечен и один раз сообщён обработчику проблем с видом, размером и бюджетом
+      A8:
+        text: Тест строит пакет для агента по этому репозиторию и не находит фрагментов и манифеста сверх бюджета
     _source:
       requirements:
         R3:
@@ -108,6 +145,12 @@ i18n:
           text: 0b8ef36f
         R5:
           text: 947c13e0
+        R6:
+          text: cb06ddf4
+        R7:
+          text: febed905
+        R8:
+          text: eefd16cf
       acceptance:
         A3:
           text: d7e04c2f
@@ -115,3 +158,9 @@ i18n:
           text: b9780c08
         A5:
           text: 571cef24
+        A6:
+          text: 98a11ad4
+        A7:
+          text: '180939e7'
+        A8:
+          text: 939472db
