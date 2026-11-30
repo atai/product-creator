@@ -23,11 +23,14 @@ requirements:
   - id: R1
     text: A write that adds model errors is rejected with the issues
   - id: R2
-    text: update merges a patch at the top level; null removes a field
+    text: update_catalog_entry changes only what the patch names; null removes a field
   - id: R3
     text: 'apply_plan writes a whole plan at once: entries may reference each other, nothing is written if the plan adds errors, a failed write is rolled back'
   - id: R4
     text: A read-only session is told which setting enables writing
+  - id: R5
+    text: 'update_catalog_entry applies the patch as a JSON merge patch (RFC 7386): nested objects such as i18n are merged per language and item, null removes, lists are replaced'
+    priority: must
 acceptance:
   - id: A1
     covers:
@@ -49,10 +52,37 @@ acceptance:
       - R2
     text: update_catalog_entry merges the patch; null removes the field
     verify: pnpm --filter @pc/mcp test server
+  - id: A5
+    covers:
+      - R5
+    text: Patching the ru name of one requirement keeps the other translations of the entry
+    verify: pnpm --filter @pc/mcp test server
 tickets:
   - PRODUCTCREATOR-18
   - PRODUCTCREATOR-33
+  - PRODUCTCREATOR-45
 code_refs:
   - component: core
     file: http/routes/apply-plan/route.ts
     role: API
+created: '2026-11-30T05:37:23Z'
+updated: '2026-11-30T05:37:23Z'
+i18n:
+  ru:
+    requirements:
+      R5:
+        text: 'update_catalog_entry применяет патч как JSON merge patch (RFC 7386): вложенные объекты, например i18n, сливаются по языкам и элементам, null удаляет, списки заменяются'
+      R2:
+        text: update_catalog_entry меняет только то, что названо в патче; null удаляет поле
+    acceptance:
+      A5:
+        text: Патч ru-названия одного требования сохраняет остальные переводы записи
+    _source:
+      requirements:
+        R5:
+          text: a243f138
+        R2:
+          text: 2ba87278
+      acceptance:
+        A5:
+          text: f92a79f2

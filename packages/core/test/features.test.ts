@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { openProject, toStorageEntities, PROJECT_FILE, type ProjectModel } from '../src/project/model';
 import { configureStorage, getStorage, resetStorage } from '../src/storage';
 import { legacyCatalogs, migrateFeatureFolders, migrateProject } from '../src/catalog/migrate';
@@ -24,7 +24,8 @@ const card = (id: string, name = id) => {
 
 async function load() {
   await resetStorage();
-  configureStorage({ manifest: { ...toStorageEntities([project]), source: PROJECT_FILE } });
+  // the file watcher has its own tests (watcher.test.ts, run after the others)
+  configureStorage({ manifest: { ...toStorageEntities([project]), source: PROJECT_FILE }, watch: false });
   return getStorage();
 }
 
@@ -85,22 +86,6 @@ describe('features folder (PRODUCTCREATOR-28)', () => {
     expect(fs.existsSync(path.join(catalog, 'functions'))).toBe(false);
   });
 
-  it('reports an id defined in functions/ and features/, and recovers when one is removed', async () => {
-    const cat = project.components[0].catalog;
-    write(path.join(cat, 'functions/orders/order.create.yml'), card('orders.order.create', 'Old'));
-    write(path.join(cat, 'features/orders/order.create.yml'), card('orders.order.create', 'New'));
-    const storage = await load();
-    const dup = validateModel(storage.modelSnapshot()).filter((i) => i.code === 'duplicate_id');
-    expect(dup).toHaveLength(1);
-    expect(dup[0].message).toContain('2 files');
-
-    const legacy = path.join(catalog, 'functions/orders/order.create.yml');
-    await storage.whenWatching();
-    fs.unlinkSync(legacy);
-    // the file watcher drops the removed file and re-reads the remaining one
-    await vi.waitFor(() => expect(validateModel(storage.modelSnapshot()).filter((i) => i.code === 'duplicate_id')).toHaveLength(0), { timeout: 15000 });
-    expect(storage.getFeatureById('orders.order.create')?.name).toBe('New');
-  }, 20000);
 });
 
 describe('feature spec fields in storage (PRODUCTCREATOR-32)', () => {
@@ -225,17 +210,6 @@ describe('apply plan (PRODUCTCREATOR-33)', () => {
   });
 });
 
-describe('file watcher', () => {
-  it('picks up files written outside the app, also in a features/ folder created later', async () => {
-    write(path.join(project.components[0].catalog, 'functions/orders/order.create.yml'), card('orders.order.create'));
-    const storage = await load();
-    await storage.whenWatching();
-    write(path.join(project.components[0].catalog, 'features/orders/order.pay.yml'), card('orders.order.pay'));
-    write(path.join(project.components[0].catalog, 'notes/readme.yml'), card('orders.order.noise'));
-    await vi.waitFor(() => expect(storage.getFeatureById('orders.order.pay')).not.toBeNull(), { timeout: 15000 });
-    expect(storage.getFeatureById('orders.order.noise')).toBeNull();
-  }, 20000);
-});
 
 describe('save guard (PRODUCTCREATOR-29)', () => {
   const post = (url: string, body: unknown) =>
@@ -258,9 +232,9 @@ describe('save guard (PRODUCTCREATOR-29)', () => {
     expect(await missingObject.text()).toContain('unknown_object');
 
     const bo = await post('/api/save-business-object', { businessObject: { id: 'order', name: 'Order', owner: 'team', lifecycle: 'implemented', fields: [{ name: 'id', type: 'string' }] }, appId });
-    expect(bo.status).toBe(200);
+    expect(bo.status).toBe(201);
     expect((await post('/api/save-feature', { data: feature, appId })).status).toBe(201);
-    expect((await post('/api/save-workflow', { workflow: { lifecycle: 'draft', workflow: 'orders.checkout', steps: ['orders.order.create'] }, appId })).status).toBe(200);
+    expect((await post('/api/save-workflow', { workflow: { lifecycle: 'draft', workflow: 'orders.checkout', steps: ['orders.order.create'] }, appId })).status).toBe(201);
 
     const plan = await post('/api/validate-plan', { changes: [{ kind: 'function', op: 'delete', id: 'orders.order.create' }] });
     const planBody = (await plan.json()) as { ok: boolean; introduced: { id: string }[] };
@@ -278,6 +252,14 @@ describe('save guard (PRODUCTCREATOR-29)', () => {
 
     const validation = (await (await dispatch(new Request(`http://pc.local/api/validation?app=${appId}`))).json()) as { errors: number };
     expect(validation.errors).toBe(1);
+
+    // lists of one component; a component the store does not know has no entries, not the whole catalog (PRODUCTCREATOR-45)
+    const list = async (route: string, app: string) => (await (await dispatch(new Request(`http://pc.local/api/${route}?app=${app}`))).json()) as unknown[];
+    for (const route of ['index', 'business-objects', 'workflows', 'streams']) {
+      expect(await list(route, '00000000-0000-4000-8000-000000000000')).toEqual([]);
+    }
+    expect((await list('index', appId)).length).toBeGreaterThan(0);
+    expect((await list('workflows', appId)).length).toBe(1);
   });
 });
 

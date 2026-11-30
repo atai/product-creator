@@ -44,6 +44,9 @@ requirements:
   - id: R5
     text: set_change_lifecycle (write scope) approves a change, sets it back to draft or drops it; an agent approves only what the product owner agreed
     priority: must
+  - id: R6
+    text: apply_plan into an approved change says when the change was set back to draft and needs a new approval of the product owner
+    priority: must
 acceptance:
   - id: A1
     covers:
@@ -62,9 +65,16 @@ acceptance:
       - R5
     text: implement_change of a draft change is refused; of an approved one writes the entries
     verify: pnpm --filter @pc/mcp test server
+  - id: A4
+    covers:
+      - R6
+    text: The answer of apply_plan into an approved change has lifecycle draft and the note that approval is needed again
+    verify: pnpm --filter @pc/mcp test server
 tickets:
   - PRODUCTCREATOR-44
   - PRODUCTCREATOR-47
+created: '2026-11-30T05:38:18Z'
+updated: '2026-11-30T05:38:18Z'
 i18n:
   ru:
     name: Работа с изменениями через MCP
@@ -80,6 +90,8 @@ i18n:
         text: list_catalog и get_catalog_entry отмечают записи с ожидающими изменениями
       R5:
         text: set_change_lifecycle (запись) согласует изменение, возвращает его в черновик или отменяет; агент согласует только то, что согласовал владелец продукта
+      R6:
+        text: apply_plan в согласованное изменение сообщает, что изменение вернулось в черновик и требует нового согласования владельцем продукта
     acceptance:
       A1:
         text: apply_plan с изменением пишет изменение, а не записи
@@ -87,6 +99,8 @@ i18n:
         text: get_change возвращает обе версии; get_catalog_entry изменённой фичи называет изменение
       A3:
         text: implement_change черновика отклоняется; согласованного — пишет записи
+      A4:
+        text: Ответ apply_plan в согласованное изменение содержит lifecycle draft и пометку, что нужно повторное согласование
     _source:
       name: 979617a2
       description: ac59d0ec
@@ -101,6 +115,8 @@ i18n:
           text: e4d3db51
         R5:
           text: c2de7657
+        R6:
+          text: 706f72ad
       acceptance:
         A1:
           text: 7620248f
@@ -108,3 +124,5 @@ i18n:
           text: be49a568
         A3:
           text: 1339e528
+        A4:
+          text: 64d6c39b

@@ -41,6 +41,9 @@ requirements:
   - id: R4
     text: A feature, object, workflow or stream page shows a banner for each pending change of the entry with a link
     priority: must
+  - id: R5
+    text: 'A dropped change can be taken back to work: Back to work sets it to draft, so it can be planned into and needs approval again'
+    priority: must
 acceptance:
   - id: A1
     covers:
@@ -58,9 +61,23 @@ acceptance:
       - R4
     text: The page of a feature in the change shows the banner
     verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/changes/<id> PC_SMOKE_SCREENSHOT=<png> (development.rst)
+  - id: A4
+    covers:
+      - R5
+    text: A dropped change is set back to draft and a plan can be written into it again; the page of a dropped change shows Back to work
+    verify: pnpm --filter @pc/core test changes
 tickets:
   - PRODUCTCREATOR-44
   - PRODUCTCREATOR-47
+code_refs:
+  - component: desktop
+    file: renderer/src/pages/changes.tsx
+    role: list
+  - component: desktop
+    file: renderer/src/components/PendingChanges.tsx
+    role: banner
+created: '2026-11-30T05:37:23Z'
+updated: '2026-11-30T05:37:23Z'
 i18n:
   ru:
     name: Просмотр и согласование изменения
@@ -74,6 +91,8 @@ i18n:
         text: «Согласовать» переводит изменение в approved; «Реализовать» вызывает catalog.change.apply и показывает отказ с причиной
       R4:
         text: Страница фичи, объекта, workflow или потока показывает баннер для каждого ожидающего изменения записи со ссылкой
+      R5:
+        text: 'Удалённое изменение можно вернуть в работу: «Вернуть в работу» переводит его в черновик, в него снова можно планировать, и оно требует нового согласования'
     acceptance:
       A1:
         text: Изменение PRODUCTCREATOR-47 есть в списке, его страница показывает добавленные события по фичам
@@ -81,6 +100,8 @@ i18n:
         text: «Согласовать» и «Реализовать» меняют статус; устаревшее изменение отклоняется с названными записями
       A3:
         text: Страница фичи из изменения показывает баннер
+      A4:
+        text: Удалённое изменение возвращается в черновик, и в него снова записывается план; на странице удалённого изменения есть «Вернуть в работу»
     _source:
       name: 207cc13b
       description: 3f12e943
@@ -93,6 +114,8 @@ i18n:
           text: 5175ca77
         R4:
           text: 0da5bbcc
+        R5:
+          text: bd5e232f
       acceptance:
         A1:
           text: 47991d13
@@ -100,10 +123,5 @@ i18n:
           text: ce03e9aa
         A3:
           text: 16b0fde9
-code_refs:
-  - component: desktop
-    file: renderer/src/pages/changes.tsx
-    role: list
-  - component: desktop
-    file: renderer/src/components/PendingChanges.tsx
-    role: banner
+        A4:
+          text: 00a2a971

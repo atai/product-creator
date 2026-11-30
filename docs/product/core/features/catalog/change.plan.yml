@@ -44,6 +44,9 @@ requirements:
   - id: R5
     text: Texts of proposed entries are stamped for translation like the entries (i18n _source)
     priority: should
+  - id: R6
+    text: 'A plan written into an approved change that changes its entries sets the change back to draft: an approved scope never changes without a new approval. A plan that proposes the same versions again keeps the approval'
+    priority: must
 acceptance:
   - id: A1
     covers:
@@ -66,9 +69,32 @@ acceptance:
       - R5
     text: A translated text of a proposed entry is not reported stale after the plan
     verify: pnpm --filter @pc/core test changes
+  - id: A5
+    covers:
+      - R6
+    text: apply_plan with a new requirement into an approved change leaves it a draft; the same plan into an approved change keeps it approved
+    verify: pnpm --filter @pc/core test changes
 tickets:
   - PRODUCTCREATOR-44
   - PRODUCTCREATOR-47
+decisions:
+  - id: D1
+    decision: A change is a file of its own with full proposed versions of the entries, one change per task (decision of the product owner, 2026-11-29)
+    reason: A task touches several entries (e.g. a new stream and events of several features); full versions make diffs and conflicts simple
+    date: '2026-11-29'
+    status: accepted
+code_refs:
+  - component: core
+    file: change/write.ts
+    role: plan into a change
+  - component: core
+    file: http/routes/apply-plan/route.ts
+    role: POST /api/apply-plan
+  - component: core
+    file: storage.ts
+    role: changes/<id>.yml
+created: '2026-11-30T05:38:18Z'
+updated: '2026-11-30T05:38:18Z'
 i18n:
   ru:
     name: Планирование изменения существующих записей
@@ -84,6 +110,8 @@ i18n:
         text: Планируемая модель — текущая модель с применёнными изменениями draft и approved; новая запись изменения существует только в ней
       R5:
         text: Тексты предлагаемых записей получают отметки перевода, как сами записи (i18n _source)
+      R6:
+        text: 'План, записанный в согласованное изменение и меняющий его записи, возвращает изменение в черновик: согласованный объём не меняется без нового согласования. План, повторно предлагающий те же версии, согласование сохраняет'
     acceptance:
       A1:
         text: Сохранение изменения сохраняет все поля; upsert существующей записи хранит её отпечаток как base
@@ -93,6 +121,8 @@ i18n:
         text: В планируемой модели есть предлагаемая версия и новые записи; в текущей — нет
       A4:
         text: Переведённый текст предлагаемой записи после плана не считается устаревшим
+      A5:
+        text: apply_plan с новым требованием в согласованное изменение оставляет его черновиком; тот же план в согласованное изменение сохраняет согласование
     decisions:
       D1:
         decision: Изменение — отдельный файл с полными предлагаемыми версиями записей, одно изменение на задачу (решение владельца продукта, 2026-11-29)
@@ -111,6 +141,8 @@ i18n:
           text: 692aa40d
         R5:
           text: 4fc31113
+        R6:
+          text: 7a40d8c1
       acceptance:
         A1:
           text: b85e6663
@@ -120,23 +152,9 @@ i18n:
           text: 12947af4
         A4:
           text: 71ea2f2e
+        A5:
+          text: 18d4a250
       decisions:
         D1:
           decision: 7b983ae6
           reason: b4f35f8b
-decisions:
-  - id: D1
-    decision: A change is a file of its own with full proposed versions of the entries, one change per task (decision of the product owner, 2026-11-29)
-    reason: A task touches several entries (e.g. a new stream and events of several features); full versions make diffs and conflicts simple
-    date: '2026-11-29'
-    status: accepted
-code_refs:
-  - component: core
-    file: change/write.ts
-    role: plan into a change
-  - component: core
-    file: http/routes/apply-plan/route.ts
-    role: POST /api/apply-plan
-  - component: core
-    file: storage.ts
-    role: changes/<id>.yml

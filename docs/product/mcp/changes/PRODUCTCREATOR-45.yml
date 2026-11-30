@@ -1,0 +1,508 @@
+change: PRODUCTCREATOR-45
+name: Agents change nested data and components without overwriting others
+lifecycle: implemented
+entries:
+  - kind: feature
+    id: mcp.catalog.write
+    op: upsert
+    base: e0b5890a200c
+    data:
+      id: mcp.catalog.write
+      name: Write the catalog through MCP
+      bounded_context: mcp
+      entity: catalog
+      action: write
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: apply_plan, create_catalog_entry, update_catalog_entry, update_project; writes are validated and rejected with issues.
+      source_file: tools.ts
+      calls:
+        - catalog.feature.edit
+        - catalog.object.edit
+        - catalog.workflow.edit
+        - catalog.stream.edit
+        - project.context.edit
+      actors:
+        - ai_agent
+      requirements:
+        - id: R1
+          text: A write that adds model errors is rejected with the issues
+        - id: R2
+          text: update_catalog_entry changes only what the patch names; null removes a field
+        - id: R3
+          text: 'apply_plan writes a whole plan at once: entries may reference each other, nothing is written if the plan adds errors, a failed write is rolled back'
+        - id: R4
+          text: A read-only session is told which setting enables writing
+        - id: R5
+          text: 'update_catalog_entry applies the patch as a JSON merge patch (RFC 7386): nested objects such as i18n are merged per language and item, null removes, lists are replaced'
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: Creating a feature with an unknown object returns unknown_object
+          verify: pnpm --filter @pc/mcp test server
+        - id: A2
+          covers:
+            - R3
+          text: A plan with cross-references is applied in one call; a broken plan writes nothing
+          verify: pnpm --filter @pc/mcp test server
+        - id: A3
+          covers:
+            - R4
+          text: Read-only server instructions name Settings → MCP → scope
+          verify: pnpm --filter @pc/mcp test server
+        - id: A4
+          covers:
+            - R2
+          text: update_catalog_entry merges the patch; null removes the field
+          verify: pnpm --filter @pc/mcp test server
+        - id: A5
+          covers:
+            - R5
+          text: Patching the ru name of one requirement keeps the other translations of the entry
+          verify: pnpm --filter @pc/mcp test server
+      tickets:
+        - PRODUCTCREATOR-18
+        - PRODUCTCREATOR-33
+        - PRODUCTCREATOR-45
+      code_refs:
+        - component: core
+          file: http/routes/apply-plan/route.ts
+          role: API
+      i18n:
+        ru:
+          requirements:
+            R5:
+              text: 'update_catalog_entry применяет патч как JSON merge patch (RFC 7386): вложенные объекты, например i18n, сливаются по языкам и элементам, null удаляет, списки заменяются'
+            R2:
+              text: update_catalog_entry меняет только то, что названо в патче; null удаляет поле
+          acceptance:
+            A5:
+              text: Патч ru-названия одного требования сохраняет остальные переводы записи
+          _source:
+            requirements:
+              R5:
+                text: a243f138
+              R2:
+                text: 2ba87278
+            acceptance:
+              A5:
+                text: f92a79f2
+  - kind: feature
+    id: project.context.edit
+    op: upsert
+    base: fc0a5d1af80d
+    data:
+      id: project.context.edit
+      name: Edit the product context
+      bounded_context: project
+      entity: context
+      action: edit
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Vision, goals, actors, glossary and tracker of a project, stored in product-creator.yml: the first part of a spec.'
+      source_file: project/model.ts
+      objects:
+        - id: project
+          access: write
+      actors:
+        - ai_agent
+        - product_owner
+      requirements:
+        - id: R1
+          text: Vision, goals (G1…), actors, glossary and tracker are saved in product-creator.yml and survive other project edits
+        - id: R2
+          text: Goal ids, actor ids and glossary terms are unique; actor ids use a-z, 0-9, _; the tracker URL contains {id}
+        - id: R3
+          text: An agent reads the context with get_project and changes it with update_project
+        - id: R4
+          text: Ticket keys of entries link to the tracker
+        - id: R5
+          text: 'systems in product-creator.yml: id, name, description, emits, consumes; ids unique and different from actor ids'
+        - id: R6
+          text: Events a system emits count as emitted, events it consumes as consumed, in the event checks
+        - id: R7
+          text: Names and descriptions of systems are translatable like actors
+        - id: R8
+          text: Systems are edited in the Workspace project form and through MCP get_project / update_project
+        - id: R9
+          text: The spec lists the external systems in the product section
+        - id: R10
+          text: update_project merges i18n per language and item (null removes); goals, actors, systems and glossary items are upserted and removed by id (upsert, remove) without sending the whole list
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: updateProject saves, keeps and clears the context and rejects bad ids
+          verify: pnpm --filter @pc/core test model
+        - id: A2
+          covers:
+            - R3
+          text: get_project returns what update_project wrote; a bad goal id is rejected
+          verify: pnpm --filter @pc/mcp test server
+        - id: A3
+          covers:
+            - R4
+          text: Ticket keys become tracker links (issueUrl with {id}) in the spec
+          verify: pnpm --filter @pc/core test spec model
+        - id: A4
+          covers:
+            - R5
+          text: updateProject saves systems and rejects duplicate ids, ids of actors and bad event names
+          verify: pnpm --filter @pc/core test model
+        - id: A5
+          covers:
+            - R6
+          text: A stream stage waiting for an event a system emits is not reported
+          verify: pnpm --filter @pc/core test streams
+        - id: A6
+          covers:
+            - R8
+          text: An agent adds a system with update_project and reads it with get_project
+          verify: pnpm --filter @pc/mcp test server
+        - id: A7
+          covers:
+            - R7
+            - R9
+          text: The human spec lists the systems, translated in ru
+          verify: pnpm --filter @pc/core test spec
+        - id: A8
+          covers:
+            - R10
+          text: Adding the ru translation of one system and upserting one actor keep the other translations and actors
+          verify: pnpm --filter @pc/core test model && pnpm --filter @pc/mcp test server
+      screens:
+        - id: S1
+          title: Workspace with the project and its components
+          path: /workspace
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/workspace.tsx
+          symbol: ProjectForm
+          role: UI
+        - component: mcp
+          file: tools.ts
+          symbol: update_project
+          role: MCP
+        - component: core
+          file: validation/design.ts
+          role: checks
+      i18n:
+        ru:
+          name: Изменение контекста продукта
+          description: 'Видение, цели, участники, глоссарий и трекер проекта хранятся в product-creator.yml: это первая часть ТЗ.'
+          requirements:
+            R1:
+              text: Видение, цели (G1…), участники, глоссарий и трекер сохраняются в product-creator.yml и не теряются при других изменениях проекта
+            R2:
+              text: Id целей, id участников и термины глоссария уникальны; id участников — из a-z, 0-9, _; URL трекера содержит {id}
+            R3:
+              text: Агент читает контекст через get_project и меняет его через update_project
+            R4:
+              text: Ключи задач у записей становятся ссылками на трекер
+            R5:
+              text: 'systems в product-creator.yml: id, name, description, emits, consumes; id уникальны и не совпадают с id участников'
+            R6:
+              text: События, которые публикует система, считаются опубликованными, а которые она принимает — принятыми, в проверках событий
+            R7:
+              text: Названия и описания систем переводятся, как у участников
+            R8:
+              text: Системы редактируются в форме проекта в Workspace и через MCP get_project / update_project
+            R9:
+              text: ТЗ перечисляет внешние системы в разделе о продукте
+            R10:
+              text: update_project сливает i18n по языкам и элементам (null удаляет); элементы целей, участников, систем и глоссария добавляются, меняются и удаляются по id (upsert, remove) без пересылки всего списка
+          acceptance:
+            A1:
+              text: updateProject сохраняет, сохраняет при других изменениях и очищает контекст, а неверные id отклоняет
+            A2:
+              text: get_project возвращает то, что записал update_project; неверный id цели отклоняется
+            A3:
+              text: Ключи задач становятся ссылками на трекер (issueUrl с {id}) в ТЗ
+            A4:
+              text: updateProject сохраняет системы и отклоняет повторные id, id участников и неверные имена событий
+            A5:
+              text: Этап потока, который ждёт событие системы, не считается ошибкой
+            A6:
+              text: Агент добавляет систему через update_project и читает её через get_project
+            A7:
+              text: ТЗ для людей перечисляет системы, на ru — в переводе
+            A8:
+              text: Добавление ru-перевода одной системы и upsert одного участника сохраняют остальные переводы и участников
+          screens:
+            S1:
+              title: Рабочая область с проектом и его компонентами
+          _source:
+            name: 8027a8a9
+            description: f4cf54f1
+            requirements:
+              R1:
+                text: '25273840'
+              R2:
+                text: 19700ac2
+              R3:
+                text: 49cfd5db
+              R4:
+                text: ebb41fe9
+              R5:
+                text: 852ce12a
+              R6:
+                text: 7765bc50
+              R7:
+                text: fe17d019
+              R8:
+                text: b2a3af7f
+              R9:
+                text: ab8f1e82
+              R10:
+                text: 33e98e53
+            acceptance:
+              A1:
+                text: ec454ca6
+              A2:
+                text: 1ca6ecb3
+              A3:
+                text: 6287029c
+              A4:
+                text: cbdd6f34
+              A5:
+                text: 021dbdb5
+              A6:
+                text: b3933fdc
+              A7:
+                text: d8c7a6d3
+              A8:
+                text: 7b99df5d
+            screens:
+              S1:
+                title: 715e12b8
+            decisions:
+              D1:
+                decision: 57a349a0
+                reason: c8227139
+          decisions:
+            D1:
+              decision: Внешние источники событий — системы в контексте продукта, отдельно от участников
+              reason: Участники — люди и роли; у системы есть события. Найдено при планировании PRODUCTCREATOR-26
+      decisions:
+        - id: D1
+          decision: External emitters are systems in the product context, apart from actors
+          reason: Actors are people and roles; a system has events. Found while planning PRODUCTCREATOR-26
+          date: '2026-11-28'
+          status: accepted
+      tickets:
+        - PRODUCTCREATOR-43
+        - PRODUCTCREATOR-45
+  - kind: feature
+    id: project.component.edit
+    op: upsert
+    base: fad8b473775c
+    data:
+      id: project.component.edit
+      name: Edit projects, services and libraries
+      bounded_context: project
+      entity: component
+      action: edit
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Edits the project and its components in the app; the YAML files are the database.
+      source_file: renderer/src/pages/workspace.tsx
+      objects:
+        - id: project
+          access: write
+        - id: component
+          access: write
+      requirements:
+        - id: R1
+          text: Name, paths, dependencies and the OpenAPI command of a component can be edited
+        - id: R2
+          text: Saving keeps the UUID of the component
+        - id: R3
+          text: Components are created, changed (name, description, path, catalog, codeBasePath, dbSchemaPath, OpenAPI command, dependsOn, runtime events) and removed through MCP (create_component, update_component, delete_component) with the checks of the app
+          priority: must
+        - id: R4
+          text: 'A component that still has catalog entries is not deleted through MCP: the agent is told how many entries are left and to move or delete them first'
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R2
+          text: Renaming a component keeps its id
+          verify: pnpm --filter @pc/core test model
+        - id: A2
+          covers:
+            - R1
+          text: Name, slug, kind, dependencies and the OpenAPI command are saved in the component's *.pc.yml
+          verify: pnpm --filter @pc/core test model generator
+        - id: A3
+          covers:
+            - R3
+          text: An agent creates a library, sets its paths and the dependency of a service on it, and deletes it
+          verify: pnpm --filter @pc/mcp test server
+        - id: A4
+          covers:
+            - R4
+          text: delete_component of a service with features is refused with the count of its entries
+          verify: pnpm --filter @pc/mcp test server
+      tickets:
+        - PRODUCTCREATOR-12
+        - PRODUCTCREATOR-14
+        - PRODUCTCREATOR-45
+      code_refs:
+        - component: core
+          file: project/model.ts
+          symbol: saveComponent
+          role: storage
+      screens:
+        - id: S1
+          title: Projects, services and libraries in the workspace
+          path: /workspace
+      i18n:
+        ru:
+          name: Изменение проектов, сервисов и библиотек
+          description: Меняет проект и его компоненты в приложении; YAML-файлы — это база данных.
+          requirements:
+            R1:
+              text: Можно менять название, пути, зависимости и команду OpenAPI компонента
+            R2:
+              text: При сохранении UUID компонента не меняется
+            R3:
+              text: Компоненты создаются, меняются (имя, описание, path, catalog, codeBasePath, dbSchemaPath, команда OpenAPI, зависимости, события процесса) и удаляются через MCP (create_component, update_component, delete_component) с проверками приложения
+            R4:
+              text: 'Компонент, в котором остались записи каталога, через MCP не удаляется: агенту сообщается, сколько записей осталось, и что их нужно сначала перенести или удалить'
+          acceptance:
+            A1:
+              text: При переименовании компонента его id сохраняется
+            A2:
+              text: Название, slug, вид, зависимости и команда OpenAPI сохраняются в *.pc.yml компонента
+            A3:
+              text: Агент создаёт библиотеку, задаёт её пути и зависимость сервиса от неё и удаляет её
+            A4:
+              text: delete_component сервиса с фичами отклоняется с числом его записей
+          screens:
+            S1:
+              title: Проекты, сервисы и библиотеки в рабочей области
+          _source:
+            name: 81a8fe96
+            description: 686548a2
+            requirements:
+              R1:
+                text: 003641d8
+              R2:
+                text: e08c8d4a
+              R3:
+                text: d8309f87
+              R4:
+                text: 96b9e9d8
+            acceptance:
+              A1:
+                text: 3f1f92de
+              A2:
+                text: 9646bb57
+              A3:
+                text: '81324633'
+              A4:
+                text: 687733ca
+            screens:
+              S1:
+                title: d2115ecb
+  - kind: feature
+    id: mcp.catalog.read
+    op: upsert
+    base: d2cc20aad28e
+    data:
+      id: mcp.catalog.read
+      name: Read the catalog through MCP
+      bounded_context: mcp
+      entity: catalog
+      action: read
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: list_projects, get_project, list_components, list_catalog, get_catalog_entry, get_schema, get_object, list_interfaces.
+      source_file: tools.ts
+      calls:
+        - interfaces.operation.list
+      objects:
+        - id: feature
+          access: read
+        - id: business_object
+          access: read
+        - id: workflow
+          access: read
+      actors:
+        - ai_agent
+      requirements:
+        - id: R1
+          text: An agent can read the schema of a card before writing it
+        - id: R2
+          text: Lists are compact and paged
+        - id: R3
+          text: 'A list of one component never falls back to the whole catalog: a component the store does not know yet (just created) has no entries'
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: get_schema(feature) lists the spec fields
+          verify: pnpm --filter @pc/mcp test server
+        - id: A2
+          covers:
+            - R2
+          text: list_catalog returns compact rows with total and offset, limited by limit
+          verify: pnpm --filter @pc/mcp test server
+        - id: A3
+          covers:
+            - R3
+          text: Lists of features, business objects, workflows and streams for an unknown component id are empty
+          verify: pnpm --filter @pc/core test features
+      tickets:
+        - PRODUCTCREATOR-18
+        - PRODUCTCREATOR-32
+        - PRODUCTCREATOR-33
+        - PRODUCTCREATOR-45
+      i18n:
+        ru:
+          requirements:
+            R3:
+              text: 'Список одного компонента никогда не подменяется всем каталогом: у компонента, которого хранилище ещё не знает (только что создан), записей нет'
+          acceptance:
+            A3:
+              text: Списки фич, бизнес-объектов, воркфлоу и потоков для неизвестного id компонента пусты
+          _source:
+            requirements:
+              R3:
+                text: f861005b
+            acceptance:
+              A3:
+                text: ad183ff9
+description: Merge-patch semantics for translations and context lists, and the whole project model writable through MCP.
+tickets:
+  - PRODUCTCREATOR-45
+created: '2026-11-29T08:30:07Z'
+updated: '2026-11-30T05:37:23Z'
+i18n:
+  ru:
+    name: Агенты меняют вложенные данные и компоненты, не затирая чужие изменения
+    description: Семантика merge-patch для переводов и списков контекста и вся модель проекта, доступная для записи через MCP.
+    _source:
+      name: 69706d62
+      description: bd8fe325

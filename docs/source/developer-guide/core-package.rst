@@ -26,6 +26,35 @@ Every app (service) has a ``directory`` with the catalog; ``features/`` (and the
 the watcher watches the app directories and filters catalog folders and ``*.yml`` files;
 ``whenWatching()`` resolves when it is ready.
 
+Entry kinds, the save pipeline and the page table
+--------------------------------------------------
+
+One place per concept (PRODUCTCREATOR-45):
+
+* ``src/catalog/kinds.ts`` — the registry of entry kinds (``ENTRY_KINDS``, ``KIND_INFO``): id field, store
+  table, list of the catalog model, whether names must be unique, the UI-only fields that are never written;
+  ``idOf``, ``normalizeKind``, ``writable`` and ``assertNever``. Storage (``getEntry``, ``saveEntry``, the
+  repositories of every kind), validation (``entriesOf``, duplicates), plans, changes, the MCP kind enums and the
+  renderer read it. A new kind is added there; the exhaustive records and ``switch`` statements make the
+  compiler point at every place that must handle it.
+* ``src/catalog/save.ts`` — ``asSaved(kind, previous, data)``: the entry as it will be written (UI-only fields
+  dropped, translations stamped, dates set). Every save, ``applyPlan`` (checks and the save guard) and the
+  proposals of changes use it, so a check sees exactly what a save writes. All save routes go through
+  ``createSaveHandler`` (``src/http/handlers.ts``): target component, model check, save, 201 for a new entry.
+* Product context lists (``CONTEXT_LISTS`` in ``project/model.ts``): goals, actors, systems and glossary are
+  read, checked (id rule, uniqueness, extra rules) and updated through one descriptor each.
+* Lists of one component: ``storage.entriesOf(kind, appId)``. Every list route (``index``,
+  ``business-objects``, ``workflows``, ``streams``, ``graph``) uses it; a component the store does not know yet
+  has no entries (it never falls back to the whole catalog).
+* Partial updates: ``src/utils/merge-patch.ts`` is RFC 7386. ``update_catalog_entry`` applies it to the
+  stored card. ``mergeProjectPatch(current, patch)`` turns a patch with ``upsert`` / ``remove`` of list items
+  and a partial ``i18n`` into the full patch ``updateProject`` writes. The core write paths keep replace
+  semantics, because the forms send whole values.
+* Renderer: ``src/renderer/src/routes.tsx`` is the table of pages; the router, the main and Presentation menus
+  and the app-aware paths of the header read it.
+* MCP: the input of ``update_project`` must cover every field of ``ProjectPatch`` except the app-only ones
+  (``slug``, ``docs``, ``catalogRoot``); the compiler checks it (``satisfies``).
+
 Project model
 -------------
 

@@ -21,7 +21,10 @@ import { designIssues, type DesignCode } from './design';
  * are advisory by default — their intended severity is shifted one level down (error → warning → info).
  */
 
-export type EntityKind = 'feature' | 'workflow' | 'business_object' | 'stream';
+import { ENTRY_KINDS, idOf as kindIdOf, KIND_INFO, writable, normalizeKind as kindNormalize, type EntityKind as RegistryKind } from '../catalog/kinds';
+
+/** Kinds of catalog entries: the registry of catalog/kinds.ts (PRODUCTCREATOR-45) */
+export type EntityKind = RegistryKind;
 
 export interface ModelEntry<T> {
   data: T;
@@ -94,25 +97,18 @@ export interface ValidationIssue {
   intended?: Severity;
 }
 
-const KINDS = new Set<EntityKind>(['feature', 'workflow', 'business_object', 'stream']);
+/** Kind from user input; 'function' is the old name of 'feature' (PRODUCTCREATOR-28). null: not a kind */
+export const normalizeKind = kindNormalize;
 
-/** Kind from user input; 'function' is the old name of 'feature' (PRODUCTCREATOR-28). null: not a validated kind */
-export const normalizeKind = (kind: unknown): EntityKind | null => {
-  const k = kind === 'function' ? 'feature' : kind;
-  return KINDS.has(k as EntityKind) ? (k as EntityKind) : null;
-};
+export const idOf = kindIdOf;
 
-export const idOf = (kind: EntityKind, data: unknown): string => {
-  const rec = (data ?? {}) as Record<string, unknown>;
-  return String((kind === 'workflow' ? rec.workflow : kind === 'stream' ? rec.stream : rec.id) ?? '');
-};
-
-/** Data as it is written to YAML: no undefined values, no UI-only fields (childObjects of the business-object list) */
-function plain(kind: EntityKind, data: unknown): unknown {
-  const copy = JSON.parse(JSON.stringify(data ?? {})) as Record<string, unknown>;
-  if (kind === 'business_object') delete copy.childObjects;
-  return copy;
+/** The entries of one kind of a model (the registry says which list) */
+export function entriesOf(model: CatalogModel, kind: EntityKind): ModelEntry<unknown>[] {
+  return (model[KIND_INFO[kind].modelKey] ?? []) as ModelEntry<unknown>[];
 }
+
+/** Data as it is written to YAML (the registry knows the UI-only fields) */
+const plain = (kind: EntityKind, data: unknown): unknown => writable(kind, data);
 
 /** Human message for one schema error: anyOf of `required` → "needs one of …", pattern → the field's description */
 function schemaMessage(e: ErrorObject): string {
@@ -227,13 +223,8 @@ function duplicateIds(model: CatalogModel): ValidationIssue[] {
     reported.add(`${d.kind}|${d.id}`);
     issues.push({ severity: 'error', code: 'duplicate_id', kind: d.kind, id: d.id, message: `Id "${d.id}" is defined in ${d.files.length} files: ${d.files.join(', ')}`, file: d.files[0] });
   }
-  const lists: [EntityKind, ModelEntry<unknown>[]][] = [
-    ['feature', model.features],
-    ['workflow', model.workflows],
-    ['business_object', model.objects],
-    ['stream', model.streams ?? []],
-  ];
-  for (const [kind, entries] of lists) {
+  for (const kind of ENTRY_KINDS) {
+    const entries = entriesOf(model, kind);
     const byId = new Map<string, ModelEntry<unknown>[]>();
     for (const e of entries) byId.set(idOf(kind, e.data), [...(byId.get(idOf(kind, e.data)) ?? []), e]);
     for (const [id, group] of byId) {
@@ -353,9 +344,7 @@ export function validateModel(model: CatalogModel): ValidationIssue[] {
   }
 
   issues.push(...duplicateIds(model));
-  issues.push(...duplicateNames('feature', model.features as ModelEntry<{ name?: string; id?: string }>[]));
-  issues.push(...duplicateNames('business_object', model.objects as ModelEntry<{ name?: string; id?: string }>[]));
-  issues.push(...duplicateNames('stream', (model.streams ?? []) as ModelEntry<{ name?: string; id?: string }>[]));
+  for (const kind of ENTRY_KINDS.filter((k) => KIND_INFO[k].uniqueName)) issues.push(...duplicateNames(kind, entriesOf(model, kind) as ModelEntry<{ name?: string; id?: string }>[]));
   if (model.context) issues.push(...designIssues(model, model.context));
   // planned changes (PRODUCTCREATOR-44): checked on models without changes, so this does not recurse
   if (model.changes?.length) issues.push(...changeIssues(model));

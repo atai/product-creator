@@ -1,11 +1,13 @@
 import Link from 'next/link';
+import { assertNever } from '@pc/core/catalog/kinds';
+import type { IssueKind } from '@pc/core/validation/model';
 import { t } from '@/i18n';
 
 /** One model problem as returned by /api/validation, /api/validate-plan and rejected saves (PRODUCTCREATOR-29) */
 export interface Issue {
   severity: 'error' | 'warning' | 'info';
   code: string;
-  kind: 'feature' | 'workflow' | 'business_object' | 'stream' | 'component' | 'project' | 'change';
+  kind: IssueKind;
   id: string;
   field?: string;
   message: string;
@@ -22,14 +24,26 @@ const SEVERITY_CLASS: Record<Issue['severity'], string> = {
   info: 'bg-surface-muted text-meta',
 };
 
+/** Page of an entry; every issue kind is handled (a new kind of the registry fails to compile here) */
 export function entryHref(kind: Issue['kind'], id: string, app?: string): string {
   const q = app ? `?app=${encodeURIComponent(app)}` : '';
-  if (kind === 'feature') return `/features/${encodeURIComponent(id)}${q}`;
-  if (kind === 'workflow') return `/workflows/${encodeURIComponent(id)}${q}`;
-  if (kind === 'stream') return `/streams/${encodeURIComponent(id)}${q}`;
-  if (kind === 'component' || kind === 'project') return `/workspace`;
-  if (kind === 'change') return `/changes/${encodeURIComponent(id)}`;
-  return `/business-objects?id=${encodeURIComponent(id)}${app ? `&app=${encodeURIComponent(app)}` : ''}`;
+  switch (kind) {
+    case 'feature':
+      return `/features/${encodeURIComponent(id)}${q}`;
+    case 'workflow':
+      return `/workflows/${encodeURIComponent(id)}${q}`;
+    case 'stream':
+      return `/streams/${encodeURIComponent(id)}${q}`;
+    case 'business_object':
+      return `/business-objects?id=${encodeURIComponent(id)}${app ? `&app=${encodeURIComponent(app)}` : ''}`;
+    case 'change':
+      return `/changes/${encodeURIComponent(id)}`;
+    case 'component':
+    case 'project':
+      return `/workspace`;
+    default:
+      return assertNever(kind);
+  }
 }
 
 export default function ValidationIssues({ issues, app, showEntry = true }: { issues: Issue[]; app?: string; showEntry?: boolean }) {

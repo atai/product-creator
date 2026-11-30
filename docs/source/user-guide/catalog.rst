@@ -156,14 +156,18 @@ usually the ticket key.
 * **Plan into a change**: MCP ``apply_plan`` / ``validate_plan`` with ``change`` (an id, or id, name,
   description, tickets), or ``POST /api/apply-plan`` with ``change``. A plan is checked against the
   *planned model*: the catalog with the other draft and approved changes applied.
+  A plan that changes the entries of an **approved** change makes it a draft again: an agreed scope never
+  changes without a new approval (the answer of ``apply_plan`` says so). Proposing the same versions again
+  keeps the approval.
 * **Checks** (shown on the change, in *Problems* and in the spec): what the change brings to the planned
   model (the same model and design checks, at most warnings while the change is a draft);
   ``change_stale`` — the entry was edited after the proposal (the proposal would overwrite the edit:
   propose it again); ``change_conflict`` — two changes propose the same entry;
   ``change_unknown_entry`` — a removal or an edit of an entry that does not exist.
 * **Review**: **Changes** lists the changes; a change page shows per entry what is added, removed and
-  changed, and has *Approve*, *Back to draft*, *Drop* and *Implement*. An entry with a pending change shows
-  a banner with a link.
+  changed, and has *Approve*, *Back to draft*, *Drop* and *Implement*; a dropped change has *Back to work*,
+  which makes it a draft again (it needs a new approval). An entry with a pending change shows a banner
+  with a link.
 * **Implement** (when the code is done): the proposed versions are written into the entries at once (or
   nothing is written), and the change becomes ``implemented`` and stays as the record of what changed. A
   draft, stale or conflicting change is refused.

@@ -14,7 +14,7 @@ export async function GET(request: Request) {
     const lifecycle = searchParams.get('lifecycle');
 
     const storage = await getStorage();
-    let features = appId && storage.getAppById(appId)?.directory ? storage.getFeaturesOfApp(appId) : storage.getAllFeatures();
+    let features = storage.entriesOf('feature', appId);
     if (boundedContext) features = features.filter((f) => f.bounded_context === boundedContext);
     if (lifecycle) features = features.filter((f) => f.lifecycle === lifecycle);
 

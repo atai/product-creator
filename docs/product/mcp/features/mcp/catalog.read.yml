@@ -27,6 +27,9 @@ requirements:
     text: An agent can read the schema of a card before writing it
   - id: R2
     text: Lists are compact and paged
+  - id: R3
+    text: 'A list of one component never falls back to the whole catalog: a component the store does not know yet (just created) has no entries'
+    priority: must
 acceptance:
   - id: A1
     covers:
@@ -38,7 +41,30 @@ acceptance:
       - R2
     text: list_catalog returns compact rows with total and offset, limited by limit
     verify: pnpm --filter @pc/mcp test server
+  - id: A3
+    covers:
+      - R3
+    text: Lists of features, business objects, workflows and streams for an unknown component id are empty
+    verify: pnpm --filter @pc/core test features
 tickets:
   - PRODUCTCREATOR-18
   - PRODUCTCREATOR-32
   - PRODUCTCREATOR-33
+  - PRODUCTCREATOR-45
+created: '2026-11-30T05:37:23Z'
+updated: '2026-11-30T05:37:23Z'
+i18n:
+  ru:
+    requirements:
+      R3:
+        text: 'Список одного компонента никогда не подменяется всем каталогом: у компонента, которого хранилище ещё не знает (только что создан), записей нет'
+    acceptance:
+      A3:
+        text: Списки фич, бизнес-объектов, воркфлоу и потоков для неизвестного id компонента пусты
+    _source:
+      requirements:
+        R3:
+          text: f861005b
+      acceptance:
+        A3:
+          text: ad183ff9

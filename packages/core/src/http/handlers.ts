@@ -105,12 +105,14 @@ export function createSaveHandler<T>(
   ) => Promise<{ success: boolean; error?: string }>,
   entityKey: string,
   /** Run the model validation before writing (PRODUCTCREATOR-29) */
-  validateAs?: EntityKind
+  validateAs?: EntityKind,
+  /** The entry may also be the whole body (the old form of /api/save) */
+  options: { bodyIsEntry?: boolean } = {}
 ) {
   return async function POST(request: Request) {
     try {
       const body = await request.json();
-      const entity = body[entityKey];
+      const entity = body[entityKey] ?? (options.bodyIsEntry ? body : undefined);
       const { appId } = body;
 
       if (!entity) {
@@ -128,16 +130,16 @@ export function createSaveHandler<T>(
       const targetRoot = target.root;
       const rejected = validateAs ? rejectInvalidSave(storage, validateAs, entity, target.appId) : null;
       if (rejected) return rejected;
+      const id = validateAs ? idOf(validateAs, entity) : undefined;
+      const existed = Boolean(validateAs && id && storage.getEntry(validateAs, id));
       const result = await saver(storage, entity as T, targetRoot);
 
       if (!result.success) {
-        return Response.json(
-          { error: result.error || `Failed to save ${entityKey}` },
-          { status: 400 }
-        );
+        return Response.json({ error: result.error || `Failed to save ${entityKey}` }, { status: result.error?.includes('already exists') ? 409 : 400 });
       }
 
-      return Response.json({ success: true });
+      // 201 for a new entry, 200 for a change; the id for the page to open next
+      return Response.json({ success: true, ...(id ? { id } : {}) }, { status: existed || !validateAs ? 200 : 201 });
     } catch (error) {
       console.error(`Failed to save ${entityKey}:`, error);
       return Response.json(

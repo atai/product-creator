@@ -1,7 +1,7 @@
 import type { BusinessObject, Feature, Workflow } from '../types';
-import { stampTranslations } from '../i18n';
-import { catalogSchemas } from './schemas';
-import { idOf, normalizeKind, referencedType, typeKey, validateModel, type CatalogModel, type EntityKind, type ModelEntry, type ValidationIssue } from './model';
+import { ENTRY_KINDS, KIND_INFO } from '../catalog/kinds';
+import { asSaved } from '../catalog/save';
+import { entriesOf, idOf, normalizeKind, referencedType, typeKey, validateModel, type CatalogModel, type EntityKind, type ModelEntry, type ValidationIssue } from './model';
 
 /**
  * Plan checks (PRODUCTCREATOR-29): what a proposed change would break, without writing anything.
@@ -45,8 +45,6 @@ export function parsePlanChanges(body: unknown): { changes: PlanChange[] } | { e
   return { changes };
 }
 
-const lists = (model: CatalogModel, kind: EntityKind): ModelEntry<unknown>[] =>
-  (kind === 'feature' ? model.features : kind === 'workflow' ? model.workflows : kind === 'stream' ? (model.streams ?? []) : model.objects) as ModelEntry<unknown>[];
 
 /** The model after the changes (a copy) */
 export function applyPlan(model: CatalogModel, changes: PlanChange[]): CatalogModel {
@@ -58,9 +56,9 @@ export function applyPlan(model: CatalogModel, changes: PlanChange[]): CatalogMo
     objects: [...model.objects],
     streams: [...(model.streams ?? [])],
     duplicates: [...(model.duplicates ?? [])],
-  };
+  } satisfies { [K in (typeof KIND_INFO)[EntityKind]['modelKey']]: unknown } & CatalogModel;
   for (const change of changes) {
-    const list = lists(next, change.kind);
+    const list = entriesOf(next, change.kind);
     const id = change.op === 'delete' ? String(change.id ?? '') : idOf(change.kind, change.data);
     if (change.op === 'delete') {
       for (let i = list.length - 1; i >= 0; i--) if (idOf(change.kind, list[i].data) === id) list.splice(i, 1);
@@ -70,7 +68,7 @@ export function applyPlan(model: CatalogModel, changes: PlanChange[]): CatalogMo
     // ids are unique per kind: an upsert replaces the entry wherever it is; another component = a move (PRODUCTCREATOR-34)
     const index = list.findIndex((e) => idOf(change.kind, e.data) === id);
     // translations are stamped as the save does, so a plan is checked as it will be written (PRODUCTCREATOR-37)
-    const data = stampTranslations(index >= 0 ? list[index].data : null, change.data, catalogSchemas[change.kind]);
+    const data = asSaved(change.kind, index >= 0 ? list[index].data : null, change.data, { dates: false });
     if (index >= 0) list[index] = { ...list[index], data, component: change.component ?? list[index].component };
     else list.push({ data, component: change.component });
   }
@@ -191,7 +189,7 @@ export interface DuplicateMatch extends ImpactRef {
 
 /** Without a query: the duplicate ids and names already in the catalog. With name/id: entries a new one would duplicate. */
 export function findDuplicates(model: CatalogModel, query: DuplicateQuery = {}): { issues: ValidationIssue[]; matches: DuplicateMatch[] } {
-  const kinds: EntityKind[] = query.kind ? [query.kind] : ['feature', 'workflow', 'business_object', 'stream'];
+  const kinds: EntityKind[] = query.kind ? [query.kind] : [...ENTRY_KINDS];
   if (!query.name && !query.id) {
     const issues = validateModel(model).filter((i) => (i.code === 'duplicate_id' || i.code === 'duplicate_name') && (kinds as string[]).includes(i.kind));
     return { issues, matches: [] };
@@ -200,7 +198,7 @@ export function findDuplicates(model: CatalogModel, query: DuplicateQuery = {}):
   const nameKey = query.name ? typeKey(query.name) : '';
   const matches: DuplicateMatch[] = [];
   for (const kind of kinds) {
-    for (const e of lists(model, kind)) {
+    for (const e of entriesOf(model, kind)) {
       const data = (e.data ?? {}) as { name?: string; entity?: string; action?: string };
       const id = idOf(kind, e.data);
       const via: string[] = [];

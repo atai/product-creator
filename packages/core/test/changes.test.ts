@@ -124,6 +124,27 @@ describe('check changes (validation.change.check)', () => {
     expect(issue).toMatchObject({ severity: 'error', id: 'PRJ-1', field: 'entries[0].calls[0]' });
   });
 
+  it('catalog.change.plan A5 (R6): a plan that changes an approved change makes it a draft; the same plan keeps the approval', async () => {
+    const plan = async (description: string) => (await post('/api/apply-plan', { change: 'PRJ-RE', changes: [await proposal('orders.order.create', { description })] })).body as { lifecycle: string; note?: string };
+    await plan('planned');
+    expect((await post('/api/change-lifecycle', { id: 'PRJ-RE', lifecycle: 'approved' })).status).toBe(200);
+    expect(await plan('planned')).toMatchObject({ lifecycle: 'approved' });
+    expect((await getStorage()).getChangeById('PRJ-RE')?.lifecycle).toBe('approved');
+    const changed = await plan('planned differently');
+    expect(changed).toMatchObject({ lifecycle: 'draft' });
+    expect(changed.note).toMatch(/needs a new approval/);
+    expect((await getStorage()).getChangeById('PRJ-RE')?.lifecycle).toBe('draft');
+  });
+
+  it('a dropped change goes back to work as a draft and can be planned into again', async () => {
+    await post('/api/apply-plan', { change: 'PRJ-DROP', changes: [await proposal('orders.order.create', { description: 'planned' })] });
+    expect((await post('/api/change-lifecycle', { id: 'PRJ-DROP', lifecycle: 'removed' })).status).toBe(200);
+    expect((await post('/api/apply-plan', { change: 'PRJ-DROP', changes: [await proposal('orders.order.create', { description: 'again' })] })).status).toBe(400);
+    expect((await post('/api/change-lifecycle', { id: 'PRJ-DROP', lifecycle: 'draft' })).status).toBe(200);
+    expect((await post('/api/apply-plan', { change: 'PRJ-DROP', changes: [await proposal('orders.order.create', { description: 'again' })] })).status).toBe(200);
+    expect((await getStorage()).getChangeById('PRJ-DROP')).toMatchObject({ lifecycle: 'draft', entries: [{ data: { description: 'again' } }] });
+  });
+
   it('A2 (R2): editing the entry after the proposal makes the change stale', async () => {
     await post('/api/apply-plan', { change: 'PRJ-2', changes: [await proposal('orders.order.create', { description: 'planned' })] });
     expect(changeIssues(validateModel((await getStorage()).modelSnapshot()), 'PRJ-2')).toEqual([]);
@@ -283,12 +304,25 @@ describe('saving without a chosen app', () => {
     await load();
     const workflow = { workflow: 'orders.flow', name: 'Order flow', lifecycle: 'implemented', steps: ['orders.order.create', 'orders.order.notify'] };
     const saved = await post('/api/save-workflow', { workflow });
-    expect(saved.body).toEqual({ success: true });
+    expect(saved.body).toEqual({ success: true, id: 'orders.flow' });
     expect(fs.readFileSync(path.join(catalog, 'workflows/orders.flow.yml'), 'utf8')).toContain('name: Order flow');
     const feature = { ...(await getStorage()).getFeatureById('orders.order.create'), description: 'saved without an app' };
     expect(await post('/api/save', { data: feature })).toMatchObject({ status: 200 });
     expect(fs.readFileSync(featureFile('orders.order.create'), 'utf8')).toContain('saved without an app');
     const fresh = await post('/api/save-workflow', { workflow: { ...workflow, workflow: 'orders.other' } });
     expect(fresh).toMatchObject({ status: 400, body: { error: expect.stringContaining('Choose the app') } });
+  });
+});
+
+// PRODUCTCREATOR-45 item 2: one pipeline for what a save writes
+describe('the entry as it is written', () => {
+  it('a UI-only field of the object list (childObjects) is never written', async () => {
+    write(path.relative(root, path.join(catalog, 'business-objects/order.yml')), 'id: order\nname: Order\nowner: t\nlifecycle: implemented\nfields:\n  - name: id\n    type: string\n');
+    const storage = await load();
+    const order = storage.getBusinessObjectById('order')!;
+    await storage.saveBusinessObject({ ...order, description: 'x', childObjects: [{ ...order, id: 'order.line' }] }, catalog);
+    const text = fs.readFileSync(path.join(catalog, 'business-objects/order.yml'), 'utf8');
+    expect(text).toContain('description: x');
+    expect(text).not.toContain('childObjects');
   });
 });

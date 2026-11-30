@@ -36,6 +36,9 @@ requirements:
     text: Systems are edited in the Workspace project form and through MCP get_project / update_project
   - id: R9
     text: The spec lists the external systems in the product section
+  - id: R10
+    text: update_project merges i18n per language and item (null removes); goals, actors, systems and glossary items are upserted and removed by id (upsert, remove) without sending the whole list
+    priority: must
 acceptance:
   - id: A1
     covers:
@@ -74,6 +77,11 @@ acceptance:
       - R9
     text: The human spec lists the systems, translated in ru
     verify: pnpm --filter @pc/core test spec
+  - id: A8
+    covers:
+      - R10
+    text: Adding the ru translation of one system and upserting one actor keep the other translations and actors
+    verify: pnpm --filter @pc/core test model && pnpm --filter @pc/mcp test server
 screens:
   - id: S1
     title: Workspace with the project and its components
@@ -90,6 +98,17 @@ code_refs:
   - component: core
     file: validation/design.ts
     role: checks
+decisions:
+  - id: D1
+    decision: External emitters are systems in the product context, apart from actors
+    reason: Actors are people and roles; a system has events. Found while planning PRODUCTCREATOR-26
+    date: '2026-11-28'
+    status: accepted
+tickets:
+  - PRODUCTCREATOR-43
+  - PRODUCTCREATOR-45
+created: '2026-11-30T05:37:23Z'
+updated: '2026-11-30T05:37:23Z'
 i18n:
   ru:
     name: Изменение контекста продукта
@@ -113,6 +132,8 @@ i18n:
         text: Системы редактируются в форме проекта в Workspace и через MCP get_project / update_project
       R9:
         text: ТЗ перечисляет внешние системы в разделе о продукте
+      R10:
+        text: update_project сливает i18n по языкам и элементам (null удаляет); элементы целей, участников, систем и глоссария добавляются, меняются и удаляются по id (upsert, remove) без пересылки всего списка
     acceptance:
       A1:
         text: updateProject сохраняет, сохраняет при других изменениях и очищает контекст, а неверные id отклоняет
@@ -128,6 +149,8 @@ i18n:
         text: Агент добавляет систему через update_project и читает её через get_project
       A7:
         text: ТЗ для людей перечисляет системы, на ru — в переводе
+      A8:
+        text: Добавление ru-перевода одной системы и upsert одного участника сохраняют остальные переводы и участников
     screens:
       S1:
         title: Рабочая область с проектом и его компонентами
@@ -153,6 +176,8 @@ i18n:
           text: b2a3af7f
         R9:
           text: ab8f1e82
+        R10:
+          text: 33e98e53
       acceptance:
         A1:
           text: ec454ca6
@@ -168,6 +193,8 @@ i18n:
           text: b3933fdc
         A7:
           text: d8c7a6d3
+        A8:
+          text: 7b99df5d
       screens:
         S1:
           title: 715e12b8
@@ -179,11 +206,3 @@ i18n:
       D1:
         decision: Внешние источники событий — системы в контексте продукта, отдельно от участников
         reason: Участники — люди и роли; у системы есть события. Найдено при планировании PRODUCTCREATOR-26
-decisions:
-  - id: D1
-    decision: External emitters are systems in the product context, apart from actors
-    reason: Actors are people and roles; a system has events. Found while planning PRODUCTCREATOR-26
-    date: '2026-11-28'
-    status: accepted
-tickets:
-  - PRODUCTCREATOR-43

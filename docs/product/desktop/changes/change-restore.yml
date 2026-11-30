@@ -1,0 +1,144 @@
+change: change-restore
+name: A dropped change can be taken back to work
+lifecycle: implemented
+entries:
+  - kind: feature
+    id: catalog.change.review
+    op: upsert
+    base: e1b3cbef993a
+    data:
+      id: catalog.change.review
+      name: Review and approve a change
+      bounded_context: catalog
+      entity: change
+      action: review
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits:
+        - catalog.change.approved
+      consumes: []
+      apis: []
+      description: 'Pages for changes: the list with status and tickets, a change with the per-entry difference to the current state, approve and implement; an entry with a pending change shows it.'
+      source_file: renderer/src/pages/changes-id.tsx
+      calls:
+        - catalog.change.apply
+      objects:
+        - id: change
+          access: write
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: business_object
+          access: read
+      actors:
+        - product_owner
+        - developer
+      requirements:
+        - id: R1
+          text: The Changes page lists changes with name, status, tickets and the number of entries and issues
+          priority: must
+        - id: R2
+          text: A change page shows, per entry, the difference to the current version (added, changed, removed items and texts) and the issues of the change
+          priority: must
+        - id: R3
+          text: Approve sets the change to approved; Implement runs catalog.change.apply and shows a refusal with its reason
+          priority: must
+        - id: R4
+          text: A feature, object, workflow or stream page shows a banner for each pending change of the entry with a link
+          priority: must
+        - id: R5
+          text: 'A dropped change can be taken back to work: Back to work sets it to draft, so it can be planned into and needs approval again'
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: The change of PRODUCTCREATOR-47 is listed and its page shows the added events per feature
+          verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/changes/<id> PC_SMOKE_SCREENSHOT=<png> (development.rst)
+        - id: A2
+          covers:
+            - R3
+          text: Approve and Implement change the status; a stale change is refused with the entries named
+          verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/changes/<id> PC_SMOKE_SCREENSHOT=<png> (development.rst)
+        - id: A3
+          covers:
+            - R4
+          text: The page of a feature in the change shows the banner
+          verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/changes/<id> PC_SMOKE_SCREENSHOT=<png> (development.rst)
+        - id: A4
+          covers:
+            - R5
+          text: A dropped change is set back to draft and a plan can be written into it again; the page of a dropped change shows Back to work
+          verify: pnpm --filter @pc/core test changes
+      tickets:
+        - PRODUCTCREATOR-44
+        - PRODUCTCREATOR-47
+      i18n:
+        ru:
+          name: Просмотр и согласование изменения
+          description: 'Страницы изменений: список со статусом и задачами, изменение с разницей с текущим состоянием по каждой записи, согласование и реализация; запись с ожидающим изменением показывает его.'
+          requirements:
+            R1:
+              text: Страница «Изменения» перечисляет изменения с именем, статусом, задачами, числом записей и замечаний
+            R2:
+              text: Страница изменения показывает по каждой записи разницу с текущей версией (добавленные, изменённые, удалённые пункты и тексты) и замечания изменения
+            R3:
+              text: «Согласовать» переводит изменение в approved; «Реализовать» вызывает catalog.change.apply и показывает отказ с причиной
+            R4:
+              text: Страница фичи, объекта, workflow или потока показывает баннер для каждого ожидающего изменения записи со ссылкой
+            R5:
+              text: 'Удалённое изменение можно вернуть в работу: «Вернуть в работу» переводит его в черновик, в него снова можно планировать, и оно требует нового согласования'
+          acceptance:
+            A1:
+              text: Изменение PRODUCTCREATOR-47 есть в списке, его страница показывает добавленные события по фичам
+            A2:
+              text: «Согласовать» и «Реализовать» меняют статус; устаревшее изменение отклоняется с названными записями
+            A3:
+              text: Страница фичи из изменения показывает баннер
+            A4:
+              text: Удалённое изменение возвращается в черновик, и в него снова записывается план; на странице удалённого изменения есть «Вернуть в работу»
+          _source:
+            name: 207cc13b
+            description: 3f12e943
+            requirements:
+              R1:
+                text: 7235b2dd
+              R2:
+                text: edd6dcf8
+              R3:
+                text: 5175ca77
+              R4:
+                text: 0da5bbcc
+              R5:
+                text: bd5e232f
+            acceptance:
+              A1:
+                text: 47991d13
+              A2:
+                text: ce03e9aa
+              A3:
+                text: 16b0fde9
+              A4:
+                text: 00a2a971
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/changes.tsx
+          role: list
+        - component: desktop
+          file: renderer/src/components/PendingChanges.tsx
+          role: banner
+description: 'Drop could not be undone in the app: the page of a dropped change had no action.'
+created: '2026-11-30T05:28:14Z'
+updated: '2026-11-30T05:37:23Z'
+i18n:
+  ru:
+    name: Удалённое изменение можно вернуть в работу
+    description: 'Удаление нельзя было отменить в приложении: на странице удалённого изменения не было действий.'
+    _source:
+      name: 0a43234c
+      description: 167daf46

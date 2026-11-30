@@ -114,6 +114,12 @@ export default function ChangePage() {
               </button>
             </>
           )}
+          {/* a dropped change can be taken back to work (as a draft: it needs approval again) */}
+          {c.lifecycle === 'removed' && (
+            <button disabled={busy} className={`${button} border border-border-strong bg-surface text-fg`} onClick={() => act('/api/change-lifecycle', { id, lifecycle: 'draft' })}>
+              {t('changes.restore')}
+            </button>
+          )}
           {(c.lifecycle === 'draft' || c.lifecycle === 'approved') && (
             <button disabled={busy} className={`${button} border border-danger-border bg-surface text-danger-fg`} onClick={() => window.confirm(t('changes.dropConfirm')) && act('/api/change-lifecycle', { id, lifecycle: 'removed' })}>
               {t('changes.drop')}

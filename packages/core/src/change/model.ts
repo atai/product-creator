@@ -6,7 +6,7 @@
  */
 import { createHash } from 'crypto';
 import type { Change, ChangeEntry, ChangeEntryKind } from '../types';
-import { idOf, type CatalogModel, type ModelEntry } from '../validation/model';
+import { entriesOf, idOf, type CatalogModel, type ModelEntry } from '../validation/model';
 import { applyPlan, type PlanChange } from '../validation/plan';
 import { withoutDates } from '../repository/dates';
 
@@ -33,12 +33,10 @@ export function entryFingerprint(data: unknown): string {
   return createHash('sha256').update(canonical(withoutDates(data))).digest('hex').slice(0, 12);
 }
 
-const list = (model: CatalogModel, kind: ChangeEntryKind): ModelEntry<unknown>[] =>
-  (kind === 'feature' ? model.features : kind === 'workflow' ? model.workflows : kind === 'stream' ? (model.streams ?? []) : model.objects) as ModelEntry<unknown>[];
 
 /** The current entry of the model, or undefined */
 export function currentEntry(model: CatalogModel, kind: ChangeEntryKind, id: string): ModelEntry<unknown> | undefined {
-  return list(model, kind).find((e) => idOf(kind, e.data) === id);
+  return entriesOf(model, kind).find((e) => idOf(kind, e.data) === id);
 }
 
 /** The entries of a change as plan changes */

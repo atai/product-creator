@@ -151,22 +151,33 @@ name from ``list_projects``) as an argument.
      - read-write
      - Run the screenshot commands of the project (``screenshots``) for the screens features declare, wait
        for the end and return the report (see :ref:`spec-screenshots`)
-   * - ``update_component``
+   * - ``create_component`` / ``update_component`` / ``delete_component``
      - read-write
-     - Change the description, ``dependsOn`` or the runtime events (``emits``) of a service or library;
-       paths and the OpenAPI command are changed in the app
+     - Add a service or library (kind, name, ``path``, optional slug and catalog folder), change it (name,
+       description, ``path``, ``codeBasePath``, ``dbSchemaPath``, ``openapi`` specs, ``openapiGenerate``
+       command, ``dependsOn``, runtime events ``emits``; omitted fields stay, ``null`` clears) or remove it.
+       The checks are those of the app (unique slug, paths inside the root, event names). The id, slug and
+       catalog folder do not change on update. A component that still has catalog entries is not deleted:
+       move or delete them with ``apply_plan`` first
    * - ``update_project``
      - read-write
-     - Change name, description, vision, goals, actors, glossary, tracker, ``languages`` or the
-       translations of the product context (``i18n``, see :ref:`spec-languages`)
+     - Change name, description, vision, goals, actors, systems, glossary, tracker, ``languages``, the
+       translations of the product context (``i18n``, see :ref:`spec-languages`), screenshots, spec and
+       design-check settings (``checks``: ``mode`` advisory or strict, per-code ``overrides``). Omitted
+       fields stay. Items of goals, actors, systems and glossary are changed one by one with ``upsert``
+       (a known id is merge-patched, a new one added) and ``remove`` (ids; their translations go too); a
+       list sent whole replaces the list. ``i18n`` is merged into the stored translations per language and
+       item (``null`` removes a key)
    * - ``create_catalog_entry``
      - read-write
      - Create a feature, business object, workflow or stream (streams since PRODUCTCREATOR-43 go through the same save check). Rejected with the list of problems if
        it would add a validation error
    * - ``update_catalog_entry``
      - read-write
-     - Change fields of an entry (merge patch; the id cannot change; rejected like create). A
-       translation is a patch of ``i18n`` (see :ref:`spec-languages`)
+     - Change fields of an entry with a JSON merge patch (RFC 7386): objects such as ``i18n`` are merged
+       key by key, ``null`` removes a key, lists (requirements, objects, steps) are replaced whole; the id
+       cannot change; rejected like create. A translation is a patch of ``i18n`` (see
+       :ref:`spec-languages`): only the keys sent change, the other translations stay
    * - ``sync_code_apply`` / ``sync_schema_apply``
      - read-write
      - Run the sync with the default actions. Code sync: links proposed features; creates features

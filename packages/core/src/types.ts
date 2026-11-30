@@ -211,7 +211,8 @@ export interface Stream extends Dated {
 }
 
 export type ChangeLifecycle = 'draft' | 'approved' | 'implemented' | 'removed';
-export type ChangeEntryKind = 'feature' | 'business_object' | 'workflow' | 'stream';
+/** A change proposes entries of any kind of the registry (catalog/kinds.ts) */
+export type ChangeEntryKind = import('./catalog/kinds').EntityKind;
 
 /** One entry of a change: the proposed version of an entry, or its removal (PRODUCTCREATOR-44) */
 export interface ChangeEntry {

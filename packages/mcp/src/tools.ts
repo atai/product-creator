@@ -2,24 +2,29 @@ import * as path from 'path';
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import { saveComponent, updateProject, type ComponentModel, type ProjectModel } from '@pc/core/project/model';
+import { ENTRY_KINDS, idOf, KIND_INFO, type EntityKind } from '@pc/core/catalog/kinds';
+import { CONTEXT_LISTS, deleteComponent, mergeProjectPatch, readProject, saveComponent, updateProject, type ComponentInput, type ComponentModel, type ContextListKey, type ProjectModel, type ProjectPatch } from '@pc/core/project/model';
+import { mergePatch } from '@pc/core/utils/merge-patch';
 import { catalogSchemas } from '@pc/core/validation/schemas';
 import type { ActionLog } from './audit.js';
 import { compactArgs } from './audit.js';
 import type { McpHost, Principal } from './host.js';
 
 /** Entity kinds of the feature catalog and how the core API addresses them */
-const KINDS = {
-  feature: { list: '/api/features', save: '/api/save-feature', key: 'data', idOf: (e: Rec) => e.id },
-  business_object: { list: '/api/business-objects', save: '/api/save-business-object', key: 'businessObject', idOf: (e: Rec) => e.id },
-  workflow: { list: '/api/workflows', save: '/api/save-workflow', key: 'workflow', idOf: (e: Rec) => e.workflow },
-  stream: { list: '/api/streams', save: '/api/save-stream', key: 'stream', idOf: (e: Rec) => e.stream },
-} as const;
-type Kind = keyof typeof KINDS;
+/** API of every entry kind; the kinds and their id fields come from the registry (PRODUCTCREATOR-45) */
+const KINDS: { readonly [K in EntityKind]: { list: string; save: string; key: string; idOf: (e: Rec) => string } } = {
+  feature: { list: '/api/features', save: '/api/save-feature', key: 'data', idOf: (e) => idOf('feature', e) },
+  business_object: { list: '/api/business-objects', save: '/api/save-business-object', key: 'businessObject', idOf: (e) => idOf('business_object', e) },
+  workflow: { list: '/api/workflows', save: '/api/save-workflow', key: 'workflow', idOf: (e) => idOf('workflow', e) },
+  stream: { list: '/api/streams', save: '/api/save-stream', key: 'stream', idOf: (e) => idOf('stream', e) },
+};
+type Kind = EntityKind;
+/** Kinds accepted in tool inputs: the registry plus 'function', the old name of 'feature' */
+const KIND_INPUT = [...ENTRY_KINDS, 'function'] as const;
 type Rec = Record<string, unknown>;
 
 const kindSchema = z
-  .enum(['feature', 'business_object', 'workflow', 'stream', 'function'])
+  .enum(KIND_INPUT)
   .describe("Catalog entry type. A feature is a business capability (id <bounded_context>.<entity>.<action>); 'function' is its old name, accepted for one version");
 /** 'function' → 'feature' (renamed in PRODUCTCREATOR-28) */
 const kindOf = (kind: z.infer<typeof kindSchema>): Kind => (kind === 'function' ? 'feature' : kind);
@@ -78,6 +83,21 @@ const componentSummary = (c: ComponentModel) => ({
   emits: c.emits,
 });
 
+/**
+ * Issues of a rejection as every other answer shows them (PRODUCTCREATOR-45, item 5): the component as its slug,
+ * the file relative to its project, whatever project of the workspace they belong to.
+ */
+function presentIssues(host: McpHost, issues: unknown[]): unknown[] {
+  const projects = host.projects();
+  return issues.map((raw) => {
+    if (!raw || typeof raw !== 'object') return raw;
+    const issue = raw as Issue;
+    const owner = projects.find((p) => p.components.some((c) => c.id === issue.component)) ?? (issue.file ? projects.find((p) => !path.relative(p.root, issue.file as string).startsWith('..')) : undefined);
+    const slug = owner?.components.find((c) => c.id === issue.component)?.slug;
+    return { ...issue, ...(slug ? { component: slug } : {}), ...(issue.file && owner ? { file: relativeSpec(owner, issue.file) } : {}) };
+  });
+}
+
 async function api(host: McpHost, method: string, url: string, body?: unknown): Promise<unknown> {
   const res = await host.api({ method, url, body: body === undefined ? undefined : JSON.stringify(body) });
   let json: unknown;
@@ -90,7 +110,7 @@ async function api(host: McpHost, method: string, url: string, body?: unknown): 
     const err = json as { error?: string; details?: unknown; issues?: unknown[] } | undefined;
     const details = err?.details ? ` ${JSON.stringify(err.details)}` : '';
     // model validation of the save handlers (PRODUCTCREATOR-29): the write was rejected, nothing changed
-    const issues = err?.issues?.length ? `\nissues: ${JSON.stringify(err.issues)}` : '';
+    const issues = err?.issues?.length ? `\nissues: ${JSON.stringify(presentIssues(host, err.issues))}` : '';
     throw new ToolError(`${err?.error ?? `HTTP ${res.status}`}${details}${issues}`);
   }
   return json;
@@ -251,15 +271,106 @@ const changeArg = z
   );
 
 const planChangeSchema = z.object({
-  kind: z.enum(['feature', 'business_object', 'workflow', 'stream', 'function']).describe("Entry type ('function' = old name of 'feature')"),
+  kind: z.enum(KIND_INPUT).describe("Entry type ('function' = old name of 'feature')"),
   op: z.enum(['upsert', 'delete']).optional().describe('upsert (default): create or replace the entry with data; delete: remove entry `id`'),
   data: z.record(z.string(), z.unknown()).optional().describe('Full proposed entry (for upsert)'),
   id: z.string().optional().describe('Entry id (for delete)'),
   component: componentArg.optional().describe('Component the entry goes to (default: where it is now)'),
 });
 
+/**
+ * Input of update_project (PRODUCTCREATOR-45, item 3): every field of ProjectPatch except the app-only ones, checked
+ * by the compiler — a field added to the project model without an MCP input fails to compile here.
+ * App-only: slug, docs, catalogRoot (structure and paths of the project, changed in the Workspace).
+ */
+type AppOnlyProjectKeys = 'slug' | 'docs' | 'catalogRoot';
+const updateProjectInput = {
+  project: projectArg,
+  name: z.string().optional(),
+  description: z.string().optional(),
+  vision: z.string().optional(),
+  goals: z.array(z.object({ id: z.string(), text: z.string() })).optional(),
+  actors: z.array(z.object({ id: z.string(), name: z.string(), description: z.string().optional() })).optional(),
+  systems: z
+    .array(z.object({ id: z.string(), name: z.string(), description: z.string().optional(), emits: z.array(z.string()).optional(), consumes: z.array(z.string()).optional() }))
+    .optional()
+    .describe('External systems the product works with (error tracker, issue tracker, release host): the events they emit count as emitted, those they consume as consumed'),
+  glossary: z.array(z.object({ term: z.string(), definition: z.string() })).optional(),
+  tracker: z.object({ issueUrl: z.string() }).nullable().optional(),
+  languages: z.array(z.string()).nullable().optional().describe('Languages of the content, first = primary, e.g. ["ru", "en"]'),
+  i18n: z.record(z.string(), z.record(z.string(), z.unknown())).nullable().optional().describe('Translations of the product context: { <lang>: { description, vision, goals: { G1: { text } }, actors: { <id>: { name, description } }, systems: { <id>: { name, description } }, glossary: { <term>: { definition } } } }'),
+  screenshots: z
+    .object({
+      baseUrl: z.string().optional(),
+      env: z.record(z.string(), z.string()).optional(),
+      setup: z.array(z.object({ command: z.string(), cwd: z.string().optional(), timeoutSec: z.number().optional() })).optional(),
+      start: z.array(z.object({ command: z.string(), cwd: z.string().optional(), timeoutSec: z.number().optional(), readyUrl: z.string().optional(), readyTimeoutSec: z.number().optional() })).optional(),
+      capture: z.object({ command: z.string(), cwd: z.string().optional(), timeoutSec: z.number().optional() }),
+      teardown: z.array(z.object({ command: z.string(), cwd: z.string().optional(), timeoutSec: z.number().optional() })).optional(),
+      perLanguage: z.boolean().optional().describe('Capture once per project language (PC_SCREENS_LANGUAGE), images in screens/<lang>/'),
+    })
+    .nullable()
+    .optional()
+    .describe('How screenshots are captured: setup → start (background, readyUrl) → capture (the project command; contract: PC_SCREENS_REQUEST) → teardown'),
+  spec: z
+    .object({ language: z.string().optional().describe('Language the catalog is written in (en, ru, pt-BR); spec labels follow it'), output: z.string().optional().describe('Output folder of product-creator spec, default docs/spec') })
+    .nullable()
+    .optional(),
+  checks: z
+    .object({ mode: z.enum(['advisory', 'strict']).optional(), overrides: z.record(z.string(), z.enum(['off', 'info', 'warning', 'error'])).optional() })
+    .nullable()
+    .optional()
+    .describe('Design checks: advisory (default: one level milder) or strict, and per-code overrides (off, info, warning, error)'),
+} satisfies { project: z.ZodTypeAny } & { [K in Exclude<keyof ProjectPatch, AppOnlyProjectKeys>]-?: z.ZodTypeAny };
+
+/** upsert / remove of single items of the context lists (PRODUCTCREATOR-45, item 6), one entry per list of CONTEXT_LISTS */
+const listKeys: ContextListKey[] = CONTEXT_LISTS.map((l) => l.key);
+const contextListOpsInput = {
+  upsert: z
+    .object(Object.fromEntries(listKeys.map((k) => [k, z.array(z.record(z.string(), z.unknown())).optional()])) as { [K in ContextListKey]: z.ZodOptional<z.ZodArray<z.ZodRecord<z.ZodString, z.ZodUnknown>>> })
+    .optional()
+    .describe(`Items to add or change without sending the whole list, keyed by their id (${CONTEXT_LISTS.map((l) => `${l.key}: ${l.idField}`).join(', ')}): a known item is merge-patched, a new one is added`),
+  remove: z
+    .object(Object.fromEntries(listKeys.map((k) => [k, z.array(z.string()).optional()])) as { [K in ContextListKey]: z.ZodOptional<z.ZodArray<z.ZodString>> })
+    .optional()
+    .describe('Ids (glossary: terms) of items to remove; their translations are removed too'),
+};
+
+/** Fields of a component an agent sets (PRODUCTCREATOR-45, item 7); null clears an optional field on update */
+const componentFields = {
+  name: z.string().optional(),
+  description: z.string().nullable().optional(),
+  path: z.string().optional().describe("Source folder relative to the project root ('.' for a single-package repo)"),
+  codeBasePath: z.string().nullable().optional().describe('Code base analysed by sync_code_preview, relative to the root'),
+  dbSchemaPath: z.string().nullable().optional().describe('Prisma schema used by sync_schema_preview, relative to the root'),
+  openapi: z.array(z.string()).optional().describe('OpenAPI spec files relative to the root; [] clears'),
+  openapiGenerate: z
+    .object({ command: z.string(), cwd: z.string().optional(), timeoutSec: z.number().int().positive().optional() })
+    .nullable()
+    .optional()
+    .describe('Command that generates the OpenAPI spec (run by generate_openapi); null removes it'),
+  dependsOn: z.array(z.string()).optional().describe('Component ids or slugs; [] clears'),
+  emits: z.array(z.string()).optional().describe('Runtime events the running service emits by itself (unhandled errors, start, scheduled jobs), dotted: app.error.raised; a library declares none'),
+};
+type ComponentFields = { [K in keyof typeof componentFields]?: z.infer<(typeof componentFields)[K]> };
+
+/** A component with the fields an agent sent: undefined keeps, null clears, references are resolved to ids */
+function withComponentFields(project: ProjectModel, base: ComponentInput, fields: ComponentFields): ComponentInput {
+  const next: ComponentInput = { ...base };
+  if (fields.name !== undefined) next.name = fields.name;
+  if (fields.path !== undefined) next.path = fields.path;
+  if (fields.description !== undefined) next.description = fields.description ?? undefined;
+  if (fields.codeBasePath !== undefined) next.codeBasePath = fields.codeBasePath ?? undefined;
+  if (fields.dbSchemaPath !== undefined) next.dbSchemaPath = fields.dbSchemaPath ?? undefined;
+  if (fields.openapi !== undefined) next.openapi = fields.openapi;
+  if (fields.openapiGenerate !== undefined) next.openapiGenerate = fields.openapiGenerate ?? undefined;
+  if (fields.dependsOn !== undefined) next.dependsOn = fields.dependsOn.map((d) => resolveComponent(project, d).id);
+  if (fields.emits !== undefined) next.emits = fields.emits;
+  return next;
+}
+
 /** Tools that change files; offered only to read-write principals (named in the server instructions for read-only ones) */
-export const WRITE_TOOLS = ['apply_plan', 'implement_change', 'set_change_lifecycle', 'update_project', 'update_component', 'capture_screens', 'create_catalog_entry', 'update_catalog_entry', 'sync_code_apply', 'sync_schema_apply', 'generate_openapi'] as const;
+export const WRITE_TOOLS = ['apply_plan', 'implement_change', 'set_change_lifecycle', 'update_project', 'create_component', 'update_component', 'delete_component', 'capture_screens', 'create_catalog_entry', 'update_catalog_entry', 'sync_code_apply', 'sync_schema_apply', 'generate_openapi'] as const;
 
 /** All tools. `write: true` tools exist only for read-write principals. */
 export function registerTools(server: McpServer, ctx: ToolContext): void {
@@ -405,7 +516,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       title: 'Get the schema of a catalog entry',
       description:
         'JSON Schema of a feature, business object, workflow or stream card: fields, required fields, id patterns, enums, and `x-audience` (human | agent | both: who a field is for). Read it before writing a card. A feature carries its spec: actors, requirements (R1…), acceptance (A1…, given/when/then or text, `covers` requirement ids, `verify` command), constraints (C1…), decisions (D1…), open_questions (Q1…). A stream has KPIs (K1…) and stages (ST1…) with entry/exit events and the features, workflows and performers (actor or system ids of the project) that do the work.',
-      input: { kind: z.enum(['feature', 'business_object', 'workflow', 'stream', 'function']).describe("'function' is the old name of 'feature'") },
+      input: { kind: z.enum(KIND_INPUT).describe("'function' is the old name of 'feature'") },
     },
     async ({ kind }) => ({ kind: kind === 'function' ? 'feature' : kind, schema: catalogSchemas[kind === 'function' ? 'feature' : kind] })
   );
@@ -476,7 +587,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       title: 'Find duplicates',
       description:
         'Before creating an entry: pass the proposed name and/or id to get existing entries with the same name (ignoring case, spaces, punctuation), the same id, or (features) the same <entity>.<action> in another bounded context. Without name/id: duplicate ids and names already in the catalog.',
-      input: { project: projectArg, kind: z.enum(['feature', 'business_object', 'workflow', 'stream', 'function']).optional(), name: z.string().optional(), id: z.string().optional() },
+      input: { project: projectArg, kind: z.enum(KIND_INPUT).optional(), name: z.string().optional(), id: z.string().optional() },
     },
     async ({ project, kind, name, id }) => {
       const p = resolveProject(host, project);
@@ -575,7 +686,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       title: 'Apply a plan',
       write: true,
       description:
-        'Write several catalog changes at once (same `changes` as validate_plan: upserts and deletes of features, business objects, workflows, streams). The plan is checked as a whole, so entries that reference each other can be written together in any order. Nothing is written if the plan adds errors (the issues are returned); a failed write rolls back the changes already made. `component` is required for new entries. With `change` the plan is written into that change (changes/<id>.yml) and checked against the planned model; the entries are not touched.',
+        'Write several catalog changes at once (same `changes` as validate_plan: upserts and deletes of features, business objects, workflows, streams). The plan is checked as a whole, so entries that reference each other can be written together in any order. Nothing is written if the plan adds errors (the issues are returned); a failed write rolls back the changes already made. `component` is required for new entries. With `change` the plan is written into that change (changes/<id>.yml) and checked against the planned model; the entries are not touched. A plan that changes the entries of an approved change makes it a draft again (the answer has lifecycle and a note): the product owner approves it again.',
       input: { project: projectArg, changes: z.array(planChangeSchema).min(1).max(200), change: changeArg },
     },
     async ({ project, changes, change }) => {
@@ -586,10 +697,12 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
         change?: string;
         created?: boolean;
         proposed?: { kind: string; op: string; id: string }[];
+        lifecycle?: string;
+        note?: string;
         warnings: Issue[];
       };
       await host.changed?.();
-      if (res.change) return { change: res.change, created: res.created, proposed: res.proposed, warnings: projectView(p, res.warnings, true) };
+      if (res.change) return { change: res.change, created: res.created, lifecycle: res.lifecycle, ...(res.note ? { note: res.note } : {}), proposed: res.proposed, warnings: projectView(p, res.warnings, true) };
       return { applied: res.applied, warnings: projectView(p, res.warnings, true) };
     }
   );
@@ -667,46 +780,42 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       title: 'Update the product context',
       write: true,
       description:
-        'Change name, description, vision, goals, actors, systems, glossary, tracker, languages, translations, screenshots or spec settings of a project (product-creator.yml). A list replaces the whole list ([] clears it); tracker: null removes it. Goal ids are G1, G2, …; actor and system ids use a-z, 0-9 and _ and must differ; system events are dotted (glitchtip.issue.created).',
+        'Change name, description, vision, goals, actors, systems, glossary, tracker, languages, translations, screenshots, spec settings or design-check settings of a project (product-creator.yml). Omitted fields stay. To change some items of goals, actors, systems or glossary use `upsert` (a known id is merge-patched, a new one added) and `remove` (ids; their translations go too); a list sent whole replaces the list ([] clears it). `i18n` is merged into the stored translations per language and item (null removes a key; i18n: null removes all). tracker: null removes it. Goal ids are G1, G2, …; actor and system ids use a-z, 0-9 and _ and must differ; system events are dotted (glitchtip.issue.created).',
+      input: { ...updateProjectInput, ...contextListOpsInput },
+    },
+    async ({ project, ...input }) => {
+      const p = resolveProject(host, project);
+      // merged with what is on disk now, not the copy the server holds
+      const current = readProject(p.root);
+      if (!current) throw new ToolError(`Project ${p.slug} has no readable product-creator.yml`);
+      const next = updateProject(p.root, mergeProjectPatch(current, input));
+      await host.changed?.();
+      return { updated: next.slug, changed: Object.keys(input) };
+    }
+  );
+
+  define(
+    'create_component',
+    {
+      title: 'Create a service or library',
+      write: true,
+      description:
+        'Add a service or library to a project: its file (service.pc.yml / library.pc.yml) goes to `catalog` (default: a folder for it under the catalog root), which becomes its catalog folder. The slug is derived from the name when omitted and must be unique. Checked like in the app (slug, paths inside the root, event names).',
       input: {
         project: projectArg,
-        name: z.string().optional(),
-        description: z.string().optional(),
-        vision: z.string().optional(),
-        goals: z.array(z.object({ id: z.string(), text: z.string() })).optional(),
-        actors: z.array(z.object({ id: z.string(), name: z.string(), description: z.string().optional() })).optional(),
-        systems: z
-          .array(z.object({ id: z.string(), name: z.string(), description: z.string().optional(), emits: z.array(z.string()).optional(), consumes: z.array(z.string()).optional() }))
-          .optional()
-          .describe('External systems the product works with (error tracker, issue tracker, release host): the events they emit count as emitted, those they consume as consumed'),
-        glossary: z.array(z.object({ term: z.string(), definition: z.string() })).optional(),
-        tracker: z.object({ issueUrl: z.string() }).nullable().optional(),
-        languages: z.array(z.string()).nullable().optional().describe('Languages of the content, first = primary, e.g. ["ru", "en"]'),
-        i18n: z.record(z.string(), z.record(z.string(), z.unknown())).nullable().optional().describe('Translations of the product context: { <lang>: { description, vision, goals: { G1: { text } }, actors: { <id>: { name, description } }, systems: { <id>: { name, description } }, glossary: { <term>: { definition } } } }'),
-        screenshots: z
-          .object({
-            baseUrl: z.string().optional(),
-            env: z.record(z.string(), z.string()).optional(),
-            setup: z.array(z.object({ command: z.string(), cwd: z.string().optional(), timeoutSec: z.number().optional() })).optional(),
-            start: z.array(z.object({ command: z.string(), cwd: z.string().optional(), timeoutSec: z.number().optional(), readyUrl: z.string().optional(), readyTimeoutSec: z.number().optional() })).optional(),
-            capture: z.object({ command: z.string(), cwd: z.string().optional(), timeoutSec: z.number().optional() }),
-            teardown: z.array(z.object({ command: z.string(), cwd: z.string().optional(), timeoutSec: z.number().optional() })).optional(),
-            perLanguage: z.boolean().optional().describe('Capture once per project language (PC_SCREENS_LANGUAGE), images in screens/<lang>/'),
-          })
-          .nullable()
-          .optional()
-          .describe('How screenshots are captured: setup → start (background, readyUrl) → capture (the project command; contract: PC_SCREENS_REQUEST) → teardown'),
-        spec: z
-          .object({ language: z.string().optional().describe('Language the catalog is written in (en, ru, pt-BR); spec labels follow it'), output: z.string().optional().describe('Output folder of product-creator spec, default docs/spec') })
-          .nullable()
-          .optional(),
+        kind: z.enum(['service', 'library']),
+        slug: z.string().optional().describe('a-z, 0-9 and -; default: from the name'),
+        catalog: z.string().optional().describe('Catalog folder relative to the root, inside the catalog root of the project'),
+        ...componentFields,
+        name: z.string(),
+        path: componentFields.path.unwrap(),
       },
     },
-    async ({ project, ...patch }) => {
+    async ({ project, kind, slug, catalog, ...fields }) => {
       const p = resolveProject(host, project);
-      const next = updateProject(p.root, patch);
+      const saved = saveComponent(p.root, withComponentFields(p, { kind, name: fields.name, path: fields.path, ...(slug ? { slug } : {}), ...(catalog ? { catalog } : {}) } as ComponentInput, fields));
       await host.changed?.();
-      return { updated: next.slug, changed: Object.keys(patch) };
+      return componentSummary(saved);
     }
   );
 
@@ -716,26 +825,39 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       title: 'Update a service or library',
       write: true,
       description:
-        'Change the description, the components it depends on, or the runtime events of a component (*.pc.yml). `emits`: events the running service emits by itself, not through a feature (unhandled errors, start, scheduled jobs), e.g. app.error.raised; a library declares none (it runs inside a service). Omitted fields stay; a list replaces the whole list ([] clears it). Paths and the OpenAPI command are changed in the app.',
-      input: {
-        project: projectArg,
-        component: componentArg,
-        description: z.string().optional(),
-        dependsOn: z.array(z.string()).optional().describe('Component ids or slugs'),
-        emits: z.array(z.string()).optional().describe('Runtime events, dotted (app.error.raised)'),
-      },
+        'Change a component (*.pc.yml): name, description, paths, OpenAPI specs and the command that generates them, the components it depends on, runtime events. `emits`: events the running service emits by itself, not through a feature (unhandled errors, start, scheduled jobs), e.g. app.error.raised; a library declares none (it runs inside a service). Omitted fields stay, null clears an optional field, a list replaces the whole list ([] clears it). The id, slug and catalog folder do not change.',
+      input: { project: projectArg, component: componentArg, ...componentFields },
     },
-    async ({ project, component, description, dependsOn, emits }) => {
+    async ({ project, component, ...fields }) => {
       const p = resolveProject(host, project);
       const c = resolveComponent(p, component);
-      const saved = saveComponent(p.root, {
-        ...c,
-        ...(description !== undefined ? { description } : {}),
-        ...(dependsOn !== undefined ? { dependsOn: dependsOn.map((d) => resolveComponent(p, d).id) } : {}),
-        ...(emits !== undefined ? { emits } : {}),
-      });
+      const saved = saveComponent(p.root, withComponentFields(p, c, fields));
       await host.changed?.();
       return componentSummary(saved);
+    }
+  );
+
+  define(
+    'delete_component',
+    {
+      title: 'Delete a service or library',
+      write: true,
+      description:
+        'Remove a component from the project: its *.pc.yml is deleted and other components stop depending on it. A component that still has catalog entries is refused: move them to another component or delete them with apply_plan first.',
+      input: { project: projectArg, component: componentArg },
+    },
+    async ({ project, component }) => {
+      const p = resolveProject(host, project);
+      const c = resolveComponent(p, component);
+      const left: string[] = [];
+      for (const kind of ENTRY_KINDS) {
+        const count = (await listEntries(host, kind, c)).length;
+        if (count) left.push(`${count} ${KIND_INFO[kind].label}${count > 1 ? 's' : ''}`);
+      }
+      if (left.length) throw new ToolError(`Component ${c.slug} still has ${left.join(', ')}: move or delete them with apply_plan first`);
+      deleteComponent(p.root, c.id);
+      await host.changed?.();
+      return { deleted: c.slug };
     }
   );
 
@@ -778,7 +900,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       const p = resolveProject(host, project);
       const c = resolveComponent(p, component);
       const id = KINDS[kind].idOf(data);
-      if (typeof id !== 'string' || !id) throw new ToolError(`data.${kind === 'workflow' ? 'workflow' : kind === 'stream' ? 'stream' : 'id'} is required`);
+      if (!id) throw new ToolError(`data.${KIND_INFO[kind].idField} is required`);
       for (const other of p.components) {
         if ((await listEntries(host, kind, other)).some((e) => KINDS[kind].idOf(e) === id)) throw new ToolError(`${kind} "${id}" already exists (component ${other.slug})`);
       }
@@ -793,7 +915,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Update a catalog entry',
       write: true,
-      description: 'Change fields of an existing entry. `patch` is merged into the stored card at the top level (a null value removes a field); the id cannot change. Translations: patch `i18n` with { <lang>: { name, description, requirements: { R1: { text } }, … } } (the translatable fields of get_schema, items keyed by id); fingerprints are set on save. The result is validated before writing; a change that adds model errors is rejected with the issues.',
+      description: 'Change fields of an existing entry. `patch` is a JSON merge patch (RFC 7386) of the stored card: objects such as i18n are merged key by key, null removes a key, lists (requirements, objects, steps…) are replaced whole; the id cannot change. Translations: patch `i18n` with { <lang>: { name, requirements: { R1: { text } }, … } } (the translatable fields of get_schema, items keyed by id): only the keys sent change, the other translations stay; fingerprints are set on save. The result is validated before writing; a change that adds model errors is rejected with the issues.',
       input: { project: projectArg, kind: kindSchema, id: z.string(), patch: z.record(z.string(), z.unknown()), component: componentArg.optional() },
     },
     async ({ project, kind: kindArg, id, patch, component }) => {
@@ -808,14 +930,9 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
         }
       }
       if (!found) throw new ToolError(`${kind} "${id}" not found in project ${p.slug}`);
-      const merged: Rec = { ...found.entry };
-      delete merged.childObjects; // grouping of the business-object list, not part of the card
-      const changed: string[] = [];
-      for (const [k, v] of Object.entries(patch)) {
-        if (v === null) delete merged[k];
-        else merged[k] = v;
-        changed.push(k);
-      }
+      // UI-only fields (the grouping of the business-object list) are dropped by the save pipeline (PRODUCTCREATOR-45)
+      const merged = mergePatch(found.entry, patch) as Rec;
+      const changed = Object.keys(patch);
       if (KINDS[kind].idOf(merged) !== id) throw new ToolError('The id of an entry cannot be changed');
       await api(host, 'POST', KINDS[kind].save, { [KINDS[kind].key]: merged, appId: found.c.id });
       await host.changed?.();

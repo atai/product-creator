@@ -67,6 +67,7 @@ export const en = {
   "changes.noDifference": "No difference to the current entry.",
   "changes.none": "No changes yet.",
   "changes.pendingBanner": "A {status} change proposes a new version of this entry:",
+  "changes.restore": "Back to work",
   "changes.stale": "The entry was edited after this proposal: propose it again on top of the current entry.",
   "changes.stateChanged": "changed",
   "changes.stateNew": "new",

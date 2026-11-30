@@ -109,7 +109,7 @@ describe('tools (read-write token)', () => {
   it('lists the tools including write tools', async () => {
     const { client } = await connect(bearer());
     const names = (await client.listTools()).tools.map((t) => t.name);
-    expect(names).toEqual(expect.arrayContaining(['list_projects', 'list_components', 'list_catalog', 'get_catalog_entry', 'get_schema', 'get_object', 'find_duplicates', 'impact_of_change', 'validate_plan', 'validate_catalog', 'sync_code_preview', 'get_project', 'get_spec', 'update_project', 'update_component', 'capture_screens', 'apply_plan', 'create_catalog_entry', 'update_catalog_entry', 'sync_code_apply', 'generate_openapi']));
+    expect(names).toEqual(expect.arrayContaining(['list_projects', 'list_components', 'list_catalog', 'get_catalog_entry', 'get_schema', 'get_object', 'find_duplicates', 'impact_of_change', 'validate_plan', 'validate_catalog', 'sync_code_preview', 'get_project', 'get_spec', 'update_project', 'create_component', 'update_component', 'delete_component', 'capture_screens', 'apply_plan', 'create_catalog_entry', 'update_catalog_entry', 'sync_code_apply', 'generate_openapi']));
     await client.close();
   });
 
@@ -344,6 +344,9 @@ describe('tools (read-write token)', () => {
     const alone = await call('apply_plan', { changes: [{ kind: 'stream', data: stream, component: 'svc' }] });
     expect(alone.isError).toBe(true);
     expect(text(alone)).toContain('"code":"unknown_feature","kind":"stream"');
+    // a rejection names the component by its slug, like every other answer (PRODUCTCREATOR-45, item 5)
+    expect(text(alone)).toContain('"component":"svc"');
+    expect(text(alone)).not.toMatch(/"component":"[0-9a-f]{8}-/);
     expect((await call('apply_plan', { changes: [{ kind: 'stream', data: stream, component: 'svc' }, { kind: 'feature', data: f, component: 'svc' }] })).isError).toBeFalsy();
     const listed = json(await call('list_catalog', { kind: 'stream' }));
     expect(listed.items).toEqual([expect.objectContaining({ stream: 'app.error_lifecycle', lifecycle: 'draft', stages: 2 })]);
@@ -360,6 +363,50 @@ describe('tools (read-write token)', () => {
     expect(updated.emits).toEqual(['app.error.raised']);
     expect(json(await call('list_components', {})).find((c: { slug: string }) => c.slug === 'svc').emits).toEqual(['app.error.raised']);
     expect((await call('update_component', { component: 'svc', emits: ['Error Raised'] })).isError).toBe(true);
+    await client.close();
+  });
+
+  it('merge patches of entries and the project, and components (PRODUCTCREATOR-45)', async () => {
+    const { client } = await connect(bearer());
+    const call = async (name: string, args: Record<string, unknown>) => client.callTool({ name, arguments: { project: project.slug, ...args } });
+
+    // mcp.catalog.write A5: the ru text of one requirement changes, the other translations stay
+    const f = { id: 'shop.cart.clear', name: 'Clear the cart', bounded_context: 'shop', entity: 'cart', action: 'clear', owner: 'team-a', lifecycle: 'draft', requirements: [{ id: 'R1', text: 'Items are removed' }, { id: 'R2', text: 'The total is zero' }] };
+    expect((await call('apply_plan', { changes: [{ kind: 'feature', data: f, component: 'svc' }] })).isError).toBeFalsy();
+    const ru = { name: 'Очистить корзину', requirements: { R1: { text: 'Товары удаляются' }, R2: { text: 'Сумма равна нулю' } } };
+    expect((await call('update_catalog_entry', { kind: 'feature', id: f.id, patch: { i18n: { ru } } })).isError).toBeFalsy();
+    expect((await call('update_catalog_entry', { kind: 'feature', id: f.id, patch: { i18n: { ru: { requirements: { R1: { text: 'Все товары удаляются' } } } } } })).isError).toBeFalsy();
+    const card = json(await call('get_catalog_entry', { kind: 'feature', id: f.id })).entry;
+    expect(card.i18n.ru).toMatchObject({ name: 'Очистить корзину', requirements: { R1: { text: 'Все товары удаляются' }, R2: { text: 'Сумма равна нулю' } } });
+
+    // project.context.edit A6: a ru translation of one system and an upsert of one actor keep the rest
+    expect((await call('update_project', { actors: [{ id: 'buyer', name: 'Buyer' }, { id: 'seller', name: 'Seller' }], systems: [{ id: 'stripe', name: 'Stripe' }, { id: 'mailer', name: 'Mailer' }], i18n: { ru: { actors: { buyer: { name: 'Покупатель' } }, systems: { stripe: { name: 'Страйп' } } } } })).isError).toBeFalsy();
+    expect((await call('update_project', { upsert: { actors: [{ id: 'seller', description: 'Sells goods' }, { id: 'courier', name: 'Courier' }] }, i18n: { ru: { systems: { mailer: { name: 'Почта' } } } } })).isError).toBeFalsy();
+    let ctx = json(await call('get_project', {}));
+    expect(ctx.actors).toEqual([{ id: 'buyer', name: 'Buyer' }, { id: 'seller', name: 'Seller', description: 'Sells goods' }, { id: 'courier', name: 'Courier' }]);
+    expect(ctx.i18n.ru).toMatchObject({ actors: { buyer: { name: 'Покупатель' } }, systems: { stripe: { name: 'Страйп' }, mailer: { name: 'Почта' } } });
+    expect((await call('update_project', { remove: { systems: ['stripe'] } })).isError).toBeFalsy();
+    ctx = json(await call('get_project', {}));
+    expect(ctx.systems.map((s: { id: string }) => s.id)).toEqual(['mailer']);
+    expect(ctx.i18n.ru.systems.stripe).toBeUndefined();
+    expect((await call('update_project', { remove: { actors: ['nobody'] } })).isError).toBe(true);
+
+    // project.component.edit A3: a library is created, gets paths and a dependent service, and is deleted
+    const created = json(await call('create_component', { kind: 'library', name: 'Tools', path: 'packages/tools', description: 'Shared tools' }));
+    expect(created).toMatchObject({ kind: 'library', slug: 'tools', path: 'packages/tools', description: 'Shared tools' });
+    const changed = json(await call('update_component', { component: 'tools', name: 'Shared tools', codeBasePath: 'packages/tools/src', openapiGenerate: { command: 'node gen.js' }, description: null }));
+    expect(changed).toMatchObject({ id: created.id, name: 'Shared tools', codeBasePath: 'packages/tools/src', openapiGenerate: true });
+    expect(changed.description).toBeUndefined();
+    expect(json(await call('update_component', { component: 'svc', dependsOn: ['tools'] })).dependsOn).toEqual([created.id]);
+    expect((await call('create_component', { kind: 'library', name: 'Tools', path: 'packages/tools2' })).isError).toBe(true); // slug taken
+    expect(json(await call('delete_component', { component: 'tools' }))).toEqual({ deleted: 'tools' });
+    const components = json(await call('list_components', {}));
+    expect(components.some((c: { slug: string }) => c.slug === 'tools')).toBe(false);
+    expect(components.find((c: { slug: string }) => c.slug === 'svc').dependsOn).toBeUndefined();
+    // a component with entries is not deleted
+    const refused = await call('delete_component', { component: 'svc' });
+    expect(refused.isError).toBe(true);
+    expect(text(refused)).toMatch(/still has \d+ feature/);
     await client.close();
   });
 
@@ -384,6 +431,10 @@ describe('tools (read-write token)', () => {
     const refused = await call('implement_change', { id: 'PRJ-44' });
     expect(refused.isError).toBe(true);
     expect(text(refused)).toContain('only an approved change');
+    expect(json(await call('set_change_lifecycle', { id: 'PRJ-44', lifecycle: 'approved' }))).toMatchObject({ lifecycle: 'approved' });
+    // R6: a plan that changes the approved change makes it a draft and says so; approved again, it is implemented
+    const replanned = json(await call('apply_plan', { change: 'PRJ-44', changes: [{ kind: 'feature', data: { ...f, description: 'Ships and tracks an order' } }, { kind: 'feature', data: { ...f, id: 'orders.order.track', action: 'track', name: 'Track', lifecycle: 'draft' }, component: 'svc' }] }));
+    expect(replanned).toMatchObject({ lifecycle: 'draft', note: expect.stringContaining('needs a new approval') });
     expect(json(await call('set_change_lifecycle', { id: 'PRJ-44', lifecycle: 'approved' }))).toMatchObject({ lifecycle: 'approved' });
     expect(json(await call('implement_change', { id: 'PRJ-44' }))).toMatchObject({ lifecycle: 'implemented' });
     expect(json(await call('get_catalog_entry', { kind: 'feature', id: 'orders.order.ship' }))).toMatchObject({ entry: { description: 'Ships and tracks an order' } });

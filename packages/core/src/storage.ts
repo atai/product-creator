@@ -10,11 +10,13 @@ import { readProject, type ProjectModel } from './project/model';
 import { loadOpenApiSpec } from './interfaces/openapi';
 import { operationKey } from './validation/design';
 import { stampTranslations } from './i18n';
-import { stampDates, withoutDates } from './repository/dates';
-import { catalogSchemas, changeSchema } from './validation/schemas';
+import { sameContent, stampDates } from './repository/dates';
+import { asSaved } from './catalog/save';
+import { changeSchema } from './validation/schemas';
+import { assertNever, idOf, isEntityKind, KIND_INFO, type AnyEntry, type EntryOf } from './catalog/kinds';
 
-/** Store table of each validated catalog kind */
-const CATALOG_TABLES: Record<EntityKind, string> = { feature: 'features', workflow: 'workflows', business_object: 'business_objects', stream: 'streams' };
+/** Store table of each catalog kind: the registry (PRODUCTCREATOR-45) */
+const tableOf = (kind: EntityKind): string => KIND_INFO[kind].table;
 import { BaseRepository } from './repository/BaseRepository';
 import { FileSystemAdapter } from './repository/FileSystemAdapter';
 import {
@@ -420,7 +422,7 @@ class FunctionStorage {
     // translations get the fingerprint of the primary text they were made from (PRODUCTCREATOR-37)
     // dates: created / updated are the storage's (PRODUCTCREATOR-59)
     const previous = this.getFeatureById(data.id);
-    const result = await this.featureRepo.save(stampDates(previous, stampTranslations(previous, data, catalogSchemas.feature)), targetRoot!);
+    const result = await this.featureRepo.save(asSaved('feature', previous, data), targetRoot!);
     if (result.success) {
       this.buildEdges();
       this.indexEvents();
@@ -452,11 +454,21 @@ class FunctionStorage {
 
   /** Features stored in the catalog folder of one app (component) */
   getFeaturesOfApp(appId: string): Feature[] {
-    const app = this.getAppById(appId);
-    if (!app?.directory) return [];
-    return this.getAllFeatures().filter((f) => {
-      const file = this.getFilePathById(f.id);
-      return file ? this.getRootForFilePath(file) === app.directory : false;
+    return this.entriesOf('feature', appId);
+  }
+
+  /**
+   * Entries of a kind; with a component id only those in its catalog folder (PRODUCTCREATOR-45). A component the
+   * store does not know (yet) has none: a list for it never falls back to the whole catalog.
+   */
+  entriesOf<K extends EntityKind>(kind: K, appId?: string | null): EntryOf[K][] {
+    const all = this.repositories()[kind].getAll();
+    if (!appId) return all;
+    const directory = this.getAppById(appId)?.directory;
+    if (!directory) return [];
+    return all.filter((entry) => {
+      const file = this.getFilePath(tableOf(kind), idOf(kind, entry));
+      return file ? this.getRootForFilePath(file) === directory : false;
     });
   }
 
@@ -471,7 +483,7 @@ class FunctionStorage {
 
   async saveWorkflow(data: Workflow, targetRoot?: string) {
     const previous = this.getWorkflowById(data.workflow);
-    return await this.workflowRepo.save(stampDates(previous, stampTranslations(previous, data, catalogSchemas.workflow)), targetRoot!);
+    return await this.workflowRepo.save(asSaved('workflow', previous, data), targetRoot!);
   }
 
   // Streams
@@ -502,13 +514,16 @@ class FunctionStorage {
   async saveChange(data: Change, targetRoot: string) {
     const previous = this.getChangeById(data.change);
     const entries = data.entries.map((entry) => {
-      if (entry.op === 'delete' || !entry.data || !(entry.kind in catalogSchemas)) return entry;
-      // a proposed version carries no dates: implementing the change stamps the entry (PRODUCTCREATOR-59)
-      entry = { ...entry, data: withoutDates(entry.data) };
+      if (entry.op === 'delete' || !entry.data || !isEntityKind(entry.kind)) return entry;
+      // a proposal is written like a save, without dates: implementing the change stamps the entry (PRODUCTCREATOR-59)
       const before = previous?.entries.find((e) => e.kind === entry.kind && e.id === entry.id)?.data ?? this.getEntry(entry.kind, entry.id);
-      return { ...entry, data: stampTranslations(before ?? null, entry.data, catalogSchemas[entry.kind]) as Record<string, unknown> };
+      return { ...entry, data: asSaved(entry.kind, before, entry.data, { dates: false }) };
     });
-    return await this.changeRepo.save(stampDates(previous, stampTranslations(previous, { ...data, entries }, changeSchema)), targetRoot);
+    // catalog.change.plan R6: an approved scope does not change without a new approval; the same entries keep it
+    const approvalReset = previous?.lifecycle === 'approved' && data.lifecycle === 'approved' && !sameContent(previous.entries, entries);
+    const next = { ...data, entries, ...(approvalReset ? { lifecycle: 'draft' as const } : {}) };
+    const saved = await this.changeRepo.save(stampDates(previous, stampTranslations(previous, next, changeSchema)), targetRoot);
+    return { ...saved, lifecycle: next.lifecycle, approvalReset };
   }
 
   deleteChange(id: string): boolean {
@@ -517,7 +532,7 @@ class FunctionStorage {
 
   async saveStream(data: Stream, targetRoot?: string) {
     const previous = this.getStreamById(data.stream);
-    return await this.streamRepo.save(stampDates(previous, stampTranslations(previous, data, catalogSchemas.stream)), targetRoot!);
+    return await this.streamRepo.save(asSaved('stream', previous, data), targetRoot!);
   }
 
   // Business Objects
@@ -531,13 +546,18 @@ class FunctionStorage {
 
   async saveBusinessObject(data: BusinessObject, targetRoot?: string) {
     const previous = this.getBusinessObjectById(data.id);
-    return await this.businessObjectRepo.save(stampDates(previous, stampTranslations(previous, data, catalogSchemas.business_object)), targetRoot!);
+    return await this.businessObjectRepo.save(asSaved('business_object', previous, data), targetRoot!);
   }
 
   /** Component (app) id of a catalog file */
   getAppIdForFilePath(filePath: string): string | undefined {
     const root = this.getRootForFilePath(filePath);
     return root ? this.getAllApps().find((a) => a.directory === root)?.id : undefined;
+  }
+
+  /** The repository of every entry kind: a kind missing here does not compile (PRODUCTCREATOR-45) */
+  private repositories(): { [K in EntityKind]: BaseRepository<EntryOf[K]> } {
+    return { feature: this.featureRepo, business_object: this.businessObjectRepo, workflow: this.workflowRepo, stream: this.streamRepo };
   }
 
   /** Catalog as plain entries with their file and component, for validation and plan checks (PRODUCTCREATOR-29) */
@@ -548,12 +568,7 @@ class FunctionStorage {
         return { data, file, component: file ? this.getAppIdForFilePath(file) : undefined };
       });
     const duplicates: CatalogModel['duplicates'] = [];
-    const repos = [
-      ['feature', this.featureRepo],
-      ['workflow', this.workflowRepo],
-      ['business_object', this.businessObjectRepo],
-      ['stream', this.streamRepo],
-    ] as const;
+    const repos = Object.entries(this.repositories()) as [EntityKind, BaseRepository<AnyEntry>][];
     for (const [id, files] of Object.entries(this.changeRepo.getDuplicateSources())) duplicates.push({ kind: 'change', id, files });
     for (const [kind, repo] of repos) {
       for (const [id, files] of Object.entries(repo.getDuplicateSources())) duplicates.push({ kind, id, files });
@@ -658,26 +673,44 @@ class FunctionStorage {
 
   /** Catalog entry by kind (PRODUCTCREATOR-33: apply-plan) */
   getEntry(kind: EntityKind, id: string): Feature | Workflow | BusinessObject | Stream | null {
-    if (kind === 'stream') return this.getStreamById(id);
-    return kind === 'feature' ? this.getFeatureById(id) : kind === 'workflow' ? this.getWorkflowById(id) : this.getBusinessObjectById(id);
+    switch (kind) {
+      case 'feature':
+        return this.getFeatureById(id);
+      case 'workflow':
+        return this.getWorkflowById(id);
+      case 'business_object':
+        return this.getBusinessObjectById(id);
+      case 'stream':
+        return this.getStreamById(id);
+      default:
+        return assertNever(kind);
+    }
   }
 
   /** Catalog folder (component directory) an entry is stored in */
   getEntryRoot(kind: EntityKind, id: string): string | null {
-    const file = this.getFilePath(CATALOG_TABLES[kind], id);
+    const file = this.getFilePath(tableOf(kind), id);
     return file ? this.getRootForFilePath(file) : null;
   }
 
   async saveEntry(kind: EntityKind, data: unknown, targetRoot: string): Promise<{ success: boolean; error?: string }> {
-    if (kind === 'feature') return this.saveFeature(data as Feature, targetRoot);
-    if (kind === 'workflow') return this.saveWorkflow(data as Workflow, targetRoot);
-    if (kind === 'stream') return this.saveStream(data as Stream, targetRoot);
-    return this.saveBusinessObject(data as BusinessObject, targetRoot);
+    switch (kind) {
+      case 'feature':
+        return this.saveFeature(data as Feature, targetRoot);
+      case 'workflow':
+        return this.saveWorkflow(data as Workflow, targetRoot);
+      case 'business_object':
+        return this.saveBusinessObject(data as BusinessObject, targetRoot);
+      case 'stream':
+        return this.saveStream(data as Stream, targetRoot);
+      default:
+        return assertNever(kind);
+    }
   }
 
   /** Removes the file of a catalog entry; false if it does not exist */
   deleteEntry(kind: EntityKind, id: string): boolean {
-    const deleted = this.deleteRowFile(CATALOG_TABLES[kind], id);
+    const deleted = this.deleteRowFile(tableOf(kind), id);
     if (deleted && kind === 'feature') {
       this.buildEdges();
       this.indexEvents();

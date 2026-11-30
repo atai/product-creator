@@ -69,6 +69,7 @@ export const de: Record<MessageKey, string> = {
   "changes.noDifference": "Kein Unterschied zum aktuellen Eintrag.",
   "changes.none": "Noch keine Änderungen.",
   "changes.pendingBanner": "Eine Änderung ({status}) schlägt eine neue Version dieses Eintrags vor:",
+  "changes.restore": "Wieder aufnehmen",
   "changes.stale": "Der Eintrag wurde nach diesem Vorschlag geändert: schlagen Sie ihn auf Basis des aktuellen Eintrags neu vor.",
   "changes.stateChanged": "geändert",
   "changes.stateNew": "neu",

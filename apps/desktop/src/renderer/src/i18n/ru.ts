@@ -69,6 +69,7 @@ export const ru: Record<MessageKey, string> = {
   "changes.noDifference": "Нет отличий от текущей записи.",
   "changes.none": "Изменений пока нет.",
   "changes.pendingBanner": "Новую версию этой записи предлагает изменение ({status}):",
+  "changes.restore": "Вернуть в работу",
   "changes.stale": "Запись изменили после этого предложения: предложите её заново поверх текущей.",
   "changes.stateChanged": "изменяется",
   "changes.stateNew": "новая запись",

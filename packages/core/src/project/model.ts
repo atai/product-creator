@@ -6,6 +6,7 @@ import yaml from 'js-yaml';
 import type { AppEntity, Project } from '../types';
 import { discoverComponents, guessKind, isDir, readJson, readYaml, slugify, type DiscoveredComponent } from './discovery';
 import { stampTranslations } from '../i18n';
+import { mergePatch } from '../utils/merge-patch';
 import productSchema from '../../schema/product.schema.json';
 
 /**
@@ -350,6 +351,84 @@ const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim
 const records = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? v.filter((x): x is Record<string, unknown> => typeof x === 'object' && x !== null) : []);
 const nonEmpty = <T,>(list: T[]): T[] | undefined => (list.length ? list : undefined);
 
+/**
+ * The lists of the product context in one place (PRODUCTCREATOR-45, item 4): how an item is read, which field is
+ * its id, the id rule and the extra checks. Reading, checking and updating the context go through them, so a new
+ * list is one descriptor (plus its schema, form and spec rendering).
+ */
+interface ContextList<K extends 'goals' | 'actors' | 'systems' | 'glossary'> {
+  key: K;
+  /** Field that identifies an item (unique, case-insensitive) */
+  idField: string;
+  /** Name of the id in messages */
+  idLabel: string;
+  idRule?: { pattern: RegExp; hint: string };
+  /** The item from raw YAML / input, or null when it lacks a required field */
+  read: (r: Record<string, unknown>) => NonNullable<ProductContext[K]>[number] | null;
+  /** Rules that involve other lists */
+  check?: (item: NonNullable<ProductContext[K]>[number], context: ProductContext) => void;
+}
+
+const eventsOf = (v: unknown) => nonEmpty((Array.isArray(v) ? v : []).flatMap((e) => (str(e) ? [str(e) as string] : [])));
+
+export const CONTEXT_LISTS = [
+  {
+    key: 'goals',
+    idField: 'id',
+    idLabel: 'Goal id',
+    idRule: { pattern: /^G[1-9][0-9]*$/, hint: 'must be G1, G2, …' },
+    read: (g) => (str(g.id) && str(g.text) ? { id: str(g.id) as string, text: str(g.text) as string } : null),
+  } satisfies ContextList<'goals'>,
+  {
+    key: 'actors',
+    idField: 'id',
+    idLabel: 'Actor id',
+    idRule: { pattern: /^[a-z0-9_]+$/, hint: 'must use a-z, 0-9 and _ (e.g. product_owner)' },
+    read: (a) => (str(a.id) && str(a.name) ? { id: str(a.id) as string, name: str(a.name) as string, ...(str(a.description) ? { description: str(a.description) } : {}) } : null),
+  } satisfies ContextList<'actors'>,
+  {
+    key: 'systems',
+    idField: 'id',
+    idLabel: 'System id',
+    idRule: { pattern: /^[a-z0-9_]+$/, hint: 'must use a-z, 0-9 and _ (e.g. glitchtip)' },
+    read: (x) => {
+      const id = str(x.id);
+      const name = str(x.name);
+      if (!id || !name) return null;
+      const emits = eventsOf(x.emits);
+      const consumes = eventsOf(x.consumes);
+      return { id, name, ...(str(x.description) ? { description: str(x.description) } : {}), ...(emits ? { emits } : {}), ...(consumes ? { consumes } : {}) };
+    },
+    check: (x, c) => {
+      if ((c.actors ?? []).some((a) => a.id === x.id)) throw new Error(`System id "${x.id}" is an actor id: a system and an actor cannot share an id`);
+      for (const e of [...(x.emits ?? []), ...(x.consumes ?? [])]) if (!EVENT_NAME.test(e)) throw new Error(`Event "${e}" of system ${x.id} must be dotted a-z, 0-9, _ (e.g. glitchtip.issue.created)`);
+    },
+  } satisfies ContextList<'systems'>,
+  {
+    key: 'glossary',
+    idField: 'term',
+    idLabel: 'Glossary term',
+    read: (t) => (str(t.term) && str(t.definition) ? { term: str(t.term) as string, definition: str(t.definition) as string } : null),
+  } satisfies ContextList<'glossary'>,
+] as const;
+export type ContextListKey = (typeof CONTEXT_LISTS)[number]['key'];
+
+/** The descriptors seen the same way, for loops over all lists */
+interface AnyContextList {
+  key: ContextListKey;
+  idField: string;
+  idLabel: string;
+  idRule?: { pattern: RegExp; hint: string };
+  read: (r: Record<string, unknown>) => unknown;
+  check?: (item: unknown, context: ProductContext) => void;
+}
+const LISTS = CONTEXT_LISTS as unknown as readonly AnyContextList[];
+
+/** The items of one context list read from raw data (undefined when none) */
+function readList(list: AnyContextList, raw: unknown): unknown[] | undefined {
+  return nonEmpty(records(raw).flatMap((r) => list.read(r) ?? []));
+}
+
 /** Product context from product-creator.yml; malformed items are dropped (the file stays editable by hand) */
 export function readProductContext(raw: { vision?: unknown; goals?: unknown; actors?: unknown; systems?: unknown; glossary?: unknown; tracker?: unknown; spec?: unknown }): ProductContext {
   const tracker = typeof raw.tracker === 'object' && raw.tracker !== null ? str((raw.tracker as Record<string, unknown>).issueUrl) : undefined;
@@ -358,24 +437,7 @@ export function readProductContext(raw: { vision?: unknown; goals?: unknown; act
   return {
     spec: Object.keys(spec).length ? spec : undefined,
     vision: str(raw.vision),
-    goals: nonEmpty(records(raw.goals).flatMap((g) => (str(g.id) && str(g.text) ? [{ id: str(g.id) as string, text: str(g.text) as string }] : []))),
-    actors: nonEmpty(
-      records(raw.actors).flatMap((a) =>
-        str(a.id) && str(a.name) ? [{ id: str(a.id) as string, name: str(a.name) as string, ...(str(a.description) ? { description: str(a.description) } : {}) }] : []
-      )
-    ),
-    systems: nonEmpty(
-      records(raw.systems).flatMap((x) => {
-        const id = str(x.id);
-        const name = str(x.name);
-        if (!id || !name) return [];
-        const events = (v: unknown) => nonEmpty((Array.isArray(v) ? v : []).flatMap((e) => (str(e) ? [str(e) as string] : [])));
-        const emits = events(x.emits);
-        const consumes = events(x.consumes);
-        return [{ id, name, ...(str(x.description) ? { description: str(x.description) } : {}), ...(emits ? { emits } : {}), ...(consumes ? { consumes } : {}) }];
-      })
-    ),
-    glossary: nonEmpty(records(raw.glossary).flatMap((t) => (str(t.term) && str(t.definition) ? [{ term: str(t.term) as string, definition: str(t.definition) as string }] : []))),
+    ...(Object.fromEntries(LISTS.map((list) => [list.key, readList(list, raw[list.key])])) as Pick<ProductContext, ContextListKey>),
     tracker: tracker ? { issueUrl: tracker } : undefined,
   };
 }
@@ -430,17 +492,15 @@ export function assertProductContext(c: ProductContext) {
       seen.add(v.toLowerCase());
     }
   };
-  for (const g of c.goals ?? []) if (!/^G[1-9][0-9]*$/.test(g.id)) throw new Error(`Goal id "${g.id}" must be G1, G2, …`);
-  for (const a of c.actors ?? []) if (!/^[a-z0-9_]+$/.test(a.id)) throw new Error(`Actor id "${a.id}" must use a-z, 0-9 and _ (e.g. product_owner)`);
-  unique((c.goals ?? []).map((g) => g.id), 'Goal id');
-  unique((c.actors ?? []).map((a) => a.id), 'Actor id');
-  for (const x of c.systems ?? []) {
-    if (!/^[a-z0-9_]+$/.test(x.id)) throw new Error(`System id "${x.id}" must use a-z, 0-9 and _ (e.g. glitchtip)`);
-    if ((c.actors ?? []).some((a) => a.id === x.id)) throw new Error(`System id "${x.id}" is an actor id: a system and an actor cannot share an id`);
-    for (const e of [...(x.emits ?? []), ...(x.consumes ?? [])]) if (!EVENT_NAME.test(e)) throw new Error(`Event "${e}" of system ${x.id} must be dotted a-z, 0-9, _ (e.g. glitchtip.issue.created)`);
+  for (const list of LISTS) {
+    const items = (c[list.key] ?? []) as unknown as Record<string, unknown>[];
+    for (const item of items) {
+      const id = String(item[list.idField]);
+      if (list.idRule && !list.idRule.pattern.test(id)) throw new Error(`${list.idLabel} "${id}" ${list.idRule.hint}`);
+      list.check?.(item, c);
+    }
+    unique(items.map((item) => String(item[list.idField])), list.idLabel);
   }
-  unique((c.systems ?? []).map((x) => x.id), 'System id');
-  unique((c.glossary ?? []).map((t) => t.term), 'Glossary term');
   if (c.languages) {
     for (const l of c.languages) if (!LANGUAGE_TAG.test(l)) throw new Error(`Language "${l}" must be a tag like en, ru or pt-BR`);
     if (new Set(c.languages).size !== c.languages.length) throw new Error('languages must not repeat');
@@ -747,16 +807,13 @@ export function updateProject(rootDir: string, patch: ProjectPatch): ProjectMode
     if (patch[key] !== undefined) (next as unknown as Record<string, unknown>)[key] = patch[key]?.trim() || undefined;
   }
   // product context (PRODUCTCREATOR-33): normalised like on read, then checked
-  const product = readProductContext({ goals: patch.goals, actors: patch.actors, systems: patch.systems, glossary: patch.glossary, tracker: patch.tracker, spec: patch.spec });
+  const product = readProductContext({ ...Object.fromEntries(LISTS.map((list) => [list.key, patch[list.key]])), tracker: patch.tracker, spec: patch.spec });
   if (patch.spec !== undefined) next.spec = product.spec;
   if (patch.languages !== undefined) next.languages = patch.languages?.length ? patch.languages.map((l) => l.trim()).filter(Boolean) : undefined;
   if (patch.i18n !== undefined) next.i18n = patch.i18n ?? undefined;
   if (patch.checks !== undefined) next.checks = patch.checks ? readChecksSettings(patch.checks) : undefined;
   if (patch.screenshots !== undefined) next.screenshots = patch.screenshots ? readScreenshotSettings(patch.screenshots) : undefined;
-  if (patch.goals !== undefined) next.goals = product.goals;
-  if (patch.actors !== undefined) next.actors = product.actors;
-  if (patch.systems !== undefined) next.systems = product.systems;
-  if (patch.glossary !== undefined) next.glossary = product.glossary;
+  for (const list of LISTS) if (patch[list.key] !== undefined) (next as unknown as Record<string, unknown>)[list.key] = product[list.key];
   if (patch.tracker !== undefined) next.tracker = product.tracker;
   // translations of the product context get fingerprints of their primary texts, after every text of the patch is in (PRODUCTCREATOR-37)
   if (next.i18n) next.i18n = (stampTranslations(project, { ...next }, productSchema) as ProjectModel).i18n;
@@ -770,6 +827,57 @@ export function updateProject(rootDir: string, patch: ProjectPatch): ProjectMode
   }
   writeProjectFile(next);
   return load(rootDir);
+}
+
+/** Changes of single items of the context lists, by id (PRODUCTCREATOR-45, item 6) */
+export interface ContextListOps {
+  /** Items to add or change: an item with a known id is merge-patched (RFC 7386), an unknown id is added */
+  upsert?: { [K in ContextListKey]?: Record<string, unknown>[] };
+  /** Ids (glossary: terms) of items to remove; their translations are removed too */
+  remove?: { [K in ContextListKey]?: string[] };
+}
+
+/**
+ * A partial patch as agents send it → the patch updateProject writes. `i18n` is merge-patched into the stored
+ * translations (per language and item, null removes); `upsert` / `remove` change items of goals, actors, systems
+ * and glossary without sending the whole list. A list sent whole still replaces the list (the form does that).
+ */
+export function mergeProjectPatch(current: ProductContext, input: ProjectPatch & ContextListOps): ProjectPatch {
+  const { upsert, remove, ...patch } = input;
+  const out: ProjectPatch = { ...patch };
+  // the lists as raw items: updateProject reads and checks them like a whole list
+  const lists: Record<string, Record<string, unknown>[]> = {};
+  const removed: { key: ContextListKey; id: string }[] = [];
+  for (const list of LISTS) {
+    const added = upsert?.[list.key];
+    const dropped = remove?.[list.key];
+    if (!added?.length && !dropped?.length) continue;
+    if (patch[list.key] !== undefined) throw new Error(`${list.key}: send the whole list or upsert/remove items, not both`);
+    const items = [...((current[list.key] ?? []) as unknown as Record<string, unknown>[])];
+    const idOfItem = (item: Record<string, unknown>) => String(item[list.idField] ?? '');
+    for (const id of dropped ?? []) {
+      const index = items.findIndex((item) => idOfItem(item) === id);
+      if (index < 0) throw new Error(`${list.idLabel} "${id}" is not in ${list.key}`);
+      items.splice(index, 1);
+      removed.push({ key: list.key, id });
+    }
+    for (const item of added ?? []) {
+      const id = idOfItem(item);
+      if (!id) throw new Error(`${list.idLabel} is required in upsert.${list.key}`);
+      const index = items.findIndex((x) => idOfItem(x) === id);
+      if (index >= 0) items[index] = mergePatch(items[index], item) as Record<string, unknown>;
+      else items.push(item);
+    }
+    lists[list.key] = items;
+  }
+  Object.assign(out, lists);
+  if (patch.i18n === null || (patch.i18n === undefined && !removed.length)) return out;
+  // a copy: the stored translations are not touched
+  const i18n = structuredClone(mergePatch(current.i18n ?? {}, patch.i18n ?? {})) as Record<string, Record<string, Record<string, unknown> | undefined>>;
+  // translations of removed items go with them
+  for (const { key, id } of removed) for (const lang of Object.values(i18n)) if (lang?.[key]) delete lang[key][id];
+  out.i18n = Object.keys(i18n).length ? i18n : null;
+  return out;
 }
 
 /** Create (no id) or update a component. Returns the saved component. */

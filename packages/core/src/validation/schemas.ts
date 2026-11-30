@@ -13,7 +13,10 @@ import changeSchema from '../../schema/change.schema.json';
 export const ajv = new Ajv({ allErrors: true, verbose: true });
 ajv.addVocabulary(['x-audience', 'x-translatable', 'x-i18n-key']);
 
-export type SchemaKind = 'feature' | 'workflow' | 'business_object' | 'stream';
+import type { EntityKind } from '../catalog/kinds';
+
+/** Every entry kind has a schema (the registry of catalog/kinds.ts) */
+export type SchemaKind = EntityKind;
 
 export const catalogSchemas: Record<SchemaKind, object> = {
   feature: featureSchema,

@@ -177,6 +177,9 @@ export async function planIntoChange(storage: CatalogStorage, changes: PlanChang
       ok: true,
       change: target.id,
       created: !proposed.previous,
+      lifecycle: saved.lifecycle,
+      // mcp.change.manage R6: the agent is told that the owner has to approve again
+      ...(saved.approvalReset ? { note: `The entries of approved change "${target.id}" changed: it is a draft again and needs a new approval of the product owner` } : {}),
       proposed: resolved.steps.map((s) => ({ kind: s.change.kind, op: s.change.op ?? 'upsert', id: s.id })),
       warnings: plan.introduced.filter((i) => i.severity === 'warning'),
     },

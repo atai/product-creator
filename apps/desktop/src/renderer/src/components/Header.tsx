@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { t } from '@/i18n';
+import { APP_AWARE_PATHS, menuPages } from '@/routes';
 
 export default function Header() {
   const pathname = usePathname();
@@ -12,23 +13,10 @@ export default function Header() {
   const [apps, setApps] = useState<{ id: string; name: string; directory: string; projectId: string }[]>([]);
   const [projects, setProjects] = useState<{ id: string; name: string }[]>([]);
   const [selectedApp, setSelectedApp] = useState<string>('');
-  const rootAwarePaths = new Set([
-    '/',
-    '/graph',
-    '/matrix',
-    '/workflows',
-    '/streams',
-    '/changes',
-    '/business-objects',
-    '/features',
-    '/doc',
-    '/interfaces',
-    '/problems',
-  ]);
 
   const buildHrefWithParams = (path: string, appValue?: string) => {
     const resolvedApp = appValue ?? selectedApp;
-    const targetPath = rootAwarePaths.has(path) ? path : '/';
+    const targetPath = APP_AWARE_PATHS.has(path) ? path : '/';
     const params = new URLSearchParams();
     if (resolvedApp) {
       params.set('app', resolvedApp);
@@ -94,11 +82,7 @@ export default function Header() {
     return false;
   };
 
-  const presentationItems = [
-    { label: t('nav.graph'), path: '/graph' },
-    { label: t('nav.matrix'), path: '/matrix' },
-    { label: t('nav.doc'), path: '/doc' },
-  ];
+  const presentationItems = menuPages('presentation').map((p) => ({ label: t(p.menu!.label), path: p.path }));
 
   const [presentationOpen, setPresentationOpen] = useState(false);
   const presentationRef = useRef<HTMLDivElement | null>(null);
@@ -126,15 +110,7 @@ export default function Header() {
             </Link>
 
             <nav className="flex flex-wrap gap-1 relative">
-              {[
-                { label: t('nav.objects'), path: '/business-objects' },
-                { label: t('nav.workflows'), path: '/workflows' },
-                { label: t('nav.features'), path: '/features' },
-                { label: t('nav.streams'), path: '/streams' },
-                { label: t('nav.changes'), path: '/changes' },
-                { label: t('nav.interfaces'), path: '/interfaces' },
-                { label: t('nav.problems'), path: '/problems' },
-              ].map((item) => (
+              {menuPages('main').map((page) => ({ label: t(page.menu!.label), path: page.path })).map((item) => (
                 <Link
                   key={item.path}
                   href={buildHrefWithParams(item.path)}
