@@ -47,7 +47,10 @@ anything is over budget.
 
 To build a change or a feature an agent starts from its **work package** (MCP ``get_work_package``,
 ``/api/work-package``): only what the change adds or changes, the context it touches and the checklist of
-``verify`` commands, small enough for one read (see :ref:`mcp-skill`).
+``verify`` commands, small enough for one read (see :ref:`mcp-skill`). It is a complete brief: decisions,
+constraints and open questions of a new or changed feature come in full, with the description and tickets of
+the change and what to update besides the code (the docs folder of the project and the languages whose
+translations to keep). The MCP prompt ``implement`` wraps it into the brief of an implementer agent.
 
 Each view gets the fields marked for it in the schema (``x-audience``): people do not see ``verify``,
 ``source_file``, ``code_refs`` or ``calls``; agents do not see ``owner`` or ``tags``. Removed entries

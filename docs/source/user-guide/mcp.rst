@@ -131,11 +131,14 @@ name from ``list_projects``) as an argument.
        human Markdown (``human: true``, in ``language``: one of the project languages); see :doc:`spec`
    * - ``get_work_package``
      - read
-     - The work of a change (``change``) or a feature (``feature``): per entry only what is new, changed
-       or removed (requirements and acceptance with ``verify``, other fields from → to), the context it
-       touches (business objects with fields, called features, code places with component paths, goals),
-       the issues and the checklist of acceptance criteria with their ``verify`` commands. Over the size
-       budget the object fields are left out and named in ``readSeparately``
+     - The work of a change (``change``) or a feature (``feature``) as a complete brief: the description
+       and tickets of the change; per entry only what is new, changed or removed (requirements,
+       acceptance with ``verify``, decisions, constraints and open questions as whole items, other fields
+       from → to); what to update besides the code (``update``: the docs folder of the project and the
+       languages whose translations to keep); the context it touches (business objects with fields, called
+       features, code places with component paths, goals), the issues and the checklist of acceptance
+       criteria with their ``verify`` commands. Over the size budget the object fields are left out and
+       named in ``readSeparately``
    * - ``apply_plan``
      - read-write
      - Write several changes at once (same input as ``validate_plan``). The plan is checked as a whole,
@@ -204,10 +207,38 @@ The skill: how agents work
 
 The server also gives agents the working method of Product Creator (PRODUCTCREATOR-61): configure from
 ``get_project`` (goals, languages, checks), plan through ``validate_plan`` / ``apply_plan`` (a change for
-approved or implemented entries), wait for the product owner's approval (an agent never approves), build from
-``get_work_package``, run every ``verify`` of its checklist, then ``implement_change``. It is served as the MCP
+approved or implemented entries), wait for the product owner's approval (an agent never approves), hand the
+work over with the brief of an implementer, build from ``get_work_package``, run every ``verify`` of its
+checklist and report, accept the report, then ``implement_change``. It is served as the MCP
 prompt ``product-creator`` and the resource ``product-creator://skill``; the server instructions summarise it and
 point there. A read-only session gets the read-only variant.
+
+The work has two roles (PRODUCTCREATOR-63):
+
+- The **planner** talks to the product owner: it plans in the catalog, gets the approval, hands the work over
+  with a brief, accepts the report by the checklist (and runs the checks it doubts itself) and implements the
+  change.
+- The **implementer** is a fresh agent started with the brief. It works from the brief only, writes the code,
+  the tests and the docs, runs every ``verify`` and reports. It never changes the plan or the catalog
+  (no ``apply_plan``, ``update_catalog_entry``, ``set_change_lifecycle`` or ``implement_change``): a gap of the
+  plan goes back to the planner, who changes the plan (the owner approves it again).
+
+The brief comes from one call: the MCP prompt ``implement`` with ``change`` (or ``feature``; ``project`` may be
+left out when one project is open) returns one message with the implementer role, the report form, the work
+(description, tickets, goals, the checklist, what to update besides the code) and the work package as
+``get_work_package`` returns it. An unknown change is an error. The planner starts a sub-agent with this text
+as it is.
+
+The report of the implementer has a fixed form:
+
+1. **Checklist**: per acceptance criterion the entry, the id, the ``verify`` command that was run, PASS or FAIL
+   and an excerpt of the output;
+2. **Project checks**: typecheck, lint, tests with counts, docs;
+3. **Not verified**: what could not be verified, and why;
+4. **Gaps of the plan**: what was unclear, contradictory, missing or not checkable as written;
+5. **Files changed**: one line per file.
+
+Without sub-agents one agent plays both roles in turn and still works from the brief while it builds.
 
 For Claude Code or Cursor, write it as a skill file; it is generated with the app version, so regenerate it
 after an update instead of editing it:

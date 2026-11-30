@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { SKILL_NAME, SKILL_SUMMARY, SKILL_URI, skillFile, skillText } from '../src/skill';
+import type { WorkPackage } from '@pc/core/spec/work';
+import { IMPLEMENT_PROMPT, IMPLEMENTER_ROLE, implementBrief, REPORT_FORM, REPORT_PARTS, SKILL_NAME, SKILL_SUMMARY, SKILL_URI, skillFile, skillText } from '../src/skill';
 
 describe('skill (PRODUCTCREATOR-61, mcp.skill.serve)', () => {
   it('A1: names every step of the flow with its tools and the rules', () => {
@@ -45,5 +46,71 @@ describe('skill (PRODUCTCREATOR-61, mcp.skill.serve)', () => {
     expect(file.endsWith(skillText('write'))).toBe(true);
     expect(SKILL_SUMMARY).toContain(SKILL_NAME);
     expect(SKILL_SUMMARY).toContain(SKILL_URI);
+  });
+
+  it('A6 (PRODUCTCREATOR-63): names both roles with their steps and the hand-off; the implementer part forbids changing the plan', () => {
+    const text = skillText('write');
+    expect(text).toContain('## Two roles');
+    expect(text).toMatch(/The \*\*planner\*\* talks to the product owner/);
+    expect(text).toMatch(/The \*\*implementer\*\* is a fresh agent that gets the brief/);
+    // the steps of each role, in order: planner → hand-off → implementer → planner
+    const steps = ['Plan in the catalog', 'Wait for the approval', 'Hand the work over (planner)', 'Build from the work package (implementer)', 'Verify and report (implementer)', 'Accept the report (planner)', 'Implement (planner)'];
+    let at = -1;
+    for (const step of steps) {
+      const i = text.indexOf(step);
+      expect(i, step).toBeGreaterThan(at);
+      at = i;
+    }
+    // the hand-off: the prompt implement gives the brief to start a new agent with
+    expect(text).toContain(`The prompt \`${IMPLEMENT_PROMPT}\``);
+    expect(text).toMatch(/Start a new agent with it/);
+    expect(SKILL_SUMMARY).toContain(`prompt "${IMPLEMENT_PROMPT}"`);
+    // the implementer never changes the plan: no write tool, a gap goes back to the planner
+    expect(IMPLEMENTER_ROLE).toMatch(/Work from the brief only/);
+    expect(IMPLEMENTER_ROLE).toMatch(/\*\*Never change the plan or the catalog\*\*: no `apply_plan`, `update_catalog_entry`, `set_change_lifecycle`\s+or `implement_change`/);
+    expect(IMPLEMENTER_ROLE).toMatch(/report it as a gap\. The planner decides/);
+    expect(text).toContain(IMPLEMENTER_ROLE.split('\n').slice(1).join('\n')); // the skill holds the role as the brief gives it
+    expect(text).not.toMatch(/change the plan first/);
+  });
+
+  it('A8 (PRODUCTCREATOR-63): the brief describes the report form with every part', () => {
+    const pkg: WorkPackage = {
+      target: { change: 'SHOP-7' },
+      name: 'Discounts',
+      lifecycle: 'approved',
+      description: 'Buyers pay less',
+      tickets: ['SHOP-7'],
+      update: { docs: 'docs', languages: ['en', 'ru', 'de'] },
+      entries: [{ kind: 'feature', id: 'shop.order.create', op: 'upsert', decisions: { added: [{ id: 'D1', decision: 'Before taxes' }], changed: [], removed: [] } }],
+      context: { goals: [{ id: 'G1', name: 'Fast checkout' }], objects: [], calls: [], code: [] },
+      checklist: [
+        { entry: 'shop.order.create', id: 'A5', text: 'The total is lowered', verify: 'pnpm test discounts' },
+        { entry: 'shop.order.create', id: 'A6', text: 'Shown on the screen', missingVerify: true },
+      ],
+      issues: [],
+      bytes: 0,
+    };
+    const brief = implementBrief(pkg, { slug: 'shop', name: 'Shop' });
+    // the report form, every part in order, with what each holds
+    expect(brief).toContain(REPORT_FORM);
+    let at = -1;
+    for (const part of REPORT_PARTS) {
+      const i = brief.indexOf(`**${part}**`);
+      expect(i, part).toBeGreaterThan(at);
+      at = i;
+    }
+    expect(REPORT_FORM).toMatch(/the `verify` command\s+that was run, PASS or FAIL, and an excerpt of its output/);
+    expect(REPORT_FORM).toMatch(/what could not be verified, and why/);
+    expect(REPORT_FORM).toMatch(/one line per file with what changed/);
+    expect(skillText('write')).toContain(REPORT_FORM);
+    // the role, the work and the package
+    expect(brief).toContain(IMPLEMENTER_ROLE);
+    expect(brief).toContain('Buyers pay less');
+    expect(brief).toMatch(/Tickets: SHOP-7/);
+    expect(brief).toMatch(/Goals: G1 Fast checkout/);
+    expect(brief).toMatch(/documentation in `docs`.*languages: en, ru, de/s);
+    expect(brief).toContain('verify: `pnpm test discounts`');
+    expect(brief).toContain('verify: none (report it as a gap)');
+    expect(JSON.parse(/```json\n([\s\S]+?)\n```/.exec(brief)?.[1] ?? '{}')).toEqual(pkg);
   });
 });

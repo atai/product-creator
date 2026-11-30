@@ -556,6 +556,38 @@ describe('tools (read-write token)', () => {
     await client.close();
   });
 
+  it('prompts/get implement with a change returns the brief: role, work package, report form; an unknown change is an error (PRODUCTCREATOR-63, mcp.skill.serve A7)', async () => {
+    const { client } = await connect(bearer());
+    const call = async (name: string, args: Record<string, unknown>) => client.callTool({ name, arguments: { project: project.slug, ...args } });
+    const f = { id: 'stock.item.move', name: 'Move items', bounded_context: 'stock', entity: 'item', action: 'move', owner: 'team-a', lifecycle: 'approved', description: 'Moves', requirements: [{ id: 'R1', text: 'Moves items' }], acceptance: [{ id: 'A1', covers: ['R1'], text: 'Moved', verify: 'pnpm test move' }] };
+    expect((await call('apply_plan', { changes: [{ kind: 'feature', data: f, component: 'svc' }] })).isError).toBeFalsy();
+    const next = { ...f, decisions: [{ id: 'D1', decision: 'Moves are atomic', reason: 'No half-moved stock' }], acceptance: [...f.acceptance, { id: 'A2', covers: ['R1'], text: 'Atomic', verify: 'pnpm test atomic' }] };
+    const plan = { change: { id: 'STK-3', name: 'Atomic moves', description: 'Stock never moves halfway', tickets: ['STK-3'] }, changes: [{ kind: 'feature', data: next }] };
+    expect((await call('apply_plan', plan)).isError).toBeFalsy();
+
+    expect((await client.listPrompts()).prompts.map((p) => p.name)).toContain('implement');
+    const prompt = await client.getPrompt({ name: 'implement', arguments: { change: 'STK-3', project: project.slug } });
+    expect(prompt.messages).toHaveLength(1);
+    const brief = (prompt.messages[0].content as { text: string }).text;
+    expect(brief).toContain('## The implementer'); // the role
+    expect(brief).toMatch(/Never change the plan or the catalog/);
+    expect(brief).toContain('## The report form');
+    for (const part of ['Checklist', 'Project checks', 'Not verified', 'Gaps of the plan', 'Files changed']) expect(brief).toContain(`**${part}**`);
+    expect(brief).toContain('Stock never moves halfway'); // the description of the change
+    // the work package of the change, as get_work_package returns it
+    const pkg = json(await call('get_work_package', { change: 'STK-3' }));
+    const embedded = JSON.parse(/```json\n([\s\S]+?)\n```/.exec(brief)?.[1] ?? '{}');
+    expect(embedded).toEqual(pkg);
+    expect(embedded.entries[0].decisions.added).toEqual([{ id: 'D1', decision: 'Moves are atomic', reason: 'No half-moved stock' }]);
+    expect(brief).toContain('`pnpm test atomic`');
+    // the only open project may be left out
+    expect((await client.getPrompt({ name: 'implement', arguments: { change: 'STK-3' } })).messages).toHaveLength(1);
+    await expect(client.getPrompt({ name: 'implement', arguments: { change: 'NOPE-9' } })).rejects.toThrow(/not found/);
+    await expect(client.getPrompt({ name: 'implement', arguments: {} })).rejects.toThrow(/change or feature/);
+    expect(audit.recent().some((e) => e.action === 'prompt:implement' && e.outcome === 'error')).toBe(true);
+    await client.close();
+  });
+
 });
 
 describe('scope and callers', () => {

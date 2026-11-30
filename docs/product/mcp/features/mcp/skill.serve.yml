@@ -17,6 +17,7 @@ goals:
   - G4
 tickets:
   - PRODUCTCREATOR-61
+  - PRODUCTCREATOR-63
 actors:
   - ai_agent
   - developer
@@ -40,6 +41,15 @@ requirements:
   - id: R5
     priority: must
     text: product-creator skill --out <file> writes the same text as SKILL.md (frontmatter name and description) for Claude Code and Cursor; the file says it is generated and how to regenerate it
+  - id: R6
+    text: 'The skill has two roles: the planner (talks to the owner, plans, gets the approval, hands the work over with the brief, accepts the report by the checklist, implements the change) and the implementer (works from the brief only, writes the code, runs every verify, reports; never changes the plan: a gap goes back to the planner)'
+    priority: must
+  - id: R7
+    text: 'One call gives the brief of an implementer: the MCP prompt implement (change or feature) returns the implementer role, the work package and the report format, ready to start a new agent with'
+    priority: must
+  - id: R8
+    text: 'The report of an implementer has a fixed form: per acceptance criterion the command, pass or fail and an output excerpt; what was not verified and why; gaps of the plan; the files changed'
+    priority: must
 acceptance:
   - id: A1
     covers:
@@ -68,8 +78,23 @@ acceptance:
       - R3
     text: An agent connected to this repo follows the skill on PRODUCTCREATOR-50 without being told the flow (plan, approval, work package, code, verify, implement)
     verify: 'manual: the PRODUCTCREATOR-50 session log'
+  - id: A6
+    covers:
+      - R6
+    text: The skill names both roles with their steps and the hand-off; the implementer part forbids changing the plan
+    verify: pnpm --filter @pc/mcp test skill
+  - id: A7
+    covers:
+      - R7
+    text: prompts/get implement with a change returns one message with the implementer role, the work package of the change and the report format; an unknown change is an error
+    verify: pnpm --filter @pc/mcp test server
+  - id: A8
+    covers:
+      - R8
+    text: The brief describes the report form with every part
+    verify: pnpm --filter @pc/mcp test skill
 created: '2026-11-30T06:05:17Z'
-updated: '2026-11-30T07:42:30Z'
+updated: '2026-11-30T08:03:54Z'
 i18n:
   ru:
     name: Дать агентам метод работы с Product Creator
@@ -85,6 +110,12 @@ i18n:
         text: MCP-сервер отдаёт скилл как prompt (product-creator) и resource (product-creator://skill); инструкции сервера кратко описывают flow и ссылаются на него; один источник в пакете mcp, версия — вместе с приложением
       R5:
         text: product-creator skill --out <file> пишет тот же текст как SKILL.md (frontmatter name и description) для Claude Code и Cursor; в файле сказано, что он сгенерирован и как его обновить
+      R6:
+        text: 'В скилле две роли: планировщик (говорит с владельцем, планирует, получает согласование, передаёт работу брифингом, принимает отчёт по чек-листу, реализует изменение) и исполнитель (работает только по брифингу, пишет код, выполняет все verify, отчитывается; план не меняет: дыру возвращает планировщику)'
+      R7:
+        text: 'Один вызов даёт брифинг исполнителя: MCP prompt implement (изменение или фича) возвращает роль исполнителя, рабочий пакет и формат отчёта, готовые для запуска нового агента'
+      R8:
+        text: 'Отчёт исполнителя имеет постоянную форму: по каждому критерию приёмки команда, прошёл или нет и выдержка вывода; что не проверено и почему; дыры плана; изменённые файлы'
     acceptance:
       A1:
         text: Скилл называет каждый шаг flow с инструментами и правила (без самосогласования, цели, verify проверяет свой критерий)
@@ -96,6 +127,12 @@ i18n:
         text: product-creator skill --out пишет SKILL.md с frontmatter, совпадающий с текстом resource
       A5:
         text: Агент, подключённый к этому репозиторию, работает по скиллу над PRODUCTCREATOR-50, не получая описания flow (план, согласование, рабочий пакет, код, verify, реализация)
+      A6:
+        text: Скилл называет обе роли с их шагами и передачей работы; часть исполнителя запрещает менять план
+      A7:
+        text: prompts/get implement с изменением возвращает одно сообщение с ролью исполнителя, рабочим пакетом изменения и форматом отчёта; неизвестное изменение — ошибка
+      A8:
+        text: Брифинг описывает форму отчёта со всеми частями
     _source:
       name: ca19fcec
       description: 2f408dcd
@@ -110,6 +147,12 @@ i18n:
           text: c4369447
         R5:
           text: 1cca3538
+        R6:
+          text: 277c2c59
+        R7:
+          text: ab83a935
+        R8:
+          text: 6e4d3c02
       acceptance:
         A1:
           text: 7583c768
@@ -121,3 +164,9 @@ i18n:
           text: 7d5857fc
         A5:
           text: c0e48eeb
+        A6:
+          text: 751c5301
+        A7:
+          text: 8b923940
+        A8:
+          text: fc75e1df

@@ -11,6 +11,8 @@ const project: ProjectModel = {
   name: 'Shop',
   catalogRoot: 'docs/product',
   root: '/repo',
+  docs: 'docs',
+  languages: ['en', 'ru', 'de'],
   goals: [{ id: 'G1', name: 'Fast checkout' }],
   components: [
     { id: 'c-api', slug: 'api', name: 'API', kind: 'service', path: 'api', codeBasePath: 'api/src', catalog: 'docs/product/api' },
@@ -111,5 +113,36 @@ describe('work package (PRODUCTCREATOR-61, spec.work_package.build)', () => {
     expect(pkg.readSeparately).toEqual([{ kind: 'business_object', id: 'order' }]);
     expect(pkg.context.objects[0].fields).toBeUndefined();
     expect(pkg.bytes).toBeLessThanOrEqual(CHUNK_BUDGET_BYTES);
+  });
+
+  it('A6 (PRODUCTCREATOR-63): a change that adds a decision holds it in full, the description of the change, the docs folder and the languages', () => {
+    const decision = { id: 'D2', decision: 'Discounts are applied before taxes', reason: 'The law of the shop country', date: '2026-11-30' };
+    const constraint = { id: 'C1', kind: 'performance' as const, text: 'The total is computed in under 50 ms' };
+    const question = { id: 'Q1', question: 'Do discounts stack?', owner: 'po' };
+    const withDecision: Change = {
+      ...change,
+      description: 'Buyers pay less with a discount code',
+      entries: [{ ...change.entries[0], data: { ...(change.entries[0].data as unknown as Feature), decisions: [decision], constraints: [constraint], open_questions: [question] } }],
+    };
+    const pkg = buildWorkPackage(project, model(withDecision), { change: 'SHOP-7' });
+    expect(pkg.description).toBe('Buyers pay less with a discount code');
+    expect(pkg.tickets).toEqual(['SHOP-7']);
+    expect(pkg.update).toEqual({ docs: 'docs', languages: ['en', 'ru', 'de'] });
+    const [entry] = pkg.entries;
+    expect(entry.decisions).toEqual({ added: [decision], changed: [], removed: [] });
+    expect(entry.constraints).toEqual({ added: [constraint], changed: [], removed: [] });
+    expect(entry.open_questions).toEqual({ added: [question], changed: [], removed: [] });
+    // not only as changed fields: the whole items are in the package, the field diff does not repeat them
+    expect(entry.fields?.added.some((d) => ['decisions', 'constraints', 'open_questions'].includes(d.field))).toBe(false);
+    // a changed decision comes with both versions in full
+    const was: Feature = { ...create, decisions: [{ id: 'D2', decision: 'Discounts after taxes' }] };
+    const m = model(withDecision);
+    m.features[0] = { data: was, component: 'c-api' };
+    const changed = buildWorkPackage(project, m, { change: 'SHOP-7' });
+    expect(changed.entries[0].decisions).toEqual({ added: [], changed: [{ id: 'D2', from: was.decisions![0], to: decision }], removed: [] });
+    // the package of a feature: its decisions in full, its description; a project without docs names only the languages
+    const f = buildWorkPackage({ ...project, docs: undefined, languages: undefined }, model(), { feature: create.id });
+    expect(f.description).toBe('Creates an order');
+    expect(f.update).toEqual({ languages: ['en'] });
   });
 });

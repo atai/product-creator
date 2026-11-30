@@ -1,6 +1,12 @@
 {
   "screens": [
     {
+      "feature": "app.page.navigate",
+      "id": "S1",
+      "file": "app.page.navigate/S1.png",
+      "ok": true
+    },
+    {
       "feature": "catalog.feature.edit",
       "id": "S1",
       "file": "catalog.feature.edit/S1.png",

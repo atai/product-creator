@@ -1,6 +1,6 @@
 import * as path from 'path';
-import type { ComponentModel, ProjectModel } from '../project/model';
-import type { BusinessObject, Change, ChangeEntryKind, Feature, FeatureAcceptance, FeatureRequirement, Stream, Workflow } from '../types';
+import { projectLanguages, type ComponentModel, type ProjectModel } from '../project/model';
+import type { BusinessObject, Change, ChangeEntryKind, Feature, FeatureAcceptance, FeatureConstraint, FeatureDecision, FeatureQuestion, FeatureRequirement, Stream, Workflow } from '../types';
 import { entryDiff, type ChangedItem, type DiffItem } from '../change/diff';
 import { currentEntry, currentModel, plannedModel } from '../change/model';
 import { entriesOf, idOf, validateModel, type CatalogModel, type ValidationIssue } from '../validation/model';
@@ -11,6 +11,10 @@ import { CHUNK_BUDGET_BYTES } from './agent';
  * build it and nothing more. For a change, per entry only what the change adds, changes or removes (never the
  * full versions); the context the work touches, resolved against the planned model (so entries new in the same
  * change resolve); a checklist of the acceptance criteria with their verify commands. Nothing is written.
+ *
+ * It is a complete brief (PRODUCTCREATOR-63, R7): decisions, constraints and open questions of a feature come as
+ * whole items (not only as changed fields), with the description and tickets of the change and what to update
+ * besides the code (the docs folder of the project, the languages whose translations to keep).
  */
 export interface WorkItem<T> {
   added: T[];
@@ -27,6 +31,10 @@ export interface WorkEntry {
   lifecycle?: string;
   requirements?: WorkItem<FeatureRequirement>;
   acceptance?: WorkItem<FeatureAcceptance>;
+  /** Whole items, as the agent needs them to build (PRODUCTCREATOR-63) */
+  decisions?: WorkItem<FeatureDecision>;
+  constraints?: WorkItem<FeatureConstraint>;
+  open_questions?: WorkItem<FeatureQuestion>;
   /** Other fields: added / removed list items and changed values (from → to) */
   fields?: { added: DiffItem[]; removed: DiffItem[]; changed: ChangedItem[] };
 }
@@ -43,7 +51,11 @@ export interface WorkPackage {
   target: { change: string } | { feature: string };
   name: string;
   lifecycle: string;
+  /** The description of the change (or of the feature) */
+  description?: string;
   tickets: string[];
+  /** What to update besides the code: the docs folder of the project and the languages whose translations to keep */
+  update: { docs?: string; languages: string[] };
   entries: WorkEntry[];
   context: {
     goals: { id: string; name: string }[];
@@ -75,6 +87,8 @@ function items<T extends { id: string }>(before: T[] | undefined, after: T[] | u
   for (const id of was.keys()) if (!now.has(id)) out.removed.push(id);
   return out;
 }
+/** Spec lists of a feature that the package gives as whole items, not as changed fields */
+const WHOLE_ITEMS = ['requirements', 'acceptance', 'decisions', 'constraints', 'open_questions'] as const;
 const empty = (w: WorkItem<unknown>) => !w.added.length && !w.changed.length && !w.removed.length;
 
 /** The package; an unknown change or feature is an error (thrown with a message for the caller) */
@@ -85,14 +99,14 @@ export function buildWorkPackage(project: ProjectModel, model: CatalogModel, tar
   const allIssues = validateModel(model);
   const pkgEntries: WorkEntry[] = [];
   const touched: { kind: ChangeEntryKind; data: Record<string, unknown>; component?: ComponentModel }[] = [];
-  let head: Pick<WorkPackage, 'target' | 'name' | 'lifecycle' | 'tickets'>;
+  let head: Pick<WorkPackage, 'target' | 'name' | 'lifecycle' | 'description' | 'tickets'>;
   let issues: ValidationIssue[];
 
   if ('change' in target) {
     const entry = (model.changes ?? []).find((c) => c.data.change === target.change);
     if (!entry) throw new Error(`change "${target.change}" not found`);
     const change: Change = entry.data;
-    head = { target, name: change.name, lifecycle: change.lifecycle, tickets: change.tickets ?? [] };
+    head = { target, name: change.name, lifecycle: change.lifecycle, ...(change.description ? { description: change.description } : {}), tickets: change.tickets ?? [] };
     for (const e of change.entries) {
       const current = currentEntry(now, e.kind, e.id);
       const before = (current?.data ?? null) as Record<string, unknown> | null;
@@ -110,12 +124,18 @@ export function buildWorkPackage(project: ProjectModel, model: CatalogModel, tar
         const a = (after ?? {}) as Partial<Feature>;
         const req = items(b.requirements, a.requirements);
         const acc = items(b.acceptance, a.acceptance);
+        const dec = items(b.decisions, a.decisions);
+        const con = items(b.constraints, a.constraints);
+        const que = items(b.open_questions, a.open_questions);
         if (!empty(req)) w.requirements = req;
         if (!empty(acc)) w.acceptance = acc;
+        if (!empty(dec)) w.decisions = dec;
+        if (!empty(con)) w.constraints = con;
+        if (!empty(que)) w.open_questions = que;
       }
       if (e.op !== 'delete') {
         const diff = entryDiff(before, after);
-        const other = (d: DiffItem) => !(e.kind === 'feature' && (d.field === 'requirements' || d.field === 'acceptance'));
+        const other = (d: DiffItem) => !(e.kind === 'feature' && (WHOLE_ITEMS as readonly string[]).includes(d.field));
         const fields = { added: diff.added.filter(other), removed: diff.removed.filter(other), changed: diff.changed.filter(other) };
         if (fields.added.length || fields.removed.length || fields.changed.length) w.fields = fields;
       }
@@ -128,7 +148,7 @@ export function buildWorkPackage(project: ProjectModel, model: CatalogModel, tar
     if (!found) throw new Error(`feature "${target.feature}" not found`);
     const f = found.data as Feature;
     const component = found.component ? components.get(found.component) : undefined;
-    head = { target, name: f.name, lifecycle: f.lifecycle, tickets: f.tickets ?? [] };
+    head = { target, name: f.name, lifecycle: f.lifecycle, ...(f.description ? { description: f.description } : {}), tickets: f.tickets ?? [] };
     pkgEntries.push({
       kind: 'feature',
       id: f.id,
@@ -138,6 +158,9 @@ export function buildWorkPackage(project: ProjectModel, model: CatalogModel, tar
       ...(component ? { component: component.slug } : {}),
       requirements: { added: f.requirements ?? [], changed: [], removed: [] },
       acceptance: { added: f.acceptance ?? [], changed: [], removed: [] },
+      ...(f.decisions?.length ? { decisions: { added: f.decisions, changed: [], removed: [] } } : {}),
+      ...(f.constraints?.length ? { constraints: { added: f.constraints, changed: [], removed: [] } } : {}),
+      ...(f.open_questions?.length ? { open_questions: { added: f.open_questions, changed: [], removed: [] } } : {}),
     });
     touched.push({ kind: 'feature', data: f as unknown as Record<string, unknown>, component });
     issues = allIssues.filter((i) => i.kind === 'feature' && i.id === f.id);
@@ -167,6 +190,7 @@ export function buildWorkPackage(project: ProjectModel, model: CatalogModel, tar
   }
   const pkg: WorkPackage = {
     ...head,
+    update: { ...(project.docs ? { docs: project.docs } : {}), languages: projectLanguages(project) },
     entries: pkgEntries,
     context: {
       goals: [...goals].map((id) => ({ id, name: goalNames.get(id) ?? '' })),

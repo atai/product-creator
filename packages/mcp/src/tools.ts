@@ -5,6 +5,7 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { ENTRY_KINDS, idOf, KIND_INFO, type EntityKind } from '@pc/core/catalog/kinds';
 import { CONTEXT_LISTS, deleteComponent, mergeProjectPatch, readProject, saveComponent, updateProject, type ComponentInput, type ComponentModel, type ContextListKey, type ProjectModel, type ProjectPatch } from '@pc/core/project/model';
 import { mergePatch } from '@pc/core/utils/merge-patch';
+import type { WorkPackage } from '@pc/core/spec/work';
 import { catalogSchemas } from '@pc/core/validation/schemas';
 import type { ActionLog } from './audit.js';
 import { compactArgs } from './audit.js';
@@ -375,6 +376,24 @@ function withComponentFields(project: ProjectModel, base: ComponentInput, fields
 /** Tools that change files; offered only to read-write principals (named in the server instructions for read-only ones) */
 export const WRITE_TOOLS = ['apply_plan', 'implement_change', 'set_change_lifecycle', 'update_project', 'create_component', 'update_component', 'delete_component', 'capture_screens', 'create_catalog_entry', 'update_catalog_entry', 'sync_code_apply', 'sync_schema_apply', 'generate_openapi'] as const;
 
+/**
+ * The work package of a change or a feature of a project (get_work_package, the prompt `implement`). Without a
+ * project the only open one is meant. Errors (unknown project, change or feature) are thrown with the reason.
+ */
+export async function workPackage(host: McpHost, project: string | undefined, target: { change?: string; feature?: string }): Promise<{ project: ProjectModel; pkg: WorkPackage }> {
+  const { change, feature } = target;
+  if (!change === !feature) throw new ToolError('Pass change or feature');
+  let p: ProjectModel;
+  if (project) p = resolveProject(host, project);
+  else {
+    const open = host.projects();
+    if (open.length !== 1) throw new ToolError(`Pass project: open projects are ${open.map((o) => o.slug).join(', ') || 'none'}`);
+    p = open[0];
+  }
+  const pkg = (await api(host, 'GET', `/api/work-package?project=${encodeURIComponent(p.id)}&${change ? `change=${encodeURIComponent(change)}` : `feature=${encodeURIComponent(feature as string)}`}`)) as WorkPackage;
+  return { project: p, pkg };
+}
+
 /** All tools. `write: true` tools exist only for read-write principals. */
 export function registerTools(server: McpServer, ctx: ToolContext): void {
   const { host, principal, audit } = ctx;
@@ -502,11 +521,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
         'What you need to build a change (or a feature) and nothing more (PRODUCTCREATOR-61): per entry only what the change adds, changes or removes (requirements and acceptance with verify, other fields from → to; never the full versions), the context it touches (business objects with fields, called features, code places with component paths, goals), the issues, and the checklist of acceptance criteria with their verify commands — run every one before implement_change. Over the size budget the object fields are left out and named in readSeparately. Nothing is written.',
       input: { project: projectArg, change: z.string().optional().describe('Change id (usually the ticket key)'), feature: z.string().optional().describe('Feature id, for new work planned without a change') },
     },
-    async ({ project, change, feature }) => {
-      if (!change === !feature) throw new ToolError('Pass change or feature');
-      const p = resolveProject(host, project);
-      return api(host, 'GET', `/api/work-package?project=${encodeURIComponent(p.id)}&${change ? `change=${encodeURIComponent(change)}` : `feature=${encodeURIComponent(feature as string)}`}`);
-    }
+    async ({ project, change, feature }) => (await workPackage(host, project, { change, feature })).pkg
   );
 
   define(

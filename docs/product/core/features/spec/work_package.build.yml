@@ -21,6 +21,7 @@ goals:
   - G2
 tickets:
   - PRODUCTCREATOR-61
+  - PRODUCTCREATOR-63
 actors:
   - ai_agent
 code_refs:
@@ -49,6 +50,9 @@ requirements:
   - id: R6
     priority: must
     text: Agents get it through MCP get_work_package (change or feature) and /api/work-package; nothing is written
+  - id: R7
+    text: 'The package is a complete brief: for a new or changed entry its decisions, constraints and open questions in full (not only as changed fields), the description and tickets of the change, and what to update besides the code (the docs folder of the project, the languages whose translations to keep)'
+    priority: must
 acceptance:
   - id: A1
     covers:
@@ -76,8 +80,13 @@ acceptance:
       - R6
     text: get_work_package of a change returns the package; an unknown change or feature is an error
     verify: pnpm --filter @pc/mcp test server
+  - id: A6
+    covers:
+      - R7
+    text: The package of a change that adds a decision holds the decision in full, the description of the change, the docs folder and the languages
+    verify: pnpm --filter @pc/core test work
 created: '2026-11-30T06:05:17Z'
-updated: '2026-11-30T06:29:15Z'
+updated: '2026-11-30T08:03:54Z'
 i18n:
   ru:
     name: Собрать рабочий пакет изменения или фичи
@@ -95,6 +104,8 @@ i18n:
         text: Пакет укладывается в бюджет фрагмента пакета для агента; если нет — сообщает об этом и называет записи, которые читать отдельно через get_catalog_entry
       R6:
         text: Агенты получают его через MCP get_work_package (изменение или фича) и /api/work-package; ничего не записывается
+      R7:
+        text: 'Пакет — полное ТЗ: для новой или изменённой записи её решения, ограничения и открытые вопросы целиком (а не только как изменённые поля), описание и тикеты изменения и что обновить кроме кода (папка документации проекта, языки, переводы которых поддерживать)'
     acceptance:
       A1:
         text: Пакет изменения, добавляющего фиче R5 и A5, содержит только R5 и A5 (с verify) и изменённое описание со старым и новым текстом, а его чек-лист — A5
@@ -106,6 +117,8 @@ i18n:
         text: Пакет сверх бюджета отмечен и называет записи, которые читать отдельно
       A5:
         text: get_work_package изменения возвращает пакет; неизвестное изменение или фича — ошибка
+      A6:
+        text: Пакет изменения, добавляющего решение, содержит решение целиком, описание изменения, папку документации и языки
     _source:
       name: 88359a95
       description: ad5e1ed1
@@ -122,6 +135,8 @@ i18n:
           text: 36ce4348
         R6:
           text: 95aa019e
+        R7:
+          text: d22afd31
       acceptance:
         A1:
           text: eef5a69c
@@ -133,3 +148,5 @@ i18n:
           text: 817d1c7f
         A5:
           text: '85777268'
+        A6:
+          text: e2318b34

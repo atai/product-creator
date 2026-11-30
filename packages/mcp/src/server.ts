@@ -6,8 +6,9 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
 import { ActionLog } from './audit.js';
 import type { McpHost, McpScope, Principal } from './host.js';
-import { SKILL_DESCRIPTION, SKILL_NAME, SKILL_SUMMARY, SKILL_URI, skillText } from './skill.js';
-import { registerTools, WRITE_TOOLS } from './tools.js';
+import { z } from 'zod';
+import { IMPLEMENT_DESCRIPTION, IMPLEMENT_PROMPT, implementBrief, SKILL_DESCRIPTION, SKILL_NAME, SKILL_SUMMARY, SKILL_URI, skillText } from './skill.js';
+import { registerTools, workPackage, WRITE_TOOLS } from './tools.js';
 
 export const MCP_PATH = '/mcp';
 /** Headers the relay client sets when it forwards a bot request (honoured only with the in-process relay key) */
@@ -269,6 +270,31 @@ export class McpHttpServer {
     server.registerResource(SKILL_NAME, SKILL_URI, { title: 'Product Creator skill', description: SKILL_DESCRIPTION, mimeType: 'text/markdown' }, (uri) => ({
       contents: [{ uri: uri.href, mimeType: 'text/markdown', text: skillText(scope) }],
     }));
+    // the brief of an implementer (PRODUCTCREATOR-63): the role, the work package and the report form in one message
+    const host = this.options.host;
+    server.registerPrompt(
+      IMPLEMENT_PROMPT,
+      {
+        title: 'Brief of an implementer',
+        description: IMPLEMENT_DESCRIPTION,
+        argsSchema: {
+          change: z.string().optional().describe('Change id (usually the ticket key)'),
+          feature: z.string().optional().describe('Feature id, for work planned without a change'),
+          project: z.string().optional().describe('Project id, slug or root; may be left out when one project is open'),
+        },
+      },
+      async ({ change, feature, project }) => {
+        const entry = { principal: principal.id, scope: principal.scope, userAgent: principal.userAgent, action: `prompt:${IMPLEMENT_PROMPT}`, write: false, args: { change, feature, project } };
+        try {
+          const { project: p, pkg } = await workPackage(host, project, { change, feature });
+          this.audit.record({ ...entry, outcome: 'ok' });
+          return { description: `Brief: ${pkg.name}`, messages: [{ role: 'user' as const, content: { type: 'text' as const, text: implementBrief(pkg, p) } }] };
+        } catch (error) {
+          this.audit.record({ ...entry, outcome: 'error', message: error instanceof Error ? error.message : String(error) });
+          throw error;
+        }
+      }
+    );
     const sessions = this.sessions;
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: () => randomUUID(),
