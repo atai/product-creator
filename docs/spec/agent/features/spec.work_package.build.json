@@ -331,7 +331,8 @@
     }
   ],
   "calledBy": [
-    "mcp.skill.serve"
+    "mcp.skill.serve",
+    "spec.size.check"
   ],
   "workflows": [],
   "issues": []

@@ -104,6 +104,10 @@
       "access": "read"
     },
     {
+      "id": "spec.size.check",
+      "access": "read"
+    },
+    {
       "id": "validation.change.check",
       "access": "read"
     }

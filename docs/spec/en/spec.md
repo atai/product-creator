@@ -26,13 +26,13 @@ Product Creator keeps the logic of a product (features, data, workflows) as YAML
 ### Goals
 
 - **G1 Errors visible early** — Planning and design errors are visible to people and agents as soon as they are written: in the editor, through MCP and in CI
-  *Served by:* Show the problems of the catalog (`catalog.problems.show`), Show unlinked features (`catalog.unlinked.show`), Check plans through MCP (`mcp.plan.check`), Check that a document is ready (`spec.document.check`), Check that the committed spec is up to date (`spec.output.check`), Lint the catalog from a terminal and CI (`validation.catalog.lint`), Check changes (`validation.change.check`), Check the design, strictness by lifecycle (`validation.design.check`), Find duplicates before creating (`validation.duplicates.find`), Find unlinked features and unread objects (`validation.link.check`), Validate the catalog (`validation.model.validate`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`)
+  *Served by:* Show the problems of the catalog (`catalog.problems.show`), Show unlinked features (`catalog.unlinked.show`), Check plans through MCP (`mcp.plan.check`), Check that a document is ready (`spec.document.check`), Check that the committed spec is up to date (`spec.output.check`), Check sizes and decide go or no-go (`spec.size.check`), Lint the catalog from a terminal and CI (`validation.catalog.lint`), Check changes (`validation.change.check`), Check the design, strictness by lifecycle (`validation.design.check`), Find duplicates before creating (`validation.duplicates.find`), Find unlinked features and unread objects (`validation.link.check`), Validate the catalog (`validation.model.validate`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`)
 - **G2 One model, two specs** — Specs for people and for agents are generated from one model and never written twice
   *Served by:* Show data through objects (`catalog.dataflow.show`), Build the diagram data of a mode (`catalog.diagram.build`), Show the catalog diagram in modes (`catalog.diagram.show`), Create and edit a feature (`catalog.feature.edit`), Show events and streams (`catalog.flow.show`), Show calls and workflows (`catalog.graph.show`), Show the entity × action matrix (`catalog.matrix.show`), Create and edit a business object (`catalog.object.edit`), Create and edit a stream (`catalog.stream.edit`), Translate the catalog content (`catalog.translation.edit`), Create and edit a workflow (`catalog.workflow.edit`), Edit the product context (`project.context.edit`), Generate the agent spec bundle (`spec.bundle.generate`), Changes in the spec (`spec.change.render`), Diagrams in the spec (`spec.diagram.render`), Split diagrams into an overview and details (`spec.diagram.split`), Check that a document is ready (`spec.document.check`), Compose a document from blocks (`spec.document.compose`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Lay out a document for print (`spec.document.layout`), Preview a document (`spec.document.preview`), Render the spec for people (`spec.document.render`), Check that the committed spec is up to date (`spec.output.check`), Resolve a document profile (`spec.profile.resolve`), Select the scope of a spec (`spec.scope.select`), Build the work package of a change or a feature (`spec.work_package.build`)
 - **G3 Traceable features** — Every feature is traceable to its code, tickets and tests
   *Served by:* Implement a change (`catalog.change.apply`), Show creation and change dates (`catalog.entry_date.show`), Stamp creation and change dates (`catalog.entry.stamp`), Create and edit a feature (`catalog.feature.edit`), Generate OpenAPI specs (`interfaces.openapi.generate`), List interface operations (`interfaces.operation.list`), Link code to features (`sync.code.link`), Import business objects from Prisma (`sync.schema.import`), Show what a change affects (`validation.change.impact`)
 - **G4 Agents change the catalog safely** — Agents plan and change the catalog safely through MCP
-  *Served by:* Implement a change (`catalog.change.apply`), Plan a change of existing entries (`catalog.change.plan`), Review and approve a change (`catalog.change.review`), Log agent actions (`mcp.actions.log`), Read the catalog through MCP (`mcp.catalog.read`), Write the catalog through MCP (`mcp.catalog.write`), Work with changes through MCP (`mcp.change.manage`), Reach the app remotely through the relay (`mcp.relay.connect`), Serve MCP to local agents (`mcp.server.serve`), Give agents the working method of Product Creator (`mcp.skill.serve`), Select the scope of a spec (`spec.scope.select`), Build the work package of a change or a feature (`spec.work_package.build`), Link code to features (`sync.code.link`), Check changes (`validation.change.check`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`), streams: The life of a catalog change (`catalog.change_lifecycle`)
+  *Served by:* Implement a change (`catalog.change.apply`), Plan a change of existing entries (`catalog.change.plan`), Review and approve a change (`catalog.change.review`), Log agent actions (`mcp.actions.log`), Read the catalog through MCP (`mcp.catalog.read`), Write the catalog through MCP (`mcp.catalog.write`), Work with changes through MCP (`mcp.change.manage`), Reach the app remotely through the relay (`mcp.relay.connect`), Serve MCP to local agents (`mcp.server.serve`), Give agents the working method of Product Creator (`mcp.skill.serve`), Select the scope of a spec (`spec.scope.select`), Check sizes and decide go or no-go (`spec.size.check`), Build the work package of a change or a feature (`spec.work_package.build`), Link code to features (`sync.code.link`), Check changes (`validation.change.check`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`), streams: The life of a catalog change (`catalog.change_lifecycle`)
 - **G5 Convenient work in the app without an agent** — People plan, review and approve the catalog in the desktop app without an agent: navigation, forms, state of screens, changes
   *Served by:* Report app errors to GlitchTip (`app.error.report`), Navigate between pages (`app.page.navigate`), Restore the state of screens (`app.screen_state.restore`), Edit the app settings (`app.settings.edit`), Update the app (`app.update.install`), Review and approve a change (`catalog.change.review`), Move functions/ folders to features/ (`project.catalog.migrate`), Edit projects, services and libraries (`project.component.edit`), Import services and libraries on first open (`project.layout.import`), Open projects (`project.workspace.open`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Preview a document (`spec.document.preview`), streams: From an error to the fixed release (`app.error_lifecycle`)
 
@@ -131,7 +131,7 @@ flowchart TB
 
 *Rounded: feature · hexagon: external system · parallelogram: service · flag: event nobody emits or consumes · arrow: event · dotted line: work of a stream stage · dashed: draft · red: has problems*
 
-*56 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
+*57 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
 
 ### Glossary
 
@@ -1210,9 +1210,7 @@ Opens one or several project folders: from the command line, from the current fo
 
 #### Generate the agent spec bundle (`spec.bundle.generate`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-11-30 12:16 UTC · Tickets: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
-
-*Pending change: [PRODUCTCREATOR-19-gate](#productcreator-19-gate-go-and-no-go-limits-for-work-packages-and-their-parts)*
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-11-30 17:32 UTC · Tickets: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
 
 Manifest and small chunks per feature, component and interface group, with ids, contracts, objects, acceptance with verify and code anchors.
 
@@ -1228,8 +1226,8 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 - **R4** Chunks of entries carry created and updated
 - **R5** The agent bundle: feature and stream chunks carry their goals with names (a feature also the goals of its streams); the manifest lists the goals with what serves them
 - **R6** Agent chunks are in the primary language only: translations (i18n) are left out of every chunk and of the manifest
-- **R7** Every chunk stays within 16 KB and the manifest within 64 KB; a chunk or manifest over its budget is flagged in the manifest (overBudget) and reported to the host
-- **R8** The agent spec of this repository's own catalog is generated in the tests: a chunk or the manifest over its budget fails the build
+- **R7** The files of the bundle are measured as compact JSON against the limits of spec.size.check: card and diagram files by chunk, change files by package and its parts, the manifest by manifest. The files stay indented. Above warn the manifest flags a file (overBudget); above block it is also reported to the host
+- **R8** The tests generate the agent bundle of this repository's own catalog as it is and with all approved changes implemented: a file above its block limit fails the build, files above warn are listed
 - **R9** The bundle of a scope has only the chunks of the selected entries and their context, and the scope in its manifest; the size budgets apply to it too
 
 **Acceptance criteria**
@@ -1240,15 +1238,16 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 - **A4** (covers R4): A feature chunk has created and updated
 - **A5** (covers R5): The chunk of a feature has goals [{id, name}] and the manifest has G1 with its features and streams
 - **A6** (covers R6): A feature chunk of a translated feature has no i18n
-- **A7** (covers R7): A chunk over the budget is flagged and reported once to the problem reporter with its kind, size and budget
-- **A8** (covers R8): The test generates the agent spec of this repo and finds no chunk and no manifest over budget
+- **A7** (covers R7): A file at warn is not flagged; one byte more flags it; one byte above block also reports it once with its kind, size and limit. This holds for chunk, package and manifest, for default and project limits, and does not depend on indentation
+- **A8** (covers R8): For the catalog as it is and with all approved changes implemented, no file of the bundle is above block; a file put above block in a fixture fails the same check
 - **A9** (covers R9): The bundle of one component has the chunks of its entries and their context and no others, its scope in the manifest, and flags a chunk over the budget
 
 **Decisions**
 
 - ~~**D1** One bundle per project: every live feature, object and workflow — Answers Q1. Scoped bundles (component, release by tickets) are PRODUCTCREATOR-38 (2026-11-28)~~ *(superseded)*
-- **D2** Chunk budget 16 KB; a larger chunk is flagged overBudget in the manifest — Answers Q2. An agent loads one chunk per task; the flag shows entries to split (2026-11-28)
+- ~~**D2** Chunk budget 16 KB; a larger chunk is flagged overBudget in the manifest — Answers Q2. An agent loads one chunk per task; the flag shows entries to split (2026-11-28)~~ *(superseded)*
 - **D3** The bundle holds the whole project, or the scope that was asked for — Replaces D1. Agents and releases need a part of a large product; without a scope the bundle stays as it was (PRODUCTCREATOR-38) (2026-11-30)
+- **D4** Bundle files are measured as compact JSON, with limits of their own and a wide block — Replaces D2. Indentation and object fields made much of the size: after change 19 four files were over 16000 bytes; compact, the largest is 13.1 KB with all approved changes implemented (2026-11-30)
 
 **Business objects:** `stream` (read), `project` (read)
 
@@ -1426,6 +1425,38 @@ A spec or a document can cover part of the product: components, tickets (a relea
 - **D2** Scoped specs are in <output>/scopes — The whole spec stays where links and tools expect it, and its writing must not remove the parts (2026-11-30)
 
 **Business objects:** `scope` (write), `project` (write), `feature` (read), `business_object` (read), `workflow` (read), `stream` (read), `change` (read)
+
+#### Check sizes and decide go or no-go (`spec.size.check`)
+
+*implemented* · Component: Core package · added 2026-11-30 17:32 UTC · changed 2026-11-30 17:32 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+Measures a work package and its parts. The verdict is go, warn or no-go; with no-go the work cannot be handed over.
+
+**Actors:** Product owner, AI agent
+
+**Serves goals:** G1 Errors visible early, G4 Agents change the catalog safely
+
+**Requirements**
+
+- **R1** Sizes are UTF-8 bytes of compact JSON. Measured are the package; each planned entry (feature, business object, workflow, stream), whole, without translations and storage dates; each item with an id or a name inside it (requirement, criterion, decision, stage, field, …); and the number of criteria to verify. Nothing is cut to fit
+- **R2** Each limit has warn and block. Up to warn is go, above it warn, above block no-go; the worst part decides. Defaults, warn / block: package 30000 / 200000; feature and stream 8000 / 40000; business object and workflow 4000 / 20000; item 800 / 4000; criteria 30 / 200; chunk (a card or diagram file of the agent bundle) 16000 / 64000; manifest 64000 / 200000
+- **R3** The report has the verdict and every part over a limit: what it is, its size, the limit and what to split. package_incomplete is always no-go
+- **R4** With no-go nothing hands over the work: the prompt implement is an error, and get_work_package, /api/work-package and the chunk of the change in the spec have only the report, for a change and for a feature. There is no override
+- **R5** validate_plan and apply_plan with a change return the report of the whole planned change, equal to the one after the write; no-go does not block writing a draft. The change page shows the report next to Approve, and no-go there says that the work cannot be handed over
+- **R6** limits in product-creator.yml overrides any value and the rest keep the defaults; they are edited in the project form. Values are positive integers with warn not above block. An invalid value is no-go and is named; the default is not used in its place. A change applies at once. get_project shows the limits in use and which are overridden; MCP cannot change them
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2, R3): For every limit, kind and nested item, sizes at warn and block and one above give the right verdict and report, also in Cyrillic; one part above block, or an incomplete package, is no-go
+- **A2** (covers R4): At no-go no way to get the work of a change or a feature returns plan content; after the limit is raised in the file or the part made smaller, each works without a restart
+- **A3** (covers R5): The reports of validate_plan, apply_plan and the written change are equal, also for a small plan into a large change; a no-go draft is written; the page shows warn and no-go next to Approve
+- **A4** (covers R6): Partial overrides, every kind of invalid value and other project edits work as required; the form saves a limit, get_project shows it, update_project refuses limits
+
+**Decisions**
+
+- **D1** The block limits are wide and only people change them — Largest now: feature 7.6 KB, item 0.6 KB, package 90 KB, 47 criteria. A gate an agent can open is not a gate (2026-11-30)
+
+**Business objects:** `size_report` (read), `project` (write), `work_package` (read), `change` (read)
 
 #### Build the work package of a change or a feature (`spec.work_package.build`)
 
@@ -1767,67 +1798,72 @@ flowchart TB
   n21("Check that the committed spec is up to date")
   n22("Resolve a document profile")
   n23("Select the scope of a spec")
-  n24("Link code to features")
-  n25[("Business object (26)")]
-  n26[("Change (12)")]
-  n27[("Document (8)")]
-  n28[("Feature (30)")]
-  n29[("Project (19)")]
-  n30[("Stream (22)")]
-  n31[("Workflow (24)")]
-  n32[("Action log entry")]
-  n33[("Brand")]
-  n34[("Code link")]
-  n35[("Component")]
-  n36[("Document block")]
-  n37[("Document issue")]
-  n38[("Interface operation")]
-  n39[("MCP settings")]
-  n40[("Party")]
-  n41[("Scope")]
-  n42[("Screen state")]
-  n43[("Validation issue")]
-  n32 -.-> n2
-  n33 -.-> n16
-  n33 -.-> n19
-  n34 -.-> n24
-  n35 -.-> n7
-  n36 -.-> n14
-  n36 -.-> n15
-  n36 -.-> n16
-  n36 -.-> n18
-  n36 -.-> n19
-  n36 -.-> n20
+  n24("Check sizes and decide go or no-go")
+  n25("Link code to features")
+  n26[("Business object (26)")]
+  n27[("Change (13)")]
+  n28[("Document (8)")]
+  n29[("Feature (30)")]
+  n30[("Project (20)")]
+  n31[("Stream (22)")]
+  n32[("Workflow (24)")]
+  n33[("Action log entry")]
+  n34[("Brand")]
+  n35[("Code link")]
+  n36[("Component")]
+  n37[("Document block")]
+  n38[("Document issue")]
+  n39[("Interface operation")]
+  n40[("MCP settings")]
+  n41[("Party")]
+  n42[("Scope")]
+  n43[("Screen state")]
+  n44[("Size report")]
+  n45[("Validation issue")]
+  n46[("Work package")]
+  n33 -.-> n2
+  n34 -.-> n16
+  n34 -.-> n19
+  n35 -.-> n25
+  n36 -.-> n7
+  n37 -.-> n14
   n37 -.-> n15
+  n37 -.-> n16
   n37 -.-> n18
   n37 -.-> n19
   n37 -.-> n20
-  n38 -.-> n8
-  n39 -.-> n10
-  n39 -.-> n11
-  n40 -.-> n15
-  n40 -.-> n16
+  n38 -.-> n15
+  n38 -.-> n18
+  n38 -.-> n19
+  n38 -.-> n20
+  n39 -.-> n8
+  n40 -.-> n10
+  n40 -.-> n11
   n41 -.-> n15
-  n41 -.-> n17
-  n41 -.-> n21
-  n41 -.-> n22
-  n42 -.-> n1
-  n43 -.-> n3
-  n43 -.-> n4
-  n43 -.-> n5
-  n43 -.-> n6
-  n43 -.-> n15
-  n1 ==> n42
-  n2 ==> n39
-  n9 ==> n32
-  n12 ==> n35
-  n13 ==> n35
-  n17 ==> n33
-  n17 ==> n40
-  n23 ==> n41
-  n24 ==> n34
+  n41 -.-> n16
+  n42 -.-> n15
+  n42 -.-> n17
+  n42 -.-> n21
+  n42 -.-> n22
+  n43 -.-> n1
+  n44 -.-> n24
+  n45 -.-> n3
+  n45 -.-> n4
+  n45 -.-> n5
+  n45 -.-> n6
+  n45 -.-> n15
+  n46 -.-> n24
+  n1 ==> n43
+  n2 ==> n40
+  n9 ==> n33
+  n12 ==> n36
+  n13 ==> n36
+  n17 ==> n34
+  n17 ==> n41
+  n23 ==> n42
+  n25 ==> n35
   classDef draft stroke-dasharray: 4 3
-  class n14,n15,n16,n17,n18,n19,n20,n22,n27,n33,n36,n37,n40 draft
+  class n14,n15,n16,n17,n18,n19,n20,n22,n28,n34,n37,n38,n41 draft
 ```
 
 *Thick arrow: the feature writes the object · dotted arrow: the feature reads it · (n): an object used by n features, folded*
@@ -1922,7 +1958,7 @@ A planned change of the catalog: proposed versions of entries that go draft → 
 | created | `datetime?` | when the entry was added (set by the storage) |
 | updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (write), Review and approve a change (write), Stamp creation and change dates (write), Work with changes through MCP (write), Changes in the spec (read), Check that a document is ready (read), Compose a document from blocks (read), Check that the committed spec is up to date (read), Resolve a document profile (read), Select the scope of a spec (read), Check changes (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (write), Review and approve a change (write), Stamp creation and change dates (write), Work with changes through MCP (write), Changes in the spec (read), Check that a document is ready (read), Compose a document from blocks (read), Check that the committed spec is up to date (read), Resolve a document profile (read), Select the scope of a spec (read), Check sizes and decide go or no-go (read), Check changes (read)
 
 ### Changed entry (`change.entry`)
 
@@ -2314,9 +2350,9 @@ The person who signs for a party
 
 ### Project (`project`)
 
-*implemented* · stored entity · Component: Core package
+*implemented* · stored entity · Component: Core package · added 2026-11-30 17:32 UTC
 
-*Pending change: [PRODUCTCREATOR-19-gate](#productcreator-19-gate-go-and-no-go-limits-for-work-packages-and-their-parts)*
+Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
 
 A repository opened in Product Creator; product-creator.yml at its root
 
@@ -2335,8 +2371,9 @@ A repository opened in Product Creator; product-creator.yml at its root
 | systems | `project.system[]` — External system |  |
 | tracker | `json?` | issueUrl with {id} |
 | i18n | `translation[]` — Translation |  |
+| limits | `project.limits?` — Size limits | Size limits of work packages and their parts |
 
-**Used by:** Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Create and edit a stream (read), Translate the catalog content (write), Edit projects, services and libraries (write), Edit the product context (write), Import services and libraries on first open (write), Open projects (read), Generate the agent spec bundle (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Set up documents, parties and brands (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (write), Find unlinked features and unread objects (read)
+**Used by:** Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Create and edit a stream (read), Translate the catalog content (write), Edit projects, services and libraries (write), Edit the product context (write), Import services and libraries on first open (write), Open projects (read), Generate the agent spec bundle (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Set up documents, parties and brands (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (write), Check sizes and decide go or no-go (write), Find unlinked features and unread objects (read)
 
 ### Actor (`project.actor`)
 
@@ -2375,6 +2412,26 @@ A goal of the product: what the product is for; features and streams name the go
 | name | `string` |  |
 | description | `text?` |  |
 | text *(deprecated, use name)* | `text?` | Earlier format: read as the name |
+
+### Size limits (`project.limits`)
+
+*implemented* · value object (part of other objects, not stored on its own) · Component: Core package · added 2026-11-30 17:32 UTC · changed 2026-11-30 17:32 UTC
+
+Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+Limits of work packages and their parts, each with warn and block; a missing one has its default
+
+| Field | Type | Description |
+| --- | --- | --- |
+| package | `json?` | Package |
+| feature | `json?` | Feature |
+| business_object | `json?` | Business object |
+| workflow | `json?` | Workflow |
+| stream | `json?` | Stream |
+| item | `json?` | Item |
+| criteria | `json?` | Number of criteria |
+| chunk | `json?` | Card or diagram file of the agent bundle |
+| manifest | `json?` | Manifest of the agent bundle |
 
 ### External system (`project.system`)
 
@@ -2425,6 +2482,24 @@ screen-state.json in the app data folder: the view settings of every screen per 
 | usedAt | `datetime` | Last time the project was opened; state of projects not opened for 90 days is dropped |
 
 **Used by:** Restore the state of screens (read), Restore the state of screens (write)
+
+### Size report (`size_report`)
+
+*implemented* · computed (not stored) · Component: Core package · added 2026-11-30 17:32 UTC · changed 2026-11-30 17:32 UTC
+
+**Computed by:** Check sizes and decide go or no-go (`spec.size.check`)
+
+Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+Sizes of a planned change or feature against the limits
+
+| Field | Type | Description |
+| --- | --- | --- |
+| verdict | `string` | go, warn or no-go |
+| parts | `json` | Parts over a limit with size, limit and advice |
+| bytes | `int` | Size of the package |
+
+**Used by:** Check sizes and decide go or no-go (read)
 
 ### Stream (`stream`)
 
@@ -2532,6 +2607,8 @@ What an agent needs to build a change or a feature, and nothing more: the new an
 | checklist | `json` | Every acceptance criterion of the package with its verify command |
 | issues | `json` | Issues of the change and of its entries |
 | bytes | `int` | Size of the package text as it is returned |
+
+**Used by:** Check sizes and decide go or no-go (read)
 
 ### Workflow (`workflow`)
 
@@ -2732,135 +2809,9 @@ flowchart TB
 
 *Planned changes of entries that exist or are new: the entries above show the current state until a change is implemented.*
 
-### PRODUCTCREATOR-19-gate: Go and no-go limits for work packages and their parts
-
-*approved* · Component: Core package · added 2026-11-30 11:03 UTC · changed 2026-11-30 16:36 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
-
-Second change, after PRODUCTCREATOR-19-complete, before the print documents. Also turns the budget test green again. Update the guides.
-
-**Feature Check sizes and decide go or no-go** (`spec.size.check`) — new
-
-Measures a work package and its parts. The verdict is go, warn or no-go; with no-go the work cannot be handed over.
-
-- `bounded_context` spec
-- `entity` size
-- `action` check
-- `owner` atai
-- `lifecycle` draft
-- `objects` **size_report** access: read
-- `objects` **project** access: write
-- `objects` **work_package** access: read
-- `objects` **change** access: read
-- `actors` product_owner, ai_agent
-- `goals` G1, G4
-- `requirements` **R1** Sizes are UTF-8 bytes of compact JSON. Measured are the package; each planned entry (feature, business object, workflow, stream), whole, without translations and storage dates; each item with an id or a name inside it (requirement, criterion, decision, stage, field, …); and the number of criteria to verify. Nothing is cut to fit
-  priority: must
-- `requirements` **R2** Each limit has warn and block. Up to warn is go, above it warn, above block no-go; the worst part decides. Defaults, warn / block: package 30000 / 200000; feature and stream 8000 / 40000; business object and workflow 4000 / 20000; item 800 / 4000; criteria 30 / 200; chunk (a card or diagram file of the agent bundle) 16000 / 64000; manifest 64000 / 200000
-  priority: must
-- `requirements` **R3** The report has the verdict and every part over a limit: what it is, its size, the limit and what to split. package_incomplete is always no-go
-  priority: must
-- `requirements` **R4** With no-go nothing hands over the work: the prompt implement is an error, and get_work_package, /api/work-package and the chunk of the change in the spec have only the report, for a change and for a feature. There is no override
-  priority: must
-- `requirements` **R5** validate_plan and apply_plan with a change return the report of the whole planned change, equal to the one after the write; no-go does not block writing a draft. The change page shows the report next to Approve, and no-go there says that the work cannot be handed over
-  priority: must
-- `requirements` **R6** limits in product-creator.yml overrides any value and the rest keep the defaults; they are edited in the project form. Values are positive integers with warn not above block. An invalid value is no-go and is named; the default is not used in its place. A change applies at once. get_project shows the limits in use and which are overridden; MCP cannot change them
-  priority: must
-- `acceptance` **A1** For every limit, kind and nested item, sizes at warn and block and one above give the right verdict and report, also in Cyrillic; one part above block, or an incomplete package, is no-go
-  covers: R1, R2, R3
-- `acceptance` **A2** At no-go no way to get the work of a change or a feature returns plan content; after the limit is raised in the file or the part made smaller, each works without a restart
-  covers: R4
-- `acceptance` **A3** The reports of validate_plan, apply_plan and the written change are equal, also for a small plan into a large change; a no-go draft is written; the page shows warn and no-go next to Approve
-  covers: R5
-- `acceptance` **A4** Partial overrides, every kind of invalid value and other project edits work as required; the form saves a limit, get_project shows it, update_project refuses limits
-  covers: R6
-- `decisions` **D1** The block limits are wide and only people change them
-  reason: Largest now: feature 7.6 KB, item 0.6 KB, package 90 KB, 47 criteria. A gate an agent can open is not a gate
-  date: 2026-11-30
-  status: accepted
-- `tickets` PRODUCTCREATOR-19, PRODUCTCREATOR-38
-
-**Business object Size limits** (`project.limits`) — new
-
-Limits of work packages and their parts, each with warn and block; a missing one has its default
-
-- `owner` atai
-- `lifecycle` draft
-- `kind` value
-- `active` true
-- `fields` **package** type: json?
-  description: Package
-- `fields` **feature** type: json?
-  description: Feature
-- `fields` **business_object** type: json?
-  description: Business object
-- `fields` **workflow** type: json?
-  description: Workflow
-- `fields` **stream** type: json?
-  description: Stream
-- `fields` **item** type: json?
-  description: Item
-- `fields` **criteria** type: json?
-  description: Number of criteria
-- `fields` **chunk** type: json?
-  description: Card or diagram file of the agent bundle
-- `fields` **manifest** type: json?
-  description: Manifest of the agent bundle
-- `tickets` PRODUCTCREATOR-19, PRODUCTCREATOR-38
-
-**Business object Size report** (`size_report`) — new
-
-Sizes of a planned change or feature against the limits
-
-- `owner` atai
-- `lifecycle` draft
-- `kind` computed
-- `computedBy` spec.size.check
-- `active` true
-- `fields` **verdict** type: string
-  description: go, warn or no-go
-- `fields` **parts** type: json
-  description: Parts over a limit with size, limit and advice
-- `fields` **bytes** type: int
-  description: Size of the package
-- `tickets` PRODUCTCREATOR-19, PRODUCTCREATOR-38
-
-**Business object Project** (`project`) — changed
-
-- Added: `fields` **limits** type: project.limits?
-  description: Size limits of work packages and their parts
-- Added: `tickets` **PRODUCTCREATOR-19** PRODUCTCREATOR-19
-- Added: `tickets` **PRODUCTCREATOR-38** PRODUCTCREATOR-38
-
-**Feature Generate the agent spec bundle** (`spec.bundle.generate`) — changed
-
-- Added: `decisions` **D4** Bundle files are measured as compact JSON, with limits of their own and a wide block
-  reason: Replaces D2. Indentation and object fields made much of the size: after change 19 four files were over 16000 bytes; compact, the largest is 13.1 KB with all approved changes implemented
-  date: 2026-11-30
-  status: accepted
-- Added: `tickets` **PRODUCTCREATOR-19** PRODUCTCREATOR-19
-- Changed: `requirements` **R7**: Every chunk stays within 16 KB and the manifest within 64 KB; a chunk or manifest over its budget is flagged in the manifest (overBudget) and reported to the host
-  priority: must → The files of the bundle are measured as compact JSON against the limits of spec.size.check: card and diagram files by chunk, change files by package and its parts, the manifest by manifest. The files stay indented. Above warn the manifest flags a file (overBudget); above block it is also reported to the host
-  priority: must
-- Changed: `requirements` **R8**: The agent spec of this repository's own catalog is generated in the tests: a chunk or the manifest over its budget fails the build
-  priority: must → The tests generate the agent bundle of this repository's own catalog as it is and with all approved changes implemented: a file above its block limit fails the build, files above warn are listed
-  priority: must
-- Changed: `acceptance` **A7**: A chunk over the budget is flagged and reported once to the problem reporter with its kind, size and budget
-  covers: R7 → A file at warn is not flagged; one byte more flags it; one byte above block also reports it once with its kind, size and limit. This holds for chunk, package and manifest, for default and project limits, and does not depend on indentation
-  covers: R7
-- Changed: `acceptance` **A8**: The test generates the agent spec of this repo and finds no chunk and no manifest over budget
-  covers: R8 → For the catalog as it is and with all approved changes implemented, no file of the bundle is above block; a file put above block in a fixture fails the same check
-  covers: R8
-- Changed: `decisions` **D2**: Chunk budget 16 KB; a larger chunk is flagged overBudget in the manifest
-  reason: Answers Q2. An agent loads one chunk per task; the flag shows entries to split
-  date: 2026-11-28
-  status: accepted → Chunk budget 16 KB; a larger chunk is flagged overBudget in the manifest
-  reason: Answers Q2. An agent loads one chunk per task; the flag shows entries to split
-  date: 2026-11-28
-  status: superseded
-
 ### PRODUCTCREATOR-19-skill: Skill: go or no-go, proof that the brief was read, trial of the plan and of the result
 
-*draft* · Component: MCP server package · added 2026-11-30 11:03 UTC · changed 2026-11-30 16:38 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+*approved* · Component: MCP server package · added 2026-11-30 11:03 UTC · changed 2026-11-30 16:41 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
 
 After PRODUCTCREATOR-19-gate. Update the guides.
 

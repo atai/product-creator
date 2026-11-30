@@ -11,7 +11,7 @@ import { entryDiff, type EntryDiff } from '../change/diff';
 import { forAudience } from './audience';
 import { validateModel, type CatalogModel, type ValidationIssue } from '../validation/model';
 import { buildDiagram, type Diagram } from '../diagram/build';
-import { buildWorkPackage, type WorkPackage } from './work';
+import { handOver, type HandOver } from './work';
 import type { OutsideFeature, ScopeFilter, ScopeSelection } from './scope';
 import { readScreensResult, screenFile, screensDir, SCREENS_DIR } from '../screens/index';
 import * as fs from 'fs';
@@ -85,8 +85,8 @@ export interface SpecChange {
   component: SpecComponent;
   issues: ValidationIssue[];
   entries: SpecChangeEntry[];
-  /** The work package of the change: its agent chunk (PRODUCTCREATOR-62); built for the primary language only */
-  work?: WorkPackage;
+  /** The work of the change as it is handed over: the package or, with no-go, only the report (its agent chunk); built for the primary language only */
+  work?: HandOver;
   /** Entries of the change that are not in the scope of the spec and were left out (PRODUCTCREATOR-38) */
   leftOut?: number;
 }
@@ -308,7 +308,7 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
       issues: issuesOf('change', c.data.change),
       entries,
       ...(sel && shown.length < c.data.entries.length ? { leftOut: c.data.entries.length - shown.length } : {}),
-      ...(language === primary ? { work: buildWorkPackage(project, model, { change: c.data.change }) } : {}),
+      ...(language === primary ? { work: handOver(project, model, { change: c.data.change }) } : {}),
     });
   }
   result.untranslated = untranslated;

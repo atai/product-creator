@@ -510,8 +510,11 @@ class FunctionStorage {
     return file ? this.getRootForFilePath(file) : null;
   }
 
-  /** Saves a change; its own texts and the texts of its proposed entries get translation stamps (PRODUCTCREATOR-37) */
-  async saveChange(data: Change, targetRoot: string) {
+  /**
+   * A change as saveChange would store it (entries written like a save, an approved change whose entries changed
+   * back to a draft), without writing: validate_plan reports the sizes of exactly what apply_plan writes.
+   */
+  prepareChange(data: Change): { change: Change; approvalReset: boolean; previous: Change | null } {
     const previous = this.getChangeById(data.change);
     const entries = data.entries.map((entry) => {
       if (entry.op === 'delete' || !entry.data || !isEntityKind(entry.kind)) return entry;
@@ -521,7 +524,12 @@ class FunctionStorage {
     });
     // catalog.change.plan R6: an approved scope does not change without a new approval; the same entries keep it
     const approvalReset = previous?.lifecycle === 'approved' && data.lifecycle === 'approved' && !sameContent(previous.entries, entries);
-    const next = { ...data, entries, ...(approvalReset ? { lifecycle: 'draft' as const } : {}) };
+    return { change: { ...data, entries, ...(approvalReset ? { lifecycle: 'draft' as const } : {}) }, approvalReset, previous };
+  }
+
+  /** Saves a change; its own texts and the texts of its proposed entries get translation stamps (PRODUCTCREATOR-37) */
+  async saveChange(data: Change, targetRoot: string) {
+    const { change: next, approvalReset, previous } = this.prepareChange(data);
     const saved = await this.changeRepo.save(stampDates(previous, stampTranslations(previous, next, changeSchema)), targetRoot);
     return { ...saved, lifecycle: next.lifecycle, approvalReset };
   }

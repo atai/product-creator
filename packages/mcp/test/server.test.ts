@@ -639,6 +639,166 @@ describe('tools (read-write token)', () => {
 
 });
 
+describe('size limits and the gate (PRODUCTCREATOR-19-gate, spec.size.check)', () => {
+  const file = () => path.join(root, PROJECT_FILE);
+  /** A person edits the limits in the file; the original text is put back */
+  const withLimits = async (text: string, run: () => Promise<void>) => {
+    const original = fs.readFileSync(file(), 'utf8');
+    fs.writeFileSync(file(), `${original.trimEnd()}\n${text}`);
+    try {
+      await run();
+    } finally {
+      fs.writeFileSync(file(), original);
+    }
+  };
+  const SECRET = 'GATE-PLAN-CONTENT-7431';
+  const feature = (extra: Record<string, unknown> = {}) => ({ id: 'gate.size.check', name: 'Gate feature', bounded_context: 'gate', entity: 'size', action: 'check', owner: 'team-a', lifecycle: 'approved', description: 'Gate', requirements: [{ id: 'R1', text: 'Counts items' }], acceptance: [{ id: 'A1', covers: ['R1'], text: 'Counts', verify: 'pnpm test gate' }], ...extra });
+
+  it('get_project shows the limits in use and which are overridden; update_project refuses limits and keeps them, valid or not', async () => {
+    const { client } = await connect(bearer());
+    const call = async (name: string, args: Record<string, unknown>) => client.callTool({ name, arguments: { project: project.slug, ...args } });
+    expect(json(await call('get_project', {})).limits).toMatchObject({ overridden: [], invalid: [], inUse: { package: { warn: 30_000, block: 200_000 }, item: { warn: 800, block: 4_000 } } });
+    await withLimits('limits:\n  package:\n    warn: 40000\n  item:\n    block: 5000\n', async () => {
+      expect(json(await call('get_project', {})).limits).toMatchObject({ overridden: ['package.warn', 'item.block'], invalid: [], inUse: { package: { warn: 40_000, block: 200_000 }, item: { warn: 800, block: 5_000 }, feature: { warn: 8_000, block: 40_000 } } });
+      const before = fs.readFileSync(file(), 'utf8');
+      const refused = await call('update_project', { limits: { package: { warn: 1 } } });
+      expect(refused.isError).toBe(true);
+      expect(text(refused)).toContain('cannot be changed through MCP');
+      expect((await call('update_project', { limits: null })).isError).toBe(true);
+      expect(fs.readFileSync(file(), 'utf8')).toBe(before);
+      // other edits keep them
+      expect((await call('update_project', { vision: 'Gate vision' })).isError).toBeFalsy();
+      expect(readProject(root)).toMatchObject({ limits: { package: { warn: 40_000 }, item: { block: 5_000 } }, vision: 'Gate vision' });
+    });
+    await withLimits('limits:\n  package:\n    warn: many\n  pakage:\n    warn: 1\n', async () => {
+      const shown = json(await call('get_project', {})).limits;
+      expect(shown.invalid.map((i: { path: string }) => i.path)).toEqual(['package.warn', 'pakage']);
+      expect(shown.inUse.package.warn).toBeNull(); // the default is not used in its place
+      expect((await call('update_project', { description: 'Still opens' })).isError).toBeFalsy();
+      expect(readProject(root)).toMatchObject({ limits: { package: { warn: 'many' }, pakage: { warn: 1 } } });
+    });
+    await client.close();
+  });
+
+  it('with no-go no way hands over the work of a change or a feature; raised in the file, each works at once', async () => {
+    const { client } = await connect(bearer());
+    const call = async (name: string, args: Record<string, unknown> = {}) => client.callTool({ name, arguments: { project: project.slug, ...args } });
+    const { dispatch } = await import('@pc/core/http/router');
+    const f = feature();
+    expect((await call('apply_plan', { changes: [{ kind: 'feature', data: f, component: 'svc' }] })).isError).toBeFalsy();
+    const next = feature({ requirements: [...f.requirements, { id: 'R2', text: SECRET }], tickets: ['GATE-1'] });
+    expect((await call('apply_plan', { change: { id: 'GATE-1', name: 'Gate change', tickets: ['GATE-1'] }, changes: [{ kind: 'feature', data: next }] })).isError).toBeFalsy();
+    const q = `project=${encodeURIComponent(project.id)}`;
+    /** every way the app hands over the work: the answer, as text, or the error */
+    const paths: Record<string, () => Promise<{ text: string; error: boolean }>> = {
+      'get_work_package change': async () => { const r = await call('get_work_package', { change: 'GATE-1' }); return { text: text(r), error: Boolean(r.isError) }; },
+      'get_work_package feature': async () => { const r = await call('get_work_package', { feature: 'gate.size.check' }); return { text: text(r), error: Boolean(r.isError) }; },
+      'prompt implement change': async () => { try { return { text: JSON.stringify(await client.getPrompt({ name: 'implement', arguments: { change: 'GATE-1', project: project.slug } })), error: false }; } catch (e) { return { text: String(e), error: true }; } },
+      'prompt implement feature': async () => { try { return { text: JSON.stringify(await client.getPrompt({ name: 'implement', arguments: { feature: 'gate.size.check', project: project.slug } })), error: false }; } catch (e) { return { text: String(e), error: true }; } },
+      'GET /api/work-package change': async () => { const r = await dispatch(new Request(`http://pc.local/api/work-package?${q}&change=GATE-1`)); return { text: await r.text(), error: r.status >= 400 }; },
+      'GET /api/work-package feature': async () => { const r = await dispatch(new Request(`http://pc.local/api/work-package?${q}&feature=gate.size.check`)); return { text: await r.text(), error: r.status >= 400 }; },
+      'get_spec chunk of the change': async () => { const r = await call('get_spec', { entry: 'changes/GATE-1.json' }); return { text: text(r), error: Boolean(r.isError) }; },
+      'get_spec chunk of the change in a scope by ticket': async () => { const r = await call('get_spec', { entry: 'changes/GATE-1.json', tickets: ['GATE-1'] }); return { text: text(r), error: Boolean(r.isError) }; },
+      'GET /api/spec chunk of the change': async () => { const r = await dispatch(new Request(`http://pc.local/api/spec?${q}&entry=changes/GATE-1.json`)); return { text: await r.text(), error: r.status >= 400 }; },
+    };
+    const limits = (n: number) => `limits:\n  package:\n    warn: 100\n    block: ${n}\n  feature:\n    warn: 100\n    block: ${n}\n`;
+    // go: every way gives the work
+    for (const [name, get] of Object.entries(paths)) {
+      const r = await get();
+      expect(r.text, `${name} at go`).toContain(SECRET);
+    }
+    await withLimits(limits(300), async () => {
+      for (const [name, get] of Object.entries(paths)) {
+        const r = await get();
+        expect(r.text, `${name} at no-go: no plan content`).not.toContain(SECRET);
+        expect(r.text, `${name} at no-go: no entries`).not.toContain('Counts items');
+        expect(r.text, `${name} at no-go: the report`).toContain('no-go');
+        if (!name.includes('chunk')) expect(r.error, `${name} at no-go is an error`).toBe(true);
+      }
+      // the manifest says which change cannot be handed over
+      const manifest = json(await call('get_spec', {}));
+      expect(manifest.entries.find((e: { id: string }) => e.id === 'GATE-1')).toMatchObject({ overBudget: true, noGo: true });
+      // reading a change is not a hand-over: the plan can be seen and fixed
+      const read = json(await call('get_change', { id: 'GATE-1' }));
+      expect(JSON.stringify(read)).toContain(SECRET);
+      expect(JSON.stringify(json(await call('get_catalog_entry', { kind: 'feature', id: 'gate.size.check' })))).toContain('Counts items');
+    });
+    // the limit is raised in the file: no restart
+    await withLimits(limits(300_000), async () => {
+      for (const [name, get] of Object.entries(paths)) expect((await get()).text, `${name} after the limit is raised`).toContain(SECRET);
+    });
+    // and the part made smaller instead
+    await withLimits('limits:\n  item:\n    warn: 10\n    block: 20\n', async () => {
+      expect((await paths['get_work_package change']()).error).toBe(true);
+    });
+    expect((await paths['get_work_package change']()).text).toContain(SECRET);
+    await client.close();
+  });
+
+  it('a feature that a no-go change proposes is no-go on every path with a feature target; works again when the change is dropped (spec.size.check A2)', async () => {
+    const { client } = await connect(bearer());
+    const call = async (name: string, args: Record<string, unknown> = {}) => client.callTool({ name, arguments: { project: project.slug, ...args } });
+    const { dispatch } = await import('@pc/core/http/router');
+    const HUGE = 'z'.repeat(5000);
+    const mk = (id: string, extra: Record<string, unknown> = {}) => { const [c, e, a] = id.split('.'); return feature({ id, name: id, bounded_context: c, entity: e, action: a, ...extra }); };
+    for (const id of ['gate.ft.one', 'gate.ft.two', 'gate.ft.free']) expect((await call('apply_plan', { changes: [{ kind: 'feature', data: mk(id), component: 'svc' }] })).isError).toBeFalsy();
+    // the change proposes gate.ft.one (small) and gate.ft.two (an item above block): the no-go is caused by another entry
+    const plan = [{ kind: 'feature', data: mk('gate.ft.one', { description: 'GATE-FT-PLANNED' }) }, { kind: 'feature', data: mk('gate.ft.two', { requirements: [{ id: 'R1', text: HUGE }] }) }];
+    expect((await call('apply_plan', { change: { id: 'GATE-FT', name: 'Feature gate' }, changes: plan })).isError).toBeFalsy();
+    const q = `project=${encodeURIComponent(project.id)}`;
+    const paths: Record<string, (id: string) => Promise<{ text: string; error: boolean }>> = {
+      'get_work_package feature': async (id) => { const r = await call('get_work_package', { feature: id }); return { text: text(r), error: Boolean(r.isError) }; },
+      'prompt implement feature': async (id) => { try { return { text: JSON.stringify(await client.getPrompt({ name: 'implement', arguments: { feature: id, project: project.slug } })), error: false }; } catch (e) { return { text: String(e), error: true }; } },
+      'GET /api/work-package feature': async (id) => { const r = await dispatch(new Request(`http://pc.local/api/work-package?${q}&feature=${id}`)); return { text: await r.text(), error: r.status >= 400 }; },
+    };
+    for (const [name, get] of Object.entries(paths)) {
+      for (const id of ['gate.ft.one', 'gate.ft.two']) {
+        const r = await get(id);
+        expect(r.error, `${name} ${id} at no-go is an error`).toBe(true);
+        expect(r.text, `${name} ${id}: no plan content`).not.toContain('GATE-FT-PLANNED');
+        expect(r.text, `${name} ${id}: no plan content`).not.toContain(HUGE);
+        expect(r.text, `${name} ${id}: names the change that blocks it`).toContain('GATE-FT');
+      }
+      const free = await get('gate.ft.free');
+      expect(free.error, `${name}: a feature outside the change is handed over`).toBe(false);
+    }
+    // dropped: each works again at once
+    expect(json(await call('set_change_lifecycle', { id: 'GATE-FT', lifecycle: 'removed' }))).toMatchObject({ lifecycle: 'removed' });
+    for (const [name, get] of Object.entries(paths)) expect((await get('gate.ft.one')).error, `${name} after the change is dropped`).toBe(false);
+    await client.close();
+  });
+
+  it('validate_plan, apply_plan and the stored change give the same report; a no-go draft is written (spec.size.check A3)', async () => {
+    const { client } = await connect(bearer());
+    const call = async (name: string, args: Record<string, unknown> = {}) => client.callTool({ name, arguments: { project: project.slug, ...args } });
+    const f = feature({ id: 'gate.size.base', action: 'base', name: 'Base' });
+    expect((await call('apply_plan', { changes: [{ kind: 'feature', data: f, component: 'svc' }] })).isError).toBeFalsy();
+    await withLimits('limits:\n  item:\n    warn: 100\n    block: 400\n', async () => {
+      const big = feature({ id: 'gate.size.base', action: 'base', name: 'Base', requirements: [{ id: 'R1', text: 'y'.repeat(700) }] });
+      const checked = json(await call('validate_plan', { change: 'GATE-2', changes: [{ kind: 'feature', data: big }] }));
+      expect(checked.size).toMatchObject({ verdict: 'no-go', parts: [expect.objectContaining({ part: 'item', level: 'no-go', block: 400 })] });
+      const applied = json(await call('apply_plan', { change: 'GATE-2', changes: [{ kind: 'feature', data: big }] }));
+      expect(applied.change).toBe('GATE-2'); // a no-go draft is written
+      expect(applied.size).toEqual(checked.size);
+      const { dispatch } = await import('@pc/core/http/router');
+      const page = (await (await dispatch(new Request('http://pc.local/api/change?id=GATE-2'))).json()) as { size: unknown };
+      expect(page.size).toEqual(checked.size);
+      // a small plan into it: the report is the one of the whole change, not of the small plan
+      const small = feature({ id: 'gate.size.other', action: 'other', name: 'Other' });
+      const smallChecked = json(await call('validate_plan', { change: 'GATE-2', changes: [{ kind: 'feature', data: small, component: 'svc' }] }));
+      expect(smallChecked.size.verdict).toBe('no-go');
+      expect(smallChecked.size.parts.map((p: { what: string }) => p.what)).toEqual(['feature gate.size.base, requirements R1']);
+      const smallApplied = json(await call('apply_plan', { change: 'GATE-2', changes: [{ kind: 'feature', data: small, component: 'svc' }] }));
+      expect(smallApplied.size).toEqual(smallChecked.size);
+      // without a change there is no report
+      expect(json(await call('validate_plan', { changes: [{ kind: 'feature', data: small, component: 'svc' }] })).size).toBeUndefined();
+      // the plan stays readable
+      expect(JSON.stringify(json(await call('get_change', { id: 'GATE-2' })))).toContain('y'.repeat(700));
+    });
+    await client.close();
+  });
+});
+
 describe('scope and callers', () => {
   it('read-only relay token: no write tools, session bound to the caller', async () => {
     const relay = { authorization: `Bearer ${RELAY_KEY}`, [RELAY_HEADERS.token]: 'bot-1', [RELAY_HEADERS.scope]: 'READ', [RELAY_HEADERS.userAgent]: 'ChatGPT-User' };

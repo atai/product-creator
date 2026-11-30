@@ -136,6 +136,11 @@ HTTP handlers
      - model validation of the catalog / of proposed changes (``change``: into that change)
    * - ``POST /api/apply-plan``
      - write a plan atomically, or into a change with ``change`` (``src/change/write.ts``)
+   * - ``GET /api/work-package?project=&change=|feature=``
+     - the work of a change or a feature (``src/spec/work.ts``): ``handOver`` builds the package whole, checks it
+       and measures it against the limits of the project (``src/spec/limits.ts``); with no-go the answer is 409
+       with the target and the report only. Every way to get the work (this route, MCP ``get_work_package``, the
+       prompt ``implement``, the change file of the agent bundle) goes through ``handOver``
    * - ``GET /api/changes?app=`` / ``GET /api/change?id=``
      - planned changes (``src/change``): list / one change with current and proposed versions and issues
    * - ``POST /api/change-lifecycle`` / ``POST /api/implement-change``

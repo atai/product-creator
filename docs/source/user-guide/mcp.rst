@@ -113,8 +113,9 @@ name from ``list_projects``) as an argument.
      - read
      - Check proposed changes (``upsert`` / ``delete`` of features, objects, workflows, streams) against
        the catalog without writing; returns the errors the plan would introduce. With ``change``: as
-       written into that change, against the planned model. ``list_catalog`` and ``get_catalog_entry``
-       name the pending changes of an entry (``pendingChanges``)
+       written into that change, against the planned model, and the answer has ``size``, the report of the
+       sizes of the whole change as it would be stored (:ref:`size-limits`). ``list_catalog`` and
+       ``get_catalog_entry`` name the pending changes of an entry (``pendingChanges``)
    * - ``validate_catalog``
      - read
      - All validation problems of a project or component (see :ref:`validation`)
@@ -124,7 +125,8 @@ name from ``list_projects``) as an argument.
    * - ``get_project``
      - read
      - Product context of a project: vision, goals, actors, glossary, tracker, languages and their
-       translations (``i18n``), the design-check settings (``checks``: mode and overrides), components
+       translations (``i18n``), the design-check settings (``checks``: mode and overrides), the size limits
+       (``limits``: the values in use, which are overridden, which are invalid; read only), components
    * - ``get_spec``
      - read
      - The generated spec: the agent manifest, one entry (``entry``: a file from the manifest), or the
@@ -137,18 +139,22 @@ name from ``list_projects``) as an argument.
        from → to, exact, with nested properties and the order of lists); what to update besides the code (``update``: the docs folder of the project and the
        languages whose translations to keep); the context it touches (business objects with fields, called
        features, code places with component paths, goals), the issues and the checklist of acceptance
-       criteria with their ``verify`` commands. The package is always complete, however large: nothing is
-       cut, shortened or left out (over the size of a chunk it only carries ``overBudget``). It is JSON
-       without indentation and ``bytes`` is the size of that text. Before it is returned, every entry is rebuilt
-       from it and compared with the planned one; a difference is the error ``package_incomplete`` (with the
-       entry and the field) and no package is returned
+       criteria with their ``verify`` commands. The package is always complete: nothing is cut, shortened or left
+       out. When it is too large (a part above block of a limit, see :ref:`size-limits`), incomplete or a limit
+       is invalid, or the feature is proposed by a live change that is no-go, the answer is an error with only the report
+       and nothing of the plan; above warn the package
+       carries ``size``, the report. It is JSON without indentation and ``bytes`` is the size of that text.
+       Before it is returned, every entry is rebuilt from it and compared with the planned one; a difference
+       is no-go (``package_incomplete``, with the entry and the field)
    * - ``apply_plan``
      - read-write
      - Write several changes at once (same input as ``validate_plan``). The plan is checked as a whole,
        so entries that reference each other are written together in any order; nothing is written if
        it adds errors, and a failed write is rolled back. Use it instead of many single writes. With
        ``change`` (an id, or id, name, description, tickets) the plan goes into that change instead of the
-       entries — the way to plan new work on approved or implemented entries (see :ref:`changes`)
+       entries — the way to plan new work on approved or implemented entries (see :ref:`changes`). With
+       ``change`` the answer has ``size``, the same report as ``validate_plan`` and the stored change; a plan
+       that makes the change no-go is written as a draft all the same
    * - ``list_changes`` / ``get_change``
      - read
      - Planned changes with status, tickets, entries and issue counts / one change with the current and the
@@ -229,7 +235,8 @@ The work has two roles (PRODUCTCREATOR-63):
 The brief comes from one call: the MCP prompt ``implement`` with ``change`` (or ``feature``; ``project`` may be
 left out when one project is open) returns one message with the implementer role, the report form, the work
 (description, tickets, goals, the checklist, what to update besides the code) and the work package as
-``get_work_package`` returns it. An unknown change is an error. The planner starts a sub-agent with this text
+``get_work_package`` returns it. An unknown change is an error, and so is a no-go (:ref:`size-limits`): the
+prompt has only the report of what is too large. The planner starts a sub-agent with this text
 as it is, whenever its client can start one: working by this flow is your request to do so (PRODUCTCREATOR-52).
 If the client lets it choose the model, it takes a cheaper model than its own that can still do the work,
 otherwise the default model. One agent plays both roles only when its client cannot start sub-agents. The brief

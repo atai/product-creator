@@ -217,7 +217,7 @@ describe('spec generation (PRODUCTCREATOR-35)', () => {
     expect(overBudget).toEqual([]);
   });
 
-  it('a chunk over its budget is flagged and reported once per kind to the problem reporter, without ids (PRODUCTCREATOR-62)', () => {
+  it('a chunk above warn is flagged, above block it is reported once per kind to the problem reporter, without ids (PRODUCTCREATOR-62, spec.bundle.generate A7)', () => {
     const m = model();
     const long = 'x'.repeat(400);
     m.features[0] = { ...m.features[0], data: { ...m.features[0].data, requirements: Array.from({ length: 60 }, (_, i) => ({ id: `R${i + 1}`, text: long })) } };
@@ -225,11 +225,18 @@ describe('spec generation (PRODUCTCREATOR-35)', () => {
     const reported: CoreProblem[] = [];
     const previous = setProblemReporter((p) => reported.push(p));
     try {
-      const { files, overBudget } = generateSpec(project(), m);
+      // 24 KB: above warn (16000), below block (64000): flagged in the manifest, not reported
+      const { files, overBudget, sizes } = generateSpec(project(), m);
       const manifest = JSON.parse(files['agent/manifest.json']);
-      expect(manifest.entries.find((e: { id: string }) => e.id === 'shop.order.create').overBudget).toBe(true);
-      expect(overBudget).toEqual([expect.objectContaining({ kind: 'feature', count: 2, budget: 16_000 })]);
-      expect(reported).toEqual([{ code: 'agent_spec_over_budget', kind: 'feature', bytes: overBudget[0].bytes, budget: 16_000, count: 2 }]);
+      expect(manifest.entries.find((e: { id: string }) => e.id === 'shop.order.create')).toMatchObject({ overBudget: true });
+      expect(manifest.entries.find((e: { id: string }) => e.id === 'shop.order.create').noGo).toBeUndefined();
+      expect(overBudget).toEqual([]);
+      expect(reported).toEqual([]);
+      expect(sizes.map((s) => [s.kind, s.level, s.limit])).toEqual([['feature', 'warn', 'chunk'], ['feature', 'warn', 'chunk']]);
+      // a project limit of its own: above its block it is reported once per kind
+      const own = generateSpec(project({ limits: { chunk: { block: 20_000 } } }), m);
+      expect(own.overBudget).toEqual([expect.objectContaining({ kind: 'feature', count: 2, budget: 20_000 })]);
+      expect(reported).toEqual([{ code: 'agent_spec_over_budget', kind: 'feature', bytes: own.overBudget[0].bytes, budget: 20_000, count: 2 }]);
       expect(JSON.stringify(reported)).not.toContain('shop.order');
     } finally {
       setProblemReporter(previous);

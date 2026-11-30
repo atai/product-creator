@@ -1,0 +1,46 @@
+{
+  "kind": "business_object",
+  "component": "core",
+  "object": {
+    "id": "size_report",
+    "name": "Size report",
+    "description": "Sizes of a planned change or feature against the limits",
+    "owner": "atai",
+    "lifecycle": "implemented",
+    "kind": "computed",
+    "computedBy": [
+      "spec.size.check"
+    ],
+    "active": true,
+    "fields": [
+      {
+        "name": "verdict",
+        "type": "string",
+        "description": "go, warn or no-go"
+      },
+      {
+        "name": "parts",
+        "type": "json",
+        "description": "Parts over a limit with size, limit and advice"
+      },
+      {
+        "name": "bytes",
+        "type": "int",
+        "description": "Size of the package"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-19",
+      "PRODUCTCREATOR-38"
+    ],
+    "created": "2026-11-30T17:32:29Z",
+    "updated": "2026-11-30T17:32:59Z"
+  },
+  "usedBy": [
+    {
+      "id": "spec.size.check",
+      "access": "read"
+    }
+  ],
+  "issues": []
+}

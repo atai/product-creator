@@ -115,7 +115,7 @@ describe('the spec of a scope (spec.scope.select A2)', () => {
 });
 
 describe('scope bundle (spec.bundle.generate A9)', () => {
-  it('has the chunks of the entries of one component and their context and no others, its scope, and flags a chunk over the budget', () => {
+  it('has the chunks of the entries of one component and their context and no others, its scope, and flags a chunk above warn and reports one above block', () => {
     const m = fixtureModel();
     const long = 'x'.repeat(400);
     m.features[1] = { ...m.features[1], data: { ...m.features[1].data, requirements: Array.from({ length: 60 }, (_, i) => ({ id: `R${i + 1}`, text: long })) } };
@@ -128,8 +128,11 @@ describe('scope bundle (spec.bundle.generate A9)', () => {
       expect(manifest.scope.filter).toEqual({ components: ['web'] });
       expect(overBudget).toEqual([]);
       const big = generateSpec(fixtureProject(root), m, { scope: { filter: { components: ['api'] } } });
-      expect(big.overBudget).toEqual([expect.objectContaining({ kind: 'feature', count: 1 })]);
+      // above warn: flagged; above block (a limit of the project): reported
+      expect(big.overBudget).toEqual([]);
       expect(JSON.parse(big.files['agent/manifest.json']).entries.find((e: { id: string }) => e.id === 'shop.cart.read').overBudget).toBe(true);
+      const own = generateSpec(fixtureProject(root, { limits: { chunk: { block: 20_000 } } }), m, { scope: { filter: { components: ['api'] } } });
+      expect(own.overBudget).toEqual([expect.objectContaining({ kind: 'feature', count: 1, budget: 20_000 })]);
     } finally {
       setProblemReporter(previous);
     }

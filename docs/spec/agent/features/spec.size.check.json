@@ -1,0 +1,341 @@
+{
+  "kind": "feature",
+  "component": "core",
+  "feature": {
+    "id": "spec.size.check",
+    "name": "Check sizes and decide go or no-go",
+    "bounded_context": "spec",
+    "entity": "size",
+    "action": "check",
+    "lifecycle": "implemented",
+    "description": "Measures a work package and its parts. The verdict is go, warn or no-go; with no-go the work cannot be handed over.",
+    "calls": [
+      "spec.work_package.build"
+    ],
+    "source_file": "spec/limits.ts",
+    "objects": [
+      {
+        "id": "size_report",
+        "access": "read"
+      },
+      {
+        "id": "project",
+        "access": "write"
+      },
+      {
+        "id": "work_package",
+        "access": "read"
+      },
+      {
+        "id": "change",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "product_owner",
+      "ai_agent"
+    ],
+    "goals": [
+      "G1",
+      "G4"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Sizes are UTF-8 bytes of compact JSON. Measured are the package; each planned entry (feature, business object, workflow, stream), whole, without translations and storage dates; each item with an id or a name inside it (requirement, criterion, decision, stage, field, …); and the number of criteria to verify. Nothing is cut to fit",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "Each limit has warn and block. Up to warn is go, above it warn, above block no-go; the worst part decides. Defaults, warn / block: package 30000 / 200000; feature and stream 8000 / 40000; business object and workflow 4000 / 20000; item 800 / 4000; criteria 30 / 200; chunk (a card or diagram file of the agent bundle) 16000 / 64000; manifest 64000 / 200000",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "The report has the verdict and every part over a limit: what it is, its size, the limit and what to split. package_incomplete is always no-go",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "With no-go nothing hands over the work: the prompt implement is an error, and get_work_package, /api/work-package and the chunk of the change in the spec have only the report, for a change and for a feature. There is no override",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "validate_plan and apply_plan with a change return the report of the whole planned change, equal to the one after the write; no-go does not block writing a draft. The change page shows the report next to Approve, and no-go there says that the work cannot be handed over",
+        "priority": "must"
+      },
+      {
+        "id": "R6",
+        "text": "limits in product-creator.yml overrides any value and the rest keep the defaults; they are edited in the project form. Values are positive integers with warn not above block. An invalid value is no-go and is named; the default is not used in its place. A change applies at once. get_project shows the limits in use and which are overridden; MCP cannot change them",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2",
+          "R3"
+        ],
+        "text": "For every limit, kind and nested item, sizes at warn and block and one above give the right verdict and report, also in Cyrillic; one part above block, or an incomplete package, is no-go",
+        "verify": "pnpm --filter @pc/core test limits"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R4"
+        ],
+        "text": "At no-go no way to get the work of a change or a feature returns plan content; after the limit is raised in the file or the part made smaller, each works without a restart",
+        "verify": "pnpm --filter @pc/core test limits && pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R5"
+        ],
+        "text": "The reports of validate_plan, apply_plan and the written change are equal, also for a small plan into a large change; a no-go draft is written; the page shows warn and no-go next to Approve",
+        "verify": "pnpm --filter @pc/mcp test server && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs limits"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R6"
+        ],
+        "text": "Partial overrides, every kind of invalid value and other project edits work as required; the form saves a limit, get_project shows it, update_project refuses limits",
+        "verify": "pnpm --filter @pc/core test limits model && pnpm --filter @pc/mcp test server && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs limits"
+      }
+    ],
+    "decisions": [
+      {
+        "id": "D1",
+        "decision": "The block limits are wide and only people change them",
+        "reason": "Largest now: feature 7.6 KB, item 0.6 KB, package 90 KB, 47 criteria. A gate an agent can open is not a gate",
+        "date": "2026-11-30",
+        "status": "accepted"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "core",
+        "file": "project/model.ts",
+        "role": "settings"
+      },
+      {
+        "component": "mcp",
+        "file": "tools.ts",
+        "role": "MCP"
+      },
+      {
+        "component": "mcp",
+        "file": "skill.ts",
+        "role": "prompt implement"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/pages/changes-id.tsx",
+        "role": "UI"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-19",
+      "PRODUCTCREATOR-38"
+    ],
+    "created": "2026-11-30T17:32:29Z",
+    "updated": "2026-11-30T17:32:59Z"
+  },
+  "goals": [
+    {
+      "id": "G1",
+      "name": "Errors visible early"
+    },
+    {
+      "id": "G4",
+      "name": "Agents change the catalog safely"
+    }
+  ],
+  "objects": [
+    {
+      "id": "size_report",
+      "access": "read",
+      "name": "Size report",
+      "fields": [
+        {
+          "name": "verdict",
+          "type": "string",
+          "description": "go, warn or no-go"
+        },
+        {
+          "name": "parts",
+          "type": "json",
+          "description": "Parts over a limit with size, limit and advice"
+        },
+        {
+          "name": "bytes",
+          "type": "int",
+          "description": "Size of the package"
+        }
+      ]
+    },
+    {
+      "id": "project",
+      "access": "write",
+      "name": "Project",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "description": "Stable id, never changes"
+        },
+        {
+          "name": "slug",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "catalogRoot",
+          "type": "string",
+          "description": "Folder of the component catalogs, e.g. docs/product"
+        },
+        {
+          "name": "components",
+          "type": "component[]"
+        },
+        {
+          "name": "vision",
+          "type": "text?"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "G1… with text"
+        },
+        {
+          "name": "actors",
+          "type": "project.actor[]",
+          "description": "id, name, description"
+        },
+        {
+          "name": "glossary",
+          "type": "project.glossary_term[]"
+        },
+        {
+          "name": "systems",
+          "type": "project.system[]"
+        },
+        {
+          "name": "tracker",
+          "type": "json?",
+          "description": "issueUrl with {id}"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "limits",
+          "type": "project.limits?",
+          "description": "Size limits of work packages and their parts"
+        }
+      ]
+    },
+    {
+      "id": "work_package",
+      "access": "read",
+      "name": "Work package",
+      "fields": [
+        {
+          "name": "target",
+          "type": "string",
+          "description": "Change id or feature id"
+        },
+        {
+          "name": "entries",
+          "type": "json",
+          "description": "Per entry, without loss: a new one whole, a changed one as exact old and new values with nested properties and order"
+        },
+        {
+          "name": "context",
+          "type": "json",
+          "description": "Objects with fields, calls, code places (source_file, code_refs with component paths), goals with names, tickets"
+        },
+        {
+          "name": "checklist",
+          "type": "json",
+          "description": "Every acceptance criterion of the package with its verify command"
+        },
+        {
+          "name": "issues",
+          "type": "json",
+          "description": "Issues of the change and of its entries"
+        },
+        {
+          "name": "bytes",
+          "type": "int",
+          "description": "Size of the package text as it is returned"
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "access": "read",
+      "name": "Change",
+      "fields": [
+        {
+          "name": "change",
+          "type": "string",
+          "description": "id, e.g. the ticket key"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|removed>"
+        },
+        {
+          "name": "owner",
+          "type": "string?"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "entries",
+          "type": "change.entry[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    }
+  ],
+  "calledBy": [],
+  "workflows": [],
+  "issues": []
+}

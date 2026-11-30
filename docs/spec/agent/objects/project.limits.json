@@ -1,0 +1,68 @@
+{
+  "kind": "business_object",
+  "component": "core",
+  "object": {
+    "id": "project.limits",
+    "name": "Size limits",
+    "description": "Limits of work packages and their parts, each with warn and block; a missing one has its default",
+    "owner": "atai",
+    "lifecycle": "implemented",
+    "kind": "value",
+    "active": true,
+    "fields": [
+      {
+        "name": "package",
+        "type": "json?",
+        "description": "Package"
+      },
+      {
+        "name": "feature",
+        "type": "json?",
+        "description": "Feature"
+      },
+      {
+        "name": "business_object",
+        "type": "json?",
+        "description": "Business object"
+      },
+      {
+        "name": "workflow",
+        "type": "json?",
+        "description": "Workflow"
+      },
+      {
+        "name": "stream",
+        "type": "json?",
+        "description": "Stream"
+      },
+      {
+        "name": "item",
+        "type": "json?",
+        "description": "Item"
+      },
+      {
+        "name": "criteria",
+        "type": "json?",
+        "description": "Number of criteria"
+      },
+      {
+        "name": "chunk",
+        "type": "json?",
+        "description": "Card or diagram file of the agent bundle"
+      },
+      {
+        "name": "manifest",
+        "type": "json?",
+        "description": "Manifest of the agent bundle"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-19",
+      "PRODUCTCREATOR-38"
+    ],
+    "created": "2026-11-30T17:32:29Z",
+    "updated": "2026-11-30T17:32:59Z"
+  },
+  "usedBy": [],
+  "issues": []
+}

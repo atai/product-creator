@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ProjectModel } from '../src/project/model';
 import type { BusinessObject, Change, Feature } from '../src/types';
 import type { CatalogModel } from '../src/validation/model';
-import { buildWorkPackage, packageText } from '../src/spec/work';
-import { CHUNK_BUDGET_BYTES } from '../src/spec/agent';
+import { buildWorkPackage, handOver, handOverText, packageText } from '../src/spec/work';
 
 const project: ProjectModel = {
   id: 'p',
@@ -123,8 +122,13 @@ describe('work package (PRODUCTCREATOR-61, spec.work_package.build)', () => {
     m.changes = [{ data: next, component: 'c-api' }];
     const pkg = buildWorkPackage(project, m, { change: 'SHOP-7' });
     const text = packageText(pkg);
-    expect(pkg.overBudget).toBe(true);
-    expect(pkg.bytes).toBeGreaterThan(CHUNK_BUDGET_BYTES);
+    // the builder never cuts, whatever the size; the 5000-byte texts are items above block (4000): handed over, it is no-go
+    expect(pkg.bytes).toBeGreaterThan(30_000);
+    const hand = handOver(project, m, { change: 'SHOP-7' });
+    expect(hand.size.verdict).toBe('no-go');
+    expect(hand.package).toBeUndefined();
+    expect(hand.size.parts.some((p) => p.part === 'item' && p.level === 'no-go')).toBe(true);
+    expect(handOverText(hand)).not.toContain('A very long description');
     expect(text).not.toContain('readSeparately');
     expect(pkg.context.objects[0].fields).toEqual(big.fields); // every field of the object
     const [feature, workflow, stream] = pkg.entries;

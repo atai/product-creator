@@ -8,7 +8,7 @@ import { ActionLog } from './audit.js';
 import type { McpHost, McpScope, Principal } from './host.js';
 import { z } from 'zod';
 import { IMPLEMENT_DESCRIPTION, IMPLEMENT_PROMPT, implementBrief, SKILL_DESCRIPTION, SKILL_NAME, SKILL_SUMMARY, SKILL_URI, skillText } from './skill.js';
-import { registerTools, workPackage, WRITE_TOOLS } from './tools.js';
+import { noGoMessage, registerTools, workPackage, WRITE_TOOLS } from './tools.js';
 
 export const MCP_PATH = '/mcp';
 /** Headers the relay client sets when it forwards a bot request (honoured only with the in-process relay key) */
@@ -286,9 +286,11 @@ export class McpHttpServer {
       async ({ change, feature, project }) => {
         const entry = { principal: principal.id, scope: principal.scope, userAgent: principal.userAgent, action: `prompt:${IMPLEMENT_PROMPT}`, write: false, args: { change, feature, project } };
         try {
-          const { project: p, pkg } = await workPackage(host, project, { change, feature });
+          const { project: p, handOver } = await workPackage(host, project, { change, feature });
+          // no-go (spec.size.check R4): the prompt is an error, with only the report
+          if (!handOver.package) throw new Error(noGoMessage(change ? `change ${change}` : `feature ${feature}`, handOver.size));
           this.audit.record({ ...entry, outcome: 'ok' });
-          return { description: `Brief: ${pkg.name}`, messages: [{ role: 'user' as const, content: { type: 'text' as const, text: implementBrief(pkg, p) } }] };
+          return { description: `Brief: ${handOver.package.name}`, messages: [{ role: 'user' as const, content: { type: 'text' as const, text: implementBrief(handOver.package, p) } }] };
         } catch (error) {
           this.audit.record({ ...entry, outcome: 'error', message: error instanceof Error ? error.message : String(error) });
           throw error;

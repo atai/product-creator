@@ -127,7 +127,8 @@ as its name and saved in the new format.
 
 ``checks`` (advisory or strict design checks, per-check overrides, see :ref:`design-checks`), ``spec``
 (language, output folder) and ``screenshots`` (how screenshots of the UI are captured) configure
-the generated specification, see :doc:`spec`.
+the generated specification, see :doc:`spec`. ``limits`` (warn and block of work packages and their parts,
+edited in *Edit project* by people only, never through MCP) are described in :ref:`size-limits`.
 
 The product context is the first part of a generated spec: why the product exists, what it aims at,
 who uses it and the words it uses. Goal ids, actor ids, system ids and glossary terms must be unique (a

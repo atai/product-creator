@@ -390,3 +390,73 @@ describe('the entry as it is written', () => {
     expect(text).not.toContain('childObjects');
   });
 });
+
+describe('sizes of a planned change (spec.size.check R5, A2, A3)', () => {
+  const plan = async (id: string, extra: Record<string, unknown>) => [await proposal(id, extra)];
+  const requirements = (n: number, text: string) => Array.from({ length: n }, (_, i) => ({ id: `R${i + 1}`, text: `${text} ${i}` }));
+
+  it('validate_plan, apply_plan and the stored change give the same report, also for a small plan into a large change', async () => {
+    // a large change first: about 40 KB of requirements, above warn of the package (30000)
+    const large = await post('/api/apply-plan', { change: 'PRJ-60', changes: await plan('orders.order.create', { requirements: requirements(40, 'x'.repeat(900)) }) });
+    expect(large.status).toBe(200);
+    const stored = (await get('/api/change?id=PRJ-60')) as { size: { verdict: string; bytes: number; parts: unknown[] } };
+    expect(stored.size.verdict).toBe('warn');
+    // a small plan into it: the report is the one of the whole change
+    const small = await plan('orders.order.notify', { description: 'Tells the buyer' });
+    const checked = (await post('/api/validate-plan', { change: 'PRJ-60', changes: small })).body as { size: { verdict: string; bytes: number } };
+    expect(checked.size.verdict).toBe('warn');
+    expect(checked.size.bytes).toBeGreaterThan(30_000);
+    const applied = await post('/api/apply-plan', { change: 'PRJ-60', changes: small });
+    expect(applied.status).toBe(200);
+    const written = (await get('/api/change?id=PRJ-60')) as { size: unknown };
+    expect(applied.body.size).toEqual(checked.size);
+    expect(written.size).toEqual(checked.size);
+    // a plan with no change has no report
+    expect((await post('/api/validate-plan', { changes: small })).body.size).toBeUndefined();
+  });
+
+  it('a no-go draft is written, and the report says what is over; the change page data and the hand-over agree', async () => {
+    updateProject(root, { limits: { item: { warn: 100, block: 500 } } });
+    const applied = await post('/api/apply-plan', { change: 'PRJ-61', changes: await plan('orders.order.create', { requirements: [{ id: 'R1', text: 'y'.repeat(900) }] }) });
+    expect(applied.status).toBe(200);
+    expect(applied.body.size).toMatchObject({ verdict: 'no-go', parts: [expect.objectContaining({ part: 'item', what: 'feature orders.order.create, requirements R1', level: 'no-go', block: 500 })] });
+    expect(fs.existsSync(path.join(catalog, 'changes/PRJ-61.yml'))).toBe(true);
+    const page = (await get('/api/change?id=PRJ-61')) as { size: unknown; change: { entries: unknown[] } };
+    expect(page.size).toEqual(applied.body.size);
+    expect(page.change.entries).toHaveLength(1); // reading the change is not a hand-over: the plan is there to fix
+    const id = (await getStorage()).getAllProjects()[0].id;
+    // the work cannot be handed over
+    const work = await dispatch(new Request(`http://pc.local/api/work-package?project=${id}&change=PRJ-61`));
+    expect(work.status).toBe(409);
+    const body = (await work.json()) as Record<string, unknown>;
+    expect(Object.keys(body).sort()).toEqual(['code', 'error', 'size', 'target']);
+    expect(JSON.stringify(body)).not.toContain('yyyyyyyy');
+    // the limit is raised in the file: it works at once, without a restart
+    updateProject(root, { limits: { item: { warn: 100, block: 5000 } } });
+    const again = await dispatch(new Request(`http://pc.local/api/work-package?project=${id}&change=PRJ-61`));
+    expect(again.status).toBe(200);
+    expect(((await again.json()) as { entries: unknown[]; size: { verdict: string } }).size.verdict).toBe('warn');
+  });
+
+  it('a plan with a change that cannot be handed over for another reason: an invalid limit is no-go in every report', async () => {
+    fs.appendFileSync(path.join(root, PROJECT_FILE), 'limits:\n  package:\n    warn: many\n');
+    const checked = (await post('/api/validate-plan', { change: 'PRJ-62', changes: await plan('orders.order.create', { description: 'x' }) })).body as { size: { verdict: string; invalid: { path: string }[] } };
+    expect(checked.size).toMatchObject({ verdict: 'no-go', invalid: [expect.objectContaining({ path: 'package.warn' })] });
+  });
+});
+
+describe('an added or removed value of a plain list is shown once (catalog.change.review R7)', () => {
+  it('the key is shown only where it says something the text does not', async () => {
+    const { itemText } = await import('../src/change/diff');
+    const d = entryDiff({ tickets: ['A-1'], requirements: [{ id: 'R1', text: 'one' }] }, { tickets: ['A-1', 'PRODUCTCREATOR-19'], requirements: [{ id: 'R1', text: 'one' }, { id: 'R2', text: 'two', priority: 'must' }] });
+    expect(d.added.map((x) => [x.field, x.key])).toEqual([['tickets', 'PRODUCTCREATOR-19'], ['requirements', 'R2']]);
+    expect(itemText(d.added[0])).toEqual({ text: 'PRODUCTCREATOR-19' });
+    expect(itemText(d.added[1])).toEqual({ key: 'R2', text: 'two\npriority: must' });
+    const r = entryDiff({ emits: ['a.b', 'c.d'], fields: [{ name: 'total', type: 'int' }] }, { emits: ['a.b'], fields: [] });
+    expect(r.removed.map((x) => itemText(x))).toEqual([{ text: 'c.d' }, { key: 'total', text: 'type: int' }]);
+    // a key that differs from the value stays; nothing is lost
+    expect(itemText({ key: 'K', value: 'text' })).toEqual({ key: 'K', text: 'text' });
+    expect(itemText({ value: 'whole' })).toEqual({ text: 'whole' });
+    expect(itemText({ key: '7', value: 7 })).toEqual({ text: '7' });
+  });
+});

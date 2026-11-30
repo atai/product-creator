@@ -4,7 +4,7 @@
 
 *Сгенерировано из каталога Product Creator. Не редактируйте этот файл: измените каталог и сгенерируйте заново.*
 
-*326 текст(ов) ещё не переведены и показаны на основном языке (en), с пометкой EN.*
+*292 текст(ов) ещё не переведены и показаны на основном языке (en), с пометкой EN.*
 
 ## Содержание
 
@@ -28,13 +28,13 @@ Product Creator хранит логику продукта (фичи, данны
 ### Цели
 
 - **G1 Ошибки видны сразу** — Ошибки планирования и проектирования видны людям и агентам сразу, как только они записаны: в редакторе, через MCP и в CI
-  *Служат:* Проблемы каталога (`catalog.problems.show`), Несвязанные фичи (`catalog.unlinked.show`), Check plans through MCP [EN] (`mcp.plan.check`), Проверка готовности документа (`spec.document.check`), Проверка актуальности записанного ТЗ (`spec.output.check`), Lint the catalog from a terminal and CI [EN] (`validation.catalog.lint`), Проверка изменений (`validation.change.check`), Check the design, strictness by lifecycle [EN] (`validation.design.check`), Find duplicates before creating [EN] (`validation.duplicates.find`), Поиск несвязанных фич и непрочитанных объектов (`validation.link.check`), Validate the catalog [EN] (`validation.model.validate`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`)
+  *Служат:* Проблемы каталога (`catalog.problems.show`), Несвязанные фичи (`catalog.unlinked.show`), Check plans through MCP [EN] (`mcp.plan.check`), Проверка готовности документа (`spec.document.check`), Проверка актуальности записанного ТЗ (`spec.output.check`), Проверка размеров и решение go или no-go (`spec.size.check`), Lint the catalog from a terminal and CI [EN] (`validation.catalog.lint`), Проверка изменений (`validation.change.check`), Check the design, strictness by lifecycle [EN] (`validation.design.check`), Find duplicates before creating [EN] (`validation.duplicates.find`), Поиск несвязанных фич и непрочитанных объектов (`validation.link.check`), Validate the catalog [EN] (`validation.model.validate`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`)
 - **G2 Одна модель — два ТЗ** — ТЗ для людей и для агентов строятся из одной модели и никогда не пишутся дважды
   *Служат:* Данные через объекты (`catalog.dataflow.show`), Построение данных схемы (`catalog.diagram.build`), Схема каталога в режимах (`catalog.diagram.show`), Создание и изменение фичи (`catalog.feature.edit`), События и потоки (`catalog.flow.show`), Вызовы и workflow (`catalog.graph.show`), Матрица «сущность × действие» (`catalog.matrix.show`), Create and edit a business object [EN] (`catalog.object.edit`), Create and edit a stream [EN] (`catalog.stream.edit`), Перевод содержимого каталога (`catalog.translation.edit`), Создание и изменение процесса (`catalog.workflow.edit`), Изменение контекста продукта (`project.context.edit`), Generate the agent spec bundle [EN] (`spec.bundle.generate`), Изменения в ТЗ (`spec.change.render`), Схемы в ТЗ (`spec.diagram.render`), Деление схем на обзор и подробные (`spec.diagram.split`), Проверка готовности документа (`spec.document.check`), Сборка документа из блоков (`spec.document.compose`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Вёрстка документа для печати (`spec.document.layout`), Просмотр документа (`spec.document.preview`), ТЗ для людей (`spec.document.render`), Проверка актуальности записанного ТЗ (`spec.output.check`), Профили документов (`spec.profile.resolve`), Выбор скоупа ТЗ (`spec.scope.select`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`)
 - **G3 Фичи прослеживаются** — Каждая фича прослеживается до кода, задач и тестов
   *Служат:* Реализация изменения (`catalog.change.apply`), Показ дат добавления и изменения (`catalog.entry_date.show`), Простановка дат добавления и изменения (`catalog.entry.stamp`), Создание и изменение фичи (`catalog.feature.edit`), Generate OpenAPI specs [EN] (`interfaces.openapi.generate`), List interface operations [EN] (`interfaces.operation.list`), Link code to features [EN] (`sync.code.link`), Import business objects from Prisma [EN] (`sync.schema.import`), Show what a change affects [EN] (`validation.change.impact`)
 - **G4 Агенты меняют каталог безопасно** — Агенты безопасно планируют и меняют каталог через MCP
-  *Служат:* Реализация изменения (`catalog.change.apply`), Планирование изменения существующих записей (`catalog.change.plan`), Просмотр и согласование изменения (`catalog.change.review`), Log agent actions [EN] (`mcp.actions.log`), Read the catalog through MCP [EN] (`mcp.catalog.read`), Write the catalog through MCP [EN] (`mcp.catalog.write`), Работа с изменениями через MCP (`mcp.change.manage`), Reach the app remotely through the relay [EN] (`mcp.relay.connect`), Serve MCP to local agents [EN] (`mcp.server.serve`), Дать агентам метод работы с Product Creator (`mcp.skill.serve`), Выбор скоупа ТЗ (`spec.scope.select`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`), Link code to features [EN] (`sync.code.link`), Проверка изменений (`validation.change.check`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`), потоки: Жизнь изменения каталога (`catalog.change_lifecycle`)
+  *Служат:* Реализация изменения (`catalog.change.apply`), Планирование изменения существующих записей (`catalog.change.plan`), Просмотр и согласование изменения (`catalog.change.review`), Log agent actions [EN] (`mcp.actions.log`), Read the catalog through MCP [EN] (`mcp.catalog.read`), Write the catalog through MCP [EN] (`mcp.catalog.write`), Работа с изменениями через MCP (`mcp.change.manage`), Reach the app remotely through the relay [EN] (`mcp.relay.connect`), Serve MCP to local agents [EN] (`mcp.server.serve`), Дать агентам метод работы с Product Creator (`mcp.skill.serve`), Выбор скоупа ТЗ (`spec.scope.select`), Проверка размеров и решение go или no-go (`spec.size.check`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`), Link code to features [EN] (`sync.code.link`), Проверка изменений (`validation.change.check`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`), потоки: Жизнь изменения каталога (`catalog.change_lifecycle`)
 - **G5 С каталогом удобно работать в приложении без агента** — Люди планируют, просматривают и согласуют каталог в приложении без агента: навигация, формы, состояние экранов, изменения
   *Служат:* Отправка ошибок приложения в GlitchTip (`app.error.report`), Переходить между страницами (`app.page.navigate`), Восстанавливать состояние экранов (`app.screen_state.restore`), Edit the app settings [EN] (`app.settings.edit`), Update the app [EN] (`app.update.install`), Просмотр и согласование изменения (`catalog.change.review`), Move functions/ folders to features/ [EN] (`project.catalog.migrate`), Изменение проектов, сервисов и библиотек (`project.component.edit`), Import services and libraries on first open [EN] (`project.layout.import`), Open projects [EN] (`project.workspace.open`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Просмотр документа (`spec.document.preview`), потоки: От ошибки до исправленного релиза (`app.error_lifecycle`)
 
@@ -133,7 +133,7 @@ flowchart TB
 
 *Скруглённый: фича · шестиугольник: внешняя система · параллелограмм: сервис · флажок: событие, которое никто не отправляет или не получает · стрелка: событие · пунктирная линия: работа этапа потока · пунктирная рамка: черновик · красный: есть проблемы*
 
-*Фич не на схеме: 56 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
+*Фич не на схеме: 57 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
 
 ### Глоссарий
 
@@ -1212,9 +1212,7 @@ Opens one or several project folders: from the command line, from the current fo
 
 #### Generate the agent spec bundle [EN] (`spec.bundle.generate`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-11-30 12:16 UTC · Задачи: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
-
-*Ожидающее изменение: [PRODUCTCREATOR-19-gate](#productcreator-19-gate-лимиты-go-и-no-go-для-рабочих-пакетов-и-их-частей)*
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-11-30 17:32 UTC · Задачи: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
 
 Manifest and small chunks per feature, component and interface group, with ids, contracts, objects, acceptance with verify and code anchors. [EN]
 
@@ -1230,8 +1228,8 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 - **R4** Фрагменты записей содержат created и updated
 - **R5** Пакет для агента: фрагменты фич и потоков содержат их цели с названиями (фича — и цели своих потоков); манифест перечисляет цели с тем, что им служит
 - **R6** Фрагменты для агента — только на основном языке: переводы (i18n) не входят ни во фрагменты, ни в манифест
-- **R7** Каждый фрагмент укладывается в 16 КБ, манифест — в 64 КБ; фрагмент или манифест сверх бюджета отмечается в манифесте (overBudget) и сообщается хосту
-- **R8** Пакет для агента по каталогу самого репозитория строится в тестах: фрагмент или манифест сверх бюджета валит сборку
+- **R7** Файлы пакета измеряются как JSON без отступов по лимитам spec.size.check: файлы карточек и схем — по chunk, файлы changes — по пакету и его частям, манифест — по manifest. Сами файлы остаются с отступами. Выше warn файл отмечен в манифесте (overBudget), выше block о нём ещё и сообщается приложению
+- **R8** Тесты собирают пакет для агентов по каталогу этого репозитория в текущем виде и с реализованными утверждёнными changes: файл выше своего лимита block проваливает сборку, файлы выше warn перечисляются
 - **R9** В пакете по скоупу есть только части отобранных записей и их контекста, а в манифесте указан скоуп; ограничения размера действуют и для него
 
 **Критерии приёмки**
@@ -1242,15 +1240,16 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 - **A4** (покрывает R4): Фрагмент фичи содержит created и updated
 - **A5** (покрывает R5): Фрагмент фичи содержит goals [{id, name}], а манифест — G1 с её фичами и потоками
 - **A6** (покрывает R6): Фрагмент переведённой фичи не содержит i18n
-- **A7** (покрывает R7): Фрагмент сверх бюджета отмечен и один раз сообщён обработчику проблем с видом, размером и бюджетом
-- **A8** (покрывает R8): Тест строит пакет для агента по этому репозиторию и не находит фрагментов и манифеста сверх бюджета
+- **A7** (покрывает R7): Файл ровно на warn не отмечен, на байт больше — отмечен; на байт выше block о нём ещё и один раз сообщается с видом, размером и лимитом. Это верно для chunk, пакета и манифеста, для лимитов по умолчанию и лимитов проекта и не зависит от отступов
+- **A8** (покрывает R8): Для каталога в текущем виде и с реализованными утверждёнными changes ни один файл пакета не выше block; файл, который в тестовых данных сделан больше block, эту проверку проваливает
 - **A9** (покрывает R9): В пакете одного компонента есть части его записей и их контекста и нет других, в манифесте указан скоуп, а часть больше допустимого размера отмечена
 
 **Решения**
 
 - ~~**D1** One bundle per project: every live feature, object and workflow [EN] — Answers Q1. Scoped bundles (component, release by tickets) are PRODUCTCREATOR-38 [EN] (2026-11-28)~~ *(заменено)*
-- **D2** Chunk budget 16 KB; a larger chunk is flagged overBudget in the manifest [EN] — Answers Q2. An agent loads one chunk per task; the flag shows entries to split [EN] (2026-11-28)
+- ~~**D2** Chunk budget 16 KB; a larger chunk is flagged overBudget in the manifest [EN] — Answers Q2. An agent loads one chunk per task; the flag shows entries to split [EN] (2026-11-28)~~ *(заменено)*
 - **D3** Пакет содержит весь проект или запрошенный скоуп — Заменяет D1. Агентам и релизам нужна часть большого продукта; без скоупа пакет остаётся прежним (PRODUCTCREATOR-38) (2026-11-30)
+- **D4** Файлы пакета измеряются как JSON без отступов, у них свои лимиты и широкий block — Заменяет D2. Заметную часть размера давали отступы и поля объектов: после change 19 четыре файла были больше 16000 байт, а без отступов самый большой занимает 13,1 КБ при всех реализованных утверждённых changes (2026-11-30)
 
 **Бизнес-объекты:** `stream` (чтение), `project` (чтение)
 
@@ -1428,6 +1427,38 @@ product-creator spec --check сравнивает ТЗ в репозитории
 - **D2** ТЗ по скоупам лежат в <output>/scopes — Полное ТЗ остаётся там, где его ждут ссылки и инструменты, а его запись не должна удалять части (2026-11-30)
 
 **Бизнес-объекты:** `scope` (запись), `project` (запись), `feature` (чтение), `business_object` (чтение), `workflow` (чтение), `stream` (чтение), `change` (чтение)
+
+#### Проверка размеров и решение go или no-go (`spec.size.check`)
+
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 17:32 UTC · изменено 2026-11-30 17:32 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+Измеряет рабочий пакет и его части. Решение — go, warn или no-go; при no-go передать работу нельзя.
+
+**Участники:** Владелец продукта, ИИ-агент
+
+**Служит целям:** G1 Ошибки видны сразу, G4 Агенты меняют каталог безопасно
+
+**Требования**
+
+- **R1** Размер — байты UTF-8 в JSON без отступов. Измеряются пакет; каждая запланированная запись (фича, бизнес-объект, процесс, поток) целиком, без переводов и дат хранилища; каждый пункт с id или названием внутри неё (требование, критерий, решение, этап, поле, …) и число проверяемых критериев. Ради лимита ничего не обрезается
+- **R2** У каждого лимита есть warn и block. До warn включительно — go, выше — warn, выше block — no-go; решает худшая часть. По умолчанию warn / block: пакет 30000 / 200000; фича и поток 8000 / 40000; бизнес-объект и процесс 4000 / 20000; пункт 800 / 4000; критерии 30 / 200; chunk (файл карточки или схемы в пакете для агентов) 16000 / 64000; манифест 64000 / 200000
+- **R3** В отчёте есть решение и каждая часть сверх лимита: что это, её размер, лимит и что разделить. package_incomplete — всегда no-go
+- **R4** При no-go работу не передать никаким способом: промпт implement возвращает ошибку, а get_work_package, /api/work-package и файл change в ТЗ содержат только отчёт, и для change, и для фичи. Обойти это нельзя
+- **R5** validate_plan и apply_plan с change возвращают отчёт по всему запланированному change, такой же, как после записи; no-go не мешает записать черновик. Страница change показывает отчёт рядом с кнопкой «Утвердить», а при no-go сообщает, что работу нельзя будет передать
+- **R6** limits в product-creator.yml меняет любое значение, для остальных действуют значения по умолчанию; править можно в форме проекта. Значения — целые положительные числа, warn не больше block. Неверное значение даёт no-go и указано в отчёте, значение по умолчанию вместо него не берётся. Изменение действует сразу. get_project показывает действующие лимиты и какие из них заданы в проекте; через MCP их изменить нельзя
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R2, R3): Для каждого лимита, вида и вложенного пункта значения на warn, на block и на единицу больше дают верные решение и отчёт, в том числе для кириллицы; небольшой пакет с одной частью выше block и неполный пакет дают no-go
+- **A2** (покрывает R4): При no-go ни один способ получить работу по change или фиче не возвращает содержание плана; после повышения лимита в файле или уменьшения части все работают без перезапуска
+- **A3** (покрывает R5): Отчёты validate_plan, apply_plan и записанного change совпадают, в том числе для небольшого плана в большой change; черновик с no-go записан; страница показывает warn и no-go рядом с «Утвердить»
+- **A4** (покрывает R6): Частичные настройки, все виды неверных значений и другие правки проекта работают по правилам; форма сохраняет лимит; get_project его показывает; update_project с limits отклоняется
+
+**Решения**
+
+- **D1** Пороги block широкие, и меняют их только люди — Замеры: самая большая фича 7,6 КБ, пункт 0,6 КБ, пакет 19 и 38 — 90 КБ, 47 критериев. Преграда, которую агент может снять сам, не работает. Пороги настраиваются для проекта по опыту (2026-11-30)
+
+**Бизнес-объекты:** `size_report` (чтение), `project` (запись), `work_package` (чтение), `change` (чтение)
 
 #### Собрать рабочий пакет изменения или фичи (`spec.work_package.build`)
 
@@ -1769,67 +1800,72 @@ flowchart TB
   n21("Проверка актуальности записанного ТЗ")
   n22("Профили документов")
   n23("Выбор скоупа ТЗ")
-  n24("Link code to features [EN]")
-  n25[("Business object [EN] (26)")]
-  n26[("Изменение (12)")]
-  n27[("Документ (8)")]
-  n28[("Feature [EN] (30)")]
-  n29[("Project [EN] (19)")]
-  n30[("Поток (22)")]
-  n31[("Workflow [EN] (24)")]
-  n32[("Action log entry [EN]")]
-  n33[("Бренд")]
-  n34[("Code link [EN]")]
-  n35[("Component [EN]")]
-  n36[("Блок документа")]
-  n37[("Замечание к документу")]
-  n38[("Interface operation [EN]")]
-  n39[("MCP settings [EN]")]
-  n40[("Сторона")]
-  n41[("Скоуп ТЗ")]
-  n42[("Состояние экрана")]
-  n43[("Validation issue [EN]")]
-  n32 -.-> n2
-  n33 -.-> n16
-  n33 -.-> n19
-  n34 -.-> n24
-  n35 -.-> n7
-  n36 -.-> n14
-  n36 -.-> n15
-  n36 -.-> n16
-  n36 -.-> n18
-  n36 -.-> n19
-  n36 -.-> n20
+  n24("Проверка размеров и решение go или no-go")
+  n25("Link code to features [EN]")
+  n26[("Business object [EN] (26)")]
+  n27[("Изменение (13)")]
+  n28[("Документ (8)")]
+  n29[("Feature [EN] (30)")]
+  n30[("Project [EN] (20)")]
+  n31[("Поток (22)")]
+  n32[("Workflow [EN] (24)")]
+  n33[("Action log entry [EN]")]
+  n34[("Бренд")]
+  n35[("Code link [EN]")]
+  n36[("Component [EN]")]
+  n37[("Блок документа")]
+  n38[("Замечание к документу")]
+  n39[("Interface operation [EN]")]
+  n40[("MCP settings [EN]")]
+  n41[("Сторона")]
+  n42[("Скоуп ТЗ")]
+  n43[("Состояние экрана")]
+  n44[("Отчёт о размерах")]
+  n45[("Validation issue [EN]")]
+  n46[("Рабочий пакет")]
+  n33 -.-> n2
+  n34 -.-> n16
+  n34 -.-> n19
+  n35 -.-> n25
+  n36 -.-> n7
+  n37 -.-> n14
   n37 -.-> n15
+  n37 -.-> n16
   n37 -.-> n18
   n37 -.-> n19
   n37 -.-> n20
-  n38 -.-> n8
-  n39 -.-> n10
-  n39 -.-> n11
-  n40 -.-> n15
-  n40 -.-> n16
+  n38 -.-> n15
+  n38 -.-> n18
+  n38 -.-> n19
+  n38 -.-> n20
+  n39 -.-> n8
+  n40 -.-> n10
+  n40 -.-> n11
   n41 -.-> n15
-  n41 -.-> n17
-  n41 -.-> n21
-  n41 -.-> n22
-  n42 -.-> n1
-  n43 -.-> n3
-  n43 -.-> n4
-  n43 -.-> n5
-  n43 -.-> n6
-  n43 -.-> n15
-  n1 ==> n42
-  n2 ==> n39
-  n9 ==> n32
-  n12 ==> n35
-  n13 ==> n35
-  n17 ==> n33
-  n17 ==> n40
-  n23 ==> n41
-  n24 ==> n34
+  n41 -.-> n16
+  n42 -.-> n15
+  n42 -.-> n17
+  n42 -.-> n21
+  n42 -.-> n22
+  n43 -.-> n1
+  n44 -.-> n24
+  n45 -.-> n3
+  n45 -.-> n4
+  n45 -.-> n5
+  n45 -.-> n6
+  n45 -.-> n15
+  n46 -.-> n24
+  n1 ==> n43
+  n2 ==> n40
+  n9 ==> n33
+  n12 ==> n36
+  n13 ==> n36
+  n17 ==> n34
+  n17 ==> n41
+  n23 ==> n42
+  n25 ==> n35
   classDef draft stroke-dasharray: 4 3
-  class n14,n15,n16,n17,n18,n19,n20,n22,n27,n33,n36,n37,n40 draft
+  class n14,n15,n16,n17,n18,n19,n20,n22,n28,n34,n37,n38,n41 draft
 ```
 
 *Толстая стрелка: фича пишет объект · пунктирная: фича его читает · (n): объект, который используют n фич, свёрнут*
@@ -1924,7 +1960,7 @@ A field of a business object [EN]
 | created | `datetime?` | when the entry was added (set by the storage) [EN] |
 | updated | `datetime?` | when its content last changed (set by the storage) [EN] |
 
-**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (запись), Просмотр и согласование изменения (запись), Простановка дат добавления и изменения (запись), Работа с изменениями через MCP (запись), Изменения в ТЗ (чтение), Проверка готовности документа (чтение), Сборка документа из блоков (чтение), Проверка актуальности записанного ТЗ (чтение), Профили документов (чтение), Выбор скоупа ТЗ (чтение), Проверка изменений (чтение)
+**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (запись), Просмотр и согласование изменения (запись), Простановка дат добавления и изменения (запись), Работа с изменениями через MCP (запись), Изменения в ТЗ (чтение), Проверка готовности документа (чтение), Сборка документа из блоков (чтение), Проверка актуальности записанного ТЗ (чтение), Профили документов (чтение), Выбор скоупа ТЗ (чтение), Проверка размеров и решение go или no-go (чтение), Проверка изменений (чтение)
 
 ### Изменяемая запись (`change.entry`)
 
@@ -2316,9 +2352,9 @@ settings.json in the app data folder [EN]
 
 ### Project [EN] (`project`)
 
-*реализовано* · хранимая сущность · Компонент: Core package
+*реализовано* · хранимая сущность · Компонент: Core package · добавлено 2026-11-30 17:32 UTC
 
-*Ожидающее изменение: [PRODUCTCREATOR-19-gate](#productcreator-19-gate-лимиты-go-и-no-go-для-рабочих-пакетов-и-их-частей)*
+Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
 
 A repository opened in Product Creator; product-creator.yml at its root [EN]
 
@@ -2337,8 +2373,9 @@ A repository opened in Product Creator; product-creator.yml at its root [EN]
 | systems | `project.system[]` — Внешняя система |  |
 | tracker | `json?` | issueUrl with {id} [EN] |
 | i18n | `translation[]` — Перевод |  |
+| limits | `project.limits?` — Лимиты размера | Лимиты размера рабочих пакетов и их частей |
 
-**Используется в:** Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), События и потоки (чтение), Create and edit a stream [EN] (чтение), Перевод содержимого каталога (запись), Изменение проектов, сервисов и библиотек (запись), Изменение контекста продукта (запись), Import services and libraries on first open [EN] (запись), Open projects [EN] (чтение), Generate the agent spec bundle [EN] (чтение), Схемы в ТЗ (чтение), Деление схем на обзор и подробные (чтение), Сборка документа из блоков (чтение), Настройка документов, сторон и брендов (чтение), ТЗ для людей (чтение), Проверка актуальности записанного ТЗ (чтение), Выбор скоупа ТЗ (запись), Поиск несвязанных фич и непрочитанных объектов (чтение)
+**Используется в:** Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), События и потоки (чтение), Create and edit a stream [EN] (чтение), Перевод содержимого каталога (запись), Изменение проектов, сервисов и библиотек (запись), Изменение контекста продукта (запись), Import services and libraries on first open [EN] (запись), Open projects [EN] (чтение), Generate the agent spec bundle [EN] (чтение), Схемы в ТЗ (чтение), Деление схем на обзор и подробные (чтение), Сборка документа из блоков (чтение), Настройка документов, сторон и брендов (чтение), ТЗ для людей (чтение), Проверка актуальности записанного ТЗ (чтение), Выбор скоупа ТЗ (запись), Проверка размеров и решение go или no-go (запись), Поиск несвязанных фич и непрочитанных объектов (чтение)
 
 ### Actor [EN] (`project.actor`)
 
@@ -2377,6 +2414,26 @@ A word of the product and what it means [EN]
 | name | `string` |  |
 | description | `text?` |  |
 | text *(устарело, используйте name)* | `text?` | Прежний формат: читается как название |
+
+### Лимиты размера (`project.limits`)
+
+*реализовано* · объект-значение (часть других объектов, отдельно не хранится) · Компонент: Core package · добавлено 2026-11-30 17:32 UTC · изменено 2026-11-30 17:32 UTC
+
+Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+Лимиты рабочих пакетов и их частей, у каждого warn и block; если лимит не задан, действует значение по умолчанию
+
+| Поле | Тип | Описание |
+| --- | --- | --- |
+| package | `json?` | Пакет |
+| feature | `json?` | Фича |
+| business_object | `json?` | Бизнес-объект |
+| workflow | `json?` | Процесс |
+| stream | `json?` | Поток |
+| item | `json?` | Пункт |
+| criteria | `json?` | Число критериев |
+| chunk | `json?` | Файл карточки или схемы в пакете для агентов |
+| manifest | `json?` | Манифест пакета для агентов |
 
 ### Внешняя система (`project.system`)
 
@@ -2427,6 +2484,24 @@ screen-state.json в папке данных приложения: настро�
 | usedAt | `datetime` | Когда проект открывался последний раз; состояние проектов, не открывавшихся 90 дней, удаляется |
 
 **Используется в:** Восстанавливать состояние экранов (чтение), Восстанавливать состояние экранов (запись)
+
+### Отчёт о размерах (`size_report`)
+
+*реализовано* · вычисляемый (не хранится) · Компонент: Core package · добавлено 2026-11-30 17:32 UTC · изменено 2026-11-30 17:32 UTC
+
+**Вычисляется в:** Проверка размеров и решение go или no-go (`spec.size.check`)
+
+Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+Размеры запланированного change или фичи относительно лимитов
+
+| Поле | Тип | Описание |
+| --- | --- | --- |
+| verdict | `string` | go, warn или no-go |
+| parts | `json` | Части сверх лимита: размер, лимит и совет |
+| bytes | `int` | Размер пакета |
+
+**Используется в:** Проверка размеров и решение go или no-go (чтение)
 
 ### Поток (`stream`)
 
@@ -2534,6 +2609,8 @@ A problem of the model found by validation (not stored; computed) [EN]
 | checklist | `json` | Все критерии приёмки пакета с командой verify |
 | issues | `json` | Проблемы изменения и его записей |
 | bytes | `int` | Размер текста пакета в том виде, в каком он выдаётся |
+
+**Используется в:** Проверка размеров и решение go или no-go (чтение)
 
 ### Workflow [EN] (`workflow`)
 
@@ -2734,135 +2811,9 @@ flowchart TB
 
 *Запланированные изменения существующих и новых записей: разделы выше показывают текущее состояние, пока изменение не реализовано.*
 
-### PRODUCTCREATOR-19-gate: Лимиты go и no-go для рабочих пакетов и их частей
-
-*согласовано* · Компонент: Core package · добавлено 2026-11-30 11:03 UTC · изменено 2026-11-30 16:36 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
-
-Второй change, после PRODUCTCREATOR-19-complete, до документов для печати. После него тест бюджета снова проходит. Обновить руководства.
-
-**Фича Проверка размеров и решение go или no-go** (`spec.size.check`) — новая запись
-
-Измеряет рабочий пакет и его части. Решение — go, warn или no-go; при no-go передать работу нельзя.
-
-- `bounded_context` spec
-- `entity` size
-- `action` check
-- `owner` atai
-- `lifecycle` draft
-- `objects` **size_report** access: read
-- `objects` **project** access: write
-- `objects` **work_package** access: read
-- `objects` **change** access: read
-- `actors` product_owner, ai_agent
-- `goals` G1, G4
-- `requirements` **R1** Размер — байты UTF-8 в JSON без отступов. Измеряются пакет; каждая запланированная запись (фича, бизнес-объект, процесс, поток) целиком, без переводов и дат хранилища; каждый пункт с id или названием внутри неё (требование, критерий, решение, этап, поле, …) и число проверяемых критериев. Ради лимита ничего не обрезается
-  priority: must
-- `requirements` **R2** У каждого лимита есть warn и block. До warn включительно — go, выше — warn, выше block — no-go; решает худшая часть. По умолчанию warn / block: пакет 30000 / 200000; фича и поток 8000 / 40000; бизнес-объект и процесс 4000 / 20000; пункт 800 / 4000; критерии 30 / 200; chunk (файл карточки или схемы в пакете для агентов) 16000 / 64000; манифест 64000 / 200000
-  priority: must
-- `requirements` **R3** В отчёте есть решение и каждая часть сверх лимита: что это, её размер, лимит и что разделить. package_incomplete — всегда no-go
-  priority: must
-- `requirements` **R4** При no-go работу не передать никаким способом: промпт implement возвращает ошибку, а get_work_package, /api/work-package и файл change в ТЗ содержат только отчёт, и для change, и для фичи. Обойти это нельзя
-  priority: must
-- `requirements` **R5** validate_plan и apply_plan с change возвращают отчёт по всему запланированному change, такой же, как после записи; no-go не мешает записать черновик. Страница change показывает отчёт рядом с кнопкой «Утвердить», а при no-go сообщает, что работу нельзя будет передать
-  priority: must
-- `requirements` **R6** limits в product-creator.yml меняет любое значение, для остальных действуют значения по умолчанию; править можно в форме проекта. Значения — целые положительные числа, warn не больше block. Неверное значение даёт no-go и указано в отчёте, значение по умолчанию вместо него не берётся. Изменение действует сразу. get_project показывает действующие лимиты и какие из них заданы в проекте; через MCP их изменить нельзя
-  priority: must
-- `acceptance` **A1** Для каждого лимита, вида и вложенного пункта значения на warn, на block и на единицу больше дают верные решение и отчёт, в том числе для кириллицы; небольшой пакет с одной частью выше block и неполный пакет дают no-go
-  covers: R1, R2, R3
-- `acceptance` **A2** При no-go ни один способ получить работу по change или фиче не возвращает содержание плана; после повышения лимита в файле или уменьшения части все работают без перезапуска
-  covers: R4
-- `acceptance` **A3** Отчёты validate_plan, apply_plan и записанного change совпадают, в том числе для небольшого плана в большой change; черновик с no-go записан; страница показывает warn и no-go рядом с «Утвердить»
-  covers: R5
-- `acceptance` **A4** Частичные настройки, все виды неверных значений и другие правки проекта работают по правилам; форма сохраняет лимит; get_project его показывает; update_project с limits отклоняется
-  covers: R6
-- `decisions` **D1** Пороги block широкие, и меняют их только люди
-  reason: Замеры: самая большая фича 7,6 КБ, пункт 0,6 КБ, пакет 19 и 38 — 90 КБ, 47 критериев. Преграда, которую агент может снять сам, не работает. Пороги настраиваются для проекта по опыту
-  date: 2026-11-30
-  status: accepted
-- `tickets` PRODUCTCREATOR-19, PRODUCTCREATOR-38
-
-**Бизнес-объект Лимиты размера** (`project.limits`) — новая запись
-
-Лимиты рабочих пакетов и их частей, у каждого warn и block; если лимит не задан, действует значение по умолчанию
-
-- `owner` atai
-- `lifecycle` draft
-- `kind` value
-- `active` true
-- `fields` **package** type: json?
-  description: Пакет
-- `fields` **feature** type: json?
-  description: Фича
-- `fields` **business_object** type: json?
-  description: Бизнес-объект
-- `fields` **workflow** type: json?
-  description: Процесс
-- `fields` **stream** type: json?
-  description: Поток
-- `fields` **item** type: json?
-  description: Пункт
-- `fields` **criteria** type: json?
-  description: Число критериев
-- `fields` **chunk** type: json?
-  description: Файл карточки или схемы в пакете для агентов
-- `fields` **manifest** type: json?
-  description: Манифест пакета для агентов
-- `tickets` PRODUCTCREATOR-19, PRODUCTCREATOR-38
-
-**Бизнес-объект Отчёт о размерах** (`size_report`) — новая запись
-
-Размеры запланированного change или фичи относительно лимитов
-
-- `owner` atai
-- `lifecycle` draft
-- `kind` computed
-- `computedBy` spec.size.check
-- `active` true
-- `fields` **verdict** type: string
-  description: go, warn или no-go
-- `fields` **parts** type: json
-  description: Части сверх лимита: размер, лимит и совет
-- `fields` **bytes** type: int
-  description: Размер пакета
-- `tickets` PRODUCTCREATOR-19, PRODUCTCREATOR-38
-
-**Бизнес-объект Project [EN]** (`project`) — изменяется
-
-- Добавлено: `fields` **limits** type: project.limits?
-  description: Лимиты размера рабочих пакетов и их частей
-- Добавлено: `tickets` **PRODUCTCREATOR-19** PRODUCTCREATOR-19
-- Добавлено: `tickets` **PRODUCTCREATOR-38** PRODUCTCREATOR-38
-
-**Фича Generate the agent spec bundle [EN]** (`spec.bundle.generate`) — изменяется
-
-- Добавлено: `decisions` **D4** Файлы пакета измеряются как JSON без отступов, у них свои лимиты и широкий block
-  reason: Заменяет D2. Заметную часть размера давали отступы и поля объектов: после change 19 четыре файла были больше 16000 байт, а без отступов самый большой занимает 13,1 КБ при всех реализованных утверждённых changes
-  date: 2026-11-30
-  status: accepted
-- Добавлено: `tickets` **PRODUCTCREATOR-19** PRODUCTCREATOR-19
-- Изменено: `requirements` **R7**: Каждый фрагмент укладывается в 16 КБ, манифест — в 64 КБ; фрагмент или манифест сверх бюджета отмечается в манифесте (overBudget) и сообщается хосту
-  priority: must → Файлы пакета измеряются как JSON без отступов по лимитам spec.size.check: файлы карточек и схем — по chunk, файлы changes — по пакету и его частям, манифест — по manifest. Сами файлы остаются с отступами. Выше warn файл отмечен в манифесте (overBudget), выше block о нём ещё и сообщается приложению
-  priority: must
-- Изменено: `requirements` **R8**: Пакет для агента по каталогу самого репозитория строится в тестах: фрагмент или манифест сверх бюджета валит сборку
-  priority: must → Тесты собирают пакет для агентов по каталогу этого репозитория в текущем виде и с реализованными утверждёнными changes: файл выше своего лимита block проваливает сборку, файлы выше warn перечисляются
-  priority: must
-- Изменено: `acceptance` **A7**: Фрагмент сверх бюджета отмечен и один раз сообщён обработчику проблем с видом, размером и бюджетом
-  covers: R7 → Файл ровно на warn не отмечен, на байт больше — отмечен; на байт выше block о нём ещё и один раз сообщается с видом, размером и лимитом. Это верно для chunk, пакета и манифеста, для лимитов по умолчанию и лимитов проекта и не зависит от отступов
-  covers: R7
-- Изменено: `acceptance` **A8**: Тест строит пакет для агента по этому репозиторию и не находит фрагментов и манифеста сверх бюджета
-  covers: R8 → Для каталога в текущем виде и с реализованными утверждёнными changes ни один файл пакета не выше block; файл, который в тестовых данных сделан больше block, эту проверку проваливает
-  covers: R8
-- Изменено: `decisions` **D2**: Chunk budget 16 KB; a larger chunk is flagged overBudget in the manifest [EN]
-  reason: Answers Q2. An agent loads one chunk per task; the flag shows entries to split [EN]
-  date: 2026-11-28
-  status: accepted → Chunk budget 16 KB; a larger chunk is flagged overBudget in the manifest [EN]
-  reason: Answers Q2. An agent loads one chunk per task; the flag shows entries to split [EN]
-  date: 2026-11-28
-  status: superseded
-
 ### PRODUCTCREATOR-19-skill: Skill: go или no-go, подтверждение чтения брифа, проба плана и результата
 
-*черновик* · Компонент: MCP server package · добавлено 2026-11-30 11:03 UTC · изменено 2026-11-30 16:38 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+*согласовано* · Компонент: MCP server package · добавлено 2026-11-30 11:03 UTC · изменено 2026-11-30 16:41 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
 
 После PRODUCTCREATOR-19-gate. Обновить руководства.
 

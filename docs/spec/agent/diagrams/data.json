@@ -210,6 +210,15 @@
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
     },
     {
+      "id": "feature:spec.size.check",
+      "kind": "feature",
+      "ref": "spec.size.check",
+      "label": "Check sizes and decide go or no-go",
+      "lifecycle": "implemented",
+      "bounded_context": "spec",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
       "id": "feature:sync.code.link",
       "kind": "feature",
       "ref": "sync.code.link",
@@ -234,7 +243,7 @@
       "label": "Change",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 12
+      "count": 13
     },
     {
       "id": "hub:document",
@@ -261,7 +270,7 @@
       "label": "Project",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 19
+      "count": 20
     },
     {
       "id": "hub:stream",
@@ -373,10 +382,26 @@
       "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
     },
     {
+      "id": "object:size_report",
+      "kind": "object",
+      "ref": "size_report",
+      "label": "Size report",
+      "lifecycle": "implemented",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
       "id": "object:validation_issue",
       "kind": "object",
       "ref": "validation_issue",
       "label": "Validation issue",
+      "lifecycle": "implemented",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "object:work_package",
+      "kind": "object",
+      "ref": "work_package",
+      "label": "Work package",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
     }
@@ -533,6 +558,12 @@
       "label": ""
     },
     {
+      "source": "object:size_report",
+      "target": "feature:spec.size.check",
+      "kind": "read",
+      "label": ""
+    },
+    {
       "source": "object:validation_issue",
       "target": "feature:catalog.diagram.build",
       "kind": "read",
@@ -559,6 +590,12 @@
     {
       "source": "object:validation_issue",
       "target": "feature:spec.document.check",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:work_package",
+      "target": "feature:spec.size.check",
       "kind": "read",
       "label": ""
     },

@@ -1,4 +1,5 @@
 import { getStorage } from '../../../storage';
+import { projectOf } from '../../handlers';
 import logger from '../../../logger';
 import { parsePlanChanges } from '../../../validation/plan';
 import { parseChangeTarget, planIntoChange, writeEntries } from '../../../change/write';
@@ -20,7 +21,14 @@ export async function POST(request: Request) {
     const target = parseChangeTarget(body);
     if ('error' in target) return Response.json({ error: target.error }, { status: 400 });
     const storage = await getStorage();
-    const result = target.target ? await planIntoChange(storage, parsed.changes, target.target) : await writeEntries(storage, parsed.changes);
+    let result;
+    if (target.target) {
+      const project = projectOf(storage, typeof (body as { project?: unknown }).project === 'string' ? (body as { project: string }).project : null);
+      if (project instanceof Response) return project;
+      result = await planIntoChange(storage, project, parsed.changes, target.target);
+    } else {
+      result = await writeEntries(storage, parsed.changes);
+    }
     return Response.json(result.body, { status: result.status });
   } catch (error) {
     logger.error('Failed to apply a plan', { error });

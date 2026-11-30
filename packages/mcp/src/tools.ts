@@ -5,7 +5,8 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { ENTRY_KINDS, idOf, KIND_INFO, type EntityKind } from '@pc/core/catalog/kinds';
 import { CONTEXT_LISTS, deleteComponent, mergeProjectPatch, readProject, saveComponent, updateProject, type ComponentInput, type ComponentModel, type ContextListKey, type ProjectModel, type ProjectPatch } from '@pc/core/project/model';
 import { mergePatch } from '@pc/core/utils/merge-patch';
-import type { WorkPackage } from '@pc/core/spec/work';
+import type { HandOver } from '@pc/core/spec/work';
+import { describeReport, limitsView, resolveLimits } from '@pc/core/spec/limits';
 import { catalogSchemas } from '@pc/core/validation/schemas';
 import type { ActionLog } from './audit.js';
 import { compactArgs } from './audit.js';
@@ -287,6 +288,7 @@ const planChangeSchema = z.object({
 type AppOnlyProjectKeys = 'slug' | 'docs' | 'catalogRoot';
 const updateProjectInput = {
   project: projectArg,
+  limits: z.unknown().optional().describe('Refused: the size limits of work packages are changed by a person in the project form of the app, never through MCP (get_project shows them)'),
   name: z.string().optional(),
   description: z.string().optional(),
   vision: z.string().optional(),
@@ -383,11 +385,16 @@ function withComponentFields(project: ProjectModel, base: ComponentInput, fields
 /** Tools that change files; offered only to read-write principals (named in the server instructions for read-only ones) */
 export const WRITE_TOOLS = ['apply_plan', 'implement_change', 'set_change_lifecycle', 'update_project', 'create_component', 'update_component', 'delete_component', 'capture_screens', 'create_catalog_entry', 'update_catalog_entry', 'sync_code_apply', 'sync_schema_apply', 'generate_openapi'] as const;
 
+/** The text of a no-go: what is over and what to split; it never has plan content */
+export const noGoMessage = (what: string, size: HandOver['size']): string =>
+  `no-go: the work of ${what} cannot be handed over because the plan is too large or not valid. Split the plan into smaller changes or entries; the limits are changed by a person in the project form, not through MCP.\n${describeReport(size)}`;
+
 /**
- * The work package of a change or a feature of a project (get_work_package, the prompt `implement`). Without a
- * project the only open one is meant. Errors (unknown project, change or feature) are thrown with the reason.
+ * The work of a change or a feature of a project (get_work_package, the prompt `implement`): the package, or with
+ * no-go only the report (spec.size.check R4). Without a project the only open one is meant. Errors (unknown
+ * project, change or feature) are thrown with the reason.
  */
-export async function workPackage(host: McpHost, project: string | undefined, target: { change?: string; feature?: string }): Promise<{ project: ProjectModel; pkg: WorkPackage }> {
+export async function workPackage(host: McpHost, project: string | undefined, target: { change?: string; feature?: string }): Promise<{ project: ProjectModel; handOver: HandOver }> {
   const { change, feature } = target;
   if (!change === !feature) throw new ToolError('Pass change or feature');
   let p: ProjectModel;
@@ -397,8 +404,19 @@ export async function workPackage(host: McpHost, project: string | undefined, ta
     if (open.length !== 1) throw new ToolError(`Pass project: open projects are ${open.map((o) => o.slug).join(', ') || 'none'}`);
     p = open[0];
   }
-  const pkg = (await api(host, 'GET', `/api/work-package?project=${encodeURIComponent(p.id)}&${change ? `change=${encodeURIComponent(change)}` : `feature=${encodeURIComponent(feature as string)}`}`)) as WorkPackage;
-  return { project: p, pkg };
+  const res = await host.api({ method: 'GET', url: `/api/work-package?project=${encodeURIComponent(p.id)}&${change ? `change=${encodeURIComponent(change)}` : `feature=${encodeURIComponent(feature as string)}`}` });
+  let body: unknown;
+  try {
+    body = JSON.parse(res.body);
+  } catch {
+    body = res.body;
+  }
+  const rec = (typeof body === 'object' && body !== null ? body : {}) as Record<string, unknown>;
+  // no-go: the answer has the target and the report only
+  if (res.status === 409 && rec.code === 'no_go') return { project: p, handOver: { target: rec.target as HandOver['target'], size: rec.size as HandOver['size'] } };
+  if (res.status >= 400) throw new ToolError(typeof rec.error === 'string' ? rec.error : `HTTP ${res.status}`);
+  const pkg = body as NonNullable<HandOver['package']>;
+  return { project: p, handOver: { target: pkg.target, size: pkg.size ?? { verdict: 'go', bytes: pkg.bytes, criteria: pkg.checklist.length, parts: [] }, package: pkg } };
 }
 
 /** All tools. `write: true` tools exist only for read-write principals. */
@@ -499,6 +517,8 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
         vision: p.vision, goals: p.goals ?? [], actors: p.actors ?? [], systems: p.systems ?? [], glossary: p.glossary ?? [], tracker: p.tracker,
         // design checks: advisory (default) or strict, per-code overrides (PRODUCTCREATOR-61: the skill reads them)
         checks: { mode: p.checks?.mode ?? 'advisory', ...(p.checks?.overrides ? { overrides: p.checks.overrides } : {}) },
+        // size limits of work packages (spec.size.check R6): the values in use (null where the value is invalid), which are overridden, which are invalid. Read only: people change them
+        limits: limitsView(resolveLimits(p.limits)),
         components: p.components.map((c) => ({ slug: c.slug, kind: c.kind, name: c.name })),
       };
     }
@@ -538,10 +558,14 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       title: 'Get the work package of a change or a feature',
       compact: true,
       description:
-        'What you need to build a change (or a feature) and nothing more (PRODUCTCREATOR-61): per entry only what the change adds, changes or removes (requirements and acceptance with verify, other fields from → to, exact, with nested properties and the order of lists; never the full versions), the context it touches (business objects with all their fields, called features, code places with component paths, goals), the issues, and the checklist of acceptance criteria with their verify commands — run every one before implement_change. The package is always complete, however large (over the size of a chunk it only says overBudget); it is JSON without indentation and bytes is its size. Nothing is written.',
+        'What you need to build a change (or a feature) and nothing more (PRODUCTCREATOR-61): per entry only what the change adds, changes or removes (requirements and acceptance with verify, other fields from → to, exact, with nested properties and the order of lists; never the full versions), the context it touches (business objects with all their fields, called features, code places with component paths, goals), the issues, and the checklist of acceptance criteria with their verify commands — run every one before implement_change. The package is always complete, never cut: when it is too large (above block of a limit of the project, a part of it above its block, an incomplete package or an invalid limit) the answer is an error with only the report (what is over, its size, the limit, what to split), and nothing of the plan; above warn the package carries `size`, the report. It is JSON without indentation and bytes is its size. Nothing is written.',
       input: { project: projectArg, change: z.string().optional().describe('Change id (usually the ticket key)'), feature: z.string().optional().describe('Feature id, for new work planned without a change') },
     },
-    async ({ project, change, feature }) => (await workPackage(host, project, { change, feature })).pkg
+    async ({ project, change, feature }) => {
+      const { handOver } = await workPackage(host, project, { change, feature });
+      if (!handOver.package) throw new ToolError(JSON.stringify({ error: noGoMessage(change ? `change ${change}` : `feature ${feature}`, handOver.size).split('\n')[0], target: handOver.target, size: handOver.size }));
+      return handOver.package;
+    }
   );
 
   define(
@@ -611,8 +635,9 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
     async ({ project, changes, change }) => {
       const p = resolveProject(host, project);
       const body = changes.map((ch) => ({ ...ch, component: ch.component ? resolveComponent(p, ch.component).id : undefined }));
-      const res = (await api(host, 'POST', '/api/validate-plan', { changes: body, ...(change ? { change } : {}) })) as { ok: boolean; introduced: Issue[]; existing: Issue[] };
-      return { ok: res.ok, introduced: projectView(p, res.introduced, true), existing: projectView(p, res.existing, true) };
+      const res = (await api(host, 'POST', '/api/validate-plan', { changes: body, project: p.id, ...(change ? { change } : {}) })) as { ok: boolean; introduced: Issue[]; existing: Issue[]; size?: unknown };
+      // with a change: the report of the sizes of the whole change as it would be stored (spec.size.check R5)
+      return { ok: res.ok, introduced: projectView(p, res.introduced, true), existing: projectView(p, res.existing, true), ...(res.size ? { size: res.size } : {}) };
     }
   );
 
@@ -747,17 +772,18 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
     async ({ project, changes, change }) => {
       const p = resolveProject(host, project);
       const body = changes.map((ch) => ({ ...ch, component: ch.component ? resolveComponent(p, ch.component).id : undefined }));
-      const res = (await api(host, 'POST', '/api/apply-plan', { changes: body, ...(change ? { change } : {}) })) as {
+      const res = (await api(host, 'POST', '/api/apply-plan', { changes: body, project: p.id, ...(change ? { change } : {}) })) as {
         applied?: { kind: string; op: string; id: string; created: boolean }[];
         change?: string;
         created?: boolean;
         proposed?: { kind: string; op: string; id: string }[];
         lifecycle?: string;
         note?: string;
+        size?: unknown;
         warnings: Issue[];
       };
       await host.changed?.();
-      if (res.change) return { change: res.change, created: res.created, lifecycle: res.lifecycle, ...(res.note ? { note: res.note } : {}), proposed: res.proposed, warnings: projectView(p, res.warnings, true) };
+      if (res.change) return { change: res.change, created: res.created, lifecycle: res.lifecycle, ...(res.note ? { note: res.note } : {}), proposed: res.proposed, size: res.size, warnings: projectView(p, res.warnings, true) };
       return { applied: res.applied, warnings: projectView(p, res.warnings, true) };
     }
   );
@@ -839,6 +865,8 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       input: { ...updateProjectInput, ...contextListOpsInput },
     },
     async ({ project, ...input }) => {
+      // the limits are not for agents: a gate an agent can open is not a gate (spec.size.check R6)
+      if ((input as { limits?: unknown }).limits !== undefined) throw new ToolError('limits cannot be changed through MCP: a person changes them in the project form of the app (Settings of the project)');
       const p = resolveProject(host, project);
       // merged with what is on disk now, not the copy the server holds
       const current = readProject(p.root);

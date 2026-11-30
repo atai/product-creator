@@ -1,0 +1,86 @@
+id: project.limits
+name: Size limits
+owner: atai
+lifecycle: implemented
+description: Limits of work packages and their parts, each with warn and block; a missing one has its default
+active: true
+fields:
+  - name: package
+    type: json?
+    description: Package
+  - name: feature
+    type: json?
+    description: Feature
+  - name: business_object
+    type: json?
+    description: Business object
+  - name: workflow
+    type: json?
+    description: Workflow
+  - name: stream
+    type: json?
+    description: Stream
+  - name: item
+    type: json?
+    description: Item
+  - name: criteria
+    type: json?
+    description: Number of criteria
+  - name: chunk
+    type: json?
+    description: Card or diagram file of the agent bundle
+  - name: manifest
+    type: json?
+    description: Manifest of the agent bundle
+tables: []
+kind: value
+tickets:
+  - PRODUCTCREATOR-19
+  - PRODUCTCREATOR-38
+created: '2026-11-30T17:32:29Z'
+updated: '2026-11-30T17:32:59Z'
+i18n:
+  ru:
+    name: Лимиты размера
+    description: Лимиты рабочих пакетов и их частей, у каждого warn и block; если лимит не задан, действует значение по умолчанию
+    fields:
+      package:
+        description: Пакет
+      feature:
+        description: Фича
+      business_object:
+        description: Бизнес-объект
+      workflow:
+        description: Процесс
+      stream:
+        description: Поток
+      item:
+        description: Пункт
+      criteria:
+        description: Число критериев
+      chunk:
+        description: Файл карточки или схемы в пакете для агентов
+      manifest:
+        description: Манифест пакета для агентов
+    _source:
+      name: dea8c18d
+      description: ba784209
+      fields:
+        package:
+          description: 59de121d
+        feature:
+          description: 3d377ae9
+        business_object:
+          description: 0645ef85
+        workflow:
+          description: 2e2d5c56
+        stream:
+          description: 1eec3071
+        item:
+          description: 652bcc3a
+        criteria:
+          description: 44e8e0bf
+        chunk:
+          description: 4935eeed
+        manifest:
+          description: 5cf21295

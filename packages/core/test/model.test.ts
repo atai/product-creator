@@ -181,6 +181,62 @@ describe('safety', () => {
   });
 });
 
+describe('size limits of the project (PRODUCTCREATOR-19-gate, spec.size.check R6)', () => {
+  const fileLimits = () => (yaml.load(fs.readFileSync(path.join(root, PROJECT_FILE), 'utf8')) as { limits?: unknown }).limits;
+  const setLimits = (text: string) => fs.appendFileSync(path.join(root, PROJECT_FILE), text);
+
+  it('a partial override is saved by the form, read back as it is, and null returns to the defaults', () => {
+    monorepo();
+    openProject(root);
+    expect(readProject(root)!.limits).toBeUndefined();
+    updateProject(root, { limits: { package: { warn: 40_000 }, item: { block: 5_000 } } });
+    expect(fileLimits()).toEqual({ package: { warn: 40_000 }, item: { block: 5_000 } });
+    expect(readProject(root)!.limits).toEqual({ package: { warn: 40_000 }, item: { block: 5_000 } });
+    updateProject(root, { limits: null });
+    expect(fileLimits()).toBeUndefined();
+    expect(readProject(root)!.limits).toBeUndefined();
+  });
+
+  it('a value that is not valid cannot be saved, and the message names it; nothing is written', () => {
+    monorepo();
+    openProject(root);
+    updateProject(root, { limits: { package: { warn: 1000 } } });
+    for (const bad of [{ package: { warn: 0 } }, { package: { warn: 'x' } }, { nope: {} }, 'text', [], { feature: { warn: 50_000 } }]) {
+      expect(() => updateProject(root, { limits: bad }), JSON.stringify(bad)).toThrow(/limits: /);
+    }
+    expect(fileLimits()).toEqual({ package: { warn: 1000 } });
+  });
+
+  it('other settings never drop or rewrite the limits, valid or not', () => {
+    monorepo();
+    openProject(root);
+    const cases: unknown[] = [{ package: { warn: 40_000 }, chunk: { block: 70_000 } }, { package: { warn: 'many' }, pakage: { warn: 1 } }, 'text', [], '', null, 5, { package: 5 }, {}];
+    for (const limits of cases) {
+      const text = fs.readFileSync(path.join(root, PROJECT_FILE), 'utf8').replace(/\nlimits:[\s\S]*?(?=\n[a-z]|$)/, '');
+      fs.writeFileSync(path.join(root, PROJECT_FILE), `${text.trimEnd()}\n${yaml.dump({ limits }).trimEnd()}\n`);
+      const before = readProject(root)!.limits;
+      expect(before).toEqual(limits);
+      updateProject(root, { name: 'Renamed', vision: 'v', glossary: [{ term: 'A', definition: 'b' }], languages: ['en'], spec: { output: 'docs/spec' } });
+      const first = readProject(root)!.components[0];
+      saveComponent(root, { ...first, name: `${first.name} again` });
+      expect(readProject(root)!.limits, JSON.stringify(limits)).toEqual(limits);
+      expect(fileLimits(), JSON.stringify(limits)).toEqual(limits);
+      // the lines of the file are the same, not only the values
+      expect(fs.readFileSync(path.join(root, PROJECT_FILE), 'utf8')).toContain(yaml.dump({ limits }).trimEnd());
+    }
+  });
+
+  it('an invalid file still opens, and a person corrects it with the form', () => {
+    monorepo();
+    openProject(root);
+    setLimits('limits:\n  package:\n    warn: abc\n  pakage:\n    warn: 1\n');
+    const project = readProject(root)!;
+    expect(project.limits).toEqual({ package: { warn: 'abc' }, pakage: { warn: 1 } });
+    updateProject(root, { limits: { package: { warn: 12_345 } } });
+    expect(readProject(root)!.limits).toEqual({ package: { warn: 12_345 } });
+  });
+});
+
 describe('product context (PRODUCTCREATOR-33)', () => {
   it('saves vision, goals, actors, glossary and tracker in product-creator.yml and reads them back', () => {
     monorepo();

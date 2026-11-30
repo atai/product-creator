@@ -91,6 +91,17 @@ export function describe(v: unknown, key?: string): string {
   return lines.join('\n');
 }
 
+/**
+ * How an added or removed item is shown (catalog.change.review R7): its text, and its key only where the key says
+ * something the text does not. A value of a list of values (a ticket, an event) is its own key: it is shown once.
+ * The key of an item (an object) is shown next to its text.
+ */
+export function itemText(d: { key?: string; value?: unknown }): { key?: string; text: string } {
+  const text = describe(d.value, d.key);
+  const isItem = typeof d.value === 'object' && d.value !== null;
+  return d.key === undefined || (!isItem && text === d.key) ? { text } : { key: d.key, text };
+}
+
 /** The key of a list item: id, name (fields), or id of an object reference */
 function keyOf(item: unknown): string | null {
   if (!isRec(item)) return null;

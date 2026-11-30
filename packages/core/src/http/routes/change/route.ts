@@ -2,10 +2,12 @@ import { getStorage } from '../../../storage';
 import logger from '../../../logger';
 import { validateModel } from '../../../validation/model';
 import { currentEntry, currentModel, entryFingerprint, isLive } from '../../../change/model';
+import { readProject } from '../../../project/model';
+import { changeSize } from '../../../spec/work';
 
 /**
  * GET /api/change?id=: a change with, per entry, the current and the proposed version and whether the entry
- * changed since the proposal; plus the issues of the change (PRODUCTCREATOR-44).
+ * changed since the proposal; plus the issues of the change (PRODUCTCREATOR-44) and the report of its sizes.
  */
 export async function GET(request: Request) {
   try {
@@ -21,7 +23,19 @@ export async function GET(request: Request) {
       // stale only means something while the change waits: an implemented change wrote these entries itself
       return { ...e, op: e.op ?? 'upsert', current: current?.data ?? null, stale: isLive(entry.data) && Boolean(current && e.base && entryFingerprint(current.data) !== e.base) };
     });
-    return Response.json({ change: { ...entry.data, entries }, component: entry.component, issues: validateModel(model).filter((i) => i.kind === 'change' && i.id === id) });
+    // the report of the sizes, next to Approve (spec.size.check R5): only while the change waits; reading never fails because of it
+    let size;
+    if (isLive(entry.data)) {
+      const app = entry.component ? storage.getAppById(entry.component) : null;
+      const root = app?.projectId ? storage.getProjectRoot(app.projectId) : null;
+      const project = root ? readProject(root) : null;
+      try {
+        if (project) size = changeSize(project, model, id);
+      } catch (error) {
+        logger.error('Failed to measure a change', { id, error });
+      }
+    }
+    return Response.json({ change: { ...entry.data, entries }, component: entry.component, issues: validateModel(model).filter((i) => i.kind === 'change' && i.id === id), ...(size ? { size } : {}) });
   } catch (error) {
     logger.error('Failed to read a change', { error });
     return Response.json({ error: 'Internal server error' }, { status: 500 });

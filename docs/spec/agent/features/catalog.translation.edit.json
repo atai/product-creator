@@ -419,6 +419,11 @@
         {
           "name": "i18n",
           "type": "translation[]"
+        },
+        {
+          "name": "limits",
+          "type": "project.limits?",
+          "description": "Size limits of work packages and their parts"
         }
       ]
     }

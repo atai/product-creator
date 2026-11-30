@@ -4,14 +4,14 @@
   "change": {
     "change": "PRODUCTCREATOR-19-skill",
     "name": "Skill: go or no-go, proof that the brief was read, trial of the plan and of the result",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "description": "After PRODUCTCREATOR-19-gate. Update the guides.",
     "tickets": [
       "PRODUCTCREATOR-19",
       "PRODUCTCREATOR-38"
     ],
     "created": "2026-11-30T11:03:35Z",
-    "updated": "2026-11-30T16:38:38Z"
+    "updated": "2026-11-30T16:41:08Z"
   },
   "entries": [
     {
@@ -210,5 +210,23 @@
     }
   ],
   "stale": [],
-  "issues": []
+  "issues": [],
+  "size": {
+    "verdict": "warn",
+    "bytes": 6984,
+    "criteria": 5,
+    "parts": [
+      {
+        "part": "entry",
+        "limit": "feature",
+        "what": "feature mcp.skill.serve",
+        "size": 9635,
+        "unit": "bytes",
+        "warn": 8000,
+        "block": 40000,
+        "level": "warn",
+        "advice": "Split feature mcp.skill.serve into smaller entries, or move parts of it into entries of their own"
+      }
+    ]
+  }
 }

@@ -8,6 +8,9 @@
 import type { FunctionStorage as CatalogStorage } from '../storage';
 import logger from '../logger';
 import type { Change } from '../types';
+import type { ProjectModel } from '../project/model';
+import type { SizeReport } from '../spec/limits';
+import { changeSize } from '../spec/work';
 import { idOf, type CatalogModel, type ValidationIssue } from '../validation/model';
 import { planIssues, type PlanChange, type PlanResult } from '../validation/plan';
 import { changeIssues } from './check';
@@ -147,19 +150,30 @@ function proposedChange(storage: CatalogStorage, model: CatalogModel, target: Ch
   };
 }
 
-/** What a plan written into the change would add to the planned model (validate_plan with a change) */
-export function checkPlanIntoChange(storage: CatalogStorage, changes: PlanChange[], target: ChangeTarget): PlanResult | { error: string } {
+/**
+ * The report of the sizes of the whole change as it will be stored (spec.size.check R5): the stored change with the
+ * plan merged, not the plan alone, so a small plan into a large change shows the size of the change. validate_plan,
+ * apply_plan and the stored change give the same report.
+ */
+export function proposedSize(storage: CatalogStorage, project: ProjectModel, model: CatalogModel, proposed: Change): SizeReport {
+  const stored = storage.prepareChange(proposed).change;
+  const next: CatalogModel = { ...model, changes: [...(model.changes ?? []).filter((c) => c.data.change !== stored.change), { data: stored }] };
+  return changeSize(project, next, stored.change);
+}
+
+/** What a plan written into the change would add to the planned model, and the sizes of the change (validate_plan with a change) */
+export function checkPlanIntoChange(storage: CatalogStorage, project: ProjectModel, changes: PlanChange[], target: ChangeTarget): (PlanResult & { size: SizeReport }) | { error: string } {
   const model = storage.modelSnapshot();
   const proposed = proposedChange(storage, model, target, changes);
   if ('error' in proposed) return proposed;
-  return planIssues(plannedModel(model, { except: target.id }), planChangesOf(proposed.change));
+  return { ...planIssues(plannedModel(model, { except: target.id }), planChangesOf(proposed.change)), size: proposedSize(storage, project, model, proposed.change) };
 }
 
 /**
  * catalog.change.plan R2: the plan is written into the change (created as a draft if missing); the entries are
  * not touched. Rejected when the planned model would get errors.
  */
-export async function planIntoChange(storage: CatalogStorage, changes: PlanChange[], target: ChangeTarget): Promise<WriteResult> {
+export async function planIntoChange(storage: CatalogStorage, project: ProjectModel, changes: PlanChange[], target: ChangeTarget): Promise<WriteResult> {
   const resolved = resolveSteps(storage, changes);
   if ('error' in resolved) return { status: 400, body: { error: resolved.error } };
   const model = storage.modelSnapshot();
@@ -182,6 +196,8 @@ export async function planIntoChange(storage: CatalogStorage, changes: PlanChang
       ...(saved.approvalReset ? { note: `The entries of approved change "${target.id}" changed: it is a draft again and needs a new approval of the product owner` } : {}),
       proposed: resolved.steps.map((s) => ({ kind: s.change.kind, op: s.change.op ?? 'upsert', id: s.id })),
       warnings: plan.introduced.filter((i) => i.severity === 'warning'),
+      // a draft that is no-go is written all the same: the report says what to split (spec.size.check R5)
+      size: proposedSize(storage, project, model, proposed.change),
     },
   };
 }

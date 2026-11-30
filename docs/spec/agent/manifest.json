@@ -144,6 +144,7 @@
         "mcp.plan.check",
         "spec.document.check",
         "spec.output.check",
+        "spec.size.check",
         "validation.catalog.lint",
         "validation.change.check",
         "validation.design.check",
@@ -223,6 +224,7 @@
         "mcp.server.serve",
         "mcp.skill.serve",
         "spec.scope.select",
+        "spec.size.check",
         "spec.work_package.build",
         "sync.code.link",
         "validation.change.check",
@@ -289,14 +291,26 @@
     "errors": 0,
     "warnings": 0,
     "infos": 0,
-    "features": 64,
-    "objects": 42,
+    "features": 65,
+    "objects": 44,
     "workflows": 3,
     "streams": 2,
-    "changes": 2
+    "changes": 1
   },
-  "chunkBudgetBytes": 16000,
-  "manifestBudgetBytes": 64000,
+  "limits": {
+    "chunk": {
+      "warn": 16000,
+      "block": 64000
+    },
+    "package": {
+      "warn": 30000,
+      "block": 200000
+    },
+    "manifest": {
+      "warn": 64000,
+      "block": 200000
+    }
+  },
   "screenshotsBase": "..",
   "entries": [
     {
@@ -306,7 +320,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/app.error.report.json",
-      "bytes": 6724,
+      "bytes": 5106,
       "issues": 0
     },
     {
@@ -316,7 +330,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/app.page.navigate.json",
-      "bytes": 4534,
+      "bytes": 3514,
       "issues": 0
     },
     {
@@ -326,7 +340,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/app.screen_state.restore.json",
-      "bytes": 6086,
+      "bytes": 4532,
       "issues": 0
     },
     {
@@ -336,7 +350,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/app.settings.edit.json",
-      "bytes": 2958,
+      "bytes": 1847,
       "issues": 0
     },
     {
@@ -346,7 +360,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/app.update.install.json",
-      "bytes": 1605,
+      "bytes": 1204,
       "issues": 0
     },
     {
@@ -356,7 +370,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.change.apply.json",
-      "bytes": 10510,
+      "bytes": 6416,
       "issues": 0
     },
     {
@@ -366,7 +380,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.change.plan.json",
-      "bytes": 12323,
+      "bytes": 7849,
       "issues": 0
     },
     {
@@ -376,7 +390,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.change.review.json",
-      "bytes": 12670,
+      "bytes": 8158,
       "issues": 0
     },
     {
@@ -386,7 +400,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.dataflow.show.json",
-      "bytes": 11394,
+      "bytes": 7216,
       "issues": 0
     },
     {
@@ -396,7 +410,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.diagram.build.json",
-      "bytes": 12237,
+      "bytes": 7578,
       "issues": 0
     },
     {
@@ -406,7 +420,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.diagram.show.json",
-      "bytes": 13414,
+      "bytes": 8489,
       "issues": 0
     },
     {
@@ -416,7 +430,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.entry_date.show.json",
-      "bytes": 8884,
+      "bytes": 5473,
       "issues": 0
     },
     {
@@ -426,7 +440,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.entry.stamp.json",
-      "bytes": 11986,
+      "bytes": 7554,
       "issues": 0
     },
     {
@@ -436,7 +450,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.feature.edit.json",
-      "bytes": 6431,
+      "bytes": 4267,
       "issues": 0
     },
     {
@@ -446,7 +460,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.flow.show.json",
-      "bytes": 11172,
+      "bytes": 7069,
       "issues": 0
     },
     {
@@ -456,7 +470,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.graph.show.json",
-      "bytes": 4597,
+      "bytes": 2987,
       "issues": 0
     },
     {
@@ -466,7 +480,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.matrix.show.json",
-      "bytes": 3825,
+      "bytes": 2400,
       "issues": 0
     },
     {
@@ -476,7 +490,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.object.edit.json",
-      "bytes": 3553,
+      "bytes": 2466,
       "issues": 0
     },
     {
@@ -486,7 +500,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.problems.show.json",
-      "bytes": 3070,
+      "bytes": 2058,
       "issues": 0
     },
     {
@@ -496,7 +510,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.stream.edit.json",
-      "bytes": 11101,
+      "bytes": 6995,
       "issues": 0
     },
     {
@@ -506,7 +520,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.translation.edit.json",
-      "bytes": 10275,
+      "bytes": 6289,
       "issues": 0
     },
     {
@@ -516,7 +530,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.unlinked.show.json",
-      "bytes": 7148,
+      "bytes": 4576,
       "issues": 0
     },
     {
@@ -526,7 +540,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.workflow.edit.json",
-      "bytes": 3018,
+      "bytes": 1963,
       "issues": 0
     },
     {
@@ -536,7 +550,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/interfaces.openapi.generate.json",
-      "bytes": 2586,
+      "bytes": 1663,
       "issues": 0
     },
     {
@@ -546,7 +560,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/interfaces.operation.list.json",
-      "bytes": 1755,
+      "bytes": 1178,
       "issues": 0
     },
     {
@@ -556,7 +570,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.actions.log.json",
-      "bytes": 1734,
+      "bytes": 1123,
       "issues": 0
     },
     {
@@ -566,7 +580,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.catalog.read.json",
-      "bytes": 7116,
+      "bytes": 4398,
       "issues": 0
     },
     {
@@ -576,7 +590,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.catalog.write.json",
-      "bytes": 3186,
+      "bytes": 2311,
       "issues": 0
     },
     {
@@ -586,7 +600,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.change.manage.json",
-      "bytes": 10843,
+      "bytes": 6658,
       "issues": 0
     },
     {
@@ -596,7 +610,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.plan.check.json",
-      "bytes": 1395,
+      "bytes": 1018,
       "issues": 0
     },
     {
@@ -606,7 +620,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.relay.connect.json",
-      "bytes": 2093,
+      "bytes": 1387,
       "issues": 0
     },
     {
@@ -616,7 +630,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.server.serve.json",
-      "bytes": 2381,
+      "bytes": 1536,
       "issues": 0
     },
     {
@@ -626,7 +640,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.skill.serve.json",
-      "bytes": 6851,
+      "bytes": 5471,
       "issues": 0
     },
     {
@@ -636,7 +650,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/project.catalog.migrate.json",
-      "bytes": 3867,
+      "bytes": 2444,
       "issues": 0
     },
     {
@@ -646,7 +660,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/project.component.edit.json",
-      "bytes": 5784,
+      "bytes": 3849,
       "issues": 0
     },
     {
@@ -656,7 +670,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/project.context.edit.json",
-      "bytes": 7592,
+      "bytes": 5330,
       "issues": 0
     },
     {
@@ -666,7 +680,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/project.layout.import.json",
-      "bytes": 4535,
+      "bytes": 2914,
       "issues": 0
     },
     {
@@ -676,7 +690,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/project.workspace.open.json",
-      "bytes": 3568,
+      "bytes": 2456,
       "issues": 0
     },
     {
@@ -686,7 +700,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.bundle.generate.json",
-      "bytes": 9037,
+      "bytes": 6976,
       "issues": 0
     },
     {
@@ -696,7 +710,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.change.render.json",
-      "bytes": 11534,
+      "bytes": 7221,
       "issues": 0
     },
     {
@@ -706,7 +720,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.diagram.render.json",
-      "bytes": 11707,
+      "bytes": 7287,
       "issues": 0
     },
     {
@@ -716,8 +730,7 @@
       "lifecycle": "draft",
       "component": "core",
       "file": "features/spec.diagram.split.json",
-      "bytes": 17801,
-      "overBudget": true,
+      "bytes": 11969,
       "issues": 0
     },
     {
@@ -727,7 +740,7 @@
       "lifecycle": "draft",
       "component": "core",
       "file": "features/spec.document.check.json",
-      "bytes": 12580,
+      "bytes": 8297,
       "issues": 0
     },
     {
@@ -737,8 +750,7 @@
       "lifecycle": "draft",
       "component": "core",
       "file": "features/spec.document.compose.json",
-      "bytes": 19395,
-      "overBudget": true,
+      "bytes": 12270,
       "issues": 0
     },
     {
@@ -748,7 +760,7 @@
       "lifecycle": "draft",
       "component": "core",
       "file": "features/spec.document.configure.json",
-      "bytes": 12789,
+      "bytes": 8716,
       "issues": 0
     },
     {
@@ -758,7 +770,7 @@
       "lifecycle": "draft",
       "component": "desktop",
       "file": "features/spec.document.export.json",
-      "bytes": 9854,
+      "bytes": 7045,
       "issues": 0
     },
     {
@@ -768,7 +780,7 @@
       "lifecycle": "draft",
       "component": "desktop",
       "file": "features/spec.document.layout.json",
-      "bytes": 14471,
+      "bytes": 10740,
       "issues": 0
     },
     {
@@ -778,7 +790,7 @@
       "lifecycle": "draft",
       "component": "desktop",
       "file": "features/spec.document.preview.json",
-      "bytes": 6930,
+      "bytes": 4704,
       "issues": 0
     },
     {
@@ -788,7 +800,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/spec.document.render.json",
-      "bytes": 7542,
+      "bytes": 5042,
       "issues": 0
     },
     {
@@ -798,7 +810,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.output.check.json",
-      "bytes": 15383,
+      "bytes": 9854,
       "issues": 0
     },
     {
@@ -808,7 +820,7 @@
       "lifecycle": "draft",
       "component": "core",
       "file": "features/spec.profile.resolve.json",
-      "bytes": 12011,
+      "bytes": 8799,
       "issues": 0
     },
     {
@@ -818,8 +830,17 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.scope.select.json",
-      "bytes": 18477,
-      "overBudget": true,
+      "bytes": 12376,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "spec.size.check",
+      "name": "Check sizes and decide go or no-go",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "features/spec.size.check.json",
+      "bytes": 7237,
       "issues": 0
     },
     {
@@ -829,7 +850,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.work_package.build.json",
-      "bytes": 10683,
+      "bytes": 7668,
       "issues": 0
     },
     {
@@ -839,7 +860,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/sync.code.link.json",
-      "bytes": 6261,
+      "bytes": 4086,
       "issues": 0
     },
     {
@@ -849,7 +870,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/sync.schema.import.json",
-      "bytes": 3146,
+      "bytes": 2077,
       "issues": 0
     },
     {
@@ -859,7 +880,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/validation.catalog.lint.json",
-      "bytes": 1637,
+      "bytes": 1142,
       "issues": 0
     },
     {
@@ -869,7 +890,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.change.check.json",
-      "bytes": 10690,
+      "bytes": 6565,
       "issues": 0
     },
     {
@@ -879,7 +900,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.change.impact.json",
-      "bytes": 6346,
+      "bytes": 3866,
       "issues": 0
     },
     {
@@ -889,7 +910,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.design.check.json",
-      "bytes": 4393,
+      "bytes": 3320,
       "issues": 0
     },
     {
@@ -899,7 +920,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.duplicates.find.json",
-      "bytes": 1204,
+      "bytes": 878,
       "issues": 0
     },
     {
@@ -909,7 +930,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.link.check.json",
-      "bytes": 11631,
+      "bytes": 7416,
       "issues": 0
     },
     {
@@ -919,7 +940,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.model.validate.json",
-      "bytes": 7413,
+      "bytes": 4618,
       "issues": 0
     },
     {
@@ -929,7 +950,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.plan.check.json",
-      "bytes": 1996,
+      "bytes": 1437,
       "issues": 0
     },
     {
@@ -939,7 +960,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.save.guard.json",
-      "bytes": 1503,
+      "bytes": 1097,
       "issues": 0
     },
     {
@@ -949,7 +970,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/action_log_entry.json",
-      "bytes": 854,
+      "bytes": 547,
       "issues": 0
     },
     {
@@ -959,7 +980,7 @@
       "lifecycle": "draft",
       "component": "core",
       "file": "objects/brand.json",
-      "bytes": 1300,
+      "bytes": 891,
       "issues": 0
     },
     {
@@ -969,7 +990,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/business_object.json",
-      "bytes": 3409,
+      "bytes": 2240,
       "issues": 0
     },
     {
@@ -979,7 +1000,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/business_object.field.json",
-      "bytes": 599,
+      "bytes": 409,
       "issues": 0
     },
     {
@@ -989,7 +1010,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/change.json",
-      "bytes": 2302,
+      "bytes": 1561,
       "issues": 0
     },
     {
@@ -999,7 +1020,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/change.entry.json",
-      "bytes": 1109,
+      "bytes": 779,
       "issues": 0
     },
     {
@@ -1009,7 +1030,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/code_link.json",
-      "bytes": 834,
+      "bytes": 561,
       "issues": 0
     },
     {
@@ -1019,7 +1040,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/component.json",
-      "bytes": 1411,
+      "bytes": 912,
       "issues": 0
     },
     {
@@ -1029,7 +1050,7 @@
       "lifecycle": "draft",
       "component": "core",
       "file": "objects/document.json",
-      "bytes": 3169,
+      "bytes": 2146,
       "issues": 0
     },
     {
@@ -1039,7 +1060,7 @@
       "lifecycle": "draft",
       "component": "core",
       "file": "objects/document.block.json",
-      "bytes": 1740,
+      "bytes": 1235,
       "issues": 0
     },
     {
@@ -1049,7 +1070,7 @@
       "lifecycle": "draft",
       "component": "core",
       "file": "objects/document.diagrams.json",
-      "bytes": 1690,
+      "bytes": 1230,
       "issues": 0
     },
     {
@@ -1059,7 +1080,7 @@
       "lifecycle": "draft",
       "component": "core",
       "file": "objects/document.issue.json",
-      "bytes": 1347,
+      "bytes": 931,
       "issues": 0
     },
     {
@@ -1069,7 +1090,7 @@
       "lifecycle": "draft",
       "component": "core",
       "file": "objects/document.page.json",
-      "bytes": 918,
+      "bytes": 634,
       "issues": 0
     },
     {
@@ -1079,7 +1100,7 @@
       "lifecycle": "draft",
       "component": "core",
       "file": "objects/document.party_ref.json",
-      "bytes": 837,
+      "bytes": 597,
       "issues": 0
     },
     {
@@ -1089,7 +1110,7 @@
       "lifecycle": "draft",
       "component": "core",
       "file": "objects/document.text.json",
-      "bytes": 938,
+      "bytes": 654,
       "issues": 0
     },
     {
@@ -1099,7 +1120,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/feature.json",
-      "bytes": 4642,
+      "bytes": 3000,
       "issues": 0
     },
     {
@@ -1109,7 +1130,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/feature.acceptance.json",
-      "bytes": 1008,
+      "bytes": 652,
       "issues": 0
     },
     {
@@ -1119,7 +1140,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/feature.code_ref.json",
-      "bytes": 695,
+      "bytes": 461,
       "issues": 0
     },
     {
@@ -1129,7 +1150,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/feature.constraint.json",
-      "bytes": 641,
+      "bytes": 451,
       "issues": 0
     },
     {
@@ -1139,7 +1160,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/feature.decision.json",
-      "bytes": 722,
+      "bytes": 464,
       "issues": 0
     },
     {
@@ -1149,7 +1170,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/feature.object_ref.json",
-      "bytes": 541,
+      "bytes": 385,
       "issues": 0
     },
     {
@@ -1159,7 +1180,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/feature.question.json",
-      "bytes": 564,
+      "bytes": 374,
       "issues": 0
     },
     {
@@ -1169,7 +1190,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/feature.requirement.json",
-      "bytes": 645,
+      "bytes": 445,
       "issues": 0
     },
     {
@@ -1179,7 +1200,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/feature.screen.json",
-      "bytes": 903,
+      "bytes": 567,
       "issues": 0
     },
     {
@@ -1189,7 +1210,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/interface_operation.json",
-      "bytes": 851,
+      "bytes": 580,
       "issues": 0
     },
     {
@@ -1199,7 +1220,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/mcp_settings.json",
-      "bytes": 913,
+      "bytes": 580,
       "issues": 0
     },
     {
@@ -1209,7 +1230,7 @@
       "lifecycle": "draft",
       "component": "core",
       "file": "objects/party.json",
-      "bytes": 1524,
+      "bytes": 1071,
       "issues": 0
     },
     {
@@ -1219,7 +1240,7 @@
       "lifecycle": "draft",
       "component": "core",
       "file": "objects/party.signatory.json",
-      "bytes": 817,
+      "bytes": 577,
       "issues": 0
     },
     {
@@ -1229,7 +1250,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/project.json",
-      "bytes": 2922,
+      "bytes": 2125,
       "issues": 0
     },
     {
@@ -1239,7 +1260,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/project.actor.json",
-      "bytes": 584,
+      "bytes": 394,
       "issues": 0
     },
     {
@@ -1249,7 +1270,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/project.glossary_term.json",
-      "bytes": 483,
+      "bytes": 337,
       "issues": 0
     },
     {
@@ -1259,7 +1280,17 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/project.goal.json",
-      "bytes": 931,
+      "bytes": 647,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "project.limits",
+      "name": "Size limits",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "objects/project.limits.json",
+      "bytes": 1032,
       "issues": 0
     },
     {
@@ -1269,7 +1300,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/project.system.json",
-      "bytes": 819,
+      "bytes": 561,
       "issues": 0
     },
     {
@@ -1279,7 +1310,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/scope.json",
-      "bytes": 1614,
+      "bytes": 1109,
       "issues": 0
     },
     {
@@ -1289,7 +1320,17 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "objects/screen_state.json",
-      "bytes": 1407,
+      "bytes": 1074,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "size_report",
+      "name": "Size report",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "objects/size_report.json",
+      "bytes": 696,
       "issues": 0
     },
     {
@@ -1299,7 +1340,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/stream.json",
-      "bytes": 3299,
+      "bytes": 2133,
       "issues": 0
     },
     {
@@ -1309,7 +1350,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/stream.kpi.json",
-      "bytes": 562,
+      "bytes": 372,
       "issues": 0
     },
     {
@@ -1319,7 +1360,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/stream.stage.json",
-      "bytes": 972,
+      "bytes": 636,
       "issues": 0
     },
     {
@@ -1329,7 +1370,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/translation.json",
-      "bytes": 918,
+      "bytes": 674,
       "issues": 0
     },
     {
@@ -1339,7 +1380,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/validation_issue.json",
-      "bytes": 1543,
+      "bytes": 1015,
       "issues": 0
     },
     {
@@ -1349,7 +1390,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/work_package.json",
-      "bytes": 1668,
+      "bytes": 1304,
       "issues": 0
     },
     {
@@ -1359,7 +1400,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/workflow.json",
-      "bytes": 3055,
+      "bytes": 1968,
       "issues": 0
     },
     {
@@ -1369,7 +1410,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "workflows/agent.plan_change.json",
-      "bytes": 561,
+      "bytes": 446,
       "issues": 0
     },
     {
@@ -1379,7 +1420,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "workflows/project.onboard.json",
-      "bytes": 581,
+      "bytes": 459,
       "issues": 0
     },
     {
@@ -1389,7 +1430,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "workflows/spec.release.json",
-      "bytes": 492,
+      "bytes": 384,
       "issues": 0
     },
     {
@@ -1399,7 +1440,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "streams/app.error_lifecycle.json",
-      "bytes": 4894,
+      "bytes": 2893,
       "issues": 0
     },
     {
@@ -1409,28 +1450,18 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "streams/catalog.change_lifecycle.json",
-      "bytes": 5682,
-      "issues": 0
-    },
-    {
-      "kind": "change",
-      "id": "PRODUCTCREATOR-19-gate",
-      "name": "Go and no-go limits for work packages and their parts",
-      "lifecycle": "approved",
-      "component": "core",
-      "file": "changes/PRODUCTCREATOR-19-gate.json",
-      "bytes": 30377,
-      "overBudget": true,
+      "bytes": 3403,
       "issues": 0
     },
     {
       "kind": "change",
       "id": "PRODUCTCREATOR-19-skill",
       "name": "Skill: go or no-go, proof that the brief was read, trial of the plan and of the result",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "mcp",
       "file": "changes/PRODUCTCREATOR-19-skill.json",
-      "bytes": 9153,
+      "bytes": 7033,
+      "overBudget": true,
       "issues": 0
     },
     {
@@ -1440,7 +1471,7 @@
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/events.json",
-      "bytes": 12233,
+      "bytes": 8954,
       "issues": 0
     },
     {
@@ -1450,8 +1481,7 @@
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/data.json",
-      "bytes": 16800,
-      "overBudget": true,
+      "bytes": 13099,
       "issues": 0
     }
   ],

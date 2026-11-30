@@ -11,6 +11,7 @@ import { mergePatch } from '../utils/merge-patch';
 import productSchema from '../../schema/product.schema.json';
 import { compareEn } from '../utils/sort';
 import { assertScopeUnused } from './documentsFile';
+import { limitsProblem } from '../spec/limits';
 
 /**
  * Project model — YAML files laid out in the project folder are the database
@@ -219,6 +220,11 @@ export interface ProjectModel extends ProductContext {
   /** Absolute project root (derived) */
   root: string;
   components: ComponentModel[];
+  /**
+   * Size limits of work packages and their parts (PRODUCTCREATOR-19-gate), exactly as the file holds them, valid or not:
+   * saving other settings never rewrites them. Read with `resolveLimits` (spec/limits.ts); only people change them.
+   */
+  limits?: unknown;
 }
 
 export interface OpenResult {
@@ -256,6 +262,7 @@ interface RawProjectFile {
   spec?: unknown;
   screenshots?: unknown;
   checks?: unknown;
+  limits?: unknown;
   languages?: unknown;
   i18n?: unknown;
   /** v1 format: inline services */
@@ -593,6 +600,7 @@ export function readProject(rootDir: string): ProjectModel | null {
     ...readProductContext(raw),
     screenshots: readScreenshotSettings(raw.screenshots),
     checks: readChecksSettings(raw.checks),
+    ...(raw.limits !== undefined ? { limits: raw.limits } : {}),
     languages: readLanguages(raw.languages),
     i18n: typeof raw.i18n === 'object' && raw.i18n !== null ? goalTranslations(raw.i18n as Record<string, unknown>) : undefined,
     root,
@@ -638,9 +646,10 @@ function stripUndefined<T extends object>(o: T): T {
   return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T;
 }
 
-function dump(data: Record<string, unknown>): string {
+function dump(data: Record<string, unknown>, keep: string[] = []): string {
+  // `keep`: keys whose value is written as it is, whatever it is (an invalid value is kept for a person to correct)
   const clean = Object.fromEntries(
-    Object.entries(data).filter(([, v]) => v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0))
+    Object.entries(data).filter(([k, v]) => v !== undefined && (keep.includes(k) || (v !== '' && !(Array.isArray(v) && v.length === 0))))
   );
   return yaml.dump(clean, { lineWidth: 120, noRefs: true });
 }
@@ -666,9 +675,10 @@ export function projectFileContent(project: ProjectModel): string {
       spec: project.spec,
       screenshots: project.screenshots,
       checks: project.checks,
+      limits: project.limits,
       languages: project.languages,
       i18n: project.i18n,
-    })
+    }, ['limits'])
   );
 }
 
@@ -855,6 +865,8 @@ export type ProjectPatch = Partial<Pick<ProjectModel, 'slug' | 'name' | 'descrip
   spec?: SpecSettings | null;
   screenshots?: ScreenshotSettings | null;
   checks?: ChecksSettings | null;
+  /** Size limits (PRODUCTCREATOR-19-gate): the form of the app only, never MCP; null: back to the defaults; invalid values are refused */
+  limits?: unknown;
   /** [] or null: back to the default (en) */
   languages?: string[] | null;
   i18n?: Record<string, unknown> | null;
@@ -893,6 +905,11 @@ export function updateProject(rootDir: string, patch: ProjectPatch): ProjectMode
   if (patch.languages !== undefined) next.languages = patch.languages?.length ? patch.languages.map((l) => l.trim()).filter(Boolean) : undefined;
   if (patch.i18n !== undefined) next.i18n = patch.i18n ?? undefined;
   if (patch.checks !== undefined) next.checks = patch.checks ? readChecksSettings(patch.checks) : undefined;
+  if (patch.limits !== undefined) {
+    const problem = patch.limits === null ? undefined : limitsProblem(patch.limits);
+    if (problem) throw new Error(problem);
+    next.limits = patch.limits === null ? undefined : patch.limits;
+  }
   if (patch.screenshots !== undefined) next.screenshots = patch.screenshots ? readScreenshotSettings(patch.screenshots) : undefined;
   for (const list of LISTS) if (patch[list.key] !== undefined) (next as unknown as Record<string, unknown>)[list.key] = product[list.key];
   if (patch.tracker !== undefined) next.tracker = product.tracker;

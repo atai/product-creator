@@ -176,7 +176,9 @@ usually the ticket key.
   ``change_unknown_entry`` — a removal or an edit of an entry that does not exist.
 * **Review**: **Changes** lists the changes; a change page shows per entry what is added, removed and
   changed, and has *Approve*, *Back to draft*, *Drop* and *Implement*; a dropped change has *Back to work*,
-  which makes it a draft again (it needs a new approval). An entry with a pending change shows a banner
+  which makes it a draft again (it needs a new approval). Under the buttons a notice shows the size of the
+  plan above warn, and with no-go says that the work cannot be handed over to an implementer and what is
+  too large (:ref:`size-limits`); approving is still possible. An entry with a pending change shows a banner
   with a link.
 * **Implement** (when the code is done): the proposed versions are written into the entries at once (or
   nothing is written), and the change becomes ``implemented`` and stays as the record of what changed. A

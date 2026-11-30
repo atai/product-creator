@@ -36,4 +36,21 @@ fields:
     description: issueUrl with {id}
   - name: i18n
     type: translation[]
+  - name: limits
+    type: project.limits?
+    description: Size limits of work packages and their parts
 tables: []
+tickets:
+  - PRODUCTCREATOR-19
+  - PRODUCTCREATOR-38
+created: '2026-11-30T17:32:29Z'
+updated: '2026-11-30T17:32:29Z'
+i18n:
+  ru:
+    fields:
+      limits:
+        description: Лимиты размера рабочих пакетов и их частей
+    _source:
+      fields:
+        limits:
+          description: 5ebbb143

@@ -42,16 +42,19 @@ the feature with its acceptance ``verify`` commands and code places, its goals w
 their fields, the features that call it and its workflows. An agent reads the manifest and loads only
 the entries a task needs.
 
-The bundle is in the primary language: translations (``i18n``) are not in it. Every file stays within
-**16 KB** and the manifest within **64 KB**, so an agent can read any of them at once. A file over its budget
-is marked ``overBudget`` in the manifest; the app reports it as an error (the kind of file and its size,
-nothing of the catalog), and a test generates the bundle of this repository's own catalog and fails when
-anything is over budget.
+The bundle is in the primary language: translations (``i18n``) are not in it. Its files are measured as
+compact JSON (UTF-8 bytes, whatever the indentation of the file) against the limits of the project, see
+:ref:`size-limits`: card and diagram files by ``chunk``, change files by ``package`` and its parts, the manifest
+by ``manifest``. A file above warn is marked ``overBudget`` in the manifest; above block it is also reported to
+the app (the kind of file and its size, nothing of the catalog) and the change file has only the report. A
+test generates the bundle of this repository's own catalog, as it is and with every approved change
+implemented, and fails when a file is above block; the files above warn are listed.
 
 To build a change or a feature an agent starts from its **work package** (MCP ``get_work_package``,
 ``/api/work-package``): only what the change adds or changes, the context it touches and the checklist of
-``verify`` commands (see :ref:`mcp-skill`). Nothing of it is cut, shortened or left out because of its size,
-and before it is returned every entry is rebuilt from it and compared with the plan. It is a complete brief: decisions,
+``verify`` commands (see :ref:`mcp-skill`). Nothing of it is cut, shortened or left out because of its size:
+a package that is too large is not returned at all (see :ref:`size-limits`), and before it is returned every
+entry is rebuilt from it and compared with the plan. It is a complete brief: decisions,
 constraints and open questions of a new or changed feature come in full, with the description and tickets of
 the change and what to update besides the code (the docs folder of the project and the languages whose
 translations to keep). The MCP prompt ``implement`` wraps it into the brief of an implementer agent.
@@ -266,3 +269,84 @@ language (``PC_UI_LANGUAGE``).
 **In the spec** each screenshot appears under its feature with its caption. A declared screen without an
 image (never captured, or the capture failed) is shown as *no screenshot yet* and listed as a warning in
 *Problems*.
+
+
+.. _size-limits:
+
+Size limits: go, warn and no-go
+-------------------------------
+
+A plan that is too large, or a package that is incomplete, must never reach an implementer: an agent that sees
+only part of a plan builds the wrong thing. So the work package of a change or a feature and the files of the
+agent bundle are measured, and nothing is ever cut to fit.
+
+Sizes are UTF-8 bytes of compact JSON (Cyrillic counts two bytes a letter). Measured are the package; each
+planned entry (feature, business object, workflow, stream) whole, without translations and storage dates; each
+item with an id or a name inside it (a requirement, a criterion, a decision, a stage, a field, ...); and the
+number of criteria to verify. Each limit has **warn** and **block**: up to warn is *go*, above warn *warn*,
+above block *no-go*, and the worst part decides. The defaults, warn / block:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Limit
+     - What it measures
+     - warn / block
+   * - ``package``
+     - the work package of a change or a feature (and the change file of the bundle)
+     - 30000 / 200000
+   * - ``feature``, ``stream``
+     - a whole planned feature or stream
+     - 8000 / 40000
+   * - ``business_object``, ``workflow``
+     - a whole planned business object or workflow
+     - 4000 / 20000
+   * - ``item``
+     - one item with an id or a name inside an entry
+     - 800 / 4000
+   * - ``criteria``
+     - the number of acceptance criteria to verify
+     - 30 / 200
+   * - ``chunk``
+     - a card or diagram file of the agent bundle
+     - 16000 / 64000
+   * - ``manifest``
+     - the manifest of the agent bundle
+     - 64000 / 200000
+
+The report has the verdict and every part over a limit: what it is, its size, the limit and what to split. An
+incomplete package (an entry that cannot be rebuilt from it, ``package_incomplete``) and an invalid limit are
+always no-go.
+
+**With no-go nothing hands over the work.** The MCP prompt ``implement`` is an error, and ``get_work_package``,
+``/api/work-package`` and the change file of the agent bundle (``get_spec``, ``product-creator spec``, the
+written ``changes/<id>.json``) have only the report, for a change and for a feature. There is no override: the
+plan is split into smaller changes or entries, or a person raises the limit. A **feature** that a live
+change (draft or approved) proposes is no-go for as long as that change is, whatever its own size: its package
+would hold the planned text of the blocked change. The report of the feature names the change that blocks it
+and that change's parts; if several changes propose the feature, one no-go change is enough. A feature that
+no live change proposes, or whose changes are only warn, is judged by its own size; a feature that only
+appears as context (an object's fields, the name of a called feature) is never blocked by another change.
+Once the change is made smaller, dropped or implemented, or the limit is raised, it works at once. Reading and editing the catalog
+(``get_change``, ``get_catalog_entry``, the change page, ``apply_plan``) is not a hand-over and works as always,
+so a too large plan can be seen and fixed; ``validate_plan`` and ``apply_plan`` with a ``change`` return the
+report of the whole change as it will be stored, and a no-go draft is written all the same. The **change page**
+shows the report right under *Approve*: warn as a notice, no-go with the words that the work cannot be handed
+over.
+
+The limits are in ``product-creator.yml`` and **only people change them**: *Edit project* has a table *Size
+limits* (empty means the default), and MCP ``update_project`` refuses ``limits``. ``get_project`` shows the
+limits in use and which are overridden. Any value can be set alone, the rest keeps the defaults:
+
+.. code-block:: yaml
+
+   limits:
+     package:
+       warn: 40000        # block stays 200000
+     item:
+       block: 5000
+
+A value is a positive whole number and warn is not above block. An invalid value (a text, zero, a fraction, an
+unknown limit, warn above block) is no-go and is named in every report; the default is not used in its place.
+The project still opens, the form shows the invalid values and a person corrects them there. Saving other
+project settings never drops or rewrites the limits, valid or not. A change of the file applies at once.

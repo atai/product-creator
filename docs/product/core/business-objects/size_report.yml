@@ -1,0 +1,46 @@
+id: size_report
+name: Size report
+owner: atai
+lifecycle: implemented
+description: Sizes of a planned change or feature against the limits
+active: true
+fields:
+  - name: verdict
+    type: string
+    description: go, warn or no-go
+  - name: parts
+    type: json
+    description: Parts over a limit with size, limit and advice
+  - name: bytes
+    type: int
+    description: Size of the package
+tables: []
+kind: computed
+tickets:
+  - PRODUCTCREATOR-19
+  - PRODUCTCREATOR-38
+computedBy:
+  - spec.size.check
+created: '2026-11-30T17:32:29Z'
+updated: '2026-11-30T17:32:59Z'
+i18n:
+  ru:
+    name: Отчёт о размерах
+    description: Размеры запланированного change или фичи относительно лимитов
+    fields:
+      verdict:
+        description: go, warn или no-go
+      parts:
+        description: 'Части сверх лимита: размер, лимит и совет'
+      bytes:
+        description: Размер пакета
+    _source:
+      name: f7cf837b
+      description: 9dd9aa51
+      fields:
+        verdict:
+          description: 19d75828
+        parts:
+          description: ac6853b4
+        bytes:
+          description: b6553586

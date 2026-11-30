@@ -13,6 +13,8 @@ import type {
 } from '../../../shared/ipc';
 import { t } from '@/i18n';
 import productSchema from '@pc/core/schema/product.schema.json';
+import { DEFAULT_LIMITS, LIMIT_NAMES, resolveLimits, type LimitName } from '@pc/core/spec/limits';
+import { invalidText } from '@/components/limitText';
 import { LanguageTabs, TranslationEditor } from '@/components/TranslationEditor';
 
 /**
@@ -469,6 +471,114 @@ function RowsEditor({ rows, columns, onChange, addLabel, newRow }: { rows: Row[]
 
 const nextGoalId = (rows: Row[]) => `G${Math.max(0, ...rows.map((r) => Number(r.id?.slice(1)) || 0)) + 1}`;
 
+
+// Size limits of work packages (PRODUCTCREATOR-19-gate): a table of warn and block per limit; empty = default
+type LimitCells = Record<LimitName, { warn: string; block: string }>;
+const cellText = (v: unknown): string => (v === undefined ? '' : typeof v === 'string' ? v : JSON.stringify(v));
+/** The cells as the file holds them: a valid value as a number, an invalid one as it is written, so a person sees it */
+function limitCells(raw: unknown): LimitCells {
+  const rec = typeof raw === 'object' && raw !== null && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  return Object.fromEntries(
+    LIMIT_NAMES.map((n) => {
+      const one = typeof rec[n] === 'object' && rec[n] !== null && !Array.isArray(rec[n]) ? (rec[n] as Record<string, unknown>) : {};
+      return [n, { warn: cellText(one.warn), block: cellText(one.block) }];
+    })
+  ) as LimitCells;
+}
+const WHOLE = /^[1-9][0-9]*$/;
+/** Problems of the cells, as texts; empty when they can be saved */
+function limitProblems(cells: LimitCells): string[] {
+  const out: string[] = [];
+  for (const n of LIMIT_NAMES) {
+    const { warn, block } = cells[n];
+    const bad = [warn, block].some((v) => v.trim() && !(WHOLE.test(v.trim()) && Number.isSafeInteger(Number(v.trim()))));
+    if (bad) {
+      out.push(t('ws.limitNumber', { name: n }));
+      continue;
+    }
+    const w = warn.trim() ? Number(warn.trim()) : DEFAULT_LIMITS[n].warn;
+    const b = block.trim() ? Number(block.trim()) : DEFAULT_LIMITS[n].block;
+    if (w > b) out.push(t('ws.limitOrder', { name: n, warn: String(w), block: String(b) }));
+  }
+  return out;
+}
+/** The limits to store: only what is set; null when nothing is */
+function limitsOf(cells: LimitCells): Record<string, { warn?: number; block?: number }> | null {
+  const out: Record<string, { warn?: number; block?: number }> = {};
+  for (const n of LIMIT_NAMES) {
+    const { warn, block } = cells[n];
+    if (warn.trim() || block.trim()) out[n] = { ...(warn.trim() ? { warn: Number(warn.trim()) } : {}), ...(block.trim() ? { block: Number(block.trim()) } : {}) };
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+function LimitsEditor({ cells, onChange, invalid, problems, onClear }: { cells: LimitCells; onChange: (c: LimitCells) => void; invalid: ReturnType<typeof resolveLimits>['invalid']; problems: string[]; onClear: () => void }) {
+  const badPath = new Set(invalid.map((i) => i.path));
+  const cell = (n: LimitName, part: 'warn' | 'block') => {
+    const bad = badPath.has(`${n}.${part}`) || badPath.has(n) || badPath.has('limits');
+    return (
+      <input
+        className={`${input} ${bad ? 'border-danger-border text-danger-fg' : ''}`}
+        inputMode="numeric"
+        data-testid={`limit-${n}-${part}`}
+        aria-invalid={bad || undefined}
+        placeholder={t('ws.limitDefault', { value: String(DEFAULT_LIMITS[n][part]) })}
+        value={cells[n][part]}
+        onChange={(e) => onChange({ ...cells, [n]: { ...cells[n], [part]: e.target.value } })}
+      />
+    );
+  };
+  return (
+    <div className="col-span-2 mt-2 border-t border-border pt-3" data-testid="limits-editor">
+      <div className="text-sm font-semibold">{t('ws.limits')}</div>
+      <p className="mt-1 text-[11px] text-meta">{t('ws.limitsHint')}</p>
+      {invalid.length > 0 && (
+        <div className="mt-2 rounded border border-danger-border bg-danger-soft px-3 py-2 text-sm text-danger-fg" role="alert" data-testid="limits-invalid">
+          <p className="font-medium">{t('ws.limitsInvalidTitle')}</p>
+          <ul className="list-disc pl-5">
+            {invalid.map((i) => (
+              <li key={i.path}>{invalidText(i)}</li>
+            ))}
+          </ul>
+          <button type="button" className={`${btn} mt-2`} data-testid="limits-clear" title={t('ws.limitsClearHint')} onClick={onClear}>
+            {t('ws.limitsClear')}
+          </button>
+        </div>
+      )}
+      {problems.length > 0 && (
+        <ul className="mt-2 list-disc pl-5 text-sm text-danger-fg" role="alert" data-testid="limits-problems">
+          {problems.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      )}
+      <table className="mt-2 w-full text-sm">
+        <thead>
+          <tr className="text-left text-[11px] text-meta">
+            <th className="w-1/2 pb-1 font-normal" />
+            <th className="pb-1 font-normal">{t('ws.limitWarn')}</th>
+            <th className="pb-1 font-normal">{t('ws.limitBlock')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {LIMIT_NAMES.map((n) => (
+            <tr key={n}>
+              <td className="py-0.5 pr-3">
+                <code className="text-xs">{n}</code> <span className="text-fg-2">{t(`size.limit.${n}`)}</span>
+              </td>
+              <td className="py-0.5 pr-2">{cell(n, 'warn')}</td>
+              <td className="py-0.5">{cell(n, 'block')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <button type="button" className={`${btn} mt-2`} data-testid="limits-defaults" onClick={() => onChange(limitCells(undefined))}>
+        {t('ws.limitsDefaults')}
+      </button>
+    </div>
+  );
+}
+
 function ProjectForm({ project, onSave, onCancel }: { project: ProjectModel; onSave: (p: ProjectPatch) => void; onCancel: () => void }) {
   const [v, setV] = useState({ name: project.name, slug: project.slug, description: project.description ?? '', docs: project.docs ?? '', catalogRoot: project.catalogRoot });
   // product context (PRODUCTCREATOR-33)
@@ -485,6 +595,17 @@ function ProjectForm({ project, onSave, onCancel }: { project: ProjectModel; onS
   // content and spec languages (PRODUCTCREATOR-37); the old spec.language becomes the only language
   const [languages, setLanguages] = useState((project.languages?.length ? project.languages : project.spec?.language ? [project.spec.language] : []).join(', '));
   const [perLanguage, setPerLanguage] = useState(Boolean(project.screenshots?.perLanguage));
+  // size limits: sent only when a person changed them, so saving other settings never rewrites them, valid or not
+  const first = limitCells(project.limits);
+  const [cells, setCells] = useState<LimitCells>(first);
+  const [limitsTouched, setLimitsTouched] = useState(false);
+  const [limitProblemList, setLimitProblemList] = useState<string[]>([]);
+  const invalidLimits = resolveLimits(project.limits).invalid;
+  const setLimitCells = (next: LimitCells) => {
+    setCells(next);
+    setLimitsTouched(true);
+    setLimitProblemList([]);
+  };
   const [i18n, setI18n] = useState<Record<string, unknown> | undefined>(project.i18n);
   const [language, setLanguage] = useState('');
   const languageList = languages.split(/[\s,]+/).filter(Boolean);
@@ -496,8 +617,14 @@ function ProjectForm({ project, onSave, onCancel }: { project: ProjectModel; onS
       className="mt-4 grid grid-cols-2 gap-3 rounded border border-accent-border bg-accent-soft/40 p-4"
       onSubmit={(e) => {
         e.preventDefault();
+        const problems = limitsTouched ? limitProblems(cells) : [];
+        if (problems.length) {
+          setLimitProblemList(problems);
+          return;
+        }
         onSave({
           ...v,
+          ...(limitsTouched ? { limits: limitsOf(cells) } : {}),
           vision,
           goals: filled(goals, ['id', 'name']).map((g) => ({ id: g.id.trim(), name: g.name.trim(), ...(g.description?.trim() ? { description: g.description.trim() } : {}) })),
           actors: filled(actors, ['id', 'name']).map((a) => ({ id: a.id.trim(), name: a.name.trim(), ...(a.description?.trim() ? { description: a.description.trim() } : {}) })),
@@ -565,6 +692,20 @@ function ProjectForm({ project, onSave, onCancel }: { project: ProjectModel; onS
         </label>
       )}
 
+      <LimitsEditor
+        cells={cells}
+        onChange={setLimitCells}
+        invalid={invalidLimits}
+        problems={limitProblemList}
+        onClear={() => {
+          // empties every invalid value; saving then writes the limits from the table, which also drops unknown names
+          const bad = new Set(invalidLimits.map((i) => i.path));
+          const next = Object.fromEntries(
+            LIMIT_NAMES.map((n) => [n, { warn: bad.has(`${n}.warn`) || bad.has(n) || bad.has('limits') ? '' : cells[n].warn, block: bad.has(`${n}.block`) || bad.has(n) || bad.has('limits') ? '' : cells[n].block }])
+          ) as LimitCells;
+          setLimitCells(next);
+        }}
+      />
       <div className="col-span-2 mt-2 border-t border-border pt-3 text-sm font-semibold">{t('ws.product')}</div>
       <div className="col-span-2">
         <Field label={t('ws.vision')} hint={t('ws.visionHint')}>

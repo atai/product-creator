@@ -119,8 +119,20 @@
     "streams": 1,
     "changes": 2
   },
-  "chunkBudgetBytes": 16000,
-  "manifestBudgetBytes": 64000,
+  "limits": {
+    "chunk": {
+      "warn": 16000,
+      "block": 64000
+    },
+    "package": {
+      "warn": 30000,
+      "block": 200000
+    },
+    "manifest": {
+      "warn": 64000,
+      "block": 200000
+    }
+  },
   "screenshotsBase": "..",
   "entries": [
     {
@@ -130,7 +142,7 @@
       "lifecycle": "implemented",
       "component": "Admin",
       "file": "features/admin.user.list.json",
-      "bytes": 362,
+      "bytes": 271,
       "issues": 0
     },
     {
@@ -140,7 +152,7 @@
       "lifecycle": "implemented",
       "component": "api",
       "file": "features/shop.cart.read.json",
-      "bytes": 673,
+      "bytes": 487,
       "issues": 1
     },
     {
@@ -150,7 +162,7 @@
       "lifecycle": "implemented",
       "component": "api",
       "file": "features/shop.order.create.json",
-      "bytes": 2416,
+      "bytes": 1510,
       "issues": 1
     },
     {
@@ -160,7 +172,7 @@
       "lifecycle": "draft",
       "component": "api",
       "file": "features/shop.order.refund.json",
-      "bytes": 1263,
+      "bytes": 791,
       "issues": 1
     },
     {
@@ -170,7 +182,7 @@
       "lifecycle": "deprecated",
       "component": "web",
       "file": "features/web.page.old.json",
-      "bytes": 304,
+      "bytes": 231,
       "issues": 0
     },
     {
@@ -180,7 +192,7 @@
       "lifecycle": "approved",
       "component": "web",
       "file": "features/web.page.show.json",
-      "bytes": 710,
+      "bytes": 460,
       "issues": 0
     },
     {
@@ -190,7 +202,7 @@
       "lifecycle": "implemented",
       "component": "api",
       "file": "objects/order.json",
-      "bytes": 659,
+      "bytes": 412,
       "issues": 0
     },
     {
@@ -200,7 +212,7 @@
       "lifecycle": "implemented",
       "component": "api",
       "file": "objects/order_total.json",
-      "bytes": 376,
+      "bytes": 258,
       "issues": 0
     },
     {
@@ -210,7 +222,7 @@
       "lifecycle": "implemented",
       "component": "api",
       "file": "objects/order.line.json",
-      "bytes": 314,
+      "bytes": 214,
       "issues": 0
     },
     {
@@ -220,7 +232,7 @@
       "lifecycle": "approved",
       "component": "api",
       "file": "workflows/shop.checkout.json",
-      "bytes": 244,
+      "bytes": 180,
       "issues": 0
     },
     {
@@ -230,7 +242,7 @@
       "lifecycle": "draft",
       "component": "api",
       "file": "streams/shop.delivery.json",
-      "bytes": 1689,
+      "bytes": 905,
       "issues": 0
     },
     {
@@ -240,7 +252,7 @@
       "lifecycle": "approved",
       "component": "api",
       "file": "changes/SHOP-10.json",
-      "bytes": 1907,
+      "bytes": 1117,
       "issues": 1
     },
     {
@@ -250,7 +262,7 @@
       "lifecycle": "draft",
       "component": "api",
       "file": "changes/SHOP-9.json",
-      "bytes": 1795,
+      "bytes": 1062,
       "issues": 1
     },
     {
@@ -260,7 +272,7 @@
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/events.json",
-      "bytes": 2336,
+      "bytes": 1601,
       "issues": 2
     },
     {
@@ -270,7 +282,7 @@
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/data.json",
-      "bytes": 1159,
+      "bytes": 781,
       "issues": 2
     }
   ],

@@ -2,9 +2,10 @@ import * as path from 'path';
 import { projectLanguages, type ComponentModel, type ProjectModel } from '../project/model';
 import type { BusinessObject, Change, ChangeEntryKind, Feature, FeatureAcceptance, FeatureConstraint, FeatureDecision, FeatureQuestion, FeatureRequirement, Stream, Workflow } from '../types';
 import { applyEntryDiff, DIFF_SKIP, entryDiff, isEmptyValue, sameValue, type EntryDiff } from '../change/diff';
-import { currentEntry, currentModel, plannedModel } from '../change/model';
+import { currentEntry, currentModel, isLive, plannedModel } from '../change/model';
 import { entriesOf, idOf, validateModel, type CatalogModel, type ValidationIssue } from '../validation/model';
-import { CHUNK_BUDGET_BYTES } from './agent';
+import { compareEn } from '../utils/sort';
+import { resolveLimits, sizeReport, type PlannedEntry, type SizeReport } from './limits';
 
 /**
  * The work package of a change or a feature (PRODUCTCREATOR-61, spec.work_package.build): what an agent needs to
@@ -74,8 +75,8 @@ export interface WorkPackage {
   issues: { severity: string; code: string; kind: string; id: string; field?: string; message: string }[];
   /** The size in bytes (UTF-8) of this package as the compact JSON text that is returned */
   bytes: number;
-  /** Larger than a chunk of the agent bundle: said so, nothing is left out */
-  overBudget?: true;
+  /** The report of the sizes, present when the verdict is warn (go has none; with no-go there is no package, see handOver) */
+  size?: SizeReport;
 }
 
 /** The rebuilt entry differs from the planned one: the package is not complete and is not returned */
@@ -84,7 +85,7 @@ export class PackageIncompleteError extends Error {
   constructor(
     readonly entry: string,
     readonly field: string,
-    detail: string
+    readonly detail: string
   ) {
     super(`package_incomplete: ${entry}, field ${field}: ${detail}`);
   }
@@ -254,27 +255,81 @@ export function buildWorkPackage(project: ProjectModel, model: CatalogModel, tar
 /** The compact JSON text of a package: what the three ways to get it return */
 export const packageText = (pkg: WorkPackage): string => JSON.stringify(pkg);
 
-/** Sets bytes to the size of the compact text, which holds that number itself; marks a package over the budget; checks it */
+/** Sets bytes to the size of the compact text, which holds that number itself; checks the package */
 function finish(pkg: WorkPackage, model: CatalogModel): WorkPackage {
+  pkg.bytes = settledBytes(pkg);
+  verifyWorkPackage(model, pkg);
+  return pkg;
+}
+
+function settledBytes(pkg: WorkPackage): number {
   let bytes = 0;
   for (let i = 0; i < 8; i++) {
     const next = Buffer.byteLength(packageText({ ...pkg, bytes }));
     if (next === bytes) break;
     bytes = next;
   }
-  pkg.bytes = bytes;
-  if (bytes > CHUNK_BUDGET_BYTES) {
-    pkg.overBudget = true;
-    // the mark is part of the text: set the size again
-    for (let i = 0; i < 8; i++) {
-      const next = Buffer.byteLength(packageText({ ...pkg, bytes }));
-      if (next === bytes) break;
-      bytes = next;
-    }
-    pkg.bytes = bytes;
+  return bytes;
+}
+
+/** What the work hands over: the report always, the package only when the verdict is not no-go (spec.size.check R4) */
+export interface HandOver {
+  target: WorkTarget;
+  size: SizeReport;
+  package?: WorkPackage;
+}
+
+/** The planned (proposed) versions of the entries of the target, whole */
+function plannedEntries(model: CatalogModel, target: WorkTarget): PlannedEntry[] {
+  if ('change' in target) {
+    const change = (model.changes ?? []).find((c) => c.data.change === target.change)?.data;
+    return (change?.entries ?? []).map((e) => ({ kind: e.kind, id: e.id, data: e.op === 'delete' ? null : ((e.data ?? null) as Record<string, unknown> | null) }));
   }
-  verifyWorkPackage(model, pkg);
-  return pkg;
+  const found = entriesOf(plannedModel(model), 'feature').find((e) => idOf('feature', e.data) === target.feature);
+  return found ? [{ kind: 'feature', id: target.feature, data: found.data as unknown as Record<string, unknown> }] : [];
+}
+
+/**
+ * The only way to get the work of a change or a feature (spec.size.check R4): the package is built whole and
+ * measured against the limits of the project; with no-go (a part above block, an incomplete package, an invalid
+ * limit) there is no package, only the report. The limits are read from the project on every call. An unknown
+ * change or feature is an error.
+ */
+export function handOver(project: ProjectModel, model: CatalogModel, target: WorkTarget, build: typeof buildWorkPackage = buildWorkPackage): HandOver {
+  const resolved = resolveLimits(project.limits);
+  let pkg: WorkPackage | undefined;
+  let incomplete: SizeReport['incomplete'];
+  try {
+    pkg = build(project, model, target);
+  } catch (error) {
+    if (!(error instanceof PackageIncompleteError)) throw error;
+    incomplete = { entry: error.entry, field: error.field, detail: error.detail };
+  }
+  const size = sizeReport(resolved, { bytes: pkg?.bytes ?? 0, entries: plannedEntries(model, target), criteria: pkg?.checklist.length ?? 0, ...(incomplete ? { incomplete } : {}) });
+  // a feature that a live change proposes is as blocked as that change (the package of a feature has the planned text)
+  if ('feature' in target) {
+    const blocked = (model.changes ?? [])
+      .filter((c) => isLive(c.data) && c.data.entries.some((e) => e.kind === 'feature' && e.id === target.feature))
+      .sort((a, b) => compareEn(a.data.change, b.data.change))
+      .map((c) => ({ change: c.data.change, size: handOver(project, model, { change: c.data.change }, build).size }))
+      .filter((b) => b.size.verdict === 'no-go');
+    if (blocked.length) return { target, size: { ...size, verdict: 'no-go', blockedBy: blocked } };
+  }
+  if (!pkg || size.verdict === 'no-go') return { target, size };
+  if (size.verdict === 'warn') {
+    pkg.size = size;
+    // the report is part of the text that is returned: bytes is its size
+    pkg.bytes = settledBytes(pkg);
+  }
+  return { target, size, package: pkg };
+}
+
+/** The text of a hand-over: the package, or at no-go only the target and the report */
+export const handOverText = (h: HandOver): string => (h.package ? packageText(h.package) : JSON.stringify({ target: h.target, size: h.size }));
+
+/** The report of a change as it is in the model (validate_plan, apply_plan, the change page and the hand-over give the same) */
+export function changeSize(project: ProjectModel, model: CatalogModel, change: string): SizeReport {
+  return handOver(project, model, { change }).size;
 }
 
 /**

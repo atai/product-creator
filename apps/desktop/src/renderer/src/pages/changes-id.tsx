@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { describe, entryDiff, type EntryDiff } from '@pc/core/change/diff';
+import { describe, entryDiff, itemText, type EntryDiff } from '@pc/core/change/diff';
 import { t, type MessageKey } from '@/i18n';
 import ValidationIssues, { entryHref, type Issue } from '@/components/ValidationIssues';
 import FormHelpHint from '@/components/FormHelpHint';
 import EntryDates from '@/components/EntryDates';
+import type { SizeReport } from '@pc/core/spec/limits';
+import { invalidText } from '@/components/limitText';
 
 /**
  * A change of the catalog (PRODUCTCREATOR-44, catalog.change.review R2, R3): per entry the difference between
@@ -26,6 +28,8 @@ interface ChangeView {
   change: { change: string; name: string; description?: string; lifecycle: Lifecycle; tickets?: string[]; entries: Entry[]; created?: string; updated?: string };
   component?: string;
   issues: Issue[];
+  /** The sizes of the plan against the limits (spec.size.check R5): shown next to Approve above warn */
+  size?: SizeReport;
 }
 
 const KIND_TITLE: Record<Kind, MessageKey> = { feature: 'changes.kind.feature', business_object: 'changes.kind.business_object', workflow: 'changes.kind.workflow', stream: 'changes.kind.stream' };
@@ -53,6 +57,45 @@ function Value({ text, tone }: { text: string; tone?: string }) {
   );
 }
 
+/** The report of the sizes next to Approve: warn, or no-go with what is over, its size, the limit and what to split */
+function SizeNotice({ size }: { size: SizeReport }) {
+  if (size.verdict === 'go') return null;
+  const noGo = size.verdict === 'no-go';
+  return (
+    <div
+      role="status"
+      data-testid="size-notice"
+      data-verdict={size.verdict}
+      className={`mt-3 rounded border px-4 py-3 text-sm ${noGo ? 'border-danger-border bg-danger-soft text-danger-fg' : 'border-warn-border-strong bg-warn-soft text-warn-fg'}`}
+    >
+      <p className="font-semibold">{noGo ? t('size.noGoTitle') : t('size.warnTitle')}</p>
+      <p className="mt-1">{noGo ? t('size.noGoText') : t('size.warnText')}</p>
+      <ul className="mt-2 list-disc space-y-1 pl-5">
+        {(size.invalid ?? []).map((i) => (
+          <li key={`invalid|${i.path}`}>
+            {invalidText(i)} {t('size.fixHint')}
+          </li>
+        ))}
+        {size.incomplete && <li>{t('size.incomplete', { entry: size.incomplete.entry, field: size.incomplete.field })}</li>}
+        {size.parts.map((p) => (
+          <li key={`${p.part}|${p.what}`} data-testid="size-part">
+            {t('size.part', {
+              what: p.what,
+              size: String(p.size),
+              unit: t(p.unit === 'bytes' ? 'size.unit.bytes' : 'size.unit.criteria'),
+              level: t(p.level === 'no-go' ? 'size.levelBlock' : 'size.levelWarn'),
+              limit: p.limit,
+              warn: String(p.warn),
+              block: String(p.block),
+            })}
+            <span className="block opacity-90">{t(`size.advice.${p.part}`)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function DiffList({ diff }: { diff: EntryDiff }) {
   const head = (prefix: string, cls: string, field: string, key?: string) => (
     <span className={cls}>
@@ -63,16 +106,22 @@ function DiffList({ diff }: { diff: EntryDiff }) {
   if (!diff.added.length && !diff.removed.length && !diff.changed.length && !diff.reordered.length) return <p className="text-sm text-meta">{t('changes.noDifference')}</p>;
   return (
     <ul className="space-y-2 text-sm" data-testid="diff-list">
-      {diff.added.map((d) => (
-        <li key={`+|${d.field}|${d.key}`} className="text-success-fg">
-          {head('+', '', d.field, d.key)} <Value text={describe(d.value, d.key)} />
-        </li>
-      ))}
-      {diff.removed.map((d) => (
-        <li key={`-|${d.field}|${d.key}`} className="text-danger-fg">
-          {head('−', '', d.field, d.key)} <Value text={describe(d.value, d.key)} />
-        </li>
-      ))}
+      {diff.added.map((d) => {
+        const shown = itemText(d);
+        return (
+          <li key={`+|${d.field}|${d.key}`} className="text-success-fg">
+            {head('+', '', d.field, shown.key)} <Value text={shown.text} />
+          </li>
+        );
+      })}
+      {diff.removed.map((d) => {
+        const shown = itemText(d);
+        return (
+          <li key={`-|${d.field}|${d.key}`} className="text-danger-fg">
+            {head('−', '', d.field, shown.key)} <Value text={shown.text} />
+          </li>
+        );
+      })}
       {diff.changed.map((d) => (
         <li key={`~|${d.field}|${d.key}`} className="text-fg">
           {head('~', '', d.field, d.key)}:
@@ -158,7 +207,8 @@ export default function ChangePage() {
         </p>
         {c.description && <p className="mt-3 text-fg-2">{c.description}</p>}
 
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-4">
+        <div className="flex flex-wrap gap-2">
           {c.lifecycle === 'draft' && (
             <button disabled={busy} className={`${button} bg-accent text-on hover:bg-accent-hover`} onClick={() => act('/api/change-lifecycle', { id, lifecycle: 'approved' })}>
               {t('changes.approve')}
@@ -185,6 +235,8 @@ export default function ChangePage() {
               {t('changes.drop')}
             </button>
           )}
+        </div>
+        {view.size && (c.lifecycle === 'draft' || c.lifecycle === 'approved') && <SizeNotice size={view.size} />}
         </div>
         {error && <div className="mt-4 rounded border border-danger-border bg-danger-soft p-3 text-sm text-danger-fg" role="alert">{error}</div>}
 

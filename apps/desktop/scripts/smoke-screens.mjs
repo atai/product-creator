@@ -2,7 +2,7 @@
 /**
  * Smoke checks of navigation and saved screen state (PRODUCTCREATOR-50) in the built desktop app:
  *
- *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|restore|reset|stale|change-diff
+ *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|restore|reset|stale|change-diff|limits
  *
  * - navigation: crumbs of the features list and of a feature; Back / Forward by the buttons, Cmd/Ctrl+[ ],
  *   the mouse buttons; after a reload of the window Back still works (app.page.navigate A2)
@@ -16,14 +16,20 @@
  *   reset that screen to its defaults (A4)
  * - change-diff: the page of a change shows a 5000-character description (folded with the hidden count, then open
  *   in place, complete), a nested stage and reordered steps in full (catalog.change.review A6, PRODUCTCREATOR-19);
+ *   an added item of a plain list (a ticket) is shown once, not twice (catalog.change.review R7);
  *   PC_SMOKE_SHOT_DIR=<folder> keeps the screenshots of the folded and of the open page
+ * - limits: the change page shows the report of the sizes next to Approve, with warn and with no-go (also in ru and
+ *   de); the project form saves a limit, refuses a value that cannot be saved, shows invalid values with what is
+ *   wrong in each case (unknown limit name, not a whole number, ...) in en and ru, and a person corrects them there;
+ *   saving other settings keeps the limits exactly as they were (spec.size.check A3, A4);
+ *   PC_SMOKE_SHOT_DIR=<folder> keeps the screenshots
  *
  * The app is run with PC_SMOKE_TEST on a copy of this repository (`git clone --local`) and a temporary app data
  * folder; nothing of the repository or of the real app data is touched. It needs a build (`pnpm desktop:build`);
  * PC_SMOKE_APP_DIR=<folder with package.json and out/> runs another build. Exit code 0: every check passed.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -34,7 +40,7 @@ const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoDir = resolve(desktopDir, '../..');
 const appDir = resolve(process.env.PC_SMOKE_APP_DIR || desktopDir);
 const check = process.argv[2];
-const CHECKS = ['navigation', 'diagram', 'doc', 'restore', 'reset', 'stale', 'change-diff'];
+const CHECKS = ['navigation', 'diagram', 'doc', 'restore', 'reset', 'stale', 'change-diff', 'limits'];
 if (!CHECKS.includes(check)) {
   console.error(`usage: smoke-screens.mjs ${CHECKS.join('|')}`);
   process.exit(2);
@@ -97,6 +103,11 @@ function expect(label, actual, expected) {
 }
 
 const saved = () => JSON.parse(readFileSync(join(userData, 'screen-state.json'), 'utf-8'));
+/** The language of the interface of the app under test (settings.json of its data folder) */
+const uiLanguage = (language) => {
+  mkdirSync(userData, { recursive: true });
+  writeFileSync(join(userData, 'settings.json'), JSON.stringify({ uiLanguage: language }));
+};
 
 try {
   if (check === 'navigation') {
@@ -303,7 +314,7 @@ try {
     const steps = [...workflow.steps].reverse();
     const stages = stream.stages.map((st, i) => (i === 0 ? { ...st, name: 'Planned (nested)', exit_events: [...st.exit_events, 'smoke.nested.event'], performed_by: ['ai_agent', 'product_owner'] } : st));
     const entries = [
-      { kind: 'feature', id: feature.id, op: 'upsert', data: { ...feature, description: LONG, acceptance: feature.acceptance.map((a, i) => (i === 0 ? { ...a, verify: 'pnpm SMOKE-VERIFY-CHANGED' } : a)) } },
+      { kind: 'feature', id: feature.id, op: 'upsert', data: { ...feature, tickets: [...(feature.tickets ?? []), 'SMOKE-TICKET-7'], description: LONG, acceptance: feature.acceptance.map((a, i) => (i === 0 ? { ...a, verify: 'pnpm SMOKE-VERIFY-CHANGED' } : a)) } },
       { kind: 'workflow', id: workflow.workflow, op: 'upsert', data: { ...workflow, steps } },
       { kind: 'stream', id: stream.stream, op: 'upsert', data: { ...stream, stages } },
     ];
@@ -335,6 +346,8 @@ try {
     expect('the nested stage is shown whole', ['Planned (nested)', 'smoke.nested.event', 'performed_by: ai_agent, product_owner', stream.stages[0].entry_events[0]].every((x) => f.page.includes(x)), true);
     expect('the page shows the changed verify (the owner approves the whole plan, agent fields included)', f.page.includes('pnpm SMOKE-VERIFY-CHANGED'), true);
     expect('the page stays usable: no sideways scroll, Approve is there', [f.overflowX, f.approve], [false, true]);
+    // an added item of a plain list is printed once: "tickets SMOKE-TICKET-7", not "tickets SMOKE-TICKET-7 SMOKE-TICKET-7"
+    expect('an added ticket is shown once', [f.page.split('SMOKE-TICKET-7').length - 1, /tickets\s+SMOKE-TICKET-7\s+SMOKE-TICKET-7/.test(f.page)], [1, false]);
     const open = run('change-diff-open', {
       PC_SMOKE_ROUTE: '/changes/SMOKE-DIFF',
       PC_SMOKE_SCREENSHOT: join(shots, 'change-diff-open.png'),
@@ -356,6 +369,175 @@ try {
     expect('an open value can be folded again', [o.closeButton[0], o.foldedAgain >= 1], ['Fold', true]);
     expect('no sideways scroll when open', o.overflowX, false);
     console.log(`screenshots: ${join(shots, 'change-diff-folded.png')}, ${join(shots, 'change-diff-open.png')}`);
+  }
+
+  if (check === 'limits') {
+    const yaml = createRequire(join(repoDir, 'packages/core/package.json'))('js-yaml');
+    const ymlFile = join(project, 'product-creator.yml');
+    const ymlText = () => readFileSync(ymlFile, 'utf-8');
+    const limitsInFile = () => yaml.load(ymlText()).limits;
+    const shots = process.env.PC_SMOKE_SHOT_DIR || work;
+    const shot = (name) => join(shots, `limits-${name}.png`);
+    uiLanguage('en');
+    const read = (file) => yaml.load(readFileSync(join(project, file), 'utf-8'));
+    const feature = read('docs/product/core/features/spec/work_package.build.yml');
+    const planFor = (id, name, description, requirements) =>
+      writeFileSync(
+        join(project, `docs/product/core/changes/${id}.yml`),
+        yaml.dump({ change: id, name, lifecycle: 'draft', entries: [{ kind: 'feature', id: feature.id, op: 'upsert', data: { ...feature, description, requirements: [...(feature.requirements ?? []), ...requirements] } }] })
+      );
+    // a plan above warn of the package (30000) and of the feature (8000), below block; and one above block of the feature (40000) and of an item (4000)
+    planFor('LIM-WARN', 'Large plan', 'W'.repeat(33000), [{ id: 'R90', text: 'A requirement of the large plan' }]);
+    planFor('LIM-NOGO', 'Too large plan', 'N'.repeat(45000), [{ id: 'R91', text: 'T'.repeat(4500) }]);
+    const common = `
+      const approve = () => $$('button').find((b) => /^Approve$/.test(b.innerText.trim()));
+      const notice = () => $('[data-testid=size-notice]');
+      const describeNotice = () => {
+        const n = notice(); const a = approve();
+        return n ? {
+          verdict: n.dataset.verdict, text: n.innerText, parts: $$('[data-testid=size-part]').map((p) => p.innerText),
+          nextToApprove: Boolean(a) && a.parentElement.parentElement === n.parentElement && a.parentElement.nextElementSibling === n,
+          approveEnabled: Boolean(a) && !a.disabled,
+          overflowX: document.documentElement.scrollWidth > innerWidth + 1,
+          diffShown: document.body.innerText.includes('Large plan') || document.body.innerText.includes('Too large plan'),
+          entries: $$('[data-testid=diff-list]').length,
+        } : null;
+      };
+      const type = async (el, value) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, value); el.dispatchEvent(new Event('input', { bubbles: true })); await sleep(150); };
+      const editProject = async () => { $$('button').find((b) => /Edit project/.test(b.innerText)).click(); await sleep(800); };
+      const limitCell = (name, part) => $('[data-testid=limit-' + name + '-' + part + ']');
+      const save = async () => { $('form button[type=submit]').click(); await sleep(1500); };
+      const form = () => ({ open: Boolean($('[data-testid=limits-editor]')), invalid: $('[data-testid=limits-invalid]')?.innerText ?? null, problems: $('[data-testid=limits-problems]')?.innerText ?? null, cells: Object.fromEntries($$('[data-testid^=limit-]').filter((i) => i.tagName === 'INPUT').map((i) => [i.dataset.testid.slice(6), i.value])) });
+      const showLimits = () => $('[data-testid=limits-editor]').scrollIntoView({ block: 'start', behavior: 'instant' });`;
+
+    // the change page, warn: next to Approve
+    const warn = run('limits-warn', {
+      PC_SMOKE_ROUTE: '/changes/LIM-WARN',
+      PC_SMOKE_SCREENSHOT: shot('change-warn'),
+      PC_SMOKE_EVAL: script(`${common} await sleep(2500); const out = describeNotice(); notice()?.scrollIntoView({ block: 'center', behavior: 'instant' }); await sleep(300); return out;`),
+    });
+    const w = warn.eval;
+    expect('warn: the notice is on the page and says warn', w?.verdict, 'warn');
+    expect('warn: it is right under the buttons, next to Approve, and Approve works', [w?.nextToApprove, w?.approveEnabled], [true, true]);
+    expect('warn: it names the package and the feature with size and limit', [w?.parts.some((p) => /^package: \d+ bytes, above warn \(limit package: warn 30000, block 200000\)/.test(p)), w?.parts.some((p) => p.startsWith('feature spec.work_package.build: ') && p.includes('limit feature: warn 8000, block 40000'))], [true, true]);
+    expect('warn: the plan is still shown whole and the page does not scroll sideways', [w?.diffShown, w?.overflowX], [true, false]);
+
+    // no-go
+    const nogo = run('limits-nogo', {
+      PC_SMOKE_ROUTE: '/changes/LIM-NOGO',
+      PC_SMOKE_SCREENSHOT: shot('change-nogo'),
+      PC_SMOKE_EVAL: script(`${common} await sleep(2500); const out = describeNotice(); notice()?.scrollIntoView({ block: 'center', behavior: 'instant' }); await sleep(300); return out;`),
+    });
+    const g = nogo.eval;
+    expect('no-go: the notice says no-go and that the work cannot be handed over', [g?.verdict, /cannot be handed over/.test(g?.text ?? '')], ['no-go', true]);
+    expect('no-go: it is next to Approve, which still works', [g?.nextToApprove, g?.approveEnabled], [true, true]);
+    expect('no-go: it names the part above block, its size, the limit and what to split', [g?.parts.some((p) => p.includes('above block (limit feature: warn 8000, block 40000)') && /Split this entry/.test(p)), g?.parts.some((p) => p.startsWith('feature spec.work_package.build, requirements R91: ') && p.includes('limit item: warn 800, block 4000') && /Shorten this item/.test(p))], [true, true]);
+    expect('no-go: the plan is still shown whole', [g?.diffShown, g?.overflowX], [true, false]);
+
+    // the same page in Russian and German: the texts are all there and fit
+    for (const language of ['ru', 'de']) {
+      uiLanguage(language);
+      const other = run(`limits-nogo-${language}`, {
+        PC_SMOKE_ROUTE: '/changes/LIM-NOGO',
+        PC_SMOKE_SCREENSHOT: shot(`change-nogo-${language}`),
+        PC_SMOKE_EVAL: script(`${common} await sleep(2500); const n = notice(); n?.scrollIntoView({ block: 'center', behavior: 'instant' }); await sleep(300); return { text: n?.innerText ?? '', overflowX: document.documentElement.scrollWidth > innerWidth + 1, raw: /size\\.|ws\\.limit/.test(document.body.innerText) };`),
+      });
+      expect(`no-go in ${language}: translated, no raw keys, no sideways scroll`, [other.eval.text.length > 100, other.eval.raw, other.eval.overflowX], [true, false, false]);
+    }
+    uiLanguage('en');
+
+    // the project form: a limit is changed and saved; the file has it
+    const before = ymlText();
+    const form1 = run('limits-form-save', {
+      PC_SMOKE_ROUTE: '/workspace',
+      PC_SMOKE_SCREENSHOT: shot('form-saved'),
+      PC_SMOKE_EVAL: script(`${common}
+        await sleep(1500); await editProject();
+        const out = { first: form() };
+        await type(limitCell('package', 'warn'), '40000'); await type(limitCell('item', 'block'), '5000');
+        out.typed = form().cells;
+        document.querySelector('form button[type=submit]').click(); // a saved project reloads the window: read the result after it
+        return out;`),
+      PC_SMOKE_EVAL_AFTER_RELOAD: script(`${common} await sleep(1000); await editProject(); showLimits(); await sleep(300); return form();`),
+    });
+    const f1 = form1.eval;
+    expect('form: opens with the limits table, nothing set', [f1.first.open, f1.first.cells['package-warn'], f1.first.invalid], [true, '', null]);
+    const without = (text) => { const rest = yaml.load(text); delete rest.limits; return rest; };
+    expect('form: a limit is saved: the file has it, the other settings are the same', [limitsInFile(), JSON.stringify(without(ymlText())) === JSON.stringify(without(before))], [{ package: { warn: 40000 }, item: { block: 5000 } }, true]);
+    expect('form: reopened it shows the saved values', [form1.evalAfterReload.cells['package-warn'], form1.evalAfterReload.cells['item-block'], form1.evalAfterReload.cells['package-block']], ['40000', '5000', '']);
+
+    // a value that cannot be saved is refused in the form, and nothing is written
+    const form2 = run('limits-form-error', {
+      PC_SMOKE_ROUTE: '/workspace',
+      PC_SMOKE_SCREENSHOT: shot('form-error'),
+      PC_SMOKE_EVAL: script(`${common}
+        await sleep(1500); await editProject();
+        await type(limitCell('feature', 'warn'), 'abc'); await type(limitCell('package', 'warn'), '50000'); await type(limitCell('package', 'block'), '1000');
+        await save(); showLimits(); await sleep(300);
+        return { ...form(), stillOpen: Boolean($('[data-testid=limits-editor]')) };`),
+    });
+    const f2 = form2.eval;
+    expect('form: a value that is not a positive whole number, and warn above block, are shown and not saved', [f2.stillOpen, /feature: use a positive whole number/.test(f2.problems ?? ''), /package: warn 50000 is above block 1000/.test(f2.problems ?? ''), limitsInFile()], [true, true, true, { package: { warn: 40000 }, item: { block: 5000 } }]);
+
+    // the file has invalid limits: the project opens, the form shows them, other settings keep them, a person corrects them
+    const invalidText = 'limits:\n  package:\n    warn: abc\n    block: 60000\n  pakage:\n    warn: 1\n  chunk:\n    warn: 9000\n';
+    const withInvalid = ymlText().replace(/\nlimits:[\s\S]*$/, '\n') + invalidText;
+    writeFileSync(ymlFile, withInvalid);
+    const form3 = run('limits-form-invalid', {
+      PC_SMOKE_ROUTE: '/workspace',
+      PC_SMOKE_SCREENSHOT: shot('form-invalid'),
+      PC_SMOKE_EVAL: script(`${common} await sleep(1500); await editProject(); showLimits(); await sleep(300); return form();`),
+    });
+    const f3 = form3.eval;
+    expect('invalid: the project opens and the form names the invalid values', [f3.open, /limits\.package\.warn/.test(f3.invalid ?? ''), /limits\.pakage/.test(f3.invalid ?? ''), f3.cells['package-warn'], f3.cells['package-block'], f3.cells['chunk-warn']], [true, true, true, 'abc', '60000', '9000']);
+    const page = run('limits-change-invalid', {
+      PC_SMOKE_ROUTE: '/changes/LIM-WARN',
+      PC_SMOKE_SCREENSHOT: shot('change-invalid'),
+      PC_SMOKE_EVAL: script(`${common} await sleep(2500); const out = describeNotice(); notice()?.scrollIntoView({ block: 'center', behavior: 'instant' }); await sleep(300); return out;`),
+    });
+    expect('invalid: the change page says no-go and names the limit', [page.eval?.verdict, /limits\.package\.warn/.test(page.eval?.text ?? '')], ['no-go', true]);
+    // what is wrong is said for each case: an unknown name is not "a number is wrong"
+    const names = 'package, feature, business_object, workflow, stream, item, criteria, chunk, manifest';
+    const unknownEn = 'limits.pakage is not a limit that exists. The limits are: ' + names + '.';
+    const wholeEn = 'limits.package.warn ("abc") must be a positive whole number.';
+    expect('invalid: the form says the name is unknown and lists the names; the value is not a whole number', [f3.invalid?.includes(unknownEn), f3.invalid?.includes(wholeEn), /pakage[^\n]*positive whole/.test(f3.invalid ?? '')], [true, true, false]);
+    expect('invalid: the change page says the same', [page.eval?.text.includes(unknownEn), page.eval?.text.includes(wholeEn)], [true, true]);
+    uiLanguage('ru');
+    const formRu = run('limits-form-invalid-ru', {
+      PC_SMOKE_ROUTE: '/workspace',
+      PC_SMOKE_SCREENSHOT: shot('form-invalid-ru'),
+      PC_SMOKE_EVAL: script(`${common} await sleep(1500); $$('button').find((b) => /Изменить проект/.test(b.innerText)).click(); await sleep(800); showLimits(); await sleep(300); return form();`),
+    });
+    expect('invalid in ru: the form says in Russian that the name is unknown and what is wrong with the value', [formRu.eval.invalid?.includes('limits.pakage — такого лимита нет. Есть лимиты: ' + names + '.'), formRu.eval.invalid?.includes('limits.package.warn ("abc") должно быть положительным целым числом.')], [true, true]);
+    const pageRu = run('limits-change-invalid-ru', {
+      PC_SMOKE_ROUTE: '/changes/LIM-WARN',
+      PC_SMOKE_SCREENSHOT: shot('change-invalid-ru'),
+      PC_SMOKE_EVAL: script(`${common} await sleep(2500); const out = describeNotice(); notice()?.scrollIntoView({ block: 'center', behavior: 'instant' }); await sleep(300); return out;`),
+    });
+    expect('invalid in ru: the change page too', [pageRu.eval?.text.includes('такого лимита нет'), pageRu.eval?.text.includes('положительным целым числом')], [true, true]);
+    uiLanguage('en');
+    run('limits-form-other', {
+      PC_SMOKE_ROUTE: '/workspace',
+      PC_SMOKE_EVAL: script(`${common} await sleep(1500); await editProject(); await type($$('form input')[2], 'Another description'); document.querySelector('form button[type=submit]').click(); return 'saved';`),
+    });
+    expect('invalid: saving other settings leaves the limits exactly as they were', [limitsInFile(), ymlText().includes('description: Another description')], [yaml.load(invalidText).limits, true]);
+    const fixed = run('limits-form-fixed', {
+      PC_SMOKE_ROUTE: '/workspace',
+      PC_SMOKE_SCREENSHOT: shot('form-fixed'),
+      PC_SMOKE_EVAL: script(`${common}
+        await sleep(1500); await editProject();
+        await type(limitCell('package', 'warn'), '12345');
+        document.querySelector('form button[type=submit]').click();
+        return 'saved';`),
+      PC_SMOKE_EVAL_AFTER_RELOAD: script(`${common} await sleep(1000); await editProject(); showLimits(); await sleep(300); return form();`),
+    });
+    expect('invalid: corrected in the form: saved, the unknown name is gone, the form shows no problem', [limitsInFile(), fixed.evalAfterReload.invalid], [{ package: { warn: 12345, block: 60000 }, chunk: { warn: 9000 } }, null]);
+    const after = run('limits-change-fixed', {
+      PC_SMOKE_ROUTE: '/changes/LIM-WARN',
+      PC_SMOKE_EVAL: script(`${common} await sleep(2500); return describeNotice();`),
+    });
+    expect('corrected: the change page shows the report by the new limits, at once', [after.eval?.verdict, after.eval?.parts.some((p) => p.includes('limit package: warn 12345, block 60000'))], ['warn', true]);
+    console.log(`screenshots: ${['change-warn', 'change-nogo', 'change-nogo-ru', 'change-nogo-de', 'form-saved', 'form-error', 'form-invalid', 'form-invalid-ru', 'change-invalid', 'change-invalid-ru', 'form-fixed'].map(shot).join(', ')}`);
   }
 } finally {
   rmSync(work, { recursive: true, force: true });
