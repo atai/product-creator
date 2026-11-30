@@ -60,6 +60,16 @@ const bridge: PcBridge = {
     ipcRenderer.on(IPC.workspaceChanged, listener);
     return () => ipcRenderer.removeListener(IPC.workspaceChanged, listener);
   },
+  screenState: {
+    get: () => ipcRenderer.invoke(IPC.screenStateGet),
+    set: (screen, state) => ipcRenderer.invoke(IPC.screenStateSet, screen, state),
+    reset: (screen) => ipcRenderer.invoke(IPC.screenStateReset, screen),
+  },
+  onNavigate: (callback) => {
+    const listener = (_e: Electron.IpcRendererEvent, direction: 'back' | 'forward') => callback(direction);
+    ipcRenderer.on(IPC.navigate, listener);
+    return () => ipcRenderer.removeListener(IPC.navigate, listener);
+  },
 };
 
 contextBridge.exposeInMainWorld('pc', bridge);

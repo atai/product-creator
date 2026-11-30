@@ -9,21 +9,26 @@ import LifecycleBadge from '../components/LifecycleBadge';
 import PendingChanges from '@/components/PendingChanges';
 import EntryDates, { byUpdated, ChangedHeader, formatDate } from '@/components/EntryDates';
 import { t } from '@/i18n';
+import { useScreenParams } from '@/screenState';
+
+const VIEW = { q: '', sort: '', id: '' };
 import ApproveButton from '@/components/ApproveButton';
 import type { Lifecycle } from '@pc/core/types';
 
 export default function BusinessObjectsPage() {
   const searchParams = useSearchParams();
   const selectedApp = searchParams.get('app') || '';
+  // search and sorting are the saved view of the screen (PRODUCTCREATOR-50); ?id= is a link, not saved
+  const { values: view, set: setView } = useScreenParams(VIEW);
   // Changed column: newest first when on (PRODUCTCREATOR-59)
-  const [sortChanged, setSortChanged] = useState(false);
+  const sortChanged = view.sort === 'changed';
   // ?id=<object id>: opened from another page (e.g. the diagram, PRODUCTCREATOR-51): that object, expanded
-  const openId = searchParams.get('id') || '';
+  const openId = view.id;
   const [expanded, setExpanded] = useState<Record<string, boolean>>(openId ? { [openId]: true } : {});
   const [expandedChildren, setExpandedChildren] = useState<Record<string, boolean>>({});
   const [businessObjects, setBusinessObjects] = useState<BusinessObject[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState(openId);
+  const searchQuery = view.q || openId;
 
   useEffect(() => {
     const loadObjects = async () => {
@@ -116,7 +121,7 @@ export default function BusinessObjectsPage() {
           type="text"
           placeholder={t('objects.search')}
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={(e) => setView({ q: e.target.value, id: null })}
           className="w-full px-4 py-2 border border-border-strong rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent"
         />
       }
@@ -146,7 +151,7 @@ export default function BusinessObjectsPage() {
                 <th className="px-6 py-3 text-left text-xs font-medium text-meta uppercase tracking-wider">
                   {t('common.lifecycle')}
                 </th>
-                <ChangedHeader sorted={sortChanged} onToggle={() => setSortChanged((v) => !v)} />
+                <ChangedHeader sorted={sortChanged} onToggle={() => setView({ sort: sortChanged ? '' : 'changed' })} />
                 <th className="px-6 py-3 text-left text-xs font-medium text-meta uppercase tracking-wider">
                   {t('common.description')}
                 </th>

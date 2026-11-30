@@ -96,6 +96,13 @@ export interface UiLanguageInfo {
   forced: boolean;
 }
 
+/** A value of the saved view settings of a screen (PRODUCTCREATOR-50) */
+export type ScreenStateJson = string | number | boolean | null | ScreenStateJson[] | { [key: string]: ScreenStateJson };
+/** Saved view settings of one screen: its query parameters (filters, search, sorting, tabs) and e.g. the diagram viewport */
+export type ScreenStateValue = { [key: string]: ScreenStateJson };
+/** Saved screens of the open projects, by screen key (the path of the page in the page table) */
+export type ScreenStates = Record<string, ScreenStateValue>;
+
 export interface PcBridge {
   api(request: ApiRequest): Promise<ApiResponse>;
   /** Error reporting to GlitchTip is on in this window (PRODUCTCREATOR-26): a release build with a DSN */
@@ -144,6 +151,16 @@ export interface PcBridge {
   onRelayChanged(callback: (status: RelayView) => void): () => void;
   onOpenApiEvent(callback: (event: GenerateEvent) => void): () => void;
   onWorkspaceChanged(callback: (info: WorkspaceInfo) => void): () => void;
+  /** View settings of the screens, kept in the app data folder per set of open projects (PRODUCTCREATOR-50) */
+  screenState: {
+    get(): Promise<ScreenStates>;
+    /** `null` removes the screen's state (its defaults) */
+    set(screen: string, state: ScreenStateValue | null): Promise<void>;
+    /** Reset one screen, or every screen of the open projects */
+    reset(screen?: string): Promise<void>;
+  };
+  /** Back / Forward from the OS (mouse buttons through app-command on Windows / Linux) */
+  onNavigate(callback: (direction: 'back' | 'forward') => void): () => void;
 }
 
 export const IPC = {
@@ -175,4 +192,8 @@ export const IPC = {
   relaySetKey: 'pc:relay:set-key',
   relayClearKey: 'pc:relay:clear-key',
   relayChanged: 'pc:relay:changed',
+  screenStateGet: 'pc:screen-state:get',
+  screenStateSet: 'pc:screen-state:set',
+  screenStateReset: 'pc:screen-state:reset',
+  navigate: 'pc:navigate',
 } as const;

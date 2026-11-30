@@ -1,0 +1,530 @@
+change: PRODUCTCREATOR-62
+name: 'Agent spec within budget: no translations in chunks, work package for changes, test and report'
+lifecycle: approved
+entries:
+  - kind: feature
+    id: spec.bundle.generate
+    op: upsert
+    base: 9f45f2ca68c4
+    data:
+      id: spec.bundle.generate
+      name: Generate the agent spec bundle
+      bounded_context: spec
+      entity: bundle
+      action: generate
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Manifest and small chunks per feature, component and interface group, with ids, contracts, objects, acceptance with verify and code anchors.
+      source_file: spec/agent.ts
+      calls:
+        - validation.model.validate
+      objects:
+        - id: stream
+          access: read
+        - id: project
+          access: read
+      actors:
+        - ai_agent
+      requirements:
+        - id: R1
+          text: Unresolved validation issues are part of the bundle next to the affected feature
+        - id: R2
+          text: 'Fields marked x-audience: human are left out'
+        - id: R3
+          text: The agent bundle has streams/<id>.json with the stages and the features, workflows and systems they name
+        - id: R4
+          text: Chunks of entries carry created and updated
+          priority: must
+        - id: R5
+          text: 'The agent bundle: feature and stream chunks carry their goals with names (a feature also the goals of its streams); the manifest lists the goals with what serves them'
+          priority: must
+        - id: R6
+          text: 'Agent chunks are in the primary language only: translations (i18n) are left out of every chunk and of the manifest'
+          priority: must
+        - id: R7
+          text: Every chunk stays within 16 KB and the manifest within 64 KB; a chunk or manifest over its budget is flagged in the manifest (overBudget) and reported to the host
+          priority: must
+        - id: R8
+          text: 'The agent spec of this repository''s own catalog is generated in the tests: a chunk or the manifest over its budget fails the build'
+          priority: must
+      tickets:
+        - PRODUCTCREATOR-35
+        - PRODUCTCREATOR-43
+        - PRODUCTCREATOR-46
+        - PRODUCTCREATOR-59
+        - PRODUCTCREATOR-62
+      decisions:
+        - id: D1
+          decision: 'One bundle per project: every live feature, object and workflow'
+          reason: Answers Q1. Scoped bundles (component, release by tickets) are PRODUCTCREATOR-38
+          date: '2026-11-28'
+          status: accepted
+        - id: D2
+          decision: Chunk budget 16 KB; a larger chunk is flagged overBudget in the manifest
+          reason: Answers Q2. An agent loads one chunk per task; the flag shows entries to split
+          date: '2026-11-28'
+          status: accepted
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: The manifest lists entries with their issues; chunks carry agent fields only, with resolved objects
+          verify: pnpm --filter @pc/core test spec
+        - id: A2
+          covers:
+            - R1
+          text: An agent reads the manifest and one chunk through MCP get_spec
+          verify: pnpm --filter @pc/mcp test server
+        - id: A3
+          covers:
+            - R3
+          text: The manifest lists stream chunks; get_spec returns one
+          verify: pnpm --filter @pc/mcp test server
+        - id: A4
+          covers:
+            - R4
+          text: A feature chunk has created and updated
+          verify: pnpm --filter @pc/core test spec
+        - id: A5
+          covers:
+            - R5
+          text: The chunk of a feature has goals [{id, name}] and the manifest has G1 with its features and streams
+          verify: pnpm --filter @pc/core test spec
+        - id: A6
+          covers:
+            - R6
+          text: A feature chunk of a translated feature has no i18n
+          verify: pnpm --filter @pc/core test spec
+        - id: A7
+          covers:
+            - R7
+          text: A chunk over the budget is flagged and reported once to the problem reporter with its kind, size and budget
+          verify: pnpm --filter @pc/core test spec
+        - id: A8
+          covers:
+            - R8
+          text: The test generates the agent spec of this repo and finds no chunk and no manifest over budget
+          verify: pnpm --filter @pc/core test budget
+      code_refs:
+        - component: core
+          file: spec/build.ts
+          role: model
+      goals:
+        - G2
+      i18n:
+        ru:
+          requirements:
+            R3:
+              text: В пакете для агентов есть streams/<id>.json с этапами и фичами, процессами и системами, которые они называют
+            R4:
+              text: Фрагменты записей содержат created и updated
+            R5:
+              text: 'Пакет для агента: фрагменты фич и потоков содержат их цели с названиями (фича — и цели своих потоков); манифест перечисляет цели с тем, что им служит'
+            R6:
+              text: 'Фрагменты для агента — только на основном языке: переводы (i18n) не входят ни во фрагменты, ни в манифест'
+            R7:
+              text: Каждый фрагмент укладывается в 16 КБ, манифест — в 64 КБ; фрагмент или манифест сверх бюджета отмечается в манифесте (overBudget) и сообщается хосту
+            R8:
+              text: 'Пакет для агента по каталогу самого репозитория строится в тестах: фрагмент или манифест сверх бюджета валит сборку'
+          acceptance:
+            A3:
+              text: Манифест перечисляет фрагменты потоков; get_spec возвращает один из них
+            A4:
+              text: Фрагмент фичи содержит created и updated
+            A5:
+              text: Фрагмент фичи содержит goals [{id, name}], а манифест — G1 с её фичами и потоками
+            A6:
+              text: Фрагмент переведённой фичи не содержит i18n
+            A7:
+              text: Фрагмент сверх бюджета отмечен и один раз сообщён обработчику проблем с видом, размером и бюджетом
+            A8:
+              text: Тест строит пакет для агента по этому репозиторию и не находит фрагментов и манифеста сверх бюджета
+          _source:
+            requirements:
+              R3:
+                text: 2c06e67d
+              R4:
+                text: 0b8ef36f
+              R5:
+                text: 947c13e0
+              R6:
+                text: cb06ddf4
+              R7:
+                text: febed905
+              R8:
+                text: eefd16cf
+            acceptance:
+              A3:
+                text: d7e04c2f
+              A4:
+                text: b9780c08
+              A5:
+                text: 571cef24
+              A6:
+                text: 98a11ad4
+              A7:
+                text: '180939e7'
+              A8:
+                text: 939472db
+  - kind: feature
+    id: spec.change.render
+    op: upsert
+    base: 0f700cb363a3
+    data:
+      id: spec.change.render
+      name: Changes in the spec
+      bounded_context: spec
+      entity: change
+      action: render
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'The spec shows the current state and the planned changes: people see what each change adds, changes and removes per entry; agents get the proposed entries.'
+      source_file: spec/human.ts
+      objects:
+        - id: change
+          access: read
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: business_object
+          access: read
+      actors:
+        - client
+        - product_owner
+        - ai_agent
+      requirements:
+        - id: R1
+          text: 'The human spec has a section Changes: per draft or approved change its name, status, tickets and, per entry, the added, changed and removed items (requirements, acceptance, fields, stages, events) and changed texts'
+          priority: must
+        - id: R2
+          text: An entry with a pending change says so next to it, with a link to the change
+          priority: must
+        - id: R3
+          text: 'The agent bundle has changes/<id>.json with the work package of the change: per entry only what it adds, changes or removes (requirements and acceptance with verify, other fields from → to), the context, the checklist and the issues of the change; never the full versions'
+          priority: must
+        - id: R4
+          text: Implemented changes are not shown as pending
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: The ru spec shows the change of PRODUCTCREATOR-47 with the events it adds to features; those features link to it
+          verify: pnpm --filter @pc/core test changes
+        - id: A2
+          covers:
+            - R3
+            - R4
+          text: The chunk of a change that adds a requirement holds that requirement and no full version of the entry
+          verify: pnpm --filter @pc/core test spec
+      tickets:
+        - PRODUCTCREATOR-44
+        - PRODUCTCREATOR-62
+      code_refs:
+        - component: core
+          file: change/diff.ts
+          role: difference of an entry
+        - component: core
+          file: spec/build.ts
+          role: pending changes
+        - component: core
+          file: spec/agent.ts
+          role: changes/<id>.json
+      goals:
+        - G2
+      i18n:
+        ru:
+          name: Изменения в ТЗ
+          description: 'ТЗ показывает текущее состояние и запланированные изменения: людям — что каждое изменение добавляет, меняет и удаляет в каждой записи; агентам — предлагаемые записи.'
+          requirements:
+            R1:
+              text: 'В ТЗ для людей есть раздел «Изменения»: для каждого изменения draft или approved — имя, статус, задачи и по каждой записи добавленные, изменённые и удалённые пункты (требования, приёмка, поля, этапы, события) и изменённые тексты'
+            R2:
+              text: У записи с ожидающим изменением рядом указано это изменение со ссылкой
+            R3:
+              text: 'Пакет для агента содержит changes/<id>.json с рабочим пакетом изменения: по каждой записи только то, что оно добавляет, меняет или удаляет (требования и критерии с verify, прочие поля «было → стало»), контекст, чек-лист и проблемы изменения; полные версии — никогда'
+            R4:
+              text: Реализованные изменения не показываются как ожидающие
+          acceptance:
+            A1:
+              text: ru ТЗ показывает изменение PRODUCTCREATOR-47 с событиями, которые оно добавляет фичам; эти фичи ссылаются на него
+            A2:
+              text: Фрагмент изменения, добавляющего требование, содержит это требование и не содержит полной версии записи
+          _source:
+            name: 5954b118
+            description: '469208e1'
+            requirements:
+              R1:
+                text: 4ca0d9d6
+              R2:
+                text: 88f1f1e3
+              R3:
+                text: 1f03f224
+              R4:
+                text: b65159c4
+            acceptance:
+              A1:
+                text: 36063bfe
+              A2:
+                text: 8a435547
+  - kind: feature
+    id: app.error.report
+    op: upsert
+    base: 72f1828a35b4
+    data:
+      id: app.error.report
+      name: Report app errors to GlitchTip
+      bounded_context: app
+      entity: error
+      action: report
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits:
+        - app.error.reported
+      consumes: []
+      apis: []
+      description: Unhandled errors of the desktop app (main process, renderer, MCP server) are sent to the self-hosted GlitchTip (Sentry protocol) of ecooz, with the app version, without project content.
+      source_file: shared/sentry.ts
+      actors:
+        - developer
+      requirements:
+        - id: R1
+          text: Unhandled errors and promise rejections of the main process, the renderer and the MCP server are reported
+          priority: must
+        - id: R2
+          text: An event carries release product-creator@<version> and environment production, or prerelease for a version with a pre-release tag
+          priority: must
+        - id: R3
+          text: Reporting is on only in builds that have a DSN; the DSN is set by the release workflow, so local and dev builds send nothing
+          priority: must
+        - id: R4
+          text: No catalog or YAML content, file contents or user paths leave the machine; MCP tokens (pcmcp_), relay keys (rld_, rly_) and Bearer values are removed from events and breadcrumbs
+          priority: must
+        - id: R5
+          text: 'Stack traces of a release are readable: the release build uploads the source maps of main, preload and renderer for release product-creator@<version> before packaging'
+          priority: must
+        - id: R6
+          text: The packaged app contains no .map files
+          priority: must
+        - id: R7
+          text: Without the upload token the release still builds and says that the source maps were not uploaded
+          priority: should
+        - id: R8
+          text: An agent spec generated in the app with a chunk or manifest over its budget is reported as an error event with the kind of chunk, its size and the budget, never entry ids or content; once per kind of chunk per session
+          priority: must
+      constraints:
+        - id: C1
+          kind: security
+          text: 'Nothing about the user is collected (dataCollection: no user or IP, headers, cookies, bodies, query strings, frame variables); the host name and extra are removed from every event'
+        - id: C2
+          kind: performance
+          text: 'No tracing: tracesSampleRate 0; reporting adds no work to the UI thread'
+      decisions:
+        - id: D1
+          decision: Self-hosted GlitchTip error.y.ecooz.net, org ecooz, project product-creator
+          reason: The pattern of monkey-mobile; Consolieri desktop, named in the ticket, has no error reporting
+          date: '2026-11-28'
+          status: accepted
+        - id: D2
+          decision: Always on in release builds, no opt-out
+          reason: Decided by the product owner; the user docs say what is sent
+          date: '2026-11-28'
+          status: accepted
+        - id: D3
+          decision: DSN injected at build time from a GitHub Actions secret, never in the repository
+          reason: Same as the mobile apps (build-time env); a build without it is a no-op
+          date: '2026-11-28'
+          status: accepted
+        - id: D4
+          decision: Native crash dumps, console breadcrumbs, screenshots and local variables of frames are not sent
+          reason: They can carry catalog content (process memory, log lines naming files and entries, values of variables); R4 forbids it
+          date: '2026-11-29'
+          status: accepted
+        - id: D5
+          decision: Source maps are part of this feature, uploaded by the release build (apps/desktop/scripts/sourcemaps.mjs from dist.mjs, secrets in release.yml), with debug ids
+          reason: Readable stacks are what the feature promises (R5); the upload is a build step, not a separate capability of the product
+          date: '2026-11-29'
+          status: accepted
+      acceptance:
+        - id: A1
+          covers:
+            - R4
+          text: The scrubber removes tokens, keys, Bearer values, user paths and request bodies from an event and its breadcrumbs
+          verify: pnpm --filter desktop test sentry
+        - id: A2
+          covers:
+            - R2
+            - R3
+          text: 'Options: disabled without a DSN; release and environment follow the version'
+          verify: pnpm --filter desktop test sentry
+        - id: A3
+          covers:
+            - R1
+            - R5
+          text: A test error of a packaged release build is in GlitchTip with its release, environment and a symbolicated stack
+          verify: pnpm sentry:check-release
+        - id: A4
+          covers:
+            - R6
+          text: After the source maps step out/ has no .map files
+          verify: pnpm --filter desktop test sourcemaps
+        - id: A5
+          covers:
+            - R7
+          text: Without the upload token the source maps step exits with success and prints that the maps were not uploaded
+          verify: pnpm --filter desktop test sourcemaps
+        - id: A6
+          covers:
+            - R8
+          text: The reporter of the app sends one error event per kind with size and budget and no entry id
+          verify: pnpm --filter desktop test sentry
+      tickets:
+        - PRODUCTCREATOR-26
+        - PRODUCTCREATOR-62
+      code_refs:
+        - component: desktop
+          file: main/sentry.ts
+          role: main process
+        - component: desktop
+          file: renderer/src/sentry.ts
+          role: renderer
+        - component: desktop
+          file: shared/sentry.test.ts
+          role: tests
+      goals:
+        - G5
+      i18n:
+        ru:
+          name: Отправка ошибок приложения в GlitchTip
+          description: Необработанные ошибки desktop-приложения (main-процесс, renderer, MCP-сервер) отправляются в self-hosted GlitchTip (протокол Sentry) ecooz с версией приложения и без содержимого проектов.
+          requirements:
+            R1:
+              text: Отправляются необработанные ошибки и отклонённые промисы main-процесса, renderer и MCP-сервера
+            R2:
+              text: У события есть release product-creator@<версия> и environment production, или prerelease для версии с pre-release тегом
+            R3:
+              text: Отправка включена только в сборках с DSN; DSN задаёт релизный workflow, поэтому локальные и dev-сборки ничего не отправляют
+            R4:
+              text: Содержимое каталога и YAML, содержимое файлов и пути пользователя не покидают машину; MCP-токены (pcmcp_), ключи релея (rld_, rly_) и значения Bearer удаляются из событий и breadcrumbs
+            R5:
+              text: 'Стеки релиза читаемы: релизная сборка до упаковки загружает source maps main, preload и renderer для релиза product-creator@<версия>'
+            R6:
+              text: В собранном приложении нет файлов .map
+            R7:
+              text: Без токена загрузки релиз всё равно собирается и сообщает, что source maps не загружены
+            R8:
+              text: Пакет для агента, построенный в приложении с фрагментом или манифестом сверх бюджета, отправляется событием-ошибкой с видом фрагмента, размером и бюджетом, без id записей и содержимого; один раз на вид фрагмента за сессию
+          constraints:
+            C1:
+              text: 'О пользователе ничего не собирается (dataCollection: нет пользователя и IP, заголовков, cookies, тел, query-строк, переменных кадров); имя хоста и extra удаляются из каждого события'
+            C2:
+              text: 'Без трассировки: tracesSampleRate 0; отправка не нагружает UI-поток'
+          decisions:
+            D1:
+              decision: Self-hosted GlitchTip error.y.ecooz.net, org ecooz, проект product-creator
+              reason: Паттерн monkey-mobile; в Consolieri desktop, указанном в тикете, отправки ошибок нет
+            D2:
+              decision: Всегда включено в релизных сборках, без отключения
+              reason: Решение владельца продукта; в документации для пользователей описано, что отправляется
+            D3:
+              decision: DSN подставляется при сборке из секрета GitHub Actions и никогда не хранится в репозитории
+              reason: Как в мобильных приложениях (env на этапе сборки); сборка без DSN ничего не делает
+            D4:
+              decision: Нативные дампы падений, breadcrumbs консоли, скриншоты и локальные переменные кадров не отправляются
+              reason: В них может оказаться содержимое каталога (память процесса, строки логов с именами файлов и записей, значения переменных); R4 это запрещает
+            D5:
+              decision: Source maps — часть этой фичи; их загружает релизная сборка (apps/desktop/scripts/sourcemaps.mjs из dist.mjs, секреты в release.yml), с debug id
+              reason: Читаемые стеки — то, что обещает фича (R5); загрузка — шаг сборки, а не отдельная возможность продукта
+          acceptance:
+            A1:
+              text: Очистка удаляет токены, ключи, значения Bearer, пути пользователя и тела запросов из события и его breadcrumbs
+            A2:
+              text: 'Настройки: без DSN отправка выключена; release и environment следуют версии'
+            A3:
+              text: Тестовая ошибка собранной релизной сборки видна в GlitchTip с её release, environment и символизированным стеком
+            A4:
+              text: После шага source maps в out/ нет файлов .map
+            A5:
+              text: Без токена загрузки шаг source maps завершается успешно и сообщает, что карты не загружены
+            A6:
+              text: Обработчик приложения отправляет одно событие-ошибку на вид фрагмента с размером и бюджетом, без id записи
+          _source:
+            name: 41ffb8e7
+            description: 022c2de4
+            requirements:
+              R1:
+                text: c5d58ed0
+              R2:
+                text: 3eb2b455
+              R3:
+                text: 65a719da
+              R4:
+                text: 5efdaae2
+              R5:
+                text: 44ee3845
+              R6:
+                text: 99df0940
+              R7:
+                text: c6782f58
+              R8:
+                text: 13163b7c
+            acceptance:
+              A1:
+                text: 29cd7297
+              A2:
+                text: d1c06228
+              A3:
+                text: 7430ce2c
+              A4:
+                text: ebb64df7
+              A5:
+                text: 87ee773a
+              A6:
+                text: ac317936
+            constraints:
+              C1:
+                text: 6a9a4fc0
+              C2:
+                text: ba9b54b7
+            decisions:
+              D1:
+                decision: 26e71c81
+                reason: '10817e84'
+              D2:
+                decision: 911ba7c1
+                reason: fffc55dc
+              D3:
+                decision: 7dd559ac
+                reason: 3e385be8
+              D4:
+                decision: b46d8058
+                reason: b199bdf1
+              D5:
+                decision: 32231e3b
+                reason: be38aea8
+description: Agent chunks lose the translations, a change chunk becomes its work package, chunks and the manifest have budgets checked by a test on this repo and reported to GlitchTip from the app.
+tickets:
+  - PRODUCTCREATOR-62
+created: '2026-11-30T06:41:08Z'
+updated: '2026-11-30T07:18:00Z'
+i18n:
+  ru:
+    name: 'Пакет для агента в бюджете: без переводов во фрагментах, рабочий пакет для изменений, тест и отчёт'
+    description: Фрагменты для агента теряют переводы, фрагмент изменения становится его рабочим пакетом, у фрагментов и манифеста есть бюджеты, их проверяет тест на этом репозитории, а приложение сообщает о превышении в GlitchTip.
+    _source:
+      name: '64314811'
+      description: '84042892'

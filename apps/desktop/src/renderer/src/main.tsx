@@ -7,6 +7,7 @@ import { HashRouter, Route, Routes } from 'react-router-dom';
 import Header from '@/components/Header';
 import { setUiLanguage } from '@/i18n';
 import { PAGES } from '@/routes';
+import { loadScreenStates, ScreenStateSync } from '@/screenState';
 
 initRendererErrorReporting();
 
@@ -17,6 +18,7 @@ function render() {
   createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <HashRouter>
+      <ScreenStateSync />
       <Suspense fallback={null}>
         <div className="app-shell">
           <Header />
@@ -34,9 +36,12 @@ function render() {
 );
 }
 
-// the interface language comes from the app settings (PRODUCTCREATOR-37); a change reloads the window
-void window.pc.ui
-  .language()
-  .then(({ language }) => setUiLanguage(language))
-  .catch(() => setUiLanguage('en'))
-  .finally(render);
+// the interface language comes from the app settings (PRODUCTCREATOR-37); a change reloads the window.
+// The saved screen state (PRODUCTCREATOR-50) is loaded before the first render, so a screen opens restored.
+void Promise.all([
+  window.pc.ui
+    .language()
+    .then(({ language }) => setUiLanguage(language))
+    .catch(() => setUiLanguage('en')),
+  loadScreenStates(),
+]).finally(render);

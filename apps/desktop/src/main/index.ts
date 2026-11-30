@@ -8,9 +8,11 @@ import { captureAppScreens } from './screens';
 import { resolveUiLanguage, setMainLanguage, tm, type UiLanguageSetting } from './i18n';
 import { cancelAllCaptures, captureStopBudgetMs } from '@pc/core/screens/runs';
 import { migrateProject, summarizeMigration } from '@pc/core/catalog/migrate';
-import { IPC, type ApiRequest, type ApiResponse, type ComponentInput, type EditResult, type ProjectPatch, type UiLanguageInfo } from '../shared/ipc';
+import { linkPolicy } from './linkPolicy';
+import { IPC, type ApiRequest, type ApiResponse, type ComponentInput, type EditResult, type ProjectPatch, type ScreenStateValue, type UiLanguageInfo } from '../shared/ipc';
 import { parseProjectArgs, defaultProjectFolder } from './args';
 import { Workspace } from './workspace';
+import { projectKey, ScreenStateStore } from './screenState';
 import { checkForUpdatesInteractive, startAutoUpdates } from './updater';
 import { resolveUserDataDir } from './userData';
 import { DEFAULT_MCP_PORT, DEFAULT_MCP_PORT_DEV, SettingsStore } from './settings';
@@ -38,6 +40,9 @@ process.env.PC_LOG_DIR ??= path.join(app.getPath('userData'), 'logs');
 
 let mainWindow: BrowserWindow | null = null;
 const workspace = new Workspace(path.join(app.getPath('userData'), 'workspace.json'));
+// view settings of the screens per set of open projects (PRODUCTCREATOR-50): app data folder, never the project
+const screenState = new ScreenStateStore(path.join(app.getPath('userData'), 'screen-state.json'));
+const openProjectsKey = () => projectKey(workspace.info().projects);
 
 /** BrowserWindow after `closed` is still a JS object; reading webContents throws. */
 function liveWindow(): BrowserWindow | null {
@@ -177,6 +182,10 @@ function registerIpc() {
     if (workspace.remove(root)) await notifyWorkspaceChanged();
     return workspace.info();
   });
+
+  ipcMain.handle(IPC.screenStateGet, () => screenState.get(openProjectsKey()));
+  ipcMain.handle(IPC.screenStateSet, (_e, key: string, state: ScreenStateValue | null) => screenState.set(openProjectsKey(), String(key), state));
+  ipcMain.handle(IPC.screenStateReset, (_e, key?: string) => screenState.reset(openProjectsKey(), key ? String(key) : undefined));
 
   // MCP server settings
   ipcMain.handle(IPC.mcpStatus, () => mcp.status());
@@ -319,9 +328,21 @@ function createWindow() {
   win.on('closed', () => {
     if (mainWindow === win) mainWindow = null;
   });
+  // mouse Back / Forward buttons on Windows and Linux arrive as app commands (PRODUCTCREATOR-50)
+  win.on('app-command', (_e, command) => {
+    if (command === 'browser-backward' || command === 'browser-forward') win.webContents.send(IPC.navigate, command === 'browser-backward' ? 'back' : 'forward');
+  });
+  // links out of the app open in the browser; the app's own page, files and other schemes do nothing, and the window
+  // never navigates away from the app (moving inside it is the router's job, PRODUCTCREATOR-50)
   win.webContents.setWindowOpenHandler(({ url }) => {
-    void shell.openExternal(url);
+    if (linkPolicy(url, win.webContents.getURL()) === 'external') void shell.openExternal(url);
     return { action: 'deny' };
+  });
+  win.webContents.on('will-navigate', (event, url) => {
+    const decision = linkPolicy(url, win.webContents.getURL());
+    if (decision === 'app') return; // the app reloads itself (open projects or language changed)
+    event.preventDefault();
+    if (decision === 'external') void shell.openExternal(url);
   });
   if (!app.isPackaged && process.env.ELECTRON_RENDERER_URL) {
     void win.loadURL(process.env.ELECTRON_RENDERER_URL);
@@ -410,6 +431,16 @@ async function runSmokeTest() {
       await new Promise((r) => setTimeout(r, 1500));
       report.eval = await win.webContents.executeJavaScript(process.env.PC_SMOKE_EVAL);
       await new Promise((r) => setTimeout(r, Number(process.env.PC_SMOKE_EVAL_WAIT ?? 4000)));
+    }
+    // PC_SMOKE_EVAL_AFTER_RELOAD=<js>: reload the window (like a change of the open projects), then run a script
+    if (process.env.PC_SMOKE_EVAL_AFTER_RELOAD) {
+      await new Promise<void>((r) => {
+        win.webContents.once('did-finish-load', () => r());
+        // the way the app reloads itself (main.tsx: open projects or language changed)
+        void win.webContents.executeJavaScript('location.reload()');
+      });
+      await new Promise((r) => setTimeout(r, 1500));
+      report.evalAfterReload = await win.webContents.executeJavaScript(process.env.PC_SMOKE_EVAL_AFTER_RELOAD);
     }
     await new Promise((r) => setTimeout(r, 2500));
     report.rendererText = String(await win.webContents.executeJavaScript('document.body.innerText')).slice(0, 300);

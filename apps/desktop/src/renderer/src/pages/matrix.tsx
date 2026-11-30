@@ -5,6 +5,10 @@ import { useSearchParams } from 'next/navigation';
 import { Feature } from '@pc/core/types';
 import FormHelpHint from '@/components/FormHelpHint';
 import { t } from '@/i18n';
+import { useScreenParams } from '@/screenState';
+
+// the chosen context is the saved view of the screen (PRODUCTCREATOR-50)
+const VIEW = { context: '' };
 
 interface MatrixCell {
   exists: boolean;
@@ -17,14 +21,18 @@ export default function MatrixPage() {
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [functions, setFunctions] = useState<Feature[]>([]);
-  const [selectedContext, setSelectedContext] = useState<string>('');
+  const { values: view, set: setView } = useScreenParams(VIEW);
   const [matrix, setMatrix] = useState<Matrix>({});
   const [entities, setEntities] = useState<string[]>([]);
   const [actions, setActions] = useState<string[]>([]);
 
+  // the saved context while it exists, else the first one
+  const contexts = Array.from(new Set(functions.map((f) => f.bounded_context)));
+  const selectedContext = contexts.includes(view.context) ? view.context : (contexts[0] ?? '');
+  const appParam = searchParams.get('app');
+
   useEffect(() => {
     // Load functions with app filter from URL
-    const appParam = searchParams.get('app');
     const url = appParam ? `/api/features?app=${encodeURIComponent(appParam)}` : '/api/features';
 
     fetch(url)
@@ -33,22 +41,12 @@ export default function MatrixPage() {
         setFunctions(data);
         setLoading(false);
 
-        // Auto-select first bounded context if available
-        if (data.length > 0) {
-          const contexts = Array.from(new Set(data.map((f: Feature) => f.bounded_context)));
-          if (contexts.length > 0) {
-            const firstContext = contexts[0];
-            if (typeof firstContext === 'string') {
-              setSelectedContext(firstContext);
-            }
-          }
-        }
       })
       .catch((err) => {
         console.error(t('features.loadFailed'), err);
         setLoading(false);
       });
-  }, [searchParams]);
+  }, [appParam]);
 
   useEffect(() => {
     if (!selectedContext) {
@@ -114,7 +112,7 @@ export default function MatrixPage() {
             <label className="text-sm font-medium text-fg-2">{t('matrix.context')}</label>
             <select
               value={selectedContext}
-              onChange={(e) => setSelectedContext(e.target.value)}
+              onChange={(e) => setView({ context: e.target.value })}
               className="px-4 py-2 border border-border-strong rounded bg-surface text-fg"
             >
               <option value="">{t('matrix.selectContext')}</option>

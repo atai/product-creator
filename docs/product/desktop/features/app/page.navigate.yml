@@ -4,7 +4,7 @@ bounded_context: app
 entity: page
 action: navigate
 owner: atai
-lifecycle: approved
+lifecycle: implemented
 tags: []
 emits: []
 consumes: []
@@ -31,6 +31,9 @@ requirements:
   - id: R4
     priority: must
     text: The history survives a reload of the window (a change of the open projects or of the interface language)
+  - id: R5
+    priority: must
+    text: Moving inside the app goes only through the router (pages never set the location or the history themselves); a link of the spec to one of its headings scrolls there without changing the route; links out of the app open in the browser, the app never opens its own address in a browser and the window never leaves the app
 acceptance:
   - id: A1
     covers:
@@ -43,15 +46,35 @@ acceptance:
       - R3
       - R4
     text: Features → a feature → Back returns to Features, Forward to the feature; after a reload Back still works
-    verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=<route> PC_SMOKE_EVAL=<script> (development.rst)
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs navigation
+  - id: A3
+    covers:
+      - R3
+    text: 'A feature opened from the diagram (a tap on its node) is a step of the history: Back returns to the diagram, Forward to the feature; no page sets the location past the router'
+    verify: pnpm --filter desktop test routes && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs diagram
+  - id: A4
+    covers:
+      - R5
+    text: No page sets the location or the history directly; the link policy opens http(s) and mailto outside, lets the app reload itself and refuses the rest; a spec link to a heading on the Doc page scrolls to it and keeps the route
+    verify: pnpm --filter desktop test routes linkPolicy && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs doc
 screens:
   - id: S1
     title: Breadcrumbs and Back / Forward on a feature page
     path: /features/catalog.feature.edit
 goals:
   - G5
+code_refs:
+  - component: desktop
+    file: renderer/src/routes.tsx
+    role: 'page table: crumbs'
+  - component: desktop
+    file: renderer/src/routes.test.ts
+    role: test
+  - component: desktop
+    file: scripts/smoke-screens.mjs
+    role: smoke test
 created: '2026-11-30T05:41:55Z'
-updated: '2026-11-30T06:22:48Z'
+updated: '2026-11-30T07:36:12Z'
 i18n:
   ru:
     name: Переходить между страницами
@@ -65,11 +88,17 @@ i18n:
         text: '«Назад» и «Вперёд» идут по посещённым страницам: кнопки в шапке (неактивны, когда идти некуда), Cmd+[ / Cmd+] (Ctrl в Windows и Linux, а также Alt+← / Alt+→), кнопки «назад» / «вперёд» мыши'
       R4:
         text: История переживает перезагрузку окна (смена открытых проектов или языка интерфейса)
+      R5:
+        text: Переходы внутри приложения идут только через роутер (страницы сами не меняют адрес и историю); ссылка ТЗ на его заголовок прокручивает к нему, не меняя маршрут; ссылки наружу открываются в браузере, приложение никогда не открывает в браузере свой адрес, а окно не уходит из приложения
     acceptance:
       A1:
         text: У каждой страницы таблицы страниц есть крошки; крошки страницы фичи — Фичи › <контекст> › <название>
       A2:
         text: Фичи → фича → «Назад» возвращает к фичам, «Вперёд» — к фиче; после перезагрузки «Назад» работает
+      A3:
+        text: 'Фича, открытая со схемы (клик по узлу), — шаг истории: «Назад» возвращает на схему, «Вперёд» — к фиче; ни одна страница не меняет адрес мимо роутера'
+      A4:
+        text: Ни одна страница не меняет адрес или историю напрямую; правило ссылок открывает http(s) и mailto снаружи, разрешает приложению перезагрузиться и отклоняет остальное; ссылка ТЗ на заголовок на странице Doc прокручивает к нему и сохраняет маршрут
     screens:
       S1:
         title: Хлебные крошки и «Назад» / «Вперёд» на странице фичи
@@ -85,11 +114,17 @@ i18n:
           text: be3066f2
         R4:
           text: fb852bc3
+        R5:
+          text: f71c0f13
       acceptance:
         A1:
           text: 3e9764ae
         A2:
           text: 188ac1df
+        A3:
+          text: 1436fcc3
+        A4:
+          text: 27c49677
       screens:
         S1:
           title: eff54222

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import cytoscape from 'cytoscape';
 import dagre from 'cytoscape-dagre';
 import { LIFECYCLES, type Lifecycle, type Feature, type Stream } from '@pc/core/types';
 import type { Diagram, DiagramEdge, DiagramNode, DiagramMode } from '@pc/core/diagram/build';
 import { t, type MessageKey } from '@/i18n';
+import { patchScreen, rememberSearch, savedState, useResetScreen } from '@/screenState';
 
 cytoscape.use(dagre);
 
@@ -13,7 +14,36 @@ cytoscape.use(dagre);
  * (catalog.flow.show), Data (catalog.dataflow.show), Calls and workflows (catalog.graph.show) and Unlinked
  * (catalog.unlinked.show). Data comes from /api/diagram (catalog.diagram.build); the mode, filters, focus and
  * expanded objects are part of the URL. Click opens an entry (a folded object expands), right click focuses it.
+ * The URL parameters and the zoom and position are the saved view of the screen (PRODUCTCREATOR-50).
  */
+const SCREEN = '/graph';
+
+/** Saved zoom and position of the diagram; `key` is the diagram it belongs to (mode and filters) */
+interface Viewport {
+  key: string;
+  zoom: number;
+  pan: { x: number; y: number };
+}
+
+function readViewport(value: unknown): Viewport | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const v = value as Partial<Viewport>;
+  const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
+  if (typeof v.key !== 'string' || !finite(v.zoom) || !v.pan || !finite(v.pan.x) || !finite(v.pan.y)) return null;
+  return { key: v.key, zoom: v.zoom, pan: { x: v.pan.x, y: v.pan.y } };
+}
+
+/**
+ * Apply a saved viewport to the drawn diagram. `false`: it cannot be applied (a zoom out of range, or a position
+ * where nothing of the diagram is visible), the screen goes back to its defaults.
+ */
+function applyViewport(cy: cytoscape.Core, viewport: Viewport): boolean {
+  if (viewport.zoom < cy.minZoom() || viewport.zoom > cy.maxZoom()) return false;
+  cy.viewport({ zoom: viewport.zoom, pan: viewport.pan });
+  const box = cy.elements().boundingBox();
+  const view = cy.extent();
+  return box.x2 >= view.x1 && box.x1 <= view.x2 && box.y2 >= view.y1 && box.y1 <= view.y2;
+}
 type PageMode = DiagramMode | 'unlinked';
 const MODES: { mode: PageMode; title: MessageKey }[] = [
   { mode: 'events', title: 'diagram.modeEvents' },
@@ -119,8 +149,12 @@ function layout(cy: cytoscape.Core, edgeFont: string, titleFont: string) {
     const box = lane.boundingBox({ includeLabels: false });
     cy.add({ group: 'nodes', data: { id: `title:${lane.id()}`, label: title, laneTitle: true, stream: lane.data('stream'), w: width, h: height }, position: { x: box.x1 - width / 2 - GAP / 2, y: box.y1 + height / 2 } }).ungrabify();
   });
+  fitView(cy);
+}
+
+/** The default view: the whole diagram, but not shrunk below a readable size (then it starts at its top) */
+function fitView(cy: cytoscape.Core) {
   cy.fit(undefined, 30);
-  // a large diagram is not shrunk below a readable size: it starts at its top, the rest is a pan away
   if (cy.zoom() < MIN_READABLE_ZOOM) {
     const box = cy.elements().boundingBox();
     cy.zoom(MIN_READABLE_ZOOM);
@@ -193,6 +227,10 @@ function toSvg(cy: cytoscape.Core, d: Diagram): string {
 
 export default function DiagramPage() {
   const [params, setParams] = useSearchParams();
+  // through the router, so the entry gets its index in the history and Back returns to the diagram
+  const navigate = useNavigate();
+  const location = useLocation();
+  const resetView = useResetScreen();
   const mode = (MODES.some((m) => m.mode === params.get('mode')) ? params.get('mode') : 'events') as PageMode;
   const app = params.get('app') ?? '';
   const context = params.get('context') ?? '';
@@ -200,6 +238,8 @@ export default function DiagramPage() {
   const focus = params.get('focus') ?? '';
   const stream = params.get('stream') ?? '';
   const expand = useMemo(() => (params.get('expand') ?? '').split(',').filter(Boolean), [params]);
+  /** The diagram a saved zoom and position belong to */
+  const viewKey = [mode, app, context, lifecycle, focus, stream, expand.join(',')].join('|');
 
   const [features, setFeatures] = useState<Feature[]>([]);
   const [streams, setStreams] = useState<Stream[]>([]);
@@ -215,6 +255,7 @@ export default function DiagramPage() {
       if (value) next.set(key, value);
       else next.delete(key);
     }
+    rememberSearch(SCREEN, next);
     setParams(next);
   };
 
@@ -350,10 +391,24 @@ export default function DiagramPage() {
     });
     cyInstance.current = cy;
     layout(cy, `${EDGE_FONT_PX}px ${fontFamily}`, fontFamily);
+    // the saved zoom and position of this diagram; one that cannot be applied resets the screen (R5)
+    const saved = savedState(SCREEN)?.viewport;
+    const viewport = readViewport(saved);
+    if (saved !== undefined && (!viewport || (viewport.key === viewKey && !applyViewport(cy, viewport)))) {
+      fitView(cy);
+      resetView();
+    }
+    let viewportTimer: ReturnType<typeof setTimeout> | undefined;
+    cy.on('viewport', () => {
+      clearTimeout(viewportTimer);
+      viewportTimer = setTimeout(() => {
+        if (!cy.destroyed()) patchScreen(SCREEN, { viewport: { key: viewKey, zoom: cy.zoom(), pan: { ...cy.pan() } } });
+      }, 300);
+    });
     const byId = new Map(diagram.nodes.map((n) => [n.id, n]));
     cy.on('tap', 'node', (evt) => {
       if (evt.target.data('laneTitle')) {
-        window.location.hash = `/streams/${encodeURIComponent(String(evt.target.data('stream')))}${app ? `?app=${encodeURIComponent(app)}` : ''}`;
+        navigate(`/streams/${encodeURIComponent(String(evt.target.data('stream')))}${app ? `?app=${encodeURIComponent(app)}` : ''}`);
         return;
       }
       const n = byId.get(String(evt.target.id()));
@@ -361,7 +416,7 @@ export default function DiagramPage() {
       // a folded object expands in place; everything else opens its entry
       if (n.kind === 'hub') return set({ expand: [...expand, n.ref].join(',') });
       const href = entryHref(n, app);
-      if (href) window.location.hash = href;
+      if (href) navigate(href);
     });
     cy.on('cxttap', 'node', (evt) => {
       if (byId.has(String(evt.target.id()))) set({ focus: String(evt.target.id()) });
@@ -369,6 +424,7 @@ export default function DiagramPage() {
     cy.on('mouseover', 'node', (evt) => setHovered(byId.get(String(evt.target.id())) ?? null));
     cy.on('mouseout', 'node', () => setHovered(null));
     return () => {
+      clearTimeout(viewportTimer);
       cy.destroy();
       cyInstance.current = null;
     };
@@ -377,6 +433,16 @@ export default function DiagramPage() {
   }, [diagram, streams]);
 
   const contexts = Array.from(new Set(features.map((f) => f.bounded_context))).sort();
+  // a saved filter for a context or stream that no longer exists: the screen goes back to its defaults (R5)
+  const stale = (context !== '' && features.length > 0 && !contexts.includes(context)) || (stream !== '' && streams.length > 0 && !streams.some((s) => s.stream === stream));
+  useEffect(() => {
+    if (stale) resetView();
+  }, [stale, resetView]);
+  // Reset view of a diagram already at its default filters: back to the default zoom and position
+  const resetMark = (location.state as { screenReset?: number } | null)?.screenReset;
+  useEffect(() => {
+    if (resetMark && cyInstance.current) fitView(cyInstance.current);
+  }, [resetMark]);
   const kinds = mode === 'unlinked' ? null : MODE_KINDS[mode];
   const select = 'px-3 py-2 border border-border-strong rounded bg-surface text-fg text-sm';
   const button = 'px-3 py-2 rounded border border-border-strong bg-surface text-sm text-fg hover:bg-surface-muted';

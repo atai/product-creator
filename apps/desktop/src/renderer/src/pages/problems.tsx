@@ -3,15 +3,21 @@ import { useSearchParams } from 'next/navigation';
 import CatalogPageLayout from '@/components/CatalogPageLayout';
 import ValidationIssues, { type Issue } from '@/components/ValidationIssues';
 import { t } from '@/i18n';
+import { useScreenParams } from '@/screenState';
+
+// the lowest severity shown and "design only" are the saved view of the screen (PRODUCTCREATOR-50)
+const VIEW = { level: 'warning', design: '' };
+const LEVELS: readonly Issue['severity'][] = ['error', 'warning', 'info'];
 
 /** Model problems of the catalog (GET /api/validation, PRODUCTCREATOR-29) */
 export default function ProblemsPage() {
   const searchParams = useSearchParams();
   const app = searchParams.get('app') || '';
   const [data, setData] = useState<{ errors: number; warnings: number; infos: number; issues: Issue[] } | null>(null);
-  /** lowest severity shown */
-  const [level, setLevel] = useState<Issue['severity']>('warning');
-  const [designOnly, setDesignOnly] = useState(false);
+  const { values: view, set: setView } = useScreenParams(VIEW);
+  /** lowest severity shown; an unknown value is the default */
+  const level: Issue['severity'] = LEVELS.find((l) => l === view.level) ?? 'warning';
+  const designOnly = view.design === '1';
 
   useEffect(() => {
     fetch(app ? `/api/validation?app=${encodeURIComponent(app)}` : '/api/validation')
@@ -28,13 +34,13 @@ export default function ProblemsPage() {
       description={t('problems.description')}
       actions={
         <div className="flex items-center gap-4 text-sm">
-          <select value={level} onChange={(e) => setLevel(e.target.value as Issue['severity'])} className="border border-border-strong rounded px-2 py-1 bg-surface">
+          <select value={level} onChange={(e) => setView({ level: e.target.value })} className="border border-border-strong rounded px-2 py-1 bg-surface">
             <option value="error">{t('problems.errors')}</option>
             <option value="warning">{t('problems.errorsWarnings')}</option>
             <option value="info">{t('problems.everything')}</option>
           </select>
           <label className="flex items-center gap-2">
-            <input type="checkbox" checked={designOnly} onChange={(e) => setDesignOnly(e.target.checked)} />
+            <input type="checkbox" checked={designOnly} onChange={(e) => setView({ design: e.target.checked ? '1' : null })} />
             {t('problems.designOnly')}
           </label>
         </div>

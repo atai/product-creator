@@ -102,6 +102,15 @@ a script in the renderer (e.g. clicks a button; override ``window.confirm`` firs
 ``screens.json`` (used by ``scripts/capture-screens.mjs``, the capturer of this repo's spec; ``pnpm
 catalog:spec`` runs it).
 
+``PC_SMOKE_EVAL_AFTER_RELOAD=<js>`` reloads the window after ``PC_SMOKE_EVAL`` (like a change of the open
+projects) and runs a second script; its result is ``evalAfterReload``.
+
+``node apps/desktop/scripts/smoke-screens.mjs navigation|restore|reset|stale`` runs the smoke checks of
+breadcrumbs, Back / Forward and the saved screen state (PRODUCTCREATOR-50) on a ``git clone --local`` of
+this repository with a temporary app data folder and prints PASS / FAIL per check (exit code 1 on a
+failure). It needs a build (``pnpm desktop:build``); ``PC_SMOKE_APP_DIR=<folder with package.json and
+out/>`` runs another build.
+
 ``PC_SMOKE_QUIT=1`` ends the smoke run through ``app.quit()`` (the path of Cmd+Q: ``will-quit`` →
 cleanup → ``app.exit``) instead of exiting directly; a run that does not end in time means quitting hangs.
 

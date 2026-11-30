@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { McpActionEntry, McpStatus, RelayView, UiLanguageInfo } from '../../../shared/ipc';
 import { t } from '@/i18n';
+import { resetAllScreens } from '@/screenState';
 
 const LANGUAGE_NAMES: Record<UiLanguageInfo['language'], string> = { en: 'English', ru: 'Русский', de: 'Deutsch' };
 
@@ -26,6 +27,25 @@ function CopyButton({ text, label = t('settings.copy') }: { text: string; label?
     >
       {done ? t('settings.copied') : label}
     </button>
+  );
+}
+
+/** Saved view of the screens (PRODUCTCREATOR-50): kept in the app data folder per set of open projects */
+function ScreensSection() {
+  const [done, setDone] = useState(false);
+  return (
+    <section className="rounded border border-border bg-surface p-5 mb-6" data-testid="screens-section">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-semibold">{t('settings.screens')}</h2>
+          <p className="text-sm text-muted mt-1">{t('settings.screensLead')}</p>
+          {done && <p className="text-sm text-success-fg mt-1">{t('settings.screensReset')}</p>}
+        </div>
+        <button className={btn} onClick={() => void resetAllScreens().then(() => setDone(true))} data-testid="reset-all-screens">
+          {t('settings.screensResetAll')}
+        </button>
+      </div>
+    </section>
   );
 }
 
@@ -128,6 +148,8 @@ export default function SettingsPage() {
           </div>
         </section>
       )}
+
+      <ScreensSection />
 
       <section className="rounded border border-border bg-surface p-5 mb-6">
         <div className="flex items-start justify-between gap-4">

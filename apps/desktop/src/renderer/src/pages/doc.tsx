@@ -1,9 +1,43 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Children, isValidElement, useCallback, useEffect, useState, type ReactNode } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { WorkspaceProjectInfo } from '../../../shared/ipc';
 import { t } from '@/i18n';
 import MermaidDiagram from '@/components/MermaidDiagram';
+import { headingAnchor } from '@pc/core/spec/anchor';
+
+/** Plain text of rendered Markdown children (for the id of a heading) */
+function textOf(node: ReactNode): string {
+  return Children.toArray(node)
+    .map((child) => (typeof child === 'string' || typeof child === 'number' ? String(child) : isValidElement<{ children?: ReactNode }>(child) ? textOf(child.props.children) : ''))
+    .join('');
+}
+
+/**
+ * Links of the spec (PRODUCTCREATOR-50): `#anchor` is a heading of this document — it scrolls there and never
+ * touches the location (the hash is the route of the app); other links open in the browser.
+ */
+function SpecLink({ href, children }: { href?: string; children?: ReactNode }) {
+  if (href?.startsWith('#')) {
+    return (
+      <a
+        href={href}
+        className="text-accent-fg underline"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById(decodeURIComponent(href.slice(1)))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
+      >
+        {children}
+      </a>
+    );
+  }
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className="text-accent-fg underline">
+      {children}
+    </a>
+  );
+}
 
 /**
  * Doc page (PRODUCTCREATOR-35): the human view of the spec generated from the catalog, the same Markdown that
@@ -45,10 +79,11 @@ function SpecImage({ projectId, src, alt }: { projectId: string; src?: string; a
 }
 
 const md: Components = {
-  h1: ({ children }) => <h1 className="text-3xl font-bold text-fg mb-4">{children}</h1>,
-  h2: ({ children }) => <h2 className="text-2xl font-semibold text-fg mt-10 mb-3 border-b border-border pb-1">{children}</h2>,
-  h3: ({ children }) => <h3 className="text-xl font-semibold text-fg mt-8 mb-2">{children}</h3>,
-  h4: ({ children }) => <h4 className="text-lg font-semibold text-fg mt-6 mb-1">{children}</h4>,
+  // headings carry the ids the spec links to (headingAnchor, as in the generated Markdown)
+  h1: ({ children }) => <h1 id={headingAnchor(textOf(children))} className="text-3xl font-bold text-fg mb-4">{children}</h1>,
+  h2: ({ children }) => <h2 id={headingAnchor(textOf(children))} className="text-2xl font-semibold text-fg mt-10 mb-3 border-b border-border pb-1">{children}</h2>,
+  h3: ({ children }) => <h3 id={headingAnchor(textOf(children))} className="text-xl font-semibold text-fg mt-8 mb-2">{children}</h3>,
+  h4: ({ children }) => <h4 id={headingAnchor(textOf(children))} className="text-lg font-semibold text-fg mt-6 mb-1">{children}</h4>,
   p: ({ children }) => <p className="text-fg-2 my-2 leading-relaxed">{children}</p>,
   ul: ({ children }) => <ul className="list-disc pl-6 my-2 space-y-1 text-fg-2">{children}</ul>,
   ol: ({ children }) => <ol className="list-decimal pl-6 my-2 space-y-1 text-fg-2">{children}</ol>,
@@ -66,11 +101,7 @@ const md: Components = {
     ) : (
       <code className="rounded bg-surface-muted px-1 py-0.5 font-mono text-sm">{children}</code>
     ),
-  a: ({ href, children }) => (
-    <a href={href} target="_blank" rel="noreferrer" className="text-accent-fg underline">
-      {children}
-    </a>
-  ),
+  a: ({ href, children }) => <SpecLink href={href}>{children}</SpecLink>,
   table: ({ children }) => <table className="my-3 w-full border-collapse text-sm">{children}</table>,
   th: ({ children }) => <th className="border border-border bg-surface-muted px-2 py-1 text-left font-medium">{children}</th>,
   td: ({ children }) => <td className="border border-border px-2 py-1 align-top">{children}</td>,

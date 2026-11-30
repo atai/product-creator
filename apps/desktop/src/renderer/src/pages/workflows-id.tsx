@@ -9,6 +9,9 @@ import PendingChanges from '@/components/PendingChanges';
 import EntryDates from '@/components/EntryDates';
 import ApproveButton from '@/components/ApproveButton';
 import { t } from '@/i18n';
+import { useScreenParams } from '@/screenState';
+
+const VIEW = { lang: '' };
 import workflowSchema from '@pc/core/schema/workflow.schema.json';
 import { LanguageTabs, TranslationEditor, useProjectLanguages } from '@/components/TranslationEditor';
 
@@ -39,8 +42,11 @@ export default function WorkflowEditPage() {
   const [loaded, setLoaded] = useState<Workflow | null>(null);
   // translations of name/description (PRODUCTCREATOR-37), edited outside react-hook-form
   const [i18n, setI18n] = useState<Workflow['i18n']>(undefined);
-  const [language, setLanguage] = useState('');
   const languages = useProjectLanguages(selectedApp || undefined);
+  // the content language tab is the saved view of the screen (PRODUCTCREATOR-50); an unknown language is the primary
+  const { values: view, set: setView } = useScreenParams(VIEW);
+  const language = languages.includes(view.lang) ? view.lang : '';
+  const setLanguage = (value: string) => setView({ lang: value === languages[0] ? null : value });
   const primary = languages[0];
   const translating = Boolean(language && language !== primary);
 

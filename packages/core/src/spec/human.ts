@@ -8,6 +8,7 @@ import { kindOf, type BusinessObject, type Feature, type Stream, type Workflow }
 import { referencedType, typeKey } from '../validation/model';
 import type { ValidationIssue } from '../validation/model';
 import { forAudience } from './audience';
+import { headingAnchor } from './anchor';
 import type { SpecFeature, SpecModel } from './build';
 import type { Messages } from './messages';
 
@@ -57,14 +58,7 @@ function dateParts(m: Messages, data: { created?: string; updated?: string }): s
 /** Lists shown for a new entry of a change: what is to be agreed */
 const NEW_ENTRY_LISTS = new Set(['requirements', 'acceptance', 'decisions', 'constraints', 'open_questions', 'stages', 'kpis', 'fields']);
 
-/** GitHub-style anchor of a heading: lower case, punctuation dropped, spaces → hyphens */
-export function headingAnchor(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s-]/gu, '')
-    .trim()
-    .replace(/\s/g, '-');
-}
+export { headingAnchor };
 
 /** `*Pending change: [X](#…)*` lines for an entry with pending changes (PRODUCTCREATOR-44) */
 function pendingLines(spec: SpecModel, m: Messages, kind: string, id: string): string[] {

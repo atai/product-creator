@@ -12,6 +12,9 @@ import LifecycleBadge from '../components/LifecycleBadge';
 import PendingChanges from '@/components/PendingChanges';
 import EntryDates from '@/components/EntryDates';
 import { t } from '@/i18n';
+import { useScreenParams } from '@/screenState';
+
+const VIEW = { lang: '' };
 import featureSchema from '@pc/core/schema/feature.schema.json';
 import { localize } from '@pc/core/i18n/text';
 import { LanguageTabs, useProjectLanguages } from '@/components/TranslationEditor';
@@ -27,7 +30,10 @@ export default function FeatureDetail() {
   const [feature, setFeature] = useState<Feature | null>(null);
   // read a translation (PRODUCTCREATOR-37); editing happens in the form
   const languages = useProjectLanguages();
-  const [language, setLanguage] = useState('');
+  // the content language tab is the saved view of the screen (PRODUCTCREATOR-50); an unknown language is the primary
+  const { values: view, set: setView } = useScreenParams(VIEW);
+  const language = languages.includes(view.lang) ? view.lang : '';
+  const setLanguage = (value: string) => setView({ lang: value === languages[0] ? null : value });
 
   useEffect(() => {
     fetch(`/api/feature?id=${id}`)

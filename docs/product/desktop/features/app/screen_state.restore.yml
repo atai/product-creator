@@ -4,7 +4,7 @@ bounded_context: app
 entity: screen_state
 action: restore
 owner: atai
-lifecycle: approved
+lifecycle: implemented
 tags: []
 emits: []
 consumes: []
@@ -20,6 +20,15 @@ code_refs:
   - component: desktop
     file: main/screenState.ts
     role: storage
+  - component: desktop
+    file: main/screenState.test.ts
+    role: test
+  - component: desktop
+    file: renderer/src/screenState.test.ts
+    role: test
+  - component: desktop
+    file: scripts/smoke-screens.mjs
+    role: smoke test
 actors:
   - product_owner
   - developer
@@ -53,21 +62,21 @@ acceptance:
       - R1
       - R3
     text: Filters of Features and the mode of the diagram are restored after a restart; a link with ?mode= opens that mode and keeps it
-    verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=<route> PC_SMOKE_EVAL=<script> (development.rst)
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs restore
   - id: A3
     covers:
       - R4
     text: Reset view returns the Features filters to the defaults
-    verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=<route> PC_SMOKE_EVAL=<script> (development.rst)
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs reset
   - id: A4
     covers:
       - R5
     text: A saved filter for a component that no longer exists and a diagram position outside the diagram reset that screen to its defaults
-    verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=<route> PC_SMOKE_EVAL=<script> (development.rst)
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs stale
 goals:
   - G5
 created: '2026-11-30T05:41:55Z'
-updated: '2026-11-30T06:22:53Z'
+updated: '2026-11-30T07:36:12Z'
 i18n:
   ru:
     name: Восстанавливать состояние экранов

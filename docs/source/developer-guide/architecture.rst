@@ -40,5 +40,17 @@ Key decisions
 * **Stable ids.** Projects and components are identified by UUIDs; slugs and names are editable.
 * **Project = folder.** The desktop workspace is just a list of folders (``userData/workspace.json``).
   Storage runs in *manifest mode* (projects/apps come from the project models).
+* **Page table.** ``src/renderer/src/routes.tsx`` lists every page once: route, menu, breadcrumbs
+  (``crumbs`` is required; ``buildCrumbs`` adds the entry name and a feature's context) and the query
+  parameters that are the saved view of the screen (``state``). ``components/Breadcrumbs.tsx`` draws the
+  crumbs with Back / Forward (browser history of the ``HashRouter``; the highest index reached is kept in
+  ``sessionStorage``, so the history survives a window reload).
+* **Screen state.** The view of a screen lives in its URL query (``useScreenParams`` in
+  ``src/renderer/src/screenState.ts``); ``ScreenStateSync`` saves every URL of a screen and, when a screen
+  is pushed without parameters of its own (only ``app``), restores the saved ones. Extra fields such as the
+  diagram viewport are saved with ``patchScreen``. The main process keeps them in
+  ``userData/screen-state.json`` per set of open project ids (``src/main/screenState.ts``,
+  ``ScreenStateStore``): a broken file means defaults, projects not used for 90 days are dropped. Nothing
+  goes into the project folder.
 * **Security.** ``contextIsolation`` is on; the renderer has no Node access, only the typed ``window.pc``
   bridge (``src/shared/ipc.ts``).

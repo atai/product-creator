@@ -45,6 +45,31 @@ The **Apps** selector in the header lists all components of all opened projects 
 ``<project>: <name>`` (libraries are marked ``(lib)``); catalog pages are filtered by the selected
 component.
 
+Navigation and saved screens
+----------------------------
+
+Under the menu every page shows **breadcrumbs** from its menu section to the page, e.g.
+*Features › app › Navigate between pages* on a feature: every crumb but the last is a link (the context
+crumb opens the features of that bounded context). **Back** and **Forward** go through the pages you
+visited: the arrow buttons left of the crumbs, ``Cmd+[`` / ``Cmd+]`` on macOS (``Ctrl+[`` / ``Ctrl+]`` on
+Windows and Linux; ``Alt+←`` / ``Alt+→`` outside text fields) and the back / forward buttons of the mouse.
+The history survives a reload of the window (a change of the open projects or of the interface language).
+
+Every screen remembers its **view**: filters, search and sorting of the lists (Features, Objects,
+Workflows, Streams, Problems, Matrix), the chosen component, the content language tab of an entry, and on
+the diagram the mode, the filters, the focus, the expanded objects, the zoom and the position. A screen
+opened again, or after a restart, shows its saved view. A link that carries its own filters (a crumb, a
+link from another page) wins and becomes the saved view; Back / Forward show the page as it was.
+
+* **Reset view** (right of the crumbs) returns the current screen to its defaults;
+* **Settings → Screens → Reset all screens** does it for every screen of the open projects.
+
+The view is kept in the application data folder (``screen-state.json`` next to ``workspace.json``), per
+project, or per set of projects when several are open; nothing is written into the project folder. A saved
+view that no longer fits the catalog (a component, context or stream that is gone, a diagram position
+outside the diagram) is dropped and the screen opens with its defaults; the view of projects not opened
+for 90 days is removed.
+
 Interface language
 ------------------
 

@@ -1,0 +1,278 @@
+change: PRODUCTCREATOR-50-refs
+name: Code places of the navigation smoke script
+lifecycle: draft
+entries:
+  - kind: feature
+    id: app.page.navigate
+    op: upsert
+    base: 45eaae49e590
+    data:
+      id: app.page.navigate
+      name: Navigate between pages
+      bounded_context: app
+      entity: page
+      action: navigate
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Breadcrumbs on every page and Back / Forward through the pages visited.
+      source_file: renderer/src/components/Breadcrumbs.tsx
+      calls:
+        - app.screen_state.restore
+      actors:
+        - product_owner
+        - developer
+      tickets:
+        - PRODUCTCREATOR-50
+      requirements:
+        - id: R1
+          priority: must
+          text: Every page shows breadcrumbs from its menu section to the page; a page of an entry ends with the entry name (Features › bounded context › feature), every crumb but the last is a link
+        - id: R2
+          priority: must
+          text: The crumbs come from the page table (routes.tsx), so a new page cannot be left without them
+        - id: R3
+          priority: must
+          text: 'Back and Forward go through the visited pages: header buttons (disabled when there is nowhere to go), Cmd+[ / Cmd+] (Ctrl on Windows and Linux, also Alt+Left / Alt+Right), the mouse back / forward buttons'
+        - id: R4
+          priority: must
+          text: The history survives a reload of the window (a change of the open projects or of the interface language)
+        - id: R5
+          priority: must
+          text: Moving inside the app goes only through the router (pages never set the location or the history themselves); a link of the spec to one of its headings scrolls there without changing the route; links out of the app open in the browser, the app never opens its own address in a browser and the window never leaves the app
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: Every page of the page table has crumbs; the crumbs of a feature page are Features › <context> › <name>
+          verify: pnpm --filter desktop test routes
+        - id: A2
+          covers:
+            - R3
+            - R4
+          text: Features → a feature → Back returns to Features, Forward to the feature; after a reload Back still works
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs navigation
+        - id: A3
+          covers:
+            - R3
+          text: 'A feature opened from the diagram (a tap on its node) is a step of the history: Back returns to the diagram, Forward to the feature; no page sets the location past the router'
+          verify: pnpm --filter desktop test routes && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs diagram
+        - id: A4
+          covers:
+            - R5
+          text: No page sets the location or the history directly; the link policy opens http(s) and mailto outside, lets the app reload itself and refuses the rest; a spec link to a heading on the Doc page scrolls to it and keeps the route
+          verify: pnpm --filter desktop test routes linkPolicy && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs doc
+      screens:
+        - id: S1
+          title: Breadcrumbs and Back / Forward on a feature page
+          path: /features/catalog.feature.edit
+      goals:
+        - G5
+      code_refs:
+        - component: desktop
+          file: renderer/src/routes.tsx
+          role: 'page table: crumbs'
+        - component: desktop
+          file: renderer/src/routes.test.ts
+          role: test
+        - component: desktop
+          file: ../scripts/smoke-screens.mjs
+          role: smoke test
+      i18n:
+        ru:
+          name: Переходить между страницами
+          description: Хлебные крошки на каждой странице и «Назад» / «Вперёд» по посещённым страницам.
+          requirements:
+            R1:
+              text: Каждая страница показывает хлебные крошки от раздела меню до страницы; страница записи заканчивается её названием (Фичи › bounded context › фича), все крошки, кроме последней, — ссылки
+            R2:
+              text: Крошки берутся из таблицы страниц (routes.tsx), так что новую страницу нельзя оставить без них
+            R3:
+              text: '«Назад» и «Вперёд» идут по посещённым страницам: кнопки в шапке (неактивны, когда идти некуда), Cmd+[ / Cmd+] (Ctrl в Windows и Linux, а также Alt+← / Alt+→), кнопки «назад» / «вперёд» мыши'
+            R4:
+              text: История переживает перезагрузку окна (смена открытых проектов или языка интерфейса)
+            R5:
+              text: Переходы внутри приложения идут только через роутер (страницы сами не меняют адрес и историю); ссылка ТЗ на его заголовок прокручивает к нему, не меняя маршрут; ссылки наружу открываются в браузере, приложение никогда не открывает в браузере свой адрес, а окно не уходит из приложения
+          acceptance:
+            A1:
+              text: У каждой страницы таблицы страниц есть крошки; крошки страницы фичи — Фичи › <контекст> › <название>
+            A2:
+              text: Фичи → фича → «Назад» возвращает к фичам, «Вперёд» — к фиче; после перезагрузки «Назад» работает
+            A3:
+              text: 'Фича, открытая со схемы (клик по узлу), — шаг истории: «Назад» возвращает на схему, «Вперёд» — к фиче; ни одна страница не меняет адрес мимо роутера'
+            A4:
+              text: Ни одна страница не меняет адрес или историю напрямую; правило ссылок открывает http(s) и mailto снаружи, разрешает приложению перезагрузиться и отклоняет остальное; ссылка ТЗ на заголовок на странице Doc прокручивает к нему и сохраняет маршрут
+          screens:
+            S1:
+              title: Хлебные крошки и «Назад» / «Вперёд» на странице фичи
+          _source:
+            name: '27138754'
+            description: 5f258580
+            requirements:
+              R1:
+                text: 9d24ce47
+              R2:
+                text: aa2f0a02
+              R3:
+                text: be3066f2
+              R4:
+                text: fb852bc3
+              R5:
+                text: f71c0f13
+            acceptance:
+              A1:
+                text: 3e9764ae
+              A2:
+                text: 188ac1df
+              A3:
+                text: 1436fcc3
+              A4:
+                text: 27c49677
+            screens:
+              S1:
+                title: eff54222
+  - kind: feature
+    id: app.screen_state.restore
+    op: upsert
+    base: a08490dc5f6e
+    data:
+      id: app.screen_state.restore
+      name: Restore the state of screens
+      bounded_context: app
+      entity: screen_state
+      action: restore
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Filters, sorting, tabs and diagram settings of every screen are kept in the app profile per project and restored when the screen is opened again or the app restarts.
+      source_file: renderer/src/screenState.ts
+      objects:
+        - id: screen_state
+          access: read
+        - id: screen_state
+          access: write
+      code_refs:
+        - component: desktop
+          file: main/screenState.ts
+          role: storage
+        - component: desktop
+          file: main/screenState.test.ts
+          role: test
+        - component: desktop
+          file: renderer/src/screenState.test.ts
+          role: test
+        - component: desktop
+          file: ../scripts/smoke-screens.mjs
+          role: smoke test
+      actors:
+        - product_owner
+        - developer
+      tickets:
+        - PRODUCTCREATOR-50
+      requirements:
+        - id: R1
+          priority: must
+          text: 'Saved per screen: filters, search, sorting, the selected tabs (content language) and the chosen component of the list pages and of the Problems page; on the diagram the mode, the filters, the expanded streams, the zoom and the position'
+        - id: R2
+          priority: must
+          text: The state is kept in the app data folder (screen-state.json) per project; with several projects open, per set of open projects. Nothing is written into the project folder
+        - id: R3
+          priority: must
+          text: A screen opened again, or after a restart, shows its saved state; a link with its own parameters (a crumb, a link from another page) wins over the saved state and becomes the saved state
+        - id: R4
+          priority: must
+          text: Reset view on a screen returns it to the defaults; Settings has Reset all screens
+        - id: R5
+          priority: must
+          text: The saved state is restored as it is, the zoom and the position of the diagram too; a state that cannot be applied (a broken file, an unknown value, a component, filter or stream that no longer exists, a position outside the diagram) is reset to the defaults of that screen. The state of projects not opened for 90 days is dropped
+      acceptance:
+        - id: A1
+          covers:
+            - R2
+            - R5
+          text: ScreenStateStore keeps the state per project, survives a broken file, drops projects not used for 90 days, resets one screen and all
+          verify: pnpm --filter desktop test screenState
+        - id: A2
+          covers:
+            - R1
+            - R3
+          text: Filters of Features and the mode of the diagram are restored after a restart; a link with ?mode= opens that mode and keeps it
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs restore
+        - id: A3
+          covers:
+            - R4
+          text: Reset view returns the Features filters to the defaults
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs reset
+        - id: A4
+          covers:
+            - R5
+          text: A saved filter for a component that no longer exists and a diagram position outside the diagram reset that screen to its defaults
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs stale
+      goals:
+        - G5
+      i18n:
+        ru:
+          name: Восстанавливать состояние экранов
+          description: Фильтры, сортировка, вкладки и настройки схемы каждого экрана хранятся в профиле приложения по проекту и восстанавливаются при повторном открытии экрана или перезапуске.
+          requirements:
+            R1:
+              text: 'Для каждого экрана сохраняются: фильтры, поиск, сортировка, выбранные вкладки (язык содержимого) и выбранный компонент списков и страницы «Проблемы»; на схеме — режим, фильтры, раскрытые потоки, масштаб и положение'
+            R2:
+              text: Состояние хранится в папке данных приложения (screen-state.json) по проекту; при нескольких открытых проектах — по набору открытых проектов. В папку проекта ничего не пишется
+            R3:
+              text: Экран, открытый снова или после перезапуска, показывает сохранённое состояние; ссылка со своими параметрами (крошка, ссылка с другой страницы) важнее сохранённого состояния и становится сохранённым
+            R4:
+              text: «Сбросить вид» на экране возвращает настройки по умолчанию; в настройках есть «Сбросить все экраны»
+            R5:
+              text: Сохранённое состояние восстанавливается как есть, в том числе масштаб и положение схемы; состояние, которое нельзя применить (повреждённый файл, неизвестное значение, компонент, фильтр или поток, которых больше нет, положение за пределами схемы), сбрасывается к настройкам экрана по умолчанию. Состояние проектов, не открывавшихся 90 дней, удаляется
+          acceptance:
+            A1:
+              text: ScreenStateStore хранит состояние по проекту, переживает повреждённый файл, удаляет проекты, не открывавшиеся 90 дней, сбрасывает один экран и все
+            A2:
+              text: Фильтры фич и режим схемы восстанавливаются после перезапуска; ссылка с ?mode= открывает этот режим и сохраняет его
+            A3:
+              text: «Сбросить вид» возвращает фильтры фич по умолчанию
+            A4:
+              text: Сохранённый фильтр по компоненту, которого больше нет, и положение схемы за её пределами сбрасывают этот экран к настройкам по умолчанию
+          _source:
+            name: a81d7fd3
+            description: 541d4092
+            requirements:
+              R1:
+                text: c268b12c
+              R2:
+                text: 3fa904da
+              R3:
+                text: fdefbf68
+              R4:
+                text: 5417203a
+              R5:
+                text: c67dea3d
+            acceptance:
+              A1:
+                text: 285accf8
+              A2:
+                text: a8cb465e
+              A3:
+                text: b92069dd
+              A4:
+                text: 12e7bde1
+description: code_refs are relative to the code base of the component (apps/desktop/src); the smoke script is in apps/desktop/scripts.
+tickets:
+  - PRODUCTCREATOR-50
+created: '2026-11-30T07:36:30Z'
+updated: '2026-11-30T07:36:30Z'
+i18n:
+  ru:
+    name: Места в коде для smoke-скрипта навигации
+    description: code_refs отсчитываются от кодовой базы компонента (apps/desktop/src); smoke-скрипт лежит в apps/desktop/scripts.
+    _source:
+      name: f63cf3a9
+      description: ab3b05dc

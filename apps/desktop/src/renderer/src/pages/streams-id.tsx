@@ -11,6 +11,9 @@ import PendingChanges from '@/components/PendingChanges';
 import EntryDates from '@/components/EntryDates';
 import ApproveButton from '@/components/ApproveButton';
 import { t } from '@/i18n';
+import { useScreenParams } from '@/screenState';
+
+const VIEW = { lang: '' };
 import { GoalPicker } from '@/components/GoalPicker';
 
 /**
@@ -159,8 +162,11 @@ export default function StreamEditPage() {
   /** The card as loaded: fields the form does not edit are saved back unchanged */
   const [loaded, setLoaded] = useState<Stream | null>(null);
   const [i18n, setI18n] = useState<Stream['i18n']>(undefined);
-  const [language, setLanguage] = useState('');
   const languages = useProjectLanguages(selectedApp || undefined);
+  // the content language tab is the saved view of the screen (PRODUCTCREATOR-50); an unknown language is the primary
+  const { values: view, set: setView } = useScreenParams(VIEW);
+  const language = languages.includes(view.lang) ? view.lang : '';
+  const setLanguage = (value: string) => setView({ lang: value === languages[0] ? null : value });
   const primary = languages[0];
   const translating = Boolean(language && language !== primary);
   const [features, setFeatures] = useState<Option[]>([]);

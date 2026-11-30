@@ -9,24 +9,26 @@ import CatalogPageLayout from '@/components/CatalogPageLayout';
 import LifecycleBadge from '../components/LifecycleBadge';
 import { byUpdated, formatDate } from '@/components/EntryDates';
 import { t } from '@/i18n';
+import { useResetScreen, useScreenParams } from '@/screenState';
+
+// filters, search and sorting are the saved view of the screen (PRODUCTCREATOR-50)
+const VIEW = { q: '', context: '', owner: '', lifecycle: '', sort: 'default' };
 
 export default function FeaturesPage() {
   const searchParams = useSearchParams();
   const [functions, setFunctions] = useState<Feature[]>([]);
   const [filteredFunctions, setFilteredFunctions] = useState<Feature[]>([]);
-  const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState({
-    bounded_context: '',
-    owner: '',
-    lifecycle: '',
-  });
+  const { values: view, set: setView } = useScreenParams(VIEW);
+  const resetView = useResetScreen();
+  const search = view.q;
+  const filters = { bounded_context: view.context, owner: view.owner, lifecycle: view.lifecycle };
   const [loading, setLoading] = useState(true);
-  // order of the list: as loaded, or the last changed first (PRODUCTCREATOR-59)
-  const [sortBy, setSortBy] = useState<'default' | 'changed'>('default');
+  // order of the list: as loaded, or the last changed first (PRODUCTCREATOR-59); an unknown value is the default
+  const sortBy: 'default' | 'changed' = view.sort === 'changed' ? 'changed' : 'default';
 
+  const appParam = searchParams.get('app');
   useEffect(() => {
     // Load functions with app filter from URL
-    const appParam = searchParams.get('app');
     const url = appParam ? `/api/features?app=${encodeURIComponent(appParam)}` : '/api/features';
 
     fetch(url)
@@ -40,7 +42,7 @@ export default function FeaturesPage() {
         console.error(t('features.loadFailed'), err);
         setLoading(false);
       });
-  }, [searchParams]);
+  }, [appParam]);
 
   useEffect(() => {
     let result = functions;
@@ -66,10 +68,18 @@ export default function FeaturesPage() {
     }
 
     setFilteredFunctions(sortBy === 'changed' ? byUpdated(result) : result);
-  }, [search, filters, functions, sortBy]);
+  }, [search, filters.bounded_context, filters.owner, filters.lifecycle, functions, sortBy]);
 
   const uniqueContexts = Array.from(new Set(functions.map((f) => f.bounded_context)));
   const uniqueOwners = Array.from(new Set(functions.map((f) => f.owner)));
+  // a saved filter for a context, owner or lifecycle that no longer exists: the screen goes back to its defaults
+  const stale =
+    !loading &&
+    functions.length > 0 &&
+    ((view.context && !uniqueContexts.includes(view.context)) || (view.owner && !uniqueOwners.includes(view.owner)) || (view.lifecycle && !(LIFECYCLES as readonly string[]).includes(view.lifecycle)));
+  useEffect(() => {
+    if (stale) resetView();
+  }, [stale, resetView]);
   const lifecycles = LIFECYCLES;
 
   if (loading) {
@@ -99,14 +109,14 @@ export default function FeaturesPage() {
             type="text"
             placeholder={t('features.search')}
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => setView({ q: e.target.value })}
             className="w-full px-4 py-2 border border-border-strong rounded bg-surface text-fg placeholder-meta"
           />
 
           <div className="flex flex-wrap gap-4">
             <select
               value={filters.bounded_context}
-              onChange={(e) => setFilters({ ...filters, bounded_context: e.target.value })}
+              onChange={(e) => setView({ context: e.target.value })}
               className="px-4 py-2 border border-border-strong rounded bg-surface text-fg"
             >
               <option value="">{t('features.allContexts')}</option>
@@ -119,7 +129,7 @@ export default function FeaturesPage() {
 
             <select
               value={filters.owner}
-              onChange={(e) => setFilters({ ...filters, owner: e.target.value })}
+              onChange={(e) => setView({ owner: e.target.value })}
               className="px-4 py-2 border border-border-strong rounded bg-surface text-fg"
             >
               <option value="">{t('features.allOwners')}</option>
@@ -132,7 +142,7 @@ export default function FeaturesPage() {
 
             <select
               value={filters.lifecycle}
-              onChange={(e) => setFilters({ ...filters, lifecycle: e.target.value })}
+              onChange={(e) => setView({ lifecycle: e.target.value })}
               className="px-4 py-2 border border-border-strong rounded bg-surface text-fg"
             >
               <option value="">{t('features.allLifecycles')}</option>
@@ -145,7 +155,7 @@ export default function FeaturesPage() {
 
             <select
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value === 'changed' ? 'changed' : 'default')}
+              onChange={(e) => setView({ sort: e.target.value })}
               className="px-4 py-2 border border-border-strong rounded bg-surface text-fg"
               aria-label={t('dates.sortLabel')}
             >

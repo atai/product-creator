@@ -6,6 +6,8 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
  */
 interface UseEntityListOptions {
   app?: string;
+  /** Search kept by the caller (the saved screen state); without it the hook keeps its own */
+  query?: string;
 }
 
 export function useEntityList<T>(
@@ -15,8 +17,9 @@ export function useEntityList<T>(
 ) {
   const [items, setItems] = useState<T[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [ownQuery, setSearchQuery] = useState('');
   const { app } = options;
+  const searchQuery = options.query ?? ownQuery;
 
   const loadItems = useCallback(async () => {
     try {

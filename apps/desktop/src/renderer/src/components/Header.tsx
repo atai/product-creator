@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { t } from '@/i18n';
 import { APP_AWARE_PATHS, menuPages } from '@/routes';
+import Breadcrumbs from './Breadcrumbs';
 
 export default function Header() {
   const pathname = usePathname();
@@ -31,8 +32,9 @@ export default function Header() {
   };
 
   useEffect(() => {
+    // `?app=` (empty) is "All apps" chosen explicitly; no parameter keeps the choice
     const appParam = searchParams.get('app');
-    if (appParam) {
+    if (appParam !== null) {
       setSelectedApp(appParam);
     }
   }, [searchParams]);
@@ -72,8 +74,9 @@ export default function Header() {
 
   const handleAppChange = (newApp: string) => {
     setSelectedApp(newApp);
-    const href = buildHrefWithParams(pathname, newApp || undefined);
-    router.push(href);
+    // "All apps" is sent as an empty `app=`, so a screen does not bring back its saved component (PRODUCTCREATOR-50)
+    const targetPath = APP_AWARE_PATHS.has(pathname) ? pathname : '/';
+    router.push(`${targetPath}?app=${encodeURIComponent(newApp)}`);
   };
 
   const isActive = (path: string) => {
@@ -205,6 +208,7 @@ export default function Header() {
           </div>
         </div>
       </div>
+      <Breadcrumbs />
     </header>
   );
 }
