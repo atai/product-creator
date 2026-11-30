@@ -124,7 +124,7 @@ name from ``list_projects``) as an argument.
    * - ``get_project``
      - read
      - Product context of a project: vision, goals, actors, glossary, tracker, languages and their
-       translations (``i18n``), components
+       translations (``i18n``), the design-check settings (``checks``: mode and overrides), components
    * - ``get_spec``
      - read
      - The generated spec: the agent manifest, one entry (``entry``: a file from the manifest), or the

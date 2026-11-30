@@ -31,7 +31,8 @@ approved plan. Work through the MCP tools, never by editing the catalog files.
    - **goals** (G1, G2, …): every feature and stream must serve at least one;
    - **languages**: the first is primary; keep the translations of the others when you change texts
      (\`update_catalog_entry\` with \`i18n\`);
-   - **checks**: advisory (problems are reported one level milder) or strict;
+   - **checks**: \`mode\` advisory (the default: design problems are reported one level milder) or strict, and
+     per-code overrides;
    - **tracker**: ticket keys of entries (\`tickets\`) link there.
 2. \`validate_catalog\`: know the problems that exist before you start, so you do not take them for yours.
 ${write ? '' : `\n${READ_ONLY}\n`}
@@ -44,7 +45,15 @@ ${write ? '' : `\n${READ_ONLY}\n`}
   (\`apply_plan\` with \`change\`: the ticket key). New entries of the same ticket go into the change too, so the
   owner approves the whole ticket with one button.
 - Every feature: description, requirements (R1…), acceptance criteria (A1…) that cover them, each with a
-  \`verify\` command that really checks it; \`goals\`; \`objects\` it reads or writes; \`tickets\`.
+  \`verify\` command that really checks it; \`goals\`; \`objects\` it reads or writes; \`tickets\`; \`source_file\`
+  and \`code_refs\` where the code will be.
+- **A \`verify\` is a command that runs now** or will run once the code exists: a test filter
+  (\`pnpm --filter <pkg> test <name>\`), a script, a smoke run; it may build the app first. A placeholder or a
+  description is not a verify. Settle verify commands while planning: after approval, changing them changes an
+  approved entry, which is a change like any other and needs a new approval. A criterion about a screen gets a UI
+  or smoke check; put smoke scripts in the repository (e.g. \`apps/<app>/scripts/\`) so the verify can name them.
+- To round-trip an entry, send \`get_catalog_entry\`'s \`entry\` back as \`data\` (an existing entry needs no
+  \`component\`; \`created\` / \`updated\` may stay, the storage sets them).
 - Write the texts in the primary language and the translations of the other languages.
 
 ## 3. Wait for the approval
@@ -55,9 +64,12 @@ of the product owner, made in the app (*Approve* buttons) or explicitly in the c
 
 ## 4. Build from the work package
 
-- \`get_work_package\` with the change (or the feature): what is new or changed, the objects and calls it
-  touches, the code places (\`source_file\`, \`code_refs\` with paths), the goals, the issues and the
-  **checklist** of acceptance criteria with their \`verify\` commands. Read it before writing code.
+- \`get_work_package\` with the change: what is new or changed, the objects and calls it touches, the code
+  places (\`source_file\`, \`code_refs\` with paths), the goals, the issues and the **checklist** of acceptance
+  criteria with their \`verify\` commands. Read it before writing code.
+- Entries of the ticket approved directly (no change): one \`get_work_package\` per feature; business objects,
+  workflows and streams have no package, read them with \`get_catalog_entry\`. Find them with \`list_catalog\`
+  (\`query\`: the ticket key).
 - Write the code. When the code needs something the plan does not have, change the plan first (a planned
   change of an approved change sets it back to draft: tell the owner it needs approval again).
 
@@ -66,11 +78,13 @@ of the product owner, made in the app (*Approve* buttons) or explicitly in the c
 - Run **every** \`verify\` of the checklist and the project checks. A criterion without \`verify\`, or whose
   \`verify\` does not really check it (a criterion about a screen needs a UI or smoke check, not a unit test of
   the core), is not done: add the check or report it.
+- Update the documentation the change affects (user and developer guides of the project) and the
+  translations of the texts you changed.
 - Report what was verified and what was not, with the output. Never claim a check you did not run.
 
 ## 6. Implement
 
-${write ? '- `implement_change` writes the approved change into its entries (all or nothing). A draft, stale or conflicting\n  change is refused with the reason: fix that, do not work around it.\n- New entries that were approved directly: set them implemented with `update_catalog_entry` (lifecycle) once the\n  code is in.\n- `validate_catalog` must show no new problems.' : '- Implementing needs the write tools (see above).'}
+${write ? '- `implement_change` writes the proposed versions of an approved change into its entries as they are (all or\n  nothing) and marks the change implemented; it does not change their lifecycle. A draft, stale or conflicting\n  change is refused with the reason: fix that, do not work around it.\n- Then set every entry whose code is done and verified to `implemented` with `update_catalog_entry`\n  (`patch: { lifecycle: implemented }`): the entries of the change and the ones of the ticket approved directly.\n  An entry with a criterion you could not verify stays approved; say which and why.\n- `validate_catalog` must show no new problems.\n- Commit only when the owner asks; the commit subject starts with the ticket key.' : '- Implementing needs the write tools (see above).'}
 
 ## Rules
 

@@ -464,6 +464,8 @@ describe('tools (read-write token)', () => {
     // goals have a name and a description (PRODUCTCREATOR-46)
     expect((await call('update_project', { goals: [{ id: 'G1', name: 'Checked plans', description: 'Errors are visible when written' }] })).isError).toBeFalsy();
     expect(json(await call('get_project', {})).goals).toEqual([{ id: 'G1', name: 'Checked plans', description: 'Errors are visible when written' }]);
+    // the check mode the skill tells the agent to read (PRODUCTCREATOR-61)
+    expect(json(await call('get_project', {})).checks).toEqual({ mode: 'advisory' });
     const bad = await call('update_project', { goals: [{ id: 'first', name: 'x' }] });
     expect(bad.isError).toBe(true);
     expect(text(bad)).toContain('G1, G2');

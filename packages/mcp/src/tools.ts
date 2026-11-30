@@ -471,6 +471,8 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
         id: p.id, slug: p.slug, name: p.name, description: p.description,
         languages: p.languages ?? [p.spec?.language ?? 'en'], i18n: p.i18n,
         vision: p.vision, goals: p.goals ?? [], actors: p.actors ?? [], systems: p.systems ?? [], glossary: p.glossary ?? [], tracker: p.tracker,
+        // design checks: advisory (default) or strict, per-code overrides (PRODUCTCREATOR-61: the skill reads them)
+        checks: { mode: p.checks?.mode ?? 'advisory', ...(p.checks?.overrides ? { overrides: p.checks.overrides } : {}) },
         components: p.components.map((c) => ({ slug: c.slug, kind: c.kind, name: c.name })),
       };
     }

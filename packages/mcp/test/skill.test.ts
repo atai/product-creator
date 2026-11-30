@@ -16,6 +16,13 @@ describe('skill (PRODUCTCREATOR-61, mcp.skill.serve)', () => {
     expect(text).toMatch(/serves a goal/);
     expect(text).toMatch(/a criterion about a screen needs a UI or smoke check/);
     expect(text).toMatch(/Never claim a check you did not run/);
+    // from the first agent run on PRODUCTCREATOR-50: verify while planning, packages without a change,
+    // what implement_change does, documentation
+    expect(text).toMatch(/Settle verify commands while planning/);
+    expect(text).toMatch(/approved directly \(no change\): one `get_work_package` per feature/);
+    expect(text).toMatch(/it does not change their lifecycle/);
+    expect(text).toMatch(/`patch: \{ lifecycle: implemented \}`/);
+    expect(text).toMatch(/Update the documentation/);
   });
 
   it('A2: starts with get_project; a read-only session gets the read-only variant', () => {
