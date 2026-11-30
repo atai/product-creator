@@ -1,0 +1,92 @@
+Documents: profiles, parties and brands
+=======================================
+
+.. note::
+
+   **Stage 1** (this version): the documents page (**Presentation → Documents**), the profiles, the readiness check, the split diagrams and the
+   print layout that makes the PDF pages (columns, appendix sheets, links, contents with page numbers, headers and footers, the watermark "Draft")
+   are there. **Stage 2** (the buttons **Export PDF** and **Export HTML**, one PDF per page size, progress and cancel, and the preview on the
+   Doc page) is not there yet: the print window exists and is used by the checks, but the app cannot write the files for you yet.
+
+A document is made from the same model as the spec: a **profile** (what it says), the **parties** and a
+**brand** (how it looks), optionally a **scope** (a part of the product) and own texts.
+
+Settings
+--------
+
+Documents, parties and brands are kept in ``product-creator.documents.yml`` next to ``product-creator.yml``.
+Parties and signatories are personal data, so the file is separate: add it to ``.gitignore`` to keep it out of git.
+It is not in the agent bundle, in the answers of MCP tools, in the action log or in error reports. Without
+the file the project has three built-in documents: ``review`` (the default), ``contract`` and ``overview``.
+A file with errors is reported with the field and never overwritten.
+
+.. code-block:: yaml
+
+   version: 1
+   parties:
+     - id: acme
+       name: Acme Ltd
+       details: [{ label: Tax ID, value: "123" }]
+       signatory: { name: Ann Lee, position: Director, basis: Charter }
+   brands:
+     - { id: plain, accent: "#224488", font: serif, footer: Confidential }
+   documents:
+     - id: contract-1
+       name: Contract 1
+       profile: contract
+       language: en
+       scope: release-1
+       parties: [{ party: acme, role: customer }]
+
+A party has no role of its own: each document gives its parties the role ``customer``, ``contractor`` or ``other``
+(several per role, with an optional own label). Names, details, positions, footers and own texts are translatable
+with the same stale-translation marks as the catalog. A logo is a PNG, JPEG or SVG file of up to 2 MB inside the
+project, also after links are resolved. A party or brand that a document uses cannot be deleted.
+
+Profiles
+--------
+
+``review``
+   Work it out together: A4 landscape, two columns, everything people discuss (drafts, pending changes, problems).
+``contract``
+   Agree and sign: A4 portrait, one column. The agreed state: approved and implemented entries with the approved changes applied
+   (for a scope with tickets only the changes of those tickets). **The subject of the work** lists what is new or changed and, with
+   their text, what is removed; everything else is marked *in place*. Acceptance applies to the subject.
+``overview``
+   Decide whether to go: grouped by goals, one paragraph per feature, no requirements and no ids in the text.
+
+A document changes the page, the diagram settings and the optional sections of its profile; the required sections of
+``contract`` (parties, document control, requirements, acceptance, signatures) cannot be switched off.
+
+Is it ready?
+------------
+
+The check lists **blockers** (for every profile: errors of the model, broken settings, a missing logo, an empty scope; for a contract also
+a missing customer, contractor, number, version or date, a party without details or signatory, open questions, a feature
+without acceptance criteria in its agreed version (new, changed or in place), stale or conflicting changes, untranslated texts, and entries that need something only in a draft or in an
+approved change that is not applied) and **warnings** (draft entries left out, other approved changes, an empty subject). Every issue names its place and
+how to fix it. A document with blockers is not refused: its pages carry the watermark "Draft".
+
+The documents page
+------------------
+
+**Presentation → Documents** edits the file in the app: parties (name, details, signatory, logo), brands, and documents with the role of each party in
+each document (several per role, with an own label), own texts, page and diagram settings, optional sections and translations. A refusal is shown with
+the field and the reason, and the file stays as it was.
+
+Print layout
+------------
+
+Text is set in one or two columns; wide blocks (tables of four or more columns, wide screens, diagrams in the text) stand at full width between sections.
+A table repeats its header on every page and a heading never ends a column or a page. Ids break only after ``.`` ``_`` ``/`` and ``-``. Diagrams are on
+appendix sheets from A4 to A1 (Letter to ANSI D for Letter documents), chosen automatically (the smallest sheet where the text is at least 10 pt on an overview
+and 6 pt on a detail, never above 12 pt) or fixed in the document; neighbouring diagrams share a sheet when each stays whole. With ``place: inline`` a detail
+diagram stays in the text when it is readable there. Contents and links show the pages of the final PDF; when the numbers do not settle in three passes they are left out
+with the warning ``page_numbers_unstable``. The fonts shipped with the app are Noto Sans and Noto Serif (Latin and Cyrillic, SIL Open Font License); other scripts use a system font with the warning ``font_fallback``.
+A pale accent colour is darkened for text to a contrast of 4.5:1.
+
+Diagrams
+--------
+
+A document gets an overview by scopes or goals and detail diagrams of its streams, workflows and scopes, each split at 30 nodes or 40 arrows.
+Features on the overview show the numbers of the diagrams that cover them and link to the first.

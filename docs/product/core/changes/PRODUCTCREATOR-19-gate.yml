@@ -1,0 +1,355 @@
+change: PRODUCTCREATOR-19-gate
+name: Go and no-go limits for work packages and their parts
+lifecycle: draft
+entries:
+  - kind: feature
+    id: spec.size.check
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    data:
+      bounded_context: spec
+      entity: size
+      action: check
+      owner: atai
+      lifecycle: draft
+      id: spec.size.check
+      name: Check sizes and decide go or no-go
+      description: Measures a work package and its parts. The verdict is go, warn or no-go; with no-go the work cannot be handed over.
+      source_file: spec/limits.ts
+      calls:
+        - spec.work_package.build
+      actors:
+        - product_owner
+        - ai_agent
+      goals:
+        - G1
+        - G4
+      objects:
+        - id: size_report
+          access: read
+        - id: project
+          access: write
+        - id: work_package
+          access: read
+        - id: change
+          access: read
+      code_refs:
+        - component: core
+          file: project/model.ts
+          role: settings
+        - component: mcp
+          file: tools.ts
+          role: MCP
+        - component: mcp
+          file: skill.ts
+          role: prompt implement
+        - component: desktop
+          file: renderer/src/pages/changes-id.tsx
+          role: UI
+      i18n:
+        ru:
+          name: Проверка размеров и решение go или no-go
+          description: Измеряет рабочий пакет и его части. Решение — go, warn или no-go; при no-go передать работу нельзя.
+          requirements:
+            R1:
+              text: Размер — байты UTF-8 в JSON без отступов. Измеряются пакет; каждая запланированная запись (фича, бизнес-объект, процесс, поток) целиком, без переводов и дат хранилища; каждый пункт с id или названием внутри неё (требование, критерий, решение, этап, поле, …) и число проверяемых критериев. Ради лимита ничего не обрезается
+            R2:
+              text: 'У каждого лимита есть warn и block. До warn включительно — go, выше — warn, выше block — no-go; решает худшая часть. По умолчанию warn / block: пакет 30000 / 200000; фича и поток 8000 / 40000; бизнес-объект и процесс 4000 / 20000; пункт 800 / 4000; критерии 30 / 200'
+            R3:
+              text: 'В отчёте есть решение и каждая часть сверх лимита: что это, её размер, лимит и что разделить. package_incomplete — всегда no-go'
+            R4:
+              text: 'При no-go работу не передать никаким способом: промпт implement возвращает ошибку, а get_work_package, /api/work-package и файл change в ТЗ содержат только отчёт, и для change, и для фичи. Обойти это нельзя'
+            R5:
+              text: validate_plan и apply_plan с change возвращают отчёт по всему запланированному change, такой же, как после записи; no-go не мешает записать черновик. Страница change показывает отчёт рядом с кнопкой «Утвердить», а при no-go сообщает, что работу нельзя будет передать
+            R6:
+              text: limits в product-creator.yml меняет любое значение, для остальных действуют значения по умолчанию; править можно в форме проекта. Значения — целые положительные числа, warn не больше block. Неверное значение даёт no-go и указано в отчёте, значение по умолчанию вместо него не берётся. Изменение действует сразу. get_project показывает действующие лимиты и какие из них заданы в проекте; через MCP их изменить нельзя
+          acceptance:
+            A1:
+              text: Для каждого лимита, вида и вложенного пункта значения на warn, на block и на единицу больше дают верные решение и отчёт, в том числе для кириллицы; небольшой пакет с одной частью выше block и неполный пакет дают no-go
+            A2:
+              text: При no-go ни один способ получить работу по change или фиче не возвращает содержание плана; после повышения лимита в файле или уменьшения части все работают без перезапуска
+            A3:
+              text: Отчёты validate_plan, apply_plan и записанного change совпадают, в том числе для небольшого плана в большой change; черновик с no-go записан; страница показывает warn и no-go рядом с «Утвердить»
+            A4:
+              text: Частичные настройки, все виды неверных значений и другие правки проекта работают по правилам; форма сохраняет лимит; get_project его показывает; update_project с limits отклоняется
+          decisions:
+            D1:
+              decision: Пороги block широкие, и меняют их только люди
+              reason: 'Замеры: самая большая фича 7,6 КБ, пункт 0,6 КБ, пакет 19 и 38 — 90 КБ, 47 критериев. Преграда, которую агент может снять сам, не работает. Пороги настраиваются для проекта по опыту'
+          _source:
+            name: 2cd6b2d7
+            description: 42e79a0a
+            requirements:
+              R1:
+                text: 9e13823c
+              R2:
+                text: da91d51b
+              R3:
+                text: 42f45cb0
+              R4:
+                text: 9eb7f084
+              R5:
+                text: 6d6a974f
+              R6:
+                text: 6a196b5f
+            acceptance:
+              A1:
+                text: 4cb19485
+              A2:
+                text: 89eecd27
+              A3:
+                text: 997ba525
+              A4:
+                text: ca797f4a
+            decisions:
+              D1:
+                decision: 21da27ae
+                reason: 6a5a2215
+      requirements:
+        - id: R1
+          priority: must
+          text: Sizes are UTF-8 bytes of compact JSON. Measured are the package; each planned entry (feature, business object, workflow, stream), whole, without translations and storage dates; each item with an id or a name inside it (requirement, criterion, decision, stage, field, …); and the number of criteria to verify. Nothing is cut to fit
+        - id: R2
+          priority: must
+          text: 'Each limit has warn and block. Up to warn is go, above it warn, above block no-go; the worst part decides. Defaults, warn / block: package 30000 / 200000; feature and stream 8000 / 40000; business object and workflow 4000 / 20000; item 800 / 4000; criteria 30 / 200'
+        - id: R3
+          priority: must
+          text: 'The report has the verdict and every part over a limit: what it is, its size, the limit and what to split. package_incomplete is always no-go'
+        - id: R4
+          priority: must
+          text: 'With no-go nothing hands over the work: the prompt implement is an error, and get_work_package, /api/work-package and the chunk of the change in the spec have only the report, for a change and for a feature. There is no override'
+        - id: R5
+          priority: must
+          text: validate_plan and apply_plan with a change return the report of the whole planned change, equal to the one after the write; no-go does not block writing a draft. The change page shows the report next to Approve, and no-go there says that the work cannot be handed over
+        - id: R6
+          priority: must
+          text: limits in product-creator.yml overrides any value and the rest keep the defaults; they are edited in the project form. Values are positive integers with warn not above block. An invalid value is no-go and is named; the default is not used in its place. A change applies at once. get_project shows the limits in use and which are overridden; MCP cannot change them
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+            - R3
+          text: For every limit, kind and nested item, sizes at warn and block and one above give the right verdict and report, also in Cyrillic; one part above block, or an incomplete package, is no-go
+          verify: pnpm --filter @pc/core test limits
+        - id: A2
+          covers:
+            - R4
+          text: At no-go no way to get the work of a change or a feature returns plan content; after the limit is raised in the file or the part made smaller, each works without a restart
+          verify: pnpm --filter @pc/core test limits && pnpm --filter @pc/mcp test server
+        - id: A3
+          covers:
+            - R5
+          text: The reports of validate_plan, apply_plan and the written change are equal, also for a small plan into a large change; a no-go draft is written; the page shows warn and no-go next to Approve
+          verify: pnpm --filter @pc/mcp test server && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs limits
+        - id: A4
+          covers:
+            - R6
+          text: Partial overrides, every kind of invalid value and other project edits work as required; the form saves a limit, get_project shows it, update_project refuses limits
+          verify: pnpm --filter @pc/core test limits model && pnpm --filter @pc/mcp test server && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs limits
+      decisions:
+        - id: D1
+          decision: The block limits are wide and only people change them
+          reason: 'Largest now: feature 7.6 KB, item 0.6 KB, package 90 KB, 47 criteria. A gate an agent can open is not a gate'
+          date: '2026-11-30'
+          status: accepted
+      tickets:
+        - PRODUCTCREATOR-19
+        - PRODUCTCREATOR-38
+  - kind: business_object
+    id: project.limits
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    data:
+      id: project.limits
+      name: Size limits
+      kind: value
+      owner: atai
+      lifecycle: draft
+      description: Limits of work packages and their parts, each with warn and block; a missing one has its default
+      active: true
+      tables: []
+      tickets:
+        - PRODUCTCREATOR-19
+        - PRODUCTCREATOR-38
+      fields:
+        - name: package
+          type: json?
+          description: Package
+        - name: feature
+          type: json?
+          description: Feature
+        - name: business_object
+          type: json?
+          description: Business object
+        - name: workflow
+          type: json?
+          description: Workflow
+        - name: stream
+          type: json?
+          description: Stream
+        - name: item
+          type: json?
+          description: Item
+        - name: criteria
+          type: json?
+          description: Number of criteria
+      i18n:
+        ru:
+          name: Лимиты размера
+          description: Лимиты рабочих пакетов и их частей, у каждого warn и block; если лимит не задан, действует значение по умолчанию
+          fields:
+            package:
+              description: Пакет
+            feature:
+              description: Фича
+            business_object:
+              description: Бизнес-объект
+            workflow:
+              description: Процесс
+            stream:
+              description: Поток
+            item:
+              description: Пункт
+            criteria:
+              description: Число критериев
+          _source:
+            name: dea8c18d
+            description: ba784209
+            fields:
+              package:
+                description: 59de121d
+              feature:
+                description: 3d377ae9
+              business_object:
+                description: 0645ef85
+              workflow:
+                description: 2e2d5c56
+              stream:
+                description: 1eec3071
+              item:
+                description: 652bcc3a
+              criteria:
+                description: 44e8e0bf
+  - kind: business_object
+    id: size_report
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    data:
+      id: size_report
+      name: Size report
+      kind: computed
+      owner: atai
+      lifecycle: draft
+      description: Sizes of a planned change or feature against the limits
+      active: true
+      tables: []
+      tickets:
+        - PRODUCTCREATOR-19
+        - PRODUCTCREATOR-38
+      fields:
+        - name: verdict
+          type: string
+          description: go, warn or no-go
+        - name: parts
+          type: json
+          description: Parts over a limit with size, limit and advice
+        - name: bytes
+          type: int
+          description: Size of the package
+      computedBy:
+        - spec.size.check
+      i18n:
+        ru:
+          name: Отчёт о размерах
+          description: Размеры запланированного change или фичи относительно лимитов
+          fields:
+            verdict:
+              description: go, warn или no-go
+            parts:
+              description: 'Части сверх лимита: размер, лимит и совет'
+            bytes:
+              description: Размер пакета
+          _source:
+            name: f7cf837b
+            description: 9dd9aa51
+            fields:
+              verdict:
+                description: 19d75828
+              parts:
+                description: ac6853b4
+              bytes:
+                description: b6553586
+  - kind: business_object
+    id: project
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: b7c297543295
+    data:
+      id: project
+      name: Project
+      owner: atai
+      lifecycle: implemented
+      description: A repository opened in Product Creator; product-creator.yml at its root
+      active: true
+      fields:
+        - name: id
+          type: uuid
+          description: Stable id, never changes
+        - name: slug
+          type: string
+        - name: name
+          type: string
+        - name: description
+          type: text?
+        - name: catalogRoot
+          type: string
+          description: Folder of the component catalogs, e.g. docs/product
+        - name: components
+          type: component[]
+        - name: vision
+          type: text?
+        - name: goals
+          type: project.goal[]
+          description: G1… with text
+        - name: actors
+          type: project.actor[]
+          description: id, name, description
+        - name: glossary
+          type: project.glossary_term[]
+        - name: systems
+          type: project.system[]
+        - name: tracker
+          type: json?
+          description: issueUrl with {id}
+        - name: i18n
+          type: translation[]
+        - name: limits
+          type: project.limits?
+          description: Size limits of work packages and their parts
+      tables: []
+      i18n:
+        ru:
+          fields:
+            limits:
+              description: Лимиты размера рабочих пакетов и их частей
+          _source:
+            fields:
+              limits:
+                description: 5ebbb143
+      tickets:
+        - PRODUCTCREATOR-19
+        - PRODUCTCREATOR-38
+description: 'Second of three changes, after PRODUCTCREATOR-19-complete. Before the approval the planner adds spec.bundle.generate (R7, R8, D2: card and change chunks use these limits; only block fails the budget test), now in PRODUCTCREATOR-19. Update the guides.'
+tickets:
+  - PRODUCTCREATOR-19
+  - PRODUCTCREATOR-38
+created: '2026-11-30T11:03:35Z'
+updated: '2026-11-30T11:03:35Z'
+i18n:
+  ru:
+    name: Лимиты go и no-go для рабочих пакетов и их частей
+    description: 'Второй из трёх changes, после PRODUCTCREATOR-19-complete. До утверждения планировщик добавит spec.bundle.generate (R7, R8, D2: для файлов карточек и changes действуют эти лимиты; тест бюджета падает только при block), сейчас она в PRODUCTCREATOR-19. Обновить руководства.'
+    _source:
+      name: 4dc72f40
+      description: efa4d8ee

@@ -123,6 +123,22 @@
       "access": "read"
     },
     {
+      "id": "spec.diagram.split",
+      "access": "read"
+    },
+    {
+      "id": "spec.document.compose",
+      "access": "read"
+    },
+    {
+      "id": "spec.output.check",
+      "access": "read"
+    },
+    {
+      "id": "spec.scope.select",
+      "access": "read"
+    },
+    {
       "id": "validation.change.check",
       "access": "read"
     },

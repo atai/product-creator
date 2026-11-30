@@ -1,0 +1,450 @@
+{
+  "kind": "feature",
+  "component": "core",
+  "feature": {
+    "id": "spec.document.configure",
+    "name": "Set up documents, parties and brands",
+    "bounded_context": "spec",
+    "entity": "document",
+    "action": "configure",
+    "lifecycle": "draft",
+    "description": "Documents, parties and brands of a project are kept in product-creator.documents.yml next to product-creator.yml and edited in the app. Without the file the built-in documents work.",
+    "source_file": "project/documents.ts",
+    "objects": [
+      {
+        "id": "document",
+        "access": "write"
+      },
+      {
+        "id": "party",
+        "access": "write"
+      },
+      {
+        "id": "brand",
+        "access": "write"
+      },
+      {
+        "id": "project",
+        "access": "read"
+      },
+      {
+        "id": "scope",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "product_owner"
+    ],
+    "goals": [
+      "G5",
+      "G2"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Documents, parties and brands are saved in product-creator.documents.yml, checked by a schema; a file with errors is reported with the field and is never overwritten",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "Without the file the project has one built-in document per profile; the default is review. Saving a changed one creates the file",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "A party has no role: each document names its parties with the roles customer, contractor or other, several per role, with an optional own label; the same organisation can be the customer in one document and the contractor in another",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "Names, details, positions, roles, footers and own texts are translatable with the same stale-translation marks as the catalog",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "A party or brand used by a document cannot be deleted; the message names the documents",
+        "priority": "must"
+      },
+      {
+        "id": "R6",
+        "text": "Invalid settings are refused with a reason: an unknown profile, language, scope, party, brand or section, columns narrower than 80 mm after margins and binding, switching off a required section of contract",
+        "priority": "must"
+      },
+      {
+        "id": "R7",
+        "text": "A logo is a PNG, JPEG or SVG file up to 2 MB inside the project, also after symlinks are resolved",
+        "priority": "must"
+      },
+      {
+        "id": "R8",
+        "text": "The print settings of diagrams are part of the document: which diagrams it has, their place, automatic or fixed sheet size for overviews and for details, orientation, the largest automatic size (up to A1) and one PDF or one per page size. A fixed size above A1, or the size of the other paper family, is refused",
+        "priority": "must"
+      },
+      {
+        "id": "R9",
+        "text": "Parties and signatories never reach agents through Product Creator: they are not in the agent bundle, MCP answers, the action log or error reports",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2",
+          "R4",
+          "R5"
+        ],
+        "text": "Settings are saved and read back with translations, a missing file gives three built-in documents, a broken file stays byte-identical, deleting a used party names its documents",
+        "verify": "pnpm --filter @pc/core test documentSettings"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R3",
+          "R6",
+          "R7"
+        ],
+        "text": "Roles, own labels and several parties per role are kept; every listed invalid setting and a logo symlink that leaves the project are refused with the field",
+        "verify": "pnpm --filter @pc/core test documentSettings"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R8"
+        ],
+        "text": "All diagram print settings are saved and read back; A0, and A3 in a Letter document, are refused with the field",
+        "verify": "pnpm --filter @pc/core test documentSettings"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R9"
+        ],
+        "text": "With marked parties and signatories, no marker is found in the bundle, the answers of the MCP read tools, the action log or a reported settings error",
+        "verify": "pnpm --filter @pc/core test documentSettings && pnpm --filter @pc/mcp test documentPrivacy"
+      },
+      {
+        "id": "A5",
+        "covers": [
+          "R1",
+          "R3"
+        ],
+        "text": "In the app a person adds two parties, gives them roles in a document, saves it and sees the same after a restart",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs settings"
+      }
+    ],
+    "constraints": [
+      {
+        "id": "C1",
+        "kind": "security",
+        "text": "The app adds no network request with document settings"
+      }
+    ],
+    "decisions": [
+      {
+        "id": "D1",
+        "decision": "A separate file, not product-creator.yml",
+        "reason": "Legal and personal data can be kept out of git by one .gitignore line, and agents that read the project file do not get it. Whether to commit it is the decision of the owner",
+        "date": "2026-11-30",
+        "status": "accepted"
+      },
+      {
+        "id": "D2",
+        "decision": "Party details are label and value pairs",
+        "reason": "Tax and bank details differ by country; fixed fields would fit only one",
+        "date": "2026-11-30",
+        "status": "accepted"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "desktop",
+        "file": "renderer/src/pages/documents.tsx",
+        "role": "UI"
+      },
+      {
+        "component": "core",
+        "file": "http/routes/documents/route.ts",
+        "role": "API"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-19"
+    ],
+    "created": "2026-11-30T12:16:04Z",
+    "updated": "2026-11-30T12:16:04Z"
+  },
+  "goals": [
+    {
+      "id": "G5",
+      "name": "Convenient work in the app without an agent"
+    },
+    {
+      "id": "G2",
+      "name": "One model, two specs"
+    }
+  ],
+  "objects": [
+    {
+      "id": "document",
+      "access": "write",
+      "name": "Document",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "a-z, 0-9, -"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "Title on the cover, translatable"
+        },
+        {
+          "name": "profile",
+          "type": "string",
+          "description": "review, contract or overview"
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "description": "One of the project languages"
+        },
+        {
+          "name": "scope",
+          "type": "scope?",
+          "description": "Id of a saved scope; none: the whole project"
+        },
+        {
+          "name": "parties",
+          "type": "document.party_ref[]",
+          "description": "Parties with their roles"
+        },
+        {
+          "name": "brand",
+          "type": "brand?",
+          "description": "Brand id; none: the neutral look"
+        },
+        {
+          "name": "page",
+          "type": "document.page?",
+          "description": "What differs from the page of the profile"
+        },
+        {
+          "name": "diagrams",
+          "type": "document.diagrams?",
+          "description": "What differs from the diagram settings of the profile"
+        },
+        {
+          "name": "sections",
+          "type": "json?",
+          "description": "Optional sections switched on or off"
+        },
+        {
+          "name": "texts",
+          "type": "document.text[]",
+          "description": "Own texts of the document"
+        },
+        {
+          "name": "number",
+          "type": "string?",
+          "description": "Document number"
+        },
+        {
+          "name": "version",
+          "type": "string?",
+          "description": "Version agreed by people"
+        },
+        {
+          "name": "date",
+          "type": "date?",
+          "description": "Date of the document, set by a person, never the time of export"
+        },
+        {
+          "name": "basis",
+          "type": "string?",
+          "description": "Contract the document belongs to, translatable"
+        },
+        {
+          "name": "revisions",
+          "type": "json?",
+          "description": "Version, date and summary of earlier versions"
+        }
+      ]
+    },
+    {
+      "id": "party",
+      "access": "write",
+      "name": "Party",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "a-z, 0-9, _"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "Full legal name, translatable"
+        },
+        {
+          "name": "shortName",
+          "type": "string?",
+          "description": "Short name for headers"
+        },
+        {
+          "name": "details",
+          "type": "json?",
+          "description": "Ordered label and value pairs (tax id, address, bank, e-mail): no fields of one country"
+        },
+        {
+          "name": "signatory",
+          "type": "party.signatory?",
+          "description": "Who signs"
+        },
+        {
+          "name": "logo",
+          "type": "string?",
+          "description": "PNG, JPEG or SVG file inside the project"
+        }
+      ]
+    },
+    {
+      "id": "brand",
+      "access": "write",
+      "name": "Brand",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "a-z, 0-9, _"
+        },
+        {
+          "name": "logo",
+          "type": "string?",
+          "description": "PNG, JPEG or SVG file inside the project"
+        },
+        {
+          "name": "accent",
+          "type": "string?",
+          "description": "Accent colour, #rrggbb"
+        },
+        {
+          "name": "font",
+          "type": "string?",
+          "description": "sans or serif: fonts shipped with the app"
+        },
+        {
+          "name": "footer",
+          "type": "string?",
+          "description": "Footer text, translatable"
+        }
+      ]
+    },
+    {
+      "id": "project",
+      "access": "read",
+      "name": "Project",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "description": "Stable id, never changes"
+        },
+        {
+          "name": "slug",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "catalogRoot",
+          "type": "string",
+          "description": "Folder of the component catalogs, e.g. docs/product"
+        },
+        {
+          "name": "components",
+          "type": "component[]"
+        },
+        {
+          "name": "vision",
+          "type": "text?"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "G1… with text"
+        },
+        {
+          "name": "actors",
+          "type": "project.actor[]",
+          "description": "id, name, description"
+        },
+        {
+          "name": "glossary",
+          "type": "project.glossary_term[]"
+        },
+        {
+          "name": "systems",
+          "type": "project.system[]"
+        },
+        {
+          "name": "tracker",
+          "type": "json?",
+          "description": "issueUrl with {id}"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "scope",
+      "access": "read",
+      "name": "Scope",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "a-z, 0-9, -"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "Translatable"
+        },
+        {
+          "name": "components",
+          "type": "string[]",
+          "description": "Component slugs"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]",
+          "description": "Ticket keys"
+        },
+        {
+          "name": "lifecycles",
+          "type": "string[]",
+          "description": "draft, approved, implemented, deprecated"
+        },
+        {
+          "name": "features",
+          "type": "string[]",
+          "description": "Feature ids"
+        }
+      ]
+    }
+  ],
+  "calledBy": [],
+  "workflows": [],
+  "issues": []
+}

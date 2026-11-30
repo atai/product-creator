@@ -23,6 +23,9 @@
     "actors": [
       "product_owner"
     ],
+    "goals": [
+      "G5"
+    ],
     "requirements": [
       {
         "id": "R1",
@@ -62,8 +65,16 @@
       "PRODUCTCREATOR-8",
       "PRODUCTCREATOR-12",
       "PRODUCTCREATOR-13"
-    ]
+    ],
+    "created": "2026-11-30T06:03:04Z",
+    "updated": "2026-11-30T06:03:04Z"
   },
+  "goals": [
+    {
+      "id": "G5",
+      "name": "Convenient work in the app without an agent"
+    }
+  ],
   "objects": [
     {
       "id": "project",

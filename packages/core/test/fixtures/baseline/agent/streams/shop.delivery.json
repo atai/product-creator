@@ -1,0 +1,84 @@
+{
+  "kind": "stream",
+  "component": "api",
+  "stream": {
+    "stream": "shop.delivery",
+    "name": "From order to delivery",
+    "goal": "Orders arrive on time",
+    "goals": [
+      "G1"
+    ],
+    "lifecycle": "draft",
+    "kpis": [
+      {
+        "id": "K1",
+        "name": "Delivered on time",
+        "target": "95%"
+      }
+    ],
+    "stages": [
+      {
+        "id": "ST1",
+        "name": "Ordered",
+        "entry_events": [
+          "cart.ready"
+        ],
+        "exit_events": [
+          "order.created"
+        ],
+        "features": [
+          {
+            "id": "shop.order.create",
+            "name": "order create",
+            "lifecycle": "implemented",
+            "component": "api"
+          }
+        ],
+        "workflows": [
+          {
+            "id": "shop.checkout",
+            "name": "Checkout",
+            "lifecycle": "approved",
+            "steps": [
+              "shop.order.create",
+              "shop.order.refund"
+            ]
+          }
+        ],
+        "performed_by": []
+      },
+      {
+        "id": "ST2",
+        "name": "Shipped",
+        "entry_events": [
+          "order.created"
+        ],
+        "exit_events": [
+          "parcel.delivered"
+        ],
+        "performed_by": [
+          {
+            "kind": "system",
+            "id": "carrier",
+            "name": "Carrier",
+            "emits": [
+              "parcel.delivered"
+            ],
+            "consumes": [
+              "order.created"
+            ]
+          }
+        ],
+        "features": [],
+        "workflows": []
+      }
+    ]
+  },
+  "goals": [
+    {
+      "id": "G1",
+      "name": "Checkout in one minute"
+    }
+  ],
+  "issues": []
+}

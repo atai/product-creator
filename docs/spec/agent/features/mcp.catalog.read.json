@@ -30,6 +30,9 @@
     "actors": [
       "ai_agent"
     ],
+    "goals": [
+      "G4"
+    ],
     "requirements": [
       {
         "id": "R1",
@@ -38,6 +41,11 @@
       {
         "id": "R2",
         "text": "Lists are compact and paged"
+      },
+      {
+        "id": "R3",
+        "text": "A list of one component never falls back to the whole catalog: a component the store does not know yet (just created) has no entries",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -56,14 +64,31 @@
         ],
         "text": "list_catalog returns compact rows with total and offset, limited by limit",
         "verify": "pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R3"
+        ],
+        "text": "Lists of features, business objects, workflows and streams for an unknown component id are empty",
+        "verify": "pnpm --filter @pc/core test features"
       }
     ],
     "tickets": [
       "PRODUCTCREATOR-18",
       "PRODUCTCREATOR-32",
-      "PRODUCTCREATOR-33"
-    ]
+      "PRODUCTCREATOR-33",
+      "PRODUCTCREATOR-45"
+    ],
+    "created": "2026-11-30T05:37:23Z",
+    "updated": "2026-11-30T06:03:04Z"
   },
+  "goals": [
+    {
+      "id": "G4",
+      "name": "Agents change the catalog safely"
+    }
+  ],
   "objects": [
     {
       "id": "feature",
@@ -128,6 +153,11 @@
           "name": "code_refs",
           "type": "feature.code_ref[]",
           "description": "component, file, symbol, role"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
         },
         {
           "name": "tickets",

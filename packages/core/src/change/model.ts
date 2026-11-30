@@ -9,6 +9,7 @@ import type { Change, ChangeEntry, ChangeEntryKind } from '../types';
 import { entriesOf, idOf, type CatalogModel, type ModelEntry } from '../validation/model';
 import { applyPlan, type PlanChange } from '../validation/plan';
 import { withoutDates } from '../repository/dates';
+import { compareEn } from '../utils/sort';
 
 /** A change is live (checked, applied to the planned model) while it is a draft or approved */
 export const isLive = (c: Change) => c.lifecycle === 'draft' || c.lifecycle === 'approved';
@@ -60,7 +61,7 @@ export function plannedModel(model: CatalogModel, options: { except?: string; on
   let next = currentModel(model);
   const changes = (model.changes ?? [])
     .filter((c) => isLive(c.data) && c.data.change !== options.except && (!options.only || options.only.includes(c.data.change)))
-    .sort((a, b) => a.data.change.localeCompare(b.data.change));
+    .sort((a, b) => compareEn(a.data.change, b.data.change));
   for (const c of changes) next = currentModel(applyPlan(next, planChangesOf(c.data)));
   return next;
 }

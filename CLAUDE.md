@@ -24,12 +24,13 @@ pnpm lint                         # eslint: apps/desktop, packages/core, package
 pnpm test                         # version-manager tests + vitest in every package
 pnpm desktop:build                # build apps/desktop/out
 pnpm catalog:lint                 # product-creator lint on this repo's catalog (after desktop:build)
+pnpm spec:check                   # is docs/spec up to date? (after desktop:build); `pnpm catalog:spec` regenerates it
 pnpm run docs                     # Sphinx, warnings are errors (`pnpm docs` is a pnpm builtin)
 ```
 
 Single package: `pnpm --filter @pc/core test`, `pnpm --filter desktop test`, `pnpm --filter @pc/mcp test`.
 
-CI (`.github/workflows/ci.yml`) runs typecheck → lint → test → desktop:build → catalog:lint → Sphinx `-W`. Run the same checks locally before committing.
+CI (`.github/workflows/ci.yml`) runs typecheck → lint → test → desktop:build → catalog:lint → spec:check → Sphinx `-W`. Run the same checks locally before committing.
 
 Headless smoke test of the desktop app (`PC_SMOKE_TEST=1 ...`) is described in `docs/source/developer-guide/development.rst`.
 
@@ -43,6 +44,9 @@ Headless smoke test of the desktop app (`PC_SMOKE_TEST=1 ...`) is described in `
 - Never commit `node_modules`, `apps/desktop/out`, `apps/desktop/dist`; never commit with failing `pnpm typecheck`.
 - When a user-facing or architectural change lands, update the matching page in `docs/source` (user-guide / developer-guide).
 - Domain term: "Feature" (formerly "Function"). `features/` folders are canonical; `functions/` is still read for compatibility.
+
+- Sort order of anything written or compared: `compareEn` (`packages/core/src/utils/sort.ts`), never `localeCompare` without a locale (it follows the system and `spec:check` would fail on another computer).
+- A change to the catalog changes `docs/spec`: regenerate it with `node apps/desktop/bin/product-creator.mjs spec . --no-screens` and commit it with the change; CI fails when it is stale.
 
 ## Gotchas
 

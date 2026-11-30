@@ -42,6 +42,10 @@
       "product_owner",
       "developer"
     ],
+    "goals": [
+      "G4",
+      "G5"
+    ],
     "requirements": [
       {
         "id": "R1",
@@ -61,6 +65,16 @@
       {
         "id": "R4",
         "text": "A feature, object, workflow or stream page shows a banner for each pending change of the entry with a link",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "A dropped change can be taken back to work: Back to work sets it to draft, so it can be planned into and needs approval again",
+        "priority": "must"
+      },
+      {
+        "id": "R6",
+        "text": "A draft feature, business object, workflow or stream is approved from its page (objects: from their row) with Approve, and an approved one is set back to draft, without opening the form; the save checks apply, unsaved edits of the form are not dropped silently",
         "priority": "must"
       }
     ],
@@ -89,6 +103,22 @@
         ],
         "text": "The page of a feature in the change shows the banner",
         "verify": "PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/changes/<id> PC_SMOKE_SCREENSHOT=<png> (development.rst)"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R5"
+        ],
+        "text": "A dropped change is set back to draft and a plan can be written into it again; the page of a dropped change shows Back to work",
+        "verify": "pnpm --filter @pc/core test changes"
+      },
+      {
+        "id": "A5",
+        "covers": [
+          "R6"
+        ],
+        "text": "/api/entry-lifecycle approves a draft feature and sets it back to draft; implemented and unknown entries are refused; the feature page shows Approve for a draft",
+        "verify": "pnpm --filter @pc/core test features"
       }
     ],
     "code_refs": [
@@ -107,67 +137,19 @@
       "PRODUCTCREATOR-44",
       "PRODUCTCREATOR-47"
     ],
-    "i18n": {
-      "ru": {
-        "name": "Просмотр и согласование изменения",
-        "description": "Страницы изменений: список со статусом и задачами, изменение с разницей с текущим состоянием по каждой записи, согласование и реализация; запись с ожидающим изменением показывает его.",
-        "requirements": {
-          "R1": {
-            "text": "Страница «Изменения» перечисляет изменения с именем, статусом, задачами, числом записей и замечаний"
-          },
-          "R2": {
-            "text": "Страница изменения показывает по каждой записи разницу с текущей версией (добавленные, изменённые, удалённые пункты и тексты) и замечания изменения"
-          },
-          "R3": {
-            "text": "«Согласовать» переводит изменение в approved; «Реализовать» вызывает catalog.change.apply и показывает отказ с причиной"
-          },
-          "R4": {
-            "text": "Страница фичи, объекта, workflow или потока показывает баннер для каждого ожидающего изменения записи со ссылкой"
-          }
-        },
-        "acceptance": {
-          "A1": {
-            "text": "Изменение PRODUCTCREATOR-47 есть в списке, его страница показывает добавленные события по фичам"
-          },
-          "A2": {
-            "text": "«Согласовать» и «Реализовать» меняют статус; устаревшее изменение отклоняется с названными записями"
-          },
-          "A3": {
-            "text": "Страница фичи из изменения показывает баннер"
-          }
-        },
-        "_source": {
-          "name": "207cc13b",
-          "description": "3f12e943",
-          "requirements": {
-            "R1": {
-              "text": "7235b2dd"
-            },
-            "R2": {
-              "text": "edd6dcf8"
-            },
-            "R3": {
-              "text": "5175ca77"
-            },
-            "R4": {
-              "text": "0da5bbcc"
-            }
-          },
-          "acceptance": {
-            "A1": {
-              "text": "47991d13"
-            },
-            "A2": {
-              "text": "ce03e9aa"
-            },
-            "A3": {
-              "text": "16b0fde9"
-            }
-          }
-        }
-      }
-    }
+    "created": "2026-11-30T05:37:23Z",
+    "updated": "2026-11-30T06:24:41Z"
   },
+  "goals": [
+    {
+      "id": "G4",
+      "name": "Agents change the catalog safely"
+    },
+    {
+      "id": "G5",
+      "name": "Convenient work in the app without an agent"
+    }
+  ],
   "objects": [
     {
       "id": "change",
@@ -284,6 +266,11 @@
           "description": "component, file, symbol, role"
         },
         {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
+        },
+        {
           "name": "tickets",
           "type": "string[]"
         },
@@ -395,6 +382,11 @@
         {
           "name": "stages",
           "type": "stream.stage[]"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
         },
         {
           "name": "tickets",

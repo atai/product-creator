@@ -317,7 +317,14 @@ const updateProjectInput = {
     .optional()
     .describe('How screenshots are captured: setup → start (background, readyUrl) → capture (the project command; contract: PC_SCREENS_REQUEST) → teardown'),
   spec: z
-    .object({ language: z.string().optional().describe('Language the catalog is written in (en, ru, pt-BR); spec labels follow it'), output: z.string().optional().describe('Output folder of product-creator spec, default docs/spec') })
+    .object({
+      language: z.string().optional().describe('Language the catalog is written in (en, ru, pt-BR); spec labels follow it'),
+      output: z.string().optional().describe('Output folder of product-creator spec, default docs/spec'),
+      scopes: z
+        .array(z.object({ id: z.string(), name: z.string(), components: z.array(z.string()).optional(), tickets: z.array(z.string()).optional(), lifecycles: z.array(z.string()).optional(), features: z.array(z.string()).optional(), i18n: z.record(z.string(), z.unknown()).optional() }))
+        .optional()
+        .describe('Saved scopes: a part of the product for specs and documents (ids a-z, 0-9, -). Sent whole; the other spec settings and scopes survive a patch that does not name scopes. A scope a document uses cannot be deleted'),
+    })
     .nullable()
     .optional(),
   checks: z
@@ -502,12 +509,24 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Read the generated spec',
       description:
-        'The spec (ТЗ) generated from the catalog, for agents. Without `entry`: manifest.json (product context, components, counts, ready=false when the model has errors, the list of entries with their chunk file, and all issues). With `entry` (a `file` from the manifest, e.g. features/catalog.feature.edit.json): that chunk — the feature with requirements, acceptance (verify commands), code places, the business objects it uses with their fields, callers, workflows and its issues. Generated on every call; nothing is written. Use `human: true` for the Markdown people read.',
-      input: { project: projectArg, entry: z.string().optional(), human: z.boolean().optional(), language: z.string().optional().describe('Language of the human view (one of the project languages; default: primary)') },
+        'The spec (ТЗ) generated from the catalog, for agents. Without `entry`: manifest.json (product context, components, counts, ready=false when the model has errors, the list of entries with their chunk file, and all issues). With `entry` (a `file` from the manifest, e.g. features/catalog.feature.edit.json): that chunk — the feature with requirements, acceptance (verify commands), code places, the business objects it uses with their fields, callers, workflows and its issues. Generated on every call; nothing is written. Use `human: true` for the Markdown people read. `scope` (a saved scope) or `components`, `tickets`, `lifecycles`, `features` give the spec of a part of the product; a chunk outside it is an error that names the scope.',
+      input: {
+        project: projectArg,
+        entry: z.string().optional(),
+        human: z.boolean().optional(),
+        language: z.string().optional().describe('Language of the human view (one of the project languages; default: primary)'),
+        scope: z.string().optional().describe('Id of a saved scope (spec.scopes of product-creator.yml): the spec of a part of the product'),
+        components: z.array(z.string()).optional().describe('Scope filter: component slugs'),
+        tickets: z.array(z.string()).optional().describe('Scope filter: ticket keys (a release); also selects the entries a live change of the ticket proposes'),
+        lifecycles: z.array(z.string()).optional().describe('Scope filter: draft, approved, implemented, deprecated'),
+        features: z.array(z.string()).optional().describe('Scope filter: feature ids'),
+      },
     },
-    async ({ project, entry, human, language }) => {
+    async ({ project, entry, human, language, scope, components, tickets, lifecycles, features }) => {
       const p = resolveProject(host, project);
-      const query = `project=${encodeURIComponent(p.id)}`;
+      const filters = [['components', components], ['tickets', tickets], ['lifecycle', lifecycles], ['feature', features]] as const;
+      const part = [...(scope ? [`scope=${encodeURIComponent(scope)}`] : []), ...filters.filter(([, v]) => v?.length).map(([k, v]) => `${k}=${encodeURIComponent((v ?? []).join(','))}`)].join('&');
+      const query = `project=${encodeURIComponent(p.id)}${part ? `&${part}` : ''}`;
       if (human) return api(host, 'GET', `/api/spec?${query}${language ? `&language=${encodeURIComponent(language)}` : ''}`);
       return api(host, 'GET', `/api/spec?${query}&entry=${encodeURIComponent(entry ?? 'manifest.json')}`);
     }

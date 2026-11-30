@@ -19,6 +19,9 @@
         "access": "write"
       }
     ],
+    "goals": [
+      "G2"
+    ],
     "requirements": [
       {
         "id": "R1",
@@ -54,47 +57,15 @@
         "wait": "form"
       }
     ],
-    "i18n": {
-      "ru": {
-        "name": "Создание и изменение процесса",
-        "description": "Создаёт или меняет процесс: упорядоченные шаги (фичи) с компенсациями.",
-        "requirements": {
-          "R1": {
-            "text": "Каждый шаг и каждая компенсация — существующая фича"
-          }
-        },
-        "acceptance": {
-          "A1": {
-            "text": "Шаг, который не является фичей, отклоняется с unknown_feature"
-          }
-        },
-        "screens": {
-          "S1": {
-            "title": "Форма процесса со статусом и шагами"
-          }
-        },
-        "_source": {
-          "name": "1ac479f2",
-          "description": "f7b6d7d3",
-          "requirements": {
-            "R1": {
-              "text": "3fc814a3"
-            }
-          },
-          "acceptance": {
-            "A1": {
-              "text": "a7a438aa"
-            }
-          },
-          "screens": {
-            "S1": {
-              "title": "e9347f8c"
-            }
-          }
-        }
-      }
-    }
+    "created": "2026-11-30T06:03:04Z",
+    "updated": "2026-11-30T06:03:04Z"
   },
+  "goals": [
+    {
+      "id": "G2",
+      "name": "One model, two specs"
+    }
+  ],
   "objects": [
     {
       "id": "workflow",

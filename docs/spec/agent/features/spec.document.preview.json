@@ -1,0 +1,249 @@
+{
+  "kind": "feature",
+  "component": "desktop",
+  "feature": {
+    "id": "spec.document.preview",
+    "name": "Preview a document",
+    "bounded_context": "spec",
+    "entity": "document",
+    "action": "preview",
+    "lifecycle": "draft",
+    "description": "On the Doc page a person picks a document and sees it as it will be printed, with its issues, before exporting it.",
+    "calls": [
+      "spec.document.compose",
+      "spec.document.check",
+      "spec.document.layout"
+    ],
+    "source_file": "renderer/src/components/DocumentPreview.tsx",
+    "objects": [
+      {
+        "id": "document",
+        "access": "read"
+      },
+      {
+        "id": "document.block",
+        "access": "read"
+      },
+      {
+        "id": "document.issue",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "product_owner"
+    ],
+    "goals": [
+      "G5",
+      "G2"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "A person picks the spec or a document on the Doc page; a document is shown page by page with the layout of its PDF, its readiness and its issues, next to the export buttons",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "After a change of the catalog or the settings the preview says it is out of date and is rebuilt on request; a failed rebuild keeps the last preview, marked as old, with the error",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "The print settings of diagrams are edited next to the preview and saved with the document. Before export it lists the sheets per size and the diagrams that were split or are too small",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R3"
+        ],
+        "text": "Choosing A1 for overviews and A3 for details changes the sizes of the previewed sheets and their list, is saved with the document and is used by the PDF",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs print-settings"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R1",
+          "R2"
+        ],
+        "text": "The preview of each profile has the same number and sizes of pages as its PDF and shows its issues; after an edit it is marked out of date, and a failed rebuild keeps it with the error",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs preview"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "desktop",
+        "file": "renderer/src/pages/doc.tsx",
+        "role": "UI"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-19"
+    ],
+    "created": "2026-11-30T12:16:04Z",
+    "updated": "2026-11-30T12:16:04Z"
+  },
+  "goals": [
+    {
+      "id": "G5",
+      "name": "Convenient work in the app without an agent"
+    },
+    {
+      "id": "G2",
+      "name": "One model, two specs"
+    }
+  ],
+  "objects": [
+    {
+      "id": "document",
+      "access": "read",
+      "name": "Document",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "a-z, 0-9, -"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "Title on the cover, translatable"
+        },
+        {
+          "name": "profile",
+          "type": "string",
+          "description": "review, contract or overview"
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "description": "One of the project languages"
+        },
+        {
+          "name": "scope",
+          "type": "scope?",
+          "description": "Id of a saved scope; none: the whole project"
+        },
+        {
+          "name": "parties",
+          "type": "document.party_ref[]",
+          "description": "Parties with their roles"
+        },
+        {
+          "name": "brand",
+          "type": "brand?",
+          "description": "Brand id; none: the neutral look"
+        },
+        {
+          "name": "page",
+          "type": "document.page?",
+          "description": "What differs from the page of the profile"
+        },
+        {
+          "name": "diagrams",
+          "type": "document.diagrams?",
+          "description": "What differs from the diagram settings of the profile"
+        },
+        {
+          "name": "sections",
+          "type": "json?",
+          "description": "Optional sections switched on or off"
+        },
+        {
+          "name": "texts",
+          "type": "document.text[]",
+          "description": "Own texts of the document"
+        },
+        {
+          "name": "number",
+          "type": "string?",
+          "description": "Document number"
+        },
+        {
+          "name": "version",
+          "type": "string?",
+          "description": "Version agreed by people"
+        },
+        {
+          "name": "date",
+          "type": "date?",
+          "description": "Date of the document, set by a person, never the time of export"
+        },
+        {
+          "name": "basis",
+          "type": "string?",
+          "description": "Contract the document belongs to, translatable"
+        },
+        {
+          "name": "revisions",
+          "type": "json?",
+          "description": "Version, date and summary of earlier versions"
+        }
+      ]
+    },
+    {
+      "id": "document.block",
+      "access": "read",
+      "name": "Document block",
+      "fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "description": "cover, parties, control, contents, heading, text, meta, items, table, diagram, screen, callout, signatures"
+        },
+        {
+          "name": "placement",
+          "type": "string",
+          "description": "flow (a column), wide (full width) or auto (decided by measuring)"
+        },
+        {
+          "name": "anchor",
+          "type": "string?",
+          "description": "Stable id for links"
+        },
+        {
+          "name": "keep",
+          "type": "json?",
+          "description": "Keep whole, keep with the next block"
+        },
+        {
+          "name": "content",
+          "type": "json",
+          "description": "Data of the block, by type"
+        }
+      ]
+    },
+    {
+      "id": "document.issue",
+      "access": "read",
+      "name": "Document issue",
+      "fields": [
+        {
+          "name": "code",
+          "type": "string",
+          "description": "e.g. party_missing, diagram_small"
+        },
+        {
+          "name": "severity",
+          "type": "string",
+          "description": "blocker or warning"
+        },
+        {
+          "name": "target",
+          "type": "string?",
+          "description": "Entry, setting or block"
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "description": "What is wrong and how to fix it"
+        }
+      ]
+    }
+  ],
+  "calledBy": [],
+  "workflows": [],
+  "issues": []
+}

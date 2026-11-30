@@ -1,0 +1,196 @@
+import * as fs from 'fs';
+import * as path from 'path';
+import { app, BrowserWindow, ipcMain, session, type WebContents } from 'electron';
+import type { ProjectModel } from '@pc/core/project/model';
+import type { DocumentSettings } from '@pc/core/project/documents';
+import { specOutputDir } from '@pc/core/spec/output';
+import { buildPrintJob, type PrintJob } from '@pc/core/spec/document/job';
+import { hasBlockers, type DocumentIssue } from '@pc/core/spec/document/check';
+import type { CatalogModel } from '@pc/core/validation/model';
+import type { PrintReady } from '../shared/print';
+import type { RenderControl } from './documentExport';
+
+/**
+ * The print window and the PDF (PRODUCTCREATOR-19, spec.document.export R1, R5, C1): a hidden window that is sandboxed, has
+ * no Node and has every network request blocked; it gets the job and nothing else. Chromium lays the pages out and prints
+ * them (printToPDF with CSS page sizes). Page numbers of the contents come from the PDF of the previous pass (at most three
+ * passes); when they do not settle they are left out, with the warning page_numbers_unstable. The window is closed in every
+ * case. Stage 2 (writing files, HTML, by_size, progress and cancel in the app) uses `renderDocument`.
+ */
+export interface RenderedDocument {
+  pdf: Buffer;
+  /** Check issues and layout issues: one list */
+  issues: DocumentIssue[];
+  /** Sheets per size */
+  sheets: { sheet: string; count: number }[];
+  parts: PrintReady['parts'];
+  /** Anchor → page, from the final PDF */
+  pageNumbers: Record<string, number>;
+  passes: number;
+  pages: number;
+  watermark: boolean;
+  /** The accent used for text: a pale accent is darkened to a contrast of 4.5:1 */
+  accent: { color: string; darkened: boolean };
+}
+
+const MIME: Record<string, string> = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml' };
+
+/** Images the document names, as data URLs: the window cannot read files */
+function imagesOf(project: ProjectModel, job: PrintJob): Record<string, string> {
+  const out: Record<string, string> = {};
+  let outputDir: string | undefined;
+  try {
+    outputDir = specOutputDir(project);
+  } catch {
+    outputDir = undefined;
+  }
+  const inside = (file: string, dir: string) => file === dir || file.startsWith(dir + path.sep);
+  for (const rel of job.images) {
+    const clean = rel.replace(/^(\.\.\/)+/, '');
+    for (const base of [outputDir, project.root]) {
+      if (!base) continue;
+      const file = path.resolve(base, clean);
+      try {
+        const real = fs.realpathSync(file);
+        if (!inside(real, fs.realpathSync(base)) || !MIME[path.extname(real).toLowerCase()]) continue;
+        out[rel] = `data:${MIME[path.extname(real).toLowerCase()]};base64,${fs.readFileSync(real).toString('base64')}`;
+        break;
+      } catch {
+        /* next base */
+      }
+    }
+  }
+  return out;
+}
+
+type WindowJob = Omit<PrintJob, 'images'> & { images: Record<string, string> };
+const jobs = new Map<number, WindowJob>();
+const readies = new Map<number, (r: PrintReady) => void>();
+let wired = false;
+function wire() {
+  if (wired) return;
+  wired = true;
+  ipcMain.handle('print:job', (e) => jobs.get(e.sender.id));
+  ipcMain.on('print:ready', (e, result: PrintReady) => readies.get(e.sender.id)?.(result));
+}
+
+/** Prints one pass; the window is gone when this returns */
+async function printPass(job: WindowJob, control: RenderControl, options: { timeoutMs?: number } = {}): Promise<{ pdf: Buffer; ready: PrintReady }> {
+  wire();
+  const ses = session.fromPartition(`pc-print-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  const dev = process.env.ELECTRON_RENDERER_URL;
+  // every network request is blocked; only the page of the app itself, its data URLs and (in development) its own server load
+  ses.webRequest.onBeforeRequest((details, callback) => callback({ cancel: !(details.url.startsWith('file:') || details.url.startsWith('data:') || details.url.startsWith('devtools:') || (dev && details.url.startsWith(dev))) }));
+  const win = new BrowserWindow({
+    show: false,
+    width: 1200,
+    height: 900,
+    webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, webSecurity: true, session: ses, preload: path.join(app.getAppPath(), 'out/preload/print.js'), spellcheck: false },
+  });
+  const id = win.webContents.id;
+  const contents: WebContents = win.webContents;
+  contents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  contents.on('will-navigate', (e) => e.preventDefault());
+  jobs.set(id, job);
+  try {
+    const ready = new Promise<PrintReady>((resolve, reject) => {
+      readies.set(id, resolve);
+      contents.once('render-process-gone', (_e, details) => reject(new Error(`the print window crashed (${details.reason})`)));
+      win.once('closed', () => reject(new Error('the print window was closed')));
+      setTimeout(() => reject(new Error('the print window did not get ready')), options.timeoutMs ?? 110_000).unref?.();
+    });
+    control.progress('layout');
+    if (dev) await win.loadURL(`${dev}/print.html`);
+    else await win.loadFile(path.join(app.getAppPath(), 'out/renderer/print.html'));
+    const result = await ready;
+    if (control.stopped) throw new Error('stopped');
+    control.progress('pdf');
+    const pdf = await contents.printToPDF({ preferCSSPageSize: true, printBackground: true, generateTaggedPDF: true, generateDocumentOutline: true });
+    return { pdf, ready: result };
+  } finally {
+    jobs.delete(id);
+    readies.delete(id);
+    if (!win.isDestroyed()) win.destroy();
+  }
+}
+
+/** Anchor → page number of a PDF: the named destinations of its links */
+export async function readPageNumbers(pdf: Buffer): Promise<{ pages: number; numbers: Record<string, number> }> {
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const task = pdfjs.getDocument({ data: new Uint8Array(pdf), useSystemFonts: true });
+  const doc = await task.promise;
+  try {
+    const raw = (await doc.getDestinations()) as unknown;
+    const dests: Record<string, unknown[]> = raw instanceof Map ? Object.fromEntries(raw as Map<string, unknown[]>) : (raw as Record<string, unknown[]>);
+    const numbers: Record<string, number> = {};
+    for (const [name, dest] of Object.entries(dests)) {
+      const ref = dest?.[0];
+      if (ref && typeof ref === 'object') numbers[name] = (await doc.getPageIndex(ref as never)) + 1;
+    }
+    return { pages: doc.numPages, numbers };
+  } finally {
+    await task.destroy();
+  }
+}
+
+export interface RenderRequest {
+  project: ProjectModel;
+  model: CatalogModel;
+  document: DocumentSettings;
+  /** Smoke checks: fields of the job replaced after it is built (content and settings; never sizes) */
+  patch?: (job: PrintJob) => PrintJob;
+  /** Smoke checks: pretend the numbering never settles */
+  forceUnstable?: boolean;
+}
+
+/**
+ * Renders a document to PDF from a snapshot of the catalog and the settings. Blockers (from the check or from the layout)
+ * give every page the watermark "Draft": when the layout finds one the page is printed again with it.
+ */
+export async function renderDocument(request: RenderRequest, control: RenderControl): Promise<RenderedDocument> {
+  let job = buildPrintJob(request.project, request.model, request.document);
+  if (request.patch) job = request.patch(job);
+  const images = imagesOf(request.project, job);
+  let numbers: Record<string, number> | undefined;
+  let watermark = job.watermark;
+  let last: { pdf: Buffer; ready: PrintReady } | undefined;
+  let passes = 0;
+  let unstable = false;
+  let pages = 0;
+  for (let pass = 1; pass <= 4; pass++) {
+    passes = pass;
+    last = await printPass({ ...job, watermark, images, ...(numbers && !unstable ? { pageNumbers: numbers } : {}) }, control);
+    const layoutBlocker = last.ready.issues.some((i) => i.severity === 'blocker');
+    const read = await readPageNumbers(last.pdf);
+    pages = read.pages;
+    if (layoutBlocker && !watermark) {
+      watermark = true;
+      numbers = read.numbers;
+      continue;
+    }
+    if (request.forceUnstable) {
+      // the numbers never settle: a number that changes with every pass
+      if (pass >= 3) {
+        unstable = true;
+        last = await printPass({ ...job, watermark, images }, control);
+        pages = (await readPageNumbers(last.pdf)).pages;
+        break;
+      }
+      numbers = Object.fromEntries(Object.entries(read.numbers).map(([k, v]) => [k, v + pass]));
+      continue;
+    }
+    if (numbers && JSON.stringify(numbers) === JSON.stringify(read.numbers)) break;
+    numbers = read.numbers;
+    if (pass === 4) {
+      unstable = true;
+      last = await printPass({ ...job, watermark, images }, control);
+      pages = (await readPageNumbers(last.pdf)).pages;
+    }
+  }
+  if (!last) throw new Error('nothing was printed');
+  const final = await readPageNumbers(last.pdf);
+  const layoutIssues: DocumentIssue[] = last.ready.issues.map((i) => ({ code: i.code, severity: i.severity, ...(i.target ? { target: i.target } : {}), message: i.message }));
+  const issues = [...job.issues, ...layoutIssues];
+  if (unstable) issues.push({ code: 'page_numbers_unstable', severity: 'warning', message: 'The page numbers did not settle in three passes: they are left out of the contents' });
+  return { pdf: last.pdf, issues, sheets: last.ready.sheets, parts: last.ready.parts, pageNumbers: final.numbers, passes, pages, watermark: watermark || hasBlockers(issues), accent: last.ready.accent };
+}

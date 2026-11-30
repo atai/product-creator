@@ -4,7 +4,7 @@
   "object": {
     "id": "project.goal",
     "name": "Goal",
-    "description": "A goal of the product",
+    "description": "A goal of the product: what the product is for; features and streams name the goals they serve",
     "owner": "atai",
     "lifecycle": "implemented",
     "kind": "value",
@@ -16,10 +16,26 @@
         "description": "G1, …"
       },
       {
+        "name": "name",
+        "type": "string"
+      },
+      {
+        "name": "description",
+        "type": "text?"
+      },
+      {
         "name": "text",
-        "type": "text"
+        "type": "text?",
+        "description": "Earlier format: read as the name",
+        "deprecated": true,
+        "replaced_by": "name"
       }
-    ]
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-46"
+    ],
+    "created": "2026-11-30T06:03:04Z",
+    "updated": "2026-11-30T06:03:04Z"
   },
   "usedBy": [],
   "issues": []

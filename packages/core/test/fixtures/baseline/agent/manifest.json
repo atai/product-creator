@@ -1,0 +1,319 @@
+{
+  "format": "product-creator.spec/1",
+  "project": {
+    "id": "p1",
+    "slug": "shop",
+    "name": "Shop",
+    "description": "A small shop",
+    "vision": "Sell things",
+    "goals": [
+      {
+        "id": "G1",
+        "name": "Checkout in one minute",
+        "description": "From cart to order"
+      },
+      {
+        "id": "G2",
+        "name": "Fewer mistakes"
+      },
+      {
+        "id": "G3",
+        "name": "Nothing here yet"
+      }
+    ],
+    "actors": [
+      {
+        "id": "buyer",
+        "name": "Buyer"
+      },
+      {
+        "id": "clerk",
+        "name": "Clerk"
+      }
+    ],
+    "systems": [
+      {
+        "id": "carrier",
+        "name": "Carrier",
+        "emits": [
+          "parcel.delivered"
+        ],
+        "consumes": [
+          "order.created"
+        ]
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Cart",
+        "definition": "What a buyer collects"
+      }
+    ],
+    "tracker": {
+      "issueUrl": "https://t.example/issue/{id}"
+    }
+  },
+  "goals": [
+    {
+      "id": "G1",
+      "name": "Checkout in one minute",
+      "description": "From cart to order",
+      "features": [
+        "shop.order.create",
+        "web.page.show"
+      ],
+      "streams": [
+        "shop.delivery"
+      ]
+    },
+    {
+      "id": "G2",
+      "name": "Fewer mistakes",
+      "features": [
+        "shop.order.create"
+      ],
+      "streams": []
+    },
+    {
+      "id": "G3",
+      "name": "Nothing here yet",
+      "features": [],
+      "streams": []
+    }
+  ],
+  "language": "en",
+  "labels": {
+    "language": "en"
+  },
+  "components": [
+    {
+      "id": "c3",
+      "slug": "Admin",
+      "name": "Admin",
+      "kind": "library"
+    },
+    {
+      "id": "c1",
+      "slug": "api",
+      "name": "API",
+      "kind": "service",
+      "emits": [
+        "cart.ready"
+      ]
+    },
+    {
+      "id": "c2",
+      "slug": "web",
+      "name": "Web",
+      "kind": "service"
+    }
+  ],
+  "ready": false,
+  "counts": {
+    "errors": 3,
+    "warnings": 2,
+    "infos": 0,
+    "features": 6,
+    "objects": 3,
+    "workflows": 1,
+    "streams": 1,
+    "changes": 2
+  },
+  "chunkBudgetBytes": 16000,
+  "manifestBudgetBytes": 64000,
+  "screenshotsBase": "..",
+  "entries": [
+    {
+      "kind": "feature",
+      "id": "admin.user.list",
+      "name": "user list",
+      "lifecycle": "implemented",
+      "component": "Admin",
+      "file": "features/admin.user.list.json",
+      "bytes": 362,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "shop.cart.read",
+      "name": "cart read",
+      "lifecycle": "implemented",
+      "component": "api",
+      "file": "features/shop.cart.read.json",
+      "bytes": 673,
+      "issues": 1
+    },
+    {
+      "kind": "feature",
+      "id": "shop.order.create",
+      "name": "order create",
+      "lifecycle": "implemented",
+      "component": "api",
+      "file": "features/shop.order.create.json",
+      "bytes": 2416,
+      "issues": 1
+    },
+    {
+      "kind": "feature",
+      "id": "shop.order.refund",
+      "name": "order refund",
+      "lifecycle": "draft",
+      "component": "api",
+      "file": "features/shop.order.refund.json",
+      "bytes": 1263,
+      "issues": 1
+    },
+    {
+      "kind": "feature",
+      "id": "web.page.old",
+      "name": "page old",
+      "lifecycle": "deprecated",
+      "component": "web",
+      "file": "features/web.page.old.json",
+      "bytes": 304,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "web.page.show",
+      "name": "page show",
+      "lifecycle": "approved",
+      "component": "web",
+      "file": "features/web.page.show.json",
+      "bytes": 710,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "order",
+      "name": "Order",
+      "lifecycle": "implemented",
+      "component": "api",
+      "file": "objects/order.json",
+      "bytes": 659,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "order_total",
+      "name": "Order total",
+      "lifecycle": "implemented",
+      "component": "api",
+      "file": "objects/order_total.json",
+      "bytes": 376,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "order.line",
+      "name": "Order line",
+      "lifecycle": "implemented",
+      "component": "api",
+      "file": "objects/order.line.json",
+      "bytes": 314,
+      "issues": 0
+    },
+    {
+      "kind": "workflow",
+      "id": "shop.checkout",
+      "name": "Checkout",
+      "lifecycle": "approved",
+      "component": "api",
+      "file": "workflows/shop.checkout.json",
+      "bytes": 244,
+      "issues": 0
+    },
+    {
+      "kind": "stream",
+      "id": "shop.delivery",
+      "name": "From order to delivery",
+      "lifecycle": "draft",
+      "component": "api",
+      "file": "streams/shop.delivery.json",
+      "bytes": 1689,
+      "issues": 0
+    },
+    {
+      "kind": "change",
+      "id": "SHOP-10",
+      "name": "Remove legacy and add refunds",
+      "lifecycle": "approved",
+      "component": "api",
+      "file": "changes/SHOP-10.json",
+      "bytes": 1875,
+      "issues": 1
+    },
+    {
+      "kind": "change",
+      "id": "SHOP-9",
+      "name": "Receipts",
+      "lifecycle": "draft",
+      "component": "api",
+      "file": "changes/SHOP-9.json",
+      "bytes": 1795,
+      "issues": 1
+    },
+    {
+      "kind": "diagram",
+      "id": "events",
+      "name": "events",
+      "lifecycle": "implemented",
+      "component": "",
+      "file": "diagrams/events.json",
+      "bytes": 2336,
+      "issues": 2
+    },
+    {
+      "kind": "diagram",
+      "id": "data",
+      "name": "data",
+      "lifecycle": "implemented",
+      "component": "",
+      "file": "diagrams/data.json",
+      "bytes": 1159,
+      "issues": 2
+    }
+  ],
+  "issues": [
+    {
+      "severity": "error",
+      "code": "unknown_feature",
+      "kind": "feature",
+      "id": "shop.cart.read",
+      "field": "calls[0]",
+      "message": "Calls unknown feature \"shop.order.missing\""
+    },
+    {
+      "severity": "error",
+      "code": "unknown_feature",
+      "kind": "feature",
+      "id": "shop.order.refund",
+      "field": "calls[0]",
+      "message": "Calls unknown feature \"shop.order.missing\""
+    },
+    {
+      "severity": "warning",
+      "code": "change_stale",
+      "kind": "change",
+      "id": "SHOP-9",
+      "field": "entries[0]",
+      "message": "feature \"shop.order.create\" was created after the change proposed it as new. Propose it again on top of the current entry."
+    },
+    {
+      "severity": "error",
+      "code": "change_stale",
+      "kind": "change",
+      "id": "SHOP-10",
+      "field": "entries[0]",
+      "message": "feature \"shop.order.legacy\" was created after the change proposed it as new. Propose it again on top of the current entry."
+    },
+    {
+      "severity": "warning",
+      "code": "screen_missing",
+      "kind": "feature",
+      "id": "shop.order.create",
+      "field": "screens.S2",
+      "message": "Screenshot S2 \"Receipt\" has no image: run the capture (product-creator spec)"
+    }
+  ]
+}

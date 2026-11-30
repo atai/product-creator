@@ -1,0 +1,128 @@
+{
+  "kind": "feature",
+  "component": "api",
+  "feature": {
+    "id": "shop.order.create",
+    "name": "order create",
+    "bounded_context": "shop",
+    "entity": "order",
+    "action": "create",
+    "lifecycle": "implemented",
+    "calls": [
+      "shop.cart.read"
+    ],
+    "source_file": "orders.ts",
+    "objects": [
+      {
+        "id": "order",
+        "access": "write"
+      }
+    ],
+    "actors": [
+      "buyer"
+    ],
+    "goals": [
+      "G2"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "A buyer creates an order"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1"
+        ],
+        "given": "a cart",
+        "when": "the buyer pays",
+        "then": "an order exists",
+        "verify": "pnpm test -- orders"
+      }
+    ],
+    "tickets": [
+      "SHOP-1"
+    ],
+    "screens": [
+      {
+        "id": "S1",
+        "title": "Order form",
+        "path": "/orders/new"
+      },
+      {
+        "id": "S2",
+        "title": "Receipt",
+        "path": "/orders/receipt"
+      }
+    ]
+  },
+  "goals": [
+    {
+      "id": "G2",
+      "name": "Fewer mistakes"
+    },
+    {
+      "id": "G1",
+      "name": "Checkout in one minute"
+    }
+  ],
+  "objects": [
+    {
+      "id": "order",
+      "access": "write",
+      "name": "Order",
+      "fields": [
+        {
+          "name": "total",
+          "type": "decimal",
+          "description": "Sum"
+        },
+        {
+          "name": "lines",
+          "type": "order.line[]"
+        },
+        {
+          "name": "sum",
+          "type": "decimal",
+          "deprecated": true,
+          "replaced_by": "total"
+        }
+      ]
+    }
+  ],
+  "calledBy": [
+    "admin.user.list"
+  ],
+  "workflows": [
+    "shop.checkout"
+  ],
+  "screenshots": [
+    {
+      "id": "S1",
+      "title": "Order form",
+      "path": "/orders/new",
+      "file": "screens/shop.order.create/S1.png",
+      "exists": true
+    },
+    {
+      "id": "S2",
+      "title": "Receipt",
+      "path": "/orders/receipt",
+      "file": "screens/shop.order.create/S2.png",
+      "exists": false
+    }
+  ],
+  "issues": [
+    {
+      "severity": "warning",
+      "code": "screen_missing",
+      "kind": "feature",
+      "id": "shop.order.create",
+      "field": "screens.S2",
+      "message": "Screenshot S2 \"Receipt\" has no image: run the capture (product-creator spec)",
+      "component": "c1"
+    }
+  ]
+}

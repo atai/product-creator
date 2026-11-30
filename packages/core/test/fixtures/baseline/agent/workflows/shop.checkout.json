@@ -1,0 +1,14 @@
+{
+  "kind": "workflow",
+  "component": "api",
+  "workflow": {
+    "workflow": "shop.checkout",
+    "name": "Checkout",
+    "lifecycle": "approved",
+    "steps": [
+      "shop.order.create",
+      "shop.order.refund"
+    ]
+  },
+  "issues": []
+}

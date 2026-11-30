@@ -126,6 +126,26 @@
       "access": "read"
     },
     {
+      "id": "spec.diagram.split",
+      "access": "read"
+    },
+    {
+      "id": "spec.document.compose",
+      "access": "read"
+    },
+    {
+      "id": "spec.output.check",
+      "access": "read"
+    },
+    {
+      "id": "spec.scope.select",
+      "access": "read"
+    },
+    {
+      "id": "spec.work_package.build",
+      "access": "read"
+    },
+    {
       "id": "sync.schema.import",
       "access": "write"
     },

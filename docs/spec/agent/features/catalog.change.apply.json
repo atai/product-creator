@@ -42,6 +42,10 @@
       "developer",
       "ai_agent"
     ],
+    "goals": [
+      "G3",
+      "G4"
+    ],
     "requirements": [
       {
         "id": "R1",
@@ -100,61 +104,19 @@
       "PRODUCTCREATOR-44",
       "PRODUCTCREATOR-47"
     ],
-    "i18n": {
-      "ru": {
-        "name": "Реализация изменения",
-        "description": "Когда работа по изменению сделана, его реализация записывает предлагаемые версии в записи (или удаляет их) и переводит изменение в implemented.",
-        "requirements": {
-          "R1": {
-            "text": "Реализация согласованного изменения записывает каждую предлагаемую запись (upsert) или удаляет её (delete) за один шаг; если хоть одна запись не проходит, ничего не пишется"
-          },
-          "R2": {
-            "text": "Устаревшее или конфликтующее изменение нельзя реализовать; отказ называет записи"
-          },
-          "R3": {
-            "text": "После этого изменение в статусе implemented хранит свои записи как историю изменения и больше не проверяется и не применяется"
-          },
-          "R4": {
-            "text": "Черновик изменения реализовать нельзя; согласование — смена статуса самого изменения"
-          }
-        },
-        "acceptance": {
-          "A1": {
-            "text": "Реализация изменения записывает файлы фич как предложено и переводит изменение в implemented"
-          },
-          "A2": {
-            "text": "Устаревшее изменение и черновик отклоняются с причиной; файлы не меняются"
-          }
-        },
-        "_source": {
-          "name": "41cf4cf9",
-          "description": "db9ed9cf",
-          "requirements": {
-            "R1": {
-              "text": "9234416f"
-            },
-            "R2": {
-              "text": "1dc965c7"
-            },
-            "R3": {
-              "text": "bbad7377"
-            },
-            "R4": {
-              "text": "64ec11c7"
-            }
-          },
-          "acceptance": {
-            "A1": {
-              "text": "01433f79"
-            },
-            "A2": {
-              "text": "5ff674c0"
-            }
-          }
-        }
-      }
-    }
+    "created": "2026-11-30T06:03:04Z",
+    "updated": "2026-11-30T06:03:04Z"
   },
+  "goals": [
+    {
+      "id": "G3",
+      "name": "Traceable features"
+    },
+    {
+      "id": "G4",
+      "name": "Agents change the catalog safely"
+    }
+  ],
   "objects": [
     {
       "id": "change",
@@ -271,6 +233,11 @@
           "description": "component, file, symbol, role"
         },
         {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
+        },
+        {
           "name": "tickets",
           "type": "string[]"
         },
@@ -382,6 +349,11 @@
         {
           "name": "stages",
           "type": "stream.stage[]"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
         },
         {
           "name": "tickets",

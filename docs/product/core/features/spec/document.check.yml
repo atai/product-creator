@@ -1,0 +1,136 @@
+id: spec.document.check
+name: Check that a document is ready
+bounded_context: spec
+entity: document
+action: check
+owner: atai
+lifecycle: draft
+description: Says what keeps a document from being final. A document that is not ready can still be exported, but it says so itself.
+source_file: spec/document/check.ts
+calls:
+  - spec.document.compose
+  - validation.model.validate
+objects:
+  - id: document
+    access: read
+  - id: party
+    access: read
+  - id: document.block
+    access: read
+  - id: document.issue
+    access: read
+  - id: validation_issue
+    access: read
+  - id: scope
+    access: read
+  - id: change
+    access: read
+actors:
+  - product_owner
+goals:
+  - G1
+  - G2
+tickets:
+  - PRODUCTCREATOR-19
+  - PRODUCTCREATOR-38
+requirements:
+  - id: R1
+    text: 'In every profile blockers are: errors in the model the document is built from, broken settings, and a logo that is missing or cannot be read'
+    priority: must
+  - id: R2
+    text: 'In contract blockers are also: no customer or no contractor, a party without details or a signatory, no number, version or date, open questions of an included entry, an included feature without acceptance criteria, stale or conflicting approved changes, untranslated or stale texts, and labels missing in the language of the document'
+    priority: must
+  - id: R3
+    text: Draft entries and draft changes are never in contract; the check warns how many were left out
+    priority: must
+  - id: R4
+    text: While there are blockers, from the check or from the layout, every page has the watermark "Draft" in the language of the document; it cannot be switched off
+    priority: must
+  - id: R5
+    text: Every issue names its place and how to fix it; one list is shown before export and returned with its result
+    priority: must
+  - id: R6
+    text: 'For contract a blocker is also scope_incomplete: an included entry needs one that is not in the agreed model (only in a draft, or in an approved change that is not applied), the entry and the change are named. Warnings are other_change (an included entry has an approved change that is not applied) and nothing_to_build (the subject of the work is empty). In every profile a scope that selects nothing is a blocker, and a filter value without matches is a warning, in contract a blocker'
+    priority: must
+acceptance:
+  - id: A1
+    covers:
+      - R6
+    text: A dependency only in another approved change, an approved change that is not applied, an empty subject, an empty scope and a ticket without matches give the listed issues with their names
+    verify: pnpm --filter @pc/core test documentCheck
+  - id: A2
+    covers:
+      - R1
+      - R2
+      - R3
+    text: A table test triggers every listed blocker and warning one by one; the same valid document has none, and contract-only blockers do not appear in review and overview
+    verify: pnpm --filter @pc/core test documentCheck
+  - id: A3
+    covers:
+      - R4
+      - R5
+    text: A document with one blocker has the watermark on every PDF page and the issue in the result; after the fix both are gone
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs watermark
+decisions:
+  - id: D1
+    decision: Not ready means a watermark, not a refusal
+    reason: People need drafts to discuss; the danger is a draft that looks final. The same rule as "Not ready" in the spec
+    date: '2026-11-30'
+    status: accepted
+created: '2026-11-30T12:16:04Z'
+updated: '2026-11-30T12:16:04Z'
+i18n:
+  ru:
+    name: Проверка готовности документа
+    description: Сообщает, что мешает считать документ готовым. Неготовый документ можно экспортировать, но это видно в нём самом.
+    requirements:
+      R1:
+        text: Во всех профилях готовность блокируют ошибки в модели, из которой собран документ, ошибки в настройках и логотип, которого нет или который не читается
+      R2:
+        text: 'В contract готовность также блокируют: нет заказчика или исполнителя, у стороны нет реквизитов или подписанта, нет номера, версии или даты, открытые вопросы включённой записи, включённая фича без критериев приёмки, устаревшие или конфликтующие утверждённые changes, непереведённые или устаревшие тексты, нет подписей интерфейса документа на его языке'
+      R3:
+        text: Черновые записи и черновые changes в contract не попадают; проверка предупреждает, сколько их пропущено
+      R4:
+        text: Пока есть блокирующие замечания (от проверки или вёрстки), на каждой странице стоит водяной знак «Черновик» на языке документа; отключить его нельзя
+      R5:
+        text: Каждое замечание указывает место и способ исправления; один и тот же список показан до экспорта и возвращается с его результатом
+      R6:
+        text: 'Для contract готовность также блокирует scope_incomplete: включённой записи нужна запись, которой нет в согласованной модели (она есть только в черновике или в неприменённом утверждённом change); названы и запись, и change. Предупреждения: other_change (у включённой записи есть неприменённый утверждённый change) и nothing_to_build (предмет работ пуст). В любом профиле скоуп, в который ничего не попало, блокирует готовность, а значение фильтра без совпадений даёт предупреждение, в contract — блокирует'
+    acceptance:
+      A1:
+        text: Зависимость, которая есть только в другом утверждённом change, неприменённый утверждённый change, пустой предмет работ, пустой скоуп и задача без совпадений дают указанные замечания с названиями
+      A2:
+        text: Табличный тест вызывает каждое блокирующее замечание и предупреждение по одному; у того же правильного документа их нет, а замечания только для contract не появляются в review и overview
+      A3:
+        text: У документа с одним блокирующим замечанием водяной знак есть на каждой странице PDF, а замечание — в результате; после исправления нет ни того, ни другого
+    decisions:
+      D1:
+        decision: Неготовый документ получает водяной знак, но экспортируется
+        reason: Черновики нужны для обсуждения; опасен черновик, похожий на готовый документ. То же правило, что и «Не готово» в ТЗ
+    _source:
+      name: e35aff9c
+      description: 3269b3db
+      requirements:
+        R1:
+          text: 4340ed41
+        R2:
+          text: 7f3ee7e7
+        R3:
+          text: 96209dac
+        R4:
+          text: 55dba370
+        R5:
+          text: 8a41c5a4
+        R6:
+          text: 3dcbc690
+      acceptance:
+        A1:
+          text: b5f1fa15
+        A2:
+          text: 6f10467e
+        A3:
+          text: 8b4f5d90
+      decisions:
+        D1:
+          decision: 0245a739
+          reason: 3b7a6d5a

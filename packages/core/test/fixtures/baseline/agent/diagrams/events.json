@@ -1,0 +1,106 @@
+{
+  "kind": "diagram",
+  "mode": "events",
+  "nodes": [
+    {
+      "id": "event:order.created",
+      "kind": "event",
+      "ref": "order.created",
+      "label": "order.created",
+      "dangling": "no_emitter"
+    },
+    {
+      "id": "feature:shop.cart.read",
+      "kind": "feature",
+      "ref": "shop.cart.read",
+      "label": "cart read",
+      "lifecycle": "implemented",
+      "bounded_context": "shop",
+      "component": "c1",
+      "issues": [
+        "unknown_feature"
+      ]
+    },
+    {
+      "id": "feature:shop.order.create",
+      "kind": "feature",
+      "ref": "shop.order.create",
+      "label": "order create",
+      "lifecycle": "implemented",
+      "bounded_context": "shop",
+      "component": "c1",
+      "issues": [
+        "screen_missing"
+      ]
+    },
+    {
+      "id": "stage:shop.delivery/ST1",
+      "kind": "stage",
+      "ref": "ST1",
+      "label": "Ordered",
+      "stream": "shop.delivery",
+      "order": 0,
+      "lifecycle": "draft",
+      "component": "c1",
+      "members": [
+        "shop.order.create",
+        "shop.checkout"
+      ]
+    },
+    {
+      "id": "stage:shop.delivery/ST2",
+      "kind": "stage",
+      "ref": "ST2",
+      "label": "Shipped",
+      "stream": "shop.delivery",
+      "order": 1,
+      "lifecycle": "draft",
+      "component": "c1",
+      "members": [
+        "carrier"
+      ]
+    },
+    {
+      "id": "workflow:shop.checkout",
+      "kind": "workflow",
+      "ref": "shop.checkout",
+      "label": "Checkout",
+      "lifecycle": "approved",
+      "component": "c1"
+    }
+  ],
+  "edges": [
+    {
+      "source": "event:order.created",
+      "target": "stage:shop.delivery/ST2",
+      "kind": "event",
+      "label": "order.created"
+    },
+    {
+      "source": "feature:shop.cart.read",
+      "target": "stage:shop.delivery/ST1",
+      "kind": "event",
+      "label": "cart.ready"
+    },
+    {
+      "source": "stage:shop.delivery/ST1",
+      "target": "stage:shop.delivery/ST2",
+      "kind": "next",
+      "label": "order.created"
+    },
+    {
+      "source": "stage:shop.delivery/ST1",
+      "target": "feature:shop.order.create",
+      "kind": "work",
+      "label": ""
+    },
+    {
+      "source": "stage:shop.delivery/ST1",
+      "target": "workflow:shop.checkout",
+      "kind": "work",
+      "label": ""
+    }
+  ],
+  "unlinked": [],
+  "notShown": 4
+}

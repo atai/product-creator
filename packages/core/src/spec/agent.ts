@@ -101,7 +101,7 @@ export function renderAgent(spec: SpecModel, meta: { labelsLanguage: string; lab
       ...stage,
       features: (stage.features ?? []).map((id) => {
         const f = featureById.get(id);
-        return f ? { id, name: f.name, lifecycle: f.lifecycle, component: spec.features.find((x) => x.data.id === id)?.component.slug, emits: f.emits, consumes: f.consumes } : { id, missing: true };
+        return f ? { id, name: f.name, lifecycle: f.lifecycle, component: spec.features.find((x) => x.data.id === id)?.component.slug, emits: f.emits, consumes: f.consumes } : spec.outsideNames?.[id] ? { id, name: spec.outsideNames[id], outside: true } : { id, missing: true };
       }),
       workflows: (stage.workflows ?? []).map((id) => {
         const w = workflowById.get(id);
@@ -135,13 +135,14 @@ export function renderAgent(spec: SpecModel, meta: { labelsLanguage: string; lab
     goals: spec.goals,
     language: spec.language,
     labels: { language: meta.labelsLanguage, ...(meta.labelsFallback ? { fallback: true } : {}) },
+    ...(spec.scope ? { scope: { ...(spec.scope.id ? { id: spec.scope.id } : {}), name: spec.scope.name, filter: spec.scope.filter, part: true, note: 'A part of the product, not the whole product', outside: spec.scope.outside } } : {}),
     components: spec.components,
     ready: spec.counts.errors === 0,
     counts: { ...spec.counts, features: spec.features.length, objects: spec.objects.length, workflows: spec.workflows.length, streams: spec.streams.length, changes: spec.changes.length },
     chunkBudgetBytes: CHUNK_BUDGET_BYTES,
     manifestBudgetBytes: MANIFEST_BUDGET_BYTES,
     /** screenshots[].file are relative to the spec folder (the parent of this bundle) */
-    screenshotsBase: '..',
+    screenshotsBase: spec.imageBase,
     entries,
     issues: spec.issues.map(({ severity, code, kind, id, field, message }) => ({ severity, code, kind, id, ...(field ? { field } : {}), message })),
   };

@@ -82,6 +82,53 @@ Generate
   ``--language`` writes only that language.
 * Agents: MCP ``get_spec`` (manifest, one entry, or the human view; ``language`` picks the language of
   the human view), generated on every call.
+* Check that the committed spec is up to date: ``product-creator spec --check [project-folder]`` (see
+  :ref:`spec-check`). A part of the product: see :ref:`spec-scopes`.
+
+.. _spec-scopes:
+
+Part of the product: scopes
+---------------------------
+
+A spec can cover a part of the product instead of all of it, for example one component or one release.
+A part is chosen by filters; a value matches any item of its filter and all filters must match:
+
+* ``--component <slug,...>``: entries of these components;
+* ``--tickets <key,...>``: entries with these tickets, also the entries a draft or approved change of the
+  ticket proposes (a release);
+* ``--lifecycle <draft|approved|implemented|deprecated,...>``;
+* ``--feature <id,...>``: only these features.
+
+``product-creator spec --tickets PRODUCTCREATOR-19`` writes the part to ``<output>/scopes/_<name>``; the
+name is readable and the same for the same filter in any order. A filter that is used often is saved as a
+**scope** in ``spec.scopes`` of ``product-creator.yml`` (on the Doc page: choose *A filter…*, fill it in and
+*Save as a scope*; or ``update_project``): ``product-creator spec --scope release-1`` writes it to
+``<output>/scopes/release-1``. ``--scope`` together with a filter is a usage error. A scope that no
+document uses can be deleted; a scope that a document uses is named in the message.
+
+The spec of a part has the objects its features use (with their value objects at any depth), the
+workflows and streams they are in (whole, with the parts outside the scope shown by name and marked) and only
+the goals, actors and systems that are used. The section **Outside this scope** lists by name the
+features outside that the selected ones call or are called by; they are not described. The spec says on
+top that it is a part and not the whole product, and so does the manifest of the agent bundle. A scoped spec uses
+the screenshots there are and captures none. Writing a scope changes nothing else; writing the whole spec keeps
+the scopes. On the Doc page and in ``get_spec`` (``scope``, ``components``, ``tickets``, ``lifecycles``,
+``features``) the same choices work.
+
+.. _spec-check:
+
+Is the committed spec up to date?
+---------------------------------
+
+``product-creator spec --check`` generates the whole spec and every scope in memory and compares them with the
+files in the output folder. It writes nothing, captures no screenshots and runs no project command. Exit code
+``0``: up to date; ``1``: out of date or never written (with ``--strict`` also when the model has errors);
+``2``: usage or project error. It lists every missing, different (with its first different line) and extra
+file, names a manifest that cannot be read, and shows the command that updates the spec. Line endings do not
+matter; images are not compared, but whether an image exists is. Only files the generator owns are compared.
+
+The same catalog gives the same bytes on any computer: the sort order is always English, and the output has
+no absolute paths and no times. This repository runs ``pnpm spec:check`` in CI after the catalog lint.
 
 Settings
 --------

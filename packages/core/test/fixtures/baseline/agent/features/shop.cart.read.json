@@ -1,0 +1,35 @@
+{
+  "kind": "feature",
+  "component": "api",
+  "feature": {
+    "id": "shop.cart.read",
+    "name": "cart read",
+    "bounded_context": "shop",
+    "entity": "cart",
+    "action": "read",
+    "lifecycle": "implemented",
+    "emits": [
+      "cart.ready"
+    ],
+    "calls": [
+      "shop.order.missing"
+    ]
+  },
+  "goals": [],
+  "objects": [],
+  "calledBy": [
+    "shop.order.create"
+  ],
+  "workflows": [],
+  "issues": [
+    {
+      "severity": "error",
+      "code": "unknown_feature",
+      "kind": "feature",
+      "id": "shop.cart.read",
+      "field": "calls[0]",
+      "message": "Calls unknown feature \"shop.order.missing\"",
+      "component": "c1"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, Notification, safeStorage, screen, shell } from 'electron';
 import { mkdirSync } from 'fs';
+import * as fs from 'fs';
 import * as path from 'path';
 import { deleteComponent, importNewComponents, readProject, saveComponent, updateProject, type ProjectModel } from '@pc/core/project/model';
 import { loginShellPath, OpenApiGenerationManager } from '@pc/core/interfaces/generator';
@@ -356,7 +357,36 @@ function createWindow() {
  * PC_SMOKE_TEST=1: load the workspace, call a few API routes through the same dispatcher as the UI,
  * render the window, save a screenshot (PC_SMOKE_SCREENSHOT) and exit. Used for local/CI verification.
  */
+/**
+ * PC_SMOKE_DOCUMENT=<request.json>: renders a document to PDF with the print window and writes the result (PDF, issues, parts) next to
+ * the PDF. The request: { jobs: [{ name, document: id or settings, out: path of the PDF, patch?: replacements of the job, forceUnstable? }] }.
+ */
+async function runSmokeDocument(requestFile: string) {
+  const { renderDocument } = await import('./documentPrint');
+  const { documentOf } = await import('@pc/core/spec/document/job');
+  const { getStorage } = await import('@pc/core/storage');
+  type Job = { name: string; document: string | Record<string, unknown>; out: string; patch?: Record<string, unknown>; forceUnstable?: boolean };
+  const request = JSON.parse(fs.readFileSync(requestFile, 'utf8')) as { jobs: Job[] };
+  const info = workspace.info().projects.find((p) => p.project);
+  const project = info?.project as ProjectModel;
+  const model = (await getStorage()).modelSnapshot();
+  const results: Record<string, unknown> = {};
+  for (const j of request.jobs) {
+    const settings = typeof j.document === 'string' ? documentOf(project, j.document) : (j.document as never);
+    if (!settings) throw new Error(`no document ${String(j.document)}`);
+    const started = Date.now();
+    const rendered = await renderDocument({ project, model, document: settings, forceUnstable: j.forceUnstable, patch: j.patch ? (job) => ({ ...job, ...(j.patch as object) }) : undefined }, { progress: () => undefined, stopped: false });
+    fs.writeFileSync(j.out, rendered.pdf);
+    const { pdf: _pdf, ...rest } = rendered;
+    results[j.name] = { ...rest, ms: Date.now() - started };
+  }
+  console.log('PC_SMOKE_RESULT ' + JSON.stringify(results, null, 2));
+  await shutdown();
+  app.exit(0);
+}
+
 async function runSmokeTest() {
+  if (process.env.PC_SMOKE_DOCUMENT) return runSmokeDocument(process.env.PC_SMOKE_DOCUMENT);
   const report: Record<string, unknown> = { projects: workspace.info().projects.map((p) => ({ root: p.root, origin: p.origin, notes: p.notes, components: p.project?.components.length, error: p.error })) };
   for (const url of ['/api/workspace', '/api/apps', '/api/features', '/api/business-objects', '/api/interfaces', '/api/validation']) {
     const res = await handleApi({ method: 'GET', url });

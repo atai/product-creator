@@ -66,6 +66,10 @@
     {
       "id": "catalog.unlinked.show",
       "access": "read"
+    },
+    {
+      "id": "spec.document.check",
+      "access": "read"
     }
   ],
   "issues": []

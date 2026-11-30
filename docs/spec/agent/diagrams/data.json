@@ -3,6 +3,15 @@
   "mode": "data",
   "nodes": [
     {
+      "id": "feature:app.screen_state.restore",
+      "kind": "feature",
+      "ref": "app.screen_state.restore",
+      "label": "Restore the state of screens",
+      "lifecycle": "implemented",
+      "bounded_context": "app",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
+    },
+    {
       "id": "feature:app.settings.edit",
       "kind": "feature",
       "ref": "app.settings.edit",
@@ -111,6 +120,96 @@
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
     },
     {
+      "id": "feature:spec.diagram.split",
+      "kind": "feature",
+      "ref": "spec.diagram.split",
+      "label": "Split diagrams into an overview and details",
+      "lifecycle": "draft",
+      "bounded_context": "spec",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "feature:spec.document.check",
+      "kind": "feature",
+      "ref": "spec.document.check",
+      "label": "Check that a document is ready",
+      "lifecycle": "draft",
+      "bounded_context": "spec",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "feature:spec.document.compose",
+      "kind": "feature",
+      "ref": "spec.document.compose",
+      "label": "Compose a document from blocks",
+      "lifecycle": "draft",
+      "bounded_context": "spec",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "feature:spec.document.configure",
+      "kind": "feature",
+      "ref": "spec.document.configure",
+      "label": "Set up documents, parties and brands",
+      "lifecycle": "draft",
+      "bounded_context": "spec",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "feature:spec.document.export",
+      "kind": "feature",
+      "ref": "spec.document.export",
+      "label": "Export a document to PDF and HTML",
+      "lifecycle": "draft",
+      "bounded_context": "spec",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
+    },
+    {
+      "id": "feature:spec.document.layout",
+      "kind": "feature",
+      "ref": "spec.document.layout",
+      "label": "Lay out a document for print",
+      "lifecycle": "draft",
+      "bounded_context": "spec",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
+    },
+    {
+      "id": "feature:spec.document.preview",
+      "kind": "feature",
+      "ref": "spec.document.preview",
+      "label": "Preview a document",
+      "lifecycle": "draft",
+      "bounded_context": "spec",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
+    },
+    {
+      "id": "feature:spec.output.check",
+      "kind": "feature",
+      "ref": "spec.output.check",
+      "label": "Check that the committed spec is up to date",
+      "lifecycle": "implemented",
+      "bounded_context": "spec",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "feature:spec.profile.resolve",
+      "kind": "feature",
+      "ref": "spec.profile.resolve",
+      "label": "Resolve a document profile",
+      "lifecycle": "draft",
+      "bounded_context": "spec",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "feature:spec.scope.select",
+      "kind": "feature",
+      "ref": "spec.scope.select",
+      "label": "Select the scope of a spec",
+      "lifecycle": "implemented",
+      "bounded_context": "spec",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
       "id": "feature:sync.code.link",
       "kind": "feature",
       "ref": "sync.code.link",
@@ -126,7 +225,7 @@
       "label": "Business object",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 21
+      "count": 26
     },
     {
       "id": "hub:change",
@@ -135,7 +234,16 @@
       "label": "Change",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 7
+      "count": 12
+    },
+    {
+      "id": "hub:document",
+      "kind": "hub",
+      "ref": "document",
+      "label": "Document",
+      "lifecycle": "draft",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
+      "count": 8
     },
     {
       "id": "hub:feature",
@@ -144,7 +252,7 @@
       "label": "Feature",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 25
+      "count": 30
     },
     {
       "id": "hub:project",
@@ -153,7 +261,7 @@
       "label": "Project",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 14
+      "count": 19
     },
     {
       "id": "hub:stream",
@@ -162,7 +270,7 @@
       "label": "Stream",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 18
+      "count": 22
     },
     {
       "id": "hub:workflow",
@@ -171,7 +279,7 @@
       "label": "Workflow",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 20
+      "count": 24
     },
     {
       "id": "object:action_log_entry",
@@ -179,6 +287,14 @@
       "ref": "action_log_entry",
       "label": "Action log entry",
       "lifecycle": "implemented",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "object:brand",
+      "kind": "object",
+      "ref": "brand",
+      "label": "Brand",
+      "lifecycle": "draft",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
     },
     {
@@ -198,6 +314,22 @@
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
     },
     {
+      "id": "object:document.block",
+      "kind": "object",
+      "ref": "document.block",
+      "label": "Document block",
+      "lifecycle": "draft",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "object:document.issue",
+      "kind": "object",
+      "ref": "document.issue",
+      "label": "Document issue",
+      "lifecycle": "draft",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
       "id": "object:interface_operation",
       "kind": "object",
       "ref": "interface_operation",
@@ -212,6 +344,33 @@
       "label": "MCP settings",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "object:party",
+      "kind": "object",
+      "ref": "party",
+      "label": "Party",
+      "lifecycle": "draft",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
+      "members": [
+        "party.signatory"
+      ]
+    },
+    {
+      "id": "object:scope",
+      "kind": "object",
+      "ref": "scope",
+      "label": "Scope",
+      "lifecycle": "implemented",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "object:screen_state",
+      "kind": "object",
+      "ref": "screen_state",
+      "label": "Screen state",
+      "lifecycle": "implemented",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
     },
     {
       "id": "object:validation_issue",
@@ -230,6 +389,18 @@
       "label": ""
     },
     {
+      "source": "object:brand",
+      "target": "feature:spec.document.compose",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:brand",
+      "target": "feature:spec.document.layout",
+      "kind": "read",
+      "label": ""
+    },
+    {
       "source": "object:code_link",
       "target": "feature:sync.code.link",
       "kind": "read",
@@ -238,6 +409,66 @@
     {
       "source": "object:component",
       "target": "feature:interfaces.openapi.generate",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:document.block",
+      "target": "feature:spec.diagram.split",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:document.block",
+      "target": "feature:spec.document.check",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:document.block",
+      "target": "feature:spec.document.compose",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:document.block",
+      "target": "feature:spec.document.export",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:document.block",
+      "target": "feature:spec.document.layout",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:document.block",
+      "target": "feature:spec.document.preview",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:document.issue",
+      "target": "feature:spec.document.check",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:document.issue",
+      "target": "feature:spec.document.export",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:document.issue",
+      "target": "feature:spec.document.layout",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:document.issue",
+      "target": "feature:spec.document.preview",
       "kind": "read",
       "label": ""
     },
@@ -256,6 +487,48 @@
     {
       "source": "object:mcp_settings",
       "target": "feature:mcp.server.serve",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:party",
+      "target": "feature:spec.document.check",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:party",
+      "target": "feature:spec.document.compose",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:scope",
+      "target": "feature:spec.document.check",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:scope",
+      "target": "feature:spec.document.configure",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:scope",
+      "target": "feature:spec.output.check",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:scope",
+      "target": "feature:spec.profile.resolve",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:screen_state",
+      "target": "feature:app.screen_state.restore",
       "kind": "read",
       "label": ""
     },
@@ -284,6 +557,18 @@
       "label": ""
     },
     {
+      "source": "object:validation_issue",
+      "target": "feature:spec.document.check",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "feature:app.screen_state.restore",
+      "target": "object:screen_state",
+      "kind": "write",
+      "label": ""
+    },
+    {
       "source": "feature:app.settings.edit",
       "target": "object:mcp_settings",
       "kind": "write",
@@ -308,6 +593,24 @@
       "label": ""
     },
     {
+      "source": "feature:spec.document.configure",
+      "target": "object:brand",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:spec.document.configure",
+      "target": "object:party",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:spec.scope.select",
+      "target": "object:scope",
+      "kind": "write",
+      "label": ""
+    },
+    {
       "source": "feature:sync.code.link",
       "target": "object:code_link",
       "kind": "write",
@@ -315,5 +618,5 @@
     }
   ],
   "unlinked": [],
-  "notShown": 37
+  "notShown": 40
 }

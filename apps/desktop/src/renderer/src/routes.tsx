@@ -17,6 +17,7 @@ const ChangeView = lazy(() => import('@/pages/changes-id'));
 const Graph = lazy(() => import('@/pages/graph'));
 const Matrix = lazy(() => import('@/pages/matrix'));
 const Doc = lazy(() => import('@/pages/doc'));
+const Documents = lazy(() => import('@/pages/documents'));
 const Projects = lazy(() => import('@/pages/projects'));
 const WorkspacePage = lazy(() => import('@/pages/workspace'));
 const InterfacesPage = lazy(() => import('@/pages/interfaces'));
@@ -95,6 +96,7 @@ export const PAGES: readonly Page[] = [
   },
   { path: '/matrix', element: <Matrix />, menu: { at: 'presentation', label: 'nav.matrix' }, crumbs: [{ label: 'nav.matrix', to: '/matrix' }], state: ['app', 'context'] },
   { path: '/doc', element: <Doc />, menu: { at: 'presentation', label: 'nav.doc' }, crumbs: [{ label: 'nav.doc', to: '/doc' }] },
+  { path: '/documents', element: <Documents />, menu: { at: 'presentation', label: 'nav.documents' }, crumbs: [{ label: 'nav.documents', to: '/documents' }] },
   { path: '/projects', element: <Projects />, crumbs: [{ label: 'nav.projects', to: '/projects' }] },
   { path: '/workspace', element: <WorkspacePage />, crumbs: [{ label: 'nav.workspace', to: '/workspace' }] },
   { path: '/settings', element: <SettingsPage />, crumbs: [{ label: 'nav.settings', to: '/settings' }] },

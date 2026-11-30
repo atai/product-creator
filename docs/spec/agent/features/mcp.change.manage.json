@@ -42,6 +42,9 @@
     "actors": [
       "ai_agent"
     ],
+    "goals": [
+      "G4"
+    ],
     "requirements": [
       {
         "id": "R1",
@@ -66,6 +69,11 @@
       {
         "id": "R5",
         "text": "set_change_lifecycle (write scope) approves a change, sets it back to draft or drops it; an agent approves only what the product owner agreed",
+        "priority": "must"
+      },
+      {
+        "id": "R6",
+        "text": "apply_plan into an approved change says when the change was set back to draft and needs a new approval of the product owner",
         "priority": "must"
       }
     ],
@@ -95,79 +103,29 @@
         ],
         "text": "implement_change of a draft change is refused; of an approved one writes the entries",
         "verify": "pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R6"
+        ],
+        "text": "The answer of apply_plan into an approved change has lifecycle draft and the note that approval is needed again",
+        "verify": "pnpm --filter @pc/mcp test server"
       }
     ],
     "tickets": [
       "PRODUCTCREATOR-44",
       "PRODUCTCREATOR-47"
     ],
-    "i18n": {
-      "ru": {
-        "name": "Работа с изменениями через MCP",
-        "description": "Агенты планируют в изменение, читают изменения и реализуют их через MCP с теми же проверками, что и приложение.",
-        "requirements": {
-          "R1": {
-            "text": "validate_plan и apply_plan принимают change (id, имя, задачи); результат называет записанное изменение"
-          },
-          "R2": {
-            "text": "list_changes и get_change возвращают изменения со статусом, задачами, записями (текущей и предлагаемой версией) и замечаниями"
-          },
-          "R3": {
-            "text": "implement_change (запись) реализует согласованное изменение или возвращает отказ"
-          },
-          "R4": {
-            "text": "list_catalog и get_catalog_entry отмечают записи с ожидающими изменениями"
-          },
-          "R5": {
-            "text": "set_change_lifecycle (запись) согласует изменение, возвращает его в черновик или отменяет; агент согласует только то, что согласовал владелец продукта"
-          }
-        },
-        "acceptance": {
-          "A1": {
-            "text": "apply_plan с изменением пишет изменение, а не записи"
-          },
-          "A2": {
-            "text": "get_change возвращает обе версии; get_catalog_entry изменённой фичи называет изменение"
-          },
-          "A3": {
-            "text": "implement_change черновика отклоняется; согласованного — пишет записи"
-          }
-        },
-        "_source": {
-          "name": "979617a2",
-          "description": "ac59d0ec",
-          "requirements": {
-            "R1": {
-              "text": "8a134592"
-            },
-            "R2": {
-              "text": "abc5e9e9"
-            },
-            "R3": {
-              "text": "0567e412"
-            },
-            "R4": {
-              "text": "e4d3db51"
-            },
-            "R5": {
-              "text": "c2de7657"
-            }
-          },
-          "acceptance": {
-            "A1": {
-              "text": "7620248f"
-            },
-            "A2": {
-              "text": "be49a568"
-            },
-            "A3": {
-              "text": "1339e528"
-            }
-          }
-        }
-      }
-    }
+    "created": "2026-11-30T05:38:18Z",
+    "updated": "2026-11-30T06:03:04Z"
   },
+  "goals": [
+    {
+      "id": "G4",
+      "name": "Agents change the catalog safely"
+    }
+  ],
   "objects": [
     {
       "id": "change",
@@ -284,6 +242,11 @@
           "description": "component, file, symbol, role"
         },
         {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
+        },
+        {
           "name": "tickets",
           "type": "string[]"
         },
@@ -395,6 +358,11 @@
         {
           "name": "stages",
           "type": "stream.stage[]"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
         },
         {
           "name": "tickets",

@@ -43,6 +43,11 @@
         "type": "stream.stage[]"
       },
       {
+        "name": "goals",
+        "type": "project.goal[]",
+        "description": "Goals the entry serves"
+      },
+      {
         "name": "tickets",
         "type": "string[]"
       },
@@ -62,18 +67,11 @@
       }
     ],
     "tickets": [
+      "PRODUCTCREATOR-46",
       "PRODUCTCREATOR-59"
     ],
-    "i18n": {
-      "ru": {
-        "name": "Поток",
-        "description": "Поток ценности от стартового события до результата, по этапам: streams/<context>.<name>.yml",
-        "_source": {
-          "name": "1eec3071",
-          "description": "ed2745d9"
-        }
-      }
-    }
+    "created": "2026-11-30T06:03:04Z",
+    "updated": "2026-11-30T06:03:04Z"
   },
   "usedBy": [
     {
@@ -137,7 +135,23 @@
       "access": "read"
     },
     {
+      "id": "spec.diagram.split",
+      "access": "read"
+    },
+    {
+      "id": "spec.document.compose",
+      "access": "read"
+    },
+    {
       "id": "spec.document.render",
+      "access": "read"
+    },
+    {
+      "id": "spec.output.check",
+      "access": "read"
+    },
+    {
+      "id": "spec.scope.select",
       "access": "read"
     },
     {

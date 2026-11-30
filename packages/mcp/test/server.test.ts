@@ -259,6 +259,42 @@ describe('tools (read-write token)', () => {
     await client.close();
   });
 
+  it('scopes: saved by update_project, kept by other edits, and served by get_spec for a saved scope and a filter (PRODUCTCREATOR-38)', async () => {
+    const { client } = await connect(bearer());
+    const call = async (name: string, args: Record<string, unknown>) => client.callTool({ name, arguments: { project: project.slug, ...args } });
+    const lib = { id: 'libs.part.use', name: 'Use a part', bounded_context: 'libs', entity: 'part', action: 'use', owner: 'team-a', lifecycle: 'approved', tickets: ['SC-1'] };
+    const planned = await call('apply_plan', { changes: [{ kind: 'feature', data: lib, component: 'packages-lib' }] });
+    expect(text(planned)).toContain('libs.part.use');
+    expect(planned.isError).toBeFalsy();
+    const saved = await call('update_project', { spec: { scopes: [{ id: 'lib-part', name: 'Library part', components: ['packages-lib'] }, { id: 'release-1', name: 'Release 1', tickets: ['SC-1'] }] } });
+    expect(saved.isError).toBeFalsy();
+    // other edits keep the scopes, also an edit of the other spec settings
+    expect((await call('update_project', { vision: 'Parts' })).isError).toBeFalsy();
+    expect((await call('update_project', { spec: { language: 'en' } })).isError).toBeFalsy();
+    expect(readProject(root)?.spec?.scopes?.map((x) => x.id)).toEqual(['lib-part', 'release-1']);
+    // duplicate ids are refused
+    const dup = await call('update_project', { spec: { scopes: [{ id: 'a', name: 'A', components: ['packages-lib'] }, { id: 'a', name: 'B', components: ['packages-lib'] }] } });
+    expect(dup.isError).toBe(true);
+    expect(readProject(root)?.spec?.scopes?.length).toBe(2);
+    // the manifest, a chunk and the human view of a saved scope and of a filter
+    const manifest = json(await call('get_spec', { scope: 'lib-part' }));
+    expect(manifest.scope).toMatchObject({ id: 'lib-part', part: true });
+    expect(manifest.entries.map((e: { id: string }) => e.id)).toEqual(expect.arrayContaining(['libs.part.use']));
+    expect(manifest.entries.some((e: { id: string }) => e.id === 'docs.spec.read')).toBe(false);
+    expect(json(await call('get_spec', { scope: 'lib-part', entry: 'features/libs.part.use.json' })).feature.id).toBe('libs.part.use');
+    const outside = await call('get_spec', { scope: 'lib-part', entry: 'features/docs.spec.read.json' });
+    expect(outside.isError).toBe(true);
+    expect(text(outside)).toContain('Library part');
+    const human = json(await call('get_spec', { tickets: ['SC-1'], human: true }));
+    expect(human.markdown).toContain('Use a part');
+    expect(human.markdown).toContain('part of the product');
+    expect(json(await call('get_spec', { components: ['packages-lib'], entry: 'features/libs.part.use.json' })).feature.id).toBe('libs.part.use');
+    expect((await call('get_spec', { scope: 'lib-part', components: ['packages-lib'] })).isError).toBe(true);
+    expect((await call('get_spec', { scope: 'ghost' })).isError).toBe(true);
+    expect((await call('get_spec', { tickets: ['NOPE-9'] })).isError).toBe(true);
+    await client.close();
+  });
+
   it('captures screenshots with the project command and serves them in the spec (PRODUCTCREATOR-36)', async () => {
     const { client } = await connect(bearer());
     const call = async (name: string, args: Record<string, unknown>) => client.callTool({ name, arguments: { project: project.slug, ...args } });

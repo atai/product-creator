@@ -14,6 +14,7 @@ Documentation for developers of Product Creator.
    sync-algorithm
    openapi-sync-design
    document-templates-design
+   documents
    mcp
    release
    roadmap

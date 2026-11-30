@@ -4,7 +4,7 @@
 
 *Сгенерировано из каталога Product Creator. Не редактируйте этот файл: измените каталог и сгенерируйте заново.*
 
-*294 текст(ов) ещё не переведены и показаны на основном языке (en), с пометкой EN.*
+*306 текст(ов) ещё не переведены и показаны на основном языке (en), с пометкой EN.*
 
 ## Содержание
 
@@ -13,7 +13,9 @@
 3. Данные
 4. Процессы
 5. Потоки
-6. Проблемы
+6. Изменения
+7. Черновики
+8. Проблемы
 
 ## 1. Продукт
 
@@ -25,10 +27,16 @@ Product Creator хранит логику продукта (фичи, данны
 
 ### Цели
 
-- **G1** Ошибки планирования и проектирования видны людям и агентам сразу, как только они записаны: в редакторе, через MCP и в CI
-- **G2** ТЗ для людей и для агентов строятся из одной модели и никогда не пишутся дважды
-- **G3** Каждая фича прослеживается до кода, задач и тестов
-- **G4** Агенты безопасно планируют и меняют каталог через MCP
+- **G1 Ошибки видны сразу** — Ошибки планирования и проектирования видны людям и агентам сразу, как только они записаны: в редакторе, через MCP и в CI
+  *Служат:* Проблемы каталога (`catalog.problems.show`), Несвязанные фичи (`catalog.unlinked.show`), Check plans through MCP [EN] (`mcp.plan.check`), Проверка готовности документа (`spec.document.check`), Проверка актуальности записанного ТЗ (`spec.output.check`), Lint the catalog from a terminal and CI [EN] (`validation.catalog.lint`), Проверка изменений (`validation.change.check`), Check the design, strictness by lifecycle [EN] (`validation.design.check`), Find duplicates before creating [EN] (`validation.duplicates.find`), Поиск несвязанных фич и непрочитанных объектов (`validation.link.check`), Validate the catalog [EN] (`validation.model.validate`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`)
+- **G2 Одна модель — два ТЗ** — ТЗ для людей и для агентов строятся из одной модели и никогда не пишутся дважды
+  *Служат:* Данные через объекты (`catalog.dataflow.show`), Построение данных схемы (`catalog.diagram.build`), Схема каталога в режимах (`catalog.diagram.show`), Создание и изменение фичи (`catalog.feature.edit`), События и потоки (`catalog.flow.show`), Вызовы и workflow (`catalog.graph.show`), Матрица «сущность × действие» (`catalog.matrix.show`), Create and edit a business object [EN] (`catalog.object.edit`), Create and edit a stream [EN] (`catalog.stream.edit`), Перевод содержимого каталога (`catalog.translation.edit`), Создание и изменение процесса (`catalog.workflow.edit`), Изменение контекста продукта (`project.context.edit`), Generate the agent spec bundle [EN] (`spec.bundle.generate`), Изменения в ТЗ (`spec.change.render`), Схемы в ТЗ (`spec.diagram.render`), Деление схем на обзор и подробные (`spec.diagram.split`), Проверка готовности документа (`spec.document.check`), Сборка документа из блоков (`spec.document.compose`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Вёрстка документа для печати (`spec.document.layout`), Просмотр документа (`spec.document.preview`), ТЗ для людей (`spec.document.render`), Проверка актуальности записанного ТЗ (`spec.output.check`), Профили документов (`spec.profile.resolve`), Выбор скоупа ТЗ (`spec.scope.select`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`)
+- **G3 Фичи прослеживаются** — Каждая фича прослеживается до кода, задач и тестов
+  *Служат:* Реализация изменения (`catalog.change.apply`), Показ дат добавления и изменения (`catalog.entry_date.show`), Простановка дат добавления и изменения (`catalog.entry.stamp`), Создание и изменение фичи (`catalog.feature.edit`), Generate OpenAPI specs [EN] (`interfaces.openapi.generate`), List interface operations [EN] (`interfaces.operation.list`), Link code to features [EN] (`sync.code.link`), Import business objects from Prisma [EN] (`sync.schema.import`), Show what a change affects [EN] (`validation.change.impact`)
+- **G4 Агенты меняют каталог безопасно** — Агенты безопасно планируют и меняют каталог через MCP
+  *Служат:* Реализация изменения (`catalog.change.apply`), Планирование изменения существующих записей (`catalog.change.plan`), Просмотр и согласование изменения (`catalog.change.review`), Log agent actions [EN] (`mcp.actions.log`), Read the catalog through MCP [EN] (`mcp.catalog.read`), Write the catalog through MCP [EN] (`mcp.catalog.write`), Работа с изменениями через MCP (`mcp.change.manage`), Reach the app remotely through the relay [EN] (`mcp.relay.connect`), Serve MCP to local agents [EN] (`mcp.server.serve`), Дать агентам метод работы с Product Creator (`mcp.skill.serve`), Выбор скоупа ТЗ (`spec.scope.select`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`), Link code to features [EN] (`sync.code.link`), Проверка изменений (`validation.change.check`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`), потоки: Жизнь изменения каталога (`catalog.change_lifecycle`)
+- **G5 С каталогом удобно работать в приложении без агента** — Люди планируют, просматривают и согласуют каталог в приложении без агента: навигация, формы, состояние экранов, изменения
+  *Служат:* Отправка ошибок приложения в GlitchTip (`app.error.report`), Переходить между страницами (`app.page.navigate`), Восстанавливать состояние экранов (`app.screen_state.restore`), Edit the app settings [EN] (`app.settings.edit`), Update the app [EN] (`app.update.install`), Просмотр и согласование изменения (`catalog.change.review`), Move functions/ folders to features/ [EN] (`project.catalog.migrate`), Изменение проектов, сервисов и библиотек (`project.component.edit`), Import services and libraries on first open [EN] (`project.layout.import`), Open projects [EN] (`project.workspace.open`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Просмотр документа (`spec.document.preview`), потоки: От ошибки до исправленного релиза (`app.error_lifecycle`)
 
 ### Участники
 
@@ -125,7 +133,7 @@ flowchart TB
 
 *Скруглённый: фича · шестиугольник: внешняя система · параллелограмм: сервис · флажок: событие, которое никто не отправляет или не получает · стрелка: событие · пунктирная линия: работа этапа потока · пунктирная рамка: черновик · красный: есть проблемы*
 
-*Фич не на схеме: 42 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
+*Фич не на схеме: 56 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
 
 ### Глоссарий
 
@@ -146,11 +154,13 @@ flowchart TB
 
 #### Отправка ошибок приложения в GlitchTip (`app.error.report`)
 
-*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-26](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-11-30 07:39 UTC · Задачи: [PRODUCTCREATOR-26](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62)
 
 Необработанные ошибки desktop-приложения (main-процесс, renderer, MCP-сервер) отправляются в self-hosted GlitchTip (протокол Sentry) ecooz с версией приложения и без содержимого проектов.
 
 **Участники:** Разработчик
+
+**Служит целям:** G5 С каталогом удобно работать в приложении без агента
 
 **Требования**
 
@@ -161,6 +171,7 @@ flowchart TB
 - **R5** Стеки релиза читаемы: релизная сборка до упаковки загружает source maps main, preload и renderer для релиза product-creator@<версия>
 - **R6** В собранном приложении нет файлов .map
 - **R7** Без токена загрузки релиз всё равно собирается и сообщает, что source maps не загружены *(желательно)*
+- **R8** Пакет для агента, построенный в приложении с фрагментом или манифестом сверх бюджета, отправляется событием-ошибкой с видом фрагмента, размером и бюджетом, без id записей и содержимого; один раз на вид фрагмента за сессию
 
 **Критерии приёмки**
 
@@ -169,6 +180,7 @@ flowchart TB
 - **A3** (покрывает R1, R5): Тестовая ошибка собранной релизной сборки видна в GlitchTip с её release, environment и символизированным стеком
 - **A4** (покрывает R6): После шага source maps в out/ нет файлов .map
 - **A5** (покрывает R7): Без токена загрузки шаг source maps завершается успешно и сообщает, что карты не загружены
+- **A6** (покрывает R8): Обработчик приложения отправляет одно событие-ошибку на вид фрагмента с размером и бюджетом, без id записи
 
 **Ограничения**
 
@@ -185,13 +197,73 @@ flowchart TB
 
 **Публикует события:** `app.error.reported`
 
+#### Переходить между страницами (`app.page.navigate`)
+
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 05:41 UTC · изменено 2026-11-30 07:41 UTC · Задачи: [PRODUCTCREATOR-50](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-50)
+
+Хлебные крошки на каждой странице и «Назад» / «Вперёд» по посещённым страницам.
+
+**Участники:** Владелец продукта, Разработчик
+
+**Служит целям:** G5 С каталогом удобно работать в приложении без агента
+
+**Требования**
+
+- **R1** Каждая страница показывает хлебные крошки от раздела меню до страницы; страница записи заканчивается её названием (Фичи › bounded context › фича), все крошки, кроме последней, — ссылки
+- **R2** Крошки берутся из таблицы страниц (routes.tsx), так что новую страницу нельзя оставить без них
+- **R3** «Назад» и «Вперёд» идут по посещённым страницам: кнопки в шапке (неактивны, когда идти некуда), Cmd+[ / Cmd+] (Ctrl в Windows и Linux, а также Alt+← / Alt+→), кнопки «назад» / «вперёд» мыши
+- **R4** История переживает перезагрузку окна (смена открытых проектов или языка интерфейса)
+- **R5** Переходы внутри приложения идут только через роутер (страницы сами не меняют адрес и историю); ссылка ТЗ на его заголовок прокручивает к нему, не меняя маршрут; ссылки наружу открываются в браузере, приложение никогда не открывает в браузере свой адрес, а окно не уходит из приложения
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R2): У каждой страницы таблицы страниц есть крошки; крошки страницы фичи — Фичи › <контекст> › <название>
+- **A2** (покрывает R3, R4): Фичи → фича → «Назад» возвращает к фичам, «Вперёд» — к фиче; после перезагрузки «Назад» работает
+- **A3** (покрывает R3): Фича, открытая со схемы (клик по узлу), — шаг истории: «Назад» возвращает на схему, «Вперёд» — к фиче; ни одна страница не меняет адрес мимо роутера
+- **A4** (покрывает R5): Ни одна страница не меняет адрес или историю напрямую; правило ссылок открывает http(s) и mailto снаружи, разрешает приложению перезагрузиться и отклоняет остальное; ссылка ТЗ на заголовок на странице Doc прокручивает к нему и сохраняет маршрут
+
+**Экраны**
+
+![S1 — Хлебные крошки и «Назад» / «Вперёд» на странице фичи](../screens/ru/app.page.navigate/S1.png)
+
+*S1 — Хлебные крошки и «Назад» / «Вперёд» на странице фичи*
+
+#### Восстанавливать состояние экранов (`app.screen_state.restore`)
+
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 05:41 UTC · изменено 2026-11-30 07:41 UTC · Задачи: [PRODUCTCREATOR-50](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-50)
+
+Фильтры, сортировка, вкладки и настройки схемы каждого экрана хранятся в профиле приложения по проекту и восстанавливаются при повторном открытии экрана или перезапуске.
+
+**Участники:** Владелец продукта, Разработчик
+
+**Служит целям:** G5 С каталогом удобно работать в приложении без агента
+
+**Требования**
+
+- **R1** Для каждого экрана сохраняются: фильтры, поиск, сортировка, выбранные вкладки (язык содержимого) и выбранный компонент списков и страницы «Проблемы»; на схеме — режим, фильтры, раскрытые потоки, масштаб и положение
+- **R2** Состояние хранится в папке данных приложения (screen-state.json) по проекту; при нескольких открытых проектах — по набору открытых проектов. В папку проекта ничего не пишется
+- **R3** Экран, открытый снова или после перезапуска, показывает сохранённое состояние; ссылка со своими параметрами (крошка, ссылка с другой страницы) важнее сохранённого состояния и становится сохранённым
+- **R4** «Сбросить вид» на экране возвращает настройки по умолчанию; в настройках есть «Сбросить все экраны»
+- **R5** Сохранённое состояние восстанавливается как есть, в том числе масштаб и положение схемы; состояние, которое нельзя применить (повреждённый файл, неизвестное значение, компонент, фильтр или поток, которых больше нет, положение за пределами схемы), сбрасывается к настройкам экрана по умолчанию. Состояние проектов, не открывавшихся 90 дней, удаляется
+
+**Критерии приёмки**
+
+- **A1** (покрывает R2, R5): ScreenStateStore хранит состояние по проекту, переживает повреждённый файл, удаляет проекты, не открывавшиеся 90 дней, сбрасывает один экран и все
+- **A2** (покрывает R1, R3): Фильтры фич и режим схемы восстанавливаются после перезапуска; ссылка с ?mode= открывает этот режим и сохраняет его
+- **A3** (покрывает R4): «Сбросить вид» возвращает фильтры фич по умолчанию
+- **A4** (покрывает R5): Сохранённый фильтр по компоненту, которого больше нет, и положение схемы за её пределами сбрасывают этот экран к настройкам по умолчанию
+
+**Бизнес-объекты:** `screen_state` (чтение), `screen_state` (запись)
+
 #### Edit the app settings [EN] (`app.settings.edit`)
 
-*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-20](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-20)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-20](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-20)
 
 Settings: run the MCP server, its scope, port and token; remote access through the relay. [EN]
 
 **Участники:** Владелец продукта, Разработчик
+
+**Служит целям:** G5 С каталогом удобно работать в приложении без агента
 
 **Требования**
 
@@ -207,11 +279,13 @@ Settings: run the MCP server, its scope, port and token; remote access through t
 
 #### Update the app [EN] (`app.update.install`)
 
-*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-21](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-21)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-21](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-21)
 
 Signed releases update automatically; a check can be started from the menu. [EN]
 
 **Участники:** Владелец продукта
+
+**Служит целям:** G5 С каталогом удобно работать в приложении без агента
 
 **Требования**
 
@@ -233,11 +307,13 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Реализация изменения (`catalog.change.apply`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
 
 Когда работа по изменению сделана, его реализация записывает предлагаемые версии в записи (или удаляет их) и переводит изменение в implemented.
 
 **Участники:** Разработчик, ИИ-агент
+
+**Служит целям:** G3 Фичи прослеживаются, G4 Агенты меняют каталог безопасно
 
 **Требования**
 
@@ -257,11 +333,13 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Планирование изменения существующих записей (`catalog.change.plan`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 05:38 UTC · изменено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
 
 Изменение хранит предлагаемые версии записей, не трогая их: реализованная фича остаётся реализованной, пока её изменение готовится и согласуется. План может записывать в изменение вместо самих записей.
 
 **Участники:** Владелец продукта, ИИ-агент
+
+**Служит целям:** G4 Агенты меняют каталог безопасно
 
 **Требования**
 
@@ -270,6 +348,7 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 - **R3** Предлагаемая версия существующей записи хранит отпечаток текущей записи как base
 - **R4** Планируемая модель — текущая модель с применёнными изменениями draft и approved; новая запись изменения существует только в ней
 - **R5** Тексты предлагаемых записей получают отметки перевода, как сами записи (i18n _source) *(желательно)*
+- **R6** План, записанный в согласованное изменение и меняющий его записи, возвращает изменение в черновик: согласованный объём не меняется без нового согласования. План, повторно предлагающий те же версии, согласование сохраняет
 
 **Критерии приёмки**
 
@@ -277,6 +356,7 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 - **A2** (покрывает R2): apply_plan с изменением пишет файл изменения и не меняет файл фичи
 - **A3** (покрывает R4): В планируемой модели есть предлагаемая версия и новые записи; в текущей — нет
 - **A4** (покрывает R5): Переведённый текст предлагаемой записи после плана не считается устаревшим
+- **A5** (покрывает R6): apply_plan с новым требованием в согласованное изменение оставляет его черновиком; тот же план в согласованное изменение сохраняет согласование
 
 **Решения**
 
@@ -288,11 +368,15 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Просмотр и согласование изменения (`catalog.change.review`)
 
-*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 05:37 UTC · изменено 2026-11-30 06:24 UTC · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
+
+*Ожидающее изменение: [PRODUCTCREATOR-19-complete](#productcreator-19-complete-ничего-не-обрезается-полные-рабочие-пакеты-и-полные-различия-change)*
 
 Страницы изменений: список со статусом и задачами, изменение с разницей с текущим состоянием по каждой записи, согласование и реализация; запись с ожидающим изменением показывает его.
 
 **Участники:** Владелец продукта, Разработчик
+
+**Служит целям:** G4 Агенты меняют каталог безопасно, G5 С каталогом удобно работать в приложении без агента
 
 **Требования**
 
@@ -300,12 +384,16 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 - **R2** Страница изменения показывает по каждой записи разницу с текущей версией (добавленные, изменённые, удалённые пункты и тексты) и замечания изменения
 - **R3** «Согласовать» переводит изменение в approved; «Реализовать» вызывает catalog.change.apply и показывает отказ с причиной
 - **R4** Страница фичи, объекта, workflow или потока показывает баннер для каждого ожидающего изменения записи со ссылкой
+- **R5** Удалённое изменение можно вернуть в работу: «Вернуть в работу» переводит его в черновик, в него снова можно планировать, и оно требует нового согласования
+- **R6** Черновую фичу, бизнес-объект, воркфлоу или поток согласуют на их странице (объект — в его строке) кнопкой «Согласовать», а согласованную возвращают в черновик, не открывая форму; действуют проверки сохранения, несохранённые правки формы молча не теряются
 
 **Критерии приёмки**
 
 - **A1** (покрывает R1, R2): Изменение PRODUCTCREATOR-47 есть в списке, его страница показывает добавленные события по фичам
 - **A2** (покрывает R3): «Согласовать» и «Реализовать» меняют статус; устаревшее изменение отклоняется с названными записями
 - **A3** (покрывает R4): Страница фичи из изменения показывает баннер
+- **A4** (покрывает R5): Удалённое изменение возвращается в черновик, и в него снова записывается план; на странице удалённого изменения есть «Вернуть в работу»
+- **A5** (покрывает R6): /api/entry-lifecycle согласует черновую фичу и возвращает её в черновик; реализованные и неизвестные записи отклоняются; страница черновой фичи показывает «Согласовать»
 
 **Бизнес-объекты:** `change` (запись), `feature` (чтение), `workflow` (чтение), `stream` (чтение), `business_object` (чтение)
 
@@ -313,11 +401,13 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Данные через объекты (`catalog.dataflow.show`)
 
-*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
 
 Режим «Данные»: какие фичи пишут объект и какие читают, фича → объект → фича. Объекты-хабы, которые использует много фич, свёрнуты, чтобы картинка оставалась читаемой.
 
 **Участники:** Владелец продукта, Разработчик, ИИ-агент
+
+**Служит целям:** G2 Одна модель — два ТЗ
 
 **Требования**
 
@@ -341,11 +431,13 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Построение данных схемы (`catalog.diagram.build`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
 
 Строит узлы и связи режима схемы из модели: события и потоки, данные через объекты, вызовы и workflow. Один построитель для приложения, ТЗ и пакета для агентов.
 
 **Участники:** ИИ-агент, Разработчик
+
+**Служит целям:** G2 Одна модель — два ТЗ
 
 **Требования**
 
@@ -366,11 +458,13 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Схема каталога в режимах (`catalog.diagram.show`)
 
-*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
 
 Одна страница схемы с режимами, каждый отвечает на свой вопрос: события и потоки, данные через объекты, вызовы и workflow, несвязанные фичи. Общие действия во всех режимах.
 
 **Участники:** Владелец продукта, Разработчик, ИИ-агент
+
+**Служит целям:** G2 Одна модель — два ТЗ
 
 **Требования**
 
@@ -398,11 +492,13 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Показ дат добавления и изменения (`catalog.entry_date.show`)
 
-*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
 
 Приложение показывает, когда запись добавили и изменили: на странице записи и сортируемой колонкой в списках.
 
 **Участники:** Владелец продукта, Разработчик
+
+**Служит целям:** G3 Фичи прослеживаются
 
 **Требования**
 
@@ -419,11 +515,13 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Простановка дат добавления и изменения (`catalog.entry.stamp`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
 
 Каждая запись каталога хранит, когда её добавили и когда в последний раз изменили её содержимое. Обе даты ставит хранилище при сохранении — единственное место, через которое проходит любая запись, поэтому приложение, MCP, планы и реализованные изменения ставят их одинаково.
 
 **Участники:** Владелец продукта, Разработчик, ИИ-агент
+
+**Служит целям:** G3 Фичи прослеживаются
 
 **Требования**
 
@@ -450,23 +548,29 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Создание и изменение фичи (`catalog.feature.edit`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-11-30 06:24 UTC · Задачи: [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
 
 Создаёт или меняет карточку фичи с её ТЗ; сохранение проверяется до записи.
 
 **Участники:** ИИ-агент, Владелец продукта
+
+**Служит целям:** G2 Одна модель — два ТЗ, G3 Фичи прослеживаются
 
 **Требования**
 
 - **R1** Фича сохраняется в features/<context>/<entity>.<action>.yml своего компонента
 - **R2** Поля ТЗ (участники, требования, приёмка, ограничения, решения, открытые вопросы) сохраняются вместе с карточкой
 - **R3** Сохранение, которое добавляет ошибку модели, отклоняется со списком проблем
+- **R4** Фича перечисляет цели, которым служит (goals: [G1, …]); форма фичи выбирает их из целей продукта, страница фичи показывает их с названиями
+- **R5** Правка фичи оставляет её в её компоненте: приложение, выбранное в шапке, нужно только для новой фичи
 
 **Критерии приёмки**
 
 - **A1** (покрывает R2): Карточка, прочитанная и сохранённая обратно, сохраняет все поля
 - **A2** (покрывает R3): **Дано** фича, в calls которой указана несуществующая фича; **Когда** её сохраняют; **Тогда** ответ — 400 с unknown_feature
 - **A3** (покрывает R1): Сохранённая карточка пишется в features/<context>/<entity>.<action>.yml, даже если была прочитана из functions/
+- **A4** (покрывает R4): Сохранение фичи сохраняет её цели; страница фичи показывает G1 с названием
+- **A5** (покрывает R5): Сохранение существующей фичи без appId записывает её туда, где она лежит
 
 **Экраны**
 
@@ -482,11 +586,13 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### События и потоки (`catalog.flow.show`)
 
-*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
 
 Режим «События и потоки»: кто запускает работу и что идёт дальше. Отправители и получатели каждого события: фичи, workflow, внешние системы и сервисы (события процесса); потоки — дорожки их этапов.
 
 **Участники:** Владелец продукта, Разработчик, ИИ-агент
+
+**Служит целям:** G2 Одна модель — два ТЗ
 
 **Требования**
 
@@ -506,9 +612,11 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Вызовы и workflow (`catalog.graph.show`)
 
-*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
 
 Режим «Вызовы и workflow» схемы каталога: вызовы между фичами и соседние шаги workflow, цвет — по статусу. События — режим «События и потоки».
+
+**Служит целям:** G2 Одна модель — два ТЗ
 
 **Требования**
 
@@ -531,9 +639,11 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Матрица «сущность × действие» (`catalog.matrix.show`)
 
-*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
 
 Покрытие «сущность × действие» по контекстам.
+
+**Служит целям:** G2 Одна модель — два ТЗ
 
 **Требования**
 
@@ -553,27 +663,33 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Create and edit a business object [EN] (`catalog.object.edit`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
 
 Creates or changes a business object with its fields; field types are scalars or other business objects. [EN]
+
+**Служит целям:** G2 Одна модель — два ТЗ
 
 **Требования**
 
 - **R1** A field type is a scalar (string, int, uuid, enum<a\|b>, …) or an existing business object [EN]
+- **R2** Поле бизнес-объекта можно пометить устаревшим (deprecated: true) с полем, которое его заменяет (replaced_by, поле того же объекта); форма объекта показывает отметку, ТЗ помечает поле как устаревшее
 
 **Критерии приёмки**
 
 - **A1** (покрывает R1): A field of unknown type is rejected with unknown_type [EN]
+- **A2** (покрывает R2): Объект с устаревшим полем сохраняется с deprecated и replaced_by; replaced_by на несуществующее поле отмечается; ТЗ для людей показывает поле как устаревшее
 
 **Бизнес-объекты:** `business_object` (запись)
 
 #### Проблемы каталога (`catalog.problems.show`)
 
-*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34)
 
 Страница «Проблемы» показывает ошибки и предупреждения проверки со ссылками на записи.
 
 **Участники:** Владелец продукта
+
+**Служит целям:** G1 Ошибки видны сразу
 
 **Требования**
 
@@ -595,11 +711,13 @@ Creates or changes a business object with its fields; field types are scalars or
 
 #### Create and edit a stream [EN] (`catalog.stream.edit`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
 
 Creates or changes a stream: a business process with stages, KPIs and workflows per stage. [EN]
 
 **Участники:** ИИ-агент, Владелец продукта
+
+**Служит целям:** G2 Одна модель — два ТЗ
 
 **Требования**
 
@@ -611,6 +729,7 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 - **R6** Этап, использующий удалённые, черновые или устаревшие фичи и процессы, обнаруживается так же, как шаг процесса
 - **R7** Тексты потока переводятся и проверяются на устаревание
 - **R8** Форма потока редактирует все поля, сохраняет неизвестные и имеет вкладки языков
+- **R9** Поток перечисляет цели, которым служит (goals: [G1, …]); форма потока выбирает их из целей продукта
 
 **Критерии приёмки**
 
@@ -618,6 +737,7 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 - **A2** (покрывает R3, R5, R6, R7): Проверки схемы, ссылок, статусов и переводов потоков
 - **A3** (покрывает R4): Агент применяет план с потоком; поток с неизвестной фичей отклоняется
 - **A4** (покрывает R8): В форме потока нет текстов, вписанных в код, а каталоги полны
+- **A5** (покрывает R9): Сохранение потока сохраняет его цели
 
 **Решения**
 
@@ -628,11 +748,13 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 
 #### Перевод содержимого каталога (`catalog.translation.edit`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37)
 
 Тексты фич, бизнес-объектов, процессов и контекста продукта на других языках проекта, в i18n.<язык> того же файла.
 
 **Участники:** Владелец продукта, ИИ-агент
+
+**Служит целям:** G2 Одна модель — два ТЗ
 
 **Требования**
 
@@ -651,11 +773,13 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 
 #### Несвязанные фичи (`catalog.unlinked.show`)
 
-*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
 
 Режим «Несвязанные»: фичи, которые ничто не связывает с продуктом, и сущности, которые пишут, но не читают, — списком с причиной и ссылкой на исправление, а не узлами, висящими на полотне.
 
 **Участники:** Владелец продукта, Разработчик, ИИ-агент
+
+**Служит целям:** G1 Ошибки видны сразу
 
 **Требования**
 
@@ -672,9 +796,11 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 
 #### Создание и изменение процесса (`catalog.workflow.edit`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33)
 
 Создаёт или меняет процесс: упорядоченные шаги (фичи) с компенсациями.
+
+**Служит целям:** G2 Одна модель — два ТЗ
 
 **Требования**
 
@@ -696,9 +822,11 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 
 #### Generate OpenAPI specs [EN] (`interfaces.openapi.generate`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-23](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-23)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-23](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-23)
 
 Runs the OpenAPI generate command of a component and reloads its operations. [EN]
+
+**Служит целям:** G3 Фичи прослеживаются
 
 **Требования**
 
@@ -714,9 +842,11 @@ Runs the OpenAPI generate command of a component and reloads its operations. [EN
 
 #### List interface operations [EN] (`interfaces.operation.list`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9)
 
 Loads committed or generated OpenAPI specs and lists their operations (Interfaces page, MCP). [EN]
+
+**Служит целям:** G3 Фичи прослеживаются
 
 **Требования**
 
@@ -732,9 +862,11 @@ Loads committed or generated OpenAPI specs and lists their operations (Interface
 
 #### Log agent actions [EN] (`mcp.actions.log`)
 
-*реализовано* · Компонент: MCP server package · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18)
+*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18)
 
 Every tool call is recorded with compacted arguments and shown in the app. [EN]
+
+**Служит целям:** G4 Агенты меняют каталог безопасно
 
 **Требования**
 
@@ -748,38 +880,45 @@ Every tool call is recorded with compacted arguments and shown in the app. [EN]
 
 #### Read the catalog through MCP [EN] (`mcp.catalog.read`)
 
-*реализовано* · Компонент: MCP server package · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33)
+*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 05:37 UTC · изменено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45)
 
 list_projects, get_project, list_components, list_catalog, get_catalog_entry, get_schema, get_object, list_interfaces. [EN]
 
 **Участники:** ИИ-агент
 
+**Служит целям:** G4 Агенты меняют каталог безопасно
+
 **Требования**
 
 - **R1** An agent can read the schema of a card before writing it [EN]
 - **R2** Lists are compact and paged [EN]
+- **R3** Список одного компонента никогда не подменяется всем каталогом: у компонента, которого хранилище ещё не знает (только что создан), записей нет
 
 **Критерии приёмки**
 
 - **A1** (покрывает R1): get_schema(feature) lists the spec fields [EN]
 - **A2** (покрывает R2): list_catalog returns compact rows with total and offset, limited by limit [EN]
+- **A3** (покрывает R3): Списки фич, бизнес-объектов, воркфлоу и потоков для неизвестного id компонента пусты
 
 **Бизнес-объекты:** `feature` (чтение), `business_object` (чтение), `workflow` (чтение)
 
 #### Write the catalog through MCP [EN] (`mcp.catalog.write`)
 
-*реализовано* · Компонент: MCP server package · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33)
+*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 05:37 UTC · изменено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45)
 
 apply_plan, create_catalog_entry, update_catalog_entry, update_project; writes are validated and rejected with issues. [EN]
 
 **Участники:** ИИ-агент
 
+**Служит целям:** G4 Агенты меняют каталог безопасно
+
 **Требования**
 
 - **R1** A write that adds model errors is rejected with the issues [EN]
-- **R2** update merges a patch at the top level; null removes a field [EN]
+- **R2** update_catalog_entry меняет только то, что названо в патче; null удаляет поле
 - **R3** apply_plan writes a whole plan at once: entries may reference each other, nothing is written if the plan adds errors, a failed write is rolled back [EN]
 - **R4** A read-only session is told which setting enables writing [EN]
+- **R5** update_catalog_entry применяет патч как JSON merge patch (RFC 7386): вложенные объекты, например i18n, сливаются по языкам и элементам, null удаляет, списки заменяются
 
 **Критерии приёмки**
 
@@ -787,14 +926,17 @@ apply_plan, create_catalog_entry, update_catalog_entry, update_project; writes a
 - **A2** (покрывает R3): A plan with cross-references is applied in one call; a broken plan writes nothing [EN]
 - **A3** (покрывает R4): Read-only server instructions name Settings → MCP → scope [EN]
 - **A4** (покрывает R2): update_catalog_entry merges the patch; null removes the field [EN]
+- **A5** (покрывает R5): Патч ru-названия одного требования сохраняет остальные переводы записи
 
 #### Работа с изменениями через MCP (`mcp.change.manage`)
 
-*реализовано* · Компонент: MCP server package · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
+*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 05:38 UTC · изменено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
 
 Агенты планируют в изменение, читают изменения и реализуют их через MCP с теми же проверками, что и приложение.
 
 **Участники:** ИИ-агент
+
+**Служит целям:** G4 Агенты меняют каталог безопасно
 
 **Требования**
 
@@ -803,12 +945,14 @@ apply_plan, create_catalog_entry, update_catalog_entry, update_project; writes a
 - **R3** implement_change (запись) реализует согласованное изменение или возвращает отказ
 - **R4** list_catalog и get_catalog_entry отмечают записи с ожидающими изменениями *(желательно)*
 - **R5** set_change_lifecycle (запись) согласует изменение, возвращает его в черновик или отменяет; агент согласует только то, что согласовал владелец продукта
+- **R6** apply_plan в согласованное изменение сообщает, что изменение вернулось в черновик и требует нового согласования владельцем продукта
 
 **Критерии приёмки**
 
 - **A1** (покрывает R1): apply_plan с изменением пишет изменение, а не записи
 - **A2** (покрывает R2, R4): get_change возвращает обе версии; get_catalog_entry изменённой фичи называет изменение
 - **A3** (покрывает R3, R5): implement_change черновика отклоняется; согласованного — пишет записи
+- **A4** (покрывает R6): Ответ apply_plan в согласованное изменение содержит lifecycle draft и пометку, что нужно повторное согласование
 
 **Бизнес-объекты:** `change` (запись), `feature` (чтение), `workflow` (чтение), `stream` (чтение), `business_object` (чтение)
 
@@ -816,11 +960,13 @@ apply_plan, create_catalog_entry, update_catalog_entry, update_project; writes a
 
 #### Check plans through MCP [EN] (`mcp.plan.check`)
 
-*реализовано* · Компонент: MCP server package · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
+*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
 
 validate_catalog, validate_plan, impact_of_change, find_duplicates for agents. [EN]
 
 **Участники:** ИИ-агент
+
+**Служит целям:** G1 Ошибки видны сразу
 
 **Требования**
 
@@ -832,11 +978,13 @@ validate_catalog, validate_plan, impact_of_change, find_duplicates for agents. [
 
 #### Reach the app remotely through the relay [EN] (`mcp.relay.connect`)
 
-*реализовано* · Компонент: MCP server package · Задачи: [PRODUCTCREATOR-20](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-20), [PRODUCTCREATOR-25](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-25), [PRODUCTCREATOR-27](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-27)
+*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-20](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-20), [PRODUCTCREATOR-25](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-25), [PRODUCTCREATOR-27](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-27)
 
 Remote agents reach the local MCP server through the Emperor relay; scope is the stricter of the bot token and the local setting. [EN]
 
 **Участники:** ИИ-агент
+
+**Служит целям:** G4 Агенты меняют каталог безопасно
 
 **Требования**
 
@@ -851,11 +999,13 @@ Remote agents reach the local MCP server through the Emperor relay; scope is the
 
 #### Serve MCP to local agents [EN] (`mcp.server.serve`)
 
-*реализовано* · Компонент: MCP server package · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18)
+*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18)
 
 Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default. [EN]
 
 **Участники:** ИИ-агент
+
+**Служит целям:** G4 Агенты меняют каталог безопасно
 
 **Требования**
 
@@ -874,13 +1024,51 @@ Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write sc
 
 **Бизнес-объекты:** `mcp_settings` (чтение)
 
+#### Дать агентам метод работы с Product Creator (`mcp.skill.serve`)
+
+*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:05 UTC · изменено 2026-11-30 09:35 UTC · Задачи: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52)
+
+*Ожидающее изменение: [PRODUCTCREATOR-19-skill](#productcreator-19-skill-skill-go-или-no-go-подтверждение-чтения-брифа-проба-плана)*
+
+Скилл, который агент читает перед работой с Product Creator: PC flow по шагам, его правила и инструменты каждого шага. Его отдаёт MCP-сервер, он же выгружается как SKILL.md.
+
+**Участники:** ИИ-агент, Разработчик
+
+**Служит целям:** G4 Агенты меняют каталог безопасно
+
+**Требования**
+
+- **R1** Скилл описывает PC flow: прочитать контекст, спланировать (find_duplicates, validate_plan, apply_plan; изменение для согласованных или реализованных записей), дождаться согласования владельцем продукта, взять рабочий пакет, написать код, выполнить все verify чек-листа, реализовать изменение; у каждого шага названы инструменты
+- **R2** Скилл задаёт правила: никогда не согласовывать изменение или фичу самому, каждая фича и поток служат цели, каждый verify действительно проверяет свой критерий (критерию про экран нужна проверка UI или smoke), сообщать, что не проверено
+- **R3** Первый шаг настраивает агента по get_project: режим проверок, языки (переводы поддерживать), цели, трекер; сессии только для чтения сказано, что она может и какая настройка включает запись
+- **R4** MCP-сервер отдаёт скилл как prompt (product-creator) и resource (product-creator://skill); инструкции сервера кратко описывают flow и ссылаются на него; один источник в пакете mcp, версия — вместе с приложением
+- **R5** product-creator skill --out <file> пишет тот же текст как SKILL.md (frontmatter name и description) для Claude Code и Cursor; в файле сказано, что он сгенерирован и как его обновить
+- **R6** В скилле две роли: планировщик (говорит с владельцем, планирует, получает согласование, передаёт работу брифингом, принимает отчёт по чек-листу, реализует изменение) и исполнитель (работает только по брифингу, пишет код, выполняет все verify, отчитывается; план не меняет: дыру возвращает планировщику)
+- **R7** Один вызов даёт брифинг исполнителя: MCP prompt implement (изменение или фича) возвращает роль исполнителя, рабочий пакет и формат отчёта, готовые для запуска нового агента
+- **R8** Отчёт исполнителя имеет постоянную форму: по каждому критерию приёмки команда, прошёл или нет и выдержка вывода; что не проверено и почему; дыры плана; изменённые файлы
+- **R9** Планировщик запускает исполнителя сабагентом всегда, когда его клиент это умеет; работа по flow и есть просьба владельца его запустить. Если клиент позволяет выбрать модель, он берёт модель дешевле своей, но способную выполнить работу, иначе модель по умолчанию. Один агент играет обе роли, только если клиент не умеет запускать сабагентов
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R2): Скилл называет каждый шаг flow с инструментами и правила (без самосогласования, цели, verify проверяет свой критерий)
+- **A2** (покрывает R3): Скилл начинается с get_project; сессия только для чтения получает свой вариант
+- **A3** (покрывает R4): prompts/list содержит product-creator, resources/read product-creator://skill возвращает скилл, инструкции сервера ссылаются на него
+- **A4** (покрывает R5): product-creator skill --out пишет SKILL.md с frontmatter, совпадающий с текстом resource
+- **A5** (покрывает R1, R3): Агент, подключённый к этому репозиторию, работает по скиллу над PRODUCTCREATOR-50, не получая описания flow (план, согласование, рабочий пакет, код, verify, реализация)
+- **A6** (покрывает R6): Скилл называет обе роли с их шагами и передачей работы; часть исполнителя запрещает менять план
+- **A7** (покрывает R7): prompts/get implement с изменением возвращает одно сообщение с ролью исполнителя, рабочим пакетом изменения и форматом отчёта; неизвестное изменение — ошибка
+- **A8** (покрывает R8): Брифинг описывает форму отчёта со всеми частями
+- **A9** (покрывает R9): Шаг передачи работы велит планировщику запустить сабагента, если клиент это умеет, говорит, что работа по flow и есть просьба об этом, и велит выбрать более дешёвую модель, способную выполнить работу, если клиент это позволяет (иначе модель по умолчанию); обе роли в одном агенте — только для клиентов без сабагентов; в брифинге нет указаний о выборе модели
+
 ### project
 
 #### Move functions/ folders to features/ [EN] (`project.catalog.migrate`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-28](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-28)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-28](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-28)
 
 Moves the old functions/ catalog folders to features/ without overwriting anything (app banner and `product-creator migrate`). [EN]
+
+**Служит целям:** G5 С каталогом удобно работать в приложении без агента
 
 **Требования**
 
@@ -895,19 +1083,25 @@ Moves the old functions/ catalog folders to features/ without overwriting anythi
 
 #### Изменение проектов, сервисов и библиотек (`project.component.edit`)
 
-*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-12](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-12), [PRODUCTCREATOR-14](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-14)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 05:37 UTC · изменено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-12](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-12), [PRODUCTCREATOR-14](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-14), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45)
 
 Меняет проект и его компоненты в приложении; YAML-файлы — это база данных.
+
+**Служит целям:** G5 С каталогом удобно работать в приложении без агента
 
 **Требования**
 
 - **R1** Можно менять название, пути, зависимости и команду OpenAPI компонента
 - **R2** При сохранении UUID компонента не меняется
+- **R3** Компоненты создаются, меняются (имя, описание, path, catalog, codeBasePath, dbSchemaPath, команда OpenAPI, зависимости, события процесса) и удаляются через MCP (create_component, update_component, delete_component) с проверками приложения
+- **R4** Компонент, в котором остались записи каталога, через MCP не удаляется: агенту сообщается, сколько записей осталось, и что их нужно сначала перенести или удалить
 
 **Критерии приёмки**
 
 - **A1** (покрывает R2): При переименовании компонента его id сохраняется
 - **A2** (покрывает R1): Название, slug, вид, зависимости и команда OpenAPI сохраняются в *.pc.yml компонента
+- **A3** (покрывает R3): Агент создаёт библиотеку, задаёт её пути и зависимость сервиса от неё и удаляет её
+- **A4** (покрывает R4): delete_component сервиса с фичами отклоняется с числом его записей
 
 **Экраны**
 
@@ -919,11 +1113,13 @@ Moves the old functions/ catalog folders to features/ without overwriting anythi
 
 #### Изменение контекста продукта (`project.context.edit`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 05:37 UTC · изменено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46)
 
 Видение, цели, участники, глоссарий и трекер проекта хранятся в product-creator.yml: это первая часть ТЗ.
 
 **Участники:** ИИ-агент, Владелец продукта
+
+**Служит целям:** G2 Одна модель — два ТЗ
 
 **Требования**
 
@@ -936,6 +1132,8 @@ Moves the old functions/ catalog folders to features/ without overwriting anythi
 - **R7** Названия и описания систем переводятся, как у участников
 - **R8** Системы редактируются в форме проекта в Workspace и через MCP get_project / update_project
 - **R9** ТЗ перечисляет внешние системы в разделе о продукте
+- **R10** update_project сливает i18n по языкам и элементам (null удаляет); элементы целей, участников, систем и глоссария добавляются, меняются и удаляются по id (upsert, remove) без пересылки всего списка
+- **R11** У цели есть id (G1…), название и необязательное описание; название и описание переводятся. Цель, записанная с `text` (прежний формат), читается с этим текстом в качестве названия
 
 **Критерии приёмки**
 
@@ -946,6 +1144,8 @@ Moves the old functions/ catalog folders to features/ without overwriting anythi
 - **A5** (покрывает R6): Этап потока, который ждёт событие системы, не считается ошибкой
 - **A6** (покрывает R8): Агент добавляет систему через update_project и читает её через get_project
 - **A7** (покрывает R7, R9): ТЗ для людей перечисляет системы, на ru — в переводе
+- **A8** (покрывает R10): Добавление ru-перевода одной системы и upsert одного участника сохраняют остальные переводы и участников
+- **A9** (покрывает R11): updateProject сохраняет название и описание целей; product-creator.yml с целями в виде text читается с текстом в качестве названия
 
 **Решения**
 
@@ -961,11 +1161,13 @@ Moves the old functions/ catalog folders to features/ without overwriting anythi
 
 #### Import services and libraries on first open [EN] (`project.layout.import`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-8](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-8), [PRODUCTCREATOR-12](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-12), [PRODUCTCREATOR-13](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-13)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-8](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-8), [PRODUCTCREATOR-12](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-12), [PRODUCTCREATOR-13](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-13)
 
 When a repository is opened for the first time, services and libraries are found from its layout and written to product-creator.yml and *.pc.yml. [EN]
 
 **Участники:** Владелец продукта
+
+**Служит целям:** G5 С каталогом удобно работать в приложении без агента
 
 **Требования**
 
@@ -982,11 +1184,13 @@ When a repository is opened for the first time, services and libraries are found
 
 #### Open projects [EN] (`project.workspace.open`)
 
-*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-6](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-6), [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-6](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-6), [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9)
 
 Opens one or several project folders: from the command line, from the current folder or from the Workspace page. [EN]
 
 **Участники:** Разработчик, Владелец продукта
+
+**Служит целям:** G5 С каталогом удобно работать в приложении без агента
 
 **Требования**
 
@@ -1008,11 +1212,13 @@ Opens one or several project folders: from the command line, from the current fo
 
 #### Generate the agent spec bundle [EN] (`spec.bundle.generate`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-11-30 12:16 UTC · Задачи: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
 
 Manifest and small chunks per feature, component and interface group, with ids, contracts, objects, acceptance with verify and code anchors. [EN]
 
 **Участники:** ИИ-агент
+
+**Служит целям:** G2 Одна модель — два ТЗ
 
 **Требования**
 
@@ -1020,6 +1226,11 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 - **R2** Fields marked x-audience: human are left out [EN]
 - **R3** В пакете для агентов есть streams/<id>.json с этапами и фичами, процессами и системами, которые они называют
 - **R4** Фрагменты записей содержат created и updated
+- **R5** Пакет для агента: фрагменты фич и потоков содержат их цели с названиями (фича — и цели своих потоков); манифест перечисляет цели с тем, что им служит
+- **R6** Фрагменты для агента — только на основном языке: переводы (i18n) не входят ни во фрагменты, ни в манифест
+- **R7** Каждый фрагмент укладывается в 16 КБ, манифест — в 64 КБ; фрагмент или манифест сверх бюджета отмечается в манифесте (overBudget) и сообщается хосту
+- **R8** Пакет для агента по каталогу самого репозитория строится в тестах: фрагмент или манифест сверх бюджета валит сборку
+- **R9** В пакете по скоупу есть только части отобранных записей и их контекста, а в манифесте указан скоуп; ограничения размера действуют и для него
 
 **Критерии приёмки**
 
@@ -1027,43 +1238,55 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 - **A2** (покрывает R1): An agent reads the manifest and one chunk through MCP get_spec [EN]
 - **A3** (покрывает R3): Манифест перечисляет фрагменты потоков; get_spec возвращает один из них
 - **A4** (покрывает R4): Фрагмент фичи содержит created и updated
+- **A5** (покрывает R5): Фрагмент фичи содержит goals [{id, name}], а манифест — G1 с её фичами и потоками
+- **A6** (покрывает R6): Фрагмент переведённой фичи не содержит i18n
+- **A7** (покрывает R7): Фрагмент сверх бюджета отмечен и один раз сообщён обработчику проблем с видом, размером и бюджетом
+- **A8** (покрывает R8): Тест строит пакет для агента по этому репозиторию и не находит фрагментов и манифеста сверх бюджета
+- **A9** (покрывает R9): В пакете одного компонента есть части его записей и их контекста и нет других, в манифесте указан скоуп, а часть больше допустимого размера отмечена
 
 **Решения**
 
-- **D1** One bundle per project: every live feature, object and workflow [EN] — Answers Q1. Scoped bundles (component, release by tickets) are PRODUCTCREATOR-38 [EN] (2026-11-28)
+- ~~**D1** One bundle per project: every live feature, object and workflow [EN] — Answers Q1. Scoped bundles (component, release by tickets) are PRODUCTCREATOR-38 [EN] (2026-11-28)~~ *(заменено)*
 - **D2** Chunk budget 16 KB; a larger chunk is flagged overBudget in the manifest [EN] — Answers Q2. An agent loads one chunk per task; the flag shows entries to split [EN] (2026-11-28)
+- **D3** Пакет содержит весь проект или запрошенный скоуп — Заменяет D1. Агентам и релизам нужна часть большого продукта; без скоупа пакет остаётся прежним (PRODUCTCREATOR-38) (2026-11-30)
 
 **Бизнес-объекты:** `stream` (чтение), `project` (чтение)
 
 #### Изменения в ТЗ (`spec.change.render`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-11-30 07:39 UTC · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62)
+
+*Ожидающее изменение: [PRODUCTCREATOR-19-complete](#productcreator-19-complete-ничего-не-обрезается-полные-рабочие-пакеты-и-полные-различия-change)*
 
 ТЗ показывает текущее состояние и запланированные изменения: людям — что каждое изменение добавляет, меняет и удаляет в каждой записи; агентам — предлагаемые записи.
 
 **Участники:** Заказчик, Владелец продукта, ИИ-агент
 
+**Служит целям:** G2 Одна модель — два ТЗ
+
 **Требования**
 
 - **R1** В ТЗ для людей есть раздел «Изменения»: для каждого изменения draft или approved — имя, статус, задачи и по каждой записи добавленные, изменённые и удалённые пункты (требования, приёмка, поля, этапы, события) и изменённые тексты
 - **R2** У записи с ожидающим изменением рядом указано это изменение со ссылкой
-- **R3** В пакете для агентов есть changes/<id>.json с изменением, текущей и предлагаемой версией каждой записи и замечаниями изменения
+- **R3** Пакет для агента содержит changes/<id>.json с рабочим пакетом изменения: по каждой записи только то, что оно добавляет, меняет или удаляет (требования и критерии с verify, прочие поля «было → стало»), контекст, чек-лист и проблемы изменения; полные версии — никогда
 - **R4** Реализованные изменения не показываются как ожидающие
 
 **Критерии приёмки**
 
 - **A1** (покрывает R1, R2): ru ТЗ показывает изменение PRODUCTCREATOR-47 с событиями, которые оно добавляет фичам; эти фичи ссылаются на него
-- **A2** (покрывает R3, R4): В пакете для агентов есть changes/<id>.json с текущей и предлагаемой версией; реализованного изменения в разделе нет
+- **A2** (покрывает R3, R4): Фрагмент изменения, добавляющего требование, содержит это требование и не содержит полной версии записи
 
 **Бизнес-объекты:** `change` (чтение), `feature` (чтение), `workflow` (чтение), `stream` (чтение), `business_object` (чтение)
 
 #### Схемы в ТЗ (`spec.diagram.render`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
 
 ТЗ содержит схемы: ТЗ для людей на каждом языке получает схему событий и потоков продукта, по схеме на каждый поток и схему данных; пакет для агентов — данные графа этих режимов.
 
 **Участники:** Заказчик, Владелец продукта, ИИ-агент
+
+**Служит целям:** G2 Одна модель — два ТЗ
 
 **Требования**
 
@@ -1088,11 +1311,13 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 #### ТЗ для людей (`spec.document.render`)
 
-*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-11-30 12:16 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
 
-Страница Doc показывает ТЗ для людей, построенное по модели, на каждом языке проекта и записывает его в Markdown. Экспорт в HTML/PDF — в PRODUCTCREATOR-19.
+Страница Doc показывает ТЗ для людей, построенное по модели, на каждом языке проекта и записывает его в Markdown. Документы для печати, PDF и HTML — это spec.document.preview и spec.document.export.
 
 **Участники:** ИИ-агент, Заказчик, Владелец продукта
+
+**Служит целям:** G2 Одна модель — два ТЗ
 
 **Требования**
 
@@ -1103,6 +1328,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 - **R5** В ТЗ для людей есть раздел «Потоки»: цель, KPI и таблица этапов с событиями входа и выхода, фичами, процессами и исполнителями, а также проблемы потока
 - **R6** Удалённые потоки не выводятся; черновые помечены
 - **R7** Строка метаданных каждой записи показывает, когда её добавили и изменили
+- **R8** ТЗ для людей показывает цели у каждой фичи и потока, а в разделе о продукте — каждую цель с описанием и фичами и потоками, которые ей служат (фича в потоке учитывается)
 
 **Критерии приёмки**
 
@@ -1110,6 +1336,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 - **A2** (покрывает R4): ТЗ пишется на каждом языке проекта, непереведённый текст помечен
 - **A3** (покрывает R5, R6): ТЗ для людей показывает поток с этапами на en и ru
 - **A4** (покрывает R7): ТЗ для людей показывает «Добавлено» и «Изменено» у записи с датами
+- **A5** (покрывает R8): ТЗ для людей (en, ru) перечисляет под G1 фичу и поток, которые ей служат, и показывает G1 у фичи
 
 **Решения**
 
@@ -1123,25 +1350,137 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 **Бизнес-объекты:** `stream` (чтение), `project` (чтение)
 
+#### Проверка актуальности записанного ТЗ (`spec.output.check`)
+
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · Задачи: [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+product-creator spec --check сравнивает ТЗ в репозитории с тем, что получается из каталога. CI запускает эту проверку для этого репозитория.
+
+**Участники:** CI, Разработчик
+
+**Служит целям:** G1 Ошибки видны сразу, G2 Одна модель — два ТЗ
+
+**Требования**
+
+- **R1** --check собирает в памяти полное ТЗ и каждый скоуп из <output>/scopes. При этом ничего не записывает, не делает снимков и не запускает команд проекта
+- **R2** Код 0 — ТЗ актуально, 1 — устарело или ни разу не записано, 2 — ошибка вызова или проекта. С --strict ошибки модели тоже дают 1. --check вместе с --language, --scope или фильтром — ошибка вызова
+- **R3** Перечислены все отсутствующие, изменённые и лишние файлы генератора, у изменённых показана первая отличающаяся строка; указана команда, которая обновит ТЗ. Лишними считаются только файлы генератора, остальные файлы в папке не учитываются
+- **R4** Сохранённый скоуп сравнивается по его текущему описанию, фильтр — по полю scope в его манифесте. Папка удалённого скоупа считается устаревшей; манифест, который не читается, назван и не пропускается
+- **R5** Окончания строк не важны. Содержимое изображений не сравнивается, но важны наличие изображения и результаты в screens.json, потому что их показывает ТЗ
+- **R6** Один и тот же каталог даёт одинаковые байты на любом компьютере: порядок сортировки всегда en, независимо от языка системы, в выводе нет абсолютных путей и времени сборки
+- **R7** CI этого репозитория запускает pnpm spec:check после проверки каталога, а закоммиченный docs/spec актуален
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R3, R4, R5): Отсутствующие, изменённые, лишние и чужие файлы, файлы с CRLF, изображения, отсутствующее изображение, изменённый и удалённый скоупы, фильтр и повреждённый манифест дают указанные результаты, а папка вывода не меняется
+- **A2** (покрывает R2): Все коды завершения и запрещённые сочетания флагов соответствуют требованиям, команда снимков в проекте ни разу не запускается
+- **A3** (покрывает R6): Процессы с LC_ALL=en_US.UTF-8 и LC_ALL=cs_CZ.UTF-8 в разных папках дают для этого репозитория побайтно одинаковые файлы, абсолютных путей в файлах нет
+- **A4** (покрывает R7): pnpm spec:check проходит для этого репозитория, а тест находит этот шаг после catalog:lint в ci.yml
+
+**Решения**
+
+- **D1** Порядок сортировки всегда en — ТЗ, собранное с cs_CZ, отличалось от собранного с en_US в 9 файлах, потому что localeCompare зависит от системы; проверка падала бы без причины (2026-11-30)
+- **D2** docs/spec пересобирается в этом change и ещё раз после implement_change — 30.11.2026 в закоммиченном ТЗ было 67 устаревших файлов, ещё 6 не хватало. Реализация change тоже меняет каталог, поэтому перед коммитом ТЗ пересобирается ещё раз (2026-11-30)
+
+**Бизнес-объекты:** `project` (чтение), `scope` (чтение), `feature` (чтение), `business_object` (чтение), `workflow` (чтение), `stream` (чтение), `change` (чтение)
+
+#### Выбор скоупа ТЗ (`spec.scope.select`)
+
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · Задачи: [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+ТЗ или документ может охватывать часть продукта: компоненты, задачи (релиз), статусы или выбранные фичи. Один и тот же отбор используют командная строка, страница Doc, MCP и документы.
+
+**Участники:** Владелец продукта, Разработчик, ИИ-агент
+
+**Служит целям:** G2 Одна модель — два ТЗ, G4 Агенты меняют каталог безопасно
+
+**Требования**
+
+- **R1** Фильтры: компоненты, задачи, статусы и фичи; внутри фильтра достаточно одного значения, а совпасть должны все фильтры. Фичи, бизнес-объекты, процессы и потоки отбираются по своим данным, а при фильтре по фичам — только фичи. По задаче отбирается и запись, которую предлагает действующий change этой задачи
+- **R2** Неизвестный компонент, фича или статус отклоняются с указанием значения. Задача или статус без совпадений дают предупреждение. Если ничего не отобрано, это ошибка и ничего не записывается
+- **R3** В ТЗ входит контекст отобранных записей: объекты, которые используют фичи, вместе с вложенными объектами-значениями любой глубины; процессы и потоки с этими фичами — целиком, где части вне скоупа показаны по названию и отмечены; и только используемые цели, участники и системы. Описание, видение и глоссарий остаются. Контекст не добавляет новых фич
+- **R4** Раздел «За пределами скоупа» перечисляет по id и названию внешние фичи, которые вызывают отобранные или вызываются ими; описаний у них нет. Ссылок на отсутствующие части не бывает
+- **R5** Проблемы, счётчики и готовность относятся к отобранным записям и их контексту; проблемы в остальной части не учитываются. У незавершённых changes показаны только записи скоупа и число остальных
+- **R6** ТЗ для людей в начале, а манифест для агентов в поле scope сообщают, какая это часть и что это не весь продукт
+- **R7** Сохранённые скоупы хранятся в spec.scopes файла product-creator.yml и меняются в форме проекта, на странице Doc (сохранить фильтр как скоуп) и через update_project. id не повторяются; скоуп, который используется в документе, нельзя удалить, сообщение перечисляет документы
+- **R8** product-creator spec принимает --scope <id> или --component, --tickets, --lifecycle и --feature (списки через запятую); --scope вместе с фильтром — ошибка вызова. Скоуп записывается в <output>/scopes/<id>, фильтр — в <output>/scopes/_<имя>; имя читаемое, допустимо в любой системе и одинаково для одного фильтра при любом порядке значений. Изображения оттуда открываются; ТЗ по скоупу использует готовые изображения и не делает новых. Запись скоупа больше ничего не меняет, а запись полного ТЗ сохраняет скоупы
+- **R9** На странице Doc человек выбирает весь продукт, сохранённый скоуп или фильтр; выбор действует и для просмотра, и для записи файлов
+- **R10** MCP get_spec принимает сохранённый скоуп или те же фильтры для манифеста, отдельной части и ТЗ для людей; часть вне скоупа — ошибка с названием скоупа
+- **R11** Без скоупа вывод не меняется (при порядке сортировки en)
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R2): Каждый фильтр и их сочетания отбирают нужные записи, в том числе те, что предлагает действующий change задачи; неизвестные значения, значения без совпадений и пустой результат дают указанные ошибки и предупреждения
+- **A2** (покрывает R3, R4, R5, R6): В ТЗ одного компонента есть вложенные объекты-значения, общий процесс с отмеченными внешними шагами, внешние фичи по названию и нет нерабочих ссылок; есть только проблемы и записи changes из скоупа; на en, ru и в манифесте указано, что это часть
+- **A3** (покрывает R7): Скоупы сохраняются через updateProject и update_project и не теряются при других правках; повторный id отклоняется; при удалении скоупа, который используется в документе, документ назван
+- **A4** (покрывает R8): Командная строка записывает сохранённый скоуп и фильтр в их папки, пути к изображениям работают, снимки не делаются; тот же фильтр в другом порядке даёт ту же папку; полное ТЗ и скоупы друг друга не меняют; --scope вместе с фильтром завершается с кодом 2
+- **A5** (покрывает R7, R9): На странице Doc фильтр по задаче показан и сохранён как скоуп, а после перезапуска этот скоуп можно выбрать и записать
+- **A6** (покрывает R10): get_spec возвращает манифест, часть и ТЗ для людей для сохранённого скоупа и для фильтра; часть вне скоупа — ошибка с его названием
+- **A7** (покрывает R11): Без скоупа все файлы для тестовых данных побайтно совпадают с сохранёнными до этого изменения
+
+**Решения**
+
+- **D1** Контекст включается, а зависимости только названы — Часть должна быть понятна без остального, но если идти по каждому вызову, вернётся почти весь продукт (2026-11-30)
+- **D2** ТЗ по скоупам лежат в <output>/scopes — Полное ТЗ остаётся там, где его ждут ссылки и инструменты, а его запись не должна удалять части (2026-11-30)
+
+**Бизнес-объекты:** `scope` (запись), `project` (запись), `feature` (чтение), `business_object` (чтение), `workflow` (чтение), `stream` (чтение), `change` (чтение)
+
+#### Собрать рабочий пакет изменения или фичи (`spec.work_package.build`)
+
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:05 UTC · изменено 2026-11-30 08:03 UTC · Задачи: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63)
+
+*Ожидающее изменение: [PRODUCTCREATOR-19-complete](#productcreator-19-complete-ничего-не-обрезается-полные-рабочие-пакеты-и-полные-различия-change)*
+
+Один вызов отдаёт агенту работу по изменению (или фиче): что добавлено или изменено, затронутый контекст и чек-лист критериев приёмки с командами verify.
+
+**Участники:** ИИ-агент
+
+**Служит целям:** G4 Агенты меняют каталог безопасно, G2 Одна модель — два ТЗ
+
+**Требования**
+
+- **R1** Пакет изменения содержит по каждой записи только то, что изменение добавляет, меняет или удаляет: требования и критерии приёмки (с verify), прочие поля со старым и новым значением; полные версии — никогда
+- **R2** Пакет раскрывает то, что затрагивает работа: бизнес-объекты с полями, вызываемые фичи, места в коде (source_file и code_refs с путём компонента), цели с названиями, тикеты, проблемы изменения и его записей
+- **R3** Чек-лист перечисляет все критерии приёмки пакета с командой verify; критерий без verify отмечен
+- **R4** Пакет фичи (новая работа, без изменения) содержит все её требования и критерии приёмки с тем же контекстом и чек-листом
+- **R5** Пакет укладывается в бюджет фрагмента пакета для агента; если нет — сообщает об этом и называет записи, которые читать отдельно через get_catalog_entry *(желательно)*
+- **R6** Агенты получают его через MCP get_work_package (изменение или фича) и /api/work-package; ничего не записывается
+- **R7** Пакет — полное ТЗ: для новой или изменённой записи её решения, ограничения и открытые вопросы целиком (а не только как изменённые поля), описание и тикеты изменения и что обновить кроме кода (папка документации проекта, языки, переводы которых поддерживать)
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R3): Пакет изменения, добавляющего фиче R5 и A5, содержит только R5 и A5 (с verify) и изменённое описание со старым и новым текстом, а его чек-лист — A5
+- **A2** (покрывает R2): Пакет называет объекты с полями, места в коде с путями компонентов и цели фичи
+- **A3** (покрывает R4): Пакет черновой фичи содержит все её требования и критерии приёмки
+- **A4** (покрывает R5): Пакет сверх бюджета отмечен и называет записи, которые читать отдельно
+- **A5** (покрывает R6): get_work_package изменения возвращает пакет; неизвестное изменение или фича — ошибка
+- **A6** (покрывает R7): Пакет изменения, добавляющего решение, содержит решение целиком, описание изменения, папку документации и языки
+
+**Бизнес-объекты:** `feature` (чтение), `business_object` (чтение)
+
 ### sync
 
 #### Link code to features [EN] (`sync.code.link`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-4](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-4), [PRODUCTCREATOR-30](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-30)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-11-30 09:33 UTC · Задачи: [PRODUCTCREATOR-4](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-4), [PRODUCTCREATOR-30](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-30), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52)
 
 Code sync matches exported code functions to existing features: linked / proposed / candidate / stale. Creates a feature only on request. [EN]
 
 **Участники:** ИИ-агент, Разработчик
+
+**Служит целям:** G3 Фичи прослеживаются, G4 Агенты меняют каталог безопасно
 
 **Требования**
 
 - **R1** A matched code function proposes a link that sets source_file and calls [EN]
 - **R2** An unmatched code function is a candidate; nothing is created by default [EN]
 - **R3** A feature whose code is gone is stale; it is never marked removed automatically [EN]
+- **R4** Фича, чей source_file выходит из кодовой базы через ../ и существует внутри корня проекта, не считается stale (синхронизация не анализирует файлы вне кодовой базы, поэтому не ставит и не снимает такую связь); stale — если файла нет, путь абсолютный или ведёт за корень проекта
 
 **Критерии приёмки**
 
 - **A1** (покрывает R1, R2, R3): Matching yields linked, proposed, candidate and stale items [EN]
+- **A2** (покрывает R4): Фичи с существующим source_file ../scripts/x.mjs нет среди элементов синхронизации; если файла нет, эта же фича — stale, а source_file за корнем проекта — stale, даже если файл существует
 
 **Решения**
 
@@ -1151,9 +1490,11 @@ Code sync matches exported code functions to existing features: linked / propose
 
 #### Import business objects from Prisma [EN] (`sync.schema.import`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-3](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-3), [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-3](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-3), [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34)
 
 Schema sync creates and updates business objects from a Prisma schema. [EN]
+
+**Служит целям:** G3 Фичи прослеживаются
 
 **Требования**
 
@@ -1175,11 +1516,13 @@ Schema sync creates and updates business objects from a Prisma schema. [EN]
 
 #### Lint the catalog from a terminal and CI [EN] (`validation.catalog.lint`)
 
-*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33)
 
 `product-creator lint` validates the catalogs of a project; exit code 1 on errors. CI runs it on this repo. [EN]
 
 **Участники:** CI, Разработчик
+
+**Служит целям:** G1 Ошибки видны сразу
 
 **Требования**
 
@@ -1194,11 +1537,13 @@ Schema sync creates and updates business objects from a Prisma schema. [EN]
 
 #### Проверка изменений (`validation.change.check`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44)
 
 Проверки изменений: планируемая модель должна быть так же корректна, как текущая, предложение должно соответствовать записи, которую меняет, а два изменения не должны предлагать разные версии одной записи.
 
 **Участники:** Владелец продукта, ИИ-агент, CI
+
+**Служит целям:** G1 Ошибки видны сразу, G4 Агенты меняют каталог безопасно
 
 **Требования**
 
@@ -1218,9 +1563,11 @@ Schema sync creates and updates business objects from a Prisma schema. [EN]
 
 #### Show what a change affects [EN] (`validation.change.impact`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
 
 For a business object or feature: the features that use or call it, their callers, workflows and objects with fields of its type. [EN]
+
+**Служит целям:** G3 Фичи прослеживаются
 
 **Требования**
 
@@ -1235,11 +1582,13 @@ For a business object or feature: the features that use or call it, their caller
 
 #### Check the design, strictness by lifecycle [EN] (`validation.design.check`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-11-30 09:33 UTC · Задачи: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52)
 
 Design-level checks: architecture (calls vs dependsOn, cycles), events, object usage and kinds, lifecycle consistency, completeness of agreed features, code links, OpenAPI, actors, streams. Advisory by default. [EN]
 
 **Участники:** ИИ-агент, CI, Владелец продукта
+
+**Служит целям:** G1 Ошибки видны сразу
 
 **Требования**
 
@@ -1250,6 +1599,7 @@ Design-level checks: architecture (calls vs dependsOn, cycles), events, object u
 - **R5** References to removed entries and new references to deprecated ones are reported [EN]
 - **R6** A draft never gets more than a warning from a design check [EN]
 - **R7** In advisory mode (default) a check is reported one level below its intended severity and blocks nothing; strict and per-check overrides are set in product-creator.yml [EN]
+- **R8** source_file и code_refs отсчитываются от кодовой базы своего компонента и могут выходить из неё через ../ (скрипты сборки, конфиги, CI-воркфлоу репозитория), но никогда за корень проекта: абсолютный путь или путь, ведущий за корень проекта, отмечается (code_path_outside_project, ошибка)
 
 **Критерии приёмки**
 
@@ -1257,6 +1607,7 @@ Design-level checks: architecture (calls vs dependsOn, cycles), events, object u
 - **A2** (покрывает R2, R4): Completeness and code-link checks report agreed / implemented gaps [EN]
 - **A3** (покрывает R3, R5): Lifecycle checks report drafts, deprecated and removed references [EN]
 - **A4** (покрывает R6, R7): **Дано** the same model [EN]; **Когда** checks run in advisory, strict, with an override and off [EN]; **Тогда** severities follow the mode, an advisory plan is not rejected, a strict one is [EN]
+- **A5** (покрывает R8): code_ref ../scripts/x.mjs реализованной фичи находится; source_file /etc/x, code_ref ../../../../outside.ts и абсолютный путь Windows отмечаются как code_path_outside_project
 
 **Решения**
 
@@ -1265,11 +1616,13 @@ Design-level checks: architecture (calls vs dependsOn, cycles), events, object u
 
 #### Find duplicates before creating [EN] (`validation.duplicates.find`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
 
 Finds entries with the same or a similar name or id. [EN]
 
 **Участники:** ИИ-агент
+
+**Служит целям:** G1 Ошибки видны сразу
 
 **Требования**
 
@@ -1281,22 +1634,28 @@ Finds entries with the same or a similar name or id. [EN]
 
 #### Поиск несвязанных фич и непрочитанных объектов (`validation.link.check`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
 
 Проверки проектирования, которые находят пробелы в связях каталога: фичу, которую ничто не связывает с остальным продуктом, и сущность, которую пишут, но не читают.
 
 **Участники:** Владелец продукта, ИИ-агент
+
+**Служит целям:** G1 Ошибки видны сразу
 
 **Требования**
 
 - **R1** Фича без вызовов (в обе стороны), шагов workflow, этапов потока, событий, общих с другой фичей, workflow, системой, компонентом или потоком, и без объектов, общих с другой фичей, получает feature_unlinked (уровень warning)
 - **R2** Сущность, которую фичи пишут, но ни одна не читает и ни один читаемый объект не содержит в поле, получает object_never_read (уровень warning)
 - **R3** Фича, которая хранит собственное состояние, указывает и запись, и чтение объекта, и тогда не получает замечания *(желательно)*
+- **R4** unknown_goal (ошибка; в мягком режиме — предупреждение): фича или поток ссылается на цель, которой нет в контексте продукта
+- **R5** feature_without_goal / stream_without_goal (предупреждение; в мягком режиме — замечание): фича или поток не служит ни одной цели; фича в этапе потока учитывает цели потока; пока у продукта нет целей, ничего не сообщается
 
 **Критерии приёмки**
 
 - **A1** (покрывает R1): Изолированная фича получает замечание; фича, связанная только общим объектом, событием системы или этапом потока, — нет
 - **A2** (покрывает R2, R3): Сущность, которую пишут и не читают, получает замечание; та, что читает её же писатель или содержит читаемый объект, — нет
+- **A3** (покрывает R4): Фича с goals: [G9] в продукте с целями G1 и G2 получает unknown_goal
+- **A4** (покрывает R5): Фича без целей отмечается, та же фича в этапе потока с G1 — нет, а продукт без целей не отмечает ничего
 
 **Решения**
 
@@ -1306,11 +1665,13 @@ Finds entries with the same or a similar name or id. [EN]
 
 #### Validate the catalog [EN] (`validation.model.validate`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32)
 
 Checks the whole model: schemas, ids, references, field types, duplicates, spec items. One implementation for the UI, MCP and CLI. [EN]
 
 **Участники:** ИИ-агент, CI, Владелец продукта
+
+**Служит целям:** G1 Ошибки видны сразу
 
 **Требования**
 
@@ -1331,11 +1692,13 @@ Checks the whole model: schemas, ids, references, field types, duplicates, spec 
 
 #### Check a plan before writing [EN] (`validation.plan.check`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
 
 Applies proposed upserts and deletes to a copy of the model and reports only the errors the plan introduces. [EN]
 
 **Участники:** ИИ-агент
+
+**Служит целям:** G1 Ошибки видны сразу, G4 Агенты меняют каталог безопасно
 
 **Требования**
 
@@ -1352,9 +1715,11 @@ Applies proposed upserts and deletes to a copy of the model and reports only the
 
 #### Reject saves that break the model [EN] (`validation.save.guard`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
 
 Every save (UI, MCP) is checked before and after the change; it is rejected only if it adds an error. [EN]
+
+**Служит целям:** G1 Ошибки видны сразу, G4 Агенты меняют каталог безопасно
 
 **Требования**
 
@@ -1371,46 +1736,90 @@ Every save (UI, MCP) is checked before and after the change; it is rejected only
 
 ```mermaid
 flowchart TB
-  n1("Edit the app settings [EN]")
-  n2("Построение данных схемы")
-  n3("Схема каталога в режимах")
-  n4("Проблемы каталога")
-  n5("Несвязанные фичи")
-  n6("Generate OpenAPI specs [EN]")
-  n7("List interface operations [EN]")
-  n8("Log agent actions [EN]")
-  n9("Reach the app remotely through the relay [EN]")
-  n10("Serve MCP to local agents [EN]")
-  n11("Изменение проектов, сервисов и библиотек")
-  n12("Import services and libraries on first open [EN]")
-  n13("Link code to features [EN]")
-  n14[("Business object [EN] (21)")]
-  n15[("Изменение (7)")]
-  n16[("Feature [EN] (25)")]
-  n17[("Project [EN] (14)")]
-  n18[("Поток (18)")]
-  n19[("Workflow [EN] (20)")]
-  n20[("Action log entry [EN]")]
-  n21[("Code link [EN]")]
-  n22[("Component [EN]")]
-  n23[("Interface operation [EN]")]
-  n24[("MCP settings [EN]")]
-  n25[("Validation issue [EN]")]
-  n20 -.-> n1
-  n21 -.-> n13
-  n22 -.-> n6
-  n23 -.-> n7
-  n24 -.-> n9
-  n24 -.-> n10
-  n25 -.-> n2
-  n25 -.-> n3
-  n25 -.-> n4
-  n25 -.-> n5
-  n1 ==> n24
-  n8 ==> n20
-  n11 ==> n22
-  n12 ==> n22
-  n13 ==> n21
+  n1("Восстанавливать состояние экранов")
+  n2("Edit the app settings [EN]")
+  n3("Построение данных схемы")
+  n4("Схема каталога в режимах")
+  n5("Проблемы каталога")
+  n6("Несвязанные фичи")
+  n7("Generate OpenAPI specs [EN]")
+  n8("List interface operations [EN]")
+  n9("Log agent actions [EN]")
+  n10("Reach the app remotely through the relay [EN]")
+  n11("Serve MCP to local agents [EN]")
+  n12("Изменение проектов, сервисов и библиотек")
+  n13("Import services and libraries on first open [EN]")
+  n14("Деление схем на обзор и подробные")
+  n15("Проверка готовности документа")
+  n16("Сборка документа из блоков")
+  n17("Настройка документов, сторон и брендов")
+  n18("Экспорт документа в PDF и HTML")
+  n19("Вёрстка документа для печати")
+  n20("Просмотр документа")
+  n21("Проверка актуальности записанного ТЗ")
+  n22("Профили документов")
+  n23("Выбор скоупа ТЗ")
+  n24("Link code to features [EN]")
+  n25[("Business object [EN] (26)")]
+  n26[("Изменение (12)")]
+  n27[("Документ (8)")]
+  n28[("Feature [EN] (30)")]
+  n29[("Project [EN] (19)")]
+  n30[("Поток (22)")]
+  n31[("Workflow [EN] (24)")]
+  n32[("Action log entry [EN]")]
+  n33[("Бренд")]
+  n34[("Code link [EN]")]
+  n35[("Component [EN]")]
+  n36[("Блок документа")]
+  n37[("Замечание к документу")]
+  n38[("Interface operation [EN]")]
+  n39[("MCP settings [EN]")]
+  n40[("Сторона")]
+  n41[("Скоуп ТЗ")]
+  n42[("Состояние экрана")]
+  n43[("Validation issue [EN]")]
+  n32 -.-> n2
+  n33 -.-> n16
+  n33 -.-> n19
+  n34 -.-> n24
+  n35 -.-> n7
+  n36 -.-> n14
+  n36 -.-> n15
+  n36 -.-> n16
+  n36 -.-> n18
+  n36 -.-> n19
+  n36 -.-> n20
+  n37 -.-> n15
+  n37 -.-> n18
+  n37 -.-> n19
+  n37 -.-> n20
+  n38 -.-> n8
+  n39 -.-> n10
+  n39 -.-> n11
+  n40 -.-> n15
+  n40 -.-> n16
+  n41 -.-> n15
+  n41 -.-> n17
+  n41 -.-> n21
+  n41 -.-> n22
+  n42 -.-> n1
+  n43 -.-> n3
+  n43 -.-> n4
+  n43 -.-> n5
+  n43 -.-> n6
+  n43 -.-> n15
+  n1 ==> n42
+  n2 ==> n39
+  n9 ==> n32
+  n12 ==> n35
+  n13 ==> n35
+  n17 ==> n33
+  n17 ==> n40
+  n23 ==> n41
+  n24 ==> n34
+  classDef draft stroke-dasharray: 4 3
+  class n14,n15,n16,n17,n18,n19,n20,n22,n27,n33,n36,n37,n40 draft
 ```
 
 *Толстая стрелка: фича пишет объект · пунктирная: фича его читает · (n): объект, который используют n фич, свёрнут*
@@ -1430,6 +1839,24 @@ One MCP tool call recorded in the action log [EN]
 | caller | `enum<local\|relay>` |  |
 
 **Используется в:** Edit the app settings [EN] (чтение), Log agent actions [EN] (запись)
+
+### Бренд (`brand`)
+
+*черновик* · хранимая сущность · Компонент: Core package · добавлено 2026-11-30 12:16 UTC
+
+Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+Внешний вид документов: содержание документа от него не зависит
+
+| Поле | Тип | Описание |
+| --- | --- | --- |
+| id | `string` | a-z, 0-9, _ |
+| logo | `string?` | Файл PNG, JPEG или SVG внутри проекта |
+| accent | `string?` | Акцентный цвет, #rrggbb |
+| font | `string?` | sans или serif: шрифты из поставки приложения |
+| footer | `string?` | Текст нижнего колонтитула, переводится |
+
+**Используется в:** Сборка документа из блоков (чтение), Настройка документов, сторон и брендов (запись), Вёрстка документа для печати (чтение)
 
 ### Business object [EN] (`business_object`)
 
@@ -1452,7 +1879,7 @@ A data entity of the product: business-objects/<id>.yml [EN]
 | created | `datetime?` | when the entry was added (set by the storage) [EN] |
 | updated | `datetime?` | when its content last changed (set by the storage) [EN] |
 
-**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), Показ дат добавления и изменения (чтение), Простановка дат добавления и изменения (запись), События и потоки (чтение), Create and edit a business object [EN] (запись), Перевод содержимого каталога (запись), Несвязанные фичи (чтение), Read the catalog through MCP [EN] (чтение), Работа с изменениями через MCP (чтение), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), Import business objects from Prisma [EN] (запись), Проверка изменений (чтение), Show what a change affects [EN] (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Validate the catalog [EN] (чтение)
+**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), Показ дат добавления и изменения (чтение), Простановка дат добавления и изменения (запись), События и потоки (чтение), Create and edit a business object [EN] (запись), Перевод содержимого каталога (запись), Несвязанные фичи (чтение), Read the catalog through MCP [EN] (чтение), Работа с изменениями через MCP (чтение), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), Деление схем на обзор и подробные (чтение), Сборка документа из блоков (чтение), Проверка актуальности записанного ТЗ (чтение), Выбор скоупа ТЗ (чтение), Собрать рабочий пакет изменения или фичи (чтение), Import business objects from Prisma [EN] (запись), Проверка изменений (чтение), Show what a change affects [EN] (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Validate the catalog [EN] (чтение)
 
 ### Field [EN] (`business_object.field`)
 
@@ -1487,7 +1914,7 @@ A field of a business object [EN]
 | created | `datetime?` | when the entry was added (set by the storage) [EN] |
 | updated | `datetime?` | when its content last changed (set by the storage) [EN] |
 
-**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (запись), Просмотр и согласование изменения (запись), Простановка дат добавления и изменения (запись), Работа с изменениями через MCP (запись), Изменения в ТЗ (чтение), Проверка изменений (чтение)
+**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (запись), Просмотр и согласование изменения (запись), Простановка дат добавления и изменения (запись), Работа с изменениями через MCP (запись), Изменения в ТЗ (чтение), Проверка готовности документа (чтение), Сборка документа из блоков (чтение), Проверка актуальности записанного ТЗ (чтение), Профили документов (чтение), Выбор скоупа ТЗ (чтение), Проверка изменений (чтение)
 
 ### Изменяемая запись (`change.entry`)
 
@@ -1541,11 +1968,142 @@ A service or library of a project; <catalog>/service.pc.yml or library.pc.yml [E
 
 **Используется в:** Generate OpenAPI specs [EN] (чтение), Изменение проектов, сервисов и библиотек (запись), Import services and libraries on first open [EN] (запись)
 
+### Документ (`document`)
+
+*черновик* · хранимая сущность · Компонент: Core package · добавлено 2026-11-30 12:16 UTC
+
+Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+Именованный документ проекта: профиль и отличия от него
+
+| Поле | Тип | Описание |
+| --- | --- | --- |
+| id | `string` | a-z, 0-9, - |
+| name | `string` | Название на обложке, переводится |
+| profile | `string` | review, contract или overview |
+| language | `string` | Один из языков проекта |
+| scope | `scope?` — Скоуп ТЗ | id сохранённого скоупа; если не задан, весь проект |
+| parties | `document.party_ref[]` — Сторона в документе | Стороны с ролями |
+| brand | `brand?` — Бренд | id бренда; если не задан, нейтральное оформление |
+| page | `document.page?` — Настройки страницы | Отличия от страницы профиля |
+| diagrams | `document.diagrams?` — Настройки печати схем | Отличия от настроек схем профиля |
+| sections | `json?` | Включённые и выключенные необязательные разделы |
+| texts | `document.text[]` — Собственный текст | Собственные тексты документа |
+| number | `string?` | Номер документа |
+| version | `string?` | Версия, о которой договорились люди |
+| date | `date?` | Дата документа: задаёт человек, это не время экспорта |
+| basis | `string?` | Договор, к которому относится документ, переводится |
+| revisions | `json?` | Версия, дата и суть прежних версий |
+
+**Используется в:** Деление схем на обзор и подробные (чтение), Проверка готовности документа (чтение), Сборка документа из блоков (чтение), Настройка документов, сторон и брендов (запись), Экспорт документа в PDF и HTML (чтение), Вёрстка документа для печати (чтение), Просмотр документа (чтение), Профили документов (чтение)
+
+### Блок документа (`document.block`)
+
+*черновик* · вычисляемый (не хранится) · Компонент: Core package · добавлено 2026-11-30 12:16 UTC
+
+**Вычисляется в:** Сборка документа из блоков (`spec.document.compose`)
+
+Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+Универсальный блок документа: содержание и допустимое размещение, без координат на странице
+
+| Поле | Тип | Описание |
+| --- | --- | --- |
+| type | `string` | cover, parties, control, contents, heading, text, meta, items, table, diagram, screen, callout, signatures |
+| placement | `string` | flow (в колонке), wide (на всю ширину) или auto (решает измерение) |
+| anchor | `string?` | Стабильный id для ссылок |
+| keep | `json?` | Не разрывать, не отрывать от следующего блока |
+| content | `json` | Данные блока, зависят от типа |
+
+**Используется в:** Деление схем на обзор и подробные (чтение), Проверка готовности документа (чтение), Сборка документа из блоков (чтение), Экспорт документа в PDF и HTML (чтение), Вёрстка документа для печати (чтение), Просмотр документа (чтение)
+
+### Настройки печати схем (`document.diagrams`)
+
+*черновик* · объект-значение (часть других объектов, отдельно не хранится) · Компонент: Core package · добавлено 2026-11-30 12:16 UTC
+
+Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+Какие схемы есть в документе и на чём они печатаются. Для документов Letter вместо A4, A3, A2 и A1 используются Letter, Tabloid, ANSI C и ANSI D
+
+| Поле | Тип | Описание |
+| --- | --- | --- |
+| overview | `string` | scopes, goals, both или none |
+| details | `string[]` | Виды подробных схем: stream, workflow, links, data |
+| place | `string` | appendix или inline (в тексте, если схему там можно прочитать, иначе в приложении) |
+| overviewSheet | `string` | auto или один формат от A4 до A1 |
+| detailSheet | `string` | auto или один формат от A4 до A1 |
+| orientation | `string` | auto, landscape или portrait |
+| maxSheet | `string` | Наибольший формат для auto, по умолчанию A1 |
+| files | `string` | one — один PDF, by_size — отдельный PDF на каждый формат страниц |
+
+### Замечание к документу (`document.issue`)
+
+*черновик* · вычисляемый (не хранится) · Компонент: Core package · добавлено 2026-11-30 12:16 UTC
+
+**Вычисляется в:** Проверка готовности документа (`spec.document.check`), Вёрстка документа для печати (`spec.document.layout`)
+
+Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+Что мешает считать документ готовым или требует внимания
+
+| Поле | Тип | Описание |
+| --- | --- | --- |
+| code | `string` | например, party_missing, diagram_small |
+| severity | `string` | blocker или warning |
+| target | `string?` | Запись, настройка или блок |
+| message | `string` | Что не так и как исправить |
+
+**Используется в:** Проверка готовности документа (чтение), Экспорт документа в PDF и HTML (чтение), Вёрстка документа для печати (чтение), Просмотр документа (чтение)
+
+### Настройки страницы (`document.page`)
+
+*черновик* · объект-значение (часть других объектов, отдельно не хранится) · Компонент: Core package · добавлено 2026-11-30 12:16 UTC
+
+Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+Страница документа
+
+| Поле | Тип | Описание |
+| --- | --- | --- |
+| size | `string` | A4 или Letter |
+| orientation | `string` | landscape или portrait |
+| columns | `int` | 1 или 2 колонки текста |
+| bindingMm | `int` | Дополнительное поле под подшивку, 0–30 |
+
+### Сторона в документе (`document.party_ref`)
+
+*черновик* · объект-значение (часть других объектов, отдельно не хранится) · Компонент: Core package · добавлено 2026-11-30 12:16 UTC
+
+Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+Сторона и её роль в одном документе
+
+| Поле | Тип | Описание |
+| --- | --- | --- |
+| party | `party` — Сторона | id стороны |
+| role | `string` | customer, contractor или other |
+| label | `string?` | Своё название роли, переводится (например, «Лицензиат») |
+
+### Собственный текст (`document.text`)
+
+*черновик* · объект-значение (часть других объектов, отдельно не хранится) · Компонент: Core package · добавлено 2026-11-30 12:16 UTC
+
+Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+Текст, который люди добавляют в заданное место документа
+
+| Поле | Тип | Описание |
+| --- | --- | --- |
+| id | `string` | a-z, 0-9, _ |
+| place | `string` | intro, before_acceptance или before_signatures |
+| title | `string` | Переводится |
+| body | `text` | Markdown без HTML, переводится |
+
 ### Feature [EN] (`feature`)
 
-*реализовано* · хранимая сущность · Компонент: Core package
+*реализовано* · хранимая сущность · Компонент: Core package · добавлено 2026-11-30 06:03 UTC
 
-Задачи: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+Задачи: [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
 
 A business capability: features/<context>/<entity>.<action>.yml [EN]
 
@@ -1565,13 +2123,14 @@ A business capability: features/<context>/<entity>.<action>.yml [EN]
 | decisions | `feature.decision[]` — Decision [EN] |  |
 | open_questions | `feature.question[]` — Open question [EN] |  |
 | code_refs | `feature.code_ref[]` — Code place [EN] | component, file, symbol, role [EN] |
+| goals | `project.goal[]` — Goal [EN] | Цели, которым служит запись |
 | tickets | `string[]` |  |
 | screens | `feature.screen[]` — Screen [EN] | screenshots for the spec [EN] |
 | i18n | `translation[]` — Перевод |  |
 | created | `datetime?` | when the entry was added (set by the storage) [EN] |
 | updated | `datetime?` | when its content last changed (set by the storage) [EN] |
 
-**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), Показ дат добавления и изменения (чтение), Простановка дат добавления и изменения (запись), Создание и изменение фичи (запись), События и потоки (чтение), Вызовы и workflow (чтение), Матрица «сущность × действие» (чтение), Create and edit a stream [EN] (чтение), Перевод содержимого каталога (запись), Несвязанные фичи (чтение), Read the catalog through MCP [EN] (чтение), Работа с изменениями через MCP (чтение), Move functions/ folders to features/ [EN] (запись), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), Link code to features [EN] (запись), Проверка изменений (чтение), Show what a change affects [EN] (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Validate the catalog [EN] (чтение)
+**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), Показ дат добавления и изменения (чтение), Простановка дат добавления и изменения (запись), Создание и изменение фичи (запись), События и потоки (чтение), Вызовы и workflow (чтение), Матрица «сущность × действие» (чтение), Create and edit a stream [EN] (чтение), Перевод содержимого каталога (запись), Несвязанные фичи (чтение), Read the catalog through MCP [EN] (чтение), Работа с изменениями через MCP (чтение), Move functions/ folders to features/ [EN] (запись), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), Деление схем на обзор и подробные (чтение), Сборка документа из блоков (чтение), Проверка актуальности записанного ТЗ (чтение), Выбор скоупа ТЗ (чтение), Собрать рабочий пакет изменения или фичи (чтение), Link code to features [EN] (запись), Проверка изменений (чтение), Show what a change affects [EN] (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Validate the catalog [EN] (чтение)
 
 ### Acceptance criterion [EN] (`feature.acceptance`)
 
@@ -1712,9 +2271,44 @@ settings.json in the app data folder [EN]
 
 **Используется в:** Edit the app settings [EN] (запись), Reach the app remotely through the relay [EN] (чтение), Serve MCP to local agents [EN] (чтение)
 
+### Сторона (`party`)
+
+*черновик* · хранимая сущность · Компонент: Core package · добавлено 2026-11-30 12:16 UTC
+
+Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+Организация или человек, для кого или кем делаются документы; своей роли у неё нет, роль задаёт документ
+
+| Поле | Тип | Описание |
+| --- | --- | --- |
+| id | `string` | a-z, 0-9, _ |
+| name | `string` | Полное юридическое название, переводится |
+| shortName | `string?` | Короткое название для колонтитулов |
+| details | `json?` | Упорядоченные пары «подпись — значение» (ИНН, адрес, банк, почта): без полей одной страны |
+| signatory | `party.signatory?` — Подписант | Кто подписывает |
+| logo | `string?` | Файл PNG, JPEG или SVG внутри проекта |
+
+**Используется в:** Проверка готовности документа (чтение), Сборка документа из блоков (чтение), Настройка документов, сторон и брендов (запись)
+
+### Подписант (`party.signatory`)
+
+*черновик* · объект-значение (часть других объектов, отдельно не хранится) · Компонент: Core package · добавлено 2026-11-30 12:16 UTC
+
+Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+Человек, который подписывает от имени стороны
+
+| Поле | Тип | Описание |
+| --- | --- | --- |
+| name | `string` | Полное имя |
+| position | `string?` | Должность, переводится |
+| basis | `string?` | Основание полномочий, переводится |
+
 ### Project [EN] (`project`)
 
 *реализовано* · хранимая сущность · Компонент: Core package
+
+*Ожидающее изменение: [PRODUCTCREATOR-19-gate](#productcreator-19-gate-лимиты-go-и-no-go-для-рабочих-пакетов-и-их-частей)*
 
 A repository opened in Product Creator; product-creator.yml at its root [EN]
 
@@ -1734,7 +2328,7 @@ A repository opened in Product Creator; product-creator.yml at its root [EN]
 | tracker | `json?` | issueUrl with {id} [EN] |
 | i18n | `translation[]` — Перевод |  |
 
-**Используется в:** Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), События и потоки (чтение), Create and edit a stream [EN] (чтение), Перевод содержимого каталога (запись), Изменение проектов, сервисов и библиотек (запись), Изменение контекста продукта (запись), Import services and libraries on first open [EN] (запись), Open projects [EN] (чтение), Generate the agent spec bundle [EN] (чтение), Схемы в ТЗ (чтение), ТЗ для людей (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение)
+**Используется в:** Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), События и потоки (чтение), Create and edit a stream [EN] (чтение), Перевод содержимого каталога (запись), Изменение проектов, сервисов и библиотек (запись), Изменение контекста продукта (запись), Import services and libraries on first open [EN] (запись), Open projects [EN] (чтение), Generate the agent spec bundle [EN] (чтение), Схемы в ТЗ (чтение), Деление схем на обзор и подробные (чтение), Сборка документа из блоков (чтение), Настройка документов, сторон и брендов (чтение), ТЗ для людей (чтение), Проверка актуальности записанного ТЗ (чтение), Выбор скоупа ТЗ (запись), Поиск несвязанных фич и непрочитанных объектов (чтение)
 
 ### Actor [EN] (`project.actor`)
 
@@ -1761,14 +2355,18 @@ A word of the product and what it means [EN]
 
 ### Goal [EN] (`project.goal`)
 
-*реализовано* · объект-значение (часть других объектов, отдельно не хранится) · Компонент: Core package
+*реализовано* · объект-значение (часть других объектов, отдельно не хранится) · Компонент: Core package · добавлено 2026-11-30 06:03 UTC
 
-A goal of the product [EN]
+Задачи: [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46)
+
+Цель продукта: для чего он нужен; фичи и потоки называют цели, которым служат
 
 | Поле | Тип | Описание |
 | --- | --- | --- |
 | id | `string` | G1, … [EN] |
-| text | `text` |  |
+| name | `string` |  |
+| description | `text?` |  |
+| text *(устарело, используйте name)* | `text?` | Прежний формат: читается как название |
 
 ### Внешняя система (`project.system`)
 
@@ -1784,11 +2382,47 @@ A goal of the product [EN]
 | emits | `string[]` |  |
 | consumes | `string[]` |  |
 
+### Скоуп ТЗ (`scope`)
+
+*реализовано* · хранимая сущность · Компонент: Core package · добавлено 2026-11-30 12:16 UTC
+
+Задачи: [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+Сохранённая часть продукта для ТЗ и документов, хранится в spec.scopes файла product-creator.yml. Внутри фильтра достаточно одного значения, а совпасть должны все фильтры
+
+| Поле | Тип | Описание |
+| --- | --- | --- |
+| id | `string` | a-z, 0-9, - |
+| name | `string` | Переводится |
+| components | `string[]` | slug компонентов |
+| tickets | `string[]` | Ключи задач |
+| lifecycles | `string[]` | draft, approved, implemented, deprecated |
+| features | `string[]` | id фич |
+
+**Используется в:** Проверка готовности документа (чтение), Настройка документов, сторон и брендов (чтение), Проверка актуальности записанного ТЗ (чтение), Профили документов (чтение), Выбор скоупа ТЗ (запись)
+
+### Состояние экрана (`screen_state`)
+
+*реализовано* · хранимая сущность · Компонент: Desktop app (Electron) · добавлено 2026-11-30 05:41 UTC · изменено 2026-11-30 07:36 UTC
+
+Задачи: [PRODUCTCREATOR-50](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-50)
+
+screen-state.json в папке данных приложения: настройки вида каждого экрана по проекту, никогда в папке проекта
+
+| Поле | Тип | Описание |
+| --- | --- | --- |
+| project | `string` | Ключ открытых проектов: id проекта или id нескольких открытых проектов |
+| screen | `string` | Ключ экрана: путь страницы в таблице страниц (/features, /graph) |
+| state | `json` | Фильтры, поиск, сортировка, вкладки, выбранный компонент; для схемы — режим, фильтры, раскрытые потоки, масштаб и положение |
+| usedAt | `datetime` | Когда проект открывался последний раз; состояние проектов, не открывавшихся 90 дней, удаляется |
+
+**Используется в:** Восстанавливать состояние экранов (чтение), Восстанавливать состояние экранов (запись)
+
 ### Поток (`stream`)
 
-*реализовано* · хранимая сущность · Компонент: Core package
+*реализовано* · хранимая сущность · Компонент: Core package · добавлено 2026-11-30 06:03 UTC
 
-Задачи: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+Задачи: [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
 
 Поток ценности от стартового события до результата, по этапам: streams/<context>.<name>.yml
 
@@ -1802,12 +2436,13 @@ A goal of the product [EN]
 | owner | `string?` |  |
 | kpis | `stream.kpi[]` — KPI потока |  |
 | stages | `stream.stage[]` — Этап потока |  |
+| goals | `project.goal[]` — Goal [EN] | Цели, которым служит запись |
 | tickets | `string[]` |  |
 | i18n | `translation[]` — Перевод |  |
 | created | `datetime?` | when the entry was added (set by the storage) [EN] |
 | updated | `datetime?` | when its content last changed (set by the storage) [EN] |
 
-**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), Показ дат добавления и изменения (чтение), Простановка дат добавления и изменения (запись), События и потоки (чтение), Create and edit a stream [EN] (запись), Перевод содержимого каталога (запись), Работа с изменениями через MCP (чтение), Generate the agent spec bundle [EN] (чтение), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), ТЗ для людей (чтение), Проверка изменений (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение)
+**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), Показ дат добавления и изменения (чтение), Простановка дат добавления и изменения (запись), События и потоки (чтение), Create and edit a stream [EN] (запись), Перевод содержимого каталога (запись), Работа с изменениями через MCP (чтение), Generate the agent spec bundle [EN] (чтение), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), Деление схем на обзор и подробные (чтение), Сборка документа из блоков (чтение), ТЗ для людей (чтение), Проверка актуальности записанного ТЗ (чтение), Выбор скоупа ТЗ (чтение), Проверка изменений (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение)
 
 ### KPI потока (`stream.kpi`)
 
@@ -1869,7 +2504,28 @@ A problem of the model found by validation (not stored; computed) [EN]
 | file | `string?` |  |
 | component | `component?` — Component [EN] |  |
 
-**Используется в:** Построение данных схемы (чтение), Схема каталога в режимах (чтение), Проблемы каталога (чтение), Несвязанные фичи (чтение)
+**Используется в:** Построение данных схемы (чтение), Схема каталога в режимах (чтение), Проблемы каталога (чтение), Несвязанные фичи (чтение), Проверка готовности документа (чтение)
+
+### Рабочий пакет (`work_package`)
+
+*реализовано* · вычисляемый (не хранится) · Компонент: Core package · добавлено 2026-11-30 06:05 UTC · изменено 2026-11-30 06:29 UTC
+
+*Ожидающее изменение: [PRODUCTCREATOR-19-complete](#productcreator-19-complete-ничего-не-обрезается-полные-рабочие-пакеты-и-полные-различия-change)*
+
+**Вычисляется в:** Собрать рабочий пакет изменения или фичи (`spec.work_package.build`)
+
+Задачи: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61)
+
+То, что нужно агенту, чтобы сделать изменение или фичу, и ничего больше: новые и изменённые требования и критерии приёмки с verify, затронутый контекст, чек-лист
+
+| Поле | Тип | Описание |
+| --- | --- | --- |
+| target | `string` | Id изменения или фичи |
+| entries | `json` | По каждой записи: что добавлено, изменено и удалено (требования, критерии, поля со старыми и новыми значениями); без полных версий |
+| context | `json` | Объекты с полями, вызовы, места в коде (source_file, code_refs с путями компонентов), цели с названиями, тикеты |
+| checklist | `json` | Все критерии приёмки пакета с командой verify |
+| issues | `json` | Проблемы изменения и его записей |
+| bytes | `int` | Размер; сверх бюджета пакет называет записи, которые читать отдельно |
 
 ### Workflow [EN] (`workflow`)
 
@@ -1892,7 +2548,7 @@ An ordered sequence of features: workflows/<key>.yml [EN]
 | created | `datetime?` | when the entry was added (set by the storage) [EN] |
 | updated | `datetime?` | when its content last changed (set by the storage) [EN] |
 
-**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), Показ дат добавления и изменения (чтение), Простановка дат добавления и изменения (запись), События и потоки (чтение), Create and edit a stream [EN] (чтение), Перевод содержимого каталога (запись), Создание и изменение процесса (запись), Read the catalog through MCP [EN] (чтение), Работа с изменениями через MCP (чтение), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), Проверка изменений (чтение), Show what a change affects [EN] (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Validate the catalog [EN] (чтение)
+**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), Показ дат добавления и изменения (чтение), Простановка дат добавления и изменения (запись), События и потоки (чтение), Create and edit a stream [EN] (чтение), Перевод содержимого каталога (запись), Создание и изменение процесса (запись), Read the catalog through MCP [EN] (чтение), Работа с изменениями через MCP (чтение), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), Деление схем на обзор и подробные (чтение), Сборка документа из блоков (чтение), Проверка актуальности записанного ТЗ (чтение), Выбор скоупа ТЗ (чтение), Проверка изменений (чтение), Show what a change affects [EN] (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Validate the catalog [EN] (чтение)
 
 ## 4. Процессы
 
@@ -1945,9 +2601,11 @@ Design checks pass, then the agent bundle and the human spec are generated. [EN]
 
 ### От ошибки до исправленного релиза (`app.error_lifecycle`)
 
-*реализовано* · Компонент: Desktop app (Electron) · Задачи: [PRODUCTCREATOR-26](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-26](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26)
 
 **Цель:** Ошибки пользователей находятся и исправляются без их участия
+
+**Служит целям:** G5 С каталогом удобно работать в приложении без агента
 
 От необработанной ошибки на машине пользователя до установленного на этой машине релиза с исправлением.
 
@@ -2004,9 +2662,11 @@ flowchart TB
 
 ### Жизнь изменения каталога (`catalog.change_lifecycle`)
 
-*реализовано* · Компонент: Core package · Задачи: [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47), [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47), [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44)
 
 **Цель:** Каждое изменение продукта планируется, согласуется и проверяется до того, как его делают, а его ТЗ выпускается вместе с кодом
+
+**Служит целям:** G4 Агенты меняют каталог безопасно
 
 От задачи в трекере до выпущенного ТЗ: агент планирует изменение, владелец продукта его согласует, его делают и реализуют в каталоге, а релиз публикует ТЗ вместе с кодом.
 
@@ -2062,6 +2722,406 @@ flowchart TB
   n10 -.- n14
 ```
 
-## 6. Проблемы
+## 6. Изменения
+
+*Запланированные изменения существующих и новых записей: разделы выше показывают текущее состояние, пока изменение не реализовано.*
+
+### PRODUCTCREATOR-19-complete: Ничего не обрезается: полные рабочие пакеты и полные различия change
+
+*черновик* · Компонент: Core package · добавлено 2026-11-30 11:02 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+Первый из двух changes по наблюдениям из PRODUCTCREATOR-19 и 38. Передать после реализации change PRODUCTCREATOR-19. Обновить руководства.
+
+**Фича Собрать рабочий пакет изменения или фичи** (`spec.work_package.build`) — изменяется
+
+- Добавлено: `tickets` **PRODUCTCREATOR-19**
+- Добавлено: `tickets` **PRODUCTCREATOR-38**
+- Добавлено: `requirements` **R8** Перед выдачей пакета его записи восстанавливаются из него и текущих записей и сравниваются с запланированными (для фичи — её запись с запланированной). Любое о…
+- Добавлено: `requirements` **R9** get_work_package, /api/work-package и промпт implement возвращают пакет в JSON без отступов, bytes — размер именно этого текста. Файлы ТЗ остаются с отступами
+- Добавлено: `acceptance` **A7** Каждая запись каждого change этого репозитория и сгенерированная со всеми свойствами схемы каждого вида (новая, изменённая, переставленная, с удалёнными значен…
+- Добавлено: `acceptance` **A8** Все три способа возвращают одинаковый текст без отступов с теми же значениями; его размер в UTF-8 равен bytes
+- Добавлено: `decisions` **D1** Слишком большой объём останавливает работу, но никогда не обрезается
+- Изменено: `requirements` **R5**: Пакет укладывается в бюджет фрагмента пакета для агента; если нет — сообщает об этом и называет записи, которые читать отдельно через get_catalog_entry → Пакет всегда полный: ничего не обрезается, не сокращается, не пересказывается и не пропускается из-за размера, readSeparately больше нет. Новая запись дана цел…
+- Изменено: `acceptance` **A4**: Пакет сверх бюджета отмечен и называет записи, которые читать отдельно → В пакете, намного превышающем любой размер, с длинными текстами, переносами строк, вложенными этапами и полями и переставленными шагами процесса все значения н…
+
+**Фича Просмотр и согласование изменения** (`catalog.change.review`) — изменяется
+
+- Добавлено: `requirements` **R7** Страница change показывает полное прежнее и новое значение всего, что меняется, включая вложенные свойства и порядок. Длинное значение может быть свёрнуто, но …
+- Добавлено: `acceptance` **A6** Описание на 5000 символов, вложенный этап и переставленные шаги видны на странице change целиком
+- Добавлено: `tickets` **PRODUCTCREATOR-19**
+- Добавлено: `tickets` **PRODUCTCREATOR-38**
+
+**Фича Изменения в ТЗ** (`spec.change.render`) — изменяется
+
+- Добавлено: `requirements` **R5** ТЗ для людей показывает каждое добавленное, удалённое и изменённое значение change целиком, с вложенными свойствами и порядком
+- Добавлено: `acceptance` **A3** На en и ru текст на 5000 символов, вложенный этап и переставленные шаги change показаны в ТЗ целиком
+- Добавлено: `tickets` **PRODUCTCREATOR-19**
+- Добавлено: `tickets` **PRODUCTCREATOR-38**
+
+**Бизнес-объект Рабочий пакет** (`work_package`) — изменяется
+
+- Добавлено: `tickets` **PRODUCTCREATOR-19**
+- Добавлено: `tickets` **PRODUCTCREATOR-38**
+- Изменено: `fields` **entries**: entries → entries
+- Изменено: `fields` **bytes**: bytes → bytes
+
+### PRODUCTCREATOR-19-gate: Лимиты go и no-go для рабочих пакетов и их частей
+
+*черновик* · Компонент: Core package · добавлено 2026-11-30 11:03 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+Второй из трёх changes, после PRODUCTCREATOR-19-complete. До утверждения планировщик добавит spec.bundle.generate (R7, R8, D2: для файлов карточек и changes действуют эти лимиты; тест бюджета падает только при block), сейчас она в PRODUCTCREATOR-19. Обновить руководства.
+
+**Фича Проверка размеров и решение go или no-go** (`spec.size.check`) — новая запись
+
+Измеряет рабочий пакет и его части. Решение — go, warn или no-go; при no-go передать работу нельзя.
+
+- `requirements` **R1** Размер — байты UTF-8 в JSON без отступов. Измеряются пакет; каждая запланированная запись (фича, бизнес-объект, процесс, поток) целиком, без переводов и дат хр…
+- `requirements` **R2** У каждого лимита есть warn и block. До warn включительно — go, выше — warn, выше block — no-go; решает худшая часть. По умолчанию warn / block: пакет 30000 / 2…
+- `requirements` **R3** В отчёте есть решение и каждая часть сверх лимита: что это, её размер, лимит и что разделить. package_incomplete — всегда no-go
+- `requirements` **R4** При no-go работу не передать никаким способом: промпт implement возвращает ошибку, а get_work_package, /api/work-package и файл change в ТЗ содержат только отч…
+- `requirements` **R5** validate_plan и apply_plan с change возвращают отчёт по всему запланированному change, такой же, как после записи; no-go не мешает записать черновик. Страница …
+- `requirements` **R6** limits в product-creator.yml меняет любое значение, для остальных действуют значения по умолчанию; править можно в форме проекта. Значения — целые положительны…
+- `acceptance` **A1** Для каждого лимита, вида и вложенного пункта значения на warn, на block и на единицу больше дают верные решение и отчёт, в том числе для кириллицы; небольшой п…
+- `acceptance` **A2** При no-go ни один способ получить работу по change или фиче не возвращает содержание плана; после повышения лимита в файле или уменьшения части все работают бе…
+- `acceptance` **A3** Отчёты validate_plan, apply_plan и записанного change совпадают, в том числе для небольшого плана в большой change; черновик с no-go записан; страница показыва…
+- `acceptance` **A4** Частичные настройки, все виды неверных значений и другие правки проекта работают по правилам; форма сохраняет лимит; get_project его показывает; update_project…
+- `decisions` **D1** Пороги block широкие, и меняют их только люди
+
+**Бизнес-объект Лимиты размера** (`project.limits`) — новая запись
+
+Лимиты рабочих пакетов и их частей, у каждого warn и block; если лимит не задан, действует значение по умолчанию
+
+- `fields` **package** json? — Пакет
+- `fields` **feature** json? — Фича
+- `fields` **business_object** json? — Бизнес-объект
+- `fields` **workflow** json? — Процесс
+- `fields` **stream** json? — Поток
+- `fields` **item** json? — Пункт
+- `fields` **criteria** json? — Число критериев
+
+**Бизнес-объект Отчёт о размерах** (`size_report`) — новая запись
+
+Размеры запланированного change или фичи относительно лимитов
+
+- `fields` **verdict** string — go, warn или no-go
+- `fields` **parts** json — Части сверх лимита: размер, лимит и совет
+- `fields` **bytes** int — Размер пакета
+
+**Бизнес-объект Project [EN]** (`project`) — изменяется
+
+- Добавлено: `fields` **limits** project.limits? — Лимиты размера рабочих пакетов и их частей
+- Добавлено: `tickets` **PRODUCTCREATOR-19**
+- Добавлено: `tickets` **PRODUCTCREATOR-38**
+
+### PRODUCTCREATOR-19-skill: Skill: go или no-go, подтверждение чтения брифа, проба плана
+
+*черновик* · Компонент: MCP server package · добавлено 2026-11-30 11:03 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+Последний из трёх changes, после PRODUCTCREATOR-19-gate. Обновить руководства.
+
+**Фича Дать агентам метод работы с Product Creator** (`mcp.skill.serve`) — изменяется
+
+- Добавлено: `tickets` **PRODUCTCREATOR-19**
+- Добавлено: `tickets` **PRODUCTCREATOR-38**
+- Добавлено: `requirements` **R10** Планировщик читает отчёт validate_plan и apply_plan. При warn он делит работу или сообщает владельцу до утверждения. При no-go делит её, не передаёт другим спо…
+- Добавлено: `requirements` **R11** В начале брифа указаны его размер, число записей и критериев и код, а в конце стоит строка с тем же кодом. Исполнитель читает его целиком, при необходимости по…
+- Добавлено: `requirements` **R12** До утверждения планировщик пробует план на копии проекта: каждую проверку, которую план добавляет или ужесточает (или ближайший аналог; сравнение вывода — ещё …
+- Добавлено: `acceptance` **A10** В части планировщика есть решения, запреты при no-go и проба до утверждения, в обоих вариантах (для чтения — без apply_plan)
+- Добавлено: `acceptance` **A11** Размер, числа и оба кода соответствуют брифу, код меняется при любом изменении содержания; бриф, обрезанный в любом месте, не проходит описанную в нём проверку…
+
+## 7. Черновики
+
+*Ещё не согласовано: эти фичи могут измениться.*
+
+### spec
+
+#### Деление схем на обзор и подробные (`spec.diagram.split`)
+
+*черновик* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+Вместо одной схемы всего продукта в документе есть обзор по скоупам или целям и подробные схемы потоков, процессов и скоупов. Фичи на обзоре ведут на схемы, где они показаны.
+
+**Участники:** Владелец продукта, Заказчик
+
+**Служит целям:** G2 Одна модель — два ТЗ
+
+**Требования**
+
+- **R1** Обзор по скоупам: блок на каждый контекст с id его фич (catalog.change.apply), каждая ровно один раз; между блоками стрелки с числом вызовов и событий
+- **R2** Обзор по целям: блок на каждую цель с её названием и id фич, которые служат ей напрямую или через поток. Фича нескольких целей есть в каждой из них; фичи без цели — в отдельном блоке; цель без фич остаётся и отмечена как пустая
+- **R3** У каждой фичи на обзоре указаны номера подробных схем, в которые она входит, и ссылка на первую из них: на её поток или процесс, а если их нет — на её скоуп. Если такой схемы в документе нет, ссылка ведёт на описание фичи; нерабочих ссылок не бывает
+- **R4** Подробные схемы: по одной на поток и на процесс, а на каждый скоуп — схема связей (вызовы и события; все его фичи, в том числе без связей) и схема данных (фичи, которые используют объекты, и сами объекты). Названия фич — на языке документа
+- **R5** Фича из другой части нарисована с пунктирной рамкой, своим id и номером своей схемы и ведёт на неё; фича вне скоупа документа отмечена как внешняя и ведёт в раздел «За пределами скоупа». На обзорах только фичи скоупа. С каждой подробной схемы есть ссылка обратно на обзор
+- **R6** Схема скоупа, где больше 30 узлов или 40 стрелок, делится по целым сущностям, а слишком большая сущность — по фичам; поток делится между этапами, процесс — между шагами. Части пронумерованы (1/2); каждая стрелка есть хотя бы на одной части, а стрелка между частями показана на обеих со ссылкой. Одна фича с соседями, один этап или один шаг дальше не делятся; если предел всё равно превышен, выводится предупреждение (diagram_dense)
+- **R7** Если вёрстка просит разделить схему, которая не помещается на лист, она делится по тем же правилам. Обзор, который не помещается, превращается в карту блоков с числом фич в каждом и по отдельному листу на каждый блок
+- **R8** Схемы нумеруются после всех делений: сначала обзоры, затем потоки, процессы и скоупы. При той же модели и настройках части и их порядок одинаковы
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R2): В тестовых данных каждая фича есть на обзоре по скоупам один раз; числа на стрелках равны числу вызовов и событий между скоупами; фичи двух целей, с целью от потока и без цели, а также пустая цель показаны по правилам
+- **A2** (покрывает R3, R4, R5): При любом наборе видов подробных схем у каждой ссылки с обзора, соседней фичи, фичи вне скоупа и обратно на обзор есть цель; если схемы связей включены, на них есть все фичи
+- **A3** (покрывает R6, R7): Скоупы, сущности, потоки и процессы на пределе и выше него делятся по правилам, все стрелки сохраняются; при повторных запросах части делятся до наименьших; обзор превращается в карту и по листу на блок
+- **A4** (покрывает R8): Две сборки совпадают; номера идут подряд и в нужном порядке, а все ссылки используют номера после деления
+
+**Решения**
+
+- **D1** Схемы скоупов охватывают то, чего нет в потоках и процессах — В этом репозитории в потоки и процессы входят только 18 фич из 54: без схем скоупов две трети обзора никуда бы не вели (2026-11-30)
+- **D2** Схемы ограничены не только размером шрифта, но и плотностью — В прототипе на схеме данных catalog (64 стрелки) текст на A3 читался, но линии сливались; после деления на две части (37 и 27 стрелок) обе поместились на A4 (2026-11-30)
+- **D3** Делятся только схемы документов; ТЗ в Markdown, пакет для агентов и страница схем не меняются — У них нет листов: в приложении есть масштаб и фильтры, агенты читают данные (2026-11-30)
+
+**Бизнес-объекты:** `feature` (чтение), `business_object` (чтение), `workflow` (чтение), `stream` (чтение), `project` (чтение), `document` (чтение), `document.block` (чтение)
+
+#### Проверка готовности документа (`spec.document.check`)
+
+*черновик* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+Сообщает, что мешает считать документ готовым. Неготовый документ можно экспортировать, но это видно в нём самом.
+
+**Участники:** Владелец продукта
+
+**Служит целям:** G1 Ошибки видны сразу, G2 Одна модель — два ТЗ
+
+**Требования**
+
+- **R1** Во всех профилях готовность блокируют ошибки в модели, из которой собран документ, ошибки в настройках и логотип, которого нет или который не читается
+- **R2** В contract готовность также блокируют: нет заказчика или исполнителя, у стороны нет реквизитов или подписанта, нет номера, версии или даты, открытые вопросы включённой записи, включённая фича без критериев приёмки, устаревшие или конфликтующие утверждённые changes, непереведённые или устаревшие тексты, нет подписей интерфейса документа на его языке
+- **R3** Черновые записи и черновые changes в contract не попадают; проверка предупреждает, сколько их пропущено
+- **R4** Пока есть блокирующие замечания (от проверки или вёрстки), на каждой странице стоит водяной знак «Черновик» на языке документа; отключить его нельзя
+- **R5** Каждое замечание указывает место и способ исправления; один и тот же список показан до экспорта и возвращается с его результатом
+- **R6** Для contract готовность также блокирует scope_incomplete: включённой записи нужна запись, которой нет в согласованной модели (она есть только в черновике или в неприменённом утверждённом change); названы и запись, и change. Предупреждения: other_change (у включённой записи есть неприменённый утверждённый change) и nothing_to_build (предмет работ пуст). В любом профиле скоуп, в который ничего не попало, блокирует готовность, а значение фильтра без совпадений даёт предупреждение, в contract — блокирует
+
+**Критерии приёмки**
+
+- **A1** (покрывает R6): Зависимость, которая есть только в другом утверждённом change, неприменённый утверждённый change, пустой предмет работ, пустой скоуп и задача без совпадений дают указанные замечания с названиями
+- **A2** (покрывает R1, R2, R3): Табличный тест вызывает каждое блокирующее замечание и предупреждение по одному; у того же правильного документа их нет, а замечания только для contract не появляются в review и overview
+- **A3** (покрывает R4, R5): У документа с одним блокирующим замечанием водяной знак есть на каждой странице PDF, а замечание — в результате; после исправления нет ни того, ни другого
+
+**Решения**
+
+- **D1** Неготовый документ получает водяной знак, но экспортируется — Черновики нужны для обсуждения; опасен черновик, похожий на готовый документ. То же правило, что и «Не готово» в ТЗ (2026-11-30)
+
+**Бизнес-объекты:** `document` (чтение), `party` (чтение), `document.block` (чтение), `document.issue` (чтение), `validation_issue` (чтение), `scope` (чтение), `change` (чтение)
+
+#### Сборка документа из блоков (`spec.document.compose`)
+
+*черновик* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+Модель ТЗ и собранный профиль превращаются в список универсальных блоков. Markdown и печатный вид строятся из этих блоков.
+
+**Участники:** Владелец продукта, Заказчик
+
+**Служит целям:** G2 Одна модель — два ТЗ
+
+**Требования**
+
+- **R1** Документ состоит только из типов блоков document.block; блок хранит данные и правила размещения, но не HTML, цвета или координаты на странице
+- **R2** ТЗ в Markdown строится из тех же блоков и не меняется
+- **R3** Блок сторон показывает от одной до четырёх сторон рядом или друг под другом: роль, название, реквизиты, логотип. В review и overview отсутствующие стороны не выводятся, в contract вместо них отмеченное пустое место
+- **R4** В блоке подписей есть место для каждой стороны: должность, имя, основание, подпись, дата и печать; блок не разрывается, и рядом с ним остаётся хотя бы предыдущий блок
+- **R5** Собственные тексты встают на свои места; HTML в них и в каталоге выводится как текст
+- **R6** Якорями служат стабильные id (featureId#R1). В contract они стоят рядом с номерами пунктов, потому что номера меняются от версии к версии
+- **R7** У документа есть отпечаток: при том же содержании и настройках он одинаковый, а любое изменение текста, стороны, бренда, логотипа, страницы или настроек схем его меняет. В contract он напечатан внизу каждой страницы
+- **R8** Пустой необязательный раздел не выводится вместе с заголовком и строкой в оглавлении
+- **R9** Документ по скоупу называет скоуп на обложке и в колонтитуле, и в нём есть раздел «За пределами скоупа»; в документе по всему проекту ни того, ни другого нет
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R3, R4, R5): Блоки трёх профилей соответствуют схеме; блок сторон работает для 0, 1, 2 и 4 сторон, блок подписей помечен как неразрывный, а <script> в тексте остаётся текстом
+- **A2** (покрывает R2): Markdown для тестовых данных со всеми видами записей, проблемами, черновиками и changes побайтно совпадает с сохранённым результатом прежнего рендерера (с порядком сортировки en) на en и ru
+- **A3** (покрывает R9): В документе по скоупу есть название скоупа и раздел о том, что за его пределами, а в документе по всему проекту их нет
+- **A4** (покрывает R6, R7, R8): Якоря сохраняются, если перед ними добавить фичу; отпечаток одинаков при тех же данных и меняется при каждом из перечисленных изменений; пустых необязательных разделов нет
+
+**Решения**
+
+- **D1** Один список блоков для Markdown и печати — При обратном разборе Markdown теряется структура (где сторона, требование, схема), а вторая сборка означала бы писать ТЗ дважды, что противоречит G2 (2026-11-30)
+
+**Бизнес-объекты:** `document` (чтение), `party` (чтение), `brand` (чтение), `document.block` (чтение), `feature` (чтение), `business_object` (чтение), `workflow` (чтение), `stream` (чтение), `change` (чтение), `project` (чтение)
+
+#### Настройка документов, сторон и брендов (`spec.document.configure`)
+
+*черновик* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+Документы, стороны и бренды проекта хранятся в product-creator.documents.yml рядом с product-creator.yml и редактируются в приложении. Без этого файла работают встроенные документы.
+
+**Участники:** Владелец продукта
+
+**Служит целям:** G5 С каталогом удобно работать в приложении без агента, G2 Одна модель — два ТЗ
+
+**Требования**
+
+- **R1** Документы, стороны и бренды сохраняются в product-creator.documents.yml и проверяются схемой; об ошибке в файле сообщается с указанием поля, такой файл не перезаписывается
+- **R2** Без файла у проекта по одному встроенному документу на профиль, по умолчанию review. Файл появляется, когда изменённый документ сохраняют
+- **R3** У стороны нет роли: документ перечисляет стороны с ролями customer, contractor или other, в одной роли может быть несколько сторон, название роли можно задать своё; одна организация может быть заказчиком в одном документе и исполнителем в другом
+- **R4** Названия, реквизиты, должности, роли, колонтитулы и собственные тексты переводятся, устаревшие переводы отмечаются так же, как в каталоге
+- **R5** Сторону или бренд, которые используются в документах, нельзя удалить; сообщение перечисляет эти документы
+- **R6** Неверные настройки отклоняются с объяснением: неизвестный профиль, язык, скоуп, сторона, бренд или раздел, колонки уже 80 мм с учётом полей и подшивки, отключение обязательного раздела contract
+- **R7** Логотип — файл PNG, JPEG или SVG до 2 МБ внутри проекта, в том числе после раскрытия символических ссылок
+- **R8** Настройки печати схем хранятся в документе: какие схемы в нём есть, где они стоят, автоматический или заданный формат отдельно для обзоров и подробных схем, ориентация, наибольший формат для автоподбора (до A1), один PDF или отдельный PDF на каждый формат. Заданный формат больше A1 или из другой системы форматов отклоняется
+- **R9** Через Product Creator стороны и подписанты не попадают к агентам: их нет в пакете для агентов, ответах MCP, журнале действий и отчётах об ошибках
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R2, R4, R5): Настройки сохраняются и читаются вместе с переводами; без файла есть три встроенных документа; файл с ошибкой не меняется ни на байт; при удалении используемой стороны названы её документы
+- **A2** (покрывает R3, R6, R7): Роли, их свои названия и несколько сторон в одной роли сохраняются; каждая перечисленная неверная настройка и ссылка на логотип за пределами проекта отклоняются с указанием поля
+- **A3** (покрывает R8): Все настройки печати схем сохраняются и читаются; A0 и A3 в документе Letter отклоняются с указанием поля
+- **A4** (покрывает R9): Если пометить данные сторон и подписантов, метки не встречаются ни в пакете для агентов, ни в ответах MCP-инструментов чтения, ни в журнале действий, ни в отчёте об ошибке настроек
+- **A5** (покрывает R1, R3): В приложении человек добавляет две стороны, назначает им роли в документе, сохраняет и после перезапуска видит то же самое
+
+**Ограничения**
+
+- **C1** *security* Приложение не отправляет настройки документов по сети
+
+**Решения**
+
+- **D1** Отдельный файл, а не product-creator.yml — Юридические и персональные данные можно не хранить в git одной строкой в .gitignore, и они не попадают к агентам, которые читают файл проекта. Коммитить ли файл, решает владелец (2026-11-30)
+- **D2** Реквизиты стороны — пары «подпись — значение» — Налоговые и банковские реквизиты в разных странах разные; фиксированные поля подошли бы только одной (2026-11-30)
+
+**Бизнес-объекты:** `document` (запись), `party` (запись), `brand` (запись), `project` (чтение), `scope` (чтение)
+
+#### Экспорт документа в PDF и HTML (`spec.document.export`)
+
+*черновик* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 12:16 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+Человек экспортирует документ в PDF или в один HTML-файл, который работает без сети.
+
+**Участники:** Владелец продукта
+
+**Служит целям:** G2 Одна модель — два ТЗ, G5 С каталогом удобно работать в приложении без агента
+
+**Требования**
+
+- **R1** В PDF размеры страниц соответствуют вёрстке, текст можно выделить, работают ссылки, есть закладки по заголовкам и теги для программ чтения с экрана
+- **R2** HTML — один файл, внутри которого стили, шрифты, изображения и готовые схемы, без скриптов и внешних ресурсов; при печати вёрстка та же, но в оглавлении ссылки без номеров страниц
+- **R3** Экспорт работает со снимком каталога и настроек, сделанным в начале; более поздние правки в него не попадают
+- **R4** Файл выбирает человек. Результат сначала записывается во временный файл рядом, затем переименовывается, поэтому после ошибки или отмены прежний файл не меняется, а временного не остаётся. Если записать файл нельзя (открыт, только для чтения, нет места), сообщается причина
+- **R5** Одновременно идёт один экспорт, виден его ход; его можно отменить, а после двух минут без прогресса он останавливается с сообщением. Окно экспорта закрывается в любом случае, в том числе при сбое
+- **R6** При files: by_size экспорт создаёт отдельный PDF на каждый формат страниц (A4, A2, …) с форматом в имени файла. У страниц остаются номера всего документа; ссылка на страницу из другого файла становится текстом с её номером. Прежние файлы заменяются, только когда готовы все; если замена не удалась, прежние файлы восстанавливаются
+- **R7** Предлагаемое имя файла состоит из документа, номера, версии и языка, без символов, запрещённых в macOS, Windows и Linux; у неготового документа в имени есть «draft»
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1): В PDF всех трёх профилей правильные размеры страниц, текст, ссылки, закладки и теги
+- **A2** (покрывает R2): HTML открывается без сети, в нём нет скриптов и внешних ресурсов, видны все схемы; при печати размеры страниц такие же, как в PDF
+- **A3** (покрывает R3, R4, R5): Правка во время экспорта не попадает в файл; после отмены, запрета записи, сбоя окна или остановки по времени (в тесте время сокращено) прежний файл не меняется ни на байт, не остаётся ни временного файла, ни окна; пока идёт экспорт, второй не запускается
+- **A4** (покрывает R6): При by_size в каждом файле страницы одного формата и нет нерабочих ссылок, вместе в файлах есть каждая страница один раз и со своим номером; при ошибке во втором файле все прежние файлы не меняются ни на байт
+- **A5** (покрывает R7): Имена файлов корректны для кириллицы, кавычек, косых черт и зарезервированных в Windows имён, а черновики помечены
+
+**Ограничения**
+
+- **C1** *security* Окно экспорта изолировано, без Node, все сетевые запросы заблокированы: удалённые изображения и ссылки из каталога не загружаются
+- **C2** *performance* PDF профиля review для этого репозитория экспортируется меньше чем за 15 с на компьютере разработчика
+
+**Решения**
+
+- **D1** PDF и HTML только из приложения; в этой задаче нет DOCX и экспорта из командной строки или через MCP — Этого достаточно для форматов, которых требует тикет. Для DOCX нужен второй движок вёрстки; для командной строки и агентов остаётся ТЗ в Markdown (2026-11-30)
+
+**Бизнес-объекты:** `document` (чтение), `document.block` (чтение), `document.issue` (чтение)
+
+#### Вёрстка документа для печати (`spec.document.layout`)
+
+*черновик* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 12:16 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+Блоки превращаются в страницы: текст в колонках, широкие блоки на всю ширину, схемы на листах приложения от A4 до A1. Просмотр, HTML и PDF используют одну вёрстку.
+
+**Участники:** Владелец продукта, Заказчик
+
+**Служит целям:** G2 Одна модель — два ТЗ
+
+**Требования**
+
+- **R1** Идущие подряд блоки flow образуют секцию в колонках; блок wide стоит между секциями на всю ширину. Порядок чтения совпадает с порядком блоков
+- **R2** Каждая схема измеряется в направлениях TB и LR и в разрешённых ориентациях. auto выбирает наименьший формат от A4 до maxSheet, где текст не мельче 10 pt на обзоре и 6 pt на подробной схеме; при равном формате выбирается вариант с более крупным текстом, затем альбомный. Крупнее 12 pt схемы не увеличиваются
+- **R3** Заданные формат и ориентация всегда соблюдаются. Схема, которая не помещается на такой лист или на maxSheet, делится дальше (spec.diagram.split) и измеряется снова
+- **R4** При place: appendix все схемы стоят в приложении «Схемы» по порядку номеров, обзоры первыми; в тексте ссылки с номером и страницей. Соседние схемы на листах одного формата и ориентации размещаются на одном листе, если каждая помещается целиком с названием и легендой и её текст не становится мельче
+- **R5** При place: inline подробная схема остаётся в тексте на всю ширину, если её текст там не мельче 6 pt, а сама она занимает не больше 60% высоты страницы; остальные схемы и обзоры уходят в приложение
+- **R6** Схема, которую уже нельзя разделить и которая всё ещё слишком мелкая на наибольшем разрешённом листе, выводится на нём целиком в векторе и попадает в замечания с размером текста и нужным форматом (diagram_small). Схемы не обрезаются и не пропускаются; пустая схема не выводится
+- **R7** Если схему не удалось нарисовать, вместо неё выводятся исходный текст и ошибка, а готовность блокируется (diagram_broken)
+- **R8** Таблица выводится на всю ширину, если в ней от четырёх колонок или ячейки не помещаются в колонку текста. До восьми строк не разрываются, если помещаются на странице; таблица длиннее повторяет шапку, а строка разрывается, только если она выше страницы
+- **R9** Id переносятся только после . _ / и -, другие длинные слова — в любом месте, чтобы не выходить за край. Ничто не выходит за страницу и не перекрывает другой блок; заголовок не бывает последним в колонке или на странице
+- **R10** Экраны сохраняют пропорции и занимают не больше 60% высоты страницы; широкий экран, который не прочитать в колонке, выводится на всю ширину. Нет изображения: в review — отмеченное место с предупреждением, в contract и overview оно пропускается с предупреждением
+- **R11** В оглавлении и ссылках на схемы указаны страницы итогового PDF. Если за три прохода номера не установились, они не выводятся и появляется предупреждение (page_numbers_unstable); неверных номеров не бывает
+- **R12** В колонтитулах есть документ, версия, страница и число страниц; на обложке их нет, на листах со схемами есть, вместе с форматом листа. Смысл не передаётся одним цветом, а бледный акцентный цвет для текста затемняется до контраста 4,5:1
+- **R13** Шрифты из поставки приложения покрывают латиницу и кириллицу; для других письменностей берётся системный шрифт с предупреждением (font_fallback)
+
+**Критерии приёмки**
+
+- **A1** (покрывает R2, R3, R4, R5, R6, R7): Функция размещения проверена на границах: 5,9 и 6 pt, 9,9 и 10 pt, 60% высоты, все форматы от A4 до A1 и от Letter до ANSI D, заданные форматы и ориентации, равные варианты, несколько схем на листе, деление до тех пор, пока схема не поместится, схема, которая не помещается никогда, пустая и с ошибкой
+- **A2** (покрывает R1, R8, R9): В стресс-документе (таблица на 100 строк, строка выше страницы, длинные слова и id, заголовок у конца колонки) ничто не выходит за край и не перекрывается, заголовки не остаются одни, а шапки таблиц повторяются; проверено в 1 и 2 колонки, в альбомной и книжной ориентации, на A4 и Letter
+- **A3** (покрывает R2, R4, R6): В PDF этого репозитория (ru, review, auto) на обзоре есть все фичи, текст не мельче 10 pt, каждая подробная схема помещается целиком с текстом не мельче 6 pt на листе до A1; размеры страниц соответствуют выбранным, а каждая ссылка между текстом, обзором и подробными схемами в обе стороны ведёт на страницу своей цели
+- **A4** (покрывает R3, R5, R6): Если для подробных схем задан A4 книжный, все их листы A4 книжные, крупные схемы разделены, а для неделимых есть diagram_small; при place: inline в тексте только те схемы, которые там можно прочитать
+- **A5** (покрывает R10, R13): Высокий, широкий и отсутствующий экраны, а также текст на третьей письменности обрабатываются по правилам и дают указанные предупреждения
+- **A6** (покрывает R11, R12): Каждый номер в оглавлении совпадает со страницей, куда ведёт ссылка; колонтитулы есть на всех страницах, кроме обложки; при искусственно нестабильной нумерации номеров нет и есть предупреждение; контраст проверен на бледном цвете
+
+**Решения**
+
+- **D1** Движок вёрстки — Chromium (printToPDF и размеры страниц из CSS), без библиотеки постраничной вёрстки и LaTeX — Прототип на русском ТЗ в Electron 45 (Chromium 156): около 40 страниц меньше чем за секунду, страницы A4, A3 и A2 в одном файле, нижние колонтитулы, ссылки и закладки (2026-11-30)
+- **D2** Отдельные секции в колонках вместо column-span: all — В прототипе блоки на всю ширину оставляли почти пустые страницы, отрывали заголовки от схем и шапки таблиц от строк (2026-11-30)
+- **D3** Сначала деление, затем подбор листа; по умолчанию все схемы в приложении — У неделёных схем на A4 текст был 2,0–5,6 pt. В прототипе у 22 подробных схем текст не мельче 6,1 pt: 21 на A4 и одна на A3; оба обзора на A2 с текстом 10,7–12 pt; все 54 ссылки обзора по скоупам ведут на схемы нужного скоупа. В приложении листы не разрывают текст, и их можно напечатать отдельно (2026-11-30)
+- **D4** Номера страниц берутся из PDF предыдущего прохода — Chromium 156 сообщает о поддержке target-counter, но не выводит его; string-set не поддерживается, поэтому главы в колонтитулах нет. При этом ссылки в PDF ведут на правильные страницы (2026-11-30)
+
+**Бизнес-объекты:** `document` (чтение), `document.block` (чтение), `brand` (чтение), `document.issue` (чтение)
+
+#### Просмотр документа (`spec.document.preview`)
+
+*черновик* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 12:16 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+На странице Doc человек выбирает документ и до экспорта видит его таким, каким он будет напечатан, вместе с замечаниями.
+
+**Участники:** Владелец продукта
+
+**Служит целям:** G5 С каталогом удобно работать в приложении без агента, G2 Одна модель — два ТЗ
+
+**Требования**
+
+- **R1** На странице Doc человек выбирает ТЗ или документ; документ показан постранично с той же вёрсткой, что и PDF, вместе с готовностью, замечаниями и кнопками экспорта
+- **R2** После изменения каталога или настроек просмотр сообщает, что устарел, и обновляется по запросу; если обновить не удалось, остаётся прежний просмотр с пометкой, что он старый, и текстом ошибки
+- **R3** Настройки печати схем меняются рядом с просмотром и сохраняются в документе. До экспорта видно, сколько листов каждого формата и какие схемы разделены или слишком мелкие
+
+**Критерии приёмки**
+
+- **A1** (покрывает R3): Если выбрать A1 для обзоров и A3 для подробных схем, меняются форматы листов в просмотре и их список; выбор сохраняется в документе и применяется в PDF
+- **A2** (покрывает R1, R2): В просмотре каждого профиля столько же страниц и тех же размеров, что и в его PDF, и видны замечания; после правки он помечен как устаревший, а при ошибке обновления остаётся вместе с её текстом
+
+**Бизнес-объекты:** `document` (чтение), `document.block` (чтение), `document.issue` (чтение)
+
+#### Профили документов (`spec.profile.resolve`)
+
+*черновик* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+Три встроенных профиля для трёх ситуаций: review (вместе проработать), contract (согласовать и подписать), overview (решить, делать ли). Они различаются составом, порядком и правилами, а не цветами.
+
+**Участники:** Владелец продукта, Заказчик
+
+**Служит целям:** G2 Одна модель — два ТЗ
+
+**Требования**
+
+- **R1** review: A4, альбомная, две колонки, схемы в приложении (обзор по скоупам, все виды подробных схем), группировка по контекстам. Всё, что обсуждают: статусы, задачи, решения, открытые вопросы, черновики, незавершённые changes, проблемы; стороны кратко, без подписей
+- **R2** contract: A4, книжная, одна колонка, 10 мм на подшивку, схемы в приложении (обзор по скоупам, все виды подробных схем), нумерованные пункты. Согласованное состояние: записи approved и implemented с применёнными утверждёнными changes (для скоупа с задачами — только changes этих задач), без черновых changes; новая запись из утверждённого change считается согласованной. Есть полные данные сторон, сведения о документе, требования, ограничения, данные, процессы, приёмка и подписи; нет задач, владельцев, дат записей, внутренних решений, открытых вопросов, черновиков и проблем
+- **R3** overview: A4, альбомная, одна колонка, группировка по целям: для каждой цели её ценность, потоки, ключевые экраны и фичи, по абзацу на фичу. Обзорная схема — по целям, подробные — потоки и процессы, в тексте, если их там можно прочитать. Без требований, приёмки, полей данных и задач, id только на обзорной схеме; фичи deprecated и draft не выводятся; фича нескольких целей описана один раз, из остальных целей на неё есть ссылка; фичи без цели идут в конце
+- **R4** Документ меняет страницу, настройки схем и необязательные разделы своего профиля, остальное берётся из профиля. Стороны, сведения о документе, требования, приёмка и подписи в contract обязательны
+- **R5** Любой профиль работает с любым брендом, ориентацией страницы и языком проекта
+- **R6** Любой профиль работает для всего проекта или для сохранённого скоупа (spec.scope.select)
+- **R7** contract отделяет предмет работ от того, что уже есть. Каждая включённая запись, требование и критерий приёмки отмечены как новые, изменённые или уже существующие: новыми или изменёнными считаются те, что вносит применённый утверждённый change, а новыми — ещё и пункты записи approved, которая пока не реализована; остальные уже существуют. Раздел «Предмет работ» перечисляет новое и изменённое, а также удалённое вместе с текстом; приёмка относится к предмету работ
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R2, R3): Из одних тестовых данных получаются три разных набора разделов и записей: черновики только в review, утверждённые changes применены только в contract, главы по целям только в overview
+- **A2** (покрывает R2): В contract изменённая фича показана в утверждённой версии, новая фича из утверждённого change есть, черновых changes нет
+- **A3** (покрывает R3): В overview фича двух целей описана один раз и один раз дана ссылкой, фичи без цели идут в конце
+- **A4** (покрывает R4, R5): Отличия страницы и разделов применяются, обязательный раздел отключить нельзя, все профили собираются для обеих ориентаций с брендом и без него
+- **A5** (покрывает R2, R6): Для скоупа из одной задачи contract применяет её утверждённый change, но не применяет к той же фиче утверждённый change другой задачи; для этого скоупа собирается каждый профиль
+- **A6** (покрывает R7): У реализованной фичи с утверждённым change новые, изменённые и удалённые пункты входят в предмет работ, остальные отмечены как существующие; у фичи approved всё новое, у реализованной фичи без change всё уже существует
+
+**Решения**
+
+- **D1** Профили различаются решением читателя: проработать, подписать, делать или нет — Другие варианты (внутренний или клиентский, строгий или лёгкий) отличаются цветами и парой переключателей: для них достаточно бренда и разделов (2026-11-30)
+- **D2** В этой задаче нет языка шаблонов, копий шаблонов и eject со слиянием: документ — это профиль, настройки и собственные тексты — Шаблоны из открытого репозитория — это код, который пришлось бы запускать или изолировать, а каждую копию — сливать после обновления; настройки по схеме обновляются вместе с приложением. Это заменяет критерий eject из тикета (2026-11-30)
+- **D3** Договор показывает предмет работ, а не просто фичи задачи — Задачи на фиче накапливаются, а у её требований их нет (здесь у 30 фич из 54 несколько задач): если отбирать только фичи по задаче, в договор снова попадёт то, что уже сдано (2026-11-30)
+- **D4** После реализации contract показывает эту работу как существующую; подписан сохранённый PDF с его отпечатком — В модели есть текущее состояние и запланированные changes, но не прежние тексты каждой записи; выданный документ не должен меняться вместе с ней (2026-11-30)
+
+**Бизнес-объекты:** `document` (чтение), `scope` (чтение), `change` (чтение)
+
+## 8. Проблемы
 
 В модели нет проблем валидации.

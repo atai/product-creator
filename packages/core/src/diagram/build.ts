@@ -15,6 +15,7 @@
  */
 import { kindOf, type Lifecycle } from '../types';
 import { validateModel, type CatalogModel, type ValidationIssue } from '../validation/model';
+import { compareEn } from '../utils/sort';
 
 export type DiagramMode = 'events' | 'data' | 'calls';
 export const DIAGRAM_MODES: readonly DiagramMode[] = ['events', 'data', 'calls'];
@@ -239,7 +240,7 @@ export function buildDiagram(model: CatalogModel, mode: DiagramMode, options: Di
     const users = new Map<string, Set<string>>();
     for (const f of features) for (const ref of f.data.objects ?? []) users.set(ref.id, (users.get(ref.id) ?? new Set()).add(f.data.id));
     const focusObject = options.focus?.startsWith('object:') || options.focus?.startsWith('hub:') ? options.focus.slice(options.focus.indexOf(':') + 1) : undefined;
-    for (const f of [...scoped].sort((a, b) => a.data.id.localeCompare(b.data.id))) {
+    for (const f of [...scoped].sort((a, b) => compareEn(a.data.id, b.data.id))) {
       for (const ref of f.data.objects ?? []) {
         const o = objectById.get(ref.id);
         if (!o || kindOf(o.data) === 'value' || !ofScope(o.component)) continue;
@@ -298,9 +299,9 @@ export function buildDiagram(model: CatalogModel, mode: DiagramMode, options: Di
     nodeList = nodeList.filter((n) => keep.has(n.id));
     edgeList = edgeList.filter((e) => keep.has(e.source) && keep.has(e.target));
   }
-  nodeList.sort((a, b) => a.id.localeCompare(b.id));
-  edgeList.sort((a, b) => `${a.kind}|${a.source}|${a.target}|${a.label}`.localeCompare(`${b.kind}|${b.source}|${b.target}|${b.label}`));
-  unlinked.sort((a, b) => `${a.kind}|${a.id}|${a.code}`.localeCompare(`${b.kind}|${b.id}|${b.code}`));
+  nodeList.sort((a, b) => compareEn(a.id, b.id));
+  edgeList.sort((a, b) => compareEn(`${a.kind}|${a.source}|${a.target}|${a.label}`, `${b.kind}|${b.source}|${b.target}|${b.label}`));
+  unlinked.sort((a, b) => compareEn(`${a.kind}|${a.id}|${a.code}`, `${b.kind}|${b.id}|${b.code}`));
   const drawn = new Set(nodeList.filter((n) => n.kind === 'feature').map((n) => n.ref));
   return { mode, nodes: nodeList, edges: edgeList, unlinked, notShown: scoped.filter((f) => !drawn.has(f.data.id)).length };
 }

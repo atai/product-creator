@@ -14,6 +14,7 @@ import * as r_apps__id__sync_schema_status__syncId_ from './routes/apps/[id]/syn
 import * as r_apps from './routes/apps/route';
 import * as r_apply_plan from './routes/apply-plan/route';
 import * as r_spec from './routes/spec/route';
+import * as r_documents from './routes/documents/route';
 import * as r_screens from './routes/screens/route';
 import * as r_business_objects from './routes/business-objects/route';
 import * as r_card from './routes/card/route';
@@ -107,6 +108,7 @@ export const routes: RouteEntry[] = [
   compile('validate-plan', r_validate_plan as RouteModule),
   compile('apply-plan', r_apply_plan as RouteModule),
   compile('spec', r_spec as RouteModule),
+  compile('documents', r_documents as RouteModule),
   compile('screens', r_screens as RouteModule),
   compile('validation', r_validation as RouteModule),
   compile('impact', r_impact as RouteModule),

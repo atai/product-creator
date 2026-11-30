@@ -1,0 +1,17 @@
+{
+  "kind": "feature",
+  "component": "web",
+  "feature": {
+    "id": "web.page.old",
+    "name": "page old",
+    "bounded_context": "web",
+    "entity": "page",
+    "action": "old",
+    "lifecycle": "deprecated"
+  },
+  "goals": [],
+  "objects": [],
+  "calledBy": [],
+  "workflows": [],
+  "issues": []
+}

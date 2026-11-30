@@ -1,0 +1,53 @@
+id: document.issue
+name: Document issue
+kind: computed
+owner: atai
+lifecycle: draft
+description: What keeps a document from being final, or is worth a look
+active: true
+tables: []
+tickets:
+  - PRODUCTCREATOR-19
+fields:
+  - name: code
+    type: string
+    description: e.g. party_missing, diagram_small
+  - name: severity
+    type: string
+    description: blocker or warning
+  - name: target
+    type: string?
+    description: Entry, setting or block
+  - name: message
+    type: string
+    description: What is wrong and how to fix it
+computedBy:
+  - spec.document.check
+  - spec.document.layout
+created: '2026-11-30T12:16:04Z'
+updated: '2026-11-30T12:16:04Z'
+i18n:
+  ru:
+    name: Замечание к документу
+    description: Что мешает считать документ готовым или требует внимания
+    fields:
+      code:
+        description: например, party_missing, diagram_small
+      severity:
+        description: blocker или warning
+      target:
+        description: Запись, настройка или блок
+      message:
+        description: Что не так и как исправить
+    _source:
+      name: b8c007fa
+      description: 53675a3b
+      fields:
+        code:
+          description: 301ea0fa
+        severity:
+          description: 585a7714
+        target:
+          description: d3c6e80a
+        message:
+          description: 87cd397c

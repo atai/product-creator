@@ -1,0 +1,199 @@
+id: spec.document.configure
+name: Set up documents, parties and brands
+bounded_context: spec
+entity: document
+action: configure
+owner: atai
+lifecycle: draft
+description: Documents, parties and brands of a project are kept in product-creator.documents.yml next to product-creator.yml and edited in the app. Without the file the built-in documents work.
+source_file: project/documents.ts
+calls: []
+objects:
+  - id: document
+    access: write
+  - id: party
+    access: write
+  - id: brand
+    access: write
+  - id: project
+    access: read
+  - id: scope
+    access: read
+actors:
+  - product_owner
+goals:
+  - G5
+  - G2
+tickets:
+  - PRODUCTCREATOR-19
+code_refs:
+  - component: desktop
+    file: renderer/src/pages/documents.tsx
+    role: UI
+  - component: core
+    file: http/routes/documents/route.ts
+    role: API
+requirements:
+  - id: R1
+    text: Documents, parties and brands are saved in product-creator.documents.yml, checked by a schema; a file with errors is reported with the field and is never overwritten
+    priority: must
+  - id: R2
+    text: Without the file the project has one built-in document per profile; the default is review. Saving a changed one creates the file
+    priority: must
+  - id: R3
+    text: 'A party has no role: each document names its parties with the roles customer, contractor or other, several per role, with an optional own label; the same organisation can be the customer in one document and the contractor in another'
+    priority: must
+  - id: R4
+    text: Names, details, positions, roles, footers and own texts are translatable with the same stale-translation marks as the catalog
+    priority: must
+  - id: R5
+    text: A party or brand used by a document cannot be deleted; the message names the documents
+    priority: must
+  - id: R6
+    text: 'Invalid settings are refused with a reason: an unknown profile, language, scope, party, brand or section, columns narrower than 80 mm after margins and binding, switching off a required section of contract'
+    priority: must
+  - id: R7
+    text: A logo is a PNG, JPEG or SVG file up to 2 MB inside the project, also after symlinks are resolved
+    priority: must
+  - id: R8
+    text: 'The print settings of diagrams are part of the document: which diagrams it has, their place, automatic or fixed sheet size for overviews and for details, orientation, the largest automatic size (up to A1) and one PDF or one per page size. A fixed size above A1, or the size of the other paper family, is refused'
+    priority: must
+  - id: R9
+    text: 'Parties and signatories never reach agents through Product Creator: they are not in the agent bundle, MCP answers, the action log or error reports'
+    priority: must
+acceptance:
+  - id: A1
+    covers:
+      - R1
+      - R2
+      - R4
+      - R5
+    text: Settings are saved and read back with translations, a missing file gives three built-in documents, a broken file stays byte-identical, deleting a used party names its documents
+    verify: pnpm --filter @pc/core test documentSettings
+  - id: A2
+    covers:
+      - R3
+      - R6
+      - R7
+    text: Roles, own labels and several parties per role are kept; every listed invalid setting and a logo symlink that leaves the project are refused with the field
+    verify: pnpm --filter @pc/core test documentSettings
+  - id: A3
+    covers:
+      - R8
+    text: All diagram print settings are saved and read back; A0, and A3 in a Letter document, are refused with the field
+    verify: pnpm --filter @pc/core test documentSettings
+  - id: A4
+    covers:
+      - R9
+    text: With marked parties and signatories, no marker is found in the bundle, the answers of the MCP read tools, the action log or a reported settings error
+    verify: pnpm --filter @pc/core test documentSettings && pnpm --filter @pc/mcp test documentPrivacy
+  - id: A5
+    covers:
+      - R1
+      - R3
+    text: In the app a person adds two parties, gives them roles in a document, saves it and sees the same after a restart
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs settings
+constraints:
+  - id: C1
+    kind: security
+    text: The app adds no network request with document settings
+decisions:
+  - id: D1
+    decision: A separate file, not product-creator.yml
+    reason: Legal and personal data can be kept out of git by one .gitignore line, and agents that read the project file do not get it. Whether to commit it is the decision of the owner
+    date: '2026-11-30'
+    status: accepted
+  - id: D2
+    decision: Party details are label and value pairs
+    reason: Tax and bank details differ by country; fixed fields would fit only one
+    date: '2026-11-30'
+    status: accepted
+created: '2026-11-30T12:16:04Z'
+updated: '2026-11-30T12:16:04Z'
+i18n:
+  ru:
+    name: Настройка документов, сторон и брендов
+    description: Документы, стороны и бренды проекта хранятся в product-creator.documents.yml рядом с product-creator.yml и редактируются в приложении. Без этого файла работают встроенные документы.
+    requirements:
+      R1:
+        text: Документы, стороны и бренды сохраняются в product-creator.documents.yml и проверяются схемой; об ошибке в файле сообщается с указанием поля, такой файл не перезаписывается
+      R2:
+        text: Без файла у проекта по одному встроенному документу на профиль, по умолчанию review. Файл появляется, когда изменённый документ сохраняют
+      R3:
+        text: 'У стороны нет роли: документ перечисляет стороны с ролями customer, contractor или other, в одной роли может быть несколько сторон, название роли можно задать своё; одна организация может быть заказчиком в одном документе и исполнителем в другом'
+      R4:
+        text: Названия, реквизиты, должности, роли, колонтитулы и собственные тексты переводятся, устаревшие переводы отмечаются так же, как в каталоге
+      R5:
+        text: Сторону или бренд, которые используются в документах, нельзя удалить; сообщение перечисляет эти документы
+      R6:
+        text: 'Неверные настройки отклоняются с объяснением: неизвестный профиль, язык, скоуп, сторона, бренд или раздел, колонки уже 80 мм с учётом полей и подшивки, отключение обязательного раздела contract'
+      R7:
+        text: Логотип — файл PNG, JPEG или SVG до 2 МБ внутри проекта, в том числе после раскрытия символических ссылок
+      R8:
+        text: 'Настройки печати схем хранятся в документе: какие схемы в нём есть, где они стоят, автоматический или заданный формат отдельно для обзоров и подробных схем, ориентация, наибольший формат для автоподбора (до A1), один PDF или отдельный PDF на каждый формат. Заданный формат больше A1 или из другой системы форматов отклоняется'
+      R9:
+        text: 'Через Product Creator стороны и подписанты не попадают к агентам: их нет в пакете для агентов, ответах MCP, журнале действий и отчётах об ошибках'
+    acceptance:
+      A1:
+        text: Настройки сохраняются и читаются вместе с переводами; без файла есть три встроенных документа; файл с ошибкой не меняется ни на байт; при удалении используемой стороны названы её документы
+      A2:
+        text: Роли, их свои названия и несколько сторон в одной роли сохраняются; каждая перечисленная неверная настройка и ссылка на логотип за пределами проекта отклоняются с указанием поля
+      A3:
+        text: Все настройки печати схем сохраняются и читаются; A0 и A3 в документе Letter отклоняются с указанием поля
+      A4:
+        text: Если пометить данные сторон и подписантов, метки не встречаются ни в пакете для агентов, ни в ответах MCP-инструментов чтения, ни в журнале действий, ни в отчёте об ошибке настроек
+      A5:
+        text: В приложении человек добавляет две стороны, назначает им роли в документе, сохраняет и после перезапуска видит то же самое
+    constraints:
+      C1:
+        text: Приложение не отправляет настройки документов по сети
+    decisions:
+      D1:
+        decision: Отдельный файл, а не product-creator.yml
+        reason: Юридические и персональные данные можно не хранить в git одной строкой в .gitignore, и они не попадают к агентам, которые читают файл проекта. Коммитить ли файл, решает владелец
+      D2:
+        decision: Реквизиты стороны — пары «подпись — значение»
+        reason: Налоговые и банковские реквизиты в разных странах разные; фиксированные поля подошли бы только одной
+    _source:
+      name: 3554af9b
+      description: 0166a60d
+      requirements:
+        R1:
+          text: bb6aff12
+        R2:
+          text: 27d569cb
+        R3:
+          text: 065083c2
+        R4:
+          text: a7dcb1f9
+        R5:
+          text: e9b7938d
+        R6:
+          text: a362c328
+        R7:
+          text: 6a2e2544
+        R8:
+          text: 983bfe72
+        R9:
+          text: 0c1fd91c
+      acceptance:
+        A1:
+          text: 24f0e893
+        A2:
+          text: ada3073f
+        A3:
+          text: 21820f56
+        A4:
+          text: 4bd062f2
+        A5:
+          text: 1c21a3cf
+      constraints:
+        C1:
+          text: e8049122
+      decisions:
+        D1:
+          decision: bae3821e
+          reason: b71d7006
+        D2:
+          decision: 3878e8d4
+          reason: 1bfc8936

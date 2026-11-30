@@ -56,17 +56,7 @@
     "tickets": [
       "PRODUCTCREATOR-44",
       "PRODUCTCREATOR-59"
-    ],
-    "i18n": {
-      "ru": {
-        "name": "Изменение",
-        "description": "Запланированное изменение каталога: предлагаемые версии записей, которые вместе проходят draft → approved → implemented, обычно одно на задачу: changes/<id>.yml",
-        "_source": {
-          "name": "c0bf75bd",
-          "description": "c71743ab"
-        }
-      }
-    }
+    ]
   },
   "usedBy": [
     {
@@ -91,6 +81,26 @@
     },
     {
       "id": "spec.change.render",
+      "access": "read"
+    },
+    {
+      "id": "spec.document.check",
+      "access": "read"
+    },
+    {
+      "id": "spec.document.compose",
+      "access": "read"
+    },
+    {
+      "id": "spec.output.check",
+      "access": "read"
+    },
+    {
+      "id": "spec.profile.resolve",
+      "access": "read"
+    },
+    {
+      "id": "spec.scope.select",
       "access": "read"
     },
     {

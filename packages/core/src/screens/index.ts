@@ -5,6 +5,7 @@ import { DEFAULT_READY_TIMEOUT_SEC, DEFAULT_SCREENSHOT_TIMEOUT_SEC, projectLangu
 import type { FeatureScreen } from '../types';
 import type { CatalogModel } from '../validation/model';
 import { specOutputDir } from '../spec/output';
+import { compareEn } from '../utils/sort';
 
 /**
  * Screenshots of the product UI for the spec (PRODUCTCREATOR-36).
@@ -64,7 +65,7 @@ export function screensRequest(project: ProjectModel, model: CatalogModel, langu
   const screens = model.features
     .filter((e) => e.component && components.has(e.component) && e.data.lifecycle !== 'removed')
     .flatMap((e) => (Array.isArray(e.data.screens) ? e.data.screens : []).map((s) => ({ ...s, feature: e.data.id, file: screenFile(e.data.id, s.id) })))
-    .sort((a, b) => a.feature.localeCompare(b.feature) || a.id.localeCompare(b.id));
+    .sort((a, b) => compareEn(a.feature, b.feature) || compareEn(a.id, b.id));
   return { format: SCREENS_FORMAT, language, baseUrl: project.screenshots?.baseUrl, output: screensDir(project, language), screens };
 }
 

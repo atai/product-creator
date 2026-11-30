@@ -205,6 +205,27 @@ describe('product context (PRODUCTCREATOR-33)', () => {
     expect(readProject(root)!).toMatchObject({ glossary: undefined, tracker: undefined, vision: 'Specs people and agents can check' });
   });
 
+  it('saved scopes are kept in spec.scopes, survive other edits, refuse duplicate ids and a deletion a document uses (PRODUCTCREATOR-38)', () => {
+    monorepo();
+    openProject(root);
+    updateProject(root, { spec: { scopes: [{ id: 'web-part', name: 'Web part', components: ['frontend'] }, { id: 'release-1', name: 'Release 1', tickets: ['PC-1', 'PC-2'] }] } });
+    const file = yaml.load(fs.readFileSync(path.join(root, PROJECT_FILE), 'utf8')) as { spec: { scopes: { id: string }[] } };
+    expect(file.spec.scopes.map((x) => x.id)).toEqual(['web-part', 'release-1']);
+    updateProject(root, { name: 'Renamed', glossary: [{ term: 'A', definition: 'b' }] });
+    updateProject(root, { spec: { language: 'en' } });
+    updateProject(root, { spec: null });
+    expect(readProject(root)!.spec?.scopes?.map((x) => x.id)).toEqual(['web-part', 'release-1']);
+    expect(() => updateProject(root, { spec: { scopes: [{ id: 'a', name: 'A', components: ['x'] }, { id: 'a', name: 'B', components: ['x'] }] } })).toThrow(/Scope id/);
+    expect(() => updateProject(root, { spec: { scopes: [{ id: 'Bad Id', name: 'A', components: ['x'] }] } })).toThrow(/scope id/);
+    expect(() => updateProject(root, { spec: { scopes: [{ id: 'empty', name: 'A' }] } })).toThrow(/at least one filter/);
+    // a scope a document uses cannot be deleted; the message names the document
+    fs.writeFileSync(path.join(root, 'product-creator.documents.yml'), yaml.dump({ version: 1, documents: [{ id: 'rel-doc', name: 'Release', profile: 'contract', language: 'en', scope: 'release-1' }] }));
+    expect(() => updateProject(root, { spec: { scopes: [{ id: 'web-part', name: 'Web part', components: ['frontend'] }] } })).toThrow(/rel-doc/);
+    expect(readProject(root)!.spec?.scopes?.length).toBe(2);
+    updateProject(root, { spec: { scopes: [{ id: 'web-part', name: 'Web', components: ['frontend'] }, { id: 'release-1', name: 'Release 1', tickets: ['PC-1'] }] } });
+    expect(readProject(root)!.spec?.scopes?.[0].name).toBe('Web');
+  });
+
   it('goals written in the earlier format (text) are read with the text as the name, translations too (PRODUCTCREATOR-46)', () => {
     monorepo();
     openProject(root);

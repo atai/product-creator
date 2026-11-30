@@ -1,0 +1,91 @@
+{
+  "kind": "change",
+  "component": "api",
+  "change": {
+    "change": "SHOP-10",
+    "name": "Remove legacy and add refunds",
+    "lifecycle": "approved",
+    "tickets": [
+      "SHOP-10"
+    ]
+  },
+  "entries": [
+    {
+      "kind": "feature",
+      "id": "shop.order.legacy",
+      "op": "delete",
+      "component": "api"
+    },
+    {
+      "kind": "feature",
+      "id": "shop.order.cancel",
+      "op": "new",
+      "component": "api",
+      "name": "order cancel",
+      "lifecycle": "draft",
+      "requirements": {
+        "added": [
+          {
+            "id": "R1",
+            "text": "A buyer cancels"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      },
+      "fields": {
+        "added": [
+          {
+            "field": "id",
+            "text": "shop.order.cancel"
+          },
+          {
+            "field": "name",
+            "text": "order cancel"
+          },
+          {
+            "field": "bounded_context",
+            "text": "shop"
+          },
+          {
+            "field": "entity",
+            "text": "order"
+          },
+          {
+            "field": "action",
+            "text": "cancel"
+          },
+          {
+            "field": "owner",
+            "text": "team-x"
+          },
+          {
+            "field": "lifecycle",
+            "text": "draft"
+          }
+        ],
+        "removed": [],
+        "changed": []
+      }
+    }
+  ],
+  "context": {
+    "goals": [],
+    "objects": [],
+    "calls": [],
+    "code": []
+  },
+  "checklist": [],
+  "stale": [],
+  "issues": [
+    {
+      "severity": "error",
+      "code": "change_stale",
+      "kind": "change",
+      "id": "SHOP-10",
+      "component": "c1",
+      "field": "entries[0]",
+      "message": "feature \"shop.order.legacy\" was created after the change proposed it as new. Propose it again on top of the current entry."
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+id: spec.diagram.split
+name: Split diagrams into an overview and details
+bounded_context: spec
+entity: diagram
+action: split
+owner: atai
+lifecycle: draft
+description: Instead of one diagram of everything, a document gets an overview of the product by scopes or goals and detail diagrams of its streams, workflows and scopes. Features on the overview lead to the diagrams they are on.
+source_file: diagram/parts.ts
+calls:
+  - catalog.diagram.build
+objects:
+  - id: feature
+    access: read
+  - id: business_object
+    access: read
+  - id: workflow
+    access: read
+  - id: stream
+    access: read
+  - id: project
+    access: read
+  - id: document
+    access: read
+  - id: document.block
+    access: read
+actors:
+  - product_owner
+  - client
+goals:
+  - G2
+tickets:
+  - PRODUCTCREATOR-19
+requirements:
+  - id: R1
+    text: The overview by scopes has a block per bounded context with the ids of its features (catalog.change.apply), each exactly once, and arrows between blocks with the number of calls and events between them
+    priority: must
+  - id: R2
+    text: The overview by goals has a block per goal with its name and the ids of the features that serve it, directly or through a stream. A feature of several goals is in each of them; features without a goal are in their own block; a goal without features stays, marked as empty
+    priority: must
+  - id: R3
+    text: 'Every feature on an overview shows the numbers of the detail diagrams that cover it and links to the first: its stream or workflow if it has one, otherwise its scope. When the document has no such diagram, it links to the description of the feature; there are no dead links'
+    priority: must
+  - id: R4
+    text: Detail diagrams are one per stream, one per workflow, and per scope one of links (calls and events; all its features, also those without links) and one of data (the features that use objects, with the objects). They name features in the language of the document
+    priority: must
+  - id: R5
+    text: A feature of another part is drawn with a dashed border, its id and the number of its own diagram, and links there; a feature outside the scope of the document is marked "outside" and links to the section "Outside this scope". Overviews hold only features of the scope. Every detail diagram links back to the overview
+    priority: must
+  - id: R6
+    text: A scope diagram with more than 30 nodes or 40 arrows is split at whole entities, and an entity that is still too large at its features; a stream is split between stages and a workflow between steps. Parts are numbered (1/2); every arrow is on a part, and one that crosses parts is shown on both with a link. One feature with its neighbours, one stage or one step is not split further; if it is still over the limit it gets a warning (diagram_dense)
+    priority: must
+  - id: R7
+    text: When the layout asks to split a diagram that does not fit its sheet, it is split by the same rules. An overview that does not fit becomes a map of its blocks with the number of features in each, and one sheet per block
+    priority: must
+  - id: R8
+    text: 'Diagrams are numbered after all splits: overviews first, then streams, workflows and scopes. The same model and settings give the same parts in the same order'
+    priority: must
+acceptance:
+  - id: A1
+    covers:
+      - R1
+      - R2
+    text: In a fixture every feature is once on the overview by scopes; the arrow counts equal the calls and events between scopes; features of two goals, of a stream goal and without a goal, and an empty goal are drawn as required
+    verify: pnpm --filter @pc/core test diagramParts
+  - id: A2
+    covers:
+      - R3
+      - R4
+      - R5
+    text: For every combination of detail kinds each link of an overview, a neighbour, a feature outside the scope and the way back has an existing target; with links diagrams on, every feature is on one
+    verify: pnpm --filter @pc/core test diagramParts
+  - id: A3
+    covers:
+      - R6
+      - R7
+    text: Scopes, entities, streams and workflows at and over the limits split as required and keep every arrow; asked again, parts split down to the smallest; an overview becomes a map with a sheet per block
+    verify: pnpm --filter @pc/core test diagramParts
+  - id: A4
+    covers:
+      - R8
+    text: Two builds are equal; the numbers are consecutive, in the required order, and every reference uses the number after the splits
+    verify: pnpm --filter @pc/core test diagramParts
+decisions:
+  - id: D1
+    decision: Scope diagrams cover what streams and workflows do not
+    reason: 'In this repository only 18 of 54 features are in a stream or workflow: without scope diagrams two thirds of the overview would lead nowhere'
+    date: '2026-11-30'
+    status: accepted
+  - id: D2
+    decision: Diagrams are limited by density as well as by font size
+    reason: In the prototype the data diagram of catalog (64 arrows) had readable text on A3, but its lines merged; in two parts (37 and 27 arrows) both fit A4
+    date: '2026-11-30'
+    status: accepted
+  - id: D3
+    decision: Only documents are split; the Markdown spec, the agent bundle and the Diagram page stay as they are
+    reason: 'They have no sheets: the app zooms and filters, agents read the data'
+    date: '2026-11-30'
+    status: accepted
+created: '2026-11-30T12:16:04Z'
+updated: '2026-11-30T12:16:04Z'
+i18n:
+  ru:
+    name: Деление схем на обзор и подробные
+    description: Вместо одной схемы всего продукта в документе есть обзор по скоупам или целям и подробные схемы потоков, процессов и скоупов. Фичи на обзоре ведут на схемы, где они показаны.
+    requirements:
+      R1:
+        text: 'Обзор по скоупам: блок на каждый контекст с id его фич (catalog.change.apply), каждая ровно один раз; между блоками стрелки с числом вызовов и событий'
+      R2:
+        text: 'Обзор по целям: блок на каждую цель с её названием и id фич, которые служат ей напрямую или через поток. Фича нескольких целей есть в каждой из них; фичи без цели — в отдельном блоке; цель без фич остаётся и отмечена как пустая'
+      R3:
+        text: 'У каждой фичи на обзоре указаны номера подробных схем, в которые она входит, и ссылка на первую из них: на её поток или процесс, а если их нет — на её скоуп. Если такой схемы в документе нет, ссылка ведёт на описание фичи; нерабочих ссылок не бывает'
+      R4:
+        text: 'Подробные схемы: по одной на поток и на процесс, а на каждый скоуп — схема связей (вызовы и события; все его фичи, в том числе без связей) и схема данных (фичи, которые используют объекты, и сами объекты). Названия фич — на языке документа'
+      R5:
+        text: Фича из другой части нарисована с пунктирной рамкой, своим id и номером своей схемы и ведёт на неё; фича вне скоупа документа отмечена как внешняя и ведёт в раздел «За пределами скоупа». На обзорах только фичи скоупа. С каждой подробной схемы есть ссылка обратно на обзор
+      R6:
+        text: Схема скоупа, где больше 30 узлов или 40 стрелок, делится по целым сущностям, а слишком большая сущность — по фичам; поток делится между этапами, процесс — между шагами. Части пронумерованы (1/2); каждая стрелка есть хотя бы на одной части, а стрелка между частями показана на обеих со ссылкой. Одна фича с соседями, один этап или один шаг дальше не делятся; если предел всё равно превышен, выводится предупреждение (diagram_dense)
+      R7:
+        text: Если вёрстка просит разделить схему, которая не помещается на лист, она делится по тем же правилам. Обзор, который не помещается, превращается в карту блоков с числом фич в каждом и по отдельному листу на каждый блок
+      R8:
+        text: 'Схемы нумеруются после всех делений: сначала обзоры, затем потоки, процессы и скоупы. При той же модели и настройках части и их порядок одинаковы'
+    acceptance:
+      A1:
+        text: В тестовых данных каждая фича есть на обзоре по скоупам один раз; числа на стрелках равны числу вызовов и событий между скоупами; фичи двух целей, с целью от потока и без цели, а также пустая цель показаны по правилам
+      A2:
+        text: При любом наборе видов подробных схем у каждой ссылки с обзора, соседней фичи, фичи вне скоупа и обратно на обзор есть цель; если схемы связей включены, на них есть все фичи
+      A3:
+        text: Скоупы, сущности, потоки и процессы на пределе и выше него делятся по правилам, все стрелки сохраняются; при повторных запросах части делятся до наименьших; обзор превращается в карту и по листу на блок
+      A4:
+        text: Две сборки совпадают; номера идут подряд и в нужном порядке, а все ссылки используют номера после деления
+    decisions:
+      D1:
+        decision: Схемы скоупов охватывают то, чего нет в потоках и процессах
+        reason: 'В этом репозитории в потоки и процессы входят только 18 фич из 54: без схем скоупов две трети обзора никуда бы не вели'
+      D2:
+        decision: Схемы ограничены не только размером шрифта, но и плотностью
+        reason: В прототипе на схеме данных catalog (64 стрелки) текст на A3 читался, но линии сливались; после деления на две части (37 и 27 стрелок) обе поместились на A4
+      D3:
+        decision: Делятся только схемы документов; ТЗ в Markdown, пакет для агентов и страница схем не меняются
+        reason: 'У них нет листов: в приложении есть масштаб и фильтры, агенты читают данные'
+    _source:
+      name: 5b7de72e
+      description: e288a7e8
+      requirements:
+        R1:
+          text: f7472df2
+        R2:
+          text: aea6ab25
+        R3:
+          text: d1fa352b
+        R4:
+          text: 8d10c546
+        R5:
+          text: e4138243
+        R6:
+          text: 335ab95f
+        R7:
+          text: bb59cf85
+        R8:
+          text: 83a91dad
+      acceptance:
+        A1:
+          text: e765d5f7
+        A2:
+          text: 4ac8a6ac
+        A3:
+          text: d049da25
+        A4:
+          text: 07ad64db
+      decisions:
+        D1:
+          decision: 40ec73dc
+          reason: e283a5fa
+        D2:
+          decision: 13d5a8c7
+          reason: 4967d9a1
+        D3:
+          decision: cee604c0
+          reason: 2d59171a

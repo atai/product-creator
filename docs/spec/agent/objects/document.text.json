@@ -1,0 +1,42 @@
+{
+  "kind": "business_object",
+  "component": "core",
+  "object": {
+    "id": "document.text",
+    "name": "Own text",
+    "description": "A text people add at a fixed place of a document",
+    "owner": "atai",
+    "lifecycle": "draft",
+    "kind": "value",
+    "active": true,
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "description": "a-z, 0-9, _"
+      },
+      {
+        "name": "place",
+        "type": "string",
+        "description": "intro, before_acceptance or before_signatures"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "description": "Translatable"
+      },
+      {
+        "name": "body",
+        "type": "text",
+        "description": "Markdown without HTML, translatable"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-19"
+    ],
+    "created": "2026-11-30T12:16:04Z",
+    "updated": "2026-11-30T12:16:04Z"
+  },
+  "usedBy": [],
+  "issues": []
+}

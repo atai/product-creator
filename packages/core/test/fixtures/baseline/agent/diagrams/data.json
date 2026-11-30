@@ -1,0 +1,57 @@
+{
+  "kind": "diagram",
+  "mode": "data",
+  "nodes": [
+    {
+      "id": "feature:shop.order.create",
+      "kind": "feature",
+      "ref": "shop.order.create",
+      "label": "order create",
+      "lifecycle": "implemented",
+      "bounded_context": "shop",
+      "component": "c1",
+      "issues": [
+        "screen_missing"
+      ]
+    },
+    {
+      "id": "feature:shop.order.refund",
+      "kind": "feature",
+      "ref": "shop.order.refund",
+      "label": "order refund",
+      "lifecycle": "draft",
+      "bounded_context": "shop",
+      "component": "c1",
+      "issues": [
+        "unknown_feature"
+      ]
+    },
+    {
+      "id": "object:order",
+      "kind": "object",
+      "ref": "order",
+      "label": "Order",
+      "lifecycle": "implemented",
+      "component": "c1",
+      "members": [
+        "order.line"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "object:order",
+      "target": "feature:shop.order.refund",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "feature:shop.order.create",
+      "target": "object:order",
+      "kind": "write",
+      "label": ""
+    }
+  ],
+  "unlinked": [],
+  "notShown": 4
+}

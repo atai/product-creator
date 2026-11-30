@@ -1,0 +1,19 @@
+{
+  "kind": "business_object",
+  "component": "api",
+  "object": {
+    "id": "order.line",
+    "name": "Order line",
+    "owner": "team-x",
+    "lifecycle": "implemented",
+    "kind": "value",
+    "fields": [
+      {
+        "name": "qty",
+        "type": "int"
+      }
+    ]
+  },
+  "usedBy": [],
+  "issues": []
+}

@@ -1,0 +1,252 @@
+change: PRODUCTCREATOR-19-skill
+name: 'Skill: go or no-go, proof that the brief was read, trial of the plan'
+lifecycle: draft
+entries:
+  - kind: feature
+    id: mcp.skill.serve
+    op: upsert
+    component: 5b6d1c0e-8d0f-4a52-9e0b-7d3c1b8f2a64
+    base: bffdb6a1ecc3
+    data:
+      id: mcp.skill.serve
+      name: Give agents the working method of Product Creator
+      bounded_context: mcp
+      entity: skill
+      action: serve
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'The skill an agent reads before working with Product Creator: the PC flow step by step, its rules and the tools of each step. Served by the MCP server and exported as SKILL.md.'
+      source_file: skill.ts
+      calls:
+        - spec.work_package.build
+      goals:
+        - G4
+      tickets:
+        - PRODUCTCREATOR-61
+        - PRODUCTCREATOR-63
+        - PRODUCTCREATOR-52
+        - PRODUCTCREATOR-19
+        - PRODUCTCREATOR-38
+      actors:
+        - ai_agent
+        - developer
+      code_refs:
+        - component: desktop
+          file: main/cli.ts
+          role: CLI product-creator skill
+      requirements:
+        - id: R1
+          priority: must
+          text: 'The skill describes the PC flow: read the context, plan (find_duplicates, validate_plan, apply_plan; a change for approved or implemented entries), wait for the approval of the product owner, take the work package, write the code, run every verify of the checklist, implement the change; each step names its tools'
+        - id: R2
+          priority: must
+          text: 'The skill states the rules: never approve a change or a feature yourself, every feature and stream serves a goal, each verify must really check its criterion (a criterion about a screen needs a UI or smoke check), report what was not verified'
+        - id: R3
+          priority: must
+          text: 'The first step configures the agent from get_project: check mode, languages (translations to keep), goals, tracker; a read-only session is told what it can do and which setting enables writing'
+        - id: R4
+          priority: must
+          text: The MCP server offers the skill as a prompt (product-creator) and a resource (product-creator://skill); the server instructions summarise the flow and point to it; one source in the mcp package, versioned with the app
+        - id: R5
+          priority: must
+          text: product-creator skill --out <file> writes the same text as SKILL.md (frontmatter name and description) for Claude Code and Cursor; the file says it is generated and how to regenerate it
+        - id: R6
+          text: 'The skill has two roles: the planner (talks to the owner, plans, gets the approval, hands the work over with the brief, accepts the report by the checklist, implements the change) and the implementer (works from the brief only, writes the code, runs every verify, reports; never changes the plan: a gap goes back to the planner)'
+          priority: must
+        - id: R7
+          text: 'One call gives the brief of an implementer: the MCP prompt implement (change or feature) returns the implementer role, the work package and the report format, ready to start a new agent with'
+          priority: must
+        - id: R8
+          text: 'The report of an implementer has a fixed form: per acceptance criterion the command, pass or fail and an output excerpt; what was not verified and why; gaps of the plan; the files changed'
+          priority: must
+        - id: R9
+          priority: must
+          text: The planner starts the implementer as a sub-agent whenever its client can start one; working by the flow is the request of the owner to start it. If the client lets it choose the model, it uses a cheaper model than its own that can still do the work, otherwise the default model. One agent plays both roles only when its client cannot start sub-agents
+        - id: R10
+          priority: must
+          text: 'The planner reads the report of validate_plan and apply_plan. warn: split the work, or tell the owner before the approval. no-go: split it, never hand it over another way (own brief, get_change, files) and never edit limits; only the owner changes them'
+        - id: R11
+          priority: must
+          text: The brief starts with its size, its number of entries and criteria and a code, and ends with a line with the same code. The implementer reads all of it, in parts if needed, and checks the counts and the last line before any code; if something is missing or cut, it stops and reports. The report starts with the code and the counts; without them the planner does not accept it
+        - id: R12
+          priority: must
+          text: 'Before the approval the planner tries the plan on a copy of the project: every check the plan adds or tightens (or its nearest equivalent; output checks also in another folder and locale) and the checks that read the catalog, with the change in it. Findings go into the plan; what cannot be tried is named to the owner'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: The skill names every step of the flow with its tools and the rules (no self-approval, goals, verify covers its criterion)
+          verify: pnpm --filter @pc/mcp test skill
+        - id: A2
+          covers:
+            - R3
+          text: The skill starts with get_project; a read-only session gets the read-only variant
+          verify: pnpm --filter @pc/mcp test skill
+        - id: A3
+          covers:
+            - R4
+          text: prompts/list has product-creator, resources/read of product-creator://skill returns the skill, the server instructions point to it
+          verify: pnpm --filter @pc/mcp test server
+        - id: A4
+          covers:
+            - R5
+          text: product-creator skill --out writes SKILL.md with frontmatter, equal to the resource text
+          verify: pnpm --filter desktop test cli
+        - id: A5
+          covers:
+            - R1
+            - R3
+          text: An agent connected to this repo follows the skill on PRODUCTCREATOR-50 without being told the flow (plan, approval, work package, code, verify, implement)
+          verify: 'manual: the PRODUCTCREATOR-50 session log'
+        - id: A6
+          covers:
+            - R6
+          text: The skill names both roles with their steps and the hand-off; the implementer part forbids changing the plan
+          verify: pnpm --filter @pc/mcp test skill
+        - id: A7
+          covers:
+            - R7
+          text: prompts/get implement with a change returns one message with the implementer role, the work package of the change and the report format; an unknown change is an error
+          verify: pnpm --filter @pc/mcp test server
+        - id: A8
+          covers:
+            - R8
+          text: The brief describes the report form with every part
+          verify: pnpm --filter @pc/mcp test skill
+        - id: A9
+          covers:
+            - R9
+          text: The hand-off step tells the planner to start a sub-agent when the client can, says that working by the flow is the request to do so, and to choose a cheaper model that can still do the work if the client allows it (else the default model); both roles in one agent are only for clients without sub-agents; the brief says nothing about choosing a model
+          verify: pnpm --filter @pc/mcp test skill
+        - id: A10
+          covers:
+            - R10
+            - R12
+          text: The planner part has the verdicts, what is forbidden at no-go, and the trial before the approval, in both variants (read-only without apply_plan)
+          verify: pnpm --filter @pc/mcp test skill
+        - id: A11
+          covers:
+            - R11
+          text: The size, counts and both codes fit the brief, and the code changes with any change of its content; a brief cut at any place fails the check described in it; the implementer part says to stop, and the report form asks for the code and the counts
+          verify: pnpm --filter @pc/mcp test skill && pnpm --filter @pc/mcp test server
+      i18n:
+        ru:
+          name: Дать агентам метод работы с Product Creator
+          description: 'Скилл, который агент читает перед работой с Product Creator: PC flow по шагам, его правила и инструменты каждого шага. Его отдаёт MCP-сервер, он же выгружается как SKILL.md.'
+          requirements:
+            R1:
+              text: 'Скилл описывает PC flow: прочитать контекст, спланировать (find_duplicates, validate_plan, apply_plan; изменение для согласованных или реализованных записей), дождаться согласования владельцем продукта, взять рабочий пакет, написать код, выполнить все verify чек-листа, реализовать изменение; у каждого шага названы инструменты'
+            R2:
+              text: 'Скилл задаёт правила: никогда не согласовывать изменение или фичу самому, каждая фича и поток служат цели, каждый verify действительно проверяет свой критерий (критерию про экран нужна проверка UI или smoke), сообщать, что не проверено'
+            R3:
+              text: 'Первый шаг настраивает агента по get_project: режим проверок, языки (переводы поддерживать), цели, трекер; сессии только для чтения сказано, что она может и какая настройка включает запись'
+            R4:
+              text: MCP-сервер отдаёт скилл как prompt (product-creator) и resource (product-creator://skill); инструкции сервера кратко описывают flow и ссылаются на него; один источник в пакете mcp, версия — вместе с приложением
+            R5:
+              text: product-creator skill --out <file> пишет тот же текст как SKILL.md (frontmatter name и description) для Claude Code и Cursor; в файле сказано, что он сгенерирован и как его обновить
+            R6:
+              text: 'В скилле две роли: планировщик (говорит с владельцем, планирует, получает согласование, передаёт работу брифингом, принимает отчёт по чек-листу, реализует изменение) и исполнитель (работает только по брифингу, пишет код, выполняет все verify, отчитывается; план не меняет: дыру возвращает планировщику)'
+            R7:
+              text: 'Один вызов даёт брифинг исполнителя: MCP prompt implement (изменение или фича) возвращает роль исполнителя, рабочий пакет и формат отчёта, готовые для запуска нового агента'
+            R8:
+              text: 'Отчёт исполнителя имеет постоянную форму: по каждому критерию приёмки команда, прошёл или нет и выдержка вывода; что не проверено и почему; дыры плана; изменённые файлы'
+            R9:
+              text: Планировщик запускает исполнителя сабагентом всегда, когда его клиент это умеет; работа по flow и есть просьба владельца его запустить. Если клиент позволяет выбрать модель, он берёт модель дешевле своей, но способную выполнить работу, иначе модель по умолчанию. Один агент играет обе роли, только если клиент не умеет запускать сабагентов
+            R10:
+              text: 'Планировщик читает отчёт validate_plan и apply_plan. При warn он делит работу или сообщает владельцу до утверждения. При no-go делит её, не передаёт другим способом (свой бриф, get_change, файлы) и не правит limits: их меняет только владелец'
+            R11:
+              text: В начале брифа указаны его размер, число записей и критериев и код, а в конце стоит строка с тем же кодом. Исполнитель читает его целиком, при необходимости по частям, и до начала работы сверяет числа и последнюю строку; если чего-то не хватает или текст обрезан, он останавливается и сообщает об этом. Отчёт начинается с кода и чисел; без них планировщик его не принимает
+            R12:
+              text: 'До утверждения планировщик пробует план на копии проекта: каждую проверку, которую план добавляет или ужесточает (или ближайший аналог; сравнение вывода — ещё в другой папке и с другой локалью), и проверки, читающие каталог, вместе с change. Найденное попадает в план; о том, что проверить нельзя, узнаёт владелец'
+          acceptance:
+            A1:
+              text: Скилл называет каждый шаг flow с инструментами и правила (без самосогласования, цели, verify проверяет свой критерий)
+            A2:
+              text: Скилл начинается с get_project; сессия только для чтения получает свой вариант
+            A3:
+              text: prompts/list содержит product-creator, resources/read product-creator://skill возвращает скилл, инструкции сервера ссылаются на него
+            A4:
+              text: product-creator skill --out пишет SKILL.md с frontmatter, совпадающий с текстом resource
+            A5:
+              text: Агент, подключённый к этому репозиторию, работает по скиллу над PRODUCTCREATOR-50, не получая описания flow (план, согласование, рабочий пакет, код, verify, реализация)
+            A6:
+              text: Скилл называет обе роли с их шагами и передачей работы; часть исполнителя запрещает менять план
+            A7:
+              text: prompts/get implement с изменением возвращает одно сообщение с ролью исполнителя, рабочим пакетом изменения и форматом отчёта; неизвестное изменение — ошибка
+            A8:
+              text: Брифинг описывает форму отчёта со всеми частями
+            A9:
+              text: Шаг передачи работы велит планировщику запустить сабагента, если клиент это умеет, говорит, что работа по flow и есть просьба об этом, и велит выбрать более дешёвую модель, способную выполнить работу, если клиент это позволяет (иначе модель по умолчанию); обе роли в одном агенте — только для клиентов без сабагентов; в брифинге нет указаний о выборе модели
+            A10:
+              text: В части планировщика есть решения, запреты при no-go и проба до утверждения, в обоих вариантах (для чтения — без apply_plan)
+            A11:
+              text: Размер, числа и оба кода соответствуют брифу, код меняется при любом изменении содержания; бриф, обрезанный в любом месте, не проходит описанную в нём проверку; в части исполнителя сказано остановиться, а форма отчёта требует код и числа
+          _source:
+            name: ca19fcec
+            description: 2f408dcd
+            requirements:
+              R1:
+                text: 0daba476
+              R2:
+                text: 07f01c03
+              R3:
+                text: f79905f3
+              R4:
+                text: c4369447
+              R5:
+                text: 1cca3538
+              R6:
+                text: 277c2c59
+              R7:
+                text: ab83a935
+              R8:
+                text: 6e4d3c02
+              R9:
+                text: b6112719
+              R10:
+                text: f5176d4b
+              R11:
+                text: 678f82d4
+              R12:
+                text: a8b9c6e3
+            acceptance:
+              A1:
+                text: 7583c768
+              A2:
+                text: bcc3424c
+              A3:
+                text: f844a34e
+              A4:
+                text: 7d5857fc
+              A5:
+                text: c0e48eeb
+              A6:
+                text: 751c5301
+              A7:
+                text: 8b923940
+              A8:
+                text: fc75e1df
+              A9:
+                text: 80cb4bfe
+              A10:
+                text: d1ef846b
+              A11:
+                text: c49ed0be
+description: Last of three changes, after PRODUCTCREATOR-19-gate. Also update the guides.
+tickets:
+  - PRODUCTCREATOR-19
+  - PRODUCTCREATOR-38
+created: '2026-11-30T11:03:35Z'
+updated: '2026-11-30T11:03:35Z'
+i18n:
+  ru:
+    name: 'Skill: go или no-go, подтверждение чтения брифа, проба плана'
+    description: Последний из трёх changes, после PRODUCTCREATOR-19-gate. Обновить руководства.
+    _source:
+      name: 0e1773fc
+      description: 5d5adda8

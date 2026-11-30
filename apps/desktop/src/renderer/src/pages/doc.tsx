@@ -44,7 +44,28 @@ function SpecLink({ href, children }: { href?: string; children?: ReactNode }) {
  * Doc page (PRODUCTCREATOR-35): the human view of the spec generated from the catalog, the same Markdown that
  * `product-creator spec` writes to spec.output. Raw HTML in the catalog is not rendered (react-markdown default).
  */
+/** A part of the product: the whole spec, a saved scope or a filter (PRODUCTCREATOR-38) */
+interface ScopeChoice {
+  /** '' the whole product, `scope:<id>` a saved scope, `filter` the fields below */
+  pick: string;
+  components: string;
+  tickets: string;
+  lifecycles: string;
+  features: string;
+}
+const WHOLE: ScopeChoice = { pick: '', components: '', tickets: '', lifecycles: '', features: '' };
+const list = (v: string) => v.split(',').map((x) => x.trim()).filter(Boolean);
+const filterOf = (c: ScopeChoice) => ({ components: list(c.components), tickets: list(c.tickets), lifecycles: list(c.lifecycles), features: list(c.features) });
+/** Query string of the choice for GET /api/spec */
+function scopeQuery(c: ScopeChoice): string {
+  if (c.pick.startsWith('scope:')) return `&scope=${encodeURIComponent(c.pick.slice(6))}`;
+  if (c.pick !== 'filter') return '';
+  const f = filterOf(c);
+  return [['components', f.components], ['tickets', f.tickets], ['lifecycle', f.lifecycles], ['feature', f.features]].filter(([, v]) => v.length).map(([k, v]) => `&${k}=${encodeURIComponent((v as string[]).join(','))}`).join('');
+}
+
 interface SpecResponse {
+  scope?: { id?: string; name: string; warnings: { message: string }[] };
   project: { id: string; name: string };
   language: string;
   languages: string[];
@@ -116,6 +137,9 @@ export default function DocPage() {
   const [written, setWritten] = useState('');
   const [language, setLanguage] = useState('');
   const [screens, setScreens] = useState<ScreensStatus | null>(null);
+  const [choice, setChoice] = useState<ScopeChoice>(WHOLE);
+  const [saveAs, setSaveAs] = useState({ id: '', name: '' });
+  const saved = projects.find((p) => p.project?.id === projectId)?.project?.spec?.scopes ?? [];
 
   useEffect(() => {
     void window.pc.workspace.get().then((info) => {
@@ -128,11 +152,11 @@ export default function DocPage() {
   const load = useCallback(async () => {
     if (!projectId) return;
     setError('');
-    const res = await fetch(`/api/spec?project=${encodeURIComponent(projectId)}${language ? `&language=${encodeURIComponent(language)}` : ''}`);
+    const res = await fetch(`/api/spec?project=${encodeURIComponent(projectId)}${language ? `&language=${encodeURIComponent(language)}` : ''}${scopeQuery(choice)}`);
     const body = (await res.json()) as SpecResponse;
     if (!res.ok) setError(body.error ?? t('doc.loadFailed'));
     else setSpec(body);
-  }, [projectId, language]);
+  }, [projectId, language, choice]);
 
   useEffect(() => {
     void load();
@@ -175,11 +199,27 @@ export default function DocPage() {
 
   const write = async () => {
     setWritten('');
-    const res = await fetch('/api/spec', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ project: projectId }) });
+    const res = await fetch('/api/spec', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ project: projectId, ...(choice.pick.startsWith('scope:') ? { scope: choice.pick.slice(6) } : choice.pick === 'filter' ? filterOf(choice) : {}) }) });
     const body = (await res.json()) as { dir?: string; files?: string[]; error?: string };
     if (!res.ok) setError(body.error ?? t('doc.writeFailed'));
     else setWritten(t('doc.written', { count: body.files?.length ?? 0, dir: body.dir ?? '' }));
   };
+
+  const root = projects.find((p) => p.project?.id === projectId)?.root;
+  const saveScope = async () => {
+    if (!root) return;
+    const f = filterOf(choice);
+    const scope = { id: saveAs.id.trim(), name: saveAs.name.trim() || saveAs.id.trim(), ...Object.fromEntries(Object.entries(f).filter(([, v]) => v.length)) };
+    const result = await window.pc.editor.updateProject(root, { spec: { scopes: [...saved, scope] } });
+    if (!result.ok) {
+      setError(result.error ?? t('doc.writeFailed'));
+      return;
+    }
+    setProjects(result.info.projects.filter((p) => p.project));
+    setChoice({ ...WHOLE, pick: `scope:${scope.id}` });
+    setSaveAs({ id: '', name: '' });
+  };
+  const input = 'px-2 py-1 border border-border-strong rounded bg-surface text-fg text-sm';
 
   return (
     <div className="min-h-full bg-bg">
@@ -224,6 +264,39 @@ export default function DocPage() {
               {t('doc.status', { errors: spec.counts.errors, warnings: spec.counts.warnings })}
               {spec.untranslated ? ` · ${t('doc.untranslated', { count: spec.untranslated, primary: spec.primary })}` : ''}
               {spec.labelsFallback ? ` (${t('doc.labelsFallback', { language: spec.labelsLanguage })})` : ''}
+            </span>
+          )}
+        </div>
+        <div className="mb-6 flex flex-wrap items-center gap-3" data-testid="doc-scope">
+          <label className="text-sm text-meta" htmlFor="doc-scope-pick">
+            {t('doc.scope')}
+          </label>
+          <select id="doc-scope-pick" data-testid="doc-scope-pick" value={choice.pick} onChange={(e) => setChoice({ ...choice, pick: e.target.value })} className="px-3 py-2 border border-border-strong rounded bg-surface text-fg">
+            <option value="">{t('doc.scopeWhole')}</option>
+            {saved.map((x) => (
+              <option key={x.id} value={`scope:${x.id}`}>
+                {x.name}
+              </option>
+            ))}
+            <option value="filter">{t('doc.scopeFilter')}</option>
+          </select>
+          {choice.pick === 'filter' && (
+            <>
+              <input data-testid="doc-scope-components" className={input} placeholder={t('doc.scopeComponents')} value={choice.components} onChange={(e) => setChoice({ ...choice, components: e.target.value })} />
+              <input data-testid="doc-scope-tickets" className={input} placeholder={t('doc.scopeTickets')} value={choice.tickets} onChange={(e) => setChoice({ ...choice, tickets: e.target.value })} />
+              <input data-testid="doc-scope-lifecycles" className={input} placeholder={t('doc.scopeLifecycles')} value={choice.lifecycles} onChange={(e) => setChoice({ ...choice, lifecycles: e.target.value })} />
+              <input data-testid="doc-scope-features" className={input} placeholder={t('doc.scopeFeatures')} value={choice.features} onChange={(e) => setChoice({ ...choice, features: e.target.value })} />
+              <input data-testid="doc-scope-id" className={input} placeholder={t('doc.scopeId')} value={saveAs.id} onChange={(e) => setSaveAs({ ...saveAs, id: e.target.value })} />
+              <input data-testid="doc-scope-name" className={input} placeholder={t('doc.scopeName')} value={saveAs.name} onChange={(e) => setSaveAs({ ...saveAs, name: e.target.value })} />
+              <button type="button" data-testid="doc-scope-save" onClick={() => void saveScope()} disabled={!saveAs.id.trim()} className="px-3 py-2 bg-surface-strong text-fg-2 rounded hover:bg-surface-stronger text-sm disabled:bg-surface-disabled">
+                {t('doc.scopeSave')}
+              </button>
+            </>
+          )}
+          {spec?.scope && (
+            <span className="text-sm text-meta" data-testid="doc-scope-note">
+              {t('doc.scopePart', { name: spec.scope.name })}
+              {spec.scope.warnings.map((w) => ` · ${w.message}`).join('')}
             </span>
           )}
         </div>

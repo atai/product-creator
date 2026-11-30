@@ -8,7 +8,7 @@
     "entity": "document",
     "action": "render",
     "lifecycle": "implemented",
-    "description": "The Doc page renders the human spec (ТЗ) from the model, per project language, and writes it as Markdown. HTML/PDF export belongs to PRODUCTCREATOR-19.",
+    "description": "The Doc page renders the human spec (ТЗ) from the model, per project language, and writes it as Markdown. Print documents, PDF and HTML are spec.document.preview and spec.document.export.",
     "calls": [
       "validation.model.validate"
     ],
@@ -27,6 +27,9 @@
       "ai_agent",
       "client",
       "product_owner"
+    ],
+    "goals": [
+      "G2"
     ],
     "requirements": [
       {
@@ -56,6 +59,11 @@
       {
         "id": "R7",
         "text": "The meta line of every entry shows when it was added and changed",
+        "priority": "must"
+      },
+      {
+        "id": "R8",
+        "text": "The spec for people shows the goals next to each feature and stream, and in the product section each goal with its description and the features and streams that serve it (a feature in a stream counts)",
         "priority": "must"
       }
     ],
@@ -94,6 +102,14 @@
         ],
         "text": "The human spec shows Added and Changed of an entry with dates",
         "verify": "pnpm --filter @pc/core test spec"
+      },
+      {
+        "id": "A5",
+        "covers": [
+          "R8"
+        ],
+        "text": "The human spec (en, ru) lists under G1 the feature and the stream that serve it and shows G1 on the feature",
+        "verify": "pnpm --filter @pc/core test spec"
       }
     ],
     "decisions": [
@@ -117,6 +133,7 @@
       "PRODUCTCREATOR-35",
       "PRODUCTCREATOR-37",
       "PRODUCTCREATOR-43",
+      "PRODUCTCREATOR-46",
       "PRODUCTCREATOR-59"
     ],
     "screens": [
@@ -127,113 +144,15 @@
         "wait": "article"
       }
     ],
-    "i18n": {
-      "ru": {
-        "name": "ТЗ для людей",
-        "description": "Страница Doc показывает ТЗ для людей, построенное по модели, на каждом языке проекта и записывает его в Markdown. Экспорт в HTML/PDF — в PRODUCTCREATOR-19.",
-        "requirements": {
-          "R1": {
-            "text": "ТЗ с ошибками сообщает об этом в начале"
-          },
-          "R2": {
-            "text": "Проблемы показаны рядом с фичей, к которой относятся"
-          },
-          "R3": {
-            "text": "Поля с x-audience: agent не выводятся"
-          },
-          "R4": {
-            "text": "ТЗ показывается на каждом языке проекта; непереведённый текст помечен основным языком"
-          },
-          "R5": {
-            "text": "В ТЗ для людей есть раздел «Потоки»: цель, KPI и таблица этапов с событиями входа и выхода, фичами, процессами и исполнителями, а также проблемы потока"
-          },
-          "R6": {
-            "text": "Удалённые потоки не выводятся; черновые помечены"
-          },
-          "R7": {
-            "text": "Строка метаданных каждой записи показывает, когда её добавили и изменили"
-          }
-        },
-        "screens": {
-          "S1": {
-            "title": "Сгенерированное ТЗ на странице Doc"
-          }
-        },
-        "decisions": {
-          "D1": {
-            "decision": "Отдельное ТЗ для людей на каждом языке проекта; один пакет для агентов на основном языке",
-            "reason": "Люди читают на своём языке, агентам нужен один стабильный источник; переводы необязательны, поэтому вместо отсутствующих показывается основной текст (PRODUCTCREATOR-37)"
-          }
-        },
-        "_source": {
-          "name": "d50fad81",
-          "description": "776d3e20",
-          "requirements": {
-            "R1": {
-              "text": "71b913b9"
-            },
-            "R2": {
-              "text": "bc5b0433"
-            },
-            "R3": {
-              "text": "bae11980"
-            },
-            "R4": {
-              "text": "bd43d03f"
-            },
-            "R5": {
-              "text": "c4bfd460"
-            },
-            "R6": {
-              "text": "7dbf8a89"
-            },
-            "R7": {
-              "text": "b08eb5c0"
-            }
-          },
-          "decisions": {
-            "D1": {
-              "decision": "a0a2530b",
-              "reason": "ec23f00d"
-            }
-          },
-          "screens": {
-            "S1": {
-              "title": "d252d5bc"
-            }
-          },
-          "acceptance": {
-            "A1": {
-              "text": "7861e7b3"
-            },
-            "A2": {
-              "text": "1da76c74"
-            },
-            "A3": {
-              "text": "98c4d095"
-            },
-            "A4": {
-              "text": "b5ec8497"
-            }
-          }
-        },
-        "acceptance": {
-          "A1": {
-            "text": "ТЗ для людей сообщает «Не готово» в начале, если в модели есть ошибки, показывает проблемы рядом с записью и не выводит поля для агентов"
-          },
-          "A2": {
-            "text": "ТЗ пишется на каждом языке проекта, непереведённый текст помечен"
-          },
-          "A3": {
-            "text": "ТЗ для людей показывает поток с этапами на en и ru"
-          },
-          "A4": {
-            "text": "ТЗ для людей показывает «Добавлено» и «Изменено» у записи с датами"
-          }
-        }
-      }
-    }
+    "created": "2026-11-30T06:03:04Z",
+    "updated": "2026-11-30T12:16:04Z"
   },
+  "goals": [
+    {
+      "id": "G2",
+      "name": "One model, two specs"
+    }
+  ],
   "objects": [
     {
       "id": "stream",
@@ -272,6 +191,11 @@
         {
           "name": "stages",
           "type": "stream.stage[]"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
         },
         {
           "name": "tickets",

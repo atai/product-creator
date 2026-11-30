@@ -1,0 +1,38 @@
+{
+  "kind": "business_object",
+  "component": "api",
+  "object": {
+    "id": "order",
+    "name": "Order",
+    "owner": "team-x",
+    "lifecycle": "implemented",
+    "fields": [
+      {
+        "name": "total",
+        "type": "decimal",
+        "description": "Sum"
+      },
+      {
+        "name": "lines",
+        "type": "order.line[]"
+      },
+      {
+        "name": "sum",
+        "type": "decimal",
+        "deprecated": true,
+        "replaced_by": "total"
+      }
+    ]
+  },
+  "usedBy": [
+    {
+      "id": "shop.order.create",
+      "access": "write"
+    },
+    {
+      "id": "shop.order.refund",
+      "access": "read"
+    }
+  ],
+  "issues": []
+}

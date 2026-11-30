@@ -36,6 +36,9 @@
       "product_owner",
       "ai_agent"
     ],
+    "goals": [
+      "G1"
+    ],
     "requirements": [
       {
         "id": "R1",
@@ -51,6 +54,16 @@
         "id": "R3",
         "text": "A feature that keeps its own state declares both write and read of that object, and is then not reported",
         "priority": "should"
+      },
+      {
+        "id": "R4",
+        "text": "unknown_goal (error; warning in advisory mode): a feature or stream references a goal that is not in the product context",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "feature_without_goal / stream_without_goal (warning; info in advisory mode): a feature or stream serves no goal; a feature in a stage of a stream counts the goals of the stream; nothing is reported while the product has no goals",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -70,6 +83,22 @@
         ],
         "text": "An entity written and never read is reported; one also read by its writer, or held by a read object, is not",
         "verify": "pnpm --filter @pc/core test design"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R4"
+        ],
+        "text": "A feature with goals: [G9] in a product with G1 and G2 gets unknown_goal",
+        "verify": "pnpm --filter @pc/core test design"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R5"
+        ],
+        "text": "A feature without goals is reported, the same feature in a stage of a stream with G1 is not, and a product without goals reports nothing",
+        "verify": "pnpm --filter @pc/core test design"
       }
     ],
     "decisions": [
@@ -82,69 +111,18 @@
       }
     ],
     "tickets": [
+      "PRODUCTCREATOR-46",
       "PRODUCTCREATOR-51"
     ],
-    "i18n": {
-      "ru": {
-        "name": "Поиск несвязанных фич и непрочитанных объектов",
-        "description": "Проверки проектирования, которые находят пробелы в связях каталога: фичу, которую ничто не связывает с остальным продуктом, и сущность, которую пишут, но не читают.",
-        "requirements": {
-          "R1": {
-            "text": "Фича без вызовов (в обе стороны), шагов workflow, этапов потока, событий, общих с другой фичей, workflow, системой, компонентом или потоком, и без объектов, общих с другой фичей, получает feature_unlinked (уровень warning)"
-          },
-          "R2": {
-            "text": "Сущность, которую фичи пишут, но ни одна не читает и ни один читаемый объект не содержит в поле, получает object_never_read (уровень warning)"
-          },
-          "R3": {
-            "text": "Фича, которая хранит собственное состояние, указывает и запись, и чтение объекта, и тогда не получает замечания"
-          }
-        },
-        "acceptance": {
-          "A1": {
-            "text": "Изолированная фича получает замечание; фича, связанная только общим объектом, событием системы или этапом потока, — нет"
-          },
-          "A2": {
-            "text": "Сущность, которую пишут и не читают, получает замечание; та, что читает её же писатель или содержит читаемый объект, — нет"
-          }
-        },
-        "decisions": {
-          "D1": {
-            "decision": "Рекомендательные, как остальные проверки проектирования (уровень warning, info в режиме advisory, ограничение для черновиков)",
-            "reason": "Новые проверки не должны блокировать сохранение существующего каталога"
-          }
-        },
-        "_source": {
-          "name": "858e0911",
-          "description": "88692599",
-          "requirements": {
-            "R1": {
-              "text": "553c9104"
-            },
-            "R2": {
-              "text": "89ab3a13"
-            },
-            "R3": {
-              "text": "51d7fe16"
-            }
-          },
-          "acceptance": {
-            "A1": {
-              "text": "a4630427"
-            },
-            "A2": {
-              "text": "2b0ea602"
-            }
-          },
-          "decisions": {
-            "D1": {
-              "decision": "efb4e07c",
-              "reason": "faa9f21e"
-            }
-          }
-        }
-      }
-    }
+    "created": "2026-11-30T06:03:04Z",
+    "updated": "2026-11-30T06:03:04Z"
   },
+  "goals": [
+    {
+      "id": "G1",
+      "name": "Errors visible early"
+    }
+  ],
   "objects": [
     {
       "id": "feature",
@@ -209,6 +187,11 @@
           "name": "code_refs",
           "type": "feature.code_ref[]",
           "description": "component, file, symbol, role"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
         },
         {
           "name": "tickets",
@@ -375,6 +358,11 @@
         {
           "name": "stages",
           "type": "stream.stage[]"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
         },
         {
           "name": "tickets",

@@ -1,0 +1,90 @@
+{
+  "kind": "change",
+  "component": "api",
+  "change": {
+    "change": "SHOP-9",
+    "name": "Receipts",
+    "lifecycle": "draft"
+  },
+  "entries": [
+    {
+      "kind": "feature",
+      "id": "shop.order.create",
+      "op": "upsert",
+      "component": "api",
+      "name": "order create",
+      "lifecycle": "implemented",
+      "requirements": {
+        "added": [
+          {
+            "id": "R2",
+            "text": "A buyer gets a receipt"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      }
+    }
+  ],
+  "context": {
+    "goals": [
+      {
+        "id": "G2",
+        "name": "Fewer mistakes"
+      }
+    ],
+    "objects": [
+      {
+        "id": "order",
+        "name": "Order",
+        "access": [
+          "write"
+        ],
+        "fields": [
+          {
+            "name": "total",
+            "type": "decimal",
+            "description": "Sum"
+          },
+          {
+            "name": "lines",
+            "type": "order.line[]"
+          },
+          {
+            "name": "sum",
+            "type": "decimal",
+            "deprecated": true,
+            "replaced_by": "total"
+          }
+        ]
+      }
+    ],
+    "calls": [
+      {
+        "id": "shop.cart.read",
+        "name": "cart read"
+      }
+    ],
+    "code": [
+      {
+        "component": "api",
+        "file": "orders.ts",
+        "path": "api/orders.ts",
+        "role": "source_file"
+      }
+    ]
+  },
+  "checklist": [],
+  "stale": [],
+  "issues": [
+    {
+      "severity": "warning",
+      "code": "change_stale",
+      "kind": "change",
+      "id": "SHOP-9",
+      "component": "c1",
+      "field": "entries[0]",
+      "message": "feature \"shop.order.create\" was created after the change proposed it as new. Propose it again on top of the current entry."
+    }
+  ]
+}

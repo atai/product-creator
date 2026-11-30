@@ -1,0 +1,53 @@
+/* Print styles (PRODUCTCREATOR-19, spec.document.layout): the look only; what a document says never depends on them.
+   Page sizes and margin boxes are written by main.ts from the settings. */
+:root { --accent: #1d4ed8; --ink: #111827; --muted: #4b5563; --line: #d1d5db; --font: 'PC Sans', 'Noto Sans', sans-serif; }
+html { font-family: var(--font); color: var(--ink); font-size: 9.5pt; line-height: 1.38; }
+body { margin: 0; }
+* { box-sizing: border-box; }
+h1, h2, h3, h4, h5, h6 { color: var(--accent); margin: 0.9em 0 0.35em; break-after: avoid; break-inside: avoid; overflow-wrap: anywhere; }
+h1 { font-size: 24pt; } h2 { font-size: 14pt; border-bottom: 0.5pt solid var(--line); padding-bottom: 2pt; } h3 { font-size: 11.5pt; } h4 { font-size: 10pt; }
+.headwrap { break-after: avoid; break-inside: avoid; }
+.headwrap > * { break-after: avoid; }
+p { margin: 0.35em 0; overflow-wrap: anywhere; }
+ul, ol { margin: 0.35em 0; padding-left: 1.4em; overflow-wrap: anywhere; }
+li { break-inside: avoid; margin: 0.15em 0; }
+code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.9em; background: #f3f4f6; padding: 0 2pt; overflow-wrap: anywhere; }
+a { color: var(--accent); text-decoration: none; }
+blockquote { margin: 0.5em 0; padding: 4pt 8pt; border-left: 3pt solid #b45309; background: #fffbeb; break-inside: avoid; }
+blockquote p { margin: 0.2em 0; }
+.meta { color: var(--muted); }
+table { width: 100%; border-collapse: collapse; margin: 0.5em 0; font-size: 8.5pt; table-layout: auto; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th, td { border: 0.5pt solid var(--line); padding: 2pt 4pt; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th { background: #f3f4f6; }
+.whole, figure { break-inside: avoid; }
+figure { margin: 0.6em 0; }
+figure img { max-width: 100%; max-height: 60vh; object-fit: contain; display: block; }
+figcaption { color: var(--muted); font-size: 8pt; }
+.missing-image { border: 1pt dashed var(--muted); padding: 14pt; text-align: center; color: var(--muted); }
+main.text { page: text; }
+section.cols { column-count: var(--cols, 1); column-gap: 8mm; column-fill: auto; }
+section.wide { column-span: none; }
+section.cover { page: cover; min-height: 80vh; display: flex; flex-direction: column; justify-content: center; break-after: page; }
+.cover .subtitle { font-size: 14pt; color: var(--muted); } .cover .scope { font-size: 12pt; } .cover .meta { margin-top: 18pt; }
+.brand-logo { max-width: 60mm; max-height: 30mm; margin-top: 18mm; }
+.party-row { display: flex; flex-wrap: wrap; gap: 6mm; }
+.party, .sign { flex: 1 1 40mm; border: 0.5pt solid var(--line); padding: 5pt; break-inside: avoid; }
+.party.missing { border-style: dashed; color: var(--muted); }
+.party .role, .sign .role { color: var(--accent); font-weight: 700; } .party .logo { max-height: 14mm; max-width: 40mm; }
+.sig-line { border-bottom: 0.5pt solid var(--muted); min-height: 14pt; margin-top: 6pt; } .sig-line .label { color: var(--muted); font-size: 8pt; }
+.signatures { break-before: avoid; }
+nav.contents ol { list-style: none; padding: 0; margin: 0; }
+nav.contents li { margin: 0.2em 0; }
+nav.contents a { display: flex; align-items: baseline; gap: 4pt; color: var(--ink); } nav.contents .dots { flex: 1; border-bottom: 0.5pt dotted var(--muted); margin-bottom: 2pt; min-width: 6pt; } nav.contents .pn { min-width: 1.5em; text-align: right; }
+.appendix-intro { page: text; }
+.diagram-list { list-style: none; padding: 0; } .diagram-list li { display: flex; justify-content: space-between; gap: 6pt; }
+.keep-together { break-inside: avoid; }
+section.sheet { break-before: page; display: flex; flex-direction: column; gap: 4mm; }
+figure.diagram { margin: 0; }
+.diagram-title { font-size: 9pt; color: var(--ink); margin-bottom: 2mm; }
+.diagram .svg svg { width: 100%; height: 100%; display: block; }
+.inline-diagram { break-inside: avoid; }
+.watermark { position: fixed; inset: 0; container-type: size; display: flex; align-items: center; justify-content: center; z-index: 10; pointer-events: none; }
+.watermark span { font-size: 24cqmin; line-height: 1; font-weight: 700; color: rgba(185, 28, 28, 0.14); transform: rotate(-30deg); white-space: nowrap; }

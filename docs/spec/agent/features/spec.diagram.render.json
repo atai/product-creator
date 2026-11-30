@@ -40,6 +40,9 @@
       "product_owner",
       "ai_agent"
     ],
+    "goals": [
+      "G2"
+    ],
     "requirements": [
       {
         "id": "R1",
@@ -136,96 +139,15 @@
     "tickets": [
       "PRODUCTCREATOR-51"
     ],
-    "i18n": {
-      "ru": {
-        "name": "Схемы в ТЗ",
-        "description": "ТЗ содержит схемы: ТЗ для людей на каждом языке получает схему событий и потоков продукта, по схеме на каждый поток и схему данных; пакет для агентов — данные графа этих режимов.",
-        "requirements": {
-          "R1": {
-            "text": "В ТЗ для людей есть схема событий и потоков продукта, по схеме на поток в его разделе и схема данных в разделе объектов"
-          },
-          "R2": {
-            "text": "Подписи схем на языке ТЗ (имена записей переведены, id сохраняются)"
-          },
-          "R3": {
-            "text": "В пакете для агентов есть узлы и связи режимов событий и данных (id, виды, события, доступ), без раскладки"
-          },
-          "R4": {
-            "text": "Схемы строятся из модели; две генерации дают одинаковый результат"
-          },
-          "R5": {
-            "text": "Страница Doc показывает схемы ТЗ"
-          }
-        },
-        "acceptance": {
-          "A1": {
-            "text": "ru ТЗ этого репозитория показывает схему потока ошибок с русскими именами"
-          },
-          "A2": {
-            "text": "В пакете для агентов есть данные графа с app.error.report → app.error.reported → glitchtip"
-          },
-          "A3": {
-            "text": "Две генерации дают побайтно одинаковые файлы"
-          },
-          "A4": {
-            "text": "Страница Doc отображает схемы"
-          }
-        },
-        "_source": {
-          "name": "ad0713c9",
-          "description": "e2ac7fd5",
-          "requirements": {
-            "R1": {
-              "text": "51d195df"
-            },
-            "R2": {
-              "text": "6f2847ff"
-            },
-            "R3": {
-              "text": "6259c630"
-            },
-            "R4": {
-              "text": "e26a273a"
-            },
-            "R5": {
-              "text": "7f6f3c04"
-            }
-          },
-          "acceptance": {
-            "A1": {
-              "text": "d74b5602"
-            },
-            "A2": {
-              "text": "a50f6ce8"
-            },
-            "A3": {
-              "text": "5fd3d406"
-            },
-            "A4": {
-              "text": "277cb5b6"
-            }
-          },
-          "open_questions": {
-            "Q1": {
-              "question": "f0de7138"
-            }
-          },
-          "decisions": {
-            "D1": {
-              "decision": "720db667",
-              "reason": "8b5cdee8"
-            }
-          }
-        },
-        "decisions": {
-          "D1": {
-            "decision": "Схемы — блоки Mermaid внутри Markdown-ТЗ",
-            "reason": "Текст в ТЗ: рисуется GitHub и страницей Doc, читается агентами, построчные изменения в git, без движка раскладки в Node"
-          }
-        }
-      }
-    }
+    "created": "2026-11-30T06:03:04Z",
+    "updated": "2026-11-30T06:03:04Z"
   },
+  "goals": [
+    {
+      "id": "G2",
+      "name": "One model, two specs"
+    }
+  ],
   "objects": [
     {
       "id": "feature",
@@ -290,6 +212,11 @@
           "name": "code_refs",
           "type": "feature.code_ref[]",
           "description": "component, file, symbol, role"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
         },
         {
           "name": "tickets",
@@ -403,6 +330,11 @@
         {
           "name": "stages",
           "type": "stream.stage[]"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
         },
         {
           "name": "tickets",

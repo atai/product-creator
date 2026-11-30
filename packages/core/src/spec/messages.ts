@@ -62,6 +62,14 @@ export interface Messages {
   /** Changes (PRODUCTCREATOR-44) */
   changes: string;
   changesNote: string;
+  /** Print documents (PRODUCTCREATOR-19) */
+  doc: DocMessages;
+  /** A spec of a part of the product (PRODUCTCREATOR-38) */
+  scopePart: (name: string) => string;
+  outsideScope: string;
+  outsideNote: string;
+  outsideMark: string;
+  changesLeftOut: (count: number) => string;
   pendingChange: string;
   entryKind: Record<'feature' | 'business_object' | 'workflow' | 'stream', string>;
   entryNew: string;
@@ -109,6 +117,59 @@ export interface Messages {
   /** spec in a non-primary language (PRODUCTCREATOR-37) */
   untranslated: (count: number, primary: string) => string;
   untranslatedMark: (primary: string) => string;
+}
+
+/** Labels of print documents: parties, document control, the subject of the work, signatures */
+export interface DocMessages {
+  roles: { customer: string; contractor: string; other: string };
+  parties: string;
+  partyMissing: string;
+  control: string;
+  number: string;
+  version: string;
+  date: string;
+  basis: string;
+  language: string;
+  fingerprint: string;
+  scope: string;
+  revisions: string;
+  revVersion: string;
+  revDate: string;
+  revSummary: string;
+  subject: string;
+  subjectNote: string;
+  subjectEmpty: string;
+  state: { new: string; changed: string; in_place: string };
+  removedItems: string;
+  clauses: string;
+  acceptance: string;
+  acceptanceNote: string;
+  signatures: string;
+  sigPosition: string;
+  sigName: string;
+  sigBasis: string;
+  sigSignature: string;
+  sigDate: string;
+  sigStamp: string;
+  draft: string;
+  keyScreens: string;
+  goalValue: string;
+  alsoServes: (goals: string) => string;
+  noGoal: string;
+  emptyGoal: string;
+  appendix: string;
+  overviews: string;
+  seeDiagram: (n: number) => string;
+  page: string;
+  of: string;
+  tags: string;
+  processes: string;
+  outsideFeature: string;
+  overviewScopes: string;
+  overviewGoals: string;
+  linksTitle: string;
+  dataTitle: string;
+  pageShort: string;
 }
 
 const en: Messages = {
@@ -208,6 +269,62 @@ const en: Messages = {
   computedBy: 'Computed by',
   untranslated: (count, primary) => `${count} text(s) are not translated yet and are shown in the primary language (${primary}), marked ${primary.toUpperCase()}.`,
   untranslatedMark: (primary) => primary.toUpperCase(),
+  scopePart: (name) => `This spec covers a part of the product, not the whole product: ${name}.`,
+  outsideScope: 'Outside this scope',
+  outsideNote: 'Features outside the scope that the selected ones call or are called by. They are named here and not described.',
+  outsideMark: 'outside this scope',
+  changesLeftOut: (count) => `${count} more entr${count === 1 ? 'y' : 'ies'} of this change are outside the scope and left out.`,
+  doc: {
+    roles: { customer: 'Customer', contractor: 'Contractor', other: 'Party' },
+    parties: 'Parties',
+    partyMissing: 'To be filled in',
+    control: 'Document control',
+    number: 'Number',
+    version: 'Version',
+    date: 'Date',
+    basis: 'Basis',
+    language: 'Language',
+    fingerprint: 'Fingerprint',
+    scope: 'Scope',
+    revisions: 'Revisions',
+    revVersion: 'Version',
+    revDate: 'Date',
+    revSummary: 'Summary',
+    subject: 'Subject of the work',
+    subjectNote: 'What is new or changed by this document; everything else is already in place.',
+    subjectEmpty: 'Nothing is new or changed: there is nothing to build.',
+    state: { new: 'new', changed: 'changed', in_place: 'in place' },
+    removedItems: 'Removed',
+    clauses: 'Clauses',
+    acceptance: 'Acceptance',
+    acceptanceNote: 'The criteria below apply to the subject of the work.',
+    signatures: 'Signatures',
+    sigPosition: 'Position',
+    sigName: 'Name',
+    sigBasis: 'Acting on the basis of',
+    sigSignature: 'Signature',
+    sigDate: 'Date',
+    sigStamp: 'Stamp',
+    draft: 'Draft',
+    keyScreens: 'Key screens',
+    goalValue: 'Value',
+    alsoServes: (goals) => `Also serves ${goals}.`,
+    noGoal: 'Features without a goal',
+    emptyGoal: 'No features serve this goal yet.',
+    appendix: 'Diagrams',
+    overviews: 'Overviews',
+    seeDiagram: (n) => `Diagram ${n}`,
+    page: 'Page',
+    of: 'of',
+    tags: 'Tags',
+    processes: 'Workflows and streams',
+    outsideFeature: 'outside',
+    overviewScopes: 'Overview by scopes',
+    overviewGoals: 'Overview by goals',
+    linksTitle: 'links',
+    dataTitle: 'data',
+    pageShort: 'p.',
+  },
 };
 
 const ru: Messages = {
@@ -307,6 +424,62 @@ const ru: Messages = {
   computedBy: 'Вычисляется в',
   untranslated: (count, primary) => `${count} текст(ов) ещё не переведены и показаны на основном языке (${primary}), с пометкой ${primary.toUpperCase()}.`,
   untranslatedMark: (primary) => primary.toUpperCase(),
+  scopePart: (name) => `Это ТЗ описывает часть продукта, а не весь продукт: ${name}.`,
+  outsideScope: 'Вне этой области',
+  outsideNote: 'Фичи вне области, которые вызывают выбранные или которые они вызывают. Здесь они только названы, не описаны.',
+  outsideMark: 'вне области',
+  changesLeftOut: (count) => `Ещё записей этого изменения вне области и не показано: ${count}.`,
+  doc: {
+    roles: { customer: 'Заказчик', contractor: 'Исполнитель', other: 'Сторона' },
+    parties: 'Стороны',
+    partyMissing: 'Заполнить',
+    control: 'Сведения о документе',
+    number: 'Номер',
+    version: 'Версия',
+    date: 'Дата',
+    basis: 'Основание',
+    language: 'Язык',
+    fingerprint: 'Контрольный код',
+    scope: 'Область',
+    revisions: 'История версий',
+    revVersion: 'Версия',
+    revDate: 'Дата',
+    revSummary: 'Что изменилось',
+    subject: 'Предмет работ',
+    subjectNote: 'Что нового или изменено этим документом; всё остальное уже есть.',
+    subjectEmpty: 'Нового и изменённого нет: строить нечего.',
+    state: { new: 'новое', changed: 'изменено', in_place: 'уже есть' },
+    removedItems: 'Удаляется',
+    clauses: 'Пункты',
+    acceptance: 'Приёмка',
+    acceptanceNote: 'Критерии ниже относятся к предмету работ.',
+    signatures: 'Подписи',
+    sigPosition: 'Должность',
+    sigName: 'ФИО',
+    sigBasis: 'Действует на основании',
+    sigSignature: 'Подпись',
+    sigDate: 'Дата',
+    sigStamp: 'Печать',
+    draft: 'Черновик',
+    keyScreens: 'Ключевые экраны',
+    goalValue: 'Ценность',
+    alsoServes: (goals) => `Служит также: ${goals}.`,
+    noGoal: 'Фичи без цели',
+    emptyGoal: 'Этой цели пока не служит ни одна фича.',
+    appendix: 'Диаграммы',
+    overviews: 'Обзорные диаграммы',
+    seeDiagram: (n) => `Диаграмма ${n}`,
+    page: 'Страница',
+    of: 'из',
+    tags: 'Теги',
+    processes: 'Процессы и потоки',
+    outsideFeature: 'вне области',
+    overviewScopes: 'Обзор по областям',
+    overviewGoals: 'Обзор по целям',
+    linksTitle: 'связи',
+    dataTitle: 'данные',
+    pageShort: 'стр.',
+  },
 };
 
 const de: Messages = {
@@ -406,6 +579,62 @@ const de: Messages = {
   computedBy: 'Berechnet von',
   untranslated: (count, primary) => `${count} Text(e) sind noch nicht übersetzt und werden in der Hauptsprache (${primary}) gezeigt, markiert mit ${primary.toUpperCase()}.`,
   untranslatedMark: (primary) => primary.toUpperCase(),
+  scopePart: (name) => `Diese Spezifikation beschreibt einen Teil des Produkts, nicht das ganze Produkt: ${name}.`,
+  outsideScope: 'Außerhalb dieses Umfangs',
+  outsideNote: 'Features außerhalb des Umfangs, die die gewählten aufrufen oder von ihnen aufgerufen werden. Sie sind hier nur genannt, nicht beschrieben.',
+  outsideMark: 'außerhalb des Umfangs',
+  changesLeftOut: (count) => `${count} weitere Einträge dieser Änderung liegen außerhalb des Umfangs und fehlen.`,
+  doc: {
+    roles: { customer: 'Auftraggeber', contractor: 'Auftragnehmer', other: 'Partei' },
+    parties: 'Parteien',
+    partyMissing: 'Auszufüllen',
+    control: 'Dokumentangaben',
+    number: 'Nummer',
+    version: 'Version',
+    date: 'Datum',
+    basis: 'Grundlage',
+    language: 'Sprache',
+    fingerprint: 'Prüfkennung',
+    scope: 'Umfang',
+    revisions: 'Versionen',
+    revVersion: 'Version',
+    revDate: 'Datum',
+    revSummary: 'Änderung',
+    subject: 'Gegenstand der Arbeit',
+    subjectNote: 'Was dieses Dokument neu oder geändert festlegt; alles andere ist schon vorhanden.',
+    subjectEmpty: 'Nichts ist neu oder geändert: es gibt nichts zu bauen.',
+    state: { new: 'neu', changed: 'geändert', in_place: 'vorhanden' },
+    removedItems: 'Entfällt',
+    clauses: 'Punkte',
+    acceptance: 'Abnahme',
+    acceptanceNote: 'Die Kriterien unten gelten für den Gegenstand der Arbeit.',
+    signatures: 'Unterschriften',
+    sigPosition: 'Position',
+    sigName: 'Name',
+    sigBasis: 'Handelnd auf Grundlage von',
+    sigSignature: 'Unterschrift',
+    sigDate: 'Datum',
+    sigStamp: 'Stempel',
+    draft: 'Entwurf',
+    keyScreens: 'Wichtige Bildschirme',
+    goalValue: 'Nutzen',
+    alsoServes: (goals) => `Dient auch: ${goals}.`,
+    noGoal: 'Features ohne Ziel',
+    emptyGoal: 'Diesem Ziel dient noch kein Feature.',
+    appendix: 'Diagramme',
+    overviews: 'Übersichten',
+    seeDiagram: (n) => `Diagramm ${n}`,
+    page: 'Seite',
+    of: 'von',
+    tags: 'Tags',
+    processes: 'Abläufe und Ströme',
+    outsideFeature: 'außerhalb',
+    overviewScopes: 'Übersicht nach Bereichen',
+    overviewGoals: 'Übersicht nach Zielen',
+    linksTitle: 'Verknüpfungen',
+    dataTitle: 'Daten',
+    pageShort: 'S.',
+  },
 };
 
 const CATALOGS: Record<string, Messages> = { en, ru, de };

@@ -32,6 +32,9 @@
       "product_owner",
       "developer"
     ],
+    "goals": [
+      "G3"
+    ],
     "requirements": [
       {
         "id": "R1",
@@ -83,55 +86,15 @@
     "tickets": [
       "PRODUCTCREATOR-59"
     ],
-    "i18n": {
-      "ru": {
-        "name": "Показ дат добавления и изменения",
-        "description": "Приложение показывает, когда запись добавили и изменили: на странице записи и сортируемой колонкой в списках.",
-        "requirements": {
-          "R1": {
-            "text": "Страницы фичи, workflow и потока и раскрытая строка объекта показывают «Добавлено» и «Изменено», только для чтения, в местном времени пользователя"
-          },
-          "R2": {
-            "text": "Списки фич, бизнес-объектов, workflow и потоков имеют колонку «Изменено» и сортируются по ней, новые сверху"
-          },
-          "R3": {
-            "text": "У записи без дат (сохранённой до появления дат) показан прочерк"
-          }
-        },
-        "acceptance": {
-          "A1": {
-            "text": "Страница сохранённой фичи показывает обе даты; старая запись показывает прочерк"
-          },
-          "A2": {
-            "text": "Сортировка списка фич по «Изменено» ставит последнюю изменённую фичу наверх"
-          }
-        },
-        "_source": {
-          "name": "b20adc1d",
-          "description": "2ff87a42",
-          "requirements": {
-            "R1": {
-              "text": "f9ffaa19"
-            },
-            "R2": {
-              "text": "fdbbd193"
-            },
-            "R3": {
-              "text": "578c59e8"
-            }
-          },
-          "acceptance": {
-            "A1": {
-              "text": "530e4c0b"
-            },
-            "A2": {
-              "text": "2223d4f0"
-            }
-          }
-        }
-      }
-    }
+    "created": "2026-11-30T06:03:04Z",
+    "updated": "2026-11-30T06:03:04Z"
   },
+  "goals": [
+    {
+      "id": "G3",
+      "name": "Traceable features"
+    }
+  ],
   "objects": [
     {
       "id": "feature",
@@ -196,6 +159,11 @@
           "name": "code_refs",
           "type": "feature.code_ref[]",
           "description": "component, file, symbol, role"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
         },
         {
           "name": "tickets",
@@ -362,6 +330,11 @@
         {
           "name": "stages",
           "type": "stream.stage[]"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
         },
         {
           "name": "tickets",

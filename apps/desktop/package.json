@@ -19,6 +19,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource/noto-sans": "5.2.10",
+    "@fontsource/noto-serif": "5.2.9",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@prisma/prisma-schema-wasm": "6.19.0-26.2ba551f319ab1df4bc874a89965d8b3641056773",
     "@sentry/electron": "8.4.0",
@@ -27,6 +29,7 @@
     "cytoscape-dagre": "2.5.0",
     "electron-updater": "^6.8.11",
     "js-yaml": "^4.3.2",
+    "pdfjs-dist": "6.4.299",
     "react-markdown": "9.0.1",
     "remark-gfm": "4.0.0",
     "tinybase": "^6.7.1",

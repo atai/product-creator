@@ -1,4 +1,3 @@
-import { renderMermaid } from './mermaid';
 import featureSchema from '../../schema/feature.schema.json';
 import workflowSchema from '../../schema/workflow.schema.json';
 import streamSchema from '../../schema/stream.schema.json';
@@ -11,6 +10,8 @@ import { forAudience } from './audience';
 import { headingAnchor } from './anchor';
 import type { SpecFeature, SpecModel } from './build';
 import type { Messages } from './messages';
+import type { Block, ContentOf, Placement } from './document/types';
+import { renderBlocksMarkdown } from './document/markdown';
 
 /**
  * Human view of the spec (PRODUCTCREATOR-35): one Markdown document. Only fields for people (`x-audience`
@@ -20,15 +21,22 @@ import type { Messages } from './messages';
 /** One line of table cell or inline text: no line breaks, no column separators */
 const cell = (text: string | undefined) => (text ?? '').replace(/\s*\n\s*/g, ' ').replace(/\|/g, '\\|');
 
+
+/** Builders of blocks: the spec is a list of universal blocks (PRODUCTCREATOR-19, spec.document.compose) */
+export const block = <T extends Block['type']>(type: T, content: ContentOf[T], extra: { placement?: Placement; anchor?: string; keep?: Block['keep'] } = {}): Block =>
+  ({ type, placement: extra.placement ?? (type === 'table' || type === 'diagram' || type === 'screen' ? 'auto' : 'flow'), ...(extra.anchor ? { anchor: extra.anchor } : {}), ...(extra.keep ? { keep: extra.keep } : {}), content }) as Block;
+const heading = (level: number, text: string, anchor?: string): Block => block('heading', { level, text }, { anchor: anchor ?? headingAnchor(text), keep: { withNext: true } });
+const text = (value: string): Block => block('text', { text: value });
+const meta = (parts: string[]): Block => block('meta', { parts });
+const items = (list: string[], ordered = false): Block => block('items', { items: list, ...(ordered ? { ordered: true } : {}) });
+const table = (header: string[], rows: string[][]): Block => block('table', { header, rows }, { placement: 'auto', keep: rows.length <= 8 ? { whole: true } : undefined });
+const callout = (lines: string[], title?: string, list?: string[]): Block => block('callout', { ...(title ? { title } : {}), lines, ...(list ? { items: list } : {}) });
+
 /** Errors and warnings next to the entry; info (low-confidence hints) only in the Problems list */
-function issueLines(m: Messages, all: ValidationIssue[]): string[] {
+function issueBlocks(m: Messages, all: ValidationIssue[]): Block[] {
   const issues = all.filter((i) => i.severity !== 'info');
   if (!issues.length) return [];
-  return [
-    '',
-    `> **${m.problems}:**`,
-    ...issues.map((i) => `> - ${i.severity === 'error' ? `**${m.error}**` : m.warning}: ${cell(i.message)}${i.field ? ` (\`${i.field}\`)` : ''}`),
-  ];
+  return [callout([], m.problems, issues.map((i) => `${i.severity === 'error' ? `**${m.error}**` : m.warning}: ${cell(i.message)}${i.field ? ` (\`${i.field}\`)` : ''}`))];
 }
 
 function tickets(spec: SpecModel, keys: string[] | undefined): string {
@@ -60,11 +68,11 @@ const NEW_ENTRY_LISTS = new Set(['requirements', 'acceptance', 'decisions', 'con
 
 export { headingAnchor };
 
-/** `*Pending change: [X](#…)*` lines for an entry with pending changes (PRODUCTCREATOR-44) */
-function pendingLines(spec: SpecModel, m: Messages, kind: string, id: string): string[] {
+/** `*Pending change: [X](#…)*` for an entry with pending changes (PRODUCTCREATOR-44) */
+function pendingBlocks(spec: SpecModel, m: Messages, kind: string, id: string): Block[] {
   const ids = spec.pending[`${kind}:${id}`];
   if (!ids?.length) return [];
-  return ['', `*${m.pendingChange}: ${ids.map((c) => `[${c}](#${headingAnchor(changeHeading(spec, c))})`).join(', ')}*`];
+  return [text(`*${m.pendingChange}: ${ids.map((c) => `[${c}](#${headingAnchor(changeHeading(spec, c))})`).join(', ')}*`)];
 }
 
 function changeHeading(spec: SpecModel, id: string): string {
@@ -72,134 +80,169 @@ function changeHeading(spec: SpecModel, id: string): string {
   return `${id}: ${c?.data.name ?? id}`;
 }
 
-function featureSection(spec: SpecModel, m: Messages, entry: SpecFeature): string[] {
+export function featureBlocks(spec: SpecModel, m: Messages, entry: SpecFeature): Block[] {
   const f = forAudience(entry.data, featureSchema, 'human') as Partial<Feature>;
-  const out: string[] = ['', `#### ${cell(f.name)} (\`${entry.data.id}\`)`, ''];
-  const meta = [`*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle}*`, `${m.component}: ${entry.component.name}`, ...dateParts(m, entry.data)];
-  if (f.tickets?.length) meta.push(`${m.tickets}: ${tickets(spec, f.tickets)}`);
-  out.push(meta.join(' · '));
-  out.push(...pendingLines(spec, m, 'feature', entry.data.id));
-  if (f.description) out.push('', f.description);
-  if (f.actors?.length) out.push('', `**${m.actors}:** ${actorNames(spec, f.actors)}`);
-  if (entry.goals.length) out.push('', `**${m.servesGoals}:** ${goalNames(spec, entry.goals)}`);
+  const out: Block[] = [heading(4, `${cell(f.name)} (\`${entry.data.id}\`)`, entry.data.id)];
+  const metaParts = [`*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle}*`, `${m.component}: ${entry.component.name}`, ...dateParts(m, entry.data)];
+  if (f.tickets?.length) metaParts.push(`${m.tickets}: ${tickets(spec, f.tickets)}`);
+  out.push(meta(metaParts));
+  out.push(...pendingBlocks(spec, m, 'feature', entry.data.id));
+  if (f.description) out.push(text(f.description));
+  if (f.actors?.length) out.push(text(`**${m.actors}:** ${actorNames(spec, f.actors)}`));
+  if (entry.goals.length) out.push(text(`**${m.servesGoals}:** ${goalNames(spec, entry.goals)}`));
   if (f.requirements?.length) {
-    out.push('', `**${m.requirements}**`, '');
-    for (const r of f.requirements) out.push(`- **${r.id}** ${cell(r.text)}${r.priority && r.priority !== 'must' ? ` *(${m.priority[r.priority]})*` : ''}`);
+    out.push(text(`**${m.requirements}**`));
+    out.push(items(f.requirements.map((r) => `**${r.id}** ${cell(r.text)}${r.priority && r.priority !== 'must' ? ` *(${m.priority[r.priority]})*` : ''}`)));
   }
   if (f.acceptance?.length) {
-    out.push('', `**${m.acceptance}**`, '');
-    for (const a of f.acceptance) {
-      const covers = a.covers?.length ? ` (${m.covers} ${a.covers.join(', ')})` : '';
-      const parts = [a.given && `**${m.given}** ${cell(a.given)}`, a.when && `**${m.when}** ${cell(a.when)}`, a.then && `**${m.then}** ${cell(a.then)}`].filter(Boolean);
-      out.push(`- **${a.id}**${covers}: ${[...parts, a.text ? cell(a.text) : ''].filter(Boolean).join('; ')}`);
-    }
+    out.push(text(`**${m.acceptance}**`));
+    out.push(
+      items(
+        f.acceptance.map((a) => {
+          const covers = a.covers?.length ? ` (${m.covers} ${a.covers.join(', ')})` : '';
+          const parts = [a.given && `**${m.given}** ${cell(a.given)}`, a.when && `**${m.when}** ${cell(a.when)}`, a.then && `**${m.then}** ${cell(a.then)}`].filter(Boolean);
+          return `**${a.id}**${covers}: ${[...parts, a.text ? cell(a.text) : ''].filter(Boolean).join('; ')}`;
+        })
+      )
+    );
   }
   if (f.constraints?.length) {
-    out.push('', `**${m.constraints}**`, '');
-    for (const c of f.constraints) out.push(`- **${c.id}**${c.kind ? ` *${c.kind}*` : ''} ${cell(c.text)}`);
+    out.push(text(`**${m.constraints}**`));
+    out.push(items(f.constraints.map((c) => `**${c.id}**${c.kind ? ` *${c.kind}*` : ''} ${cell(c.text)}`)));
   }
   if (f.decisions?.length) {
-    out.push('', `**${m.decisions}**`, '');
-    for (const d of f.decisions) {
-      const text = `**${d.id}** ${cell(d.decision)}${d.reason ? ` — ${cell(d.reason)}` : ''}${d.date ? ` (${d.date})` : ''}`;
-      out.push(`- ${d.status === 'superseded' ? `~~${text}~~ *(${m.superseded})*` : text}`);
-    }
+    out.push(text(`**${m.decisions}**`));
+    out.push(
+      items(
+        f.decisions.map((d) => {
+          const t = `**${d.id}** ${cell(d.decision)}${d.reason ? ` — ${cell(d.reason)}` : ''}${d.date ? ` (${d.date})` : ''}`;
+          return d.status === 'superseded' ? `~~${t}~~ *(${m.superseded})*` : t;
+        })
+      )
+    );
   }
   if (f.open_questions?.length) {
-    out.push('', `**${m.openQuestions}**`, '');
-    for (const q of f.open_questions) out.push(`- **${q.id}** ${cell(q.question)}${q.owner ? ` — ${q.owner}` : ''}`);
+    out.push(text(`**${m.openQuestions}**`));
+    out.push(items(f.open_questions.map((q) => `**${q.id}** ${cell(q.question)}${q.owner ? ` — ${q.owner}` : ''}`)));
   }
   if (entry.screens.length) {
-    out.push('', `**${m.screens}**`);
+    out.push(text(`**${m.screens}**`));
     for (const s of entry.screens) {
       const caption = `${s.screen.id} — ${cell(s.screen.title)}`;
       // spec.md lives in <lang>/, images under the output folder
-      out.push('', s.exists ? `![${caption}](../${s.file})` : `> *${caption}: ${m.screenNotCaptured}*`, '', `*${caption}*`);
+      out.push(block('screen', { screen: { id: s.screen.id, title: s.screen.title, file: `${spec.imageBase}/${s.file}`, exists: s.exists }, caption, missingText: m.screenNotCaptured }));
     }
   }
-  if (f.objects?.length) out.push('', `**${m.objects}:** ${f.objects.map((o) => `\`${o.id}\` (${o.access === 'write' ? m.write : m.read})`).join(', ')}`);
-  if (f.apis?.length) out.push('', `**${m.apis}:** ${f.apis.map((a) => `\`${a.method} ${a.path}\``).join(', ')}`);
-  if (f.emits?.length) out.push('', `**${m.emits}:** ${f.emits.map((e) => `\`${e}\``).join(', ')}`);
-  if (f.consumes?.length) out.push('', `**${m.consumes}:** ${f.consumes.map((e) => `\`${e}\``).join(', ')}`);
-  out.push(...issueLines(m, entry.issues));
+  if (f.objects?.length) out.push(text(`**${m.objects}:** ${f.objects.map((o) => `\`${o.id}\` (${o.access === 'write' ? m.write : m.read})`).join(', ')}`));
+  if (f.apis?.length) out.push(text(`**${m.apis}:** ${f.apis.map((a) => `\`${a.method} ${a.path}\``).join(', ')}`));
+  if (f.emits?.length) out.push(text(`**${m.emits}:** ${f.emits.map((e) => `\`${e}\``).join(', ')}`));
+  if (f.consumes?.length) out.push(text(`**${m.consumes}:** ${f.consumes.map((e) => `\`${e}\``).join(', ')}`));
+  out.push(...issueBlocks(m, entry.issues));
   return out;
 }
 
-function featureGroups(spec: SpecModel, m: Messages, features: SpecFeature[]): string[] {
-  const out: string[] = [];
+export function featureGroupBlocks(spec: SpecModel, m: Messages, features: SpecFeature[]): Block[] {
+  const out: Block[] = [];
   let context = '';
   for (const f of features) {
     if (f.data.bounded_context !== context) {
       context = f.data.bounded_context;
-      out.push('', `### ${context}`);
+      out.push(heading(3, context, `context-${context}`));
     }
-    out.push(...featureSection(spec, m, f));
+    out.push(...featureBlocks(spec, m, f));
   }
   return out;
 }
 
-export function renderHuman(spec: SpecModel, m: Messages): string {
+/** Facts the section builders share */
+export interface SpecNames {
+  featureName: Map<string, string>;
+  outsideMark: (id: string) => string;
+}
+
+/**
+ * The spec for people as universal blocks (PRODUCTCREATOR-35, -19): the Markdown renders them as they are.
+ * Only fields for people (`x-audience` human / both) are used; labels come from `messages`.
+ */
+export interface ComposeOptions {
+  /** Print document: no title block (the cover has it), no contents list and no Mermaid diagrams (the appendix has the sheets) */
+  print?: boolean;
+  /** Sections left out: product, data, workflows, streams, changes, drafts, problems, glossary, parties */
+  skip?: Set<string>;
+}
+
+export function composeSpecBlocks(spec: SpecModel, m: Messages, options: ComposeOptions = {}): Block[] {
+  const print = options.print === true;
+  const skip = options.skip ?? new Set<string>();
   const p = spec.project;
   const agreed = spec.features.filter((f) => f.data.lifecycle !== 'draft');
   const drafts = spec.features.filter((f) => f.data.lifecycle === 'draft');
-  const featureName = new Map(spec.features.map((f) => [f.data.id, f.data.name]));
-  const sections = [m.product, m.features, m.data, m.workflows, m.streams, ...(spec.changes.length ? [m.changes] : []), ...(drafts.length ? [m.drafts] : []), m.problems];
+  const outsideNames = spec.outsideNames ?? {};
+  const featureName = new Map([...Object.entries(outsideNames), ...spec.features.map((f) => [f.data.id, f.data.name] as const)]);
+  const outsideMark = (id: string) => (id in outsideNames && !spec.features.some((f) => f.data.id === id) ? ` *(${m.outsideMark})*` : '');
+  const sections = [m.product, m.features, m.data, m.workflows, m.streams, ...(spec.changes.length ? [m.changes] : []), ...(drafts.length ? [m.drafts] : []), ...(spec.scope ? [m.outsideScope] : []), m.problems];
   const status = spec.counts.errors ? m.statusErrors(spec.counts.errors, spec.counts.warnings) : spec.counts.warnings ? m.statusWarnings(spec.counts.warnings) : spec.counts.infos ? m.statusHints(spec.counts.infos) : m.statusClean;
 
   // errors and warnings are a highlighted block; a clean model (hints at most) is a plain line
-  const out: string[] = [`# ${p.name}: ${m.title}`, '', spec.counts.errors || spec.counts.warnings ? `> ${status}` : status, '', `*${m.generatedNote}*`];
-  if (spec.untranslated) out.push('', `*${m.untranslated(spec.untranslated, spec.primary)}*`);
-  out.push('', `## ${m.contents}`, '');
-  sections.forEach((s, i) => out.push(`${i + 1}. ${s}`));
-  let n = 0;
-  const h2 = (title: string) => out.push('', `## ${++n}. ${title}`);
+  const out: Block[] = print ? [] : [block('heading', { level: 1, text: `${p.name}: ${m.title}` }), spec.counts.errors || spec.counts.warnings ? callout([status]) : text(status), text(`*${m.generatedNote}*`)];
+  if (!print) {
+    if (spec.scope) out.push(callout([`**${m.scopePart(spec.scope.name)}**`]));
+    if (spec.untranslated) out.push(text(`*${m.untranslated(spec.untranslated, spec.primary)}*`));
+    out.push(heading(2, m.contents, 'contents'));
+    out.push(block('contents', { heading: m.contents, items: sections.map((text, i) => ({ text, level: 1, anchor: `section-${i + 1}` })) }));
+  }
+  // sections are numbered after the skipped ones are gone
+  const marks: { id: string; start: number; head: Block }[] = [];
+  const h2 = (id: string, title: string) => {
+    const head = heading(2, title, id);
+    marks.push({ id, start: out.length, head });
+    out.push(head);
+  };
 
-  h2(m.product);
-  if (p.description) out.push('', p.description);
-  if (p.vision) out.push('', `### ${m.vision}`, '', p.vision);
+  h2('product', m.product);
+  if (p.description) out.push(text(p.description));
+  if (p.vision) out.push(heading(3, m.vision), text(p.vision));
   if (p.goals?.length) {
-    out.push('', `### ${m.goals}`, '');
+    out.push(heading(3, m.goals));
     const streamName = new Map(spec.streams.map((st) => [st.data.stream, st.data.name ?? st.data.stream]));
-    for (const g of spec.goals) {
-      out.push(`- **${g.id} ${cell(g.name)}**${g.description ? ` — ${cell(g.description)}` : ''}`);
-      const served = [
-        ...g.features.map((id) => `${cell(featureName.get(id) ?? id)} (\`${id}\`)`),
-        ...(g.streams.length ? [`${m.streamsLabel}: ${g.streams.map((id) => `${cell(streamName.get(id) ?? id)} (\`${id}\`)`).join(', ')}`] : []),
-      ];
-      if (served.length) out.push(`  *${m.servedBy}:* ${served.join(', ')}`);
-    }
+    out.push(
+      items(
+        spec.goals.map((g) => {
+          const served = [
+            ...g.features.map((id) => `${cell(featureName.get(id) ?? id)} (\`${id}\`)`),
+            ...(g.streams.length ? [`${m.streamsLabel}: ${g.streams.map((id) => `${cell(streamName.get(id) ?? id)} (\`${id}\`)`).join(', ')}`] : []),
+          ];
+          return `**${g.id} ${cell(g.name)}**${g.description ? ` — ${cell(g.description)}` : ''}${served.length ? `\n  *${m.servedBy}:* ${served.join(', ')}` : ''}`;
+        })
+      )
+    );
   }
   if (p.actors?.length) {
-    out.push('', `### ${m.actors}`, '', `| ${m.actor} | ${m.description} |`, '| --- | --- |');
-    for (const a of p.actors) out.push(`| ${cell(a.name)} | ${cell(a.description)} |`);
+    out.push(heading(3, m.actors), table([m.actor, m.description], p.actors.map((a) => [cell(a.name), cell(a.description)])));
   }
   if (p.systems?.length) {
     const events = (list: string[] | undefined) => (list ?? []).map((e) => `\`${e}\``).join(', ');
-    out.push('', `### ${m.systems}`, '', `| ${m.system} | ${m.description} | ${m.emits} | ${m.consumes} |`, '| --- | --- | --- | --- |');
-    for (const x of p.systems) out.push(`| ${cell(x.name)} | ${cell(x.description)} | ${events(x.emits)} | ${events(x.consumes)} |`);
+    out.push(heading(3, m.systems), table([m.system, m.description, m.emits, m.consumes], p.systems.map((x) => [cell(x.name), cell(x.description), events(x.emits), events(x.consumes)])));
   }
   // components that emit events by themselves (PRODUCTCREATOR-43); the event checks count them
   const emitting = spec.components.filter((c) => c.emits?.length);
   if (emitting.length) {
-    out.push('', `### ${m.components}`, '', `| ${m.component} | ${m.runtimeEvents} |`, '| --- | --- |');
-    for (const c of emitting) out.push(`| ${cell(c.name)} | ${(c.emits ?? []).map((e) => `\`${e}\``).join(', ')} |`);
+    out.push(heading(3, m.components), table([m.component, m.runtimeEvents], emitting.map((c) => [cell(c.name), (c.emits ?? []).map((e) => `\`${e}\``).join(', ')])));
   }
   // the product as events and streams (PRODUCTCREATOR-51): who starts work and what follows
   const streamNames = new Map(spec.streams.map((st) => [st.data.stream, st.data.name ?? st.data.stream]));
-  const eventsDiagram = renderMermaid(spec.diagrams.events, streamNames);
-  if (eventsDiagram) {
-    out.push('', `### ${m.eventsDiagram}`, '', eventsDiagram, '', `*${m.diagramLegend}*`);
-    if (spec.diagrams.events.notShown) out.push('', `*${m.notShown(spec.diagrams.events.notShown)}*`);
+  if (!print && spec.diagrams.events.nodes.length) {
+    out.push(heading(3, m.eventsDiagram), block('diagram', { diagram: spec.diagrams.events, streamNames: Object.fromEntries(streamNames), legend: m.diagramLegend }), text(`*${m.diagramLegend}*`));
+    if (spec.diagrams.events.notShown) out.push(text(`*${m.notShown(spec.diagrams.events.notShown)}*`));
   }
   if (p.glossary?.length) {
-    out.push('', `### ${m.glossary}`, '', `| ${m.term} | ${m.definition} |`, '| --- | --- |');
-    for (const t of p.glossary) out.push(`| ${cell(t.term)} | ${cell(t.definition)} |`);
+    out.push(heading(3, m.glossary), table([m.term, m.definition], p.glossary.map((t) => [cell(t.term), cell(t.definition)])));
   }
 
-  h2(m.features);
-  out.push(...(agreed.length ? featureGroups(spec, m, agreed) : ['', m.none]));
+  h2('features', m.features);
+  out.push(...(agreed.length ? featureGroupBlocks(spec, m, agreed) : [text(m.none)]));
 
-  h2(m.data);
+  h2('data', m.data);
   // field types that name an object (value objects, references) get the object's name (PRODUCTCREATOR-39)
   const objectNames = new Map(spec.objects.flatMap((e) => [[typeKey(e.data.id), e.data.name] as const, [typeKey(e.data.name), e.data.name] as const]));
   const typeLabel = (type: string) => {
@@ -207,121 +250,150 @@ export function renderHuman(spec: SpecModel, m: Messages): string {
     const name = ref ? objectNames.get(typeKey(ref)) : undefined;
     return `\`${cell(type)}\`${name ? ` — ${cell(name)}` : ''}`;
   };
-  const dataDiagram = renderMermaid(spec.diagrams.data);
-  if (dataDiagram) out.push('', `### ${m.dataDiagram}`, '', dataDiagram, '', `*${m.dataLegend}*`);
+  if (!print && spec.diagrams.data.nodes.length) out.push(heading(3, m.dataDiagram), block('diagram', { diagram: spec.diagrams.data }), text(`*${m.dataLegend}*`));
   for (const entry of spec.objects) {
     const o = forAudience(entry.data, businessObjectSchema, 'human') as Partial<BusinessObject>;
-    out.push('', `### ${cell(o.name)} (\`${entry.data.id}\`)`, '', [`*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle}*`, m.objectKind[kindOf(entry.data)], `${m.component}: ${entry.component.name}`, ...dateParts(m, entry.data)].join(' · '));
-    out.push(...pendingLines(spec, m, 'business_object', entry.data.id));
-    if (o.computedBy?.length) out.push('', `**${m.computedBy}:** ${o.computedBy.map((id) => `${featureName.get(id) ?? id} (\`${id}\`)`).join(', ')}`);
-    if (o.tickets?.length) out.push('', `${m.tickets}: ${tickets(spec, o.tickets)}`);
-    if (o.description) out.push('', o.description);
+    out.push(heading(3, `${cell(o.name)} (\`${entry.data.id}\`)`, `object-${entry.data.id}`), meta([`*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle}*`, m.objectKind[kindOf(entry.data)], `${m.component}: ${entry.component.name}`, ...dateParts(m, entry.data)]));
+    out.push(...pendingBlocks(spec, m, 'business_object', entry.data.id));
+    if (o.computedBy?.length) out.push(text(`**${m.computedBy}:** ${o.computedBy.map((id) => `${featureName.get(id) ?? id} (\`${id}\`)`).join(', ')}`));
+    if (o.tickets?.length) out.push(text(`${m.tickets}: ${tickets(spec, o.tickets)}`));
+    if (o.description) out.push(text(o.description));
     if (o.fields?.length) {
-      out.push('', `| ${m.field} | ${m.type} | ${m.description} |`, '| --- | --- | --- |');
       // a deprecated field is marked with the field that replaces it (PRODUCTCREATOR-46)
-      for (const fl of o.fields) out.push(`| ${cell(fl.name)}${fl.deprecated ? ` *(${m.deprecatedField(fl.replaced_by)})*` : ''} | ${typeLabel(fl.type)} | ${cell(fl.description)} |`);
+      out.push(table([m.field, m.type, m.description], o.fields.map((fl) => [`${cell(fl.name)}${fl.deprecated ? ` *(${m.deprecatedField(fl.replaced_by)})*` : ''}`, typeLabel(fl.type), cell(fl.description)])));
     }
-    if (entry.usedBy.length) out.push('', `**${m.usedBy}:** ${entry.usedBy.map((u) => `${featureName.get(u.id) ?? u.id} (${u.access === 'write' ? m.write : m.read})`).join(', ')}`);
-    out.push(...issueLines(m, entry.issues));
+    if (entry.usedBy.length) out.push(text(`**${m.usedBy}:** ${entry.usedBy.map((u) => `${featureName.get(u.id) ?? u.id} (${u.access === 'write' ? m.write : m.read})`).join(', ')}`));
+    out.push(...issueBlocks(m, entry.issues));
   }
-  if (!spec.objects.length) out.push('', m.none);
+  if (!spec.objects.length) out.push(text(m.none));
 
-  h2(m.workflows);
+  h2('workflows', m.workflows);
   for (const entry of spec.workflows) {
     const w = forAudience(entry.data, workflowSchema, 'human') as Partial<Workflow>;
-    out.push('', `### ${cell(w.name ?? entry.data.workflow)} (\`${entry.data.workflow}\`)`, '', [`*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle ?? '?'}*`, ...dateParts(m, entry.data)].join(' · '));
-    out.push(...pendingLines(spec, m, 'workflow', entry.data.workflow));
-    if (w.tickets?.length) out.push('', `${m.tickets}: ${tickets(spec, w.tickets)}`);
-    if (w.description) out.push('', w.description);
+    out.push(heading(3, `${cell(w.name ?? entry.data.workflow)} (\`${entry.data.workflow}\`)`, `workflow-${entry.data.workflow}`), meta([`*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle ?? '?'}*`, ...dateParts(m, entry.data)]));
+    out.push(...pendingBlocks(spec, m, 'workflow', entry.data.workflow));
+    if (w.tickets?.length) out.push(text(`${m.tickets}: ${tickets(spec, w.tickets)}`));
+    if (w.description) out.push(text(w.description));
     if (w.steps?.length) {
-      out.push('', `**${m.steps}**`, '');
-      w.steps.forEach((step, i) => {
-        const comp = w.compensations?.[step];
-        out.push(`${i + 1}. ${featureName.get(step) ?? step} (\`${step}\`)${comp ? ` — ${m.compensation}: ${featureName.get(comp) ?? comp} (\`${comp}\`)` : ''}`);
-      });
+      out.push(text(`**${m.steps}**`));
+      out.push(
+        items(
+          w.steps.map((step) => {
+            const comp = w.compensations?.[step];
+            return `${featureName.get(step) ?? step} (\`${step}\`)${outsideMark(step)}${comp ? ` — ${m.compensation}: ${featureName.get(comp) ?? comp} (\`${comp}\`)` : ''}`;
+          }),
+          true
+        )
+      );
     }
-    out.push(...issueLines(m, entry.issues));
+    out.push(...issueBlocks(m, entry.issues));
   }
-  if (!spec.workflows.length) out.push('', m.none);
+  if (!spec.workflows.length) out.push(text(m.none));
 
   // streams (PRODUCTCREATOR-43): goal, KPIs and the stages with who or what does their work
-  h2(m.streams);
+  h2('streams', m.streams);
   const workflowName = new Map(spec.workflows.map((w) => [w.data.workflow, w.data.name ?? w.data.workflow]));
   const performer = new Map([...(p.actors ?? []).map((a) => [a.id, a.name] as const), ...(p.systems ?? []).map((x) => [x.id, x.name] as const)]);
   for (const entry of spec.streams) {
     const st = forAudience(entry.data, streamSchema, 'human') as Partial<Stream>;
-    const meta = [`*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle ?? '?'}*`, `${m.component}: ${entry.component.name}`, ...dateParts(m, entry.data)];
-    if (st.tickets?.length) meta.push(`${m.tickets}: ${tickets(spec, st.tickets)}`);
-    out.push('', `### ${cell(st.name ?? entry.data.stream)} (\`${entry.data.stream}\`)`, '', meta.join(' · '));
-    out.push(...pendingLines(spec, m, 'stream', entry.data.stream));
-    if (st.goal) out.push('', `**${m.goal}:** ${cell(st.goal)}`);
-    if (entry.data.goals?.length) out.push('', `**${m.servesGoals}:** ${goalNames(spec, entry.data.goals)}`);
-    if (st.description) out.push('', st.description);
+    const metaParts = [`*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle ?? '?'}*`, `${m.component}: ${entry.component.name}`, ...dateParts(m, entry.data)];
+    if (st.tickets?.length) metaParts.push(`${m.tickets}: ${tickets(spec, st.tickets)}`);
+    out.push(heading(3, `${cell(st.name ?? entry.data.stream)} (\`${entry.data.stream}\`)`, `stream-${entry.data.stream}`), meta(metaParts));
+    out.push(...pendingBlocks(spec, m, 'stream', entry.data.stream));
+    if (st.goal) out.push(text(`**${m.goal}:** ${cell(st.goal)}`));
+    if (entry.data.goals?.length) out.push(text(`**${m.servesGoals}:** ${goalNames(spec, entry.data.goals)}`));
+    if (st.description) out.push(text(st.description));
     if (st.kpis?.length) {
-      out.push('', `**${m.kpis}**`, '');
-      for (const k of st.kpis) out.push(`- **${k.id}** ${cell(k.name)}${k.target ? ` (${m.target}: ${cell(k.target)})` : ''}`);
+      out.push(text(`**${m.kpis}**`));
+      out.push(items(st.kpis.map((k) => `**${k.id}** ${cell(k.name)}${k.target ? ` (${m.target}: ${cell(k.target)})` : ''}`)));
     }
     if (st.stages?.length) {
       const events = (list: string[] | undefined) => (list ?? []).map((e) => `\`${e}\``).join(', ');
-      out.push('', `| ${m.stage} | ${m.entryEvents} | ${m.exitEvents} | ${m.work} | ${m.performedBy} |`, '| --- | --- | --- | --- | --- |');
-      for (const stage of st.stages) {
-        const work = [...(stage.features ?? []).map((id) => `${cell(featureName.get(id) ?? id)} (\`${id}\`)`), ...(stage.workflows ?? []).map((id) => `${cell(workflowName.get(id) ?? id)} (\`${id}\`)`)].join(', ');
-        const who = (stage.performed_by ?? []).map((id) => cell(performer.get(id) ?? id)).join(', ');
-        out.push(`| **${stage.id}** ${cell(stage.name)} | ${events(stage.entry_events)} | ${events(stage.exit_events)} | ${work} | ${who} |`);
-      }
+      out.push(
+        table(
+          [m.stage, m.entryEvents, m.exitEvents, m.work, m.performedBy],
+          st.stages.map((stage) => {
+            const work = [...(stage.features ?? []).map((id) => `${cell(featureName.get(id) ?? id)} (\`${id}\`)${outsideMark(id)}`), ...(stage.workflows ?? []).map((id) => `${cell(workflowName.get(id) ?? id)} (\`${id}\`)`)].join(', ');
+            const who = (stage.performed_by ?? []).map((id) => cell(performer.get(id) ?? id)).join(', ');
+            return [`**${stage.id}** ${cell(stage.name)}`, events(stage.entry_events), events(stage.exit_events), work, who];
+          })
+        )
+      );
     }
     const diagram = spec.diagrams.streams[entry.data.stream];
-    const drawn = diagram ? renderMermaid(diagram, streamNames) : null;
-    if (drawn) out.push('', `**${m.streamDiagram}**`, '', drawn);
-    out.push(...issueLines(m, entry.issues));
+    if (!print && diagram && diagram.nodes.length) out.push(text(`**${m.streamDiagram}**`), block('diagram', { diagram, streamNames: Object.fromEntries(streamNames) }));
+    out.push(...issueBlocks(m, entry.issues));
   }
-  if (!spec.streams.length) out.push('', m.none);
+  if (!spec.streams.length) out.push(text(m.none));
 
   // planned changes (PRODUCTCREATOR-44): per change and entry, what is added, removed and changed
   if (spec.changes.length) {
-    h2(m.changes);
-    out.push('', `*${m.changesNote}*`);
+    h2('changes', m.changes);
+    out.push(text(`*${m.changesNote}*`));
     const label = (field: string) => `\`${field}\``;
     for (const c of spec.changes) {
-      const meta = [`*${m.lifecycle[c.data.lifecycle as keyof typeof m.lifecycle] ?? c.data.lifecycle}*`, `${m.component}: ${c.component.name}`, ...dateParts(m, c.data)];
-      if (c.data.tickets?.length) meta.push(`${m.tickets}: ${tickets(spec, c.data.tickets)}`);
-      out.push('', `### ${cell(changeHeading(spec, c.data.change))}`, '', meta.join(' · '));
-      if (c.data.description) out.push('', c.data.description);
+      const metaParts = [`*${m.lifecycle[c.data.lifecycle as keyof typeof m.lifecycle] ?? c.data.lifecycle}*`, `${m.component}: ${c.component.name}`, ...dateParts(m, c.data)];
+      if (c.data.tickets?.length) metaParts.push(`${m.tickets}: ${tickets(spec, c.data.tickets)}`);
+      out.push(heading(3, cell(changeHeading(spec, c.data.change)), `change-${c.data.change}`), meta(metaParts));
+      if (c.data.description) out.push(text(c.data.description));
       for (const e of c.entries) {
         const name = String(e.proposed?.name ?? e.current?.name ?? e.id);
         const state = e.op === 'delete' ? m.entryRemoved : e.isNew ? m.entryNew : m.entryChanged;
-        out.push('', `**${m.entryKind[e.kind]} ${cell(name)}** (\`${e.id}\`) — ${state}`);
-        if (e.stale) out.push('', `> ${m.staleEntry}`);
+        out.push(text(`**${m.entryKind[e.kind]} ${cell(name)}** (\`${e.id}\`) — ${state}`));
+        if (e.stale) out.push(callout([m.staleEntry]));
         if (e.op === 'delete') continue;
         if (e.isNew) {
           // a new entry: its description and the items to agree on (requirements, acceptance, decisions, stages, fields)
-          if (e.proposed?.description) out.push('', cell(String(e.proposed.description)));
-          const items = e.diff.added.filter((d) => d.key && NEW_ENTRY_LISTS.has(d.field));
-          if (items.length) out.push('', ...items.map((d) => `- ${label(d.field)} **${cell(d.key)}** ${cell(d.text)}`));
+          if (e.proposed?.description) out.push(text(cell(String(e.proposed.description))));
+          const added = e.diff.added.filter((d) => d.key && NEW_ENTRY_LISTS.has(d.field));
+          if (added.length) out.push(items(added.map((d) => `${label(d.field)} **${cell(d.key)}** ${cell(d.text)}`)));
           continue;
         }
         const lines = [
-          ...e.diff.added.map((d) => `- ${m.added}: ${label(d.field)}${d.key ? ` **${cell(d.key)}**` : ''}${d.text ? ` ${cell(d.text)}` : ''}`),
-          ...e.diff.removed.map((d) => `- ${m.removedItems}: ${label(d.field)}${d.key ? ` **${cell(d.key)}**` : ''}${d.text ? ` ${cell(d.text)}` : ''}`),
-          ...e.diff.changed.map((d) => `- ${m.changedItems}: ${label(d.field)}${d.key ? ` **${cell(d.key)}**` : ''}: ${cell(d.from) || '—'} → ${cell(d.to) || '—'}`),
+          ...e.diff.added.map((d) => `${m.added}: ${label(d.field)}${d.key ? ` **${cell(d.key)}**` : ''}${d.text ? ` ${cell(d.text)}` : ''}`),
+          ...e.diff.removed.map((d) => `${m.removedItems}: ${label(d.field)}${d.key ? ` **${cell(d.key)}**` : ''}${d.text ? ` ${cell(d.text)}` : ''}`),
+          ...e.diff.changed.map((d) => `${m.changedItems}: ${label(d.field)}${d.key ? ` **${cell(d.key)}**` : ''}: ${cell(d.from) || '—'} → ${cell(d.to) || '—'}`),
         ];
-        if (lines.length) out.push('', ...lines);
+        if (lines.length) out.push(items(lines));
       }
-      out.push(...issueLines(m, c.issues));
+      if (c.leftOut) out.push(text(`*${m.changesLeftOut(c.leftOut)}*`));
+      out.push(...issueBlocks(m, c.issues));
     }
   }
 
   if (drafts.length) {
-    h2(m.drafts);
-    out.push('', `*${m.draftsNote}*`, ...featureGroups(spec, m, drafts));
+    h2('drafts', m.drafts);
+    out.push(text(`*${m.draftsNote}*`), ...featureGroupBlocks(spec, m, drafts));
   }
 
-  h2(m.problems);
-  if (!spec.issues.length) out.push('', m.statusClean);
-  else {
-    out.push('', `| ${m.severity} | ${m.entry} | ${m.field} | ${m.message} |`, '| --- | --- | --- | --- |');
-    const order = { error: 0, warning: 1, info: 2 };
-    for (const i of [...spec.issues].sort((a, b) => order[a.severity] - order[b.severity])) out.push(`| ${m.severity_[i.severity]} | \`${i.id}\` | ${i.field ? `\`${cell(i.field)}\`` : ''} | ${cell(i.message)} |`);
+  if (spec.scope) {
+    h2('outside', m.outsideScope);
+    out.push(text(`*${m.outsideNote}*`));
+    out.push(spec.scope.outside.length ? items(spec.scope.outside.map((o) => `${cell(o.name)} (\`${o.id}\`)`)) : text(m.none));
   }
-  return out.join('\n') + '\n';
+
+  h2('problems', m.problems);
+  if (!spec.issues.length) out.push(text(m.statusClean));
+  else {
+    const order = { error: 0, warning: 1, info: 2 };
+    out.push(table([m.severity, m.entry, m.field, m.message], [...spec.issues].sort((a, b) => order[a.severity] - order[b.severity]).map((i) => [m.severity_[i.severity], `\`${i.id}\``, i.field ? `\`${cell(i.field)}\`` : '', cell(i.message)])));
+  }
+  // skipped sections go; the others are numbered in the order they stay
+  const dropped = new Set<Block>();
+  marks.forEach((mark, i) => {
+    if (skip.has(mark.id)) for (let k = mark.start; k < (marks[i + 1]?.start ?? out.length); k++) dropped.add(out[k]);
+  });
+  const kept = out.filter((b) => !dropped.has(b));
+  let n = 0;
+  for (const mark of marks) {
+    if (dropped.has(mark.head)) continue;
+    n += 1;
+    (mark.head as Extract<Block, { type: 'heading' }>).content.text = `${n}. ${(mark.head as Extract<Block, { type: 'heading' }>).content.text}`;
+    mark.head.anchor = `section-${n}`;
+  }
+  return kept;
+}
+
+export function renderHuman(spec: SpecModel, m: Messages): string {
+  return renderBlocksMarkdown(composeSpecBlocks(spec, m));
 }

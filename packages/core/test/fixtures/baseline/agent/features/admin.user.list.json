@@ -1,0 +1,20 @@
+{
+  "kind": "feature",
+  "component": "Admin",
+  "feature": {
+    "id": "admin.user.list",
+    "name": "user list",
+    "bounded_context": "admin",
+    "entity": "user",
+    "action": "list",
+    "lifecycle": "implemented",
+    "calls": [
+      "shop.order.create"
+    ]
+  },
+  "goals": [],
+  "objects": [],
+  "calledBy": [],
+  "workflows": [],
+  "issues": []
+}

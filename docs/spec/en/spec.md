@@ -11,7 +11,9 @@ The model has no validation problems.
 3. Data
 4. Workflows
 5. Streams
-6. Problems
+6. Changes
+7. Drafts
+8. Problems
 
 ## 1. Product
 
@@ -23,10 +25,16 @@ Product Creator keeps the logic of a product (features, data, workflows) as YAML
 
 ### Goals
 
-- **G1** Planning and design errors are visible to people and agents as soon as they are written: in the editor, through MCP and in CI
-- **G2** Specs for people and for agents are generated from one model and never written twice
-- **G3** Every feature is traceable to its code, tickets and tests
-- **G4** Agents plan and change the catalog safely through MCP
+- **G1 Errors visible early** — Planning and design errors are visible to people and agents as soon as they are written: in the editor, through MCP and in CI
+  *Served by:* Show the problems of the catalog (`catalog.problems.show`), Show unlinked features (`catalog.unlinked.show`), Check plans through MCP (`mcp.plan.check`), Check that a document is ready (`spec.document.check`), Check that the committed spec is up to date (`spec.output.check`), Lint the catalog from a terminal and CI (`validation.catalog.lint`), Check changes (`validation.change.check`), Check the design, strictness by lifecycle (`validation.design.check`), Find duplicates before creating (`validation.duplicates.find`), Find unlinked features and unread objects (`validation.link.check`), Validate the catalog (`validation.model.validate`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`)
+- **G2 One model, two specs** — Specs for people and for agents are generated from one model and never written twice
+  *Served by:* Show data through objects (`catalog.dataflow.show`), Build the diagram data of a mode (`catalog.diagram.build`), Show the catalog diagram in modes (`catalog.diagram.show`), Create and edit a feature (`catalog.feature.edit`), Show events and streams (`catalog.flow.show`), Show calls and workflows (`catalog.graph.show`), Show the entity × action matrix (`catalog.matrix.show`), Create and edit a business object (`catalog.object.edit`), Create and edit a stream (`catalog.stream.edit`), Translate the catalog content (`catalog.translation.edit`), Create and edit a workflow (`catalog.workflow.edit`), Edit the product context (`project.context.edit`), Generate the agent spec bundle (`spec.bundle.generate`), Changes in the spec (`spec.change.render`), Diagrams in the spec (`spec.diagram.render`), Split diagrams into an overview and details (`spec.diagram.split`), Check that a document is ready (`spec.document.check`), Compose a document from blocks (`spec.document.compose`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Lay out a document for print (`spec.document.layout`), Preview a document (`spec.document.preview`), Render the spec for people (`spec.document.render`), Check that the committed spec is up to date (`spec.output.check`), Resolve a document profile (`spec.profile.resolve`), Select the scope of a spec (`spec.scope.select`), Build the work package of a change or a feature (`spec.work_package.build`)
+- **G3 Traceable features** — Every feature is traceable to its code, tickets and tests
+  *Served by:* Implement a change (`catalog.change.apply`), Show creation and change dates (`catalog.entry_date.show`), Stamp creation and change dates (`catalog.entry.stamp`), Create and edit a feature (`catalog.feature.edit`), Generate OpenAPI specs (`interfaces.openapi.generate`), List interface operations (`interfaces.operation.list`), Link code to features (`sync.code.link`), Import business objects from Prisma (`sync.schema.import`), Show what a change affects (`validation.change.impact`)
+- **G4 Agents change the catalog safely** — Agents plan and change the catalog safely through MCP
+  *Served by:* Implement a change (`catalog.change.apply`), Plan a change of existing entries (`catalog.change.plan`), Review and approve a change (`catalog.change.review`), Log agent actions (`mcp.actions.log`), Read the catalog through MCP (`mcp.catalog.read`), Write the catalog through MCP (`mcp.catalog.write`), Work with changes through MCP (`mcp.change.manage`), Reach the app remotely through the relay (`mcp.relay.connect`), Serve MCP to local agents (`mcp.server.serve`), Give agents the working method of Product Creator (`mcp.skill.serve`), Select the scope of a spec (`spec.scope.select`), Build the work package of a change or a feature (`spec.work_package.build`), Link code to features (`sync.code.link`), Check changes (`validation.change.check`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`), streams: The life of a catalog change (`catalog.change_lifecycle`)
+- **G5 Convenient work in the app without an agent** — People plan, review and approve the catalog in the desktop app without an agent: navigation, forms, state of screens, changes
+  *Served by:* Report app errors to GlitchTip (`app.error.report`), Navigate between pages (`app.page.navigate`), Restore the state of screens (`app.screen_state.restore`), Edit the app settings (`app.settings.edit`), Update the app (`app.update.install`), Review and approve a change (`catalog.change.review`), Move functions/ folders to features/ (`project.catalog.migrate`), Edit projects, services and libraries (`project.component.edit`), Import services and libraries on first open (`project.layout.import`), Open projects (`project.workspace.open`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Preview a document (`spec.document.preview`), streams: From an error to the fixed release (`app.error_lifecycle`)
 
 ### Actors
 
@@ -123,7 +131,7 @@ flowchart TB
 
 *Rounded: feature · hexagon: external system · parallelogram: service · flag: event nobody emits or consumes · arrow: event · dotted line: work of a stream stage · dashed: draft · red: has problems*
 
-*42 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
+*56 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
 
 ### Glossary
 
@@ -144,11 +152,13 @@ flowchart TB
 
 #### Report app errors to GlitchTip (`app.error.report`)
 
-*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-26](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-11-30 07:39 UTC · Tickets: [PRODUCTCREATOR-26](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62)
 
 Unhandled errors of the desktop app (main process, renderer, MCP server) are sent to the self-hosted GlitchTip (Sentry protocol) of ecooz, with the app version, without project content.
 
 **Actors:** Developer
+
+**Serves goals:** G5 Convenient work in the app without an agent
 
 **Requirements**
 
@@ -159,6 +169,7 @@ Unhandled errors of the desktop app (main process, renderer, MCP server) are sen
 - **R5** Stack traces of a release are readable: the release build uploads the source maps of main, preload and renderer for release product-creator@<version> before packaging
 - **R6** The packaged app contains no .map files
 - **R7** Without the upload token the release still builds and says that the source maps were not uploaded *(should)*
+- **R8** An agent spec generated in the app with a chunk or manifest over its budget is reported as an error event with the kind of chunk, its size and the budget, never entry ids or content; once per kind of chunk per session
 
 **Acceptance criteria**
 
@@ -167,6 +178,7 @@ Unhandled errors of the desktop app (main process, renderer, MCP server) are sen
 - **A3** (covers R1, R5): A test error of a packaged release build is in GlitchTip with its release, environment and a symbolicated stack
 - **A4** (covers R6): After the source maps step out/ has no .map files
 - **A5** (covers R7): Without the upload token the source maps step exits with success and prints that the maps were not uploaded
+- **A6** (covers R8): The reporter of the app sends one error event per kind with size and budget and no entry id
 
 **Constraints**
 
@@ -183,13 +195,73 @@ Unhandled errors of the desktop app (main process, renderer, MCP server) are sen
 
 **Emits:** `app.error.reported`
 
+#### Navigate between pages (`app.page.navigate`)
+
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 05:41 UTC · changed 2026-11-30 07:41 UTC · Tickets: [PRODUCTCREATOR-50](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-50)
+
+Breadcrumbs on every page and Back / Forward through the pages visited.
+
+**Actors:** Product owner, Developer
+
+**Serves goals:** G5 Convenient work in the app without an agent
+
+**Requirements**
+
+- **R1** Every page shows breadcrumbs from its menu section to the page; a page of an entry ends with the entry name (Features › bounded context › feature), every crumb but the last is a link
+- **R2** The crumbs come from the page table (routes.tsx), so a new page cannot be left without them
+- **R3** Back and Forward go through the visited pages: header buttons (disabled when there is nowhere to go), Cmd+[ / Cmd+] (Ctrl on Windows and Linux, also Alt+Left / Alt+Right), the mouse back / forward buttons
+- **R4** The history survives a reload of the window (a change of the open projects or of the interface language)
+- **R5** Moving inside the app goes only through the router (pages never set the location or the history themselves); a link of the spec to one of its headings scrolls there without changing the route; links out of the app open in the browser, the app never opens its own address in a browser and the window never leaves the app
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2): Every page of the page table has crumbs; the crumbs of a feature page are Features › <context> › <name>
+- **A2** (covers R3, R4): Features → a feature → Back returns to Features, Forward to the feature; after a reload Back still works
+- **A3** (covers R3): A feature opened from the diagram (a tap on its node) is a step of the history: Back returns to the diagram, Forward to the feature; no page sets the location past the router
+- **A4** (covers R5): No page sets the location or the history directly; the link policy opens http(s) and mailto outside, lets the app reload itself and refuses the rest; a spec link to a heading on the Doc page scrolls to it and keeps the route
+
+**Screens**
+
+![S1 — Breadcrumbs and Back / Forward on a feature page](../screens/app.page.navigate/S1.png)
+
+*S1 — Breadcrumbs and Back / Forward on a feature page*
+
+#### Restore the state of screens (`app.screen_state.restore`)
+
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 05:41 UTC · changed 2026-11-30 07:41 UTC · Tickets: [PRODUCTCREATOR-50](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-50)
+
+Filters, sorting, tabs and diagram settings of every screen are kept in the app profile per project and restored when the screen is opened again or the app restarts.
+
+**Actors:** Product owner, Developer
+
+**Serves goals:** G5 Convenient work in the app without an agent
+
+**Requirements**
+
+- **R1** Saved per screen: filters, search, sorting, the selected tabs (content language) and the chosen component of the list pages and of the Problems page; on the diagram the mode, the filters, the expanded streams, the zoom and the position
+- **R2** The state is kept in the app data folder (screen-state.json) per project; with several projects open, per set of open projects. Nothing is written into the project folder
+- **R3** A screen opened again, or after a restart, shows its saved state; a link with its own parameters (a crumb, a link from another page) wins over the saved state and becomes the saved state
+- **R4** Reset view on a screen returns it to the defaults; Settings has Reset all screens
+- **R5** The saved state is restored as it is, the zoom and the position of the diagram too; a state that cannot be applied (a broken file, an unknown value, a component, filter or stream that no longer exists, a position outside the diagram) is reset to the defaults of that screen. The state of projects not opened for 90 days is dropped
+
+**Acceptance criteria**
+
+- **A1** (covers R2, R5): ScreenStateStore keeps the state per project, survives a broken file, drops projects not used for 90 days, resets one screen and all
+- **A2** (covers R1, R3): Filters of Features and the mode of the diagram are restored after a restart; a link with ?mode= opens that mode and keeps it
+- **A3** (covers R4): Reset view returns the Features filters to the defaults
+- **A4** (covers R5): A saved filter for a component that no longer exists and a diagram position outside the diagram reset that screen to its defaults
+
+**Business objects:** `screen_state` (read), `screen_state` (write)
+
 #### Edit the app settings (`app.settings.edit`)
 
-*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-20](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-20)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-20](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-20)
 
 Settings: run the MCP server, its scope, port and token; remote access through the relay.
 
 **Actors:** Product owner, Developer
+
+**Serves goals:** G5 Convenient work in the app without an agent
 
 **Requirements**
 
@@ -205,11 +277,13 @@ Settings: run the MCP server, its scope, port and token; remote access through t
 
 #### Update the app (`app.update.install`)
 
-*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-21](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-21)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-21](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-21)
 
 Signed releases update automatically; a check can be started from the menu.
 
 **Actors:** Product owner
+
+**Serves goals:** G5 Convenient work in the app without an agent
 
 **Requirements**
 
@@ -231,11 +305,13 @@ Signed releases update automatically; a check can be started from the menu.
 
 #### Implement a change (`catalog.change.apply`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
 
 When the work of a change is done, implementing it writes the proposed versions into the entries (or removes them) and marks the change implemented.
 
 **Actors:** Developer, AI agent
+
+**Serves goals:** G3 Traceable features, G4 Agents change the catalog safely
 
 **Requirements**
 
@@ -255,11 +331,13 @@ When the work of a change is done, implementing it writes the proposed versions 
 
 #### Plan a change of existing entries (`catalog.change.plan`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
+*implemented* · Component: Core package · added 2026-11-30 05:38 UTC · changed 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
 
 A change holds proposed versions of entries without touching them: an implemented feature stays implemented while its change is drafted and approved. Plans can write into a change instead of the entries.
 
 **Actors:** Product owner, AI agent
+
+**Serves goals:** G4 Agents change the catalog safely
 
 **Requirements**
 
@@ -268,6 +346,7 @@ A change holds proposed versions of entries without touching them: an implemente
 - **R3** An entry proposed for an existing entry records the fingerprint of the current entry as base
 - **R4** The planned model is the current model with the draft and approved changes applied; an entry new in a change exists only there
 - **R5** Texts of proposed entries are stamped for translation like the entries (i18n _source) *(should)*
+- **R6** A plan written into an approved change that changes its entries sets the change back to draft: an approved scope never changes without a new approval. A plan that proposes the same versions again keeps the approval
 
 **Acceptance criteria**
 
@@ -275,6 +354,7 @@ A change holds proposed versions of entries without touching them: an implemente
 - **A2** (covers R2): apply_plan with a change writes the change file and leaves the feature file unchanged
 - **A3** (covers R4): The planned model has the proposed version and the new entries; the current model does not
 - **A4** (covers R5): A translated text of a proposed entry is not reported stale after the plan
+- **A5** (covers R6): apply_plan with a new requirement into an approved change leaves it a draft; the same plan into an approved change keeps it approved
 
 **Decisions**
 
@@ -286,11 +366,15 @@ A change holds proposed versions of entries without touching them: an implemente
 
 #### Review and approve a change (`catalog.change.review`)
 
-*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 05:37 UTC · changed 2026-11-30 06:24 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
+
+*Pending change: [PRODUCTCREATOR-19-complete](#productcreator-19-complete-nothing-is-cut-complete-work-packages-and-complete-differences-of-a-change)*
 
 Pages for changes: the list with status and tickets, a change with the per-entry difference to the current state, approve and implement; an entry with a pending change shows it.
 
 **Actors:** Product owner, Developer
+
+**Serves goals:** G4 Agents change the catalog safely, G5 Convenient work in the app without an agent
 
 **Requirements**
 
@@ -298,12 +382,16 @@ Pages for changes: the list with status and tickets, a change with the per-entry
 - **R2** A change page shows, per entry, the difference to the current version (added, changed, removed items and texts) and the issues of the change
 - **R3** Approve sets the change to approved; Implement runs catalog.change.apply and shows a refusal with its reason
 - **R4** A feature, object, workflow or stream page shows a banner for each pending change of the entry with a link
+- **R5** A dropped change can be taken back to work: Back to work sets it to draft, so it can be planned into and needs approval again
+- **R6** A draft feature, business object, workflow or stream is approved from its page (objects: from their row) with Approve, and an approved one is set back to draft, without opening the form; the save checks apply, unsaved edits of the form are not dropped silently
 
 **Acceptance criteria**
 
 - **A1** (covers R1, R2): The change of PRODUCTCREATOR-47 is listed and its page shows the added events per feature
 - **A2** (covers R3): Approve and Implement change the status; a stale change is refused with the entries named
 - **A3** (covers R4): The page of a feature in the change shows the banner
+- **A4** (covers R5): A dropped change is set back to draft and a plan can be written into it again; the page of a dropped change shows Back to work
+- **A5** (covers R6): /api/entry-lifecycle approves a draft feature and sets it back to draft; implemented and unknown entries are refused; the feature page shows Approve for a draft
 
 **Business objects:** `change` (write), `feature` (read), `workflow` (read), `stream` (read), `business_object` (read)
 
@@ -311,11 +399,13 @@ Pages for changes: the list with status and tickets, a change with the per-entry
 
 #### Show data through objects (`catalog.dataflow.show`)
 
-*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
 
 Mode Data: which features write an object and which read it, feature → object → feature. Hub objects used by many features are collapsed so that the picture stays readable.
 
 **Actors:** Product owner, Developer, AI agent
+
+**Serves goals:** G2 One model, two specs
 
 **Requirements**
 
@@ -339,11 +429,13 @@ Mode Data: which features write an object and which read it, feature → object 
 
 #### Build the diagram data of a mode (`catalog.diagram.build`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
 
 Builds the nodes and edges of a diagram mode from the model: events and streams, data through objects, calls and workflows. One builder for the app, the spec and the agent bundle.
 
 **Actors:** AI agent, Developer
+
+**Serves goals:** G2 One model, two specs
 
 **Requirements**
 
@@ -364,11 +456,13 @@ Builds the nodes and edges of a diagram mode from the model: events and streams,
 
 #### Show the catalog diagram in modes (`catalog.diagram.show`)
 
-*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
 
 One diagram page with modes, each answering one question: events and streams, data through objects, calls and workflows, unlinked features. Shared interactions for every mode.
 
 **Actors:** Product owner, Developer, AI agent
+
+**Serves goals:** G2 One model, two specs
 
 **Requirements**
 
@@ -396,11 +490,13 @@ One diagram page with modes, each answering one question: events and streams, da
 
 #### Show creation and change dates (`catalog.entry_date.show`)
 
-*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
 
 The app shows when an entry was added and changed: on the entry page, and as a sortable column of the lists.
 
 **Actors:** Product owner, Developer
+
+**Serves goals:** G3 Traceable features
 
 **Requirements**
 
@@ -417,11 +513,13 @@ The app shows when an entry was added and changed: on the entry page, and as a s
 
 #### Stamp creation and change dates (`catalog.entry.stamp`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
 
 Every catalog entry carries when it was added and when its content last changed. The storage sets both on save, the one place every write goes through, so the app, MCP, plans and implemented changes stamp them the same way.
 
 **Actors:** Product owner, Developer, AI agent
+
+**Serves goals:** G3 Traceable features
 
 **Requirements**
 
@@ -448,23 +546,29 @@ Every catalog entry carries when it was added and when its content last changed.
 
 #### Create and edit a feature (`catalog.feature.edit`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-11-30 06:24 UTC · Tickets: [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
 
 Creates or changes a feature card with its spec; the save is validated before writing.
 
 **Actors:** AI agent, Product owner
+
+**Serves goals:** G2 One model, two specs, G3 Traceable features
 
 **Requirements**
 
 - **R1** A feature is saved to features/<context>/<entity>.<action>.yml of its component
 - **R2** Spec fields (actors, requirements, acceptance, constraints, decisions, open questions) are saved with the card
 - **R3** A save that adds a model error is rejected with the issues
+- **R4** A feature lists the goals it serves (goals: [G1, …]); the feature form picks them from the goals of the product and the feature page shows them with their names
+- **R5** Editing a feature keeps it in its component: the app chosen in the header is needed only for a new feature
 
 **Acceptance criteria**
 
 - **A1** (covers R2): Reading a card and saving it back keeps every field
 - **A2** (covers R3): **Given** a feature whose calls name a missing feature; **When** it is saved; **Then** the response is 400 with unknown_feature
 - **A3** (covers R1): A saved card is written to features/<context>/<entity>.<action>.yml, also when it was read from functions/
+- **A4** (covers R4): Saving a feature keeps its goals; the feature page shows G1 with its name
+- **A5** (covers R5): Saving an existing feature without appId writes it where it is
 
 **Screens**
 
@@ -480,11 +584,13 @@ Creates or changes a feature card with its spec; the save is validated before wr
 
 #### Show events and streams (`catalog.flow.show`)
 
-*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
 
 Mode Events and streams: who starts work and what follows. Emitters and consumers of every event: features, workflows, external systems and services (runtime events); streams as lanes of their stages.
 
 **Actors:** Product owner, Developer, AI agent
+
+**Serves goals:** G2 One model, two specs
 
 **Requirements**
 
@@ -504,9 +610,11 @@ Mode Events and streams: who starts work and what follows. Emitters and consumer
 
 #### Show calls and workflows (`catalog.graph.show`)
 
-*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
 
 Mode Calls and workflows of the catalog diagram: calls between features and consecutive workflow steps, coloured by lifecycle. Events are the mode Events and streams.
+
+**Serves goals:** G2 One model, two specs
 
 **Requirements**
 
@@ -529,9 +637,11 @@ Mode Calls and workflows of the catalog diagram: calls between features and cons
 
 #### Show the entity × action matrix (`catalog.matrix.show`)
 
-*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
 
 Entity × action coverage per bounded context.
+
+**Serves goals:** G2 One model, two specs
 
 **Requirements**
 
@@ -551,27 +661,33 @@ Entity × action coverage per bounded context.
 
 #### Create and edit a business object (`catalog.object.edit`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
 
 Creates or changes a business object with its fields; field types are scalars or other business objects.
+
+**Serves goals:** G2 One model, two specs
 
 **Requirements**
 
 - **R1** A field type is a scalar (string, int, uuid, enum<a\|b>, …) or an existing business object
+- **R2** A field of a business object can be marked deprecated (deprecated: true) with the field that replaces it (replaced_by, a field of the same object); the object form shows the mark and the spec marks the field as deprecated
 
 **Acceptance criteria**
 
 - **A1** (covers R1): A field of unknown type is rejected with unknown_type
+- **A2** (covers R2): An object with a deprecated field is saved with deprecated and replaced_by; replaced_by naming a missing field is reported; the human spec shows the field as deprecated
 
 **Business objects:** `business_object` (write)
 
 #### Show the problems of the catalog (`catalog.problems.show`)
 
-*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34)
 
 The Problems page lists validation errors and warnings with links to the entries.
 
 **Actors:** Product owner
+
+**Serves goals:** G1 Errors visible early
 
 **Requirements**
 
@@ -593,11 +709,13 @@ The Problems page lists validation errors and warnings with links to the entries
 
 #### Create and edit a stream (`catalog.stream.edit`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
 
 Creates or changes a stream: a business process with stages, KPIs and workflows per stage.
 
 **Actors:** AI agent, Product owner
+
+**Serves goals:** G2 One model, two specs
 
 **Requirements**
 
@@ -609,6 +727,7 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 - **R6** A stage using removed, draft or deprecated features or workflows is reported like a workflow step
 - **R7** Texts of a stream are translatable and checked for staleness
 - **R8** The stream form edits every field, keeps unknown ones, and has language tabs
+- **R9** A stream lists the goals it serves (goals: [G1, …]); the stream form picks them from the goals of the product
 
 **Acceptance criteria**
 
@@ -616,6 +735,7 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 - **A2** (covers R3, R5, R6, R7): Schema, references, lifecycle and translation checks of streams
 - **A3** (covers R4): An agent applies a plan with a stream; a stream with an unknown feature is rejected
 - **A4** (covers R8): The stream form has no hard-coded texts and its catalogs are complete
+- **A5** (covers R9): Saving a stream keeps its goals
 
 **Decisions**
 
@@ -626,11 +746,13 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 
 #### Translate the catalog content (`catalog.translation.edit`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37)
 
 Texts of features, business objects, workflows and the product context in the other project languages, stored in i18n.<language> of the same file.
 
 **Actors:** Product owner, AI agent
+
+**Serves goals:** G2 One model, two specs
 
 **Requirements**
 
@@ -649,11 +771,13 @@ Texts of features, business objects, workflows and the product context in the ot
 
 #### Show unlinked features (`catalog.unlinked.show`)
 
-*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
 
 Mode Unlinked: features that nothing links to the rest of the product and entities that are written but never read, as a list with the reason and a link to fix it, instead of nodes floating on the canvas.
 
 **Actors:** Product owner, Developer, AI agent
+
+**Serves goals:** G1 Errors visible early
 
 **Requirements**
 
@@ -670,9 +794,11 @@ Mode Unlinked: features that nothing links to the rest of the product and entiti
 
 #### Create and edit a workflow (`catalog.workflow.edit`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33)
 
 Creates or changes a workflow: ordered steps (features) with compensations.
+
+**Serves goals:** G2 One model, two specs
 
 **Requirements**
 
@@ -694,9 +820,11 @@ Creates or changes a workflow: ordered steps (features) with compensations.
 
 #### Generate OpenAPI specs (`interfaces.openapi.generate`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-23](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-23)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-23](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-23)
 
 Runs the OpenAPI generate command of a component and reloads its operations.
+
+**Serves goals:** G3 Traceable features
 
 **Requirements**
 
@@ -712,9 +840,11 @@ Runs the OpenAPI generate command of a component and reloads its operations.
 
 #### List interface operations (`interfaces.operation.list`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9)
 
 Loads committed or generated OpenAPI specs and lists their operations (Interfaces page, MCP).
+
+**Serves goals:** G3 Traceable features
 
 **Requirements**
 
@@ -730,9 +860,11 @@ Loads committed or generated OpenAPI specs and lists their operations (Interface
 
 #### Log agent actions (`mcp.actions.log`)
 
-*implemented* · Component: MCP server package · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18)
+*implemented* · Component: MCP server package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18)
 
 Every tool call is recorded with compacted arguments and shown in the app.
+
+**Serves goals:** G4 Agents change the catalog safely
 
 **Requirements**
 
@@ -746,38 +878,45 @@ Every tool call is recorded with compacted arguments and shown in the app.
 
 #### Read the catalog through MCP (`mcp.catalog.read`)
 
-*implemented* · Component: MCP server package · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33)
+*implemented* · Component: MCP server package · added 2026-11-30 05:37 UTC · changed 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45)
 
 list_projects, get_project, list_components, list_catalog, get_catalog_entry, get_schema, get_object, list_interfaces.
 
 **Actors:** AI agent
 
+**Serves goals:** G4 Agents change the catalog safely
+
 **Requirements**
 
 - **R1** An agent can read the schema of a card before writing it
 - **R2** Lists are compact and paged
+- **R3** A list of one component never falls back to the whole catalog: a component the store does not know yet (just created) has no entries
 
 **Acceptance criteria**
 
 - **A1** (covers R1): get_schema(feature) lists the spec fields
 - **A2** (covers R2): list_catalog returns compact rows with total and offset, limited by limit
+- **A3** (covers R3): Lists of features, business objects, workflows and streams for an unknown component id are empty
 
 **Business objects:** `feature` (read), `business_object` (read), `workflow` (read)
 
 #### Write the catalog through MCP (`mcp.catalog.write`)
 
-*implemented* · Component: MCP server package · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33)
+*implemented* · Component: MCP server package · added 2026-11-30 05:37 UTC · changed 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45)
 
 apply_plan, create_catalog_entry, update_catalog_entry, update_project; writes are validated and rejected with issues.
 
 **Actors:** AI agent
 
+**Serves goals:** G4 Agents change the catalog safely
+
 **Requirements**
 
 - **R1** A write that adds model errors is rejected with the issues
-- **R2** update merges a patch at the top level; null removes a field
+- **R2** update_catalog_entry changes only what the patch names; null removes a field
 - **R3** apply_plan writes a whole plan at once: entries may reference each other, nothing is written if the plan adds errors, a failed write is rolled back
 - **R4** A read-only session is told which setting enables writing
+- **R5** update_catalog_entry applies the patch as a JSON merge patch (RFC 7386): nested objects such as i18n are merged per language and item, null removes, lists are replaced
 
 **Acceptance criteria**
 
@@ -785,14 +924,17 @@ apply_plan, create_catalog_entry, update_catalog_entry, update_project; writes a
 - **A2** (covers R3): A plan with cross-references is applied in one call; a broken plan writes nothing
 - **A3** (covers R4): Read-only server instructions name Settings → MCP → scope
 - **A4** (covers R2): update_catalog_entry merges the patch; null removes the field
+- **A5** (covers R5): Patching the ru name of one requirement keeps the other translations of the entry
 
 #### Work with changes through MCP (`mcp.change.manage`)
 
-*implemented* · Component: MCP server package · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
+*implemented* · Component: MCP server package · added 2026-11-30 05:38 UTC · changed 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
 
 Agents plan into a change, read changes and implement them through MCP, with the same checks as the app.
 
 **Actors:** AI agent
+
+**Serves goals:** G4 Agents change the catalog safely
 
 **Requirements**
 
@@ -801,12 +943,14 @@ Agents plan into a change, read changes and implement them through MCP, with the
 - **R3** implement_change (write scope) implements an approved change or returns the refusal
 - **R4** list_catalog and get_catalog_entry mark entries that have pending changes *(should)*
 - **R5** set_change_lifecycle (write scope) approves a change, sets it back to draft or drops it; an agent approves only what the product owner agreed
+- **R6** apply_plan into an approved change says when the change was set back to draft and needs a new approval of the product owner
 
 **Acceptance criteria**
 
 - **A1** (covers R1): apply_plan with a change writes the change, not the entries
 - **A2** (covers R2, R4): get_change returns both versions; get_catalog_entry of a changed feature names the change
 - **A3** (covers R3, R5): implement_change of a draft change is refused; of an approved one writes the entries
+- **A4** (covers R6): The answer of apply_plan into an approved change has lifecycle draft and the note that approval is needed again
 
 **Business objects:** `change` (write), `feature` (read), `workflow` (read), `stream` (read), `business_object` (read)
 
@@ -814,11 +958,13 @@ Agents plan into a change, read changes and implement them through MCP, with the
 
 #### Check plans through MCP (`mcp.plan.check`)
 
-*implemented* · Component: MCP server package · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
+*implemented* · Component: MCP server package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
 
 validate_catalog, validate_plan, impact_of_change, find_duplicates for agents.
 
 **Actors:** AI agent
+
+**Serves goals:** G1 Errors visible early
 
 **Requirements**
 
@@ -830,11 +976,13 @@ validate_catalog, validate_plan, impact_of_change, find_duplicates for agents.
 
 #### Reach the app remotely through the relay (`mcp.relay.connect`)
 
-*implemented* · Component: MCP server package · Tickets: [PRODUCTCREATOR-20](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-20), [PRODUCTCREATOR-25](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-25), [PRODUCTCREATOR-27](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-27)
+*implemented* · Component: MCP server package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-20](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-20), [PRODUCTCREATOR-25](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-25), [PRODUCTCREATOR-27](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-27)
 
 Remote agents reach the local MCP server through the Emperor relay; scope is the stricter of the bot token and the local setting.
 
 **Actors:** AI agent
+
+**Serves goals:** G4 Agents change the catalog safely
 
 **Requirements**
 
@@ -849,11 +997,13 @@ Remote agents reach the local MCP server through the Emperor relay; scope is the
 
 #### Serve MCP to local agents (`mcp.server.serve`)
 
-*implemented* · Component: MCP server package · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18)
+*implemented* · Component: MCP server package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18)
 
 Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default.
 
 **Actors:** AI agent
+
+**Serves goals:** G4 Agents change the catalog safely
 
 **Requirements**
 
@@ -872,13 +1022,51 @@ Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write sc
 
 **Business objects:** `mcp_settings` (read)
 
+#### Give agents the working method of Product Creator (`mcp.skill.serve`)
+
+*implemented* · Component: MCP server package · added 2026-11-30 06:05 UTC · changed 2026-11-30 09:35 UTC · Tickets: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52)
+
+*Pending change: [PRODUCTCREATOR-19-skill](#productcreator-19-skill-skill-go-or-no-go-proof-that-the-brief-was-read-trial-of-the-plan)*
+
+The skill an agent reads before working with Product Creator: the PC flow step by step, its rules and the tools of each step. Served by the MCP server and exported as SKILL.md.
+
+**Actors:** AI agent, Developer
+
+**Serves goals:** G4 Agents change the catalog safely
+
+**Requirements**
+
+- **R1** The skill describes the PC flow: read the context, plan (find_duplicates, validate_plan, apply_plan; a change for approved or implemented entries), wait for the approval of the product owner, take the work package, write the code, run every verify of the checklist, implement the change; each step names its tools
+- **R2** The skill states the rules: never approve a change or a feature yourself, every feature and stream serves a goal, each verify must really check its criterion (a criterion about a screen needs a UI or smoke check), report what was not verified
+- **R3** The first step configures the agent from get_project: check mode, languages (translations to keep), goals, tracker; a read-only session is told what it can do and which setting enables writing
+- **R4** The MCP server offers the skill as a prompt (product-creator) and a resource (product-creator://skill); the server instructions summarise the flow and point to it; one source in the mcp package, versioned with the app
+- **R5** product-creator skill --out <file> writes the same text as SKILL.md (frontmatter name and description) for Claude Code and Cursor; the file says it is generated and how to regenerate it
+- **R6** The skill has two roles: the planner (talks to the owner, plans, gets the approval, hands the work over with the brief, accepts the report by the checklist, implements the change) and the implementer (works from the brief only, writes the code, runs every verify, reports; never changes the plan: a gap goes back to the planner)
+- **R7** One call gives the brief of an implementer: the MCP prompt implement (change or feature) returns the implementer role, the work package and the report format, ready to start a new agent with
+- **R8** The report of an implementer has a fixed form: per acceptance criterion the command, pass or fail and an output excerpt; what was not verified and why; gaps of the plan; the files changed
+- **R9** The planner starts the implementer as a sub-agent whenever its client can start one; working by the flow is the request of the owner to start it. If the client lets it choose the model, it uses a cheaper model than its own that can still do the work, otherwise the default model. One agent plays both roles only when its client cannot start sub-agents
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2): The skill names every step of the flow with its tools and the rules (no self-approval, goals, verify covers its criterion)
+- **A2** (covers R3): The skill starts with get_project; a read-only session gets the read-only variant
+- **A3** (covers R4): prompts/list has product-creator, resources/read of product-creator://skill returns the skill, the server instructions point to it
+- **A4** (covers R5): product-creator skill --out writes SKILL.md with frontmatter, equal to the resource text
+- **A5** (covers R1, R3): An agent connected to this repo follows the skill on PRODUCTCREATOR-50 without being told the flow (plan, approval, work package, code, verify, implement)
+- **A6** (covers R6): The skill names both roles with their steps and the hand-off; the implementer part forbids changing the plan
+- **A7** (covers R7): prompts/get implement with a change returns one message with the implementer role, the work package of the change and the report format; an unknown change is an error
+- **A8** (covers R8): The brief describes the report form with every part
+- **A9** (covers R9): The hand-off step tells the planner to start a sub-agent when the client can, says that working by the flow is the request to do so, and to choose a cheaper model that can still do the work if the client allows it (else the default model); both roles in one agent are only for clients without sub-agents; the brief says nothing about choosing a model
+
 ### project
 
 #### Move functions/ folders to features/ (`project.catalog.migrate`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-28](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-28)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-28](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-28)
 
 Moves the old functions/ catalog folders to features/ without overwriting anything (app banner and `product-creator migrate`).
+
+**Serves goals:** G5 Convenient work in the app without an agent
 
 **Requirements**
 
@@ -893,19 +1081,25 @@ Moves the old functions/ catalog folders to features/ without overwriting anythi
 
 #### Edit projects, services and libraries (`project.component.edit`)
 
-*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-12](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-12), [PRODUCTCREATOR-14](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-14)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 05:37 UTC · changed 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-12](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-12), [PRODUCTCREATOR-14](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-14), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45)
 
 Edits the project and its components in the app; the YAML files are the database.
+
+**Serves goals:** G5 Convenient work in the app without an agent
 
 **Requirements**
 
 - **R1** Name, paths, dependencies and the OpenAPI command of a component can be edited
 - **R2** Saving keeps the UUID of the component
+- **R3** Components are created, changed (name, description, path, catalog, codeBasePath, dbSchemaPath, OpenAPI command, dependsOn, runtime events) and removed through MCP (create_component, update_component, delete_component) with the checks of the app
+- **R4** A component that still has catalog entries is not deleted through MCP: the agent is told how many entries are left and to move or delete them first
 
 **Acceptance criteria**
 
 - **A1** (covers R2): Renaming a component keeps its id
 - **A2** (covers R1): Name, slug, kind, dependencies and the OpenAPI command are saved in the component's *.pc.yml
+- **A3** (covers R3): An agent creates a library, sets its paths and the dependency of a service on it, and deletes it
+- **A4** (covers R4): delete_component of a service with features is refused with the count of its entries
 
 **Screens**
 
@@ -917,11 +1111,13 @@ Edits the project and its components in the app; the YAML files are the database
 
 #### Edit the product context (`project.context.edit`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43)
+*implemented* · Component: Core package · added 2026-11-30 05:37 UTC · changed 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46)
 
 Vision, goals, actors, glossary and tracker of a project, stored in product-creator.yml: the first part of a spec.
 
 **Actors:** AI agent, Product owner
+
+**Serves goals:** G2 One model, two specs
 
 **Requirements**
 
@@ -934,6 +1130,8 @@ Vision, goals, actors, glossary and tracker of a project, stored in product-crea
 - **R7** Names and descriptions of systems are translatable like actors
 - **R8** Systems are edited in the Workspace project form and through MCP get_project / update_project
 - **R9** The spec lists the external systems in the product section
+- **R10** update_project merges i18n per language and item (null removes); goals, actors, systems and glossary items are upserted and removed by id (upsert, remove) without sending the whole list
+- **R11** A goal has an id (G1…), a name and an optional description; name and description are translatable. A goal written with `text` (the earlier format) is read with the text as its name
 
 **Acceptance criteria**
 
@@ -944,6 +1142,8 @@ Vision, goals, actors, glossary and tracker of a project, stored in product-crea
 - **A5** (covers R6): A stream stage waiting for an event a system emits is not reported
 - **A6** (covers R8): An agent adds a system with update_project and reads it with get_project
 - **A7** (covers R7, R9): The human spec lists the systems, translated in ru
+- **A8** (covers R10): Adding the ru translation of one system and upserting one actor keep the other translations and actors
+- **A9** (covers R11): updateProject saves the name and description of goals; a product-creator.yml with goals as text is read with the text as the name
 
 **Decisions**
 
@@ -959,11 +1159,13 @@ Vision, goals, actors, glossary and tracker of a project, stored in product-crea
 
 #### Import services and libraries on first open (`project.layout.import`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-8](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-8), [PRODUCTCREATOR-12](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-12), [PRODUCTCREATOR-13](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-13)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-8](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-8), [PRODUCTCREATOR-12](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-12), [PRODUCTCREATOR-13](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-13)
 
 When a repository is opened for the first time, services and libraries are found from its layout and written to product-creator.yml and *.pc.yml.
 
 **Actors:** Product owner
+
+**Serves goals:** G5 Convenient work in the app without an agent
 
 **Requirements**
 
@@ -980,11 +1182,13 @@ When a repository is opened for the first time, services and libraries are found
 
 #### Open projects (`project.workspace.open`)
 
-*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-6](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-6), [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-6](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-6), [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9)
 
 Opens one or several project folders: from the command line, from the current folder or from the Workspace page.
 
 **Actors:** Developer, Product owner
+
+**Serves goals:** G5 Convenient work in the app without an agent
 
 **Requirements**
 
@@ -1006,11 +1210,13 @@ Opens one or several project folders: from the command line, from the current fo
 
 #### Generate the agent spec bundle (`spec.bundle.generate`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-11-30 12:16 UTC · Tickets: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
 
 Manifest and small chunks per feature, component and interface group, with ids, contracts, objects, acceptance with verify and code anchors.
 
 **Actors:** AI agent
+
+**Serves goals:** G2 One model, two specs
 
 **Requirements**
 
@@ -1018,6 +1224,11 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 - **R2** Fields marked x-audience: human are left out
 - **R3** The agent bundle has streams/<id>.json with the stages and the features, workflows and systems they name
 - **R4** Chunks of entries carry created and updated
+- **R5** The agent bundle: feature and stream chunks carry their goals with names (a feature also the goals of its streams); the manifest lists the goals with what serves them
+- **R6** Agent chunks are in the primary language only: translations (i18n) are left out of every chunk and of the manifest
+- **R7** Every chunk stays within 16 KB and the manifest within 64 KB; a chunk or manifest over its budget is flagged in the manifest (overBudget) and reported to the host
+- **R8** The agent spec of this repository's own catalog is generated in the tests: a chunk or the manifest over its budget fails the build
+- **R9** The bundle of a scope has only the chunks of the selected entries and their context, and the scope in its manifest; the size budgets apply to it too
 
 **Acceptance criteria**
 
@@ -1025,43 +1236,55 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 - **A2** (covers R1): An agent reads the manifest and one chunk through MCP get_spec
 - **A3** (covers R3): The manifest lists stream chunks; get_spec returns one
 - **A4** (covers R4): A feature chunk has created and updated
+- **A5** (covers R5): The chunk of a feature has goals [{id, name}] and the manifest has G1 with its features and streams
+- **A6** (covers R6): A feature chunk of a translated feature has no i18n
+- **A7** (covers R7): A chunk over the budget is flagged and reported once to the problem reporter with its kind, size and budget
+- **A8** (covers R8): The test generates the agent spec of this repo and finds no chunk and no manifest over budget
+- **A9** (covers R9): The bundle of one component has the chunks of its entries and their context and no others, its scope in the manifest, and flags a chunk over the budget
 
 **Decisions**
 
-- **D1** One bundle per project: every live feature, object and workflow — Answers Q1. Scoped bundles (component, release by tickets) are PRODUCTCREATOR-38 (2026-11-28)
+- ~~**D1** One bundle per project: every live feature, object and workflow — Answers Q1. Scoped bundles (component, release by tickets) are PRODUCTCREATOR-38 (2026-11-28)~~ *(superseded)*
 - **D2** Chunk budget 16 KB; a larger chunk is flagged overBudget in the manifest — Answers Q2. An agent loads one chunk per task; the flag shows entries to split (2026-11-28)
+- **D3** The bundle holds the whole project, or the scope that was asked for — Replaces D1. Agents and releases need a part of a large product; without a scope the bundle stays as it was (PRODUCTCREATOR-38) (2026-11-30)
 
 **Business objects:** `stream` (read), `project` (read)
 
 #### Changes in the spec (`spec.change.render`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-11-30 07:39 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62)
+
+*Pending change: [PRODUCTCREATOR-19-complete](#productcreator-19-complete-nothing-is-cut-complete-work-packages-and-complete-differences-of-a-change)*
 
 The spec shows the current state and the planned changes: people see what each change adds, changes and removes per entry; agents get the proposed entries.
 
 **Actors:** Client, Product owner, AI agent
 
+**Serves goals:** G2 One model, two specs
+
 **Requirements**
 
 - **R1** The human spec has a section Changes: per draft or approved change its name, status, tickets and, per entry, the added, changed and removed items (requirements, acceptance, fields, stages, events) and changed texts
 - **R2** An entry with a pending change says so next to it, with a link to the change
-- **R3** The agent bundle has changes/<id>.json with the change, the current and the proposed version of each entry and the issues of the change
+- **R3** The agent bundle has changes/<id>.json with the work package of the change: per entry only what it adds, changes or removes (requirements and acceptance with verify, other fields from → to), the context, the checklist and the issues of the change; never the full versions
 - **R4** Implemented changes are not shown as pending
 
 **Acceptance criteria**
 
 - **A1** (covers R1, R2): The ru spec shows the change of PRODUCTCREATOR-47 with the events it adds to features; those features link to it
-- **A2** (covers R3, R4): The agent bundle has changes/<id>.json with current and proposed versions; an implemented change is not in Changes
+- **A2** (covers R3, R4): The chunk of a change that adds a requirement holds that requirement and no full version of the entry
 
 **Business objects:** `change` (read), `feature` (read), `workflow` (read), `stream` (read), `business_object` (read)
 
 #### Diagrams in the spec (`spec.diagram.render`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
 
 The spec carries the diagrams: the human spec in every language gets the events-and-streams diagram of the product and one per stream, and the data diagram; the agent bundle gets the graph data of these modes.
 
 **Actors:** Client, Product owner, AI agent
+
+**Serves goals:** G2 One model, two specs
 
 **Requirements**
 
@@ -1086,11 +1309,13 @@ The spec carries the diagrams: the human spec in every language gets the events-
 
 #### Render the spec for people (`spec.document.render`)
 
-*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-11-30 12:16 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
 
-The Doc page renders the human spec (ТЗ) from the model, per project language, and writes it as Markdown. HTML/PDF export belongs to PRODUCTCREATOR-19.
+The Doc page renders the human spec (ТЗ) from the model, per project language, and writes it as Markdown. Print documents, PDF and HTML are spec.document.preview and spec.document.export.
 
 **Actors:** AI agent, Client, Product owner
+
+**Serves goals:** G2 One model, two specs
 
 **Requirements**
 
@@ -1101,6 +1326,7 @@ The Doc page renders the human spec (ТЗ) from the model, per project language,
 - **R5** The human spec has a Streams section: goal, KPIs and a stage table with events in and out, features, workflows and performers, and the problems of the stream
 - **R6** Removed streams are left out; draft ones are marked
 - **R7** The meta line of every entry shows when it was added and changed
+- **R8** The spec for people shows the goals next to each feature and stream, and in the product section each goal with its description and the features and streams that serve it (a feature in a stream counts)
 
 **Acceptance criteria**
 
@@ -1108,6 +1334,7 @@ The Doc page renders the human spec (ТЗ) from the model, per project language,
 - **A2** (covers R4): A spec is written per project language with untranslated text marked
 - **A3** (covers R5, R6): The human spec renders a stream with its stages in en and ru
 - **A4** (covers R7): The human spec shows Added and Changed of an entry with dates
+- **A5** (covers R8): The human spec (en, ru) lists under G1 the feature and the stream that serve it and shows G1 on the feature
 
 **Decisions**
 
@@ -1121,25 +1348,137 @@ The Doc page renders the human spec (ТЗ) from the model, per project language,
 
 **Business objects:** `stream` (read), `project` (read)
 
+#### Check that the committed spec is up to date (`spec.output.check`)
+
+*implemented* · Component: Core package · added 2026-11-30 12:16 UTC · Tickets: [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+product-creator spec --check compares the spec in the repository with the one generated from the catalog. CI runs it on this repository.
+
+**Actors:** CI, Developer
+
+**Serves goals:** G1 Errors visible early, G2 One model, two specs
+
+**Requirements**
+
+- **R1** --check generates the whole spec and every scope in <output>/scopes in memory. It writes nothing, captures no screenshots and runs no project commands
+- **R2** Exit code 0: up to date; 1: out of date or never written; 2: usage or project error. With --strict errors of the model also give 1. --check with --language, --scope or a filter is a usage error
+- **R3** Every missing, different and extra generated file is listed, a different one with its first different line, and the command that updates the spec is shown. Extra are only files the generator owns; other files in the folder are ignored
+- **R4** A saved scope is compared by its current definition, a filter by the scope in its manifest. A folder of a deleted scope is out of date; a manifest that cannot be read is named, never skipped
+- **R5** Line endings do not matter. Image content is not compared, but whether an image exists and the results in screens.json are, because the spec shows them
+- **R6** The same catalog gives the same bytes on any computer: the sort order is always en, whatever the system language, and there are no absolute paths or times of generation in the output
+- **R7** CI of this repository runs pnpm spec:check after the catalog lint, and the committed docs/spec is up to date
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R3, R4, R5): Missing, different, extra, foreign, CRLF and image files, a missing image, a changed or deleted scope, a filter and a broken manifest give the listed results, and the output folder stays as it was
+- **A2** (covers R2): Every exit code and forbidden combination of flags is as required, and a capture command in the project is never run
+- **A3** (covers R6): Processes with LC_ALL=en_US.UTF-8 and LC_ALL=cs_CZ.UTF-8, in different folders, give byte-identical files for this repository, and no file has an absolute path
+- **A4** (covers R7): pnpm spec:check passes on this repository, and a test finds its step after catalog:lint in ci.yml
+
+**Decisions**
+
+- **D1** The sort order is fixed to en — A clone generated with cs_CZ differed from the same clone with en_US in 9 files, because localeCompare follows the system; the check would fail for no reason (2026-11-30)
+- **D2** docs/spec is regenerated in this change and once more after implement_change — On 2026-11-30 the committed spec had 67 outdated and 6 missing files. Implementing a change also changes the catalog, so the spec is regenerated again before the commit (2026-11-30)
+
+**Business objects:** `project` (read), `scope` (read), `feature` (read), `business_object` (read), `workflow` (read), `stream` (read), `change` (read)
+
+#### Select the scope of a spec (`spec.scope.select`)
+
+*implemented* · Component: Core package · added 2026-11-30 12:16 UTC · Tickets: [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+A spec or a document can cover part of the product: components, tickets (a release), lifecycles or chosen features. One selection works for the command line, the Doc page, MCP and documents.
+
+**Actors:** Product owner, Developer, AI agent
+
+**Serves goals:** G2 One model, two specs, G4 Agents change the catalog safely
+
+**Requirements**
+
+- **R1** Filters are components, tickets, lifecycles and features; a value matches any item of its filter, and all filters must match. Features, business objects, workflows and streams are selected by their own data, with a features filter only features. A ticket also selects an entry that a live change of this ticket proposes
+- **R2** An unknown component, feature or lifecycle is refused and named. A ticket or lifecycle without matches is a warning. When nothing is selected, it is an error and nothing is written
+- **R3** The context of the selected entries is included: the objects features use, with their value objects at any depth; the workflows and streams they are in, whole, with the parts outside the scope shown by name and marked; and only the goals, actors and systems that are used. Description, vision and glossary stay. Context does not pull in more features
+- **R4** The section "Outside this scope" lists, by id and name, the features outside that the selected ones call or are called by; they are not described. There are no links to missing parts
+- **R5** Issues, counts and readiness cover the selected entries and their context; problems elsewhere do not matter. Pending changes show only their entries in the scope and how many others were left out
+- **R6** The spec for people says on top, and the agent manifest in scope, which part it is and that it is not the whole product
+- **R7** Saved scopes are kept in spec.scopes of product-creator.yml and edited in the project form, on the Doc page (save a filter as a scope) and with update_project. Ids are unique; a scope a document uses cannot be deleted, and the message names the documents
+- **R8** product-creator spec takes --scope <id>, or --component, --tickets, --lifecycle and --feature (comma-separated lists); --scope together with a filter is a usage error. A scope is written to <output>/scopes/<id>, a filter to <output>/scopes/_<name>, where the name is readable, safe on every system and the same for the same filter in any order. Images work from there; a scoped spec uses the images there are and captures none. Writing a scope changes nothing else, and writing the whole spec keeps the scopes
+- **R9** On the Doc page a person picks the whole product, a saved scope or a filter; the page and Write files use the choice
+- **R10** MCP get_spec takes a saved scope or the same filters for the manifest, a chunk and the view for people; a chunk outside the scope is an error that names the scope
+- **R11** Without a scope the output stays as it is (in the en sort order)
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2): Each filter and combinations select the expected entries, also those a live change of the ticket proposes; unknown values, values without matches and an empty result give the listed errors and warnings
+- **A2** (covers R3, R4, R5, R6): The spec of one component has its nested value objects, a shared workflow with marked outside steps, the outside features by name, no dead links, only the issues and change entries of the scope, and says it is a part, in en and ru and in the manifest
+- **A3** (covers R7): Saved scopes are kept by updateProject and update_project and survive other edits; duplicate ids are refused; deleting a scope that a document uses names the document
+- **A4** (covers R8): The command line writes a saved scope and a filter to their folders with working image paths and no capture; the same filter in another order gives the same folder; the whole spec and the scopes do not change each other; --scope with a filter exits with 2
+- **A5** (covers R7, R9): On the Doc page a filter by a ticket is shown, saved as a scope and, after a restart, picked and written
+- **A6** (covers R10): get_spec gives the manifest, a chunk and the view for people of a saved scope and of a filter; a chunk outside it is an error with its name
+- **A7** (covers R11): Without a scope all files of a fixture are byte-identical to the stored ones made before this change
+
+**Decisions**
+
+- **D1** Context is included, dependencies are only named — A part must be readable without the rest, but following every call would bring back nearly the whole product (2026-11-30)
+- **D2** Scoped specs are in <output>/scopes — The whole spec stays where links and tools expect it, and its writing must not remove the parts (2026-11-30)
+
+**Business objects:** `scope` (write), `project` (write), `feature` (read), `business_object` (read), `workflow` (read), `stream` (read), `change` (read)
+
+#### Build the work package of a change or a feature (`spec.work_package.build`)
+
+*implemented* · Component: Core package · added 2026-11-30 06:05 UTC · changed 2026-11-30 08:03 UTC · Tickets: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63)
+
+*Pending change: [PRODUCTCREATOR-19-complete](#productcreator-19-complete-nothing-is-cut-complete-work-packages-and-complete-differences-of-a-change)*
+
+One call gives an agent the work of a change (or of a feature): what is new or changed, the context it touches and the checklist of acceptance criteria with their verify commands.
+
+**Actors:** AI agent
+
+**Serves goals:** G4 Agents change the catalog safely, G2 One model, two specs
+
+**Requirements**
+
+- **R1** The package of a change holds, per entry, only what the change adds, changes or removes: requirements and acceptance (with verify), other fields with the old and the new value; never the full versions
+- **R2** The package resolves what the work touches: business objects with their fields, called features, code places (source_file and code_refs with the component path), goals with names, tickets, the issues of the change and of its entries
+- **R3** A checklist lists every acceptance criterion of the package with its verify command; a criterion without verify is marked
+- **R4** The package of a feature (new work, no change) holds all its requirements and acceptance with the same context and checklist
+- **R5** The package stays within the chunk budget of the agent bundle; when it is over, it says so and names the entries to read separately with get_catalog_entry *(should)*
+- **R6** Agents get it through MCP get_work_package (change or feature) and /api/work-package; nothing is written
+- **R7** The package is a complete brief: for a new or changed entry its decisions, constraints and open questions in full (not only as changed fields), the description and tickets of the change, and what to update besides the code (the docs folder of the project, the languages whose translations to keep)
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R3): The package of a change that adds R5 and A5 to a feature holds only R5 and A5 (with verify) and a changed description with old and new text, and its checklist has A5
+- **A2** (covers R2): The package names the objects with fields, the code places with component paths and the goals of the feature
+- **A3** (covers R4): The package of a draft feature holds all its requirements and acceptance
+- **A4** (covers R5): A package over the budget is marked and names the entries to read separately
+- **A5** (covers R6): get_work_package of a change returns the package; an unknown change or feature is an error
+- **A6** (covers R7): The package of a change that adds a decision holds the decision in full, the description of the change, the docs folder and the languages
+
+**Business objects:** `feature` (read), `business_object` (read)
+
 ### sync
 
 #### Link code to features (`sync.code.link`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-4](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-4), [PRODUCTCREATOR-30](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-30)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-11-30 09:33 UTC · Tickets: [PRODUCTCREATOR-4](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-4), [PRODUCTCREATOR-30](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-30), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52)
 
 Code sync matches exported code functions to existing features: linked / proposed / candidate / stale. Creates a feature only on request.
 
 **Actors:** AI agent, Developer
+
+**Serves goals:** G3 Traceable features, G4 Agents change the catalog safely
 
 **Requirements**
 
 - **R1** A matched code function proposes a link that sets source_file and calls
 - **R2** An unmatched code function is a candidate; nothing is created by default
 - **R3** A feature whose code is gone is stale; it is never marked removed automatically
+- **R4** A feature whose source_file leaves the code base with ../ and exists inside the project root is not stale (code sync does not analyse files outside the code base, so it neither links nor unlinks it); it is stale when the file does not exist or the path is absolute or leads outside the project root
 
 **Acceptance criteria**
 
 - **A1** (covers R1, R2, R3): Matching yields linked, proposed, candidate and stale items
+- **A2** (covers R4): A feature with the source_file ../scripts/x.mjs that exists is not among the sync items; the same feature is stale when the file is missing, and a source_file outside the project root is stale even when the file exists
 
 **Decisions**
 
@@ -1149,9 +1488,11 @@ Code sync matches exported code functions to existing features: linked / propose
 
 #### Import business objects from Prisma (`sync.schema.import`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-3](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-3), [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-3](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-3), [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34)
 
 Schema sync creates and updates business objects from a Prisma schema.
+
+**Serves goals:** G3 Traceable features
 
 **Requirements**
 
@@ -1173,11 +1514,13 @@ Schema sync creates and updates business objects from a Prisma schema.
 
 #### Lint the catalog from a terminal and CI (`validation.catalog.lint`)
 
-*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33)
 
 `product-creator lint` validates the catalogs of a project; exit code 1 on errors. CI runs it on this repo.
 
 **Actors:** CI, Developer
+
+**Serves goals:** G1 Errors visible early
 
 **Requirements**
 
@@ -1192,11 +1535,13 @@ Schema sync creates and updates business objects from a Prisma schema.
 
 #### Check changes (`validation.change.check`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44)
 
 Checks of changes: the planned model must be as valid as the current one, a proposal must still fit the entry it changes, and two changes must not propose different versions of one entry.
 
 **Actors:** Product owner, AI agent, CI
+
+**Serves goals:** G1 Errors visible early, G4 Agents change the catalog safely
 
 **Requirements**
 
@@ -1216,9 +1561,11 @@ Checks of changes: the planned model must be as valid as the current one, a prop
 
 #### Show what a change affects (`validation.change.impact`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
 
 For a business object or feature: the features that use or call it, their callers, workflows and objects with fields of its type.
+
+**Serves goals:** G3 Traceable features
 
 **Requirements**
 
@@ -1233,11 +1580,13 @@ For a business object or feature: the features that use or call it, their caller
 
 #### Check the design, strictness by lifecycle (`validation.design.check`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-11-30 09:33 UTC · Tickets: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52)
 
 Design-level checks: architecture (calls vs dependsOn, cycles), events, object usage and kinds, lifecycle consistency, completeness of agreed features, code links, OpenAPI, actors, streams. Advisory by default.
 
 **Actors:** AI agent, CI, Product owner
+
+**Serves goals:** G1 Errors visible early
 
 **Requirements**
 
@@ -1248,6 +1597,7 @@ Design-level checks: architecture (calls vs dependsOn, cycles), events, object u
 - **R5** References to removed entries and new references to deprecated ones are reported
 - **R6** A draft never gets more than a warning from a design check
 - **R7** In advisory mode (default) a check is reported one level below its intended severity and blocks nothing; strict and per-check overrides are set in product-creator.yml
+- **R8** source_file and code_refs are relative to the code base of their component and may leave it with ../ (build scripts, configs, CI workflows of the repository), but never the project root: an absolute path or a path that leads outside the project root is reported (code_path_outside_project, error)
 
 **Acceptance criteria**
 
@@ -1255,6 +1605,7 @@ Design-level checks: architecture (calls vs dependsOn, cycles), events, object u
 - **A2** (covers R2, R4): Completeness and code-link checks report agreed / implemented gaps
 - **A3** (covers R3, R5): Lifecycle checks report drafts, deprecated and removed references
 - **A4** (covers R6, R7): **Given** the same model; **When** checks run in advisory, strict, with an override and off; **Then** severities follow the mode, an advisory plan is not rejected, a strict one is
+- **A5** (covers R8): A code_ref ../scripts/x.mjs of an implemented feature is found; a source_file /etc/x, a code_ref ../../../../outside.ts and a Windows absolute path are reported as code_path_outside_project
 
 **Decisions**
 
@@ -1263,11 +1614,13 @@ Design-level checks: architecture (calls vs dependsOn, cycles), events, object u
 
 #### Find duplicates before creating (`validation.duplicates.find`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
 
 Finds entries with the same or a similar name or id.
 
 **Actors:** AI agent
+
+**Serves goals:** G1 Errors visible early
 
 **Requirements**
 
@@ -1279,22 +1632,28 @@ Finds entries with the same or a similar name or id.
 
 #### Find unlinked features and unread objects (`validation.link.check`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
 
 Design checks that find planning gaps in the links of the catalog: a feature that nothing connects to the rest of the product, and an entity that is written but never read.
 
 **Actors:** Product owner, AI agent
+
+**Serves goals:** G1 Errors visible early
 
 **Requirements**
 
 - **R1** A feature with no call (either way), no workflow step, no stream stage, no event shared with another feature, workflow, system, component or stream, and no object shared with another feature is reported as feature_unlinked (intended warning)
 - **R2** An entity that features write, but no feature reads and no read object holds as a field, is reported as object_never_read (intended warning)
 - **R3** A feature that keeps its own state declares both write and read of that object, and is then not reported *(should)*
+- **R4** unknown_goal (error; warning in advisory mode): a feature or stream references a goal that is not in the product context
+- **R5** feature_without_goal / stream_without_goal (warning; info in advisory mode): a feature or stream serves no goal; a feature in a stage of a stream counts the goals of the stream; nothing is reported while the product has no goals
 
 **Acceptance criteria**
 
 - **A1** (covers R1): An isolated feature is reported; a feature linked only by a shared object, an event of a system or a stream stage is not
 - **A2** (covers R2, R3): An entity written and never read is reported; one also read by its writer, or held by a read object, is not
+- **A3** (covers R4): A feature with goals: [G9] in a product with G1 and G2 gets unknown_goal
+- **A4** (covers R5): A feature without goals is reported, the same feature in a stage of a stream with G1 is not, and a product without goals reports nothing
 
 **Decisions**
 
@@ -1304,11 +1663,13 @@ Design checks that find planning gaps in the links of the catalog: a feature tha
 
 #### Validate the catalog (`validation.model.validate`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32)
 
 Checks the whole model: schemas, ids, references, field types, duplicates, spec items. One implementation for the UI, MCP and CLI.
 
 **Actors:** AI agent, CI, Product owner
+
+**Serves goals:** G1 Errors visible early
 
 **Requirements**
 
@@ -1329,11 +1690,13 @@ Checks the whole model: schemas, ids, references, field types, duplicates, spec 
 
 #### Check a plan before writing (`validation.plan.check`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
 
 Applies proposed upserts and deletes to a copy of the model and reports only the errors the plan introduces.
 
 **Actors:** AI agent
+
+**Serves goals:** G1 Errors visible early, G4 Agents change the catalog safely
 
 **Requirements**
 
@@ -1350,9 +1713,11 @@ Applies proposed upserts and deletes to a copy of the model and reports only the
 
 #### Reject saves that break the model (`validation.save.guard`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
 
 Every save (UI, MCP) is checked before and after the change; it is rejected only if it adds an error.
+
+**Serves goals:** G1 Errors visible early, G4 Agents change the catalog safely
 
 **Requirements**
 
@@ -1369,46 +1734,90 @@ Every save (UI, MCP) is checked before and after the change; it is rejected only
 
 ```mermaid
 flowchart TB
-  n1("Edit the app settings")
-  n2("Build the diagram data of a mode")
-  n3("Show the catalog diagram in modes")
-  n4("Show the problems of the catalog")
-  n5("Show unlinked features")
-  n6("Generate OpenAPI specs")
-  n7("List interface operations")
-  n8("Log agent actions")
-  n9("Reach the app remotely through the relay")
-  n10("Serve MCP to local agents")
-  n11("Edit projects, services and libraries")
-  n12("Import services and libraries on first open")
-  n13("Link code to features")
-  n14[("Business object (21)")]
-  n15[("Change (7)")]
-  n16[("Feature (25)")]
-  n17[("Project (14)")]
-  n18[("Stream (18)")]
-  n19[("Workflow (20)")]
-  n20[("Action log entry")]
-  n21[("Code link")]
-  n22[("Component")]
-  n23[("Interface operation")]
-  n24[("MCP settings")]
-  n25[("Validation issue")]
-  n20 -.-> n1
-  n21 -.-> n13
-  n22 -.-> n6
-  n23 -.-> n7
-  n24 -.-> n9
-  n24 -.-> n10
-  n25 -.-> n2
-  n25 -.-> n3
-  n25 -.-> n4
-  n25 -.-> n5
-  n1 ==> n24
-  n8 ==> n20
-  n11 ==> n22
-  n12 ==> n22
-  n13 ==> n21
+  n1("Restore the state of screens")
+  n2("Edit the app settings")
+  n3("Build the diagram data of a mode")
+  n4("Show the catalog diagram in modes")
+  n5("Show the problems of the catalog")
+  n6("Show unlinked features")
+  n7("Generate OpenAPI specs")
+  n8("List interface operations")
+  n9("Log agent actions")
+  n10("Reach the app remotely through the relay")
+  n11("Serve MCP to local agents")
+  n12("Edit projects, services and libraries")
+  n13("Import services and libraries on first open")
+  n14("Split diagrams into an overview and details")
+  n15("Check that a document is ready")
+  n16("Compose a document from blocks")
+  n17("Set up documents, parties and brands")
+  n18("Export a document to PDF and HTML")
+  n19("Lay out a document for print")
+  n20("Preview a document")
+  n21("Check that the committed spec is up to date")
+  n22("Resolve a document profile")
+  n23("Select the scope of a spec")
+  n24("Link code to features")
+  n25[("Business object (26)")]
+  n26[("Change (12)")]
+  n27[("Document (8)")]
+  n28[("Feature (30)")]
+  n29[("Project (19)")]
+  n30[("Stream (22)")]
+  n31[("Workflow (24)")]
+  n32[("Action log entry")]
+  n33[("Brand")]
+  n34[("Code link")]
+  n35[("Component")]
+  n36[("Document block")]
+  n37[("Document issue")]
+  n38[("Interface operation")]
+  n39[("MCP settings")]
+  n40[("Party")]
+  n41[("Scope")]
+  n42[("Screen state")]
+  n43[("Validation issue")]
+  n32 -.-> n2
+  n33 -.-> n16
+  n33 -.-> n19
+  n34 -.-> n24
+  n35 -.-> n7
+  n36 -.-> n14
+  n36 -.-> n15
+  n36 -.-> n16
+  n36 -.-> n18
+  n36 -.-> n19
+  n36 -.-> n20
+  n37 -.-> n15
+  n37 -.-> n18
+  n37 -.-> n19
+  n37 -.-> n20
+  n38 -.-> n8
+  n39 -.-> n10
+  n39 -.-> n11
+  n40 -.-> n15
+  n40 -.-> n16
+  n41 -.-> n15
+  n41 -.-> n17
+  n41 -.-> n21
+  n41 -.-> n22
+  n42 -.-> n1
+  n43 -.-> n3
+  n43 -.-> n4
+  n43 -.-> n5
+  n43 -.-> n6
+  n43 -.-> n15
+  n1 ==> n42
+  n2 ==> n39
+  n9 ==> n32
+  n12 ==> n35
+  n13 ==> n35
+  n17 ==> n33
+  n17 ==> n40
+  n23 ==> n41
+  n24 ==> n34
+  classDef draft stroke-dasharray: 4 3
+  class n14,n15,n16,n17,n18,n19,n20,n22,n27,n33,n36,n37,n40 draft
 ```
 
 *Thick arrow: the feature writes the object · dotted arrow: the feature reads it · (n): an object used by n features, folded*
@@ -1428,6 +1837,24 @@ One MCP tool call recorded in the action log
 | caller | `enum<local\|relay>` |  |
 
 **Used by:** Edit the app settings (read), Log agent actions (write)
+
+### Brand (`brand`)
+
+*draft* · stored entity · Component: Core package · added 2026-11-30 12:16 UTC
+
+Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+The look of documents: it never changes what a document says
+
+| Field | Type | Description |
+| --- | --- | --- |
+| id | `string` | a-z, 0-9, _ |
+| logo | `string?` | PNG, JPEG or SVG file inside the project |
+| accent | `string?` | Accent colour, #rrggbb |
+| font | `string?` | sans or serif: fonts shipped with the app |
+| footer | `string?` | Footer text, translatable |
+
+**Used by:** Compose a document from blocks (read), Set up documents, parties and brands (write), Lay out a document for print (read)
 
 ### Business object (`business_object`)
 
@@ -1450,7 +1877,7 @@ A data entity of the product: business-objects/<id>.yml
 | created | `datetime?` | when the entry was added (set by the storage) |
 | updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Show events and streams (read), Create and edit a business object (write), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Changes in the spec (read), Diagrams in the spec (read), Import business objects from Prisma (write), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Show events and streams (read), Create and edit a business object (write), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Build the work package of a change or a feature (read), Import business objects from Prisma (write), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
 
 ### Field (`business_object.field`)
 
@@ -1485,7 +1912,7 @@ A planned change of the catalog: proposed versions of entries that go draft → 
 | created | `datetime?` | when the entry was added (set by the storage) |
 | updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (write), Review and approve a change (write), Stamp creation and change dates (write), Work with changes through MCP (write), Changes in the spec (read), Check changes (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (write), Review and approve a change (write), Stamp creation and change dates (write), Work with changes through MCP (write), Changes in the spec (read), Check that a document is ready (read), Compose a document from blocks (read), Check that the committed spec is up to date (read), Resolve a document profile (read), Select the scope of a spec (read), Check changes (read)
 
 ### Changed entry (`change.entry`)
 
@@ -1539,11 +1966,142 @@ A service or library of a project; <catalog>/service.pc.yml or library.pc.yml
 
 **Used by:** Generate OpenAPI specs (read), Edit projects, services and libraries (write), Import services and libraries on first open (write)
 
+### Document (`document`)
+
+*draft* · stored entity · Component: Core package · added 2026-11-30 12:16 UTC
+
+Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+A named document of the project: a profile and what differs from it
+
+| Field | Type | Description |
+| --- | --- | --- |
+| id | `string` | a-z, 0-9, - |
+| name | `string` | Title on the cover, translatable |
+| profile | `string` | review, contract or overview |
+| language | `string` | One of the project languages |
+| scope | `scope?` — Scope | Id of a saved scope; none: the whole project |
+| parties | `document.party_ref[]` — Party in a document | Parties with their roles |
+| brand | `brand?` — Brand | Brand id; none: the neutral look |
+| page | `document.page?` — Page settings | What differs from the page of the profile |
+| diagrams | `document.diagrams?` — Diagram print settings | What differs from the diagram settings of the profile |
+| sections | `json?` | Optional sections switched on or off |
+| texts | `document.text[]` — Own text | Own texts of the document |
+| number | `string?` | Document number |
+| version | `string?` | Version agreed by people |
+| date | `date?` | Date of the document, set by a person, never the time of export |
+| basis | `string?` | Contract the document belongs to, translatable |
+| revisions | `json?` | Version, date and summary of earlier versions |
+
+**Used by:** Split diagrams into an overview and details (read), Check that a document is ready (read), Compose a document from blocks (read), Set up documents, parties and brands (write), Export a document to PDF and HTML (read), Lay out a document for print (read), Preview a document (read), Resolve a document profile (read)
+
+### Document block (`document.block`)
+
+*draft* · computed (not stored) · Component: Core package · added 2026-11-30 12:16 UTC
+
+**Computed by:** Compose a document from blocks (`spec.document.compose`)
+
+Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+One universal block of a document: what it says and how it may be placed, without page coordinates
+
+| Field | Type | Description |
+| --- | --- | --- |
+| type | `string` | cover, parties, control, contents, heading, text, meta, items, table, diagram, screen, callout, signatures |
+| placement | `string` | flow (a column), wide (full width) or auto (decided by measuring) |
+| anchor | `string?` | Stable id for links |
+| keep | `json?` | Keep whole, keep with the next block |
+| content | `json` | Data of the block, by type |
+
+**Used by:** Split diagrams into an overview and details (read), Check that a document is ready (read), Compose a document from blocks (read), Export a document to PDF and HTML (read), Lay out a document for print (read), Preview a document (read)
+
+### Diagram print settings (`document.diagrams`)
+
+*draft* · value object (part of other objects, not stored on its own) · Component: Core package · added 2026-11-30 12:16 UTC
+
+Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+Which diagrams a document has and what they are printed on. Letter documents use Letter, Tabloid, ANSI C and ANSI D instead of A4, A3, A2 and A1
+
+| Field | Type | Description |
+| --- | --- | --- |
+| overview | `string` | scopes, goals, both or none |
+| details | `string[]` | Kinds of detail diagrams: stream, workflow, links, data |
+| place | `string` | appendix or inline (in the text where it can be read, otherwise in the appendix) |
+| overviewSheet | `string` | auto or one size from A4 to A1 |
+| detailSheet | `string` | auto or one size from A4 to A1 |
+| orientation | `string` | auto, landscape or portrait |
+| maxSheet | `string` | Largest size auto may choose, default A1 |
+| files | `string` | one PDF, or by_size: a PDF per page size |
+
+### Document issue (`document.issue`)
+
+*draft* · computed (not stored) · Component: Core package · added 2026-11-30 12:16 UTC
+
+**Computed by:** Check that a document is ready (`spec.document.check`), Lay out a document for print (`spec.document.layout`)
+
+Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+What keeps a document from being final, or is worth a look
+
+| Field | Type | Description |
+| --- | --- | --- |
+| code | `string` | e.g. party_missing, diagram_small |
+| severity | `string` | blocker or warning |
+| target | `string?` | Entry, setting or block |
+| message | `string` | What is wrong and how to fix it |
+
+**Used by:** Check that a document is ready (read), Export a document to PDF and HTML (read), Lay out a document for print (read), Preview a document (read)
+
+### Page settings (`document.page`)
+
+*draft* · value object (part of other objects, not stored on its own) · Component: Core package · added 2026-11-30 12:16 UTC
+
+Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+The page of a document
+
+| Field | Type | Description |
+| --- | --- | --- |
+| size | `string` | A4 or Letter |
+| orientation | `string` | landscape or portrait |
+| columns | `int` | 1 or 2 columns of text |
+| bindingMm | `int` | Extra inner margin for binding, 0–30 |
+
+### Party in a document (`document.party_ref`)
+
+*draft* · value object (part of other objects, not stored on its own) · Component: Core package · added 2026-11-30 12:16 UTC
+
+Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+A party and its role in one document
+
+| Field | Type | Description |
+| --- | --- | --- |
+| party | `party` — Party | Party id |
+| role | `string` | customer, contractor or other |
+| label | `string?` | Own name of the role, translatable (e.g. Licensee) |
+
+### Own text (`document.text`)
+
+*draft* · value object (part of other objects, not stored on its own) · Component: Core package · added 2026-11-30 12:16 UTC
+
+Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+A text people add at a fixed place of a document
+
+| Field | Type | Description |
+| --- | --- | --- |
+| id | `string` | a-z, 0-9, _ |
+| place | `string` | intro, before_acceptance or before_signatures |
+| title | `string` | Translatable |
+| body | `text` | Markdown without HTML, translatable |
+
 ### Feature (`feature`)
 
-*implemented* · stored entity · Component: Core package
+*implemented* · stored entity · Component: Core package · added 2026-11-30 06:03 UTC
 
-Tickets: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+Tickets: [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
 
 A business capability: features/<context>/<entity>.<action>.yml
 
@@ -1563,13 +2121,14 @@ A business capability: features/<context>/<entity>.<action>.yml
 | decisions | `feature.decision[]` — Decision |  |
 | open_questions | `feature.question[]` — Open question |  |
 | code_refs | `feature.code_ref[]` — Code place | component, file, symbol, role |
+| goals | `project.goal[]` — Goal | Goals the entry serves |
 | tickets | `string[]` |  |
 | screens | `feature.screen[]` — Screen | screenshots for the spec |
 | i18n | `translation[]` — Translation |  |
 | created | `datetime?` | when the entry was added (set by the storage) |
 | updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Create and edit a feature (write), Show events and streams (read), Show calls and workflows (read), Show the entity × action matrix (read), Create and edit a stream (read), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Move functions/ folders to features/ (write), Changes in the spec (read), Diagrams in the spec (read), Link code to features (write), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Create and edit a feature (write), Show events and streams (read), Show calls and workflows (read), Show the entity × action matrix (read), Create and edit a stream (read), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Move functions/ folders to features/ (write), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Build the work package of a change or a feature (read), Link code to features (write), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
 
 ### Acceptance criterion (`feature.acceptance`)
 
@@ -1710,9 +2269,44 @@ settings.json in the app data folder
 
 **Used by:** Edit the app settings (write), Reach the app remotely through the relay (read), Serve MCP to local agents (read)
 
+### Party (`party`)
+
+*draft* · stored entity · Component: Core package · added 2026-11-30 12:16 UTC
+
+Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+An organisation or a person documents are made for or by; it has no role of its own: the role is set in each document
+
+| Field | Type | Description |
+| --- | --- | --- |
+| id | `string` | a-z, 0-9, _ |
+| name | `string` | Full legal name, translatable |
+| shortName | `string?` | Short name for headers |
+| details | `json?` | Ordered label and value pairs (tax id, address, bank, e-mail): no fields of one country |
+| signatory | `party.signatory?` — Signatory | Who signs |
+| logo | `string?` | PNG, JPEG or SVG file inside the project |
+
+**Used by:** Check that a document is ready (read), Compose a document from blocks (read), Set up documents, parties and brands (write)
+
+### Signatory (`party.signatory`)
+
+*draft* · value object (part of other objects, not stored on its own) · Component: Core package · added 2026-11-30 12:16 UTC
+
+Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+The person who signs for a party
+
+| Field | Type | Description |
+| --- | --- | --- |
+| name | `string` | Full name |
+| position | `string?` | Position, translatable |
+| basis | `string?` | What the right to sign is based on, translatable |
+
 ### Project (`project`)
 
 *implemented* · stored entity · Component: Core package
+
+*Pending change: [PRODUCTCREATOR-19-gate](#productcreator-19-gate-go-and-no-go-limits-for-work-packages-and-their-parts)*
 
 A repository opened in Product Creator; product-creator.yml at its root
 
@@ -1732,7 +2326,7 @@ A repository opened in Product Creator; product-creator.yml at its root
 | tracker | `json?` | issueUrl with {id} |
 | i18n | `translation[]` — Translation |  |
 
-**Used by:** Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Create and edit a stream (read), Translate the catalog content (write), Edit projects, services and libraries (write), Edit the product context (write), Import services and libraries on first open (write), Open projects (read), Generate the agent spec bundle (read), Diagrams in the spec (read), Render the spec for people (read), Find unlinked features and unread objects (read)
+**Used by:** Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Create and edit a stream (read), Translate the catalog content (write), Edit projects, services and libraries (write), Edit the product context (write), Import services and libraries on first open (write), Open projects (read), Generate the agent spec bundle (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Set up documents, parties and brands (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (write), Find unlinked features and unread objects (read)
 
 ### Actor (`project.actor`)
 
@@ -1759,14 +2353,18 @@ A word of the product and what it means
 
 ### Goal (`project.goal`)
 
-*implemented* · value object (part of other objects, not stored on its own) · Component: Core package
+*implemented* · value object (part of other objects, not stored on its own) · Component: Core package · added 2026-11-30 06:03 UTC
 
-A goal of the product
+Tickets: [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46)
+
+A goal of the product: what the product is for; features and streams name the goals they serve
 
 | Field | Type | Description |
 | --- | --- | --- |
 | id | `string` | G1, … |
-| text | `text` |  |
+| name | `string` |  |
+| description | `text?` |  |
+| text *(deprecated, use name)* | `text?` | Earlier format: read as the name |
 
 ### External system (`project.system`)
 
@@ -1782,11 +2380,47 @@ A system outside the product that emits or consumes events (tracker, error track
 | emits | `string[]` |  |
 | consumes | `string[]` |  |
 
+### Scope (`scope`)
+
+*implemented* · stored entity · Component: Core package · added 2026-11-30 12:16 UTC
+
+Tickets: [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+A saved part of the product for specs and documents, kept in spec.scopes of product-creator.yml. A value matches any item of its filter; all filters must match
+
+| Field | Type | Description |
+| --- | --- | --- |
+| id | `string` | a-z, 0-9, - |
+| name | `string` | Translatable |
+| components | `string[]` | Component slugs |
+| tickets | `string[]` | Ticket keys |
+| lifecycles | `string[]` | draft, approved, implemented, deprecated |
+| features | `string[]` | Feature ids |
+
+**Used by:** Check that a document is ready (read), Set up documents, parties and brands (read), Check that the committed spec is up to date (read), Resolve a document profile (read), Select the scope of a spec (write)
+
+### Screen state (`screen_state`)
+
+*implemented* · stored entity · Component: Desktop app (Electron) · added 2026-11-30 05:41 UTC · changed 2026-11-30 07:36 UTC
+
+Tickets: [PRODUCTCREATOR-50](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-50)
+
+screen-state.json in the app data folder: the view settings of every screen per project, never in the project folder
+
+| Field | Type | Description |
+| --- | --- | --- |
+| project | `string` | Key of the open projects: the project id, or the ids of several open projects |
+| screen | `string` | Screen key: the path of the page in the page table (/features, /graph) |
+| state | `json` | Filters, search, sorting, tabs, chosen component; for the diagram mode, filters, expanded streams, zoom and position |
+| usedAt | `datetime` | Last time the project was opened; state of projects not opened for 90 days is dropped |
+
+**Used by:** Restore the state of screens (read), Restore the state of screens (write)
+
 ### Stream (`stream`)
 
-*implemented* · stored entity · Component: Core package
+*implemented* · stored entity · Component: Core package · added 2026-11-30 06:03 UTC
 
-Tickets: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+Tickets: [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
 
 A value stream from a start event to an outcome, in stages: streams/<context>.<name>.yml
 
@@ -1800,12 +2434,13 @@ A value stream from a start event to an outcome, in stages: streams/<context>.<n
 | owner | `string?` |  |
 | kpis | `stream.kpi[]` — Stream KPI |  |
 | stages | `stream.stage[]` — Stream stage |  |
+| goals | `project.goal[]` — Goal | Goals the entry serves |
 | tickets | `string[]` |  |
 | i18n | `translation[]` — Translation |  |
 | created | `datetime?` | when the entry was added (set by the storage) |
 | updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Show events and streams (read), Create and edit a stream (write), Translate the catalog content (write), Work with changes through MCP (read), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Render the spec for people (read), Check changes (read), Find unlinked features and unread objects (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Show events and streams (read), Create and edit a stream (write), Translate the catalog content (write), Work with changes through MCP (read), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Check changes (read), Find unlinked features and unread objects (read)
 
 ### Stream KPI (`stream.kpi`)
 
@@ -1867,7 +2502,28 @@ A problem of the model found by validation (not stored; computed)
 | file | `string?` |  |
 | component | `component?` — Component |  |
 
-**Used by:** Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show the problems of the catalog (read), Show unlinked features (read)
+**Used by:** Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show the problems of the catalog (read), Show unlinked features (read), Check that a document is ready (read)
+
+### Work package (`work_package`)
+
+*implemented* · computed (not stored) · Component: Core package · added 2026-11-30 06:05 UTC · changed 2026-11-30 06:29 UTC
+
+*Pending change: [PRODUCTCREATOR-19-complete](#productcreator-19-complete-nothing-is-cut-complete-work-packages-and-complete-differences-of-a-change)*
+
+**Computed by:** Build the work package of a change or a feature (`spec.work_package.build`)
+
+Tickets: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61)
+
+What an agent needs to build a change or a feature, and nothing more: the new and changed requirements and acceptance with verify, the context they touch, a checklist
+
+| Field | Type | Description |
+| --- | --- | --- |
+| target | `string` | Change id or feature id |
+| entries | `json` | Per entry: what is new, changed and removed (requirements, acceptance, fields with old and new values); no full versions |
+| context | `json` | Objects with fields, calls, code places (source_file, code_refs with component paths), goals with names, tickets |
+| checklist | `json` | Every acceptance criterion of the package with its verify command |
+| issues | `json` | Issues of the change and of its entries |
+| bytes | `int` | Size; over the budget the package says which entries to read separately |
 
 ### Workflow (`workflow`)
 
@@ -1890,7 +2546,7 @@ An ordered sequence of features: workflows/<key>.yml
 | created | `datetime?` | when the entry was added (set by the storage) |
 | updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Show events and streams (read), Create and edit a stream (read), Translate the catalog content (write), Create and edit a workflow (write), Read the catalog through MCP (read), Work with changes through MCP (read), Changes in the spec (read), Diagrams in the spec (read), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Show events and streams (read), Create and edit a stream (read), Translate the catalog content (write), Create and edit a workflow (write), Read the catalog through MCP (read), Work with changes through MCP (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
 
 ## 4. Workflows
 
@@ -1943,9 +2599,11 @@ Design checks pass, then the agent bundle and the human spec are generated.
 
 ### From an error to the fixed release (`app.error_lifecycle`)
 
-*implemented* · Component: Desktop app (Electron) · Tickets: [PRODUCTCREATOR-26](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-26](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26)
 
 **Goal:** Errors of users are found and fixed without their help
+
+**Serves goals:** G5 Convenient work in the app without an agent
 
 From an unhandled error on a user machine to the release with the fix installed on that machine.
 
@@ -2002,9 +2660,11 @@ flowchart TB
 
 ### The life of a catalog change (`catalog.change_lifecycle`)
 
-*implemented* · Component: Core package · Tickets: [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47), [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47), [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44)
 
 **Goal:** Every change of the product is planned, agreed and checked before it is built, and its spec is released with the code
+
+**Serves goals:** G4 Agents change the catalog safely
 
 From a task in the tracker to a released spec: an agent plans the change, the product owner approves it, it is built and implemented in the catalog, and the release publishes the spec with the code.
 
@@ -2060,6 +2720,406 @@ flowchart TB
   n10 -.- n14
 ```
 
-## 6. Problems
+## 6. Changes
+
+*Planned changes of entries that exist or are new: the entries above show the current state until a change is implemented.*
+
+### PRODUCTCREATOR-19-complete: Nothing is cut: complete work packages and complete differences of a change
+
+*draft* · Component: Core package · added 2026-11-30 11:02 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+First of two changes from the observations of PRODUCTCREATOR-19 and 38. Hand over after the change PRODUCTCREATOR-19 is implemented. Also update the guides.
+
+**Feature Build the work package of a change or a feature** (`spec.work_package.build`) — changed
+
+- Added: `tickets` **PRODUCTCREATOR-19**
+- Added: `tickets` **PRODUCTCREATOR-38**
+- Added: `requirements` **R8** Before a package is returned, its entries are rebuilt from it and the current entries, and compared with the planned ones (for a feature, its entry with the pl…
+- Added: `requirements` **R9** get_work_package, /api/work-package and the prompt implement return the package as JSON without indentation; bytes is the size of exactly that text. Files of t…
+- Added: `acceptance` **A7** Every entry of every change of this repository, and a generated one with every schema property of every kind (new, changed, reordered, removed, deleted), is re…
+- Added: `acceptance` **A8** All three return the same compact text with the same values as before; its UTF-8 size equals bytes
+- Added: `decisions` **D1** Too much content stops the work; it is never cut
+- Changed: `requirements` **R5**: The package stays within the chunk budget of the agent bundle; when it is over, it says so and names the entries to read separately with get_catalog_entry → The package is always complete: nothing is cut, shortened, summarised or left out because of its size, and there is no readSeparately. A new entry comes whole;…
+- Changed: `acceptance` **A4**: A package over the budget is marked and names the entries to read separately → A package far over every size, with long texts, new lines, nested stages and fields, and reordered workflow steps, has every value unchanged, has the fields of…
+
+**Feature Review and approve a change** (`catalog.change.review`) — changed
+
+- Added: `requirements` **R7** The change page shows the full old and new value of everything that changes, including nested properties and order. A long value can be folded, but it says how…
+- Added: `acceptance` **A6** A 5000-character description, a nested stage and reordered steps are complete on the page of their change
+- Added: `tickets` **PRODUCTCREATOR-19**
+- Added: `tickets` **PRODUCTCREATOR-38**
+
+**Feature Changes in the spec** (`spec.change.render`) — changed
+
+- Added: `requirements` **R5** The spec for people shows every added, removed and changed value of a change in full, with nested properties and order
+- Added: `acceptance` **A3** In en and ru a 5000-character text, a nested stage and reordered steps of a change are complete in the spec
+- Added: `tickets` **PRODUCTCREATOR-19**
+- Added: `tickets` **PRODUCTCREATOR-38**
+
+**Business object Work package** (`work_package`) — changed
+
+- Added: `tickets` **PRODUCTCREATOR-19**
+- Added: `tickets` **PRODUCTCREATOR-38**
+- Changed: `fields` **entries**: entries → entries
+- Changed: `fields` **bytes**: bytes → bytes
+
+### PRODUCTCREATOR-19-gate: Go and no-go limits for work packages and their parts
+
+*draft* · Component: Core package · added 2026-11-30 11:03 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+Second of three changes, after PRODUCTCREATOR-19-complete. Before the approval the planner adds spec.bundle.generate (R7, R8, D2: card and change chunks use these limits; only block fails the budget test), now in PRODUCTCREATOR-19. Update the guides.
+
+**Feature Check sizes and decide go or no-go** (`spec.size.check`) — new
+
+Measures a work package and its parts. The verdict is go, warn or no-go; with no-go the work cannot be handed over.
+
+- `requirements` **R1** Sizes are UTF-8 bytes of compact JSON. Measured are the package; each planned entry (feature, business object, workflow, stream), whole, without translations a…
+- `requirements` **R2** Each limit has warn and block. Up to warn is go, above it warn, above block no-go; the worst part decides. Defaults, warn / block: package 30000 / 200000; feat…
+- `requirements` **R3** The report has the verdict and every part over a limit: what it is, its size, the limit and what to split. package_incomplete is always no-go
+- `requirements` **R4** With no-go nothing hands over the work: the prompt implement is an error, and get_work_package, /api/work-package and the chunk of the change in the spec have …
+- `requirements` **R5** validate_plan and apply_plan with a change return the report of the whole planned change, equal to the one after the write; no-go does not block writing a draf…
+- `requirements` **R6** limits in product-creator.yml overrides any value and the rest keep the defaults; they are edited in the project form. Values are positive integers with warn n…
+- `acceptance` **A1** For every limit, kind and nested item, sizes at warn and block and one above give the right verdict and report, also in Cyrillic; one part above block, or an i…
+- `acceptance` **A2** At no-go no way to get the work of a change or a feature returns plan content; after the limit is raised in the file or the part made smaller, each works witho…
+- `acceptance` **A3** The reports of validate_plan, apply_plan and the written change are equal, also for a small plan into a large change; a no-go draft is written; the page shows …
+- `acceptance` **A4** Partial overrides, every kind of invalid value and other project edits work as required; the form saves a limit, get_project shows it, update_project refuses l…
+- `decisions` **D1** The block limits are wide and only people change them
+
+**Business object Size limits** (`project.limits`) — new
+
+Limits of work packages and their parts, each with warn and block; a missing one has its default
+
+- `fields` **package** json? — Package
+- `fields` **feature** json? — Feature
+- `fields` **business_object** json? — Business object
+- `fields` **workflow** json? — Workflow
+- `fields` **stream** json? — Stream
+- `fields` **item** json? — Item
+- `fields` **criteria** json? — Number of criteria
+
+**Business object Size report** (`size_report`) — new
+
+Sizes of a planned change or feature against the limits
+
+- `fields` **verdict** string — go, warn or no-go
+- `fields` **parts** json — Parts over a limit with size, limit and advice
+- `fields` **bytes** int — Size of the package
+
+**Business object Project** (`project`) — changed
+
+- Added: `fields` **limits** project.limits? — Size limits of work packages and their parts
+- Added: `tickets` **PRODUCTCREATOR-19**
+- Added: `tickets` **PRODUCTCREATOR-38**
+
+### PRODUCTCREATOR-19-skill: Skill: go or no-go, proof that the brief was read, trial of the plan
+
+*draft* · Component: MCP server package · added 2026-11-30 11:03 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+Last of three changes, after PRODUCTCREATOR-19-gate. Also update the guides.
+
+**Feature Give agents the working method of Product Creator** (`mcp.skill.serve`) — changed
+
+- Added: `tickets` **PRODUCTCREATOR-19**
+- Added: `tickets` **PRODUCTCREATOR-38**
+- Added: `requirements` **R10** The planner reads the report of validate_plan and apply_plan. warn: split the work, or tell the owner before the approval. no-go: split it, never hand it over …
+- Added: `requirements` **R11** The brief starts with its size, its number of entries and criteria and a code, and ends with a line with the same code. The implementer reads all of it, in par…
+- Added: `requirements` **R12** Before the approval the planner tries the plan on a copy of the project: every check the plan adds or tightens (or its nearest equivalent; output checks also i…
+- Added: `acceptance` **A10** The planner part has the verdicts, what is forbidden at no-go, and the trial before the approval, in both variants (read-only without apply_plan)
+- Added: `acceptance` **A11** The size, counts and both codes fit the brief, and the code changes with any change of its content; a brief cut at any place fails the check described in it; t…
+
+## 7. Drafts
+
+*Not agreed yet: these features may still change.*
+
+### spec
+
+#### Split diagrams into an overview and details (`spec.diagram.split`)
+
+*draft* · Component: Core package · added 2026-11-30 12:16 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+Instead of one diagram of everything, a document gets an overview of the product by scopes or goals and detail diagrams of its streams, workflows and scopes. Features on the overview lead to the diagrams they are on.
+
+**Actors:** Product owner, Client
+
+**Serves goals:** G2 One model, two specs
+
+**Requirements**
+
+- **R1** The overview by scopes has a block per bounded context with the ids of its features (catalog.change.apply), each exactly once, and arrows between blocks with the number of calls and events between them
+- **R2** The overview by goals has a block per goal with its name and the ids of the features that serve it, directly or through a stream. A feature of several goals is in each of them; features without a goal are in their own block; a goal without features stays, marked as empty
+- **R3** Every feature on an overview shows the numbers of the detail diagrams that cover it and links to the first: its stream or workflow if it has one, otherwise its scope. When the document has no such diagram, it links to the description of the feature; there are no dead links
+- **R4** Detail diagrams are one per stream, one per workflow, and per scope one of links (calls and events; all its features, also those without links) and one of data (the features that use objects, with the objects). They name features in the language of the document
+- **R5** A feature of another part is drawn with a dashed border, its id and the number of its own diagram, and links there; a feature outside the scope of the document is marked "outside" and links to the section "Outside this scope". Overviews hold only features of the scope. Every detail diagram links back to the overview
+- **R6** A scope diagram with more than 30 nodes or 40 arrows is split at whole entities, and an entity that is still too large at its features; a stream is split between stages and a workflow between steps. Parts are numbered (1/2); every arrow is on a part, and one that crosses parts is shown on both with a link. One feature with its neighbours, one stage or one step is not split further; if it is still over the limit it gets a warning (diagram_dense)
+- **R7** When the layout asks to split a diagram that does not fit its sheet, it is split by the same rules. An overview that does not fit becomes a map of its blocks with the number of features in each, and one sheet per block
+- **R8** Diagrams are numbered after all splits: overviews first, then streams, workflows and scopes. The same model and settings give the same parts in the same order
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2): In a fixture every feature is once on the overview by scopes; the arrow counts equal the calls and events between scopes; features of two goals, of a stream goal and without a goal, and an empty goal are drawn as required
+- **A2** (covers R3, R4, R5): For every combination of detail kinds each link of an overview, a neighbour, a feature outside the scope and the way back has an existing target; with links diagrams on, every feature is on one
+- **A3** (covers R6, R7): Scopes, entities, streams and workflows at and over the limits split as required and keep every arrow; asked again, parts split down to the smallest; an overview becomes a map with a sheet per block
+- **A4** (covers R8): Two builds are equal; the numbers are consecutive, in the required order, and every reference uses the number after the splits
+
+**Decisions**
+
+- **D1** Scope diagrams cover what streams and workflows do not — In this repository only 18 of 54 features are in a stream or workflow: without scope diagrams two thirds of the overview would lead nowhere (2026-11-30)
+- **D2** Diagrams are limited by density as well as by font size — In the prototype the data diagram of catalog (64 arrows) had readable text on A3, but its lines merged; in two parts (37 and 27 arrows) both fit A4 (2026-11-30)
+- **D3** Only documents are split; the Markdown spec, the agent bundle and the Diagram page stay as they are — They have no sheets: the app zooms and filters, agents read the data (2026-11-30)
+
+**Business objects:** `feature` (read), `business_object` (read), `workflow` (read), `stream` (read), `project` (read), `document` (read), `document.block` (read)
+
+#### Check that a document is ready (`spec.document.check`)
+
+*draft* · Component: Core package · added 2026-11-30 12:16 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+Says what keeps a document from being final. A document that is not ready can still be exported, but it says so itself.
+
+**Actors:** Product owner
+
+**Serves goals:** G1 Errors visible early, G2 One model, two specs
+
+**Requirements**
+
+- **R1** In every profile blockers are: errors in the model the document is built from, broken settings, and a logo that is missing or cannot be read
+- **R2** In contract blockers are also: no customer or no contractor, a party without details or a signatory, no number, version or date, open questions of an included entry, an included feature without acceptance criteria, stale or conflicting approved changes, untranslated or stale texts, and labels missing in the language of the document
+- **R3** Draft entries and draft changes are never in contract; the check warns how many were left out
+- **R4** While there are blockers, from the check or from the layout, every page has the watermark "Draft" in the language of the document; it cannot be switched off
+- **R5** Every issue names its place and how to fix it; one list is shown before export and returned with its result
+- **R6** For contract a blocker is also scope_incomplete: an included entry needs one that is not in the agreed model (only in a draft, or in an approved change that is not applied), the entry and the change are named. Warnings are other_change (an included entry has an approved change that is not applied) and nothing_to_build (the subject of the work is empty). In every profile a scope that selects nothing is a blocker, and a filter value without matches is a warning, in contract a blocker
+
+**Acceptance criteria**
+
+- **A1** (covers R6): A dependency only in another approved change, an approved change that is not applied, an empty subject, an empty scope and a ticket without matches give the listed issues with their names
+- **A2** (covers R1, R2, R3): A table test triggers every listed blocker and warning one by one; the same valid document has none, and contract-only blockers do not appear in review and overview
+- **A3** (covers R4, R5): A document with one blocker has the watermark on every PDF page and the issue in the result; after the fix both are gone
+
+**Decisions**
+
+- **D1** Not ready means a watermark, not a refusal — People need drafts to discuss; the danger is a draft that looks final. The same rule as "Not ready" in the spec (2026-11-30)
+
+**Business objects:** `document` (read), `party` (read), `document.block` (read), `document.issue` (read), `validation_issue` (read), `scope` (read), `change` (read)
+
+#### Compose a document from blocks (`spec.document.compose`)
+
+*draft* · Component: Core package · added 2026-11-30 12:16 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+The spec model and a resolved profile become a list of universal blocks. Markdown and print are two renderers of these blocks.
+
+**Actors:** Product owner, Client
+
+**Serves goals:** G2 One model, two specs
+
+**Requirements**
+
+- **R1** Every document is made only of the block types of document.block; a block holds data and placement rules, never HTML, colours or page coordinates
+- **R2** The spec in Markdown is rendered from the same blocks and does not change
+- **R3** The parties block shows one to four parties side by side or stacked, with role, name, details and logo. review and overview leave out missing parties; contract shows an empty marked place
+- **R4** The signatures block has a place per party: position, name, basis, signature, date and stamp; it is never split and keeps at least the previous block with it
+- **R5** Own texts go to their places; HTML in them and in the catalog is shown as text
+- **R6** Stable ids (featureId#R1) are the anchors. contract shows them next to the clause numbers, because numbers shift between versions
+- **R7** A document has a content fingerprint: the same content and settings give the same one, and any change of text, party, brand, logo, page or diagram setting changes it. contract prints it in the footer of every page
+- **R8** An empty optional section is left out together with its heading and contents line
+- **R9** A document of a scope names the scope on the cover and in the header and has the section "Outside this scope"; the document of the whole project has neither
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R3, R4, R5): Blocks of the three profiles match the schema; parties work for 0, 1, 2 and 4 parties, the signatures block is marked to stay whole, and <script> in a text stays text
+- **A2** (covers R2): The Markdown of a fixture with all kinds of entries, problems, drafts and changes is byte-identical to the stored output of the renderer before this change (made with the en sort order), in en and ru
+- **A3** (covers R9): A document of a scope has the name of the scope and the outside section, and the document of the whole project has neither
+- **A4** (covers R6, R7, R8): Anchors stay when a feature is inserted before them, the fingerprint is the same for equal input and differs for each listed change, and empty optional sections are absent
+
+**Decisions**
+
+- **D1** One block list for Markdown and print — Parsing the Markdown back would lose the structure (what is a party, a requirement, a diagram), and a second composer would write the spec twice, against G2 (2026-11-30)
+
+**Business objects:** `document` (read), `party` (read), `brand` (read), `document.block` (read), `feature` (read), `business_object` (read), `workflow` (read), `stream` (read), `change` (read), `project` (read)
+
+#### Set up documents, parties and brands (`spec.document.configure`)
+
+*draft* · Component: Core package · added 2026-11-30 12:16 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+Documents, parties and brands of a project are kept in product-creator.documents.yml next to product-creator.yml and edited in the app. Without the file the built-in documents work.
+
+**Actors:** Product owner
+
+**Serves goals:** G5 Convenient work in the app without an agent, G2 One model, two specs
+
+**Requirements**
+
+- **R1** Documents, parties and brands are saved in product-creator.documents.yml, checked by a schema; a file with errors is reported with the field and is never overwritten
+- **R2** Without the file the project has one built-in document per profile; the default is review. Saving a changed one creates the file
+- **R3** A party has no role: each document names its parties with the roles customer, contractor or other, several per role, with an optional own label; the same organisation can be the customer in one document and the contractor in another
+- **R4** Names, details, positions, roles, footers and own texts are translatable with the same stale-translation marks as the catalog
+- **R5** A party or brand used by a document cannot be deleted; the message names the documents
+- **R6** Invalid settings are refused with a reason: an unknown profile, language, scope, party, brand or section, columns narrower than 80 mm after margins and binding, switching off a required section of contract
+- **R7** A logo is a PNG, JPEG or SVG file up to 2 MB inside the project, also after symlinks are resolved
+- **R8** The print settings of diagrams are part of the document: which diagrams it has, their place, automatic or fixed sheet size for overviews and for details, orientation, the largest automatic size (up to A1) and one PDF or one per page size. A fixed size above A1, or the size of the other paper family, is refused
+- **R9** Parties and signatories never reach agents through Product Creator: they are not in the agent bundle, MCP answers, the action log or error reports
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2, R4, R5): Settings are saved and read back with translations, a missing file gives three built-in documents, a broken file stays byte-identical, deleting a used party names its documents
+- **A2** (covers R3, R6, R7): Roles, own labels and several parties per role are kept; every listed invalid setting and a logo symlink that leaves the project are refused with the field
+- **A3** (covers R8): All diagram print settings are saved and read back; A0, and A3 in a Letter document, are refused with the field
+- **A4** (covers R9): With marked parties and signatories, no marker is found in the bundle, the answers of the MCP read tools, the action log or a reported settings error
+- **A5** (covers R1, R3): In the app a person adds two parties, gives them roles in a document, saves it and sees the same after a restart
+
+**Constraints**
+
+- **C1** *security* The app adds no network request with document settings
+
+**Decisions**
+
+- **D1** A separate file, not product-creator.yml — Legal and personal data can be kept out of git by one .gitignore line, and agents that read the project file do not get it. Whether to commit it is the decision of the owner (2026-11-30)
+- **D2** Party details are label and value pairs — Tax and bank details differ by country; fixed fields would fit only one (2026-11-30)
+
+**Business objects:** `document` (write), `party` (write), `brand` (write), `project` (read), `scope` (read)
+
+#### Export a document to PDF and HTML (`spec.document.export`)
+
+*draft* · Component: Desktop app (Electron) · added 2026-11-30 12:16 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+A person exports a document as PDF or as one HTML file that works offline.
+
+**Actors:** Product owner
+
+**Serves goals:** G2 One model, two specs, G5 Convenient work in the app without an agent
+
+**Requirements**
+
+- **R1** The PDF has the page sizes of the layout, selectable text, working links, an outline of its headings and tags for screen readers
+- **R2** The HTML is one file with styles, fonts, images and drawn diagrams inside, without scripts or outside resources; printing it gives the same layout, but its contents has links without page numbers
+- **R3** An export works on a snapshot of the catalog and settings taken at its start; later edits do not mix into it
+- **R4** The person chooses the file. It is written to a temporary file next to it and then renamed, so a failed or cancelled export leaves the earlier file as it was and no temporary file. A file that cannot be written (open, read-only, no space) is reported with its reason
+- **R5** One export runs at a time, with its progress shown; it can be cancelled and stops with a message after two minutes without progress. Its window is closed in every case, also when it crashes
+- **R6** With files: by_size the export gives one PDF per page size (A4, A2, …), with the size in the file name. Pages keep their numbers in the whole document; a link to a page of another file becomes its number as text. The files replace the earlier ones only when all are ready; a failed replacement restores the earlier files
+- **R7** The suggested file name is made of the document, number, version and language, without characters forbidden on macOS, Windows or Linux; a document that is not ready has "draft" in it
+
+**Acceptance criteria**
+
+- **A1** (covers R1): The PDFs of the three profiles have the expected page sizes, text, links, outline and tags
+- **A2** (covers R2): The HTML opens offline with no scripts and no outside resources and shows every diagram; printed, it has the page sizes of the PDF
+- **A3** (covers R3, R4, R5): An edit during an export is not in the file; after a cancel, a read-only target, a crash of the window or a timeout (shortened in the test) the earlier file is byte-identical, with no temporary file or window left; a second export is refused while one runs
+- **A4** (covers R6): In by_size each file has pages of one size and no dead links, and together they have every page once with its number; a failed second file leaves all earlier files byte-identical
+- **A5** (covers R7): File names are safe for Cyrillic, quotes, slashes and names reserved by Windows, and mark drafts
+
+**Constraints**
+
+- **C1** *security* The export window is sandboxed, without Node, and all network requests are blocked: remote images and links in the catalog are never loaded
+- **C2** *performance* The review PDF of this repository is exported in under 15 s on a developer machine
+
+**Decisions**
+
+- **D1** PDF and HTML from the app only; no DOCX, command line or MCP export in this ticket — They cover the output required by the ticket. DOCX needs a second layout engine; the command line and agents keep the Markdown spec (2026-11-30)
+
+**Business objects:** `document` (read), `document.block` (read), `document.issue` (read)
+
+#### Lay out a document for print (`spec.document.layout`)
+
+*draft* · Component: Desktop app (Electron) · added 2026-11-30 12:16 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+Blocks become pages: text in columns, wide blocks at full width, diagrams on appendix sheets from A4 to A1. Preview, HTML and PDF use one layout.
+
+**Actors:** Product owner, Client
+
+**Serves goals:** G2 One model, two specs
+
+**Requirements**
+
+- **R1** Consecutive flow blocks form a section in columns; a wide block stands between sections at full width. The order of reading is the order of the blocks
+- **R2** Every diagram is measured in the directions TB and LR and the allowed orientations. auto takes the smallest size from A4 to maxSheet where the text is at least 10 pt on an overview and 6 pt on a detail; of equal sizes it takes the larger text, then landscape. Diagrams are never enlarged above 12 pt
+- **R3** A fixed sheet size or orientation is always kept. A diagram that does not fit it, or does not fit maxSheet, is split further (spec.diagram.split) and measured again
+- **R4** With place: appendix all diagrams are in the appendix "Diagrams", overviews first, in the order of their numbers; the text has links with the number and the page. Neighbouring diagrams on sheets of the same size and orientation share a sheet when each stays whole with its title, legend and size of text
+- **R5** With place: inline a detail diagram stays in the text at full width when its text is at least 6 pt there and it takes at most 60% of the page height; the others and the overviews go to the appendix
+- **R6** A diagram that cannot be split further and is still too small on its largest allowed sheet is placed there whole as vector graphics and reported with its text size and the size it needs (diagram_small). It is never cropped or left out; an empty diagram is left out
+- **R7** A diagram that cannot be drawn shows its source with the error and is a blocker (diagram_broken)
+- **R8** A table is wide when it has four or more columns or its cells do not fit a column. Up to eight rows stay together when they fit on a page; a longer table repeats its header, and a row is split only when it is taller than a page
+- **R9** Ids break only after . _ / and -, other long words anywhere rather than overflow. Nothing leaves the page or covers another block; a heading never ends a column or a page
+- **R10** Screens keep their proportions and take at most 60% of the page height; a wide one that would be unreadable in a column takes the full width. A missing image is a marked place with a warning in review, and is left out with a warning in contract and overview
+- **R11** Contents and links to diagrams show the pages of the final PDF. When the numbers do not settle in three passes they are left out with a warning (page_numbers_unstable), never wrong
+- **R12** Headers and footers hold the document, version, page and number of pages; the cover has none; the sheets do, with the size of the sheet. Meaning never depends on colour alone, and a pale accent is darkened for text to a contrast of 4.5:1
+- **R13** The fonts shipped with the app cover Latin and Cyrillic; other scripts use a system font with a warning (font_fallback)
+
+**Acceptance criteria**
+
+- **A1** (covers R2, R3, R4, R5, R6, R7): The placement function is tested at its limits: 5.9 and 6 pt, 9.9 and 10 pt, 60% of the height, every size from A4 to A1 and from Letter to ANSI D, fixed sizes and orientations, ties, sharing a sheet, splits until a diagram fits, one that never fits, empty and broken ones
+- **A2** (covers R1, R8, R9): A stress document (a 100-row table, a row taller than a page, long words and ids, a heading near the end of a column) has no overflow, overlap or heading left alone, and repeats table headers; checked in 1 and 2 columns, landscape and portrait, A4 and Letter
+- **A3** (covers R2, R4, R6): In the PDF of this repository (ru, review, auto) the overview has all its features at 10 pt or more and every detail diagram is whole at 6 pt or more on a sheet up to A1; the sizes of the pages are the chosen ones, and every link between text, overview and details, both ways, leads to the page of its target
+- **A4** (covers R3, R5, R6): With details fixed to A4 portrait every detail sheet is A4 portrait and large diagrams are split, with diagram_small for what cannot be; place: inline puts only diagrams that can be read there into the text
+- **A5** (covers R10, R13): Tall, wide and missing screens and a text in a third script follow the rules and give the listed warnings
+- **A6** (covers R11, R12): Every page number in the contents equals the page its link leads to; headers and footers are on every page but the cover; a forced unstable numbering leaves the numbers out with the warning; contrast is checked for a pale accent
+
+**Decisions**
+
+- **D1** Chromium (printToPDF with CSS page sizes) is the layout engine, without a paged-layout library or LaTeX — Prototype on the ru spec in Electron 45 (Chromium 156): about 40 pages in under a second, with mixed page sizes (A4, A3 and A2) in one file, page footers, links and an outline (2026-11-30)
+- **D2** Separate sections in columns instead of column-span: all — In the prototype spanning blocks left nearly empty pages and separated headings from diagrams and table headers from rows (2026-11-30)
+- **D3** Split first, then choose the sheet; all diagrams in the appendix by default — The undivided diagrams had 2.0–5.6 pt text on A4. In the prototype 22 detail diagrams are at 6.1 pt or more, 21 on A4 and one on A3; both overviews are at 10.7–12 pt on A2; all 54 links of the scope overview lead to diagrams of the right scope. In the appendix sheets do not break the text and can be printed separately (2026-11-30)
+- **D4** Page numbers come from the PDF of the previous pass — Chromium 156 reports support for target-counter but does not print it; string-set is not supported, so headers do not show the chapter. PDF links do lead to the right pages (2026-11-30)
+
+**Business objects:** `document` (read), `document.block` (read), `brand` (read), `document.issue` (read)
+
+#### Preview a document (`spec.document.preview`)
+
+*draft* · Component: Desktop app (Electron) · added 2026-11-30 12:16 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+On the Doc page a person picks a document and sees it as it will be printed, with its issues, before exporting it.
+
+**Actors:** Product owner
+
+**Serves goals:** G5 Convenient work in the app without an agent, G2 One model, two specs
+
+**Requirements**
+
+- **R1** A person picks the spec or a document on the Doc page; a document is shown page by page with the layout of its PDF, its readiness and its issues, next to the export buttons
+- **R2** After a change of the catalog or the settings the preview says it is out of date and is rebuilt on request; a failed rebuild keeps the last preview, marked as old, with the error
+- **R3** The print settings of diagrams are edited next to the preview and saved with the document. Before export it lists the sheets per size and the diagrams that were split or are too small
+
+**Acceptance criteria**
+
+- **A1** (covers R3): Choosing A1 for overviews and A3 for details changes the sizes of the previewed sheets and their list, is saved with the document and is used by the PDF
+- **A2** (covers R1, R2): The preview of each profile has the same number and sizes of pages as its PDF and shows its issues; after an edit it is marked out of date, and a failed rebuild keeps it with the error
+
+**Business objects:** `document` (read), `document.block` (read), `document.issue` (read)
+
+#### Resolve a document profile (`spec.profile.resolve`)
+
+*draft* · Component: Core package · added 2026-11-30 12:16 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+Three built-in profiles for three situations: review (work it out together), contract (agree and sign), overview (decide whether to do it). They differ in content, order and rules, not in colours.
+
+**Actors:** Product owner, Client
+
+**Serves goals:** G2 One model, two specs
+
+**Requirements**
+
+- **R1** review: A4 landscape, two columns, diagrams in the appendix (overview by scopes, all kinds of details), grouped by bounded context. Everything people discuss: statuses, tickets, decisions, open questions, drafts, pending changes, problems; parties in short, no signatures
+- **R2** contract: A4 portrait, one column, 10 mm binding, diagrams in the appendix (overview by scopes, all kinds of details), numbered clauses. The agreed state: approved and implemented entries with approved changes applied (for a scope with tickets only the changes of those tickets), and nothing of draft changes; a new entry of an approved change counts as agreed. Includes parties in full, document control, requirements, constraints, data, processes, acceptance and signatures; leaves out tickets, owners, entry dates, internal decisions, open questions, drafts and problems
+- **R3** overview: A4 landscape, one column, grouped by goals: for each goal its value, streams, key screens and features in one paragraph each. The overview diagram is by goals, the details are streams and workflows, in the text where they can be read. No requirements, acceptance, data fields or tickets, and ids only on the overview diagram; deprecated and draft features are left out; a feature of several goals is told once and linked from the others; features without a goal come last
+- **R4** A document changes the page, the diagram settings and the optional sections of its profile; everything else comes from the profile. Parties, document control, requirements, acceptance and signatures of contract are required
+- **R5** Any profile works with any brand, page orientation and project language
+- **R6** Any profile works for the whole project or for a saved scope (spec.scope.select)
+- **R7** contract separates the subject of the work from what is already in place. Every included entry, requirement and acceptance criterion is marked new, changed or in place: new or changed by an applied approved change, or new in an approved entry that is not implemented yet; everything else is in place. The section "Subject of the work" lists the new and changed items and, with their text, the removed ones; acceptance applies to the subject
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2, R3): One fixture gives three different section lists and entry sets: drafts only in review, approved changes applied only in contract, goals as chapters only in overview
+- **A2** (covers R2): In contract a changed feature shows its approved version, a new feature of an approved change is included and draft changes are not
+- **A3** (covers R3): In overview a feature of two goals is told once and linked once, and features without a goal come last
+- **A4** (covers R4, R5): Page and section overrides are applied, a required section cannot be switched off, and all profiles resolve for both orientations with and without a brand
+- **A5** (covers R2, R6): For a scope of one ticket contract applies its approved change and not the approved change of another ticket to the same feature; each profile builds for the scope
+- **A6** (covers R7): An implemented feature with an approved change has its new, changed and removed items in the subject and the others marked in place; an approved feature is all new, an implemented one without a change is all in place
+
+**Decisions**
+
+- **D1** Profiles differ by the decision the reader makes: work out, sign, go or no-go — Other variants (internal or client, formal or light) differ in colours and a few switches: a brand and sections cover them (2026-11-30)
+- **D2** No template language, template copies or eject with merges in this ticket: a document is a profile, settings and own texts — Templates from an opened repository would be code to run or sandbox, and every copy would need merging after an update; settings checked by a schema update with the app. This replaces the eject criterion of the ticket (2026-11-30)
+- **D3** A contract shows the subject of the work, not only the features of a ticket — Tickets add up on a feature and its requirements have none (30 of 54 features here have several tickets): selecting features by ticket alone would sell again what is already delivered (2026-11-30)
+- **D4** After the work is implemented, contract shows it as in place; what was signed is the saved PDF with its fingerprint — The model has the current state and the planned changes, not the old texts of every entry; an issued document must not change with it (2026-11-30)
+
+**Business objects:** `document` (read), `scope` (read), `change` (read)
+
+## 8. Problems
 
 The model has no validation problems.

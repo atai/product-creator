@@ -2,7 +2,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { readProject, toStorageEntities, PROJECT_FILE } from '@pc/core/project/model';
 import { migrateProject, summarizeMigration } from '@pc/core/catalog/migrate';
-import { generateSpec, writeSpec } from '@pc/core/spec/index';
+import { checkSpec } from '@pc/core/spec/freshness';
+import { generateSpec, writeSpec, type ScopeFilter, type ScopeRef } from '@pc/core/spec/index';
 import { captureScreens } from '@pc/core/screens/index';
 import { configureStorage, getStorage, resetStorage } from '@pc/core/storage';
 import { countIssues, validateModel, type ValidationIssue } from '@pc/core/validation/model';
@@ -16,11 +17,16 @@ import { skillFile } from '@pc/mcp/skill';
  *   product-creator lint [folder...] [--warnings] [--info] [--json]   model validation of the catalogs (PRODUCTCREATOR-29);
  *                                                     design checks (PRODUCTCREATOR-34) are advisory by default: warnings and info
  *   product-creator lint --catalog <dir> [...]        validate one catalog folder of a repo without product-creator.yml (read only)
- *   product-creator spec [folder...] [--strict] [--no-screens] [--language <tag>]   write <lang>/spec.md per project
+ *   product-creator spec [folder...] [--strict] [--no-screens] [--language <tag>] [--scope <id> | --component <a,b> --tickets <k,k> --lifecycle <l> --feature <id,id>]   write <lang>/spec.md per project
  *                                                     language + agent/ to spec.output (PRODUCTCREATOR-35, -37);
  *                                                     screenshots are captured first when configured (PRODUCTCREATOR-36);
  *                                                     --no-screens reuses the images there are;
  *                                                     --strict: exit 1 when the model has errors (the spec is written anyway)
+ *                                                     a scope (a saved one, or the filters) is written to <output>/scopes/<id> or
+ *                                                     <output>/scopes/_<name>, with no capture; --scope with a filter is a usage error
+ *   product-creator spec --check [folder...] [--strict]   compares the spec in the repository with the one the catalog gives (the whole
+ *                                                     spec and every scope), writes nothing, captures nothing: 0 up to date,
+ *                                                     1 out of date or never written (PRODUCTCREATOR-38)
  *   product-creator skill [--out <file>]              the agent skill as SKILL.md (PRODUCTCREATOR-61): to stdout, or written
  *                                                     to <file> (e.g. .claude/skills/product-creator/SKILL.md)
  * Exit code: 0 ok, 1 problems found (conflicts, model errors), 2 usage error.
@@ -63,10 +69,20 @@ export async function runCli(argv: string[], io: CliIo): Promise<number> {
   }
   if (command === 'lint') return lint(rest, io);
   if (command === 'spec') {
-    // --language <tag>: one language instead of all project languages (PRODUCTCREATOR-37)
-    const at = rest.indexOf('--language');
-    const language = at >= 0 ? rest[at + 1] : undefined;
-    return spec(folders.filter((f) => f !== language), flags, io, language);
+    const parsed = parseSpecArgs(rest);
+    if (typeof parsed === 'string') {
+      io.error(parsed);
+      return 2;
+    }
+    if (parsed.flags.has('--check')) {
+      // --check compares and writes nothing: a language, a scope or a filter would compare something else
+      if (parsed.language || parsed.scope) {
+        io.error('--check cannot be used together with --language, --scope, --component, --tickets, --lifecycle or --feature: it checks the whole spec and every scope');
+        return 2;
+      }
+      return specCheck(parsed.folders, parsed.flags, io);
+    }
+    return spec(parsed.folders, parsed.flags, io, parsed.language, parsed.scope);
   }
   if (command === 'skill') {
     const text = skillFile(io.version ?? 'dev');
@@ -143,7 +159,45 @@ async function lint(args: string[], io: CliIo): Promise<number> {
   return counts.errors > 0 ? 1 : 0;
 }
 
-async function spec(folders: string[], flags: Set<string>, io: CliIo, language?: string): Promise<number> {
+/** Flags that take a value in `spec`; filters are comma-separated lists, also when repeated (PRODUCTCREATOR-38) */
+const SPEC_VALUE_FLAGS: Record<string, keyof ScopeFilter | 'language' | 'scope'> = {
+  '--language': 'language',
+  '--scope': 'scope',
+  '--component': 'components',
+  '--components': 'components',
+  '--tickets': 'tickets',
+  '--ticket': 'tickets',
+  '--lifecycle': 'lifecycles',
+  '--lifecycles': 'lifecycles',
+  '--feature': 'features',
+  '--features': 'features',
+};
+
+export function parseSpecArgs(args: string[]): { folders: string[]; flags: Set<string>; language?: string; scope?: ScopeRef } | string {
+  const folders: string[] = [];
+  const flags = new Set<string>();
+  const filter: ScopeFilter = {};
+  let language: string | undefined;
+  let saved: string | undefined;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    const key = SPEC_VALUE_FLAGS[arg];
+    if (key) {
+      const value = args[++i];
+      if (!value || value.startsWith('--')) return `${arg} needs a value`;
+      if (key === 'language') language = value;
+      else if (key === 'scope') saved = value;
+      else filter[key] = [...(filter[key] ?? []), ...value.split(',').map((v) => v.trim()).filter(Boolean)];
+    } else if (arg.startsWith('-')) flags.add(arg);
+    else folders.push(arg);
+  }
+  const hasFilter = Object.keys(filter).length > 0;
+  if (saved && hasFilter) return '--scope cannot be used together with --component, --tickets, --lifecycle or --feature';
+  return { folders, flags, ...(language ? { language } : {}), ...(saved ? { scope: { scope: saved } } : hasFilter ? { scope: { filter } } : {}) };
+}
+
+/** `spec --check` (PRODUCTCREATOR-38, spec.output.check): 0 up to date, 1 out of date or never written (also model errors with --strict), 2 usage or project error */
+async function specCheck(folders: string[], flags: Set<string>, io: CliIo): Promise<number> {
   const projects = [];
   for (const { root, project } of projectsOf(folders, io)) {
     if (!project) {
@@ -160,7 +214,48 @@ async function spec(folders: string[], flags: Set<string>, io: CliIo, language?:
   let exit = 0;
   for (const project of projects) {
     try {
-      if (project.screenshots && !flags.has('--no-screens')) {
+      const result = checkSpec(project, model, { update: `product-creator spec${project.screenshots ? ' --no-screens' : ''}` });
+      if (result.upToDate) io.log(`${project.name}: the spec is up to date`);
+      else {
+        io.log(`${project.name}: the spec is out of date`);
+        for (const f of result.missing) io.log(`  missing    ${f}`);
+        for (const d of result.different) io.log(`  different  ${d.file} (line ${d.line}: expected "${d.expected.slice(0, 120)}", found "${d.actual.slice(0, 120)}")`);
+        for (const f of result.extra) io.log(`  extra      ${f}`);
+        for (const b of result.broken) io.log(`  broken     ${b.folder}: ${b.reason}`);
+        io.log(`  update it with: ${result.update}`);
+        exit = Math.max(exit, 1);
+      }
+      if (result.modelErrors && flags.has('--strict')) {
+        io.log(`  the model has ${result.modelErrors} error(s)`);
+        exit = Math.max(exit, 1);
+      }
+    } catch (error) {
+      io.error(`${project.name}: ${error instanceof Error ? error.message : String(error)}`);
+      exit = 2;
+    }
+  }
+  return exit;
+}
+
+async function spec(folders: string[], flags: Set<string>, io: CliIo, language?: string, scope?: ScopeRef): Promise<number> {
+  const projects = [];
+  for (const { root, project } of projectsOf(folders, io)) {
+    if (!project) {
+      io.error(`${root}: no product-creator.yml (open the folder in the app once to create it)`);
+      return 2;
+    }
+    projects.push(project);
+  }
+  for (const t of logger.transports) t.silent = true;
+  await resetStorage();
+  configureStorage({ manifest: { ...toStorageEntities(projects), source: PROJECT_FILE }, watch: false });
+  const model = (await getStorage()).modelSnapshot();
+  await resetStorage();
+  let exit = 0;
+  for (const project of projects) {
+    try {
+      // a scoped spec uses the images there are and captures none (PRODUCTCREATOR-38)
+      if (project.screenshots && !flags.has('--no-screens') && !scope) {
         io.log(`${project.name}: capturing screenshots`);
         // command output, line by line through io
         let pending = '';
@@ -175,13 +270,17 @@ async function spec(folders: string[], flags: Set<string>, io: CliIo, language?:
         for (const f of report.failed) io.log(`  failed ${f.feature} ${f.id}: ${f.error ?? 'capture failed'}`);
         if (report.state === 'failed' || report.state === 'cancelled') exit = Math.max(exit, 1);
       }
-      const generated = generateSpec(project, model, language ? { languages: [language] } : {});
+      const generated = generateSpec(project, model, { ...(language ? { languages: [language] } : {}), ...(scope ? { scope } : {}) });
       const { dir, files } = writeSpec(project, generated);
       const { errors, warnings } = generated.spec.counts;
       io.log(`${project.name}: ${files.length} file(s) in ${path.relative(io.cwd, dir) || dir}`);
       io.log(`  ${generated.spec.features.length} feature(s), ${generated.spec.objects.length} object(s), ${generated.spec.workflows.length} workflow(s), ${generated.spec.streams.length} stream(s)`);
       for (const l of generated.languages) {
         io.log(`  ${l.file}${l.untranslated ? `: ${l.untranslated} text(s) not translated` : ''}${l.labelsFallback ? ` (no labels for "${l.language}", headings in ${l.labelsLanguage})` : ''}`);
+      }
+      if (generated.scope) {
+        io.log(`  scope: ${generated.scope.name}`);
+        for (const w of generated.scope.warnings) io.log(`  warning: ${w.message}`);
       }
       io.log(`  ${errors} error(s), ${warnings} warning(s)${errors ? ': the spec says it is not ready' : ''}`);
       if (errors && flags.has('--strict')) exit = 1;

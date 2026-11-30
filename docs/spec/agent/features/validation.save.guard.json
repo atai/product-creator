@@ -13,6 +13,10 @@
       "validation.plan.check"
     ],
     "source_file": "validation/guard.ts",
+    "goals": [
+      "G1",
+      "G4"
+    ],
     "requirements": [
       {
         "id": "R1",
@@ -36,8 +40,20 @@
     ],
     "tickets": [
       "PRODUCTCREATOR-29"
-    ]
+    ],
+    "created": "2026-11-30T06:03:04Z",
+    "updated": "2026-11-30T06:03:04Z"
   },
+  "goals": [
+    {
+      "id": "G1",
+      "name": "Errors visible early"
+    },
+    {
+      "id": "G4",
+      "name": "Agents change the catalog safely"
+    }
+  ],
   "objects": [],
   "calledBy": [
     "catalog.feature.edit",

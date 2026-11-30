@@ -16,6 +16,9 @@
         "access": "read"
       }
     ],
+    "goals": [
+      "G2"
+    ],
     "requirements": [
       {
         "id": "R1",
@@ -62,65 +65,15 @@
         "wait": "canvas"
       }
     ],
-    "i18n": {
-      "ru": {
-        "name": "Вызовы и workflow",
-        "description": "Режим «Вызовы и workflow» схемы каталога: вызовы между фичами и соседние шаги workflow, цвет — по статусу. События — режим «События и потоки».",
-        "requirements": {
-          "R1": {
-            "text": "Вызовы и шаги workflow рисуются стрелками своего стиля, есть легенда"
-          },
-          "R2": {
-            "text": "Узел по размеру вмещает своё название, узлы не перекрываются"
-          },
-          "R3": {
-            "text": "Стрелка с подписью длиннее подписи на отступ с обеих сторон"
-          }
-        },
-        "acceptance": {
-          "A1": {
-            "text": "/api/diagram?mode=calls возвращает связи вызовов и шагов workflow между показанными фичами"
-          },
-          "A2": {
-            "text": "Каждое название видно целиком, у подписанных стрелок видны начало и наконечник (скриншот catalog.graph.show S1)"
-          }
-        },
-        "screens": {
-          "S1": {
-            "title": "Граф фич: вызовы, шаги процессов и события"
-          }
-        },
-        "_source": {
-          "name": "3ce2c206",
-          "description": "2de004e3",
-          "requirements": {
-            "R1": {
-              "text": "f0338c27"
-            },
-            "R2": {
-              "text": "21366baf"
-            },
-            "R3": {
-              "text": "17eae6bb"
-            }
-          },
-          "acceptance": {
-            "A1": {
-              "text": "95eef9cd"
-            },
-            "A2": {
-              "text": "51077d13"
-            }
-          },
-          "screens": {
-            "S1": {
-              "title": "e8b5fdb1"
-            }
-          }
-        }
-      }
-    }
+    "created": "2026-11-30T06:03:04Z",
+    "updated": "2026-11-30T06:03:04Z"
   },
+  "goals": [
+    {
+      "id": "G2",
+      "name": "One model, two specs"
+    }
+  ],
   "objects": [
     {
       "id": "feature",
@@ -185,6 +138,11 @@
           "name": "code_refs",
           "type": "feature.code_ref[]",
           "description": "component, file, symbol, role"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
         },
         {
           "name": "tickets",

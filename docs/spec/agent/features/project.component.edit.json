@@ -20,6 +20,9 @@
         "access": "write"
       }
     ],
+    "goals": [
+      "G5"
+    ],
     "requirements": [
       {
         "id": "R1",
@@ -28,6 +31,16 @@
       {
         "id": "R2",
         "text": "Saving keeps the UUID of the component"
+      },
+      {
+        "id": "R3",
+        "text": "Components are created, changed (name, description, path, catalog, codeBasePath, dbSchemaPath, OpenAPI command, dependsOn, runtime events) and removed through MCP (create_component, update_component, delete_component) with the checks of the app",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "A component that still has catalog entries is not deleted through MCP: the agent is told how many entries are left and to move or delete them first",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -46,6 +59,22 @@
         ],
         "text": "Name, slug, kind, dependencies and the OpenAPI command are saved in the component's *.pc.yml",
         "verify": "pnpm --filter @pc/core test model generator"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R3"
+        ],
+        "text": "An agent creates a library, sets its paths and the dependency of a service on it, and deletes it",
+        "verify": "pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R4"
+        ],
+        "text": "delete_component of a service with features is refused with the count of its entries",
+        "verify": "pnpm --filter @pc/mcp test server"
       }
     ],
     "code_refs": [
@@ -58,7 +87,8 @@
     ],
     "tickets": [
       "PRODUCTCREATOR-12",
-      "PRODUCTCREATOR-14"
+      "PRODUCTCREATOR-14",
+      "PRODUCTCREATOR-45"
     ],
     "screens": [
       {
@@ -67,59 +97,15 @@
         "path": "/workspace"
       }
     ],
-    "i18n": {
-      "ru": {
-        "name": "Изменение проектов, сервисов и библиотек",
-        "description": "Меняет проект и его компоненты в приложении; YAML-файлы — это база данных.",
-        "requirements": {
-          "R1": {
-            "text": "Можно менять название, пути, зависимости и команду OpenAPI компонента"
-          },
-          "R2": {
-            "text": "При сохранении UUID компонента не меняется"
-          }
-        },
-        "acceptance": {
-          "A1": {
-            "text": "При переименовании компонента его id сохраняется"
-          },
-          "A2": {
-            "text": "Название, slug, вид, зависимости и команда OpenAPI сохраняются в *.pc.yml компонента"
-          }
-        },
-        "screens": {
-          "S1": {
-            "title": "Проекты, сервисы и библиотеки в рабочей области"
-          }
-        },
-        "_source": {
-          "name": "81a8fe96",
-          "description": "686548a2",
-          "requirements": {
-            "R1": {
-              "text": "003641d8"
-            },
-            "R2": {
-              "text": "e08c8d4a"
-            }
-          },
-          "acceptance": {
-            "A1": {
-              "text": "3f1f92de"
-            },
-            "A2": {
-              "text": "9646bb57"
-            }
-          },
-          "screens": {
-            "S1": {
-              "title": "d2115ecb"
-            }
-          }
-        }
-      }
-    }
+    "created": "2026-11-30T05:37:23Z",
+    "updated": "2026-11-30T06:03:04Z"
   },
+  "goals": [
+    {
+      "id": "G5",
+      "name": "Convenient work in the app without an agent"
+    }
+  ],
   "objects": [
     {
       "id": "project",

@@ -1,0 +1,411 @@
+{
+  "kind": "feature",
+  "component": "desktop",
+  "feature": {
+    "id": "spec.document.layout",
+    "name": "Lay out a document for print",
+    "bounded_context": "spec",
+    "entity": "document",
+    "action": "layout",
+    "lifecycle": "draft",
+    "description": "Blocks become pages: text in columns, wide blocks at full width, diagrams on appendix sheets from A4 to A1. Preview, HTML and PDF use one layout.",
+    "calls": [
+      "spec.diagram.split"
+    ],
+    "source_file": "renderer/src/print/layout.ts",
+    "objects": [
+      {
+        "id": "document",
+        "access": "read"
+      },
+      {
+        "id": "document.block",
+        "access": "read"
+      },
+      {
+        "id": "brand",
+        "access": "read"
+      },
+      {
+        "id": "document.issue",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "product_owner",
+      "client"
+    ],
+    "goals": [
+      "G2"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Consecutive flow blocks form a section in columns; a wide block stands between sections at full width. The order of reading is the order of the blocks",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "Every diagram is measured in the directions TB and LR and the allowed orientations. auto takes the smallest size from A4 to maxSheet where the text is at least 10 pt on an overview and 6 pt on a detail; of equal sizes it takes the larger text, then landscape. Diagrams are never enlarged above 12 pt",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "A fixed sheet size or orientation is always kept. A diagram that does not fit it, or does not fit maxSheet, is split further (spec.diagram.split) and measured again",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "With place: appendix all diagrams are in the appendix \"Diagrams\", overviews first, in the order of their numbers; the text has links with the number and the page. Neighbouring diagrams on sheets of the same size and orientation share a sheet when each stays whole with its title, legend and size of text",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "With place: inline a detail diagram stays in the text at full width when its text is at least 6 pt there and it takes at most 60% of the page height; the others and the overviews go to the appendix",
+        "priority": "must"
+      },
+      {
+        "id": "R6",
+        "text": "A diagram that cannot be split further and is still too small on its largest allowed sheet is placed there whole as vector graphics and reported with its text size and the size it needs (diagram_small). It is never cropped or left out; an empty diagram is left out",
+        "priority": "must"
+      },
+      {
+        "id": "R7",
+        "text": "A diagram that cannot be drawn shows its source with the error and is a blocker (diagram_broken)",
+        "priority": "must"
+      },
+      {
+        "id": "R8",
+        "text": "A table is wide when it has four or more columns or its cells do not fit a column. Up to eight rows stay together when they fit on a page; a longer table repeats its header, and a row is split only when it is taller than a page",
+        "priority": "must"
+      },
+      {
+        "id": "R9",
+        "text": "Ids break only after . _ / and -, other long words anywhere rather than overflow. Nothing leaves the page or covers another block; a heading never ends a column or a page",
+        "priority": "must"
+      },
+      {
+        "id": "R10",
+        "text": "Screens keep their proportions and take at most 60% of the page height; a wide one that would be unreadable in a column takes the full width. A missing image is a marked place with a warning in review, and is left out with a warning in contract and overview",
+        "priority": "must"
+      },
+      {
+        "id": "R11",
+        "text": "Contents and links to diagrams show the pages of the final PDF. When the numbers do not settle in three passes they are left out with a warning (page_numbers_unstable), never wrong",
+        "priority": "must"
+      },
+      {
+        "id": "R12",
+        "text": "Headers and footers hold the document, version, page and number of pages; the cover has none; the sheets do, with the size of the sheet. Meaning never depends on colour alone, and a pale accent is darkened for text to a contrast of 4.5:1",
+        "priority": "must"
+      },
+      {
+        "id": "R13",
+        "text": "The fonts shipped with the app cover Latin and Cyrillic; other scripts use a system font with a warning (font_fallback)",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R2",
+          "R3",
+          "R4",
+          "R5",
+          "R6",
+          "R7"
+        ],
+        "text": "The placement function is tested at its limits: 5.9 and 6 pt, 9.9 and 10 pt, 60% of the height, every size from A4 to A1 and from Letter to ANSI D, fixed sizes and orientations, ties, sharing a sheet, splits until a diagram fits, one that never fits, empty and broken ones",
+        "verify": "pnpm --filter desktop test documentDiagrams"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R1",
+          "R8",
+          "R9"
+        ],
+        "text": "A stress document (a 100-row table, a row taller than a page, long words and ids, a heading near the end of a column) has no overflow, overlap or heading left alone, and repeats table headers; checked in 1 and 2 columns, landscape and portrait, A4 and Letter",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs flow"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R2",
+          "R4",
+          "R6"
+        ],
+        "text": "In the PDF of this repository (ru, review, auto) the overview has all its features at 10 pt or more and every detail diagram is whole at 6 pt or more on a sheet up to A1; the sizes of the pages are the chosen ones, and every link between text, overview and details, both ways, leads to the page of its target",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs diagrams"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R3",
+          "R5",
+          "R6"
+        ],
+        "text": "With details fixed to A4 portrait every detail sheet is A4 portrait and large diagrams are split, with diagram_small for what cannot be; place: inline puts only diagrams that can be read there into the text",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs sheets"
+      },
+      {
+        "id": "A5",
+        "covers": [
+          "R10",
+          "R13"
+        ],
+        "text": "Tall, wide and missing screens and a text in a third script follow the rules and give the listed warnings",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs media"
+      },
+      {
+        "id": "A6",
+        "covers": [
+          "R11",
+          "R12"
+        ],
+        "text": "Every page number in the contents equals the page its link leads to; headers and footers are on every page but the cover; a forced unstable numbering leaves the numbers out with the warning; contrast is checked for a pale accent",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs pages"
+      }
+    ],
+    "decisions": [
+      {
+        "id": "D1",
+        "decision": "Chromium (printToPDF with CSS page sizes) is the layout engine, without a paged-layout library or LaTeX",
+        "reason": "Prototype on the ru spec in Electron 45 (Chromium 156): about 40 pages in under a second, with mixed page sizes (A4, A3 and A2) in one file, page footers, links and an outline",
+        "date": "2026-11-30",
+        "status": "accepted"
+      },
+      {
+        "id": "D2",
+        "decision": "Separate sections in columns instead of column-span: all",
+        "reason": "In the prototype spanning blocks left nearly empty pages and separated headings from diagrams and table headers from rows",
+        "date": "2026-11-30",
+        "status": "accepted"
+      },
+      {
+        "id": "D3",
+        "decision": "Split first, then choose the sheet; all diagrams in the appendix by default",
+        "reason": "The undivided diagrams had 2.0–5.6 pt text on A4. In the prototype 22 detail diagrams are at 6.1 pt or more, 21 on A4 and one on A3; both overviews are at 10.7–12 pt on A2; all 54 links of the scope overview lead to diagrams of the right scope. In the appendix sheets do not break the text and can be printed separately",
+        "date": "2026-11-30",
+        "status": "accepted"
+      },
+      {
+        "id": "D4",
+        "decision": "Page numbers come from the PDF of the previous pass",
+        "reason": "Chromium 156 reports support for target-counter but does not print it; string-set is not supported, so headers do not show the chapter. PDF links do lead to the right pages",
+        "date": "2026-11-30",
+        "status": "accepted"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "desktop",
+        "file": "renderer/src/print/diagrams.ts",
+        "role": "diagram placement"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/print/print.css",
+        "role": "print styles"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-19"
+    ],
+    "created": "2026-11-30T12:16:04Z",
+    "updated": "2026-11-30T12:16:04Z"
+  },
+  "goals": [
+    {
+      "id": "G2",
+      "name": "One model, two specs"
+    }
+  ],
+  "objects": [
+    {
+      "id": "document",
+      "access": "read",
+      "name": "Document",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "a-z, 0-9, -"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "Title on the cover, translatable"
+        },
+        {
+          "name": "profile",
+          "type": "string",
+          "description": "review, contract or overview"
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "description": "One of the project languages"
+        },
+        {
+          "name": "scope",
+          "type": "scope?",
+          "description": "Id of a saved scope; none: the whole project"
+        },
+        {
+          "name": "parties",
+          "type": "document.party_ref[]",
+          "description": "Parties with their roles"
+        },
+        {
+          "name": "brand",
+          "type": "brand?",
+          "description": "Brand id; none: the neutral look"
+        },
+        {
+          "name": "page",
+          "type": "document.page?",
+          "description": "What differs from the page of the profile"
+        },
+        {
+          "name": "diagrams",
+          "type": "document.diagrams?",
+          "description": "What differs from the diagram settings of the profile"
+        },
+        {
+          "name": "sections",
+          "type": "json?",
+          "description": "Optional sections switched on or off"
+        },
+        {
+          "name": "texts",
+          "type": "document.text[]",
+          "description": "Own texts of the document"
+        },
+        {
+          "name": "number",
+          "type": "string?",
+          "description": "Document number"
+        },
+        {
+          "name": "version",
+          "type": "string?",
+          "description": "Version agreed by people"
+        },
+        {
+          "name": "date",
+          "type": "date?",
+          "description": "Date of the document, set by a person, never the time of export"
+        },
+        {
+          "name": "basis",
+          "type": "string?",
+          "description": "Contract the document belongs to, translatable"
+        },
+        {
+          "name": "revisions",
+          "type": "json?",
+          "description": "Version, date and summary of earlier versions"
+        }
+      ]
+    },
+    {
+      "id": "document.block",
+      "access": "read",
+      "name": "Document block",
+      "fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "description": "cover, parties, control, contents, heading, text, meta, items, table, diagram, screen, callout, signatures"
+        },
+        {
+          "name": "placement",
+          "type": "string",
+          "description": "flow (a column), wide (full width) or auto (decided by measuring)"
+        },
+        {
+          "name": "anchor",
+          "type": "string?",
+          "description": "Stable id for links"
+        },
+        {
+          "name": "keep",
+          "type": "json?",
+          "description": "Keep whole, keep with the next block"
+        },
+        {
+          "name": "content",
+          "type": "json",
+          "description": "Data of the block, by type"
+        }
+      ]
+    },
+    {
+      "id": "brand",
+      "access": "read",
+      "name": "Brand",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "a-z, 0-9, _"
+        },
+        {
+          "name": "logo",
+          "type": "string?",
+          "description": "PNG, JPEG or SVG file inside the project"
+        },
+        {
+          "name": "accent",
+          "type": "string?",
+          "description": "Accent colour, #rrggbb"
+        },
+        {
+          "name": "font",
+          "type": "string?",
+          "description": "sans or serif: fonts shipped with the app"
+        },
+        {
+          "name": "footer",
+          "type": "string?",
+          "description": "Footer text, translatable"
+        }
+      ]
+    },
+    {
+      "id": "document.issue",
+      "access": "read",
+      "name": "Document issue",
+      "fields": [
+        {
+          "name": "code",
+          "type": "string",
+          "description": "e.g. party_missing, diagram_small"
+        },
+        {
+          "name": "severity",
+          "type": "string",
+          "description": "blocker or warning"
+        },
+        {
+          "name": "target",
+          "type": "string?",
+          "description": "Entry, setting or block"
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "description": "What is wrong and how to fix it"
+        }
+      ]
+    }
+  ],
+  "calledBy": [
+    "spec.document.export",
+    "spec.document.preview"
+  ],
+  "workflows": [],
+  "issues": []
+}

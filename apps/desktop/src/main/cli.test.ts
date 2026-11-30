@@ -68,6 +68,138 @@ describe('product-creator migrate', () => {
   });
 });
 
+describe('product-creator spec with a scope (PRODUCTCREATOR-38, spec.scope.select A4)', () => {
+  function demo() {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-cli-'));
+    process.env.PC_LOG_DIR = path.join(root, '.logs-outside');
+    fs.writeFileSync(path.join(root, 'package.json'), '{"name":"demo","private":true}');
+    fs.writeFileSync(path.join(root, 'pnpm-workspace.yaml'), 'packages:\n  - svc\n  - web\n');
+    fs.mkdirSync(path.join(root, 'svc'));
+    fs.mkdirSync(path.join(root, 'web'));
+    fs.writeFileSync(path.join(root, 'svc/package.json'), '{"name":"svc"}');
+    fs.writeFileSync(path.join(root, 'web/package.json'), '{"name":"web"}');
+    const project = openProject(root).project;
+    const feature = (component: string, id: string, extra = '') => {
+      const [bc, entity, action] = id.split('.');
+      const file = path.join(root, project.components.find((c) => c.slug === component)!.catalog, 'features', bc, `${entity}.${action}.yml`);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, `id: ${id}\nname: ${entity} ${action}\nbounded_context: ${bc}\nentity: ${entity}\naction: ${action}\nowner: t\nlifecycle: approved\n${extra}`);
+    };
+    feature('svc', 'shop.order.create', 'tickets: [PC-1]\nscreens:\n  - { id: S1, title: Form, path: /f }\n');
+    feature('web', 'web.page.show', 'calls: [shop.order.create]\n');
+    return project;
+  }
+  const tree = (dir: string): string[] => (fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true }).map(String).sort() : []);
+
+  it('writes a saved scope and a filter to their folders, the same filter in another order to the same folder, and nothing else changes', async () => {
+    demo();
+    const written = io();
+    expect(await runCli(['spec', '--no-screens'], written.io)).toBe(0);
+    const whole = fs.readFileSync(path.join(root, 'docs/spec/en/spec.md'), 'utf8');
+    fs.writeFileSync(path.join(root, 'docs/spec/screens-note.png'), 'x');
+    const yamlFile = path.join(root, 'product-creator.yml');
+    fs.appendFileSync(yamlFile, 'spec:\n  scopes:\n    - { id: web-part, name: Web part, components: [web] }\n');
+    expect(await runCli(['spec', '--scope', 'web-part'], io().io)).toBe(0);
+    expect(fs.existsSync(path.join(root, 'docs/spec/scopes/web-part/en/spec.md'))).toBe(true);
+    expect(fs.readFileSync(path.join(root, 'docs/spec/en/spec.md'), 'utf8')).toBe(whole);
+    const a = io();
+    expect(await runCli(['spec', '--tickets', 'PC-1', '--component', 'svc,web'], a.io)).toBe(0);
+    const b = io();
+    expect(await runCli(['spec', '--component', 'web,svc', '--tickets', 'PC-1'], b.io)).toBe(0);
+    const folders = tree(path.join(root, 'docs/spec/scopes')).filter((f) => f.startsWith('_') && !f.includes('/'));
+    expect(folders).toEqual(['_component-svc+web_tickets-PC-1']);
+    // the whole spec again keeps the scopes
+    expect(await runCli(['spec', '--no-screens'], io().io)).toBe(0);
+    expect(tree(path.join(root, 'docs/spec/scopes')).length).toBeGreaterThan(5);
+    expect(fs.readFileSync(path.join(root, 'docs/spec/screens-note.png'), 'utf8')).toBe('x');
+  });
+
+  it('image paths work from the scope folder and no capture command runs', async () => {
+    const project = demo();
+    fs.writeFileSync(path.join(root, 'captured.txt'), '');
+    const yamlFile = path.join(root, 'product-creator.yml');
+    fs.appendFileSync(yamlFile, `screenshots:\n  capture: { command: "node -e \\"require('fs').writeFileSync('ran.txt','1')\\"" }\n`);
+    fs.mkdirSync(path.join(root, 'docs/spec/screens/shop.order.create'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'docs/spec/screens/shop.order.create/S1.png'), 'png');
+    expect(project.components.length).toBe(2);
+    const run = io();
+    expect(await runCli(['spec', '--feature', 'shop.order.create'], run.io)).toBe(0);
+    expect(fs.existsSync(path.join(root, 'ran.txt'))).toBe(false);
+    const md = fs.readFileSync(path.join(root, 'docs/spec/scopes/_feature-shop-order-create/en/spec.md'), 'utf8');
+    expect(md).toContain('](../../../screens/shop.order.create/S1.png)');
+    expect(path.resolve(root, 'docs/spec/scopes/_feature-shop-order-create/en', '../../../screens/shop.order.create/S1.png')).toBe(path.join(root, 'docs/spec/screens/shop.order.create/S1.png'));
+  });
+
+  it('--scope together with a filter exits with 2, as do an unknown scope, a missing value and an empty result', async () => {
+    demo();
+    const both = io();
+    expect(await runCli(['spec', '--scope', 'x', '--component', 'svc'], both.io)).toBe(2);
+    expect(both.out.join('\n')).toContain('--scope cannot be used together');
+    expect(await runCli(['spec', '--scope', 'ghost'], io().io)).toBe(2);
+    expect(await runCli(['spec', '--tickets'], io().io)).toBe(2);
+    const empty = io();
+    expect(await runCli(['spec', '--tickets', 'NOPE-1'], empty.io)).toBe(2);
+    expect(empty.out.join('\n')).toContain('selects nothing');
+    expect(fs.existsSync(path.join(root, 'docs/spec/scopes'))).toBe(false);
+  });
+});
+
+describe('product-creator spec --check (PRODUCTCREATOR-38, spec.output.check A2)', () => {
+  function demo(extraFeature = '') {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-cli-'));
+    process.env.PC_LOG_DIR = path.join(root, '.logs-outside');
+    fs.writeFileSync(path.join(root, 'package.json'), '{"name":"demo"}');
+    const project = openProject(root).project;
+    const file = path.join(root, project.components[0].catalog, 'features', 'shop', 'order.create.yml');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, `id: shop.order.create\nname: Create\nbounded_context: shop\nentity: order\naction: create\nowner: t\nlifecycle: approved\n${extraFeature}`);
+    return { project, file };
+  }
+
+  it('never written is 1, written is 0, a changed catalog is 1 again with the file and the update command; nothing is written by the check', async () => {
+    const { file } = demo();
+    const never = io();
+    expect(await runCli(['spec', '--check'], never.io)).toBe(1);
+    expect(never.out.join('\n')).toContain('missing    en/spec.md');
+    expect(never.out.join('\n')).toContain('update it with: product-creator spec');
+    expect(fs.existsSync(path.join(root, 'docs/spec/en'))).toBe(false);
+    expect(await runCli(['spec', '--no-screens'], io().io)).toBe(0);
+    const ok = io();
+    expect(await runCli(['spec', '--check'], ok.io)).toBe(0);
+    expect(ok.out.join('\n')).toContain('up to date');
+    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('name: Create', 'name: Create an order'));
+    const stale = io();
+    expect(await runCli(['spec', '--check'], stale.io)).toBe(1);
+    expect(stale.out.join('\n')).toMatch(/different {2}en\/spec\.md \(line \d+/);
+    fs.writeFileSync(path.join(root, 'docs/spec/extra-notes.md'), 'mine');
+    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('name: Create an order', 'name: Create'));
+    expect(await runCli(['spec', '--check'], io().io)).toBe(0);
+  });
+
+  it('--strict also gives 1 for model errors; --check with --language, --scope or a filter is a usage error', async () => {
+    demo('calls: [shop.order.missing]\n');
+    await runCli(['spec', '--no-screens'], io().io);
+    expect(await runCli(['spec', '--check'], io().io)).toBe(0);
+    expect(await runCli(['spec', '--check', '--strict'], io().io)).toBe(1);
+    for (const extra of [['--language', 'en'], ['--scope', 'x'], ['--component', 'a'], ['--tickets', 'T-1'], ['--lifecycle', 'draft'], ['--feature', 'shop.order.create']]) {
+      const run = io();
+      expect(await runCli(['spec', '--check', ...extra], run.io), extra.join(' ')).toBe(2);
+      expect(run.out.join('\n')).toContain('--check cannot be used together');
+    }
+    const nowhere = io();
+    expect(await runCli(['spec', '--check', path.join(root, 'nope')], nowhere.io)).toBe(2);
+  });
+
+  it('a capture command in the project is never run', async () => {
+    demo();
+    fs.appendFileSync(path.join(root, 'product-creator.yml'), `screenshots:\n  capture: { command: "node -e \\"require('fs').writeFileSync('ran.txt','1')\\"" }\n`);
+    await runCli(['spec', '--no-screens'], io().io);
+    await runCli(['spec', '--check'], io().io);
+    await runCli(['spec', '--check', '--no-screens'], io().io);
+    expect(fs.existsSync(path.join(root, 'ran.txt'))).toBe(false);
+  });
+});
+
 describe('product-creator skill (PRODUCTCREATOR-61, mcp.skill.serve A4)', () => {
   it('writes SKILL.md with frontmatter, equal to the skill the MCP server serves', async () => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-skill-'));

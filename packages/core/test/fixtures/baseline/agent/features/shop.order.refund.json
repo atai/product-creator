@@ -1,0 +1,67 @@
+{
+  "kind": "feature",
+  "component": "api",
+  "feature": {
+    "id": "shop.order.refund",
+    "name": "order refund",
+    "bounded_context": "shop",
+    "entity": "order",
+    "action": "refund",
+    "lifecycle": "draft",
+    "calls": [
+      "shop.order.missing"
+    ],
+    "objects": [
+      {
+        "id": "order",
+        "access": "read"
+      }
+    ],
+    "open_questions": [
+      {
+        "id": "Q1",
+        "question": "Partial refunds?"
+      }
+    ]
+  },
+  "goals": [],
+  "objects": [
+    {
+      "id": "order",
+      "access": "read",
+      "name": "Order",
+      "fields": [
+        {
+          "name": "total",
+          "type": "decimal",
+          "description": "Sum"
+        },
+        {
+          "name": "lines",
+          "type": "order.line[]"
+        },
+        {
+          "name": "sum",
+          "type": "decimal",
+          "deprecated": true,
+          "replaced_by": "total"
+        }
+      ]
+    }
+  ],
+  "calledBy": [],
+  "workflows": [
+    "shop.checkout"
+  ],
+  "issues": [
+    {
+      "severity": "error",
+      "code": "unknown_feature",
+      "kind": "feature",
+      "id": "shop.order.refund",
+      "field": "calls[0]",
+      "message": "Calls unknown feature \"shop.order.missing\"",
+      "component": "c1"
+    }
+  ]
+}

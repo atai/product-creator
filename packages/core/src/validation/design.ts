@@ -6,6 +6,7 @@ import { catalogSchemas } from './schemas';
 import productSchema from '../../schema/product.schema.json';
 import { kindOf, type BusinessObject, type Feature, type Lifecycle, type Stream, type Workflow } from '../types';
 import { referencedType, typeKey, type CatalogModel, type DesignContext, type IssueKind, type ModelEntry, type Severity, type ValidationIssue } from './model';
+import { compareEn } from '../utils/sort';
 
 /**
  * Design checks (PRODUCTCREATOR-34): what is consistent but badly planned — architecture, events, object usage,
@@ -510,5 +511,5 @@ export function cycles(nodes: string[], next: (id: string) => string[]): string[
     }
   };
   for (const n of nodes) if (!idx.has(n)) visit(n);
-  return result.sort((a, b) => a[0].localeCompare(b[0]));
+  return result.sort((a, b) => compareEn(a[0], b[0]));
 }

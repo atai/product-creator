@@ -13,6 +13,7 @@ Agents that cannot reach this computer use :ref:`remote access <mcp-remote-acces
    projects-and-services
    catalog
    spec
+   documents
    sync
    interfaces
    mcp

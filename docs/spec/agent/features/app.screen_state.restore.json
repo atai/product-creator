@@ -1,0 +1,188 @@
+{
+  "kind": "feature",
+  "component": "desktop",
+  "feature": {
+    "id": "app.screen_state.restore",
+    "name": "Restore the state of screens",
+    "bounded_context": "app",
+    "entity": "screen_state",
+    "action": "restore",
+    "lifecycle": "implemented",
+    "description": "Filters, sorting, tabs and diagram settings of every screen are kept in the app profile per project and restored when the screen is opened again or the app restarts.",
+    "source_file": "renderer/src/screenState.ts",
+    "objects": [
+      {
+        "id": "screen_state",
+        "access": "read"
+      },
+      {
+        "id": "screen_state",
+        "access": "write"
+      }
+    ],
+    "actors": [
+      "product_owner",
+      "developer"
+    ],
+    "goals": [
+      "G5"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Saved per screen: filters, search, sorting, the selected tabs (content language) and the chosen component of the list pages and of the Problems page; on the diagram the mode, the filters, the expanded streams, the zoom and the position",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "The state is kept in the app data folder (screen-state.json) per project; with several projects open, per set of open projects. Nothing is written into the project folder",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "A screen opened again, or after a restart, shows its saved state; a link with its own parameters (a crumb, a link from another page) wins over the saved state and becomes the saved state",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "Reset view on a screen returns it to the defaults; Settings has Reset all screens",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "The saved state is restored as it is, the zoom and the position of the diagram too; a state that cannot be applied (a broken file, an unknown value, a component, filter or stream that no longer exists, a position outside the diagram) is reset to the defaults of that screen. The state of projects not opened for 90 days is dropped",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R2",
+          "R5"
+        ],
+        "text": "ScreenStateStore keeps the state per project, survives a broken file, drops projects not used for 90 days, resets one screen and all",
+        "verify": "pnpm --filter desktop test screenState"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R1",
+          "R3"
+        ],
+        "text": "Filters of Features and the mode of the diagram are restored after a restart; a link with ?mode= opens that mode and keeps it",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs restore"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R4"
+        ],
+        "text": "Reset view returns the Features filters to the defaults",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs reset"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R5"
+        ],
+        "text": "A saved filter for a component that no longer exists and a diagram position outside the diagram reset that screen to its defaults",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs stale"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "desktop",
+        "file": "main/screenState.ts",
+        "role": "storage"
+      },
+      {
+        "component": "desktop",
+        "file": "main/screenState.test.ts",
+        "role": "test"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/screenState.test.ts",
+        "role": "test"
+      },
+      {
+        "component": "desktop",
+        "file": "../scripts/smoke-screens.mjs",
+        "role": "smoke test"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-50"
+    ],
+    "created": "2026-11-30T05:41:55Z",
+    "updated": "2026-11-30T07:41:30Z"
+  },
+  "goals": [
+    {
+      "id": "G5",
+      "name": "Convenient work in the app without an agent"
+    }
+  ],
+  "objects": [
+    {
+      "id": "screen_state",
+      "access": "read",
+      "name": "Screen state",
+      "fields": [
+        {
+          "name": "project",
+          "type": "string",
+          "description": "Key of the open projects: the project id, or the ids of several open projects"
+        },
+        {
+          "name": "screen",
+          "type": "string",
+          "description": "Screen key: the path of the page in the page table (/features, /graph)"
+        },
+        {
+          "name": "state",
+          "type": "json",
+          "description": "Filters, search, sorting, tabs, chosen component; for the diagram mode, filters, expanded streams, zoom and position"
+        },
+        {
+          "name": "usedAt",
+          "type": "datetime",
+          "description": "Last time the project was opened; state of projects not opened for 90 days is dropped"
+        }
+      ]
+    },
+    {
+      "id": "screen_state",
+      "access": "write",
+      "name": "Screen state",
+      "fields": [
+        {
+          "name": "project",
+          "type": "string",
+          "description": "Key of the open projects: the project id, or the ids of several open projects"
+        },
+        {
+          "name": "screen",
+          "type": "string",
+          "description": "Screen key: the path of the page in the page table (/features, /graph)"
+        },
+        {
+          "name": "state",
+          "type": "json",
+          "description": "Filters, search, sorting, tabs, chosen component; for the diagram mode, filters, expanded streams, zoom and position"
+        },
+        {
+          "name": "usedAt",
+          "type": "datetime",
+          "description": "Last time the project was opened; state of projects not opened for 90 days is dropped"
+        }
+      ]
+    }
+  ],
+  "calledBy": [
+    "app.page.navigate"
+  ],
+  "workflows": [],
+  "issues": []
+}

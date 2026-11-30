@@ -40,17 +40,7 @@
         "type": "string[]",
         "description": "actor or system ids of the project"
       }
-    ],
-    "i18n": {
-      "ru": {
-        "name": "Этап потока",
-        "description": "Этап потока: события, которые его начинают и завершают, и кто выполняет работу",
-        "_source": {
-          "name": "6cd7264c",
-          "description": "3dc34902"
-        }
-      }
-    }
+    ]
   },
   "usedBy": [],
   "issues": []

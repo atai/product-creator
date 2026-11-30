@@ -69,6 +69,11 @@
         "description": "component, file, symbol, role"
       },
       {
+        "name": "goals",
+        "type": "project.goal[]",
+        "description": "Goals the entry serves"
+      },
+      {
         "name": "tickets",
         "type": "string[]"
       },
@@ -93,8 +98,11 @@
       }
     ],
     "tickets": [
+      "PRODUCTCREATOR-46",
       "PRODUCTCREATOR-59"
-    ]
+    ],
+    "created": "2026-11-30T06:03:04Z",
+    "updated": "2026-11-30T06:03:04Z"
   },
   "usedBy": [
     {
@@ -175,6 +183,26 @@
     },
     {
       "id": "spec.diagram.render",
+      "access": "read"
+    },
+    {
+      "id": "spec.diagram.split",
+      "access": "read"
+    },
+    {
+      "id": "spec.document.compose",
+      "access": "read"
+    },
+    {
+      "id": "spec.output.check",
+      "access": "read"
+    },
+    {
+      "id": "spec.scope.select",
+      "access": "read"
+    },
+    {
+      "id": "spec.work_package.build",
       "access": "read"
     },
     {

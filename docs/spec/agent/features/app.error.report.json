@@ -16,6 +16,9 @@
     "actors": [
       "developer"
     ],
+    "goals": [
+      "G5"
+    ],
     "requirements": [
       {
         "id": "R1",
@@ -51,6 +54,11 @@
         "id": "R7",
         "text": "Without the upload token the release still builds and says that the source maps were not uploaded",
         "priority": "should"
+      },
+      {
+        "id": "R8",
+        "text": "An agent spec generated in the app with a chunk or manifest over its budget is reported as an error event with the kind of chunk, its size and the budget, never entry ids or content; once per kind of chunk per session",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -95,6 +103,14 @@
         ],
         "text": "Without the upload token the source maps step exits with success and prints that the maps were not uploaded",
         "verify": "pnpm --filter desktop test sourcemaps"
+      },
+      {
+        "id": "A6",
+        "covers": [
+          "R8"
+        ],
+        "text": "The reporter of the app sends one error event per kind with size and budget and no entry id",
+        "verify": "pnpm --filter desktop test sentry"
       }
     ],
     "constraints": [
@@ -164,159 +180,18 @@
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-26"
+      "PRODUCTCREATOR-26",
+      "PRODUCTCREATOR-62"
     ],
-    "i18n": {
-      "ru": {
-        "name": "Отправка ошибок приложения в GlitchTip",
-        "description": "Необработанные ошибки desktop-приложения (main-процесс, renderer, MCP-сервер) отправляются в self-hosted GlitchTip (протокол Sentry) ecooz с версией приложения и без содержимого проектов.",
-        "requirements": {
-          "R1": {
-            "text": "Отправляются необработанные ошибки и отклонённые промисы main-процесса, renderer и MCP-сервера"
-          },
-          "R2": {
-            "text": "У события есть release product-creator@<версия> и environment production, или prerelease для версии с pre-release тегом"
-          },
-          "R3": {
-            "text": "Отправка включена только в сборках с DSN; DSN задаёт релизный workflow, поэтому локальные и dev-сборки ничего не отправляют"
-          },
-          "R4": {
-            "text": "Содержимое каталога и YAML, содержимое файлов и пути пользователя не покидают машину; MCP-токены (pcmcp_), ключи релея (rld_, rly_) и значения Bearer удаляются из событий и breadcrumbs"
-          },
-          "R5": {
-            "text": "Стеки релиза читаемы: релизная сборка до упаковки загружает source maps main, preload и renderer для релиза product-creator@<версия>"
-          },
-          "R6": {
-            "text": "В собранном приложении нет файлов .map"
-          },
-          "R7": {
-            "text": "Без токена загрузки релиз всё равно собирается и сообщает, что source maps не загружены"
-          }
-        },
-        "constraints": {
-          "C1": {
-            "text": "О пользователе ничего не собирается (dataCollection: нет пользователя и IP, заголовков, cookies, тел, query-строк, переменных кадров); имя хоста и extra удаляются из каждого события"
-          },
-          "C2": {
-            "text": "Без трассировки: tracesSampleRate 0; отправка не нагружает UI-поток"
-          }
-        },
-        "decisions": {
-          "D1": {
-            "decision": "Self-hosted GlitchTip error.y.ecooz.net, org ecooz, проект product-creator",
-            "reason": "Паттерн monkey-mobile; в Consolieri desktop, указанном в тикете, отправки ошибок нет"
-          },
-          "D2": {
-            "decision": "Всегда включено в релизных сборках, без отключения",
-            "reason": "Решение владельца продукта; в документации для пользователей описано, что отправляется"
-          },
-          "D3": {
-            "decision": "DSN подставляется при сборке из секрета GitHub Actions и никогда не хранится в репозитории",
-            "reason": "Как в мобильных приложениях (env на этапе сборки); сборка без DSN ничего не делает"
-          },
-          "D4": {
-            "decision": "Нативные дампы падений, breadcrumbs консоли, скриншоты и локальные переменные кадров не отправляются",
-            "reason": "В них может оказаться содержимое каталога (память процесса, строки логов с именами файлов и записей, значения переменных); R4 это запрещает"
-          },
-          "D5": {
-            "decision": "Source maps — часть этой фичи; их загружает релизная сборка (apps/desktop/scripts/sourcemaps.mjs из dist.mjs, секреты в release.yml), с debug id",
-            "reason": "Читаемые стеки — то, что обещает фича (R5); загрузка — шаг сборки, а не отдельная возможность продукта"
-          }
-        },
-        "acceptance": {
-          "A1": {
-            "text": "Очистка удаляет токены, ключи, значения Bearer, пути пользователя и тела запросов из события и его breadcrumbs"
-          },
-          "A2": {
-            "text": "Настройки: без DSN отправка выключена; release и environment следуют версии"
-          },
-          "A3": {
-            "text": "Тестовая ошибка собранной релизной сборки видна в GlitchTip с её release, environment и символизированным стеком"
-          },
-          "A4": {
-            "text": "После шага source maps в out/ нет файлов .map"
-          },
-          "A5": {
-            "text": "Без токена загрузки шаг source maps завершается успешно и сообщает, что карты не загружены"
-          }
-        },
-        "_source": {
-          "name": "41ffb8e7",
-          "description": "022c2de4",
-          "requirements": {
-            "R1": {
-              "text": "c5d58ed0"
-            },
-            "R2": {
-              "text": "3eb2b455"
-            },
-            "R3": {
-              "text": "65a719da"
-            },
-            "R4": {
-              "text": "5efdaae2"
-            },
-            "R5": {
-              "text": "44ee3845"
-            },
-            "R6": {
-              "text": "99df0940"
-            },
-            "R7": {
-              "text": "c6782f58"
-            }
-          },
-          "acceptance": {
-            "A1": {
-              "text": "29cd7297"
-            },
-            "A2": {
-              "text": "d1c06228"
-            },
-            "A3": {
-              "text": "7430ce2c"
-            },
-            "A4": {
-              "text": "ebb64df7"
-            },
-            "A5": {
-              "text": "87ee773a"
-            }
-          },
-          "constraints": {
-            "C1": {
-              "text": "6a9a4fc0"
-            },
-            "C2": {
-              "text": "ba9b54b7"
-            }
-          },
-          "decisions": {
-            "D1": {
-              "decision": "26e71c81",
-              "reason": "10817e84"
-            },
-            "D2": {
-              "decision": "911ba7c1",
-              "reason": "fffc55dc"
-            },
-            "D3": {
-              "decision": "7dd559ac",
-              "reason": "3e385be8"
-            },
-            "D4": {
-              "decision": "b46d8058",
-              "reason": "b199bdf1"
-            },
-            "D5": {
-              "decision": "32231e3b",
-              "reason": "be38aea8"
-            }
-          }
-        }
-      }
-    }
+    "created": "2026-11-30T06:03:04Z",
+    "updated": "2026-11-30T07:39:35Z"
   },
+  "goals": [
+    {
+      "id": "G5",
+      "name": "Convenient work in the app without an agent"
+    }
+  ],
   "objects": [],
   "calledBy": [],
   "workflows": [],

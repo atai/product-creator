@@ -20,6 +20,9 @@
       "ai_agent",
       "product_owner"
     ],
+    "goals": [
+      "G2"
+    ],
     "requirements": [
       {
         "id": "R1",
@@ -56,6 +59,16 @@
       {
         "id": "R9",
         "text": "The spec lists the external systems in the product section"
+      },
+      {
+        "id": "R10",
+        "text": "update_project merges i18n per language and item (null removes); goals, actors, systems and glossary items are upserted and removed by id (upsert, remove) without sending the whole list",
+        "priority": "must"
+      },
+      {
+        "id": "R11",
+        "text": "A goal has an id (G1…), a name and an optional description; name and description are translatable. A goal written with `text` (the earlier format) is read with the text as its name",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -116,6 +129,22 @@
         ],
         "text": "The human spec lists the systems, translated in ru",
         "verify": "pnpm --filter @pc/core test spec"
+      },
+      {
+        "id": "A8",
+        "covers": [
+          "R10"
+        ],
+        "text": "Adding the ru translation of one system and upserting one actor keep the other translations and actors",
+        "verify": "pnpm --filter @pc/core test model && pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A9",
+        "covers": [
+          "R11"
+        ],
+        "text": "updateProject saves the name and description of goals; a product-creator.yml with goals as text is read with the text as the name",
+        "verify": "pnpm --filter @pc/core test model"
       }
     ],
     "decisions": [
@@ -147,7 +176,9 @@
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-43"
+      "PRODUCTCREATOR-43",
+      "PRODUCTCREATOR-45",
+      "PRODUCTCREATOR-46"
     ],
     "screens": [
       {
@@ -156,143 +187,15 @@
         "path": "/workspace"
       }
     ],
-    "i18n": {
-      "ru": {
-        "name": "Изменение контекста продукта",
-        "description": "Видение, цели, участники, глоссарий и трекер проекта хранятся в product-creator.yml: это первая часть ТЗ.",
-        "requirements": {
-          "R1": {
-            "text": "Видение, цели (G1…), участники, глоссарий и трекер сохраняются в product-creator.yml и не теряются при других изменениях проекта"
-          },
-          "R2": {
-            "text": "Id целей, id участников и термины глоссария уникальны; id участников — из a-z, 0-9, _; URL трекера содержит {id}"
-          },
-          "R3": {
-            "text": "Агент читает контекст через get_project и меняет его через update_project"
-          },
-          "R4": {
-            "text": "Ключи задач у записей становятся ссылками на трекер"
-          },
-          "R5": {
-            "text": "systems в product-creator.yml: id, name, description, emits, consumes; id уникальны и не совпадают с id участников"
-          },
-          "R6": {
-            "text": "События, которые публикует система, считаются опубликованными, а которые она принимает — принятыми, в проверках событий"
-          },
-          "R7": {
-            "text": "Названия и описания систем переводятся, как у участников"
-          },
-          "R8": {
-            "text": "Системы редактируются в форме проекта в Workspace и через MCP get_project / update_project"
-          },
-          "R9": {
-            "text": "ТЗ перечисляет внешние системы в разделе о продукте"
-          }
-        },
-        "acceptance": {
-          "A1": {
-            "text": "updateProject сохраняет, сохраняет при других изменениях и очищает контекст, а неверные id отклоняет"
-          },
-          "A2": {
-            "text": "get_project возвращает то, что записал update_project; неверный id цели отклоняется"
-          },
-          "A3": {
-            "text": "Ключи задач становятся ссылками на трекер (issueUrl с {id}) в ТЗ"
-          },
-          "A4": {
-            "text": "updateProject сохраняет системы и отклоняет повторные id, id участников и неверные имена событий"
-          },
-          "A5": {
-            "text": "Этап потока, который ждёт событие системы, не считается ошибкой"
-          },
-          "A6": {
-            "text": "Агент добавляет систему через update_project и читает её через get_project"
-          },
-          "A7": {
-            "text": "ТЗ для людей перечисляет системы, на ru — в переводе"
-          }
-        },
-        "screens": {
-          "S1": {
-            "title": "Рабочая область с проектом и его компонентами"
-          }
-        },
-        "_source": {
-          "name": "8027a8a9",
-          "description": "f4cf54f1",
-          "requirements": {
-            "R1": {
-              "text": "25273840"
-            },
-            "R2": {
-              "text": "19700ac2"
-            },
-            "R3": {
-              "text": "49cfd5db"
-            },
-            "R4": {
-              "text": "ebb41fe9"
-            },
-            "R5": {
-              "text": "852ce12a"
-            },
-            "R6": {
-              "text": "7765bc50"
-            },
-            "R7": {
-              "text": "fe17d019"
-            },
-            "R8": {
-              "text": "b2a3af7f"
-            },
-            "R9": {
-              "text": "ab8f1e82"
-            }
-          },
-          "acceptance": {
-            "A1": {
-              "text": "ec454ca6"
-            },
-            "A2": {
-              "text": "1ca6ecb3"
-            },
-            "A3": {
-              "text": "6287029c"
-            },
-            "A4": {
-              "text": "cbdd6f34"
-            },
-            "A5": {
-              "text": "021dbdb5"
-            },
-            "A6": {
-              "text": "b3933fdc"
-            },
-            "A7": {
-              "text": "d8c7a6d3"
-            }
-          },
-          "screens": {
-            "S1": {
-              "title": "715e12b8"
-            }
-          },
-          "decisions": {
-            "D1": {
-              "decision": "57a349a0",
-              "reason": "c8227139"
-            }
-          }
-        },
-        "decisions": {
-          "D1": {
-            "decision": "Внешние источники событий — системы в контексте продукта, отдельно от участников",
-            "reason": "Участники — люди и роли; у системы есть события. Найдено при планировании PRODUCTCREATOR-26"
-          }
-        }
-      }
-    }
+    "created": "2026-11-30T05:37:23Z",
+    "updated": "2026-11-30T06:03:04Z"
   },
+  "goals": [
+    {
+      "id": "G2",
+      "name": "One model, two specs"
+    }
+  ],
   "objects": [
     {
       "id": "project",

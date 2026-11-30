@@ -1,6 +1,7 @@
 import { getStorage } from '../../../storage';
 import logger from '../../../logger';
 import { validateModel } from '../../../validation/model';
+import { compareEn } from '../../../utils/sort';
 
 /** GET /api/changes?app=<component id>: planned changes with status, tickets, entries and issue counts (PRODUCTCREATOR-44) */
 export async function GET(request: Request) {
@@ -25,7 +26,7 @@ export async function GET(request: Request) {
           warnings: own.filter((i) => i.severity === 'warning').length,
         };
       })
-      .sort((a, b) => a.change.localeCompare(b.change));
+      .sort((a, b) => compareEn(a.change, b.change));
     return Response.json(changes);
   } catch (error) {
     logger.error('Failed to list changes', { error });

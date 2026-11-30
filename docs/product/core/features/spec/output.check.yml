@@ -1,0 +1,177 @@
+id: spec.output.check
+name: Check that the committed spec is up to date
+bounded_context: spec
+entity: output
+action: check
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: product-creator spec --check compares the spec in the repository with the one generated from the catalog. CI runs it on this repository.
+source_file: spec/freshness.ts
+calls:
+  - spec.bundle.generate
+  - spec.scope.select
+objects:
+  - id: project
+    access: read
+  - id: scope
+    access: read
+  - id: feature
+    access: read
+  - id: business_object
+    access: read
+  - id: workflow
+    access: read
+  - id: stream
+    access: read
+  - id: change
+    access: read
+actors:
+  - ci
+  - developer
+goals:
+  - G1
+  - G2
+tickets:
+  - PRODUCTCREATOR-38
+code_refs:
+  - component: desktop
+    file: main/cli.ts
+    role: CLI
+  - component: core
+    file: ../../../.github/workflows/ci.yml
+    role: CI step
+  - component: core
+    file: ../../../package.json
+    role: spec:check script
+requirements:
+  - id: R1
+    text: '--check generates the whole spec and every scope in <output>/scopes in memory. It writes nothing, captures no screenshots and runs no project commands'
+    priority: must
+  - id: R2
+    text: 'Exit code 0: up to date; 1: out of date or never written; 2: usage or project error. With --strict errors of the model also give 1. --check with --language, --scope or a filter is a usage error'
+    priority: must
+  - id: R3
+    text: Every missing, different and extra generated file is listed, a different one with its first different line, and the command that updates the spec is shown. Extra are only files the generator owns; other files in the folder are ignored
+    priority: must
+  - id: R4
+    text: A saved scope is compared by its current definition, a filter by the scope in its manifest. A folder of a deleted scope is out of date; a manifest that cannot be read is named, never skipped
+    priority: must
+  - id: R5
+    text: Line endings do not matter. Image content is not compared, but whether an image exists and the results in screens.json are, because the spec shows them
+    priority: must
+  - id: R6
+    text: 'The same catalog gives the same bytes on any computer: the sort order is always en, whatever the system language, and there are no absolute paths or times of generation in the output'
+    priority: must
+  - id: R7
+    text: CI of this repository runs pnpm spec:check after the catalog lint, and the committed docs/spec is up to date
+    priority: must
+acceptance:
+  - id: A1
+    covers:
+      - R1
+      - R3
+      - R4
+      - R5
+    text: Missing, different, extra, foreign, CRLF and image files, a missing image, a changed or deleted scope, a filter and a broken manifest give the listed results, and the output folder stays as it was
+    verify: pnpm --filter @pc/core test specFreshness
+  - id: A2
+    covers:
+      - R2
+    text: Every exit code and forbidden combination of flags is as required, and a capture command in the project is never run
+    verify: pnpm --filter desktop test cli
+  - id: A3
+    covers:
+      - R6
+    text: Processes with LC_ALL=en_US.UTF-8 and LC_ALL=cs_CZ.UTF-8, in different folders, give byte-identical files for this repository, and no file has an absolute path
+    verify: pnpm --filter @pc/core test specFreshness
+  - id: A4
+    covers:
+      - R7
+    text: pnpm spec:check passes on this repository, and a test finds its step after catalog:lint in ci.yml
+    verify: pnpm desktop:build && pnpm spec:check && pnpm --filter @pc/core test specFreshness
+decisions:
+  - id: D1
+    decision: The sort order is fixed to en
+    reason: A clone generated with cs_CZ differed from the same clone with en_US in 9 files, because localeCompare follows the system; the check would fail for no reason
+    date: '2026-11-30'
+    status: accepted
+  - id: D2
+    decision: docs/spec is regenerated in this change and once more after implement_change
+    reason: On 2026-11-30 the committed spec had 67 outdated and 6 missing files. Implementing a change also changes the catalog, so the spec is regenerated again before the commit
+    date: '2026-11-30'
+    status: accepted
+created: '2026-11-30T12:16:04Z'
+updated: '2026-11-30T12:16:04Z'
+i18n:
+  ru:
+    name: Проверка актуальности записанного ТЗ
+    description: product-creator spec --check сравнивает ТЗ в репозитории с тем, что получается из каталога. CI запускает эту проверку для этого репозитория.
+    requirements:
+      R1:
+        text: '--check собирает в памяти полное ТЗ и каждый скоуп из <output>/scopes. При этом ничего не записывает, не делает снимков и не запускает команд проекта'
+      R2:
+        text: Код 0 — ТЗ актуально, 1 — устарело или ни разу не записано, 2 — ошибка вызова или проекта. С --strict ошибки модели тоже дают 1. --check вместе с --language, --scope или фильтром — ошибка вызова
+      R3:
+        text: Перечислены все отсутствующие, изменённые и лишние файлы генератора, у изменённых показана первая отличающаяся строка; указана команда, которая обновит ТЗ. Лишними считаются только файлы генератора, остальные файлы в папке не учитываются
+      R4:
+        text: Сохранённый скоуп сравнивается по его текущему описанию, фильтр — по полю scope в его манифесте. Папка удалённого скоупа считается устаревшей; манифест, который не читается, назван и не пропускается
+      R5:
+        text: Окончания строк не важны. Содержимое изображений не сравнивается, но важны наличие изображения и результаты в screens.json, потому что их показывает ТЗ
+      R6:
+        text: 'Один и тот же каталог даёт одинаковые байты на любом компьютере: порядок сортировки всегда en, независимо от языка системы, в выводе нет абсолютных путей и времени сборки'
+      R7:
+        text: CI этого репозитория запускает pnpm spec:check после проверки каталога, а закоммиченный docs/spec актуален
+    acceptance:
+      A1:
+        text: Отсутствующие, изменённые, лишние и чужие файлы, файлы с CRLF, изображения, отсутствующее изображение, изменённый и удалённый скоупы, фильтр и повреждённый манифест дают указанные результаты, а папка вывода не меняется
+      A2:
+        text: Все коды завершения и запрещённые сочетания флагов соответствуют требованиям, команда снимков в проекте ни разу не запускается
+      A3:
+        text: Процессы с LC_ALL=en_US.UTF-8 и LC_ALL=cs_CZ.UTF-8 в разных папках дают для этого репозитория побайтно одинаковые файлы, абсолютных путей в файлах нет
+      A4:
+        text: pnpm spec:check проходит для этого репозитория, а тест находит этот шаг после catalog:lint в ci.yml
+    decisions:
+      D1:
+        decision: Порядок сортировки всегда en
+        reason: ТЗ, собранное с cs_CZ, отличалось от собранного с en_US в 9 файлах, потому что localeCompare зависит от системы; проверка падала бы без причины
+      D2:
+        decision: docs/spec пересобирается в этом change и ещё раз после implement_change
+        reason: 30.11.2026 в закоммиченном ТЗ было 67 устаревших файлов, ещё 6 не хватало. Реализация change тоже меняет каталог, поэтому перед коммитом ТЗ пересобирается ещё раз
+    _source:
+      name: 7650be52
+      description: 7e7995f8
+      requirements:
+        R1:
+          text: 312de6fe
+        R2:
+          text: a295c70e
+        R3:
+          text: 228ba7bc
+        R4:
+          text: b87dcadd
+        R5:
+          text: c7357f8b
+        R6:
+          text: f7934d9e
+        R7:
+          text: c3aa2cd2
+      acceptance:
+        A1:
+          text: 7e73e096
+        A2:
+          text: af37d08a
+        A3:
+          text: c5041f2f
+        A4:
+          text: e80074f8
+      decisions:
+        D1:
+          decision: 27e1fceb
+          reason: 4f8c0ae5
+        D2:
+          decision: 66929a49
+          reason: b0976269

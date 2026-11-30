@@ -36,6 +36,9 @@
       "product_owner",
       "ai_agent"
     ],
+    "goals": [
+      "G2"
+    ],
     "requirements": [
       {
         "id": "R1",
@@ -85,67 +88,15 @@
     "tickets": [
       "PRODUCTCREATOR-37"
     ],
-    "i18n": {
-      "ru": {
-        "name": "Перевод содержимого каталога",
-        "description": "Тексты фич, бизнес-объектов, процессов и контекста продукта на других языках проекта, в i18n.<язык> того же файла.",
-        "requirements": {
-          "R1": {
-            "text": "Проект перечисляет свои языки; первый — основной, он хранится в обычных полях"
-          },
-          "R2": {
-            "text": "Переводимые поля объявлены в схемах (x-translatable); элементы списков адресуются по id"
-          },
-          "R3": {
-            "text": "Перевод помнит основной текст, с которого сделан; изменение основного текста делает перевод устаревшим"
-          },
-          "R4": {
-            "text": "Проверки сообщают об устаревших переводах, переводах удалённых элементов и неизвестных языках"
-          }
-        },
-        "acceptance": {
-          "A1": {
-            "text": "Языки сохраняются в product-creator.yml; переводимые пути берутся из схем"
-          },
-          "A2": {
-            "text": "Изменённый основной текст делает перевод устаревшим; удалённые элементы и неизвестные языки обнаруживаются"
-          },
-          "A3": {
-            "text": "Агент задаёт языки, пишет перевод и читает ТЗ на этом языке"
-          }
-        },
-        "_source": {
-          "name": "e414141c",
-          "description": "3843cbe7",
-          "requirements": {
-            "R1": {
-              "text": "eda28263"
-            },
-            "R2": {
-              "text": "90f8729f"
-            },
-            "R3": {
-              "text": "d83fe91f"
-            },
-            "R4": {
-              "text": "780fb5a1"
-            }
-          },
-          "acceptance": {
-            "A1": {
-              "text": "92b46a57"
-            },
-            "A2": {
-              "text": "4d346100"
-            },
-            "A3": {
-              "text": "39536edc"
-            }
-          }
-        }
-      }
-    }
+    "created": "2026-11-30T06:03:04Z",
+    "updated": "2026-11-30T06:03:04Z"
   },
+  "goals": [
+    {
+      "id": "G2",
+      "name": "One model, two specs"
+    }
+  ],
   "objects": [
     {
       "id": "feature",
@@ -210,6 +161,11 @@
           "name": "code_refs",
           "type": "feature.code_ref[]",
           "description": "component, file, symbol, role"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
         },
         {
           "name": "tickets",
@@ -323,6 +279,11 @@
         {
           "name": "stages",
           "type": "stream.stage[]"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
         },
         {
           "name": "tickets",

@@ -1,0 +1,659 @@
+{
+  "kind": "feature",
+  "component": "core",
+  "feature": {
+    "id": "spec.scope.select",
+    "name": "Select the scope of a spec",
+    "bounded_context": "spec",
+    "entity": "scope",
+    "action": "select",
+    "lifecycle": "implemented",
+    "description": "A spec or a document can cover part of the product: components, tickets (a release), lifecycles or chosen features. One selection works for the command line, the Doc page, MCP and documents.",
+    "calls": [
+      "validation.model.validate"
+    ],
+    "source_file": "spec/scope.ts",
+    "objects": [
+      {
+        "id": "scope",
+        "access": "write"
+      },
+      {
+        "id": "project",
+        "access": "write"
+      },
+      {
+        "id": "feature",
+        "access": "read"
+      },
+      {
+        "id": "business_object",
+        "access": "read"
+      },
+      {
+        "id": "workflow",
+        "access": "read"
+      },
+      {
+        "id": "stream",
+        "access": "read"
+      },
+      {
+        "id": "change",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "product_owner",
+      "developer",
+      "ai_agent"
+    ],
+    "goals": [
+      "G2",
+      "G4"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Filters are components, tickets, lifecycles and features; a value matches any item of its filter, and all filters must match. Features, business objects, workflows and streams are selected by their own data, with a features filter only features. A ticket also selects an entry that a live change of this ticket proposes",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "An unknown component, feature or lifecycle is refused and named. A ticket or lifecycle without matches is a warning. When nothing is selected, it is an error and nothing is written",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "The context of the selected entries is included: the objects features use, with their value objects at any depth; the workflows and streams they are in, whole, with the parts outside the scope shown by name and marked; and only the goals, actors and systems that are used. Description, vision and glossary stay. Context does not pull in more features",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "The section \"Outside this scope\" lists, by id and name, the features outside that the selected ones call or are called by; they are not described. There are no links to missing parts",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "Issues, counts and readiness cover the selected entries and their context; problems elsewhere do not matter. Pending changes show only their entries in the scope and how many others were left out",
+        "priority": "must"
+      },
+      {
+        "id": "R6",
+        "text": "The spec for people says on top, and the agent manifest in scope, which part it is and that it is not the whole product",
+        "priority": "must"
+      },
+      {
+        "id": "R7",
+        "text": "Saved scopes are kept in spec.scopes of product-creator.yml and edited in the project form, on the Doc page (save a filter as a scope) and with update_project. Ids are unique; a scope a document uses cannot be deleted, and the message names the documents",
+        "priority": "must"
+      },
+      {
+        "id": "R8",
+        "text": "product-creator spec takes --scope <id>, or --component, --tickets, --lifecycle and --feature (comma-separated lists); --scope together with a filter is a usage error. A scope is written to <output>/scopes/<id>, a filter to <output>/scopes/_<name>, where the name is readable, safe on every system and the same for the same filter in any order. Images work from there; a scoped spec uses the images there are and captures none. Writing a scope changes nothing else, and writing the whole spec keeps the scopes",
+        "priority": "must"
+      },
+      {
+        "id": "R9",
+        "text": "On the Doc page a person picks the whole product, a saved scope or a filter; the page and Write files use the choice",
+        "priority": "must"
+      },
+      {
+        "id": "R10",
+        "text": "MCP get_spec takes a saved scope or the same filters for the manifest, a chunk and the view for people; a chunk outside the scope is an error that names the scope",
+        "priority": "must"
+      },
+      {
+        "id": "R11",
+        "text": "Without a scope the output stays as it is (in the en sort order)",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2"
+        ],
+        "text": "Each filter and combinations select the expected entries, also those a live change of the ticket proposes; unknown values, values without matches and an empty result give the listed errors and warnings",
+        "verify": "pnpm --filter @pc/core test specScope"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R3",
+          "R4",
+          "R5",
+          "R6"
+        ],
+        "text": "The spec of one component has its nested value objects, a shared workflow with marked outside steps, the outside features by name, no dead links, only the issues and change entries of the scope, and says it is a part, in en and ru and in the manifest",
+        "verify": "pnpm --filter @pc/core test specScope"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R7"
+        ],
+        "text": "Saved scopes are kept by updateProject and update_project and survive other edits; duplicate ids are refused; deleting a scope that a document uses names the document",
+        "verify": "pnpm --filter @pc/core test specScope model && pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R8"
+        ],
+        "text": "The command line writes a saved scope and a filter to their folders with working image paths and no capture; the same filter in another order gives the same folder; the whole spec and the scopes do not change each other; --scope with a filter exits with 2",
+        "verify": "pnpm --filter desktop test cli"
+      },
+      {
+        "id": "A5",
+        "covers": [
+          "R7",
+          "R9"
+        ],
+        "text": "On the Doc page a filter by a ticket is shown, saved as a scope and, after a restart, picked and written",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs scope"
+      },
+      {
+        "id": "A6",
+        "covers": [
+          "R10"
+        ],
+        "text": "get_spec gives the manifest, a chunk and the view for people of a saved scope and of a filter; a chunk outside it is an error with its name",
+        "verify": "pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A7",
+        "covers": [
+          "R11"
+        ],
+        "text": "Without a scope all files of a fixture are byte-identical to the stored ones made before this change",
+        "verify": "pnpm --filter @pc/core test specScope"
+      }
+    ],
+    "decisions": [
+      {
+        "id": "D1",
+        "decision": "Context is included, dependencies are only named",
+        "reason": "A part must be readable without the rest, but following every call would bring back nearly the whole product",
+        "date": "2026-11-30",
+        "status": "accepted"
+      },
+      {
+        "id": "D2",
+        "decision": "Scoped specs are in <output>/scopes",
+        "reason": "The whole spec stays where links and tools expect it, and its writing must not remove the parts",
+        "date": "2026-11-30",
+        "status": "accepted"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "core",
+        "file": "spec/build.ts",
+        "role": "spec model of a scope"
+      },
+      {
+        "component": "core",
+        "file": "project/model.ts",
+        "role": "saved scopes"
+      },
+      {
+        "component": "core",
+        "file": "http/routes/spec/route.ts",
+        "role": "API"
+      },
+      {
+        "component": "desktop",
+        "file": "main/cli.ts",
+        "role": "CLI"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/pages/doc.tsx",
+        "role": "UI"
+      },
+      {
+        "component": "mcp",
+        "file": "tools.ts",
+        "role": "MCP get_spec, update_project"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-38",
+      "PRODUCTCREATOR-19"
+    ],
+    "created": "2026-11-30T12:16:04Z",
+    "updated": "2026-11-30T12:16:04Z"
+  },
+  "goals": [
+    {
+      "id": "G2",
+      "name": "One model, two specs"
+    },
+    {
+      "id": "G4",
+      "name": "Agents change the catalog safely"
+    }
+  ],
+  "objects": [
+    {
+      "id": "scope",
+      "access": "write",
+      "name": "Scope",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "a-z, 0-9, -"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "Translatable"
+        },
+        {
+          "name": "components",
+          "type": "string[]",
+          "description": "Component slugs"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]",
+          "description": "Ticket keys"
+        },
+        {
+          "name": "lifecycles",
+          "type": "string[]",
+          "description": "draft, approved, implemented, deprecated"
+        },
+        {
+          "name": "features",
+          "type": "string[]",
+          "description": "Feature ids"
+        }
+      ]
+    },
+    {
+      "id": "project",
+      "access": "write",
+      "name": "Project",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "description": "Stable id, never changes"
+        },
+        {
+          "name": "slug",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "catalogRoot",
+          "type": "string",
+          "description": "Folder of the component catalogs, e.g. docs/product"
+        },
+        {
+          "name": "components",
+          "type": "component[]"
+        },
+        {
+          "name": "vision",
+          "type": "text?"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "G1… with text"
+        },
+        {
+          "name": "actors",
+          "type": "project.actor[]",
+          "description": "id, name, description"
+        },
+        {
+          "name": "glossary",
+          "type": "project.glossary_term[]"
+        },
+        {
+          "name": "systems",
+          "type": "project.system[]"
+        },
+        {
+          "name": "tracker",
+          "type": "json?",
+          "description": "issueUrl with {id}"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        }
+      ]
+    },
+    {
+      "id": "feature",
+      "access": "read",
+      "name": "Feature",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "<bounded_context>.<entity>.<action>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "calls",
+          "type": "feature[]"
+        },
+        {
+          "name": "objects",
+          "type": "feature.object_ref[]",
+          "description": "With access read | write"
+        },
+        {
+          "name": "source_file",
+          "type": "string?"
+        },
+        {
+          "name": "actors",
+          "type": "string[]"
+        },
+        {
+          "name": "requirements",
+          "type": "feature.requirement[]"
+        },
+        {
+          "name": "acceptance",
+          "type": "feature.acceptance[]"
+        },
+        {
+          "name": "constraints",
+          "type": "feature.constraint[]"
+        },
+        {
+          "name": "decisions",
+          "type": "feature.decision[]"
+        },
+        {
+          "name": "open_questions",
+          "type": "feature.question[]"
+        },
+        {
+          "name": "code_refs",
+          "type": "feature.code_ref[]",
+          "description": "component, file, symbol, role"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "screens",
+          "type": "feature.screen[]",
+          "description": "screenshots for the spec"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    },
+    {
+      "id": "business_object",
+      "access": "read",
+      "name": "Business object",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "fields",
+          "type": "business_object.field[]",
+          "description": "name, type, description"
+        },
+        {
+          "name": "tables",
+          "type": "json?",
+          "description": "Physical tables (from Prisma)"
+        },
+        {
+          "name": "kind",
+          "type": "enum<entity|value|computed>?",
+          "description": "default entity"
+        },
+        {
+          "name": "computedBy",
+          "type": "feature[]",
+          "description": "features that produce a computed object"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "access": "read",
+      "name": "Workflow",
+      "fields": [
+        {
+          "name": "workflow",
+          "type": "string",
+          "description": "<context>.<name>"
+        },
+        {
+          "name": "name",
+          "type": "string?"
+        },
+        {
+          "name": "steps",
+          "type": "feature[]"
+        },
+        {
+          "name": "compensations",
+          "type": "json?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    },
+    {
+      "id": "stream",
+      "access": "read",
+      "name": "Stream",
+      "fields": [
+        {
+          "name": "stream",
+          "type": "string",
+          "description": "<context>.<name>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "goal",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "owner",
+          "type": "string?"
+        },
+        {
+          "name": "kpis",
+          "type": "stream.kpi[]"
+        },
+        {
+          "name": "stages",
+          "type": "stream.stage[]"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "access": "read",
+      "name": "Change",
+      "fields": [
+        {
+          "name": "change",
+          "type": "string",
+          "description": "id, e.g. the ticket key"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|removed>"
+        },
+        {
+          "name": "owner",
+          "type": "string?"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "entries",
+          "type": "change.entry[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    }
+  ],
+  "calledBy": [
+    "spec.output.check",
+    "spec.profile.resolve"
+  ],
+  "workflows": [],
+  "issues": []
+}

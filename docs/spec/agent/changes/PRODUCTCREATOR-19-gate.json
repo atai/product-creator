@@ -1,0 +1,516 @@
+{
+  "kind": "change",
+  "component": "core",
+  "change": {
+    "change": "PRODUCTCREATOR-19-gate",
+    "name": "Go and no-go limits for work packages and their parts",
+    "lifecycle": "draft",
+    "description": "Second of three changes, after PRODUCTCREATOR-19-complete. Before the approval the planner adds spec.bundle.generate (R7, R8, D2: card and change chunks use these limits; only block fails the budget test), now in PRODUCTCREATOR-19. Update the guides.",
+    "tickets": [
+      "PRODUCTCREATOR-19",
+      "PRODUCTCREATOR-38"
+    ],
+    "created": "2026-11-30T11:03:35Z",
+    "updated": "2026-11-30T11:03:35Z"
+  },
+  "entries": [
+    {
+      "kind": "feature",
+      "id": "spec.size.check",
+      "op": "new",
+      "component": "core",
+      "name": "Check sizes and decide go or no-go",
+      "lifecycle": "draft",
+      "requirements": {
+        "added": [
+          {
+            "id": "R1",
+            "priority": "must",
+            "text": "Sizes are UTF-8 bytes of compact JSON. Measured are the package; each planned entry (feature, business object, workflow, stream), whole, without translations and storage dates; each item with an id or a name inside it (requirement, criterion, decision, stage, field, …); and the number of criteria to verify. Nothing is cut to fit"
+          },
+          {
+            "id": "R2",
+            "priority": "must",
+            "text": "Each limit has warn and block. Up to warn is go, above it warn, above block no-go; the worst part decides. Defaults, warn / block: package 30000 / 200000; feature and stream 8000 / 40000; business object and workflow 4000 / 20000; item 800 / 4000; criteria 30 / 200"
+          },
+          {
+            "id": "R3",
+            "priority": "must",
+            "text": "The report has the verdict and every part over a limit: what it is, its size, the limit and what to split. package_incomplete is always no-go"
+          },
+          {
+            "id": "R4",
+            "priority": "must",
+            "text": "With no-go nothing hands over the work: the prompt implement is an error, and get_work_package, /api/work-package and the chunk of the change in the spec have only the report, for a change and for a feature. There is no override"
+          },
+          {
+            "id": "R5",
+            "priority": "must",
+            "text": "validate_plan and apply_plan with a change return the report of the whole planned change, equal to the one after the write; no-go does not block writing a draft. The change page shows the report next to Approve, and no-go there says that the work cannot be handed over"
+          },
+          {
+            "id": "R6",
+            "priority": "must",
+            "text": "limits in product-creator.yml overrides any value and the rest keep the defaults; they are edited in the project form. Values are positive integers with warn not above block. An invalid value is no-go and is named; the default is not used in its place. A change applies at once. get_project shows the limits in use and which are overridden; MCP cannot change them"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      },
+      "acceptance": {
+        "added": [
+          {
+            "id": "A1",
+            "covers": [
+              "R1",
+              "R2",
+              "R3"
+            ],
+            "text": "For every limit, kind and nested item, sizes at warn and block and one above give the right verdict and report, also in Cyrillic; one part above block, or an incomplete package, is no-go",
+            "verify": "pnpm --filter @pc/core test limits"
+          },
+          {
+            "id": "A2",
+            "covers": [
+              "R4"
+            ],
+            "text": "At no-go no way to get the work of a change or a feature returns plan content; after the limit is raised in the file or the part made smaller, each works without a restart",
+            "verify": "pnpm --filter @pc/core test limits && pnpm --filter @pc/mcp test server"
+          },
+          {
+            "id": "A3",
+            "covers": [
+              "R5"
+            ],
+            "text": "The reports of validate_plan, apply_plan and the written change are equal, also for a small plan into a large change; a no-go draft is written; the page shows warn and no-go next to Approve",
+            "verify": "pnpm --filter @pc/mcp test server && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs limits"
+          },
+          {
+            "id": "A4",
+            "covers": [
+              "R6"
+            ],
+            "text": "Partial overrides, every kind of invalid value and other project edits work as required; the form saves a limit, get_project shows it, update_project refuses limits",
+            "verify": "pnpm --filter @pc/core test limits model && pnpm --filter @pc/mcp test server && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs limits"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      },
+      "decisions": {
+        "added": [
+          {
+            "id": "D1",
+            "decision": "The block limits are wide and only people change them",
+            "reason": "Largest now: feature 7.6 KB, item 0.6 KB, package 90 KB, 47 criteria. A gate an agent can open is not a gate",
+            "date": "2026-11-30",
+            "status": "accepted"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      },
+      "fields": {
+        "added": [
+          {
+            "field": "bounded_context",
+            "text": "spec"
+          },
+          {
+            "field": "entity",
+            "text": "size"
+          },
+          {
+            "field": "action",
+            "text": "check"
+          },
+          {
+            "field": "owner",
+            "text": "atai"
+          },
+          {
+            "field": "lifecycle",
+            "text": "draft"
+          },
+          {
+            "field": "id",
+            "text": "spec.size.check"
+          },
+          {
+            "field": "name",
+            "text": "Check sizes and decide go or no-go"
+          },
+          {
+            "field": "description",
+            "text": "Measures a work package and its parts. The verdict is go, warn or no-go; with no-go the work cannot be handed over."
+          },
+          {
+            "field": "source_file",
+            "text": "spec/limits.ts"
+          },
+          {
+            "field": "calls",
+            "key": "spec.work_package.build"
+          },
+          {
+            "field": "actors",
+            "key": "product_owner"
+          },
+          {
+            "field": "actors",
+            "key": "ai_agent"
+          },
+          {
+            "field": "goals",
+            "key": "G1"
+          },
+          {
+            "field": "goals",
+            "key": "G4"
+          },
+          {
+            "field": "objects",
+            "key": "size_report",
+            "text": "{\"id\":\"size_report\",\"access\":\"read\"}"
+          },
+          {
+            "field": "objects",
+            "key": "project",
+            "text": "{\"id\":\"project\",\"access\":\"write\"}"
+          },
+          {
+            "field": "objects",
+            "key": "work_package",
+            "text": "{\"id\":\"work_package\",\"access\":\"read\"}"
+          },
+          {
+            "field": "objects",
+            "key": "change",
+            "text": "{\"id\":\"change\",\"access\":\"read\"}"
+          },
+          {
+            "field": "code_refs",
+            "text": "[{\"component\":\"core\",\"file\":\"project/model.ts\",\"role\":\"settings\"},{\"component\":\"mcp\",\"file\":\"tools.ts\",\"role\":\"MCP\"},{\"component\":\"mcp\",\"file\":\"skill.ts\",\"role…"
+          },
+          {
+            "field": "tickets",
+            "key": "PRODUCTCREATOR-19"
+          },
+          {
+            "field": "tickets",
+            "key": "PRODUCTCREATOR-38"
+          }
+        ],
+        "removed": [],
+        "changed": []
+      }
+    },
+    {
+      "kind": "business_object",
+      "id": "project.limits",
+      "op": "new",
+      "component": "core",
+      "name": "Size limits",
+      "lifecycle": "draft",
+      "fields": {
+        "added": [
+          {
+            "field": "id",
+            "text": "project.limits"
+          },
+          {
+            "field": "name",
+            "text": "Size limits"
+          },
+          {
+            "field": "kind",
+            "text": "value"
+          },
+          {
+            "field": "owner",
+            "text": "atai"
+          },
+          {
+            "field": "lifecycle",
+            "text": "draft"
+          },
+          {
+            "field": "description",
+            "text": "Limits of work packages and their parts, each with warn and block; a missing one has its default"
+          },
+          {
+            "field": "active",
+            "text": "true"
+          },
+          {
+            "field": "tickets",
+            "key": "PRODUCTCREATOR-19"
+          },
+          {
+            "field": "tickets",
+            "key": "PRODUCTCREATOR-38"
+          },
+          {
+            "field": "fields",
+            "key": "package",
+            "text": "json? — Package"
+          },
+          {
+            "field": "fields",
+            "key": "feature",
+            "text": "json? — Feature"
+          },
+          {
+            "field": "fields",
+            "key": "business_object",
+            "text": "json? — Business object"
+          },
+          {
+            "field": "fields",
+            "key": "workflow",
+            "text": "json? — Workflow"
+          },
+          {
+            "field": "fields",
+            "key": "stream",
+            "text": "json? — Stream"
+          },
+          {
+            "field": "fields",
+            "key": "item",
+            "text": "json? — Item"
+          },
+          {
+            "field": "fields",
+            "key": "criteria",
+            "text": "json? — Number of criteria"
+          }
+        ],
+        "removed": [],
+        "changed": []
+      }
+    },
+    {
+      "kind": "business_object",
+      "id": "size_report",
+      "op": "new",
+      "component": "core",
+      "name": "Size report",
+      "lifecycle": "draft",
+      "fields": {
+        "added": [
+          {
+            "field": "id",
+            "text": "size_report"
+          },
+          {
+            "field": "name",
+            "text": "Size report"
+          },
+          {
+            "field": "kind",
+            "text": "computed"
+          },
+          {
+            "field": "owner",
+            "text": "atai"
+          },
+          {
+            "field": "lifecycle",
+            "text": "draft"
+          },
+          {
+            "field": "description",
+            "text": "Sizes of a planned change or feature against the limits"
+          },
+          {
+            "field": "active",
+            "text": "true"
+          },
+          {
+            "field": "tickets",
+            "key": "PRODUCTCREATOR-19"
+          },
+          {
+            "field": "tickets",
+            "key": "PRODUCTCREATOR-38"
+          },
+          {
+            "field": "fields",
+            "key": "verdict",
+            "text": "string — go, warn or no-go"
+          },
+          {
+            "field": "fields",
+            "key": "parts",
+            "text": "json — Parts over a limit with size, limit and advice"
+          },
+          {
+            "field": "fields",
+            "key": "bytes",
+            "text": "int — Size of the package"
+          },
+          {
+            "field": "computedBy",
+            "key": "spec.size.check"
+          }
+        ],
+        "removed": [],
+        "changed": []
+      }
+    },
+    {
+      "kind": "business_object",
+      "id": "project",
+      "op": "upsert",
+      "component": "core",
+      "name": "Project",
+      "lifecycle": "implemented",
+      "fields": {
+        "added": [
+          {
+            "field": "fields",
+            "key": "limits",
+            "text": "project.limits? — Size limits of work packages and their parts"
+          },
+          {
+            "field": "tickets",
+            "key": "PRODUCTCREATOR-19"
+          },
+          {
+            "field": "tickets",
+            "key": "PRODUCTCREATOR-38"
+          }
+        ],
+        "removed": [],
+        "changed": []
+      }
+    }
+  ],
+  "context": {
+    "goals": [
+      {
+        "id": "G1",
+        "name": "Errors visible early"
+      },
+      {
+        "id": "G4",
+        "name": "Agents change the catalog safely"
+      }
+    ],
+    "objects": [
+      {
+        "id": "size_report",
+        "name": "Size report",
+        "access": [
+          "read"
+        ]
+      },
+      {
+        "id": "project",
+        "name": "Project",
+        "access": [
+          "write"
+        ]
+      },
+      {
+        "id": "work_package",
+        "name": "Work package",
+        "access": [
+          "read"
+        ]
+      },
+      {
+        "id": "change",
+        "name": "Change",
+        "access": [
+          "read"
+        ]
+      }
+    ],
+    "calls": [
+      {
+        "id": "spec.work_package.build",
+        "name": "Build the work package of a change or a feature"
+      }
+    ],
+    "code": [
+      {
+        "component": "core",
+        "file": "spec/limits.ts",
+        "path": "packages/core/src/spec/limits.ts",
+        "role": "source_file"
+      },
+      {
+        "component": "core",
+        "file": "project/model.ts",
+        "path": "packages/core/src/project/model.ts",
+        "role": "settings"
+      },
+      {
+        "component": "mcp",
+        "file": "tools.ts",
+        "path": "packages/mcp/src/tools.ts",
+        "role": "MCP"
+      },
+      {
+        "component": "mcp",
+        "file": "skill.ts",
+        "path": "packages/mcp/src/skill.ts",
+        "role": "prompt implement"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/pages/changes-id.tsx",
+        "path": "apps/desktop/src/renderer/src/pages/changes-id.tsx",
+        "role": "UI"
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "entry": "spec.size.check",
+      "id": "A1",
+      "text": "For every limit, kind and nested item, sizes at warn and block and one above give the right verdict and report, also in Cyrillic; one part above block, or an incomplete package, is no-go",
+      "verify": "pnpm --filter @pc/core test limits"
+    },
+    {
+      "entry": "spec.size.check",
+      "id": "A2",
+      "text": "At no-go no way to get the work of a change or a feature returns plan content; after the limit is raised in the file or the part made smaller, each works without a restart",
+      "verify": "pnpm --filter @pc/core test limits && pnpm --filter @pc/mcp test server"
+    },
+    {
+      "entry": "spec.size.check",
+      "id": "A3",
+      "text": "The reports of validate_plan, apply_plan and the written change are equal, also for a small plan into a large change; a no-go draft is written; the page shows warn and no-go next to Approve",
+      "verify": "pnpm --filter @pc/mcp test server && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs limits"
+    },
+    {
+      "entry": "spec.size.check",
+      "id": "A4",
+      "text": "Partial overrides, every kind of invalid value and other project edits work as required; the form saves a limit, get_project shows it, update_project refuses limits",
+      "verify": "pnpm --filter @pc/core test limits model && pnpm --filter @pc/mcp test server && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs limits"
+    }
+  ],
+  "readSeparately": [
+    {
+      "kind": "business_object",
+      "id": "size_report"
+    },
+    {
+      "kind": "business_object",
+      "id": "project"
+    },
+    {
+      "kind": "business_object",
+      "id": "work_package"
+    },
+    {
+      "kind": "business_object",
+      "id": "change"
+    }
+  ],
+  "stale": [],
+  "issues": []
+}

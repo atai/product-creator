@@ -1,0 +1,22 @@
+{
+  "kind": "business_object",
+  "component": "api",
+  "object": {
+    "id": "order_total",
+    "name": "Order total",
+    "owner": "team-x",
+    "lifecycle": "implemented",
+    "kind": "computed",
+    "computedBy": [
+      "shop.order.create"
+    ],
+    "fields": [
+      {
+        "name": "sum",
+        "type": "decimal"
+      }
+    ]
+  },
+  "usedBy": [],
+  "issues": []
+}

@@ -1,0 +1,78 @@
+id: document.diagrams
+name: Diagram print settings
+kind: value
+owner: atai
+lifecycle: draft
+description: Which diagrams a document has and what they are printed on. Letter documents use Letter, Tabloid, ANSI C and ANSI D instead of A4, A3, A2 and A1
+active: true
+tables: []
+tickets:
+  - PRODUCTCREATOR-19
+fields:
+  - name: overview
+    type: string
+    description: scopes, goals, both or none
+  - name: details
+    type: string[]
+    description: 'Kinds of detail diagrams: stream, workflow, links, data'
+  - name: place
+    type: string
+    description: appendix or inline (in the text where it can be read, otherwise in the appendix)
+  - name: overviewSheet
+    type: string
+    description: auto or one size from A4 to A1
+  - name: detailSheet
+    type: string
+    description: auto or one size from A4 to A1
+  - name: orientation
+    type: string
+    description: auto, landscape or portrait
+  - name: maxSheet
+    type: string
+    description: Largest size auto may choose, default A1
+  - name: files
+    type: string
+    description: 'one PDF, or by_size: a PDF per page size'
+created: '2026-11-30T12:16:04Z'
+updated: '2026-11-30T12:16:04Z'
+i18n:
+  ru:
+    name: Настройки печати схем
+    description: Какие схемы есть в документе и на чём они печатаются. Для документов Letter вместо A4, A3, A2 и A1 используются Letter, Tabloid, ANSI C и ANSI D
+    fields:
+      overview:
+        description: scopes, goals, both или none
+      details:
+        description: 'Виды подробных схем: stream, workflow, links, data'
+      place:
+        description: appendix или inline (в тексте, если схему там можно прочитать, иначе в приложении)
+      overviewSheet:
+        description: auto или один формат от A4 до A1
+      detailSheet:
+        description: auto или один формат от A4 до A1
+      orientation:
+        description: auto, landscape или portrait
+      maxSheet:
+        description: Наибольший формат для auto, по умолчанию A1
+      files:
+        description: one — один PDF, by_size — отдельный PDF на каждый формат страниц
+    _source:
+      name: 999da3e3
+      description: 42524af4
+      fields:
+        overview:
+          description: 5a35838d
+        details:
+          description: e831c7f6
+        place:
+          description: b24edfb0
+        overviewSheet:
+          description: 483a1447
+        detailSheet:
+          description: 483a1447
+        orientation:
+          description: c107a382
+        maxSheet:
+          description: d9eda0a6
+        files:
+          description: 2305bd2b

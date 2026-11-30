@@ -1,0 +1,301 @@
+{
+  "kind": "feature",
+  "component": "core",
+  "feature": {
+    "id": "spec.work_package.build",
+    "name": "Build the work package of a change or a feature",
+    "bounded_context": "spec",
+    "entity": "work_package",
+    "action": "build",
+    "lifecycle": "implemented",
+    "description": "One call gives an agent the work of a change (or of a feature): what is new or changed, the context it touches and the checklist of acceptance criteria with their verify commands.",
+    "source_file": "spec/work.ts",
+    "objects": [
+      {
+        "id": "feature",
+        "access": "read"
+      },
+      {
+        "id": "business_object",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "ai_agent"
+    ],
+    "goals": [
+      "G4",
+      "G2"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "The package of a change holds, per entry, only what the change adds, changes or removes: requirements and acceptance (with verify), other fields with the old and the new value; never the full versions",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "The package resolves what the work touches: business objects with their fields, called features, code places (source_file and code_refs with the component path), goals with names, tickets, the issues of the change and of its entries",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "A checklist lists every acceptance criterion of the package with its verify command; a criterion without verify is marked",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "The package of a feature (new work, no change) holds all its requirements and acceptance with the same context and checklist",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "The package stays within the chunk budget of the agent bundle; when it is over, it says so and names the entries to read separately with get_catalog_entry",
+        "priority": "should"
+      },
+      {
+        "id": "R6",
+        "text": "Agents get it through MCP get_work_package (change or feature) and /api/work-package; nothing is written",
+        "priority": "must"
+      },
+      {
+        "id": "R7",
+        "text": "The package is a complete brief: for a new or changed entry its decisions, constraints and open questions in full (not only as changed fields), the description and tickets of the change, and what to update besides the code (the docs folder of the project, the languages whose translations to keep)",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R3"
+        ],
+        "text": "The package of a change that adds R5 and A5 to a feature holds only R5 and A5 (with verify) and a changed description with old and new text, and its checklist has A5",
+        "verify": "pnpm --filter @pc/core test work"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R2"
+        ],
+        "text": "The package names the objects with fields, the code places with component paths and the goals of the feature",
+        "verify": "pnpm --filter @pc/core test work"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R4"
+        ],
+        "text": "The package of a draft feature holds all its requirements and acceptance",
+        "verify": "pnpm --filter @pc/core test work"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R5"
+        ],
+        "text": "A package over the budget is marked and names the entries to read separately",
+        "verify": "pnpm --filter @pc/core test work"
+      },
+      {
+        "id": "A5",
+        "covers": [
+          "R6"
+        ],
+        "text": "get_work_package of a change returns the package; an unknown change or feature is an error",
+        "verify": "pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A6",
+        "covers": [
+          "R7"
+        ],
+        "text": "The package of a change that adds a decision holds the decision in full, the description of the change, the docs folder and the languages",
+        "verify": "pnpm --filter @pc/core test work"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "mcp",
+        "file": "tools.ts",
+        "role": "MCP get_work_package"
+      },
+      {
+        "component": "core",
+        "file": "http/routes/work-package/route.ts",
+        "role": "API"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-61",
+      "PRODUCTCREATOR-63"
+    ],
+    "created": "2026-11-30T06:05:17Z",
+    "updated": "2026-11-30T08:03:54Z"
+  },
+  "goals": [
+    {
+      "id": "G4",
+      "name": "Agents change the catalog safely"
+    },
+    {
+      "id": "G2",
+      "name": "One model, two specs"
+    }
+  ],
+  "objects": [
+    {
+      "id": "feature",
+      "access": "read",
+      "name": "Feature",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "<bounded_context>.<entity>.<action>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "calls",
+          "type": "feature[]"
+        },
+        {
+          "name": "objects",
+          "type": "feature.object_ref[]",
+          "description": "With access read | write"
+        },
+        {
+          "name": "source_file",
+          "type": "string?"
+        },
+        {
+          "name": "actors",
+          "type": "string[]"
+        },
+        {
+          "name": "requirements",
+          "type": "feature.requirement[]"
+        },
+        {
+          "name": "acceptance",
+          "type": "feature.acceptance[]"
+        },
+        {
+          "name": "constraints",
+          "type": "feature.constraint[]"
+        },
+        {
+          "name": "decisions",
+          "type": "feature.decision[]"
+        },
+        {
+          "name": "open_questions",
+          "type": "feature.question[]"
+        },
+        {
+          "name": "code_refs",
+          "type": "feature.code_ref[]",
+          "description": "component, file, symbol, role"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "screens",
+          "type": "feature.screen[]",
+          "description": "screenshots for the spec"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    },
+    {
+      "id": "business_object",
+      "access": "read",
+      "name": "Business object",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "fields",
+          "type": "business_object.field[]",
+          "description": "name, type, description"
+        },
+        {
+          "name": "tables",
+          "type": "json?",
+          "description": "Physical tables (from Prisma)"
+        },
+        {
+          "name": "kind",
+          "type": "enum<entity|value|computed>?",
+          "description": "default entity"
+        },
+        {
+          "name": "computedBy",
+          "type": "feature[]",
+          "description": "features that produce a computed object"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    }
+  ],
+  "calledBy": [
+    "mcp.skill.serve"
+  ],
+  "workflows": [],
+  "issues": []
+}

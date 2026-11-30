@@ -1,0 +1,589 @@
+change: PRODUCTCREATOR-19-complete
+name: 'Nothing is cut: complete work packages and complete differences of a change'
+lifecycle: draft
+entries:
+  - kind: feature
+    id: spec.work_package.build
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: 241f1085244f
+    data:
+      id: spec.work_package.build
+      name: Build the work package of a change or a feature
+      bounded_context: spec
+      entity: work_package
+      action: build
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'One call gives an agent the work of a change (or of a feature): what is new or changed, the context it touches and the checklist of acceptance criteria with their verify commands.'
+      source_file: spec/work.ts
+      objects:
+        - id: feature
+          access: read
+        - id: business_object
+          access: read
+      goals:
+        - G4
+        - G2
+      tickets:
+        - PRODUCTCREATOR-61
+        - PRODUCTCREATOR-63
+        - PRODUCTCREATOR-19
+        - PRODUCTCREATOR-38
+      actors:
+        - ai_agent
+      code_refs:
+        - component: mcp
+          file: tools.ts
+          role: MCP get_work_package
+        - component: core
+          file: http/routes/work-package/route.ts
+          role: API
+      requirements:
+        - id: R1
+          priority: must
+          text: 'The package of a change holds, per entry, only what the change adds, changes or removes: requirements and acceptance (with verify), other fields with the old and the new value; never the full versions'
+        - id: R2
+          priority: must
+          text: 'The package resolves what the work touches: business objects with their fields, called features, code places (source_file and code_refs with the component path), goals with names, tickets, the issues of the change and of its entries'
+        - id: R3
+          priority: must
+          text: A checklist lists every acceptance criterion of the package with its verify command; a criterion without verify is marked
+        - id: R4
+          priority: must
+          text: The package of a feature (new work, no change) holds all its requirements and acceptance with the same context and checklist
+        - id: R5
+          priority: must
+          text: 'The package is always complete: nothing is cut, shortened, summarised or left out because of its size, and there is no readSeparately. A new entry comes whole; a changed one has exact old and new values, with all nested properties and the order of lists. Only translations and the dates set by the storage are left out'
+        - id: R6
+          priority: must
+          text: Agents get it through MCP get_work_package (change or feature) and /api/work-package; nothing is written
+        - id: R7
+          text: 'The package is a complete brief: for a new or changed entry its decisions, constraints and open questions in full (not only as changed fields), the description and tickets of the change, and what to update besides the code (the docs folder of the project, the languages whose translations to keep)'
+          priority: must
+        - id: R8
+          priority: must
+          text: Before a package is returned, its entries are rebuilt from it and the current entries, and compared with the planned ones (for a feature, its entry with the planned one). Any difference is the error package_incomplete, which names the entry and the field; then no package is returned
+        - id: R9
+          priority: must
+          text: get_work_package, /api/work-package and the prompt implement return the package as JSON without indentation; bytes is the size of exactly that text. Files of the spec keep their indentation
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R3
+          text: The package of a change that adds R5 and A5 to a feature holds only R5 and A5 (with verify) and a changed description with old and new text, and its checklist has A5
+          verify: pnpm --filter @pc/core test work
+        - id: A2
+          covers:
+            - R2
+          text: The package names the objects with fields, the code places with component paths and the goals of the feature
+          verify: pnpm --filter @pc/core test work
+        - id: A3
+          covers:
+            - R4
+          text: The package of a draft feature holds all its requirements and acceptance
+          verify: pnpm --filter @pc/core test work
+        - id: A4
+          covers:
+            - R5
+          text: A package far over every size, with long texts, new lines, nested stages and fields, and reordered workflow steps, has every value unchanged, has the fields of all its objects and has no readSeparately
+          verify: pnpm --filter @pc/core test work
+        - id: A5
+          covers:
+            - R6
+          text: get_work_package of a change returns the package; an unknown change or feature is an error
+          verify: pnpm --filter @pc/mcp test server
+        - id: A6
+          covers:
+            - R7
+          text: The package of a change that adds a decision holds the decision in full, the description of the change, the docs folder and the languages
+          verify: pnpm --filter @pc/core test work
+        - id: A7
+          covers:
+            - R8
+          text: Every entry of every change of this repository, and a generated one with every schema property of every kind (new, changed, reordered, removed, deleted), is rebuilt exactly; so is a feature without a change. A package damaged in a text, a nested property or an order is refused with its field
+          verify: pnpm --filter @pc/core test work
+        - id: A8
+          covers:
+            - R9
+          text: All three return the same compact text with the same values as before; its UTF-8 size equals bytes
+          verify: pnpm --filter @pc/core test work && pnpm --filter @pc/mcp test server
+      i18n:
+        ru:
+          name: Собрать рабочий пакет изменения или фичи
+          description: 'Один вызов отдаёт агенту работу по изменению (или фиче): что добавлено или изменено, затронутый контекст и чек-лист критериев приёмки с командами verify.'
+          requirements:
+            R1:
+              text: 'Пакет изменения содержит по каждой записи только то, что изменение добавляет, меняет или удаляет: требования и критерии приёмки (с verify), прочие поля со старым и новым значением; полные версии — никогда'
+            R2:
+              text: 'Пакет раскрывает то, что затрагивает работа: бизнес-объекты с полями, вызываемые фичи, места в коде (source_file и code_refs с путём компонента), цели с названиями, тикеты, проблемы изменения и его записей'
+            R3:
+              text: Чек-лист перечисляет все критерии приёмки пакета с командой verify; критерий без verify отмечен
+            R4:
+              text: Пакет фичи (новая работа, без изменения) содержит все её требования и критерии приёмки с тем же контекстом и чек-листом
+            R5:
+              text: 'Пакет всегда полный: ничего не обрезается, не сокращается, не пересказывается и не пропускается из-за размера, readSeparately больше нет. Новая запись дана целиком, у изменённой — точные прежние и новые значения со всеми вложенными свойствами и порядком списков. Нет только переводов и дат, которые ставит хранилище'
+            R6:
+              text: Агенты получают его через MCP get_work_package (изменение или фича) и /api/work-package; ничего не записывается
+            R7:
+              text: 'Пакет — полное ТЗ: для новой или изменённой записи её решения, ограничения и открытые вопросы целиком (а не только как изменённые поля), описание и тикеты изменения и что обновить кроме кода (папка документации проекта, языки, переводы которых поддерживать)'
+            R8:
+              text: Перед выдачей пакета его записи восстанавливаются из него и текущих записей и сравниваются с запланированными (для фичи — её запись с запланированной). Любое отличие — ошибка package_incomplete с указанием записи и поля, и пакет не выдаётся
+            R9:
+              text: get_work_package, /api/work-package и промпт implement возвращают пакет в JSON без отступов, bytes — размер именно этого текста. Файлы ТЗ остаются с отступами
+          acceptance:
+            A1:
+              text: Пакет изменения, добавляющего фиче R5 и A5, содержит только R5 и A5 (с verify) и изменённое описание со старым и новым текстом, а его чек-лист — A5
+            A2:
+              text: Пакет называет объекты с полями, места в коде с путями компонентов и цели фичи
+            A3:
+              text: Пакет черновой фичи содержит все её требования и критерии приёмки
+            A4:
+              text: В пакете, намного превышающем любой размер, с длинными текстами, переносами строк, вложенными этапами и полями и переставленными шагами процесса все значения неизменны, есть поля всех объектов и нет readSeparately
+            A5:
+              text: get_work_package изменения возвращает пакет; неизвестное изменение или фича — ошибка
+            A6:
+              text: Пакет изменения, добавляющего решение, содержит решение целиком, описание изменения, папку документации и языки
+            A7:
+              text: Каждая запись каждого change этого репозитория и сгенерированная со всеми свойствами схемы каждого вида (новая, изменённая, переставленная, с удалёнными значениями, удалённая) восстанавливается точно, как и фича без change. Пакет с повреждённым текстом, вложенным свойством или порядком отклоняется с указанием поля
+            A8:
+              text: Все три способа возвращают одинаковый текст без отступов с теми же значениями; его размер в UTF-8 равен bytes
+          _source:
+            name: 88359a95
+            description: ad5e1ed1
+            requirements:
+              R1:
+                text: 99e49c02
+              R2:
+                text: 4431f52e
+              R3:
+                text: 1c4915b8
+              R4:
+                text: f16a46e8
+              R5:
+                text: 0a703a7d
+              R6:
+                text: 95aa019e
+              R7:
+                text: d22afd31
+              R8:
+                text: 8f32157c
+              R9:
+                text: 295f18b7
+            acceptance:
+              A1:
+                text: eef5a69c
+              A2:
+                text: 67b7551c
+              A3:
+                text: 9968fd46
+              A4:
+                text: dbee7b5b
+              A5:
+                text: '85777268'
+              A6:
+                text: e2318b34
+              A7:
+                text: 0779a939
+              A8:
+                text: 1e2926a6
+            decisions:
+              D1:
+                decision: 534e4fe1
+                reason: fb6ea1ec
+          decisions:
+            D1:
+              decision: Слишком большой объём останавливает работу, но никогда не обрезается
+              reason: Агент, который не видит часть плана, сделает не то. В change 19 были незаметно обрезаны пять описаний, а вложенные свойства и порядок списков могли пропасть без следа
+      decisions:
+        - id: D1
+          decision: Too much content stops the work; it is never cut
+          reason: An agent that does not see a part of the plan builds something else. In change 19 five descriptions were cut without notice; nested properties and the order of lists could be lost without a sign
+          date: '2026-11-30'
+          status: accepted
+  - kind: feature
+    id: catalog.change.review
+    op: upsert
+    component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+    base: 5662e5b9abfe
+    data:
+      id: catalog.change.review
+      name: Review and approve a change
+      bounded_context: catalog
+      entity: change
+      action: review
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits:
+        - catalog.change.approved
+      consumes: []
+      apis: []
+      description: 'Pages for changes: the list with status and tickets, a change with the per-entry difference to the current state, approve and implement; an entry with a pending change shows it.'
+      source_file: renderer/src/pages/changes-id.tsx
+      calls:
+        - catalog.change.apply
+      objects:
+        - id: change
+          access: write
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: business_object
+          access: read
+      actors:
+        - product_owner
+        - developer
+      requirements:
+        - id: R1
+          text: The Changes page lists changes with name, status, tickets and the number of entries and issues
+          priority: must
+        - id: R2
+          text: A change page shows, per entry, the difference to the current version (added, changed, removed items and texts) and the issues of the change
+          priority: must
+        - id: R3
+          text: Approve sets the change to approved; Implement runs catalog.change.apply and shows a refusal with its reason
+          priority: must
+        - id: R4
+          text: A feature, object, workflow or stream page shows a banner for each pending change of the entry with a link
+          priority: must
+        - id: R5
+          text: 'A dropped change can be taken back to work: Back to work sets it to draft, so it can be planned into and needs approval again'
+          priority: must
+        - id: R6
+          priority: must
+          text: 'A draft feature, business object, workflow or stream is approved from its page (objects: from their row) with Approve, and an approved one is set back to draft, without opening the form; the save checks apply, unsaved edits of the form are not dropped silently'
+        - id: R7
+          priority: must
+          text: The change page shows the full old and new value of everything that changes, including nested properties and order. A long value can be folded, but it says how much is hidden and opens in place; nothing is cut
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: The change of PRODUCTCREATOR-47 is listed and its page shows the added events per feature
+          verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/changes/<id> PC_SMOKE_SCREENSHOT=<png> (development.rst)
+        - id: A2
+          covers:
+            - R3
+          text: Approve and Implement change the status; a stale change is refused with the entries named
+          verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/changes/<id> PC_SMOKE_SCREENSHOT=<png> (development.rst)
+        - id: A3
+          covers:
+            - R4
+          text: The page of a feature in the change shows the banner
+          verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/changes/<id> PC_SMOKE_SCREENSHOT=<png> (development.rst)
+        - id: A4
+          covers:
+            - R5
+          text: A dropped change is set back to draft and a plan can be written into it again; the page of a dropped change shows Back to work
+          verify: pnpm --filter @pc/core test changes
+        - id: A5
+          covers:
+            - R6
+          text: /api/entry-lifecycle approves a draft feature and sets it back to draft; implemented and unknown entries are refused; the feature page shows Approve for a draft
+          verify: pnpm --filter @pc/core test features
+        - id: A6
+          covers:
+            - R7
+          text: A 5000-character description, a nested stage and reordered steps are complete on the page of their change
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs change-diff
+      tickets:
+        - PRODUCTCREATOR-44
+        - PRODUCTCREATOR-47
+        - PRODUCTCREATOR-19
+        - PRODUCTCREATOR-38
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/changes.tsx
+          role: list
+        - component: desktop
+          file: renderer/src/components/PendingChanges.tsx
+          role: banner
+      goals:
+        - G4
+        - G5
+      i18n:
+        ru:
+          name: Просмотр и согласование изменения
+          description: 'Страницы изменений: список со статусом и задачами, изменение с разницей с текущим состоянием по каждой записи, согласование и реализация; запись с ожидающим изменением показывает его.'
+          requirements:
+            R1:
+              text: Страница «Изменения» перечисляет изменения с именем, статусом, задачами, числом записей и замечаний
+            R2:
+              text: Страница изменения показывает по каждой записи разницу с текущей версией (добавленные, изменённые, удалённые пункты и тексты) и замечания изменения
+            R3:
+              text: «Согласовать» переводит изменение в approved; «Реализовать» вызывает catalog.change.apply и показывает отказ с причиной
+            R4:
+              text: Страница фичи, объекта, workflow или потока показывает баннер для каждого ожидающего изменения записи со ссылкой
+            R5:
+              text: 'Удалённое изменение можно вернуть в работу: «Вернуть в работу» переводит его в черновик, в него снова можно планировать, и оно требует нового согласования'
+            R6:
+              text: Черновую фичу, бизнес-объект, воркфлоу или поток согласуют на их странице (объект — в его строке) кнопкой «Согласовать», а согласованную возвращают в черновик, не открывая форму; действуют проверки сохранения, несохранённые правки формы молча не теряются
+            R7:
+              text: Страница change показывает полное прежнее и новое значение всего, что меняется, включая вложенные свойства и порядок. Длинное значение может быть свёрнуто, но видно, сколько скрыто, и оно раскрывается на месте; ничего не обрезается
+          acceptance:
+            A1:
+              text: Изменение PRODUCTCREATOR-47 есть в списке, его страница показывает добавленные события по фичам
+            A2:
+              text: «Согласовать» и «Реализовать» меняют статус; устаревшее изменение отклоняется с названными записями
+            A3:
+              text: Страница фичи из изменения показывает баннер
+            A4:
+              text: Удалённое изменение возвращается в черновик, и в него снова записывается план; на странице удалённого изменения есть «Вернуть в работу»
+            A5:
+              text: /api/entry-lifecycle согласует черновую фичу и возвращает её в черновик; реализованные и неизвестные записи отклоняются; страница черновой фичи показывает «Согласовать»
+            A6:
+              text: Описание на 5000 символов, вложенный этап и переставленные шаги видны на странице change целиком
+          _source:
+            name: 207cc13b
+            description: 3f12e943
+            requirements:
+              R1:
+                text: 7235b2dd
+              R2:
+                text: edd6dcf8
+              R3:
+                text: 5175ca77
+              R4:
+                text: 0da5bbcc
+              R5:
+                text: bd5e232f
+              R6:
+                text: 2f0eec42
+              R7:
+                text: 156da25c
+            acceptance:
+              A1:
+                text: 47991d13
+              A2:
+                text: ce03e9aa
+              A3:
+                text: 16b0fde9
+              A4:
+                text: 00a2a971
+              A5:
+                text: 9bcd56e8
+              A6:
+                text: 426b652e
+  - kind: feature
+    id: spec.change.render
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: 53d9049e46af
+    data:
+      id: spec.change.render
+      name: Changes in the spec
+      bounded_context: spec
+      entity: change
+      action: render
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'The spec shows the current state and the planned changes: people see what each change adds, changes and removes per entry; agents get the proposed entries.'
+      source_file: spec/human.ts
+      objects:
+        - id: change
+          access: read
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: business_object
+          access: read
+      actors:
+        - client
+        - product_owner
+        - ai_agent
+      requirements:
+        - id: R1
+          text: 'The human spec has a section Changes: per draft or approved change its name, status, tickets and, per entry, the added, changed and removed items (requirements, acceptance, fields, stages, events) and changed texts'
+          priority: must
+        - id: R2
+          text: An entry with a pending change says so next to it, with a link to the change
+          priority: must
+        - id: R3
+          text: 'The agent bundle has changes/<id>.json with the work package of the change: per entry only what it adds, changes or removes (requirements and acceptance with verify, other fields from → to), the context, the checklist and the issues of the change; never the full versions'
+          priority: must
+        - id: R4
+          text: Implemented changes are not shown as pending
+          priority: must
+        - id: R5
+          priority: must
+          text: The spec for people shows every added, removed and changed value of a change in full, with nested properties and order
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: The ru spec shows the change of PRODUCTCREATOR-47 with the events it adds to features; those features link to it
+          verify: pnpm --filter @pc/core test changes
+        - id: A2
+          covers:
+            - R3
+            - R4
+          text: The chunk of a change that adds a requirement holds that requirement and no full version of the entry
+          verify: pnpm --filter @pc/core test spec
+        - id: A3
+          covers:
+            - R5
+          text: In en and ru a 5000-character text, a nested stage and reordered steps of a change are complete in the spec
+          verify: pnpm --filter @pc/core test changes
+      tickets:
+        - PRODUCTCREATOR-44
+        - PRODUCTCREATOR-62
+        - PRODUCTCREATOR-19
+        - PRODUCTCREATOR-38
+      code_refs:
+        - component: core
+          file: change/diff.ts
+          role: difference of an entry
+        - component: core
+          file: spec/build.ts
+          role: pending changes
+        - component: core
+          file: spec/agent.ts
+          role: changes/<id>.json
+      goals:
+        - G2
+      i18n:
+        ru:
+          name: Изменения в ТЗ
+          description: 'ТЗ показывает текущее состояние и запланированные изменения: людям — что каждое изменение добавляет, меняет и удаляет в каждой записи; агентам — предлагаемые записи.'
+          requirements:
+            R1:
+              text: 'В ТЗ для людей есть раздел «Изменения»: для каждого изменения draft или approved — имя, статус, задачи и по каждой записи добавленные, изменённые и удалённые пункты (требования, приёмка, поля, этапы, события) и изменённые тексты'
+            R2:
+              text: У записи с ожидающим изменением рядом указано это изменение со ссылкой
+            R3:
+              text: 'Пакет для агента содержит changes/<id>.json с рабочим пакетом изменения: по каждой записи только то, что оно добавляет, меняет или удаляет (требования и критерии с verify, прочие поля «было → стало»), контекст, чек-лист и проблемы изменения; полные версии — никогда'
+            R4:
+              text: Реализованные изменения не показываются как ожидающие
+            R5:
+              text: ТЗ для людей показывает каждое добавленное, удалённое и изменённое значение change целиком, с вложенными свойствами и порядком
+          acceptance:
+            A1:
+              text: ru ТЗ показывает изменение PRODUCTCREATOR-47 с событиями, которые оно добавляет фичам; эти фичи ссылаются на него
+            A2:
+              text: Фрагмент изменения, добавляющего требование, содержит это требование и не содержит полной версии записи
+            A3:
+              text: На en и ru текст на 5000 символов, вложенный этап и переставленные шаги change показаны в ТЗ целиком
+          _source:
+            name: 5954b118
+            description: '469208e1'
+            requirements:
+              R1:
+                text: 4ca0d9d6
+              R2:
+                text: 88f1f1e3
+              R3:
+                text: 1f03f224
+              R4:
+                text: b65159c4
+              R5:
+                text: 1d6ab4a1
+            acceptance:
+              A1:
+                text: 36063bfe
+              A2:
+                text: 8a435547
+              A3:
+                text: 2d729b40
+  - kind: business_object
+    id: work_package
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: d061b49c55c0
+    data:
+      id: work_package
+      name: Work package
+      owner: atai
+      lifecycle: implemented
+      description: 'What an agent needs to build a change or a feature, and nothing more: the new and changed requirements and acceptance with verify, the context they touch, a checklist'
+      active: true
+      fields:
+        - name: target
+          type: string
+          description: Change id or feature id
+        - name: entries
+          type: json
+          description: 'Per entry, without loss: a new one whole, a changed one as exact old and new values with nested properties and order'
+        - name: context
+          type: json
+          description: Objects with fields, calls, code places (source_file, code_refs with component paths), goals with names, tickets
+        - name: checklist
+          type: json
+          description: Every acceptance criterion of the package with its verify command
+        - name: issues
+          type: json
+          description: Issues of the change and of its entries
+        - name: bytes
+          type: int
+          description: Size of the package text as it is returned
+      tables: []
+      kind: computed
+      computedBy:
+        - spec.work_package.build
+      tickets:
+        - PRODUCTCREATOR-61
+        - PRODUCTCREATOR-19
+        - PRODUCTCREATOR-38
+      i18n:
+        ru:
+          name: Рабочий пакет
+          description: 'То, что нужно агенту, чтобы сделать изменение или фичу, и ничего больше: новые и изменённые требования и критерии приёмки с verify, затронутый контекст, чек-лист'
+          fields:
+            target:
+              description: Id изменения или фичи
+            entries:
+              description: 'По каждой записи, без потерь: новая целиком, изменённая — точные прежние и новые значения с вложенными свойствами и порядком'
+            context:
+              description: Объекты с полями, вызовы, места в коде (source_file, code_refs с путями компонентов), цели с названиями, тикеты
+            checklist:
+              description: Все критерии приёмки пакета с командой verify
+            issues:
+              description: Проблемы изменения и его записей
+            bytes:
+              description: Размер текста пакета в том виде, в каком он выдаётся
+          _source:
+            name: b8c36f72
+            description: 85a8990a
+            fields:
+              target:
+                description: 07f37699
+              entries:
+                description: 6ca3d301
+              context:
+                description: a4c9eb73
+              checklist:
+                description: 06ef6349
+              issues:
+                description: c6999b84
+              bytes:
+                description: 59b38070
+description: First of two changes from the observations of PRODUCTCREATOR-19 and 38. Hand over after the change PRODUCTCREATOR-19 is implemented. Also update the guides.
+tickets:
+  - PRODUCTCREATOR-19
+  - PRODUCTCREATOR-38
+created: '2026-11-30T11:02:59Z'
+updated: '2026-11-30T11:02:59Z'
+i18n:
+  ru:
+    name: 'Ничего не обрезается: полные рабочие пакеты и полные различия change'
+    description: Первый из двух changes по наблюдениям из PRODUCTCREATOR-19 и 38. Передать после реализации change PRODUCTCREATOR-19. Обновить руководства.
+    _source:
+      name: 230742a6
+      description: d4220d6a

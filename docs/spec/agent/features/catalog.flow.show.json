@@ -40,6 +40,9 @@
       "developer",
       "ai_agent"
     ],
+    "goals": [
+      "G2"
+    ],
     "requirements": [
       {
         "id": "R1",
@@ -98,73 +101,15 @@
     "tickets": [
       "PRODUCTCREATOR-51"
     ],
-    "i18n": {
-      "ru": {
-        "name": "События и потоки",
-        "description": "Режим «События и потоки»: кто запускает работу и что идёт дальше. Отправители и получатели каждого события: фичи, workflow, внешние системы и сервисы (события процесса); потоки — дорожки их этапов.",
-        "requirements": {
-          "R1": {
-            "text": "Узлы: фичи, workflow, внешние системы и сервисы, отправляющие события процесса, каждый своим стилем"
-          },
-          "R2": {
-            "text": "Связь идёт от отправителя к получателю события и подписана событием"
-          },
-          "R3": {
-            "text": "Поток нарисован дорожками этапов по порядку; этап содержит свои фичи, workflow и исполнителей, видны события входа и выхода"
-          },
-          "R4": {
-            "text": "Событие, которое никто не отправляет или не получает, нарисовано висящей связью в стиле проблемы"
-          },
-          "R5": {
-            "text": "Выбор потока показывает только его с этапами"
-          }
-        },
-        "acceptance": {
-          "A1": {
-            "text": "Поток ошибок этого репозитория показывает desktop → app.error.raised → app.error.report → app.error.reported → GlitchTip"
-          },
-          "A2": {
-            "text": "Выбор app.error_lifecycle показывает пять этапов по порядку с их работой и событиями"
-          },
-          "A3": {
-            "text": "Потребляемое событие без отправителя нарисовано висящим и помечено"
-          }
-        },
-        "_source": {
-          "name": "83107c1b",
-          "description": "edd0f5bc",
-          "requirements": {
-            "R1": {
-              "text": "232b1f8a"
-            },
-            "R2": {
-              "text": "120685ad"
-            },
-            "R3": {
-              "text": "fda0a560"
-            },
-            "R4": {
-              "text": "ed931364"
-            },
-            "R5": {
-              "text": "6e55813e"
-            }
-          },
-          "acceptance": {
-            "A1": {
-              "text": "cd1b977b"
-            },
-            "A2": {
-              "text": "55966433"
-            },
-            "A3": {
-              "text": "25de1ee8"
-            }
-          }
-        }
-      }
-    }
+    "created": "2026-11-30T06:03:04Z",
+    "updated": "2026-11-30T06:03:04Z"
   },
+  "goals": [
+    {
+      "id": "G2",
+      "name": "One model, two specs"
+    }
+  ],
   "objects": [
     {
       "id": "feature",
@@ -229,6 +174,11 @@
           "name": "code_refs",
           "type": "feature.code_ref[]",
           "description": "component, file, symbol, role"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
         },
         {
           "name": "tickets",
@@ -342,6 +292,11 @@
         {
           "name": "stages",
           "type": "stream.stage[]"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
         },
         {
           "name": "tickets",

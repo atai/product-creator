@@ -1,0 +1,135 @@
+{
+  "kind": "feature",
+  "component": "desktop",
+  "feature": {
+    "id": "app.page.navigate",
+    "name": "Navigate between pages",
+    "bounded_context": "app",
+    "entity": "page",
+    "action": "navigate",
+    "lifecycle": "implemented",
+    "description": "Breadcrumbs on every page and Back / Forward through the pages visited.",
+    "calls": [
+      "app.screen_state.restore"
+    ],
+    "source_file": "renderer/src/components/Breadcrumbs.tsx",
+    "actors": [
+      "product_owner",
+      "developer"
+    ],
+    "goals": [
+      "G5"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Every page shows breadcrumbs from its menu section to the page; a page of an entry ends with the entry name (Features › bounded context › feature), every crumb but the last is a link",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "The crumbs come from the page table (routes.tsx), so a new page cannot be left without them",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "Back and Forward go through the visited pages: header buttons (disabled when there is nowhere to go), Cmd+[ / Cmd+] (Ctrl on Windows and Linux, also Alt+Left / Alt+Right), the mouse back / forward buttons",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "The history survives a reload of the window (a change of the open projects or of the interface language)",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "Moving inside the app goes only through the router (pages never set the location or the history themselves); a link of the spec to one of its headings scrolls there without changing the route; links out of the app open in the browser, the app never opens its own address in a browser and the window never leaves the app",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2"
+        ],
+        "text": "Every page of the page table has crumbs; the crumbs of a feature page are Features › <context> › <name>",
+        "verify": "pnpm --filter desktop test routes"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R3",
+          "R4"
+        ],
+        "text": "Features → a feature → Back returns to Features, Forward to the feature; after a reload Back still works",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs navigation"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R3"
+        ],
+        "text": "A feature opened from the diagram (a tap on its node) is a step of the history: Back returns to the diagram, Forward to the feature; no page sets the location past the router",
+        "verify": "pnpm --filter desktop test routes && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs diagram"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R5"
+        ],
+        "text": "No page sets the location or the history directly; the link policy opens http(s) and mailto outside, lets the app reload itself and refuses the rest; a spec link to a heading on the Doc page scrolls to it and keeps the route",
+        "verify": "pnpm --filter desktop test routes linkPolicy && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs doc"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "desktop",
+        "file": "renderer/src/routes.tsx",
+        "role": "page table: crumbs"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/routes.test.ts",
+        "role": "test"
+      },
+      {
+        "component": "desktop",
+        "file": "../scripts/smoke-screens.mjs",
+        "role": "smoke test"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-50"
+    ],
+    "screens": [
+      {
+        "id": "S1",
+        "title": "Breadcrumbs and Back / Forward on a feature page",
+        "path": "/features/catalog.feature.edit"
+      }
+    ],
+    "created": "2026-11-30T05:41:55Z",
+    "updated": "2026-11-30T07:41:30Z"
+  },
+  "goals": [
+    {
+      "id": "G5",
+      "name": "Convenient work in the app without an agent"
+    }
+  ],
+  "objects": [],
+  "calledBy": [],
+  "workflows": [],
+  "screenshots": [
+    {
+      "id": "S1",
+      "title": "Breadcrumbs and Back / Forward on a feature page",
+      "path": "/features/catalog.feature.edit",
+      "file": "screens/app.page.navigate/S1.png",
+      "exists": true
+    }
+  ],
+  "issues": []
+}

@@ -42,22 +42,31 @@ requirements:
   - id: R8
     text: 'The agent spec of this repository''s own catalog is generated in the tests: a chunk or the manifest over its budget fails the build'
     priority: must
+  - id: R9
+    priority: must
+    text: The bundle of a scope has only the chunks of the selected entries and their context, and the scope in its manifest; the size budgets apply to it too
 tickets:
   - PRODUCTCREATOR-35
   - PRODUCTCREATOR-43
   - PRODUCTCREATOR-46
   - PRODUCTCREATOR-59
   - PRODUCTCREATOR-62
+  - PRODUCTCREATOR-38
 decisions:
   - id: D1
     decision: 'One bundle per project: every live feature, object and workflow'
     reason: Answers Q1. Scoped bundles (component, release by tickets) are PRODUCTCREATOR-38
     date: '2026-11-28'
-    status: accepted
+    status: superseded
   - id: D2
     decision: Chunk budget 16 KB; a larger chunk is flagged overBudget in the manifest
     reason: Answers Q2. An agent loads one chunk per task; the flag shows entries to split
     date: '2026-11-28'
+    status: accepted
+  - id: D3
+    decision: The bundle holds the whole project, or the scope that was asked for
+    reason: Replaces D1. Agents and releases need a part of a large product; without a scope the bundle stays as it was (PRODUCTCREATOR-38)
+    date: '2026-11-30'
     status: accepted
 acceptance:
   - id: A1
@@ -101,6 +110,11 @@ acceptance:
       - R8
     text: The test generates the agent spec of this repo and finds no chunk and no manifest over budget
     verify: pnpm --filter @pc/core test budget
+  - id: A9
+    covers:
+      - R9
+    text: The bundle of one component has the chunks of its entries and their context and no others, its scope in the manifest, and flags a chunk over the budget
+    verify: pnpm --filter @pc/core test specScope
 code_refs:
   - component: core
     file: spec/build.ts
@@ -108,7 +122,7 @@ code_refs:
 goals:
   - G2
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T07:39:35Z'
+updated: '2026-11-30T12:16:04Z'
 i18n:
   ru:
     requirements:
@@ -124,6 +138,8 @@ i18n:
         text: Каждый фрагмент укладывается в 16 КБ, манифест — в 64 КБ; фрагмент или манифест сверх бюджета отмечается в манифесте (overBudget) и сообщается хосту
       R8:
         text: 'Пакет для агента по каталогу самого репозитория строится в тестах: фрагмент или манифест сверх бюджета валит сборку'
+      R9:
+        text: В пакете по скоупу есть только части отобранных записей и их контекста, а в манифесте указан скоуп; ограничения размера действуют и для него
     acceptance:
       A3:
         text: Манифест перечисляет фрагменты потоков; get_spec возвращает один из них
@@ -137,6 +153,8 @@ i18n:
         text: Фрагмент сверх бюджета отмечен и один раз сообщён обработчику проблем с видом, размером и бюджетом
       A8:
         text: Тест строит пакет для агента по этому репозиторию и не находит фрагментов и манифеста сверх бюджета
+      A9:
+        text: В пакете одного компонента есть части его записей и их контекста и нет других, в манифесте указан скоуп, а часть больше допустимого размера отмечена
     _source:
       requirements:
         R3:
@@ -151,6 +169,8 @@ i18n:
           text: febed905
         R8:
           text: eefd16cf
+        R9:
+          text: 64c51319
       acceptance:
         A3:
           text: d7e04c2f
@@ -164,3 +184,13 @@ i18n:
           text: '180939e7'
         A8:
           text: 939472db
+        A9:
+          text: ff33ea65
+      decisions:
+        D3:
+          decision: 02bc2af1
+          reason: 37bc69e7
+    decisions:
+      D3:
+        decision: Пакет содержит весь проект или запрошенный скоуп
+        reason: Заменяет D1. Агентам и релизам нужна часть большого продукта; без скоупа пакет остаётся прежним (PRODUCTCREATOR-38)

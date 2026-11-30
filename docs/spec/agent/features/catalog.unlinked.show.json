@@ -32,6 +32,9 @@
       "developer",
       "ai_agent"
     ],
+    "goals": [
+      "G1"
+    ],
     "requirements": [
       {
         "id": "R1",
@@ -71,55 +74,15 @@
     "tickets": [
       "PRODUCTCREATOR-51"
     ],
-    "i18n": {
-      "ru": {
-        "name": "Несвязанные фичи",
-        "description": "Режим «Несвязанные»: фичи, которые ничто не связывает с продуктом, и сущности, которые пишут, но не читают, — списком с причиной и ссылкой на исправление, а не узлами, висящими на полотне.",
-        "requirements": {
-          "R1": {
-            "text": "Список показывает каждую фичу с feature_unlinked и каждую сущность с object_never_read или object_never_written с сообщением проверки"
-          },
-          "R2": {
-            "text": "Элемент открывает свою запись для правки"
-          },
-          "R3": {
-            "text": "Несвязанные фичи не рисуются свободными узлами в других режимах; эти режимы показывают, сколько их пропущено, и ссылаются на этот список"
-          }
-        },
-        "acceptance": {
-          "A1": {
-            "text": "Изолированная фича появляется с причиной; клик её открывает"
-          },
-          "A2": {
-            "text": "Другие режимы её не рисуют и показывают счётчик со ссылкой на этот режим"
-          }
-        },
-        "_source": {
-          "name": "01948744",
-          "description": "01d4eaf6",
-          "requirements": {
-            "R1": {
-              "text": "e7af72a3"
-            },
-            "R2": {
-              "text": "f5a83781"
-            },
-            "R3": {
-              "text": "f6004047"
-            }
-          },
-          "acceptance": {
-            "A1": {
-              "text": "6fd1de44"
-            },
-            "A2": {
-              "text": "48a882db"
-            }
-          }
-        }
-      }
-    }
+    "created": "2026-11-30T06:03:04Z",
+    "updated": "2026-11-30T06:03:04Z"
   },
+  "goals": [
+    {
+      "id": "G1",
+      "name": "Errors visible early"
+    }
+  ],
   "objects": [
     {
       "id": "feature",
@@ -184,6 +147,11 @@
           "name": "code_refs",
           "type": "feature.code_ref[]",
           "description": "component, file, symbol, role"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
         },
         {
           "name": "tickets",

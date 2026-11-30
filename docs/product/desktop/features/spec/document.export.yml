@@ -1,0 +1,173 @@
+id: spec.document.export
+name: Export a document to PDF and HTML
+bounded_context: spec
+entity: document
+action: export
+owner: atai
+lifecycle: draft
+description: A person exports a document as PDF or as one HTML file that works offline.
+source_file: main/documentExport.ts
+calls:
+  - spec.document.compose
+  - spec.document.check
+  - spec.document.layout
+objects:
+  - id: document
+    access: read
+  - id: document.block
+    access: read
+  - id: document.issue
+    access: read
+actors:
+  - product_owner
+goals:
+  - G2
+  - G5
+tickets:
+  - PRODUCTCREATOR-19
+code_refs:
+  - component: desktop
+    file: renderer/src/pages/doc.tsx
+    role: UI
+requirements:
+  - id: R1
+    text: The PDF has the page sizes of the layout, selectable text, working links, an outline of its headings and tags for screen readers
+    priority: must
+  - id: R2
+    text: The HTML is one file with styles, fonts, images and drawn diagrams inside, without scripts or outside resources; printing it gives the same layout, but its contents has links without page numbers
+    priority: must
+  - id: R3
+    text: An export works on a snapshot of the catalog and settings taken at its start; later edits do not mix into it
+    priority: must
+  - id: R4
+    text: The person chooses the file. It is written to a temporary file next to it and then renamed, so a failed or cancelled export leaves the earlier file as it was and no temporary file. A file that cannot be written (open, read-only, no space) is reported with its reason
+    priority: must
+  - id: R5
+    text: One export runs at a time, with its progress shown; it can be cancelled and stops with a message after two minutes without progress. Its window is closed in every case, also when it crashes
+    priority: must
+  - id: R6
+    text: 'With files: by_size the export gives one PDF per page size (A4, A2, …), with the size in the file name. Pages keep their numbers in the whole document; a link to a page of another file becomes its number as text. The files replace the earlier ones only when all are ready; a failed replacement restores the earlier files'
+    priority: must
+  - id: R7
+    text: The suggested file name is made of the document, number, version and language, without characters forbidden on macOS, Windows or Linux; a document that is not ready has "draft" in it
+    priority: must
+acceptance:
+  - id: A1
+    covers:
+      - R1
+    text: The PDFs of the three profiles have the expected page sizes, text, links, outline and tags
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs pdf
+  - id: A2
+    covers:
+      - R2
+    text: The HTML opens offline with no scripts and no outside resources and shows every diagram; printed, it has the page sizes of the PDF
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs html
+  - id: A3
+    covers:
+      - R3
+      - R4
+      - R5
+    text: An edit during an export is not in the file; after a cancel, a read-only target, a crash of the window or a timeout (shortened in the test) the earlier file is byte-identical, with no temporary file or window left; a second export is refused while one runs
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs failures
+  - id: A4
+    covers:
+      - R6
+    text: In by_size each file has pages of one size and no dead links, and together they have every page once with its number; a failed second file leaves all earlier files byte-identical
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs by-size
+  - id: A5
+    covers:
+      - R7
+    text: File names are safe for Cyrillic, quotes, slashes and names reserved by Windows, and mark drafts
+    verify: pnpm --filter desktop test documentExport
+constraints:
+  - id: C1
+    kind: security
+    text: 'The export window is sandboxed, without Node, and all network requests are blocked: remote images and links in the catalog are never loaded'
+  - id: C2
+    kind: performance
+    text: The review PDF of this repository is exported in under 15 s on a developer machine
+decisions:
+  - id: D1
+    decision: PDF and HTML from the app only; no DOCX, command line or MCP export in this ticket
+    reason: They cover the output required by the ticket. DOCX needs a second layout engine; the command line and agents keep the Markdown spec
+    date: '2026-11-30'
+    status: accepted
+created: '2026-11-30T12:16:04Z'
+updated: '2026-11-30T12:16:04Z'
+i18n:
+  ru:
+    name: Экспорт документа в PDF и HTML
+    description: Человек экспортирует документ в PDF или в один HTML-файл, который работает без сети.
+    requirements:
+      R1:
+        text: В PDF размеры страниц соответствуют вёрстке, текст можно выделить, работают ссылки, есть закладки по заголовкам и теги для программ чтения с экрана
+      R2:
+        text: HTML — один файл, внутри которого стили, шрифты, изображения и готовые схемы, без скриптов и внешних ресурсов; при печати вёрстка та же, но в оглавлении ссылки без номеров страниц
+      R3:
+        text: Экспорт работает со снимком каталога и настроек, сделанным в начале; более поздние правки в него не попадают
+      R4:
+        text: Файл выбирает человек. Результат сначала записывается во временный файл рядом, затем переименовывается, поэтому после ошибки или отмены прежний файл не меняется, а временного не остаётся. Если записать файл нельзя (открыт, только для чтения, нет места), сообщается причина
+      R5:
+        text: Одновременно идёт один экспорт, виден его ход; его можно отменить, а после двух минут без прогресса он останавливается с сообщением. Окно экспорта закрывается в любом случае, в том числе при сбое
+      R6:
+        text: 'При files: by_size экспорт создаёт отдельный PDF на каждый формат страниц (A4, A2, …) с форматом в имени файла. У страниц остаются номера всего документа; ссылка на страницу из другого файла становится текстом с её номером. Прежние файлы заменяются, только когда готовы все; если замена не удалась, прежние файлы восстанавливаются'
+      R7:
+        text: Предлагаемое имя файла состоит из документа, номера, версии и языка, без символов, запрещённых в macOS, Windows и Linux; у неготового документа в имени есть «draft»
+    acceptance:
+      A1:
+        text: В PDF всех трёх профилей правильные размеры страниц, текст, ссылки, закладки и теги
+      A2:
+        text: HTML открывается без сети, в нём нет скриптов и внешних ресурсов, видны все схемы; при печати размеры страниц такие же, как в PDF
+      A3:
+        text: Правка во время экспорта не попадает в файл; после отмены, запрета записи, сбоя окна или остановки по времени (в тесте время сокращено) прежний файл не меняется ни на байт, не остаётся ни временного файла, ни окна; пока идёт экспорт, второй не запускается
+      A4:
+        text: При by_size в каждом файле страницы одного формата и нет нерабочих ссылок, вместе в файлах есть каждая страница один раз и со своим номером; при ошибке во втором файле все прежние файлы не меняются ни на байт
+      A5:
+        text: Имена файлов корректны для кириллицы, кавычек, косых черт и зарезервированных в Windows имён, а черновики помечены
+    constraints:
+      C1:
+        text: 'Окно экспорта изолировано, без Node, все сетевые запросы заблокированы: удалённые изображения и ссылки из каталога не загружаются'
+      C2:
+        text: PDF профиля review для этого репозитория экспортируется меньше чем за 15 с на компьютере разработчика
+    decisions:
+      D1:
+        decision: PDF и HTML только из приложения; в этой задаче нет DOCX и экспорта из командной строки или через MCP
+        reason: Этого достаточно для форматов, которых требует тикет. Для DOCX нужен второй движок вёрстки; для командной строки и агентов остаётся ТЗ в Markdown
+    _source:
+      name: 047ac836
+      description: 8ca77b40
+      requirements:
+        R1:
+          text: 9fdde691
+        R2:
+          text: 5a1fcaef
+        R3:
+          text: 0032454f
+        R4:
+          text: 4ae0b950
+        R5:
+          text: 8dfe07dd
+        R6:
+          text: f97b6c11
+        R7:
+          text: 664027b6
+      acceptance:
+        A1:
+          text: 556efb01
+        A2:
+          text: cd0bee93
+        A3:
+          text: 86da45c9
+        A4:
+          text: ac1d6355
+        A5:
+          text: 960374eb
+      constraints:
+        C1:
+          text: 336d6cd1
+        C2:
+          text: f26888cd
+      decisions:
+        D1:
+          decision: e489f62e
+          reason: aa49854f

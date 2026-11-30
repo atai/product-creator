@@ -23,17 +23,7 @@
         "name": "target",
         "type": "string?"
       }
-    ],
-    "i18n": {
-      "ru": {
-        "name": "KPI потока",
-        "description": "Показатель потока и его цель",
-        "_source": {
-          "name": "628331df",
-          "description": "3ec04e5b"
-        }
-      }
-    }
+    ]
   },
   "usedBy": [],
   "issues": []

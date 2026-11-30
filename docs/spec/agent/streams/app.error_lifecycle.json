@@ -5,6 +5,9 @@
     "stream": "app.error_lifecycle",
     "name": "From an error to the fixed release",
     "goal": "Errors of users are found and fixed without their help",
+    "goals": [
+      "G5"
+    ],
     "description": "From an unhandled error on a user machine to the release with the fix installed on that machine.",
     "lifecycle": "implemented",
     "kpis": [
@@ -176,68 +179,14 @@
     "tickets": [
       "PRODUCTCREATOR-26"
     ],
-    "i18n": {
-      "ru": {
-        "name": "От ошибки до исправленного релиза",
-        "goal": "Ошибки пользователей находятся и исправляются без их участия",
-        "description": "От необработанной ошибки на машине пользователя до установленного на этой машине релиза с исправлением.",
-        "kpis": {
-          "K1": {
-            "name": "Релизы с символизированными стеками"
-          },
-          "K2": {
-            "name": "Время от первого события до установленного исправления"
-          }
-        },
-        "stages": {
-          "ST1": {
-            "name": "Поймана и очищена"
-          },
-          "ST2": {
-            "name": "Сгруппирована, стек читаем"
-          },
-          "ST3": {
-            "name": "Разобрана в задачу"
-          },
-          "ST4": {
-            "name": "Исправлена и выпущена"
-          },
-          "ST5": {
-            "name": "Доставлена пользователю"
-          }
-        },
-        "_source": {
-          "name": "4792ec10",
-          "goal": "28393d74",
-          "description": "71a7c316",
-          "kpis": {
-            "K1": {
-              "name": "f4b27f01"
-            },
-            "K2": {
-              "name": "190033c9"
-            }
-          },
-          "stages": {
-            "ST1": {
-              "name": "9b15c082"
-            },
-            "ST2": {
-              "name": "def8118d"
-            },
-            "ST3": {
-              "name": "dce64ed1"
-            },
-            "ST4": {
-              "name": "ab7fe6c5"
-            },
-            "ST5": {
-              "name": "20ad409b"
-            }
-          }
-        }
-      }
-    }
+    "created": "2026-11-30T06:03:04Z",
+    "updated": "2026-11-30T06:03:04Z"
   },
+  "goals": [
+    {
+      "id": "G5",
+      "name": "Convenient work in the app without an agent"
+    }
+  ],
   "issues": []
 }

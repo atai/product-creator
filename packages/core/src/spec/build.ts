@@ -11,9 +11,11 @@ import { entryDiff, type EntryDiff } from '../change/diff';
 import { validateModel, type CatalogModel, type ValidationIssue } from '../validation/model';
 import { buildDiagram, type Diagram } from '../diagram/build';
 import { buildWorkPackage, type WorkPackage } from './work';
+import type { OutsideFeature, ScopeFilter, ScopeSelection } from './scope';
 import { readScreensResult, screenFile, screensDir, SCREENS_DIR } from '../screens/index';
 import * as fs from 'fs';
 import type { FeatureScreen } from '../types';
+import { compareEn } from '../utils/sort';
 
 /**
  * The spec of a project as data (PRODUCTCREATOR-35): one model, rendered as the human view (human.ts) and the
@@ -80,6 +82,20 @@ export interface SpecChange {
   entries: SpecChangeEntry[];
   /** The work package of the change: its agent chunk (PRODUCTCREATOR-62); built for the primary language only */
   work?: WorkPackage;
+  /** Entries of the change that are not in the scope of the spec and were left out (PRODUCTCREATOR-38) */
+  leftOut?: number;
+}
+
+/** The part of the product a spec covers (PRODUCTCREATOR-38); absent for the whole product */
+export interface SpecScope {
+  /** Id of a saved scope */
+  id?: string;
+  name: string;
+  filter: ScopeFilter;
+  /** Features outside that the selected ones call or are called by: named, not described */
+  outside: OutsideFeature[];
+  /** Features outside the scope that appear by name inside whole workflows and streams */
+  outsideIds: string[];
 }
 
 /** A goal of the product with what serves it (PRODUCTCREATOR-46); a feature in a stream counts for the stream's goals */
@@ -92,6 +108,12 @@ export interface SpecGoal {
 }
 
 export interface SpecModel {
+  /** Path from the folder of spec.md (and of the agent bundle) to the folder with `screens/` */
+  imageBase: string;
+  /** Set when the spec covers a part of the product (PRODUCTCREATOR-38) */
+  scope?: SpecScope;
+  /** Names of the features outside the scope that the spec mentions, by id */
+  outsideNames?: Record<string, string>;
   /** Goals in the spec language with the features and streams that serve them */
   goals: SpecGoal[];
   project: { id: string; slug: string; name: string; description?: string } & Omit<ProductContext, 'spec'>;
@@ -119,7 +141,7 @@ export interface SpecModel {
 }
 
 const byId = <T extends { data: { id?: string; workflow?: string; stream?: string } }>(a: T, b: T) =>
-  String(a.data.id ?? a.data.workflow ?? a.data.stream).localeCompare(String(b.data.id ?? b.data.workflow ?? b.data.stream));
+  compareEn(String(a.data.id ?? a.data.workflow ?? a.data.stream), String(b.data.id ?? b.data.workflow ?? b.data.stream));
 
 /** `model` may hold several projects (references resolve across them); the spec holds the entries of `project` */
 export interface BuildOptions {
@@ -127,6 +149,12 @@ export interface BuildOptions {
   language?: string;
   /** How an untranslated text is marked in a translated spec */
   mark?: (text: string) => string;
+  /** The part of the product to cover (selectScope); without it the whole product */
+  scope?: ScopeSelection;
+  /** Path from the folder of spec.md to the folder with `screens/` (default `..`) */
+  imageBase?: string;
+  /** Issues of the model the entries come from, when `model` is a part of it (a document): only those of the included entries stay */
+  issues?: ValidationIssue[];
 }
 
 export function buildSpec(project: ProjectModel, model: CatalogModel, options: BuildOptions = {}): SpecModel {
@@ -141,7 +169,7 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
   const components = new Map<string, SpecComponent>(project.components.map((c) => [c.id, { id: c.id, slug: c.slug, name: c.name, kind: c.kind, ...(c.emits?.length ? { emits: c.emits } : {}) }]));
   // issues of the project's entries; duplicate ids carry files instead of a component
   const inProject = (i: ValidationIssue) => (i.component !== undefined && components.has(i.component)) || (!!i.file && path.resolve(i.file).startsWith(path.resolve(project.root) + path.sep));
-  const issues = validateModel(model).filter(inProject);
+  const issues = (options.issues ?? validateModel(model)).filter(inProject);
 
   // screenshots: image present? last capture failed? Problems are warnings of the spec, next to the feature
   let outputDir: string | null = null;
@@ -165,18 +193,35 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
   const mine = <T>(entries: CatalogModel['features' | 'objects' | 'workflows'] | NonNullable<CatalogModel['streams']> | NonNullable<CatalogModel['changes']>) =>
     (entries as { data: T; component?: string }[]).filter((e) => e.component && components.has(e.component)) as { data: T; component: string }[];
 
-  const features = mine<Feature>(model.features).filter((e) => e.data.lifecycle !== 'removed');
+  const sel = options.scope;
+  const features = mine<Feature>(model.features).filter((e) => e.data.lifecycle !== 'removed' && (!sel || sel.features.has(e.data.id)));
   for (const e of features) {
     for (const s of screensOf(e)) {
       if (s.error) issues.push({ severity: 'warning', code: 'screen_failed', kind: 'feature', id: e.data.id, field: `screens.${s.screen.id}`, message: `Screenshot ${s.screen.id} "${s.screen.title}" was not captured: ${s.error}`, component: e.component });
       else if (!s.exists) issues.push({ severity: 'warning', code: 'screen_missing', kind: 'feature', id: e.data.id, field: `screens.${s.screen.id}`, message: `Screenshot ${s.screen.id} "${s.screen.title}" has no image: run the capture (product-creator spec)`, component: e.component });
     }
   }
-  const objects = mine<BusinessObject>(model.objects).filter((e) => e.data.lifecycle !== 'removed');
-  const workflows = mine<Workflow>(model.workflows).filter((e) => e.data.lifecycle !== 'removed');
-  const streams = mine<Stream>(model.streams ?? []).filter((e) => e.data.lifecycle !== 'removed');
+  const objects = mine<BusinessObject>(model.objects).filter((e) => e.data.lifecycle !== 'removed' && (!sel || sel.objects.has(e.data.id) || sel.selectedObjects.has(e.data.id)));
+  const workflows = mine<Workflow>(model.workflows).filter((e) => e.data.lifecycle !== 'removed' && (!sel || sel.workflows.has(e.data.workflow) || sel.selectedWorkflows.has(e.data.workflow)));
+  const streams = mine<Stream>(model.streams ?? []).filter((e) => e.data.lifecycle !== 'removed' && (!sel || sel.streams.has(e.data.stream) || sel.selectedStreams.has(e.data.stream)));
+  // issues of the scope: its entries and their context; problems elsewhere do not matter
+  if (options.issues) {
+    const included = (i: ValidationIssue) => i.kind === 'feature' ? features.some((f) => f.data.id === i.id) : i.kind === 'business_object' ? objects.some((o) => o.data.id === i.id) : i.kind === 'workflow' ? workflows.some((w) => w.data.workflow === i.id) : i.kind === 'stream' ? streams.some((st) => st.data.stream === i.id) : false;
+    for (let n = issues.length - 1; n >= 0; n--) if (!included(issues[n])) issues.splice(n, 1);
+  }
+  if (sel) {
+    const inScope = (i: ValidationIssue) =>
+      i.kind === 'feature' ? features.some((f) => f.data.id === i.id) : i.kind === 'business_object' ? objects.some((o) => o.data.id === i.id) : i.kind === 'workflow' ? workflows.some((w) => w.data.workflow === i.id) : i.kind === 'stream' ? streams.some((st) => st.data.stream === i.id) : i.kind === 'change' ? sel.changes.has(i.id) : false;
+    for (let n = issues.length - 1; n >= 0; n--) if (!inScope(issues[n])) issues.splice(n, 1);
+  }
 
-  const context = tr(project, productSchema);
+  const context = { ...tr(project, productSchema) };
+  if (sel) {
+    // only the goals, actors and systems that are used stay; description, vision and glossary stay
+    context.goals = context.goals?.filter((g) => sel.goals.has(g.id));
+    context.actors = context.actors?.filter((a) => sel.actors.has(a.id));
+    context.systems = context.systems?.filter((x) => sel.systems.has(x.id));
+  }
   const localFeature = new Map(features.map((e) => [e.data.id, tr(e.data, catalogSchemas.feature)]));
   const localScreens = (e: { data: Feature; component: string }) => {
     const titles = new Map((localFeature.get(e.data.id)?.screens ?? []).map((s) => [s.id, s.title]));
@@ -187,6 +232,7 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
     ...new Set([...(f.goals ?? []), ...streams.filter((st) => st.data.stages?.some((s) => s.features?.includes(f.id))).flatMap((st) => st.data.goals ?? [])]),
   ];
   const result: SpecModel = {
+    imageBase: options.imageBase ?? '..',
     goals: [],
     project: {
       id: project.id,
@@ -203,7 +249,7 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
     language,
     primary,
     untranslated: 0,
-    components: [...components.values()].sort((a, b) => a.slug.localeCompare(b.slug)),
+    components: [...components.values()].sort((a, b) => compareEn(a.slug, b.slug)),
     features: features
       .map((e) => ({
         data: localFeature.get(e.data.id) as Feature,
@@ -217,7 +263,7 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
           .map((w) => w.data.workflow)
           .sort(),
       }))
-      .sort((a, b) => a.data.bounded_context.localeCompare(b.data.bounded_context) || byId(a, b)),
+      .sort((a, b) => compareEn(a.data.bounded_context, b.data.bounded_context) || byId(a, b)),
     objects: objects
       .map((e) => ({
         data: tr(e.data, catalogSchemas.business_object),
@@ -225,7 +271,7 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
         issues: issuesOf('business_object', e.data.id),
         usedBy: features
           .flatMap((f) => (f.data.objects ?? []).filter((o) => o.id === e.data.id).map((o) => ({ id: f.data.id, access: o.access })))
-          .sort((a, b) => a.id.localeCompare(b.id)),
+          .sort((a, b) => compareEn(a.id, b.id)),
       }))
       .sort(byId),
     workflows: workflows.map((e) => ({ data: tr(e.data, catalogSchemas.workflow), component: components.get(e.component) as SpecComponent, issues: issuesOf('workflow', e.data.workflow) })).sort(byId),
@@ -238,8 +284,10 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
   };
   // pending changes (PRODUCTCREATOR-44): what each proposes, against the current entries, in this language
   const now = currentModel(model);
-  for (const c of mine<Change>(model.changes ?? []).filter((e) => isLive(e.data)).sort((a, b) => a.data.change.localeCompare(b.data.change))) {
-    const entries: SpecChangeEntry[] = c.data.entries.map((e) => {
+  for (const c of mine<Change>(model.changes ?? []).filter((e) => isLive(e.data) && (!sel || sel.changes.has(e.data.change))).sort((a, b) => compareEn(a.data.change, b.data.change))) {
+    // a scoped spec shows only the entries of the scope and says how many others were left out
+    const shown = sel ? c.data.entries.filter((e) => sel.proposed.has(`${e.kind}:${e.id}`)) : c.data.entries;
+    const entries: SpecChangeEntry[] = shown.map((e) => {
       const current = currentEntry(now, e.kind, e.id);
       const schema = catalogSchemas[e.kind];
       const proposed = e.op === 'delete' || !e.data ? null : (tr(e.data, schema) as Record<string, unknown>);
@@ -252,10 +300,17 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
       component: components.get(c.component) as SpecComponent,
       issues: issuesOf('change', c.data.change),
       entries,
+      ...(sel && shown.length < c.data.entries.length ? { leftOut: c.data.entries.length - shown.length } : {}),
       ...(language === primary ? { work: buildWorkPackage(project, model, { change: c.data.change }) } : {}),
     });
   }
   result.untranslated = untranslated;
+  if (sel) {
+    const localFeatureName = (f: Feature) => localize(f, catalogSchemas.feature, language, primary).data.name;
+    const all = new Map(mine<Feature>(model.features).map((e) => [e.data.id, localFeatureName(e.data)]));
+    result.scope = { ...(sel.id ? { id: sel.id } : {}), name: scopeName(project, sel, language, primary, options.mark), filter: sel.filter, outside: sel.outside.map((o) => ({ id: o.id, name: all.get(o.id) ?? o.name })), outsideIds: [...sel.outsideIds] };
+    result.outsideNames = Object.fromEntries([...sel.outsideIds].map((id) => [id, all.get(id) ?? id]));
+  }
   result.goals = (result.project.goals ?? []).map((g) => ({
     ...g,
     features: result.features.filter((f) => f.goals.includes(g.id)).map((f) => f.data.id),
@@ -271,13 +326,30 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
     ...result.streams.flatMap((st) => (st.data.stages ?? []).map((stage) => [`stage:${st.data.stream}/${stage.id}`, stage.name] as const)),
   ]);
   const scope = { components: project.components.map((c) => c.id), issues };
+  // a scoped spec draws only its own entries
+  const drawn: CatalogModel = sel
+    ? {
+        ...model,
+        features: model.features.filter((e) => sel.features.has(e.data.id)),
+        objects: model.objects.filter((e) => sel.objects.has(e.data.id) || sel.selectedObjects.has(e.data.id)),
+        workflows: model.workflows.filter((e) => sel.workflows.has(e.data.workflow) || sel.selectedWorkflows.has(e.data.workflow)),
+        streams: (model.streams ?? []).filter((e) => sel.streams.has(e.data.stream) || sel.selectedStreams.has(e.data.stream)),
+      }
+    : model;
   const relabel = (d: Diagram): Diagram => ({ ...d, nodes: d.nodes.map((n) => ({ ...n, label: labels.get(n.id) ?? n.label })) });
   result.diagrams = {
-    events: relabel(buildDiagram(model, 'events', scope)),
-    data: relabel(buildDiagram(model, 'data', scope)),
-    streams: Object.fromEntries(result.streams.map((st) => [st.data.stream, relabel(buildDiagram(model, 'events', { ...scope, stream: st.data.stream }))])),
+    events: relabel(buildDiagram(drawn, 'events', scope)),
+    data: relabel(buildDiagram(drawn, 'data', scope)),
+    streams: Object.fromEntries(result.streams.map((st) => [st.data.stream, relabel(buildDiagram(drawn, 'events', { ...scope, stream: st.data.stream }))])),
   };
   return result;
+}
+
+/** Name of the scope in the spec language: a saved scope is translatable, a filter has the name of its folder */
+function scopeName(project: ProjectModel, sel: ScopeSelection, language: string, primary: string, mark?: (text: string) => string): string {
+  const saved = sel.id ? project.spec?.scopes?.find((x) => x.id === sel.id) : undefined;
+  if (!saved) return sel.name;
+  return localize(saved, { type: 'object', properties: { name: { type: 'string', 'x-translatable': true } } }, language, primary, mark).data.name;
 }
 
 function emptyDiagram(mode: Diagram['mode']): Diagram {

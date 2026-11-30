@@ -1,0 +1,460 @@
+{
+  "kind": "feature",
+  "component": "core",
+  "feature": {
+    "id": "spec.document.check",
+    "name": "Check that a document is ready",
+    "bounded_context": "spec",
+    "entity": "document",
+    "action": "check",
+    "lifecycle": "draft",
+    "description": "Says what keeps a document from being final. A document that is not ready can still be exported, but it says so itself.",
+    "calls": [
+      "spec.document.compose",
+      "validation.model.validate"
+    ],
+    "source_file": "spec/document/check.ts",
+    "objects": [
+      {
+        "id": "document",
+        "access": "read"
+      },
+      {
+        "id": "party",
+        "access": "read"
+      },
+      {
+        "id": "document.block",
+        "access": "read"
+      },
+      {
+        "id": "document.issue",
+        "access": "read"
+      },
+      {
+        "id": "validation_issue",
+        "access": "read"
+      },
+      {
+        "id": "scope",
+        "access": "read"
+      },
+      {
+        "id": "change",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "product_owner"
+    ],
+    "goals": [
+      "G1",
+      "G2"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "In every profile blockers are: errors in the model the document is built from, broken settings, and a logo that is missing or cannot be read",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "In contract blockers are also: no customer or no contractor, a party without details or a signatory, no number, version or date, open questions of an included entry, an included feature without acceptance criteria, stale or conflicting approved changes, untranslated or stale texts, and labels missing in the language of the document",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "Draft entries and draft changes are never in contract; the check warns how many were left out",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "While there are blockers, from the check or from the layout, every page has the watermark \"Draft\" in the language of the document; it cannot be switched off",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "Every issue names its place and how to fix it; one list is shown before export and returned with its result",
+        "priority": "must"
+      },
+      {
+        "id": "R6",
+        "text": "For contract a blocker is also scope_incomplete: an included entry needs one that is not in the agreed model (only in a draft, or in an approved change that is not applied), the entry and the change are named. Warnings are other_change (an included entry has an approved change that is not applied) and nothing_to_build (the subject of the work is empty). In every profile a scope that selects nothing is a blocker, and a filter value without matches is a warning, in contract a blocker",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R6"
+        ],
+        "text": "A dependency only in another approved change, an approved change that is not applied, an empty subject, an empty scope and a ticket without matches give the listed issues with their names",
+        "verify": "pnpm --filter @pc/core test documentCheck"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R1",
+          "R2",
+          "R3"
+        ],
+        "text": "A table test triggers every listed blocker and warning one by one; the same valid document has none, and contract-only blockers do not appear in review and overview",
+        "verify": "pnpm --filter @pc/core test documentCheck"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R4",
+          "R5"
+        ],
+        "text": "A document with one blocker has the watermark on every PDF page and the issue in the result; after the fix both are gone",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs watermark"
+      }
+    ],
+    "decisions": [
+      {
+        "id": "D1",
+        "decision": "Not ready means a watermark, not a refusal",
+        "reason": "People need drafts to discuss; the danger is a draft that looks final. The same rule as \"Not ready\" in the spec",
+        "date": "2026-11-30",
+        "status": "accepted"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-19",
+      "PRODUCTCREATOR-38"
+    ],
+    "created": "2026-11-30T12:16:04Z",
+    "updated": "2026-11-30T12:16:04Z"
+  },
+  "goals": [
+    {
+      "id": "G1",
+      "name": "Errors visible early"
+    },
+    {
+      "id": "G2",
+      "name": "One model, two specs"
+    }
+  ],
+  "objects": [
+    {
+      "id": "document",
+      "access": "read",
+      "name": "Document",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "a-z, 0-9, -"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "Title on the cover, translatable"
+        },
+        {
+          "name": "profile",
+          "type": "string",
+          "description": "review, contract or overview"
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "description": "One of the project languages"
+        },
+        {
+          "name": "scope",
+          "type": "scope?",
+          "description": "Id of a saved scope; none: the whole project"
+        },
+        {
+          "name": "parties",
+          "type": "document.party_ref[]",
+          "description": "Parties with their roles"
+        },
+        {
+          "name": "brand",
+          "type": "brand?",
+          "description": "Brand id; none: the neutral look"
+        },
+        {
+          "name": "page",
+          "type": "document.page?",
+          "description": "What differs from the page of the profile"
+        },
+        {
+          "name": "diagrams",
+          "type": "document.diagrams?",
+          "description": "What differs from the diagram settings of the profile"
+        },
+        {
+          "name": "sections",
+          "type": "json?",
+          "description": "Optional sections switched on or off"
+        },
+        {
+          "name": "texts",
+          "type": "document.text[]",
+          "description": "Own texts of the document"
+        },
+        {
+          "name": "number",
+          "type": "string?",
+          "description": "Document number"
+        },
+        {
+          "name": "version",
+          "type": "string?",
+          "description": "Version agreed by people"
+        },
+        {
+          "name": "date",
+          "type": "date?",
+          "description": "Date of the document, set by a person, never the time of export"
+        },
+        {
+          "name": "basis",
+          "type": "string?",
+          "description": "Contract the document belongs to, translatable"
+        },
+        {
+          "name": "revisions",
+          "type": "json?",
+          "description": "Version, date and summary of earlier versions"
+        }
+      ]
+    },
+    {
+      "id": "party",
+      "access": "read",
+      "name": "Party",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "a-z, 0-9, _"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "Full legal name, translatable"
+        },
+        {
+          "name": "shortName",
+          "type": "string?",
+          "description": "Short name for headers"
+        },
+        {
+          "name": "details",
+          "type": "json?",
+          "description": "Ordered label and value pairs (tax id, address, bank, e-mail): no fields of one country"
+        },
+        {
+          "name": "signatory",
+          "type": "party.signatory?",
+          "description": "Who signs"
+        },
+        {
+          "name": "logo",
+          "type": "string?",
+          "description": "PNG, JPEG or SVG file inside the project"
+        }
+      ]
+    },
+    {
+      "id": "document.block",
+      "access": "read",
+      "name": "Document block",
+      "fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "description": "cover, parties, control, contents, heading, text, meta, items, table, diagram, screen, callout, signatures"
+        },
+        {
+          "name": "placement",
+          "type": "string",
+          "description": "flow (a column), wide (full width) or auto (decided by measuring)"
+        },
+        {
+          "name": "anchor",
+          "type": "string?",
+          "description": "Stable id for links"
+        },
+        {
+          "name": "keep",
+          "type": "json?",
+          "description": "Keep whole, keep with the next block"
+        },
+        {
+          "name": "content",
+          "type": "json",
+          "description": "Data of the block, by type"
+        }
+      ]
+    },
+    {
+      "id": "document.issue",
+      "access": "read",
+      "name": "Document issue",
+      "fields": [
+        {
+          "name": "code",
+          "type": "string",
+          "description": "e.g. party_missing, diagram_small"
+        },
+        {
+          "name": "severity",
+          "type": "string",
+          "description": "blocker or warning"
+        },
+        {
+          "name": "target",
+          "type": "string?",
+          "description": "Entry, setting or block"
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "description": "What is wrong and how to fix it"
+        }
+      ]
+    },
+    {
+      "id": "validation_issue",
+      "access": "read",
+      "name": "Validation issue",
+      "fields": [
+        {
+          "name": "severity",
+          "type": "enum<error|warning>"
+        },
+        {
+          "name": "code",
+          "type": "string",
+          "description": "e.g. unknown_feature, duplicate_item_id"
+        },
+        {
+          "name": "kind",
+          "type": "enum<feature|workflow|business_object>"
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Id of the entry with the problem"
+        },
+        {
+          "name": "field",
+          "type": "string?"
+        },
+        {
+          "name": "message",
+          "type": "text"
+        },
+        {
+          "name": "file",
+          "type": "string?"
+        },
+        {
+          "name": "component",
+          "type": "component?"
+        }
+      ]
+    },
+    {
+      "id": "scope",
+      "access": "read",
+      "name": "Scope",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "a-z, 0-9, -"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "Translatable"
+        },
+        {
+          "name": "components",
+          "type": "string[]",
+          "description": "Component slugs"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]",
+          "description": "Ticket keys"
+        },
+        {
+          "name": "lifecycles",
+          "type": "string[]",
+          "description": "draft, approved, implemented, deprecated"
+        },
+        {
+          "name": "features",
+          "type": "string[]",
+          "description": "Feature ids"
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "access": "read",
+      "name": "Change",
+      "fields": [
+        {
+          "name": "change",
+          "type": "string",
+          "description": "id, e.g. the ticket key"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|removed>"
+        },
+        {
+          "name": "owner",
+          "type": "string?"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "entries",
+          "type": "change.entry[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    }
+  ],
+  "calledBy": [
+    "spec.document.export",
+    "spec.document.preview"
+  ],
+  "workflows": [],
+  "issues": []
+}

@@ -16,6 +16,9 @@
         "access": "read"
       }
     ],
+    "goals": [
+      "G2"
+    ],
     "requirements": [
       {
         "id": "R1",
@@ -42,47 +45,15 @@
         "path": "/matrix"
       }
     ],
-    "i18n": {
-      "ru": {
-        "name": "Матрица «сущность × действие»",
-        "description": "Покрытие «сущность × действие» по контекстам.",
-        "requirements": {
-          "R1": {
-            "text": "Для контекста видно, какие фичи есть для каждой пары «сущность × действие»"
-          }
-        },
-        "acceptance": {
-          "A1": {
-            "text": "Выбор контекста показывает сетку «сущность × действие» с фичами в ячейках (скриншот catalog.matrix.show S1)"
-          }
-        },
-        "screens": {
-          "S1": {
-            "title": "Матрица «сущность × действие»"
-          }
-        },
-        "_source": {
-          "name": "ec7e8b37",
-          "description": "9346edc2",
-          "requirements": {
-            "R1": {
-              "text": "31e6496b"
-            }
-          },
-          "acceptance": {
-            "A1": {
-              "text": "a313e0fd"
-            }
-          },
-          "screens": {
-            "S1": {
-              "title": "032cf5bd"
-            }
-          }
-        }
-      }
-    }
+    "created": "2026-11-30T06:03:04Z",
+    "updated": "2026-11-30T06:03:04Z"
   },
+  "goals": [
+    {
+      "id": "G2",
+      "name": "One model, two specs"
+    }
+  ],
   "objects": [
     {
       "id": "feature",
@@ -147,6 +118,11 @@
           "name": "code_refs",
           "type": "feature.code_ref[]",
           "description": "component, file, symbol, role"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
         },
         {
           "name": "tickets",

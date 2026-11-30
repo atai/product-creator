@@ -1,0 +1,50 @@
+{
+  "kind": "business_object",
+  "component": "desktop",
+  "object": {
+    "id": "screen_state",
+    "name": "Screen state",
+    "description": "screen-state.json in the app data folder: the view settings of every screen per project, never in the project folder",
+    "owner": "atai",
+    "lifecycle": "implemented",
+    "active": true,
+    "fields": [
+      {
+        "name": "project",
+        "type": "string",
+        "description": "Key of the open projects: the project id, or the ids of several open projects"
+      },
+      {
+        "name": "screen",
+        "type": "string",
+        "description": "Screen key: the path of the page in the page table (/features, /graph)"
+      },
+      {
+        "name": "state",
+        "type": "json",
+        "description": "Filters, search, sorting, tabs, chosen component; for the diagram mode, filters, expanded streams, zoom and position"
+      },
+      {
+        "name": "usedAt",
+        "type": "datetime",
+        "description": "Last time the project was opened; state of projects not opened for 90 days is dropped"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-50"
+    ],
+    "created": "2026-11-30T05:41:55Z",
+    "updated": "2026-11-30T07:36:12Z"
+  },
+  "usedBy": [
+    {
+      "id": "app.screen_state.restore",
+      "access": "read"
+    },
+    {
+      "id": "app.screen_state.restore",
+      "access": "write"
+    }
+  ],
+  "issues": []
+}

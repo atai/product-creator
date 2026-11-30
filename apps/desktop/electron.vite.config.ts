@@ -21,7 +21,7 @@ export default defineConfig(({ mode }) => {
         rollupOptions: { input: { index: resolve(__dirname, 'src/main/index.ts'), cli: resolve(__dirname, 'src/main/cli.ts') } },
       },
     },
-    preload: { build: { sourcemap } },
+    preload: { build: { sourcemap, rollupOptions: { input: { index: resolve(__dirname, 'src/preload/index.ts'), print: resolve(__dirname, 'src/preload/print.ts') } } } },
     renderer: {
       resolve: {
         alias: {
@@ -31,7 +31,7 @@ export default defineConfig(({ mode }) => {
           'next/link': resolve(__dirname, 'src/renderer/src/shims/link.tsx'),
         },
       },
-      build: { sourcemap },
+      build: { sourcemap, rollupOptions: { input: { index: resolve(__dirname, 'src/renderer/index.html'), print: resolve(__dirname, 'src/renderer/print.html') } } },
       plugins: [react(), tailwindcss()],
     },
   };

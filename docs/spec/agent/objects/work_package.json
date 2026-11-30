@@ -1,0 +1,55 @@
+{
+  "kind": "business_object",
+  "component": "core",
+  "object": {
+    "id": "work_package",
+    "name": "Work package",
+    "description": "What an agent needs to build a change or a feature, and nothing more: the new and changed requirements and acceptance with verify, the context they touch, a checklist",
+    "owner": "atai",
+    "lifecycle": "implemented",
+    "kind": "computed",
+    "computedBy": [
+      "spec.work_package.build"
+    ],
+    "active": true,
+    "fields": [
+      {
+        "name": "target",
+        "type": "string",
+        "description": "Change id or feature id"
+      },
+      {
+        "name": "entries",
+        "type": "json",
+        "description": "Per entry: what is new, changed and removed (requirements, acceptance, fields with old and new values); no full versions"
+      },
+      {
+        "name": "context",
+        "type": "json",
+        "description": "Objects with fields, calls, code places (source_file, code_refs with component paths), goals with names, tickets"
+      },
+      {
+        "name": "checklist",
+        "type": "json",
+        "description": "Every acceptance criterion of the package with its verify command"
+      },
+      {
+        "name": "issues",
+        "type": "json",
+        "description": "Issues of the change and of its entries"
+      },
+      {
+        "name": "bytes",
+        "type": "int",
+        "description": "Size; over the budget the package says which entries to read separately"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-61"
+    ],
+    "created": "2026-11-30T06:05:17Z",
+    "updated": "2026-11-30T06:29:15Z"
+  },
+  "usedBy": [],
+  "issues": []
+}

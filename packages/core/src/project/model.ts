@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 import * as fs from 'fs';
+import type { SavedScope } from '../spec/scope';
 import * as os from 'os';
 import * as path from 'path';
 import yaml from 'js-yaml';
@@ -8,6 +9,8 @@ import { discoverComponents, guessKind, isDir, readJson, readYaml, slugify, type
 import { stampTranslations } from '../i18n';
 import { mergePatch } from '../utils/merge-patch';
 import productSchema from '../../schema/product.schema.json';
+import { compareEn } from '../utils/sort';
+import { assertScopeUnused } from './documentsFile';
 
 /**
  * Project model — YAML files laid out in the project folder are the database
@@ -118,6 +121,8 @@ export interface TrackerConfig {
 export interface SpecSettings {
   language?: string;
   output?: string;
+  /** Saved scopes for specs and documents (PRODUCTCREATOR-38) */
+  scopes?: SavedScope[];
 }
 
 /** A command of the screenshot run (PRODUCTCREATOR-36); cwd relative to the project root */
@@ -434,11 +439,36 @@ function readList(list: AnyContextList, raw: unknown): unknown[] | undefined {
   return nonEmpty(records(raw).flatMap((r) => list.read(r) ?? []));
 }
 
+const SCOPE_ID = /^[a-z0-9][a-z0-9-]*$/;
+const strings = (value: unknown): string[] | undefined => (Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string' && v.trim() !== '').map((v) => v.trim()) : undefined);
+
+/** Saved scopes of spec.scopes; malformed items are dropped */
+function readScopes(raw: unknown): SavedScope[] {
+  if (!Array.isArray(raw)) return [];
+  const out: SavedScope[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'object' || item === null) continue;
+    const r = item as Record<string, unknown>;
+    const id = str(r.id);
+    const name = str(r.name);
+    if (!id || !name) continue;
+    const scope: SavedScope = { id, name };
+    for (const key of ['components', 'tickets', 'lifecycles', 'features'] as const) {
+      const list = strings(r[key]);
+      if (list?.length) scope[key] = list;
+    }
+    if (typeof r.i18n === 'object' && r.i18n !== null) scope.i18n = r.i18n as Record<string, unknown>;
+    out.push(scope);
+  }
+  return out;
+}
+
 /** Product context from product-creator.yml; malformed items are dropped (the file stays editable by hand) */
 export function readProductContext(raw: { vision?: unknown; goals?: unknown; actors?: unknown; systems?: unknown; glossary?: unknown; tracker?: unknown; spec?: unknown }): ProductContext {
   const tracker = typeof raw.tracker === 'object' && raw.tracker !== null ? str((raw.tracker as Record<string, unknown>).issueUrl) : undefined;
   const specRaw = typeof raw.spec === 'object' && raw.spec !== null ? (raw.spec as Record<string, unknown>) : {};
-  const spec: SpecSettings = { ...(str(specRaw.language) ? { language: str(specRaw.language) } : {}), ...(str(specRaw.output) ? { output: str(specRaw.output) } : {}) };
+  const scopes = readScopes(specRaw.scopes);
+  const spec: SpecSettings = { ...(str(specRaw.language) ? { language: str(specRaw.language) } : {}), ...(str(specRaw.output) ? { output: str(specRaw.output) } : {}), ...(scopes.length ? { scopes } : {}) };
   return {
     spec: Object.keys(spec).length ? spec : undefined,
     vision: str(raw.vision),
@@ -516,6 +546,12 @@ export function assertProductContext(c: ProductContext) {
   if (c.spec?.output && (path.isAbsolute(c.spec.output) || c.spec.output.split(/[\\/]/).includes('..'))) {
     throw new Error('spec.output must be a folder inside the project, e.g. docs/spec');
   }
+  const scopes = c.spec?.scopes ?? [];
+  unique(scopes.map((x) => x.id), 'Scope id');
+  for (const x of scopes) {
+    if (!SCOPE_ID.test(x.id)) throw new Error(`spec.scopes: scope id "${x.id}" must use a-z, 0-9 and -`);
+    if (!['components', 'tickets', 'lifecycles', 'features'].some((k) => (x as unknown as Record<string, string[] | undefined>)[k]?.length)) throw new Error(`spec.scopes.${x.id}: a scope needs at least one filter (components, tickets, lifecycles or features)`);
+  }
   if (c.screenshots) {
     const s = c.screenshots;
     for (const cmd of [...(s.setup ?? []), ...(s.start ?? []), s.capture, ...(s.teardown ?? [])]) if (cmd.cwd) assertInsideRoot(cmd.cwd, 'screenshots command cwd');
@@ -540,7 +576,7 @@ export function readProject(rootDir: string): ProjectModel | null {
   const catalogRoot = raw.catalogRoot || DEFAULT_CATALOG_ROOT;
   const components = findComponentFiles(path.join(root, catalogRoot))
     .map(({ file, kind }) => readComponentFile(root, file, kind))
-    .sort((a, b) => a.catalog.localeCompare(b.catalog));
+    .sort((a, b) => compareEn(a.catalog, b.catalog));
   const seen = new Set<string>();
   for (const c of components) {
     if (seen.has(c.id)) throw new Error(`Duplicate component id ${c.id} (${c.catalog})`);
@@ -843,7 +879,17 @@ export function updateProject(rootDir: string, patch: ProjectPatch): ProjectMode
   }
   // product context (PRODUCTCREATOR-33): normalised like on read, then checked
   const product = readProductContext({ ...Object.fromEntries(LISTS.map((list) => [list.key, patch[list.key]])), tracker: patch.tracker, spec: patch.spec });
-  if (patch.spec !== undefined) next.spec = product.spec;
+  if (patch.spec !== undefined) {
+    // saved scopes survive an edit of the other spec settings: only a patch that names `scopes` changes them
+    const hasScopes = patch.spec !== null && 'scopes' in patch.spec;
+    const scopes = hasScopes ? product.spec?.scopes : project.spec?.scopes;
+    const rest = { ...(product.spec ?? {}) };
+    delete rest.scopes;
+    const merged: SpecSettings = { ...rest, ...(scopes?.length ? { scopes } : {}) };
+    next.spec = Object.keys(merged).length ? merged : undefined;
+    const removed = (project.spec?.scopes ?? []).filter((x) => !(next.spec?.scopes ?? []).some((y) => y.id === x.id));
+    for (const x of removed) assertScopeUnused(rootDir, x.id);
+  }
   if (patch.languages !== undefined) next.languages = patch.languages?.length ? patch.languages.map((l) => l.trim()).filter(Boolean) : undefined;
   if (patch.i18n !== undefined) next.i18n = patch.i18n ?? undefined;
   if (patch.checks !== undefined) next.checks = patch.checks ? readChecksSettings(patch.checks) : undefined;

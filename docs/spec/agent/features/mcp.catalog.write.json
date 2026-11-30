@@ -20,6 +20,9 @@
     "actors": [
       "ai_agent"
     ],
+    "goals": [
+      "G4"
+    ],
     "requirements": [
       {
         "id": "R1",
@@ -27,7 +30,7 @@
       },
       {
         "id": "R2",
-        "text": "update merges a patch at the top level; null removes a field"
+        "text": "update_catalog_entry changes only what the patch names; null removes a field"
       },
       {
         "id": "R3",
@@ -36,6 +39,11 @@
       {
         "id": "R4",
         "text": "A read-only session is told which setting enables writing"
+      },
+      {
+        "id": "R5",
+        "text": "update_catalog_entry applies the patch as a JSON merge patch (RFC 7386): nested objects such as i18n are merged per language and item, null removes, lists are replaced",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -70,6 +78,14 @@
         ],
         "text": "update_catalog_entry merges the patch; null removes the field",
         "verify": "pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A5",
+        "covers": [
+          "R5"
+        ],
+        "text": "Patching the ru name of one requirement keeps the other translations of the entry",
+        "verify": "pnpm --filter @pc/mcp test server"
       }
     ],
     "code_refs": [
@@ -81,9 +97,18 @@
     ],
     "tickets": [
       "PRODUCTCREATOR-18",
-      "PRODUCTCREATOR-33"
-    ]
+      "PRODUCTCREATOR-33",
+      "PRODUCTCREATOR-45"
+    ],
+    "created": "2026-11-30T05:37:23Z",
+    "updated": "2026-11-30T06:03:04Z"
   },
+  "goals": [
+    {
+      "id": "G4",
+      "name": "Agents change the catalog safely"
+    }
+  ],
   "objects": [],
   "calledBy": [],
   "workflows": [

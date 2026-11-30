@@ -1,0 +1,41 @@
+{
+  "kind": "feature",
+  "component": "web",
+  "feature": {
+    "id": "web.page.show",
+    "name": "page show",
+    "bounded_context": "web",
+    "entity": "page",
+    "action": "show",
+    "lifecycle": "approved",
+    "goals": [
+      "G1"
+    ],
+    "constraints": [
+      {
+        "id": "C1",
+        "kind": "performance",
+        "text": "Under 1 s"
+      }
+    ],
+    "decisions": [
+      {
+        "id": "D1",
+        "decision": "Static",
+        "reason": "Fast",
+        "date": "2026-01-01",
+        "status": "accepted"
+      }
+    ]
+  },
+  "goals": [
+    {
+      "id": "G1",
+      "name": "Checkout in one minute"
+    }
+  ],
+  "objects": [],
+  "calledBy": [],
+  "workflows": [],
+  "issues": []
+}
