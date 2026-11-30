@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-30
+
+### Changed
+- PRODUCTCREATOR-52 Implement code linking and validation for features outside the code base ([3dd31ba](https://github.com/atai/product-creator/commit/3dd31ba07a1346ad8cf55a4d99180fb8103b519f))
+- PRODUCTCREATOR-63 Planner and implementer roles: the implementer's brief from the work package ([112de0c](https://github.com/atai/product-creator/commit/112de0ca0e454f4c9751bd59c20d133530349566))
+- PRODUCTCREATOR-50 Pages on the shared layout: Changes, change, Problems, Interfaces, diagram and Doc with help ([7b79903](https://github.com/atai/product-creator/commit/7b799039c7fc018ef22bc575a719c795a49b8e5d))
+- PRODUCTCREATOR-62 Agent spec within budget: no translations in chunks, work package for changes, test and report ([3c208f0](https://github.com/atai/product-creator/commit/3c208f087d062747d14ccf752625bfd479218129))
+- PRODUCTCREATOR-50 Navigation (breadcrumbs, back/forward) and saved screen state in the app profile ([0cbe5b9](https://github.com/atai/product-creator/commit/0cbe5b9635a48298fae29365d4692f91d226fc4b))
+- PRODUCTCREATOR-61 Skill: verify while planning, packages without a change, implementing, docs; checks in get_project ([cf65dfc](https://github.com/atai/product-creator/commit/cf65dfcab1cbedbdd819ee862b6986623b32af25))
+- PRODUCTCREATOR-61 Agent skill from the MCP server and the work package of a change ([a4eba97](https://github.com/atai/product-creator/commit/a4eba97bdf12e8bbd4a48408b654f3d9d9cf7a35))
+- PRODUCTCREATOR-46 Goals as objects; features and streams link to the goals they serve ([0f48a1a](https://github.com/atai/product-creator/commit/0f48a1a0b91cdc2822c3c1f1e710e9ccebcea909))
+- PRODUCTCREATOR-45 Refactoring: entry kind registry, save pipeline, merge patches and components through MCP ([90f6b09](https://github.com/atai/product-creator/commit/90f6b09941af70b530f743e86672405fd986332e))
+- Implement resolveSaveTarget function to streamline app ID handling in save operations ([d711ce1](https://github.com/atai/product-creator/commit/d711ce14873ec3d9b9096880119c6b07cbef4e75))
+
 ## [0.4.0] - 2026-11-29
 
 ### Added
