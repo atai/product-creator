@@ -7,6 +7,7 @@ import { LIFECYCLES, type Lifecycle, type Workflow } from '@pc/core/types';
 import FormHelpHint from '@/components/FormHelpHint';
 import PendingChanges from '@/components/PendingChanges';
 import EntryDates from '@/components/EntryDates';
+import ApproveButton from '@/components/ApproveButton';
 import { t } from '@/i18n';
 import workflowSchema from '@pc/core/schema/workflow.schema.json';
 import { LanguageTabs, TranslationEditor, useProjectLanguages } from '@/components/TranslationEditor';
@@ -49,7 +50,7 @@ export default function WorkflowEditPage() {
     handleSubmit,
     reset,
     watch,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<WorkflowFormData>({
     defaultValues: {
       workflow: '',
@@ -162,7 +163,7 @@ export default function WorkflowEditPage() {
       const response = await fetch('/api/save-workflow', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workflow, appId: selectedApp }),
+        body: JSON.stringify({ workflow, ...(isNew && selectedApp ? { appId: selectedApp } : {}) }),
       });
 
       if (!response.ok) {
@@ -198,6 +199,11 @@ export default function WorkflowEditPage() {
             {isNew ? t('wf.newTitle') : t('wf.editTitle')}
           </h1>
           <FormHelpHint hintKey="workflowDetail" />
+          {!isNew && loaded && (
+            <span className="ml-auto">
+              <ApproveButton kind="workflow" id={loaded.workflow} lifecycle={loaded.lifecycle} dirty={isDirty} onDone={() => void loadWorkflow()} />
+            </span>
+          )}
         </div>
         <PendingChanges kind="workflow" id={workflowId} />
         {!isNew && <EntryDates entry={loaded} className="-mt-4 mb-6" />}

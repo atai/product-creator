@@ -217,6 +217,22 @@ describe('save guard (PRODUCTCREATOR-29)', () => {
   const post = (url: string, body: unknown) =>
     dispatch(new Request(`http://pc.local${url}`, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json' } }));
 
+  it('approves a draft entry from its page and sets it back to draft; other statuses are refused (/api/entry-lifecycle)', async () => {
+    await load();
+    const appId = project.components[0].id;
+    const draft = { id: 'orders.order.note', name: 'Note an order', bounded_context: 'orders', entity: 'order', action: 'note', owner: 'team', lifecycle: 'draft' };
+    expect((await post('/api/save-feature', { data: draft, appId })).status).toBe(201);
+    const approve = await post('/api/entry-lifecycle', { kind: 'feature', id: draft.id, lifecycle: 'approved' });
+    expect(approve.status).toBe(200);
+    const storage = await getStorage();
+    expect(storage.getFeatureById(draft.id)?.lifecycle).toBe('approved');
+    expect(storage.getEntryRoot('feature', draft.id)).toBe(path.join(root, project.components[0].catalog)); // stays where it is
+    expect((await post('/api/entry-lifecycle', { kind: 'feature', id: draft.id, lifecycle: 'approved' })).status).toBe(400); // already approved
+    expect((await post('/api/entry-lifecycle', { kind: 'feature', id: draft.id, lifecycle: 'draft' })).status).toBe(200);
+    expect((await post('/api/entry-lifecycle', { kind: 'feature', id: draft.id, lifecycle: 'implemented' })).status).toBe(400);
+    expect((await post('/api/entry-lifecycle', { kind: 'feature', id: 'no.such.thing', lifecycle: 'approved' })).status).toBe(404);
+  });
+
   it('rejects writes that add errors, accepts consistent ones, keeps existing problems editable', async () => {
     const cat = project.components[0].catalog;
     write(path.join(cat, 'features/legacy/thing.do.yml'), card('legacy.thing.do') + 'calls:\n  - gone.x.y\n');

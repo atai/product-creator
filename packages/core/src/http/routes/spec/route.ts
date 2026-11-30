@@ -1,19 +1,11 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { getStorage, type FunctionStorage } from '../../../storage';
+import { getStorage } from '../../../storage';
+import { projectOf } from '../../handlers';
 import logger from '../../../logger';
-import { readProject, type ProjectModel } from '../../../project/model';
 import { AGENT_DIR, generateSpec, humanFile, specOutputDir, writeSpec } from '../../../spec';
 import { primaryLanguage, projectLanguages } from '../../../project/model';
 
-/** Project of the request: `project` (id), or the only open project */
-function projectOf(storage: FunctionStorage, id: string | null): ProjectModel | Response {
-  const ids = id ? [id] : storage.getAllProjects().map((p) => p.id);
-  if (ids.length !== 1) return Response.json({ error: 'project is required (several projects are open)' }, { status: 400 });
-  const root = storage.getProjectRoot(ids[0]);
-  const project = root ? readProject(root) : null;
-  return project ?? Response.json({ error: `project "${ids[0]}" not found` }, { status: 404 });
-}
 
 /**
  * GET /api/spec?project=<id>[&language=<tag>][&entry=<path>] (PRODUCTCREATOR-35, -37)

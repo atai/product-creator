@@ -15,6 +15,7 @@ import { t } from '@/i18n';
 import featureSchema from '@pc/core/schema/feature.schema.json';
 import { localize } from '@pc/core/i18n/text';
 import { LanguageTabs, useProjectLanguages } from '@/components/TranslationEditor';
+import ApproveButton from '@/components/ApproveButton';
 
 export default function FeatureDetail() {
   const params = useParams();
@@ -86,12 +87,15 @@ export default function FeatureDetail() {
                 <p className="text-muted mt-1">{feature.id}</p>
                 <EntryDates entry={feature} className="mt-1" />
               </div>
-              <button
-                onClick={() => setEditMode(true)}
-                className="px-4 py-2 bg-accent text-on rounded hover:bg-accent-hover"
-              >
-                {t('common.edit')}
-              </button>
+              <div className="flex items-start gap-2">
+                <ApproveButton kind="feature" id={feature.id} lifecycle={feature.lifecycle} onDone={(lifecycle) => setFeature({ ...feature, lifecycle })} />
+                <button
+                  onClick={() => setEditMode(true)}
+                  className="px-4 py-2 bg-accent text-on rounded hover:bg-accent-hover"
+                >
+                  {t('common.edit')}
+                </button>
+              </div>
             </div>
 
             <LanguageTabs languages={languages} value={language || primary} onChange={setLanguage} />

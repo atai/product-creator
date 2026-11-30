@@ -1,0 +1,66 @@
+id: work_package
+name: Work package
+owner: atai
+lifecycle: implemented
+description: 'What an agent needs to build a change or a feature, and nothing more: the new and changed requirements and acceptance with verify, the context they touch, a checklist'
+active: true
+fields:
+  - name: target
+    type: string
+    description: Change id or feature id
+  - name: entries
+    type: json
+    description: 'Per entry: what is new, changed and removed (requirements, acceptance, fields with old and new values); no full versions'
+  - name: context
+    type: json
+    description: Objects with fields, calls, code places (source_file, code_refs with component paths), goals with names, tickets
+  - name: checklist
+    type: json
+    description: Every acceptance criterion of the package with its verify command
+  - name: issues
+    type: json
+    description: Issues of the change and of its entries
+  - name: bytes
+    type: int
+    description: Size; over the budget the package says which entries to read separately
+tables: []
+kind: computed
+computedBy:
+  - spec.work_package.build
+tickets:
+  - PRODUCTCREATOR-61
+created: '2026-11-30T06:05:17Z'
+updated: '2026-11-30T06:29:15Z'
+i18n:
+  ru:
+    name: Рабочий пакет
+    description: 'То, что нужно агенту, чтобы сделать изменение или фичу, и ничего больше: новые и изменённые требования и критерии приёмки с verify, затронутый контекст, чек-лист'
+    fields:
+      target:
+        description: Id изменения или фичи
+      entries:
+        description: 'По каждой записи: что добавлено, изменено и удалено (требования, критерии, поля со старыми и новыми значениями); без полных версий'
+      context:
+        description: Объекты с полями, вызовы, места в коде (source_file, code_refs с путями компонентов), цели с названиями, тикеты
+      checklist:
+        description: Все критерии приёмки пакета с командой verify
+      issues:
+        description: Проблемы изменения и его записей
+      bytes:
+        description: Размер; сверх бюджета пакет называет записи, которые читать отдельно
+    _source:
+      name: b8c36f72
+      description: 85a8990a
+      fields:
+        target:
+          description: 07f37699
+        entries:
+          description: 3364f8ae
+        context:
+          description: a4c9eb73
+        checklist:
+          description: 06ef6349
+        issues:
+          description: c6999b84
+        bytes:
+          description: b2f299f2

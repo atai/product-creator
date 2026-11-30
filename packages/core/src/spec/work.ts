@@ -1,0 +1,203 @@
+import * as path from 'path';
+import type { ComponentModel, ProjectModel } from '../project/model';
+import type { BusinessObject, Change, ChangeEntryKind, Feature, FeatureAcceptance, FeatureRequirement, Stream, Workflow } from '../types';
+import { entryDiff, type ChangedItem, type DiffItem } from '../change/diff';
+import { currentEntry, currentModel, plannedModel } from '../change/model';
+import { entriesOf, idOf, validateModel, type CatalogModel, type ValidationIssue } from '../validation/model';
+import { CHUNK_BUDGET_BYTES } from './agent';
+
+/**
+ * The work package of a change or a feature (PRODUCTCREATOR-61, spec.work_package.build): what an agent needs to
+ * build it and nothing more. For a change, per entry only what the change adds, changes or removes (never the
+ * full versions); the context the work touches, resolved against the planned model (so entries new in the same
+ * change resolve); a checklist of the acceptance criteria with their verify commands. Nothing is written.
+ */
+export interface WorkItem<T> {
+  added: T[];
+  changed: { id: string; from: T; to: T }[];
+  removed: string[];
+}
+
+export interface WorkEntry {
+  kind: ChangeEntryKind;
+  id: string;
+  op: 'upsert' | 'delete' | 'new';
+  component?: string;
+  name?: string;
+  lifecycle?: string;
+  requirements?: WorkItem<FeatureRequirement>;
+  acceptance?: WorkItem<FeatureAcceptance>;
+  /** Other fields: added / removed list items and changed values (from → to) */
+  fields?: { added: DiffItem[]; removed: DiffItem[]; changed: ChangedItem[] };
+}
+
+export interface CodePlace {
+  component: string;
+  file: string;
+  /** Path relative to the project root */
+  path: string;
+  role?: string;
+}
+
+export interface WorkPackage {
+  target: { change: string } | { feature: string };
+  name: string;
+  lifecycle: string;
+  tickets: string[];
+  entries: WorkEntry[];
+  context: {
+    goals: { id: string; name: string }[];
+    objects: { id: string; name?: string; access: string[]; fields?: BusinessObject['fields']; missing?: true }[];
+    calls: { id: string; name?: string; missing?: true }[];
+    code: CodePlace[];
+  };
+  checklist: { entry: string; id: string; text: string; verify?: string; missingVerify?: true }[];
+  issues: { severity: string; code: string; kind: string; id: string; field?: string; message: string }[];
+  bytes: number;
+  overBudget?: true;
+  /** Over the budget: entries whose details were left out, to read with get_catalog_entry */
+  readSeparately?: { kind: 'business_object'; id: string }[];
+}
+
+export type WorkTarget = { change: string } | { feature: string };
+
+const textOf = (a: FeatureAcceptance) => [a.given && `given ${a.given}`, a.when && `when ${a.when}`, a.then && `then ${a.then}`, a.text].filter(Boolean).join('; ');
+
+function items<T extends { id: string }>(before: T[] | undefined, after: T[] | undefined): WorkItem<T> {
+  const was = new Map((before ?? []).map((x) => [x.id, x]));
+  const now = new Map((after ?? []).map((x) => [x.id, x]));
+  const out: WorkItem<T> = { added: [], changed: [], removed: [] };
+  for (const [id, item] of now) {
+    const old = was.get(id);
+    if (!old) out.added.push(item);
+    else if (JSON.stringify(old) !== JSON.stringify(item)) out.changed.push({ id, from: old, to: item });
+  }
+  for (const id of was.keys()) if (!now.has(id)) out.removed.push(id);
+  return out;
+}
+const empty = (w: WorkItem<unknown>) => !w.added.length && !w.changed.length && !w.removed.length;
+
+/** The package; an unknown change or feature is an error (thrown with a message for the caller) */
+export function buildWorkPackage(project: ProjectModel, model: CatalogModel, target: WorkTarget): WorkPackage {
+  const components = new Map(project.components.map((c) => [c.id, c]));
+  const planned = plannedModel(model);
+  const now = currentModel(model);
+  const allIssues = validateModel(model);
+  const pkgEntries: WorkEntry[] = [];
+  const touched: { kind: ChangeEntryKind; data: Record<string, unknown>; component?: ComponentModel }[] = [];
+  let head: Pick<WorkPackage, 'target' | 'name' | 'lifecycle' | 'tickets'>;
+  let issues: ValidationIssue[];
+
+  if ('change' in target) {
+    const entry = (model.changes ?? []).find((c) => c.data.change === target.change);
+    if (!entry) throw new Error(`change "${target.change}" not found`);
+    const change: Change = entry.data;
+    head = { target, name: change.name, lifecycle: change.lifecycle, tickets: change.tickets ?? [] };
+    for (const e of change.entries) {
+      const current = currentEntry(now, e.kind, e.id);
+      const before = (current?.data ?? null) as Record<string, unknown> | null;
+      const after = (e.data ?? null) as Record<string, unknown> | null;
+      const componentId = e.component ?? current?.component;
+      const component = componentId ? components.get(componentId) : undefined;
+      const w: WorkEntry = { kind: e.kind, id: e.id, op: e.op === 'delete' ? 'delete' : current ? 'upsert' : 'new', ...(component ? { component: component.slug } : {}) };
+      if (after) {
+        w.name = String(after.name ?? '') || undefined;
+        w.lifecycle = String(after.lifecycle ?? '') || undefined;
+        touched.push({ kind: e.kind, data: after, component });
+      }
+      if (e.kind === 'feature' && e.op !== 'delete') {
+        const b = (before ?? {}) as Partial<Feature>;
+        const a = (after ?? {}) as Partial<Feature>;
+        const req = items(b.requirements, a.requirements);
+        const acc = items(b.acceptance, a.acceptance);
+        if (!empty(req)) w.requirements = req;
+        if (!empty(acc)) w.acceptance = acc;
+      }
+      if (e.op !== 'delete') {
+        const diff = entryDiff(before, after);
+        const other = (d: DiffItem) => !(e.kind === 'feature' && (d.field === 'requirements' || d.field === 'acceptance'));
+        const fields = { added: diff.added.filter(other), removed: diff.removed.filter(other), changed: diff.changed.filter(other) };
+        if (fields.added.length || fields.removed.length || fields.changed.length) w.fields = fields;
+      }
+      pkgEntries.push(w);
+    }
+    const ids = new Set(change.entries.map((e) => `${e.kind}|${e.id}`));
+    issues = allIssues.filter((i) => (i.kind === 'change' && i.id === target.change) || ids.has(`${i.kind}|${i.id}`));
+  } else {
+    const found = entriesOf(planned, 'feature').find((e) => idOf('feature', e.data) === target.feature);
+    if (!found) throw new Error(`feature "${target.feature}" not found`);
+    const f = found.data as Feature;
+    const component = found.component ? components.get(found.component) : undefined;
+    head = { target, name: f.name, lifecycle: f.lifecycle, tickets: f.tickets ?? [] };
+    pkgEntries.push({
+      kind: 'feature',
+      id: f.id,
+      op: 'upsert',
+      name: f.name,
+      lifecycle: f.lifecycle,
+      ...(component ? { component: component.slug } : {}),
+      requirements: { added: f.requirements ?? [], changed: [], removed: [] },
+      acceptance: { added: f.acceptance ?? [], changed: [], removed: [] },
+    });
+    touched.push({ kind: 'feature', data: f as unknown as Record<string, unknown>, component });
+    issues = allIssues.filter((i) => i.kind === 'feature' && i.id === f.id);
+  }
+
+  // context, resolved against the planned model
+  const goalNames = new Map((project.goals ?? []).map((g) => [g.id, g.name]));
+  const objects = new Map(entriesOf(planned, 'business_object').map((e) => [idOf('business_object', e.data), e.data as BusinessObject]));
+  const features = new Map(entriesOf(planned, 'feature').map((e) => [idOf('feature', e.data), e.data as Feature]));
+  const goals = new Set<string>();
+  const used = new Map<string, Set<string>>();
+  const calls = new Set<string>();
+  const code: CodePlace[] = [];
+  const place = (component: ComponentModel | undefined, file: string, role?: string) => {
+    if (!component) return;
+    const p = path.posix.join(component.codeBasePath ?? component.path, file);
+    if (!code.some((c) => c.path === p)) code.push({ component: component.slug, file, path: p, ...(role ? { role } : {}) });
+  };
+  for (const t of touched) {
+    const data = t.data as Partial<Feature & Stream & Workflow>;
+    (data.goals ?? []).forEach((g) => goals.add(g));
+    if (t.kind !== 'feature') continue;
+    for (const o of data.objects ?? []) used.set(o.id, (used.get(o.id) ?? new Set()).add(o.access));
+    (data.calls ?? []).forEach((c) => calls.add(c));
+    if (data.source_file) place(t.component, data.source_file, 'source_file');
+    for (const ref of data.code_refs ?? []) place(project.components.find((c) => c.slug === ref.component || c.id === ref.component), ref.file, ref.role);
+  }
+  const pkg: WorkPackage = {
+    ...head,
+    entries: pkgEntries,
+    context: {
+      goals: [...goals].map((id) => ({ id, name: goalNames.get(id) ?? '' })),
+      objects: [...used].map(([id, access]) => {
+        const o = objects.get(id);
+        return o ? { id, name: o.name, access: [...access], fields: o.fields } : { id, access: [...access], missing: true as const };
+      }),
+      calls: [...calls].map((id) => (features.has(id) ? { id, name: features.get(id)?.name } : { id, missing: true as const })),
+      code,
+    },
+    checklist: pkgEntries.flatMap((e) =>
+      [...(e.acceptance?.added ?? []), ...(e.acceptance?.changed.map((c) => c.to) ?? [])].map((a) => ({ entry: e.id, id: a.id, text: textOf(a), ...(a.verify ? { verify: a.verify } : { missingVerify: true as const }) }))
+    ),
+    issues: issues.map(({ severity, code: c, kind, id, field, message }) => ({ severity, code: c, kind, id, ...(field ? { field } : {}), message })),
+    bytes: 0,
+  };
+  return withinBudget(pkg);
+}
+
+/** Over the budget the fields of the objects go first; the package names them to read separately */
+function withinBudget(pkg: WorkPackage): WorkPackage {
+  const size = (p: WorkPackage) => Buffer.byteLength(JSON.stringify(p, null, 2));
+  pkg.bytes = size(pkg);
+  if (pkg.bytes <= CHUNK_BUDGET_BYTES) return pkg;
+  const withFields = pkg.context.objects.filter((o) => o.fields);
+  const lean: WorkPackage = {
+    ...pkg,
+    context: { ...pkg.context, objects: pkg.context.objects.map(({ fields: _fields, ...o }) => o) },
+    overBudget: true,
+    readSeparately: withFields.map((o) => ({ kind: 'business_object' as const, id: o.id })),
+  };
+  lean.bytes = size(lean);
+  return lean;
+}

@@ -2,6 +2,10 @@
 import type { MessageKey } from './en';
 
 export const ru: Record<MessageKey, string> = {
+  "approve.approve": "Согласовать",
+  "approve.backToDraft": "Вернуть в черновик",
+  "approve.dirtyConfirm": "В форме есть несохранённые правки; при смене статуса они пропадут. Продолжить?",
+  "approve.failed": "Не удалось изменить статус",
   "bo.addColumn": "+ Добавить колонку",
   "bo.addField": "+ Добавить поле",
   "bo.addTable": "+ Добавить таблицу",

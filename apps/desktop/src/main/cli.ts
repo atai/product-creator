@@ -8,6 +8,7 @@ import { configureStorage, getStorage, resetStorage } from '@pc/core/storage';
 import { countIssues, validateModel, type ValidationIssue } from '@pc/core/validation/model';
 import type { AppEntity } from '@pc/core/types';
 import logger from '@pc/core/logger';
+import { skillFile } from '@pc/mcp/skill';
 
 /**
  * Command-line mode without Electron (bin/product-creator.mjs runs it with node):
@@ -20,15 +21,19 @@ import logger from '@pc/core/logger';
  *                                                     screenshots are captured first when configured (PRODUCTCREATOR-36);
  *                                                     --no-screens reuses the images there are;
  *                                                     --strict: exit 1 when the model has errors (the spec is written anyway)
+ *   product-creator skill [--out <file>]              the agent skill as SKILL.md (PRODUCTCREATOR-61): to stdout, or written
+ *                                                     to <file> (e.g. .claude/skills/product-creator/SKILL.md)
  * Exit code: 0 ok, 1 problems found (conflicts, model errors), 2 usage error.
  */
-export const CLI_COMMANDS = ['migrate', 'lint', 'spec'] as const;
+export const CLI_COMMANDS = ['migrate', 'lint', 'spec', 'skill'] as const;
 export type CliCommand = (typeof CLI_COMMANDS)[number];
 
 export interface CliIo {
   log(line: string): void;
   error(line: string): void;
   cwd: string;
+  /** Version of the app (written into the generated skill) */
+  version?: string;
 }
 
 function projectsOf(folders: string[], io: CliIo) {
@@ -62,6 +67,23 @@ export async function runCli(argv: string[], io: CliIo): Promise<number> {
     const at = rest.indexOf('--language');
     const language = at >= 0 ? rest[at + 1] : undefined;
     return spec(folders.filter((f) => f !== language), flags, io, language);
+  }
+  if (command === 'skill') {
+    const text = skillFile(io.version ?? 'dev');
+    const at = rest.indexOf('--out');
+    if (at < 0) {
+      io.log(text);
+      return 0;
+    }
+    if (!rest[at + 1]) {
+      io.error('Usage: product-creator skill [--out <file>]');
+      return 2;
+    }
+    const file = path.resolve(io.cwd, rest[at + 1]);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, text);
+    io.log(`Wrote ${file}`);
+    return 0;
   }
   io.error(`Usage: product-creator [folder...] | ${CLI_COMMANDS.map((c) => `product-creator ${c} [folder...]`).join(' | ')}`);
   return 2;
@@ -173,7 +195,14 @@ async function spec(folders: string[], flags: Set<string>, io: CliIo, language?:
 
 // Entry point when run as out/main/cli.js
 if (process.argv[1] && /cli\.(c?js|ts)$/.test(process.argv[1])) {
-  void runCli(process.argv.slice(2), { log: (l) => console.log(l), error: (l) => console.error(l), cwd: process.env.INIT_CWD || process.cwd() }).then(
+  let version: string | undefined;
+  try {
+    // out/main/cli.js → the package.json of the app
+    version = (JSON.parse(fs.readFileSync(path.resolve(path.dirname(process.argv[1]), '../../package.json'), 'utf8')) as { version?: string }).version;
+  } catch {
+    version = undefined;
+  }
+  void runCli(process.argv.slice(2), { log: (l) => console.log(l), error: (l) => console.error(l), cwd: process.env.INIT_CWD || process.cwd(), version }).then(
     (code) => process.exit(code)
   );
 }

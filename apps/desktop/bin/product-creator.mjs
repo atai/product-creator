@@ -6,6 +6,7 @@
 //   product-creator migrate [folder...] [--dry-run]
 //   product-creator lint [folder...] [--warnings] [--info] [--json] [--catalog <dir>]
 //   product-creator spec [folder...] [--strict] [--no-screens] [--language <tag>]
+//   product-creator skill [--out <file>]
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
@@ -14,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const appDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const CLI_COMMANDS = new Set(['migrate', 'lint', 'spec']);
+const CLI_COMMANDS = new Set(['migrate', 'lint', 'spec', 'skill']);
 
 if (CLI_COMMANDS.has(process.argv[2])) {
   const cli = resolve(appDir, 'out/main/cli.js');

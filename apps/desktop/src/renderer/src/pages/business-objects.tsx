@@ -9,6 +9,8 @@ import LifecycleBadge from '../components/LifecycleBadge';
 import PendingChanges from '@/components/PendingChanges';
 import EntryDates, { byUpdated, ChangedHeader, formatDate } from '@/components/EntryDates';
 import { t } from '@/i18n';
+import ApproveButton from '@/components/ApproveButton';
+import type { Lifecycle } from '@pc/core/types';
 
 export default function BusinessObjectsPage() {
   const searchParams = useSearchParams();
@@ -75,6 +77,12 @@ export default function BusinessObjectsPage() {
       return parentMatches || childMatches;
     });
   }, [businessObjects, searchQuery]);
+
+  /** The new status of an object approved from its row (it may be a child of another one) */
+  const setLifecycle = (id: string, lifecycle: Lifecycle) => {
+    const update = (list: BusinessObject[]): BusinessObject[] => list.map((o) => (o.id === id ? { ...o, lifecycle } : o.childObjects ? { ...o, childObjects: update(o.childObjects) } : o));
+    setBusinessObjects((prev) => update(prev));
+  };
 
   const toggleExpanded = (id: string) => {
     setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -168,7 +176,10 @@ export default function BusinessObjectsPage() {
                       </td>
                       <td className="px-6 py-4 text-sm text-muted">{bo.owner}</td>
                       <td className="px-6 py-4">
-                        <LifecycleBadge lifecycle={bo.lifecycle} />
+                        <span className="inline-flex items-center gap-2">
+                          <LifecycleBadge lifecycle={bo.lifecycle} />
+                          <ApproveButton compact kind="business_object" id={bo.id} lifecycle={bo.lifecycle} onDone={(lifecycle) => setLifecycle(bo.id, lifecycle)} />
+                        </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-meta">{formatDate(bo.updated)}</td>
                       <td className="px-6 py-4 text-sm text-muted">

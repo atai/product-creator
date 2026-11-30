@@ -1,0 +1,315 @@
+change: entry-approve
+name: Approve an entry with a button
+lifecycle: implemented
+entries:
+  - kind: feature
+    id: catalog.change.review
+    op: upsert
+    base: 1567e8e3789f
+    data:
+      id: catalog.change.review
+      name: Review and approve a change
+      bounded_context: catalog
+      entity: change
+      action: review
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits:
+        - catalog.change.approved
+      consumes: []
+      apis: []
+      description: 'Pages for changes: the list with status and tickets, a change with the per-entry difference to the current state, approve and implement; an entry with a pending change shows it.'
+      source_file: renderer/src/pages/changes-id.tsx
+      calls:
+        - catalog.change.apply
+      objects:
+        - id: change
+          access: write
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: business_object
+          access: read
+      actors:
+        - product_owner
+        - developer
+      requirements:
+        - id: R1
+          text: The Changes page lists changes with name, status, tickets and the number of entries and issues
+          priority: must
+        - id: R2
+          text: A change page shows, per entry, the difference to the current version (added, changed, removed items and texts) and the issues of the change
+          priority: must
+        - id: R3
+          text: Approve sets the change to approved; Implement runs catalog.change.apply and shows a refusal with its reason
+          priority: must
+        - id: R4
+          text: A feature, object, workflow or stream page shows a banner for each pending change of the entry with a link
+          priority: must
+        - id: R5
+          text: 'A dropped change can be taken back to work: Back to work sets it to draft, so it can be planned into and needs approval again'
+          priority: must
+        - id: R6
+          priority: must
+          text: 'A draft feature, business object, workflow or stream is approved from its page (objects: from their row) with Approve, and an approved one is set back to draft, without opening the form; the save checks apply, unsaved edits of the form are not dropped silently'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: The change of PRODUCTCREATOR-47 is listed and its page shows the added events per feature
+          verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/changes/<id> PC_SMOKE_SCREENSHOT=<png> (development.rst)
+        - id: A2
+          covers:
+            - R3
+          text: Approve and Implement change the status; a stale change is refused with the entries named
+          verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/changes/<id> PC_SMOKE_SCREENSHOT=<png> (development.rst)
+        - id: A3
+          covers:
+            - R4
+          text: The page of a feature in the change shows the banner
+          verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/changes/<id> PC_SMOKE_SCREENSHOT=<png> (development.rst)
+        - id: A4
+          covers:
+            - R5
+          text: A dropped change is set back to draft and a plan can be written into it again; the page of a dropped change shows Back to work
+          verify: pnpm --filter @pc/core test changes
+        - id: A5
+          covers:
+            - R6
+          text: /api/entry-lifecycle approves a draft feature and sets it back to draft; implemented and unknown entries are refused; the feature page shows Approve for a draft
+          verify: pnpm --filter @pc/core test features
+      tickets:
+        - PRODUCTCREATOR-44
+        - PRODUCTCREATOR-47
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/changes.tsx
+          role: list
+        - component: desktop
+          file: renderer/src/components/PendingChanges.tsx
+          role: banner
+      goals:
+        - G4
+        - G5
+      i18n:
+        ru:
+          name: Просмотр и согласование изменения
+          description: 'Страницы изменений: список со статусом и задачами, изменение с разницей с текущим состоянием по каждой записи, согласование и реализация; запись с ожидающим изменением показывает его.'
+          requirements:
+            R1:
+              text: Страница «Изменения» перечисляет изменения с именем, статусом, задачами, числом записей и замечаний
+            R2:
+              text: Страница изменения показывает по каждой записи разницу с текущей версией (добавленные, изменённые, удалённые пункты и тексты) и замечания изменения
+            R3:
+              text: «Согласовать» переводит изменение в approved; «Реализовать» вызывает catalog.change.apply и показывает отказ с причиной
+            R4:
+              text: Страница фичи, объекта, workflow или потока показывает баннер для каждого ожидающего изменения записи со ссылкой
+            R5:
+              text: 'Удалённое изменение можно вернуть в работу: «Вернуть в работу» переводит его в черновик, в него снова можно планировать, и оно требует нового согласования'
+            R6:
+              text: Черновую фичу, бизнес-объект, воркфлоу или поток согласуют на их странице (объект — в его строке) кнопкой «Согласовать», а согласованную возвращают в черновик, не открывая форму; действуют проверки сохранения, несохранённые правки формы молча не теряются
+          acceptance:
+            A1:
+              text: Изменение PRODUCTCREATOR-47 есть в списке, его страница показывает добавленные события по фичам
+            A2:
+              text: «Согласовать» и «Реализовать» меняют статус; устаревшее изменение отклоняется с названными записями
+            A3:
+              text: Страница фичи из изменения показывает баннер
+            A4:
+              text: Удалённое изменение возвращается в черновик, и в него снова записывается план; на странице удалённого изменения есть «Вернуть в работу»
+            A5:
+              text: /api/entry-lifecycle согласует черновую фичу и возвращает её в черновик; реализованные и неизвестные записи отклоняются; страница черновой фичи показывает «Согласовать»
+          _source:
+            name: 207cc13b
+            description: 3f12e943
+            requirements:
+              R1:
+                text: 7235b2dd
+              R2:
+                text: edd6dcf8
+              R3:
+                text: 5175ca77
+              R4:
+                text: 0da5bbcc
+              R5:
+                text: bd5e232f
+              R6:
+                text: 2f0eec42
+            acceptance:
+              A1:
+                text: 47991d13
+              A2:
+                text: ce03e9aa
+              A3:
+                text: 16b0fde9
+              A4:
+                text: 00a2a971
+              A5:
+                text: 9bcd56e8
+  - kind: feature
+    id: catalog.feature.edit
+    op: upsert
+    base: aeebcc49dc47
+    data:
+      id: catalog.feature.edit
+      name: Create and edit a feature
+      bounded_context: catalog
+      entity: feature
+      action: edit
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Creates or changes a feature card with its spec; the save is validated before writing.
+      source_file: http/routes/save/route.ts
+      calls:
+        - validation.save.guard
+      objects:
+        - id: feature
+          access: write
+      actors:
+        - ai_agent
+        - product_owner
+      requirements:
+        - id: R1
+          text: A feature is saved to features/<context>/<entity>.<action>.yml of its component
+        - id: R2
+          text: Spec fields (actors, requirements, acceptance, constraints, decisions, open questions) are saved with the card
+        - id: R3
+          text: A save that adds a model error is rejected with the issues
+        - id: R4
+          text: 'A feature lists the goals it serves (goals: [G1, …]); the feature form picks them from the goals of the product and the feature page shows them with their names'
+          priority: must
+        - id: R5
+          priority: must
+          text: 'Editing a feature keeps it in its component: the app chosen in the header is needed only for a new feature'
+      acceptance:
+        - id: A1
+          covers:
+            - R2
+          text: Reading a card and saving it back keeps every field
+          verify: pnpm --filter @pc/core test features
+        - id: A2
+          covers:
+            - R3
+          given: a feature whose calls name a missing feature
+          when: it is saved
+          then: the response is 400 with unknown_feature
+          verify: pnpm --filter @pc/core test features
+        - id: A3
+          covers:
+            - R1
+          text: A saved card is written to features/<context>/<entity>.<action>.yml, also when it was read from functions/
+          verify: pnpm --filter @pc/core test features
+        - id: A4
+          covers:
+            - R4
+          text: Saving a feature keeps its goals; the feature page shows G1 with its name
+          verify: pnpm --filter @pc/core test features
+        - id: A5
+          covers:
+            - R5
+          text: Saving an existing feature without appId writes it where it is
+          verify: pnpm --filter @pc/core test changes
+      tickets:
+        - PRODUCTCREATOR-32
+        - PRODUCTCREATOR-46
+        - PRODUCTCREATOR-7
+      code_refs:
+        - component: desktop
+          file: renderer/src/components/FeatureForm.tsx
+          role: UI
+      screens:
+        - id: S1
+          title: 'New feature form: links and spec'
+          path: /features/new
+          wait: form
+        - id: S2
+          title: A feature page with its spec, tickets and impact
+          path: /features/catalog.feature.edit
+          wait: h3
+      goals:
+        - G2
+        - G3
+      i18n:
+        ru:
+          name: Создание и изменение фичи
+          description: Создаёт или меняет карточку фичи с её ТЗ; сохранение проверяется до записи.
+          requirements:
+            R1:
+              text: Фича сохраняется в features/<context>/<entity>.<action>.yml своего компонента
+            R2:
+              text: Поля ТЗ (участники, требования, приёмка, ограничения, решения, открытые вопросы) сохраняются вместе с карточкой
+            R3:
+              text: Сохранение, которое добавляет ошибку модели, отклоняется со списком проблем
+            R4:
+              text: 'Фича перечисляет цели, которым служит (goals: [G1, …]); форма фичи выбирает их из целей продукта, страница фичи показывает их с названиями'
+            R5:
+              text: 'Правка фичи оставляет её в её компоненте: приложение, выбранное в шапке, нужно только для новой фичи'
+          acceptance:
+            A2:
+              given: фича, в calls которой указана несуществующая фича
+              when: её сохраняют
+              then: ответ — 400 с unknown_feature
+            A1:
+              text: Карточка, прочитанная и сохранённая обратно, сохраняет все поля
+            A3:
+              text: Сохранённая карточка пишется в features/<context>/<entity>.<action>.yml, даже если была прочитана из functions/
+            A4:
+              text: Сохранение фичи сохраняет её цели; страница фичи показывает G1 с названием
+            A5:
+              text: Сохранение существующей фичи без appId записывает её туда, где она лежит
+          screens:
+            S1:
+              title: 'Форма новой фичи: связи и ТЗ'
+            S2:
+              title: Страница фичи с ТЗ, задачами и влиянием изменений
+          _source:
+            name: 1f5caf71
+            description: 45759d16
+            requirements:
+              R1:
+                text: ace44987
+              R2:
+                text: 51fc39f4
+              R3:
+                text: 7b99b58a
+              R4:
+                text: a91f7fe0
+              R5:
+                text: 4280cddd
+            acceptance:
+              A2:
+                given: 7fa42587
+                when: 1517dbfa
+                then: 8c8e2741
+              A1:
+                text: cf5937db
+              A3:
+                text: 22c944f1
+              A4:
+                text: 1eb0acd2
+              A5:
+                text: 94a385f6
+            screens:
+              S1:
+                title: 1cb0590d
+              S2:
+                title: 3f093cea
+description: Approving a draft entry needed its form (the lifecycle field), and business objects had no form at all; editing a feature asked for an app in the header.
+created: '2026-11-30T06:23:46Z'
+updated: '2026-11-30T06:24:41Z'
+i18n:
+  ru:
+    name: Согласование записи кнопкой
+    description: Чтобы согласовать черновую запись, нужно было открывать форму (поле lifecycle), а у бизнес-объектов формы правки нет вовсе; правка фичи требовала выбрать приложение в шапке.
+    _source:
+      name: 367f3411
+      description: 29a9c7c9

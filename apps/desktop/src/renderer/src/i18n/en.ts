@@ -1,5 +1,9 @@
 // Generated from the catalog of PRODUCTCREATOR-37; every key exists in en, ru and de.
 export const en = {
+  "approve.approve": "Approve",
+  "approve.backToDraft": "Back to draft",
+  "approve.dirtyConfirm": "The form has unsaved edits; they are dropped when the status changes. Continue?",
+  "approve.failed": "Could not change the status",
   "bo.addColumn": "+ Add column",
   "bo.addField": "+ Add field",
   "bo.addTable": "+ Add table",

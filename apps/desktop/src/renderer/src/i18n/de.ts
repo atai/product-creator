@@ -2,6 +2,10 @@
 import type { MessageKey } from './en';
 
 export const de: Record<MessageKey, string> = {
+  "approve.approve": "Freigeben",
+  "approve.backToDraft": "Zurück zum Entwurf",
+  "approve.dirtyConfirm": "Das Formular hat ungespeicherte Änderungen; sie gehen beim Statuswechsel verloren. Fortfahren?",
+  "approve.failed": "Status konnte nicht geändert werden",
   "bo.addColumn": "+ Spalte hinzufügen",
   "bo.addField": "+ Feld hinzufügen",
   "bo.addTable": "+ Tabelle hinzufügen",

@@ -1,6 +1,7 @@
 import { getStorage } from '../storage';
 import { idOf, type EntityKind } from '../validation/model';
 import { rejectInvalidSave } from '../validation/guard';
+import { readProject, type ProjectModel } from '../project/model';
 
 /**
  * Generic API handlers to eliminate duplication across routes
@@ -148,4 +149,13 @@ export function createSaveHandler<T>(
       );
     }
   };
+}
+
+/** Project of a request: `project` (id), or the only open project (spec, work package) */
+export function projectOf(storage: Awaited<ReturnType<typeof getStorage>>, id: string | null): ProjectModel | Response {
+  const ids = id ? [id] : storage.getAllProjects().map((p) => p.id);
+  if (ids.length !== 1) return Response.json({ error: 'project is required (several projects are open)' }, { status: 400 });
+  const root = storage.getProjectRoot(ids[0]);
+  const project = root ? readProject(root) : null;
+  return project ?? Response.json({ error: `project "${ids[0]}" not found` }, { status: 404 });
 }

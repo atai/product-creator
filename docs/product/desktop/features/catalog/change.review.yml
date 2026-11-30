@@ -44,6 +44,9 @@ requirements:
   - id: R5
     text: 'A dropped change can be taken back to work: Back to work sets it to draft, so it can be planned into and needs approval again'
     priority: must
+  - id: R6
+    priority: must
+    text: 'A draft feature, business object, workflow or stream is approved from its page (objects: from their row) with Approve, and an approved one is set back to draft, without opening the form; the save checks apply, unsaved edits of the form are not dropped silently'
 acceptance:
   - id: A1
     covers:
@@ -66,6 +69,11 @@ acceptance:
       - R5
     text: A dropped change is set back to draft and a plan can be written into it again; the page of a dropped change shows Back to work
     verify: pnpm --filter @pc/core test changes
+  - id: A5
+    covers:
+      - R6
+    text: /api/entry-lifecycle approves a draft feature and sets it back to draft; implemented and unknown entries are refused; the feature page shows Approve for a draft
+    verify: pnpm --filter @pc/core test features
 tickets:
   - PRODUCTCREATOR-44
   - PRODUCTCREATOR-47
@@ -80,7 +88,7 @@ goals:
   - G4
   - G5
 created: '2026-11-30T05:37:23Z'
-updated: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:24:41Z'
 i18n:
   ru:
     name: Просмотр и согласование изменения
@@ -96,6 +104,8 @@ i18n:
         text: Страница фичи, объекта, workflow или потока показывает баннер для каждого ожидающего изменения записи со ссылкой
       R5:
         text: 'Удалённое изменение можно вернуть в работу: «Вернуть в работу» переводит его в черновик, в него снова можно планировать, и оно требует нового согласования'
+      R6:
+        text: Черновую фичу, бизнес-объект, воркфлоу или поток согласуют на их странице (объект — в его строке) кнопкой «Согласовать», а согласованную возвращают в черновик, не открывая форму; действуют проверки сохранения, несохранённые правки формы молча не теряются
     acceptance:
       A1:
         text: Изменение PRODUCTCREATOR-47 есть в списке, его страница показывает добавленные события по фичам
@@ -105,6 +115,8 @@ i18n:
         text: Страница фичи из изменения показывает баннер
       A4:
         text: Удалённое изменение возвращается в черновик, и в него снова записывается план; на странице удалённого изменения есть «Вернуть в работу»
+      A5:
+        text: /api/entry-lifecycle согласует черновую фичу и возвращает её в черновик; реализованные и неизвестные записи отклоняются; страница черновой фичи показывает «Согласовать»
     _source:
       name: 207cc13b
       description: 3f12e943
@@ -119,6 +131,8 @@ i18n:
           text: 0da5bbcc
         R5:
           text: bd5e232f
+        R6:
+          text: 2f0eec42
       acceptance:
         A1:
           text: 47991d13
@@ -128,3 +142,5 @@ i18n:
           text: 16b0fde9
         A4:
           text: 00a2a971
+        A5:
+          text: 9bcd56e8

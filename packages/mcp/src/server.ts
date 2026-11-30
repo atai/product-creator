@@ -6,6 +6,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
 import { ActionLog } from './audit.js';
 import type { McpHost, McpScope, Principal } from './host.js';
+import { SKILL_DESCRIPTION, SKILL_NAME, SKILL_SUMMARY, SKILL_URI, skillText } from './skill.js';
 import { registerTools, WRITE_TOOLS } from './tools.js';
 
 export const MCP_PATH = '/mcp';
@@ -251,7 +252,7 @@ export class McpHttpServer {
       {
         instructions:
           'Product Creator: feature catalog, services/libraries, code and schema sync, OpenAPI. Start with list_projects. Tools work only on projects open in the desktop app.' +
-          ' To change the catalog: get_schema, find_duplicates, validate_plan, then apply_plan with the same changes.' +
+          ' ' + SKILL_SUMMARY +
           (principal.cappedByLocal
             ? ' This app is set to read-only mode: write tools are disabled although your token allows writes.'
             : principal.scope !== 'write'
@@ -260,6 +261,14 @@ export class McpHttpServer {
       }
     );
     registerTools(server, { host: this.options.host, principal, audit: this.audit });
+    // the skill (PRODUCTCREATOR-61): the working method, as a prompt and a resource; read-only sessions get their variant
+    const scope = principal.scope === 'write' && !principal.cappedByLocal ? 'write' : 'read';
+    server.registerPrompt(SKILL_NAME, { title: 'How to work with Product Creator', description: SKILL_DESCRIPTION }, () => ({
+      messages: [{ role: 'user', content: { type: 'text', text: skillText(scope) } }],
+    }));
+    server.registerResource(SKILL_NAME, SKILL_URI, { title: 'Product Creator skill', description: SKILL_DESCRIPTION, mimeType: 'text/markdown' }, (uri) => ({
+      contents: [{ uri: uri.href, mimeType: 'text/markdown', text: skillText(scope) }],
+    }));
     const sessions = this.sessions;
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: () => randomUUID(),

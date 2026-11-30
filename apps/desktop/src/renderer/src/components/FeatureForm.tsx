@@ -163,8 +163,8 @@ export default function FeatureForm({ existingCard, mode }: FeatureFormProps) {
     setSaving(true);
     setError('');
 
-    // Validate app is selected
-    if (!selectedApp) {
+    // a new feature needs the app it is written to; an existing one stays where it is (the server finds it)
+    if (!selectedApp && !isEditMode) {
       setError(t('ff.selectApp'));
       setSaving(false);
       return;
@@ -183,7 +183,8 @@ export default function FeatureForm({ existingCard, mode }: FeatureFormProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           data: payload,
-          appId: selectedApp,
+          // an edit never moves the feature to the app chosen in the header
+          ...(!isEditMode && selectedApp ? { appId: selectedApp } : {}),
         }),
       });
 

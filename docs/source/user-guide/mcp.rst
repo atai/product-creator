@@ -129,6 +129,13 @@ name from ``list_projects``) as an argument.
      - read
      - The generated spec: the agent manifest, one entry (``entry``: a file from the manifest), or the
        human Markdown (``human: true``, in ``language``: one of the project languages); see :doc:`spec`
+   * - ``get_work_package``
+     - read
+     - The work of a change (``change``) or a feature (``feature``): per entry only what is new, changed
+       or removed (requirements and acceptance with ``verify``, other fields from → to), the context it
+       touches (business objects with fields, called features, code places with component paths, goals),
+       the issues and the checklist of acceptance criteria with their ``verify`` commands. Over the size
+       budget the object fields are left out and named in ``readSeparately``
    * - ``apply_plan``
      - read-write
      - Write several changes at once (same input as ``validate_plan``). The plan is checked as a whole,
@@ -189,6 +196,25 @@ name from ``list_projects``) as an argument.
 
 Write tools are not even listed for a read-only token. The server instructions an agent receives
 when it connects say so and name the setting to change (Settings → MCP → scope).
+
+.. _mcp-skill:
+
+The skill: how agents work
+--------------------------
+
+The server also gives agents the working method of Product Creator (PRODUCTCREATOR-61): configure from
+``get_project`` (goals, languages, checks), plan through ``validate_plan`` / ``apply_plan`` (a change for
+approved or implemented entries), wait for the product owner's approval (an agent never approves), build from
+``get_work_package``, run every ``verify`` of its checklist, then ``implement_change``. It is served as the MCP
+prompt ``product-creator`` and the resource ``product-creator://skill``; the server instructions summarise it and
+point there. A read-only session gets the read-only variant.
+
+For Claude Code or Cursor, write it as a skill file; it is generated with the app version, so regenerate it
+after an update instead of editing it:
+
+.. code-block:: bash
+
+   product-creator skill --out .claude/skills/product-creator/SKILL.md
 
 .. note::
 

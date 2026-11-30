@@ -9,6 +9,7 @@ import FormHelpHint from '@/components/FormHelpHint';
 import { LanguageTabs, TranslationEditor, useProjectLanguages } from '@/components/TranslationEditor';
 import PendingChanges from '@/components/PendingChanges';
 import EntryDates from '@/components/EntryDates';
+import ApproveButton from '@/components/ApproveButton';
 import { t } from '@/i18n';
 import { GoalPicker } from '@/components/GoalPicker';
 
@@ -166,7 +167,7 @@ export default function StreamEditPage() {
   const [workflows, setWorkflows] = useState<Option[]>([]);
   const [performers, setPerformers] = useState<Option[]>([]);
 
-  const { register, control, handleSubmit, reset, watch, getValues, formState: { errors } } = useForm<StreamFormData>({
+  const { register, control, handleSubmit, reset, watch, getValues, formState: { errors, isDirty } } = useForm<StreamFormData>({
     defaultValues: { stream: '', name: '', goal: '', goals: [], description: '', lifecycle: 'draft', owner: '', tickets: '', kpis: [], stages: [] },
   });
   const kpis = useFieldArray({ control, name: 'kpis' });
@@ -247,7 +248,7 @@ export default function StreamEditPage() {
       const response = await fetch('/api/save-stream', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ stream: toStream(data), appId: selectedApp }),
+        body: JSON.stringify({ stream: toStream(data), ...(isNew && selectedApp ? { appId: selectedApp } : {}) }),
       });
       if (!response.ok) {
         const result = await response.json();
@@ -278,6 +279,11 @@ export default function StreamEditPage() {
         <div className="mb-6 flex items-center">
           <h1 className="text-3xl font-bold text-fg">{isNew ? t('st.newTitle') : t('st.editTitle')}</h1>
           <FormHelpHint hintKey="streamDetail" />
+          {!isNew && loaded && (
+            <span className="ml-auto">
+              <ApproveButton kind="stream" id={loaded.stream} lifecycle={loaded.lifecycle} dirty={isDirty} onDone={() => void loadStream()} />
+            </span>
+          )}
         </div>
         <PendingChanges kind="stream" id={streamId} />
         {!isNew && <EntryDates entry={loaded} className="-mt-4 mb-6" />}

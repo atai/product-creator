@@ -109,7 +109,19 @@ describe('tools (read-write token)', () => {
   it('lists the tools including write tools', async () => {
     const { client } = await connect(bearer());
     const names = (await client.listTools()).tools.map((t) => t.name);
-    expect(names).toEqual(expect.arrayContaining(['list_projects', 'list_components', 'list_catalog', 'get_catalog_entry', 'get_schema', 'get_object', 'find_duplicates', 'impact_of_change', 'validate_plan', 'validate_catalog', 'sync_code_preview', 'get_project', 'get_spec', 'update_project', 'create_component', 'update_component', 'delete_component', 'capture_screens', 'apply_plan', 'create_catalog_entry', 'update_catalog_entry', 'sync_code_apply', 'generate_openapi']));
+    expect(names).toEqual(expect.arrayContaining(['list_projects', 'list_components', 'list_catalog', 'get_catalog_entry', 'get_schema', 'get_object', 'find_duplicates', 'impact_of_change', 'validate_plan', 'validate_catalog', 'sync_code_preview', 'get_project', 'get_spec', 'get_work_package', 'update_project', 'create_component', 'update_component', 'delete_component', 'capture_screens', 'apply_plan', 'create_catalog_entry', 'update_catalog_entry', 'sync_code_apply', 'generate_openapi']));
+    await client.close();
+  });
+
+  it('serves the skill as a prompt and a resource; the instructions point to it (PRODUCTCREATOR-61, mcp.skill.serve A3)', async () => {
+    const { client } = await connect(bearer());
+    expect((await client.listPrompts()).prompts.map((p) => p.name)).toContain('product-creator');
+    const prompt = await client.getPrompt({ name: 'product-creator' });
+    expect((prompt.messages[0].content as { text: string }).text).toContain('# Product Creator: how to work');
+    const resource = await client.readResource({ uri: 'product-creator://skill' });
+    expect(resource.contents[0]).toMatchObject({ mimeType: 'text/markdown' });
+    expect((resource.contents[0] as { text: string }).text).toContain('get_work_package');
+    expect(client.getInstructions()).toContain('product-creator://skill');
     await client.close();
   });
 
@@ -527,6 +539,21 @@ describe('tools (read-write token)', () => {
     expect(create).toMatchObject({ principal: 'local', scope: 'write', write: true });
     expect(JSON.stringify(entries)).not.toContain(TOKEN);
   });
+  it('get_work_package returns the work of a change; an unknown one is an error (spec.work_package.build A5)', async () => {
+    const { client } = await connect(bearer());
+    const call = async (name: string, args: Record<string, unknown>) => client.callTool({ name, arguments: { project: project.slug, ...args } });
+    const f = { id: 'stock.item.count', name: 'Count items', bounded_context: 'stock', entity: 'item', action: 'count', owner: 'team-a', lifecycle: 'approved', description: 'Counts', requirements: [{ id: 'R1', text: 'Counts items' }], acceptance: [{ id: 'A1', covers: ['R1'], text: 'A count', verify: 'pnpm test count' }] };
+    expect((await call('apply_plan', { changes: [{ kind: 'feature', data: f, component: 'svc' }] })).isError).toBeFalsy();
+    const next = { ...f, requirements: [...f.requirements, { id: 'R2', text: 'Counts by place' }], acceptance: [...f.acceptance, { id: 'A2', covers: ['R2'], text: 'A count per place', verify: 'pnpm test places' }] };
+    expect((await call('apply_plan', { change: 'STK-2', changes: [{ kind: 'feature', data: next }] })).isError).toBeFalsy();
+    const pkg = json(await call('get_work_package', { change: 'STK-2' }));
+    expect(pkg.entries[0].requirements.added).toEqual([{ id: 'R2', text: 'Counts by place' }]);
+    expect(pkg.checklist).toEqual([{ entry: 'stock.item.count', id: 'A2', text: 'A count per place', verify: 'pnpm test places' }]);
+    expect((await call('get_work_package', { change: 'NOPE-9' })).isError).toBe(true);
+    expect((await call('get_work_package', {})).isError).toBe(true);
+    await client.close();
+  });
+
 });
 
 describe('scope and callers', () => {
@@ -556,6 +583,9 @@ describe('scope and callers', () => {
     expect(names).not.toContain('create_catalog_entry');
     // the agent is told why writing is not possible and what to do (PRODUCTCREATOR-33)
     expect(client.getInstructions()).toContain('Settings → MCP → scope');
+    // the skill of a read-only session says so (PRODUCTCREATOR-61)
+    const skill = await client.readResource({ uri: 'product-creator://skill' });
+    expect((skill.contents[0] as { text: string }).text).toContain('This session is read-only');
     await client.close();
   });
 

@@ -38,6 +38,10 @@ the feature with its acceptance ``verify`` commands and code places, its goals w
 their fields, the features that call it and its workflows. An agent reads the manifest and loads only
 the entries a task needs.
 
+To build a change or a feature an agent starts from its **work package** (MCP ``get_work_package``,
+``/api/work-package``): only what the change adds or changes, the context it touches and the checklist of
+``verify`` commands, small enough for one read (see :ref:`mcp-skill`).
+
 Each view gets the fields marked for it in the schema (``x-audience``): people do not see ``verify``,
 ``source_file``, ``code_refs`` or ``calls``; agents do not see ``owner`` or ``tags``. Removed entries
 are left out.

@@ -1,0 +1,135 @@
+id: spec.work_package.build
+name: Build the work package of a change or a feature
+bounded_context: spec
+entity: work_package
+action: build
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: 'One call gives an agent the work of a change (or of a feature): what is new or changed, the context it touches and the checklist of acceptance criteria with their verify commands.'
+source_file: spec/work.ts
+objects:
+  - id: feature
+    access: read
+  - id: business_object
+    access: read
+goals:
+  - G4
+  - G2
+tickets:
+  - PRODUCTCREATOR-61
+actors:
+  - ai_agent
+code_refs:
+  - component: mcp
+    file: tools.ts
+    role: MCP get_work_package
+  - component: core
+    file: http/routes/work-package/route.ts
+    role: API
+requirements:
+  - id: R1
+    priority: must
+    text: 'The package of a change holds, per entry, only what the change adds, changes or removes: requirements and acceptance (with verify), other fields with the old and the new value; never the full versions'
+  - id: R2
+    priority: must
+    text: 'The package resolves what the work touches: business objects with their fields, called features, code places (source_file and code_refs with the component path), goals with names, tickets, the issues of the change and of its entries'
+  - id: R3
+    priority: must
+    text: A checklist lists every acceptance criterion of the package with its verify command; a criterion without verify is marked
+  - id: R4
+    priority: must
+    text: The package of a feature (new work, no change) holds all its requirements and acceptance with the same context and checklist
+  - id: R5
+    priority: should
+    text: The package stays within the chunk budget of the agent bundle; when it is over, it says so and names the entries to read separately with get_catalog_entry
+  - id: R6
+    priority: must
+    text: Agents get it through MCP get_work_package (change or feature) and /api/work-package; nothing is written
+acceptance:
+  - id: A1
+    covers:
+      - R1
+      - R3
+    text: The package of a change that adds R5 and A5 to a feature holds only R5 and A5 (with verify) and a changed description with old and new text, and its checklist has A5
+    verify: pnpm --filter @pc/core test work
+  - id: A2
+    covers:
+      - R2
+    text: The package names the objects with fields, the code places with component paths and the goals of the feature
+    verify: pnpm --filter @pc/core test work
+  - id: A3
+    covers:
+      - R4
+    text: The package of a draft feature holds all its requirements and acceptance
+    verify: pnpm --filter @pc/core test work
+  - id: A4
+    covers:
+      - R5
+    text: A package over the budget is marked and names the entries to read separately
+    verify: pnpm --filter @pc/core test work
+  - id: A5
+    covers:
+      - R6
+    text: get_work_package of a change returns the package; an unknown change or feature is an error
+    verify: pnpm --filter @pc/mcp test server
+created: '2026-11-30T06:05:17Z'
+updated: '2026-11-30T06:29:15Z'
+i18n:
+  ru:
+    name: Собрать рабочий пакет изменения или фичи
+    description: 'Один вызов отдаёт агенту работу по изменению (или фиче): что добавлено или изменено, затронутый контекст и чек-лист критериев приёмки с командами verify.'
+    requirements:
+      R1:
+        text: 'Пакет изменения содержит по каждой записи только то, что изменение добавляет, меняет или удаляет: требования и критерии приёмки (с verify), прочие поля со старым и новым значением; полные версии — никогда'
+      R2:
+        text: 'Пакет раскрывает то, что затрагивает работа: бизнес-объекты с полями, вызываемые фичи, места в коде (source_file и code_refs с путём компонента), цели с названиями, тикеты, проблемы изменения и его записей'
+      R3:
+        text: Чек-лист перечисляет все критерии приёмки пакета с командой verify; критерий без verify отмечен
+      R4:
+        text: Пакет фичи (новая работа, без изменения) содержит все её требования и критерии приёмки с тем же контекстом и чек-листом
+      R5:
+        text: Пакет укладывается в бюджет фрагмента пакета для агента; если нет — сообщает об этом и называет записи, которые читать отдельно через get_catalog_entry
+      R6:
+        text: Агенты получают его через MCP get_work_package (изменение или фича) и /api/work-package; ничего не записывается
+    acceptance:
+      A1:
+        text: Пакет изменения, добавляющего фиче R5 и A5, содержит только R5 и A5 (с verify) и изменённое описание со старым и новым текстом, а его чек-лист — A5
+      A2:
+        text: Пакет называет объекты с полями, места в коде с путями компонентов и цели фичи
+      A3:
+        text: Пакет черновой фичи содержит все её требования и критерии приёмки
+      A4:
+        text: Пакет сверх бюджета отмечен и называет записи, которые читать отдельно
+      A5:
+        text: get_work_package изменения возвращает пакет; неизвестное изменение или фича — ошибка
+    _source:
+      name: 88359a95
+      description: ad5e1ed1
+      requirements:
+        R1:
+          text: 99e49c02
+        R2:
+          text: 4431f52e
+        R3:
+          text: 1c4915b8
+        R4:
+          text: f16a46e8
+        R5:
+          text: 36ce4348
+        R6:
+          text: 95aa019e
+      acceptance:
+        A1:
+          text: eef5a69c
+        A2:
+          text: 67b7551c
+        A3:
+          text: 9968fd46
+        A4:
+          text: 817d1c7f
+        A5:
+          text: '85777268'

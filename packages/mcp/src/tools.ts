@@ -493,6 +493,21 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
   );
 
   define(
+    'get_work_package',
+    {
+      title: 'Get the work package of a change or a feature',
+      description:
+        'What you need to build a change (or a feature) and nothing more (PRODUCTCREATOR-61): per entry only what the change adds, changes or removes (requirements and acceptance with verify, other fields from → to; never the full versions), the context it touches (business objects with fields, called features, code places with component paths, goals), the issues, and the checklist of acceptance criteria with their verify commands — run every one before implement_change. Over the size budget the object fields are left out and named in readSeparately. Nothing is written.',
+      input: { project: projectArg, change: z.string().optional().describe('Change id (usually the ticket key)'), feature: z.string().optional().describe('Feature id, for new work planned without a change') },
+    },
+    async ({ project, change, feature }) => {
+      if (!change === !feature) throw new ToolError('Pass change or feature');
+      const p = resolveProject(host, project);
+      return api(host, 'GET', `/api/work-package?project=${encodeURIComponent(p.id)}&${change ? `change=${encodeURIComponent(change)}` : `feature=${encodeURIComponent(feature as string)}`}`);
+    }
+  );
+
+  define(
     'get_catalog_entry',
     {
       title: 'Get a catalog entry',

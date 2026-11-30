@@ -4,6 +4,7 @@ import * as path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { openProject } from '@pc/core/project/model';
 import { runCli } from './cli';
+import { skillFile, skillText } from '@pc/mcp/skill';
 
 let root: string;
 afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -64,5 +65,18 @@ describe('product-creator migrate', () => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-cli-'));
     expect(await runCli(['bogus'], io().io)).toBe(2);
     expect(await runCli(['migrate', root], io().io)).toBe(2);
+  });
+});
+
+describe('product-creator skill (PRODUCTCREATOR-61, mcp.skill.serve A4)', () => {
+  it('writes SKILL.md with frontmatter, equal to the skill the MCP server serves', async () => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-skill-'));
+    const run = io();
+    expect(await runCli(['skill', '--out', '.claude/skills/product-creator/SKILL.md'], { ...run.io, version: '9.9.9' })).toBe(0);
+    const file = fs.readFileSync(path.join(root, '.claude/skills/product-creator/SKILL.md'), 'utf8');
+    expect(file).toBe(skillFile('9.9.9'));
+    expect(file).toMatch(/^---\nname: product-creator\n/);
+    expect(file.endsWith(skillText('write'))).toBe(true);
+    expect(await runCli(['skill', '--out'], io().io)).toBe(2);
   });
 });
