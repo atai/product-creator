@@ -271,6 +271,11 @@ flowchart TB
 
 **Feature order cancel** (`shop.order.cancel`) — new
 
+- `bounded_context` shop
+- `entity` order
+- `action` cancel
+- `owner` team-x
+- `lifecycle` draft
 - `requirements` **R1** A buyer cancels
 
 > **Problems:**

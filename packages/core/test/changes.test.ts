@@ -9,7 +9,8 @@ import { dispatch } from '../src/http/router';
 import { validateModel, type ValidationIssue } from '../src/validation/model';
 import { currentModel, entryFingerprint, plannedModel } from '../src/change/model';
 import { generateSpec } from '../src/spec/index';
-import { entryDiff } from '../src/change/diff';
+import { applyEntryDiff, entryDiff } from '../src/change/diff';
+import { fixtureModel, fixtureProject } from './fixtures/specFixture';
 
 // PRODUCTCREATOR-44: catalog.change.plan, validation.change.check, catalog.change.apply
 
@@ -223,14 +224,77 @@ describe('changes in the spec (spec.change.render)', () => {
     expect(after['en/spec.md']).not.toContain('Pending change');
   });
 
-  it('diff: items by id, values as sets, whole fields', () => {
+  it('diff: items by id, values, whole fields, with exact values and the new order of lists', () => {
     const d = entryDiff(
       { name: 'A', requirements: [{ id: 'R1', text: 'one' }, { id: 'R2', text: 'two' }], emits: ['x'], i18n: { ru: { name: 'А' } } },
-      { name: 'B', requirements: [{ id: 'R1', text: 'one!' }, { id: 'R3', text: 'three' }], emits: ['x', 'y'], i18n: { ru: { name: 'Б' } } }
+      { name: 'B', requirements: [{ id: 'R1', text: 'one!' }, { id: 'R3', text: 'three', priority: 'must' }], emits: ['x', 'y'], i18n: { ru: { name: 'Б' } } }
     );
-    expect(d.added).toEqual([{ field: 'requirements', key: 'R3', text: 'three' }, { field: 'emits', key: 'y' }]);
-    expect(d.removed).toEqual([{ field: 'requirements', key: 'R2', text: 'two' }]);
-    expect(d.changed).toEqual([{ field: 'name', from: 'A', to: 'B' }, { field: 'requirements', key: 'R1', from: 'one', to: 'one!' }]);
+    expect(d.added).toEqual([{ field: 'requirements', key: 'R3', value: { id: 'R3', text: 'three', priority: 'must' } }, { field: 'emits', key: 'y', value: 'y' }]);
+    expect(d.removed).toEqual([{ field: 'requirements', key: 'R2', value: { id: 'R2', text: 'two' } }]);
+    expect(d.changed).toEqual([{ field: 'name', from: 'A', to: 'B' }, { field: 'requirements', key: 'R1', from: { id: 'R1', text: 'one' }, to: { id: 'R1', text: 'one!' } }]);
+    expect(d.reordered).toEqual([]);
+  });
+
+  it('diff: nothing is cut, a nested property is a difference, a new order of any list is a difference (A4 of spec.change.render)', () => {
+    const long = `${'long text. '.repeat(500)}\nand a new line`;
+    const stage = { id: 'ST1', name: 'Ordered', entry_events: ['a'], exit_events: ['b'], performed_by: ['x'] };
+    const d = entryDiff(
+      { description: 'short', steps: ['a', 'b', 'c'], stages: [stage, { id: 'ST2', name: 'Two' }], tickets: ['T-1', 'T-2'] },
+      { description: long, steps: ['c', 'a', 'b'], stages: [{ ...stage, performed_by: ['x', 'y'] }, { id: 'ST2', name: 'Two' }], tickets: ['T-2', 'T-1'] }
+    );
+    expect(d.changed.find((c) => c.field === 'description')).toEqual({ field: 'description', from: 'short', to: long });
+    expect(d.changed.find((c) => c.field === 'stages')).toMatchObject({ key: 'ST1', to: { performed_by: ['x', 'y'] } });
+    expect(d.reordered).toEqual([{ field: 'steps', from: ['a', 'b', 'c'], to: ['c', 'a', 'b'] }, { field: 'tickets', from: ['T-1', 'T-2'], to: ['T-2', 'T-1'] }]);
+    // ordered lists of items too
+    const items = entryDiff({ requirements: [{ id: 'R1', text: 'a' }, { id: 'R2', text: 'b' }] }, { requirements: [{ id: 'R2', text: 'b' }, { id: 'R1', text: 'a' }] });
+    expect(items.reordered).toEqual([{ field: 'requirements', from: ['R1', 'R2'], to: ['R2', 'R1'] }]);
+    expect([items.added, items.removed, items.changed]).toEqual([[], [], []]);
+    // the difference rebuilds the proposed entry
+    const was = { description: 'short', steps: ['a', 'b', 'c'], stages: [stage, { id: 'ST2', name: 'Two' }], tickets: ['T-1', 'T-2'] };
+    expect(applyEntryDiff(was, d)).toEqual({ description: long, steps: ['c', 'a', 'b'], stages: [{ ...stage, performed_by: ['x', 'y'] }, { id: 'ST2', name: 'Two' }], tickets: ['T-2', 'T-1'] });
+  });
+
+  it('A4 (R5) of spec.change.render: in en and ru a 5000-character text, a nested stage and reordered steps are complete in the spec', () => {
+    const m = fixtureModel();
+    const stream = m.streams![0].data;
+    const workflow = m.workflows[0].data;
+    const create = m.features.find((f) => f.data.id === 'shop.order.create')!.data;
+    const long = `${'A long description of the change. '.repeat(150)}\nSecond line\nEnd marker`;
+    expect(long.length).toBeGreaterThan(5000);
+    const steps = [...workflow.steps].reverse();
+    const stages = stream.stages.map((st, i) => (i === 0 ? { ...st, name: 'Ordered (nested)', exit_events: [...st.exit_events, 'order.paid'], performed_by: ['buyer', 'carrier'] } : st));
+    m.changes = [
+      ...(m.changes ?? []),
+      {
+        data: {
+          change: 'SHOP-30',
+          name: 'Complete',
+          lifecycle: 'draft',
+          entries: [
+            { kind: 'feature', id: create.id, op: 'upsert', data: { ...create, description: long } },
+            { kind: 'workflow', id: workflow.workflow, op: 'upsert', data: { ...workflow, steps } },
+            { kind: 'stream', id: stream.stream, op: 'upsert', data: { ...stream, stages } },
+          ],
+        },
+        component: 'c1',
+      },
+    ];
+    const files = generateSpec(fixtureProject(root), m, { languages: ['en', 'ru'] }).files;
+    for (const [file, reordered] of [['en/spec.md', 'Reordered'], ['ru/spec.md', 'Изменён порядок']]) {
+      const md = files[file];
+      const section = md.slice(md.indexOf('### SHOP-30'));
+      expect(section, file).toContain(': `description` ');
+      expect(section, file).toContain(long.replace(/\n/g, '\n  ')); // whole, new lines kept
+      expect(section, file).toContain(`${reordered}: \`steps\`: ${workflow.steps.join(', ')} → ${steps.join(', ')}`);
+      expect(section, file).toContain('Ordered (nested)');
+      expect(section, file).toContain('exit_events: order.created, order.paid');
+      expect(section, file).toContain('performed_by: buyer, carrier');
+      expect(section, file).not.toContain('…');
+    }
+    // the chunk of the agent holds the exact values too
+    const chunk = files['agent/changes/SHOP-30.json'];
+    expect(chunk).toContain(JSON.stringify(long).slice(1, -1));
+    expect(chunk).toContain('"reordered"');
   });
 });
 

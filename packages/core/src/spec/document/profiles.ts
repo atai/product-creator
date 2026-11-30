@@ -15,10 +15,12 @@ import {
   type Role,
 } from '../../project/documents';
 import { currentModel, entryFingerprint, plannedModel } from '../../change/model';
-import { entryDiff, type EntryDiff } from '../../change/diff';
+import { describe, entryDiff, type EntryDiff } from '../../change/diff';
 import type { Change, ChangeEntryKind } from '../../types';
 import type { CatalogModel } from '../../validation/model';
 import { buildSpec, type SpecModel } from '../build';
+import { forAudience } from '../audience';
+import { catalogSchemas } from '../../validation/schemas';
 import { validateModel } from '../../validation/model';
 import { selectScope, type ScopeSelection } from '../scope';
 import { messagesFor, type Messages } from '../messages';
@@ -35,7 +37,7 @@ export interface EntrySubject {
   state: ItemState;
   /** `requirements.R1` → state, for requirements and acceptance criteria */
   items: Record<string, ItemState>;
-  /** Items an approved change removes, with their text */
+  /** Items an approved change removes, with their complete text (every property, nothing cut) */
   removed: { field: string; key?: string; text?: string }[];
   /** The approved change that applies to the entry */
   change?: string;
@@ -135,6 +137,15 @@ export function diagramsOf(profile: ProfileId, d?: DiagramSettings): ResolvedDia
 
 /** The fields of an entry that a contract contains */
 const CONTRACT_FIELDS = new Set(['requirements', 'acceptance', 'constraints']);
+/** A removed item as the contract shows current ones: the text of a requirement, given / when / then and text of a criterion with the labels of the language */
+function removedText(m: Messages, field: string, value: unknown, key?: string): string {
+  const v = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
+  const str = (k: string) => (typeof v[k] === 'string' ? (v[k] as string) : '');
+  if (field === 'acceptance') return [str('given') && `**${m.given}** ${str('given')}`, str('when') && `**${m.when}** ${str('when')}`, str('then') && `**${m.then}** ${str('then')}`, str('text')].filter(Boolean).join('; ');
+  if (field === 'constraints') return `${str('kind') ? `*${str('kind')}* ` : ''}${str('text')}`;
+  if (field === 'requirements') return str('text');
+  return describe(value, key);
+}
 const itemKey = (field: string, key?: string) => `${field}.${key ?? ''}`;
 
 /** The change applies to the scope: without tickets in the scope, every approved change; with tickets, the changes of those tickets */
@@ -243,13 +254,15 @@ export function resolveDocument(project: ProjectModel, model: CatalogModel, file
       } else if (ofChanges.length && now) {
         // what a contract contains: requirements, acceptance and constraints; tickets, decisions and the like are not its subject
         const keep = (d: { field: string }) => CONTRACT_FIELDS.has(d.field);
-        const full: EntryDiff = entryDiff(now, after ?? now);
-        const diff: EntryDiff = { added: full.added.filter(keep), removed: full.removed.filter(keep), changed: full.changed.filter(keep) };
+        // what people read: both versions without the fields for agents (x-audience, nested too) before the difference is taken
+        const schema = catalogSchemas[kind];
+        const full: EntryDiff = entryDiff(forAudience(now, schema, 'human'), forAudience(after ?? now, schema, 'human'));
+        const diff: EntryDiff = { added: full.added.filter(keep), removed: full.removed.filter(keep), changed: full.changed.filter(keep), reordered: full.reordered.filter(keep) };
         const items = markAll(after, 'in_place');
         for (const d of diff.added) if (d.key) items[itemKey(d.field, d.key)] = 'new';
         for (const d of diff.changed) if (d.key) items[itemKey(d.field, d.key)] = 'changed';
-        const wholeFieldChanged = diff.added.length + diff.changed.length + diff.removed.length > 0;
-        subject.entries.set(key, { state: wholeFieldChanged ? 'changed' : 'in_place', items, removed: diff.removed.map((d) => ({ field: d.field, key: d.key, text: d.text })), change: ofChanges[0].data.change });
+        const wholeFieldChanged = diff.added.length + diff.changed.length + diff.removed.length + diff.reordered.length > 0;
+        subject.entries.set(key, { state: wholeFieldChanged ? 'changed' : 'in_place', items, removed: diff.removed.map((d) => ({ field: d.field, key: d.key, text: removedText(messages, d.field, d.value, d.key) })), change: ofChanges[0].data.change });
         // an entry deleted by a change is not in the agreed model; nothing to mark
       } else {
         subject.entries.set(key, { state: 'in_place', items: markAll(after, 'in_place'), removed: [] });

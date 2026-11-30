@@ -293,7 +293,7 @@
     "objects": 42,
     "workflows": 3,
     "streams": 2,
-    "changes": 3
+    "changes": 2
   },
   "chunkBudgetBytes": 16000,
   "manifestBudgetBytes": 64000,
@@ -376,7 +376,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.change.review.json",
-      "bytes": 12017,
+      "bytes": 12670,
       "issues": 0
     },
     {
@@ -696,7 +696,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.change.render.json",
-      "bytes": 10521,
+      "bytes": 11534,
       "issues": 0
     },
     {
@@ -829,7 +829,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.work_package.build.json",
-      "bytes": 8554,
+      "bytes": 10683,
       "issues": 0
     },
     {
@@ -1349,7 +1349,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/work_package.json",
-      "bytes": 1647,
+      "bytes": 1668,
       "issues": 0
     },
     {
@@ -1414,32 +1414,23 @@
     },
     {
       "kind": "change",
-      "id": "PRODUCTCREATOR-19-complete",
-      "name": "Nothing is cut: complete work packages and complete differences of a change",
-      "lifecycle": "draft",
-      "component": "core",
-      "file": "changes/PRODUCTCREATOR-19-complete.json",
-      "bytes": 13045,
-      "issues": 0
-    },
-    {
-      "kind": "change",
       "id": "PRODUCTCREATOR-19-gate",
       "name": "Go and no-go limits for work packages and their parts",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "core",
       "file": "changes/PRODUCTCREATOR-19-gate.json",
-      "bytes": 15879,
+      "bytes": 30377,
+      "overBudget": true,
       "issues": 0
     },
     {
       "kind": "change",
       "id": "PRODUCTCREATOR-19-skill",
-      "name": "Skill: go or no-go, proof that the brief was read, trial of the plan",
+      "name": "Skill: go or no-go, proof that the brief was read, trial of the plan and of the result",
       "lifecycle": "draft",
       "component": "mcp",
       "file": "changes/PRODUCTCREATOR-19-skill.json",
-      "bytes": 4678,
+      "bytes": 9153,
       "issues": 0
     },
     {

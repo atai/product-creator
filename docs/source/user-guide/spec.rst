@@ -24,7 +24,10 @@ What is in it
    workflows doing its work and who performs it (actors, external systems), and a diagram of the stream.
    Drafts are marked by their status; removed streams are left out.
 #. *Changes* (when there are any): every draft or approved change (see :ref:`changes`) with, per entry,
-   what it adds, removes and changes; an entry with a pending change links to it.
+   what it adds, removes and changes, every value in full with nested properties and order (a new entry
+   shows all its values); an entry with a pending change links to it. Only what is meant for people is
+   shown: fields marked for agents (``verify``, ``source_file``, ``code_refs``, ``calls``) are left out, also in
+   the subject of the work of a contract. The change page of the app shows everything.
 #. *Drafts*: features in ``draft``, apart from the agreed ones.
 #. *Problems*: every validation problem of the catalog.
 
@@ -33,8 +36,8 @@ that serve them, counts, ``ready``, the list of entries, all problems) and one s
 with the features, workflows, actors and systems they name, resolved), plus the graph data of the diagrams
 (``diagrams/events.json``, ``diagrams/data.json``: nodes, edges and unlinked entries, no layout) and one file
 per pending change (``changes/<id>.json``: the work package of the change — per entry only what it adds,
-changes or removes, the context, the checklist and the issues; the full versions are read with
-``get_catalog_entry`` / ``get_change``). A feature file holds
+changes or removes, exactly, with nested properties and the order of lists; the context, the checklist and
+the issues; the full versions are read with ``get_catalog_entry`` / ``get_change``). A feature file holds
 the feature with its acceptance ``verify`` commands and code places, its goals with names, the business objects it uses with
 their fields, the features that call it and its workflows. An agent reads the manifest and loads only
 the entries a task needs.
@@ -47,7 +50,8 @@ anything is over budget.
 
 To build a change or a feature an agent starts from its **work package** (MCP ``get_work_package``,
 ``/api/work-package``): only what the change adds or changes, the context it touches and the checklist of
-``verify`` commands, small enough for one read (see :ref:`mcp-skill`). It is a complete brief: decisions,
+``verify`` commands (see :ref:`mcp-skill`). Nothing of it is cut, shortened or left out because of its size,
+and before it is returned every entry is rebuilt from it and compared with the plan. It is a complete brief: decisions,
 constraints and open questions of a new or changed feature come in full, with the description and tickets of
 the change and what to update besides the code (the docs folder of the project and the languages whose
 translations to keep). The MCP prompt ``implement`` wraps it into the brief of an implementer agent.

@@ -78,6 +78,8 @@ export interface Messages {
   added: string;
   removedItems: string;
   changedItems: string;
+  /** A list of an entry in a new order (PRODUCTCREATOR-19) */
+  reorderedItems: string;
   staleEntry: string;
   /** Diagrams (PRODUCTCREATOR-51) */
   eventsDiagram: string;
@@ -234,6 +236,7 @@ const en: Messages = {
   added: 'Added',
   removedItems: 'Removed',
   changedItems: 'Changed',
+  reorderedItems: 'Reordered',
   staleEntry: 'The entry was edited after this proposal: the change must be proposed again.',
   eventsDiagram: 'Events and streams',
   dataDiagram: 'Data flow',
@@ -389,6 +392,7 @@ const ru: Messages = {
   added: 'Добавлено',
   removedItems: 'Удалено',
   changedItems: 'Изменено',
+  reorderedItems: 'Изменён порядок',
   staleEntry: 'Запись изменили после этого предложения: изменение нужно предложить заново.',
   eventsDiagram: 'События и потоки',
   dataDiagram: 'Движение данных',
@@ -544,6 +548,7 @@ const de: Messages = {
   added: 'Hinzugefügt',
   removedItems: 'Entfernt',
   changedItems: 'Geändert',
+  reorderedItems: 'Neue Reihenfolge',
   staleEntry: 'Der Eintrag wurde nach diesem Vorschlag geändert: die Änderung muss neu vorgeschlagen werden.',
   eventsDiagram: 'Ereignisse und Streams',
   dataDiagram: 'Datenfluss',

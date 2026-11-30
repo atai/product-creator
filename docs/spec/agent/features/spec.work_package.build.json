@@ -50,8 +50,8 @@
       },
       {
         "id": "R5",
-        "text": "The package stays within the chunk budget of the agent bundle; when it is over, it says so and names the entries to read separately with get_catalog_entry",
-        "priority": "should"
+        "text": "The package is always complete: nothing is cut, shortened, summarised or left out because of its size, and there is no readSeparately. A new entry comes whole; a changed one has exact old and new values, with all nested properties and the order of lists. Only translations and the dates set by the storage are left out",
+        "priority": "must"
       },
       {
         "id": "R6",
@@ -61,6 +61,16 @@
       {
         "id": "R7",
         "text": "The package is a complete brief: for a new or changed entry its decisions, constraints and open questions in full (not only as changed fields), the description and tickets of the change, and what to update besides the code (the docs folder of the project, the languages whose translations to keep)",
+        "priority": "must"
+      },
+      {
+        "id": "R8",
+        "text": "Before a package is returned, its entries are rebuilt from it and the current entries, and compared with the planned ones (for a feature, its entry with the planned one). Any difference is the error package_incomplete, which names the entry and the field; then no package is returned",
+        "priority": "must"
+      },
+      {
+        "id": "R9",
+        "text": "get_work_package, /api/work-package and the prompt implement return the package as JSON without indentation; bytes is the size of exactly that text. Files of the spec keep their indentation",
         "priority": "must"
       }
     ],
@@ -95,7 +105,7 @@
         "covers": [
           "R5"
         ],
-        "text": "A package over the budget is marked and names the entries to read separately",
+        "text": "A package far over every size, with long texts, new lines, nested stages and fields, and reordered workflow steps, has every value unchanged, has the fields of all its objects and has no readSeparately",
         "verify": "pnpm --filter @pc/core test work"
       },
       {
@@ -113,6 +123,31 @@
         ],
         "text": "The package of a change that adds a decision holds the decision in full, the description of the change, the docs folder and the languages",
         "verify": "pnpm --filter @pc/core test work"
+      },
+      {
+        "id": "A7",
+        "covers": [
+          "R8"
+        ],
+        "text": "Every entry of every change of this repository, and a generated one with every schema property of every kind (new, changed, reordered, removed, deleted), is rebuilt exactly; so is a feature without a change. A package damaged in a text, a nested property or an order is refused with its field",
+        "verify": "pnpm --filter @pc/core test work"
+      },
+      {
+        "id": "A8",
+        "covers": [
+          "R9"
+        ],
+        "text": "All three return the same compact text with the same values as before; its UTF-8 size equals bytes",
+        "verify": "pnpm --filter @pc/core test work && pnpm --filter @pc/mcp test server"
+      }
+    ],
+    "decisions": [
+      {
+        "id": "D1",
+        "decision": "Too much content stops the work; it is never cut",
+        "reason": "An agent that does not see a part of the plan builds something else. In change 19 five descriptions were cut without notice; nested properties and the order of lists could be lost without a sign",
+        "date": "2026-11-30",
+        "status": "accepted"
       }
     ],
     "code_refs": [
@@ -129,10 +164,12 @@
     ],
     "tickets": [
       "PRODUCTCREATOR-61",
-      "PRODUCTCREATOR-63"
+      "PRODUCTCREATOR-63",
+      "PRODUCTCREATOR-19",
+      "PRODUCTCREATOR-38"
     ],
     "created": "2026-11-30T06:05:17Z",
-    "updated": "2026-11-30T08:03:54Z"
+    "updated": "2026-11-30T14:41:42Z"
   },
   "goals": [
     {

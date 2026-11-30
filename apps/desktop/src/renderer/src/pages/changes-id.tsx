@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { entryDiff, type EntryDiff } from '@pc/core/change/diff';
+import { describe, entryDiff, type EntryDiff } from '@pc/core/change/diff';
 import { t, type MessageKey } from '@/i18n';
 import ValidationIssues, { entryHref, type Issue } from '@/components/ValidationIssues';
 import FormHelpHint from '@/components/FormHelpHint';
@@ -30,22 +30,73 @@ interface ChangeView {
 
 const KIND_TITLE: Record<Kind, MessageKey> = { feature: 'changes.kind.feature', business_object: 'changes.kind.business_object', workflow: 'changes.kind.workflow', stream: 'changes.kind.stream' };
 
-function DiffList({ diff }: { diff: EntryDiff }) {
-  const item = (prefix: string, cls: string, field: string, key?: string, text?: string) => (
-    <li className={cls}>
-      <span className="font-medium">{prefix}</span> <code className="text-xs">{field}</code>
-      {key && <b> {key}</b>} {text}
-    </li>
-  );
-  if (!diff.added.length && !diff.removed.length && !diff.changed.length) return <p className="text-sm text-meta">{t('changes.noDifference')}</p>;
+/** A value longer than this is folded; the fold says how much is hidden and opens in place (catalog.change.review R7) */
+const FOLD_AT = 400;
+
+/** The text of a value in full: new lines kept; a long one folded, never cut */
+function Value({ text, tone }: { text: string; tone?: string }) {
+  const [open, setOpen] = useState(false);
+  if (!text) return <span className="text-meta">—</span>;
+  const folded = text.length > FOLD_AT && !open;
   return (
-    <ul className="space-y-1 text-sm">
-      {diff.added.map((d) => item('+', 'text-success-fg', d.field, d.key, d.text))}
-      {diff.removed.map((d) => item('−', 'text-danger-fg', d.field, d.key, d.text))}
+    <span className={`whitespace-pre-wrap break-words ${tone ?? ''}`} data-testid="diff-value" data-folded={folded ? 'true' : 'false'}>
+      {folded ? text.slice(0, FOLD_AT) : text}
+      {text.length > FOLD_AT && (
+        <>
+          {folded && <span aria-hidden> …</span>}{' '}
+          <button type="button" className="text-accent-fg underline text-xs" data-testid="diff-fold" onClick={() => setOpen(!open)}>
+            {open ? t('changes.fold') : t('changes.unfold', { count: text.length - FOLD_AT })}
+          </button>
+        </>
+      )}
+    </span>
+  );
+}
+
+function DiffList({ diff }: { diff: EntryDiff }) {
+  const head = (prefix: string, cls: string, field: string, key?: string) => (
+    <span className={cls}>
+      <span className="font-medium">{prefix}</span> <code className="text-xs">{field}</code>
+      {key && <b> {key}</b>}
+    </span>
+  );
+  if (!diff.added.length && !diff.removed.length && !diff.changed.length && !diff.reordered.length) return <p className="text-sm text-meta">{t('changes.noDifference')}</p>;
+  return (
+    <ul className="space-y-2 text-sm" data-testid="diff-list">
+      {diff.added.map((d) => (
+        <li key={`+|${d.field}|${d.key}`} className="text-success-fg">
+          {head('+', '', d.field, d.key)} <Value text={describe(d.value, d.key)} />
+        </li>
+      ))}
+      {diff.removed.map((d) => (
+        <li key={`-|${d.field}|${d.key}`} className="text-danger-fg">
+          {head('−', '', d.field, d.key)} <Value text={describe(d.value, d.key)} />
+        </li>
+      ))}
       {diff.changed.map((d) => (
-        <li key={`${d.field}|${d.key}`} className="text-fg">
-          <span className="font-medium">~</span> <code className="text-xs">{d.field}</code>
-          {d.key && <b> {d.key}</b>}: <span className="text-danger-fg line-through">{d.from || '—'}</span> → <span className="text-success-fg">{d.to || '—'}</span>
+        <li key={`~|${d.field}|${d.key}`} className="text-fg">
+          {head('~', '', d.field, d.key)}:
+          <div className="ml-4 border-l-2 border-danger-border pl-2">
+            <span className="mr-1 text-danger-fg">−</span>
+            <Value text={describe(d.from, d.key)} tone="text-danger-fg" />
+          </div>
+          <div className="ml-4 border-l-2 border-border-strong pl-2">
+            <span className="mr-1 text-success-fg">+</span>
+            <Value text={describe(d.to, d.key)} tone="text-success-fg" />
+          </div>
+        </li>
+      ))}
+      {diff.reordered.map((d) => (
+        <li key={`r|${d.field}`} className="text-fg">
+          {head('↕', '', d.field)} <span className="text-fg-2">{t('changes.reordered')}:</span>
+          <div className="ml-4 border-l-2 border-danger-border pl-2">
+            <span className="mr-1 text-danger-fg">−</span>
+            <Value text={describe(d.from)} tone="text-danger-fg" />
+          </div>
+          <div className="ml-4 border-l-2 border-border-strong pl-2">
+            <span className="mr-1 text-success-fg">+</span>
+            <Value text={describe(d.to)} tone="text-success-fg" />
+          </div>
         </li>
       ))}
     </ul>

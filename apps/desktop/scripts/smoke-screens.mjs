@@ -2,7 +2,7 @@
 /**
  * Smoke checks of navigation and saved screen state (PRODUCTCREATOR-50) in the built desktop app:
  *
- *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|restore|reset|stale
+ *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|restore|reset|stale|change-diff
  *
  * - navigation: crumbs of the features list and of a feature; Back / Forward by the buttons, Cmd/Ctrl+[ ],
  *   the mouse buttons; after a reload of the window Back still works (app.page.navigate A2)
@@ -14,6 +14,9 @@
  * - reset: Reset view returns the Features filters to the defaults; Settings → Reset all screens (A3)
  * - stale: a saved filter for a component that no longer exists and a diagram position outside the diagram
  *   reset that screen to its defaults (A4)
+ * - change-diff: the page of a change shows a 5000-character description (folded with the hidden count, then open
+ *   in place, complete), a nested stage and reordered steps in full (catalog.change.review A6, PRODUCTCREATOR-19);
+ *   PC_SMOKE_SHOT_DIR=<folder> keeps the screenshots of the folded and of the open page
  *
  * The app is run with PC_SMOKE_TEST on a copy of this repository (`git clone --local`) and a temporary app data
  * folder; nothing of the repository or of the real app data is touched. It needs a build (`pnpm desktop:build`);
@@ -31,7 +34,7 @@ const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoDir = resolve(desktopDir, '../..');
 const appDir = resolve(process.env.PC_SMOKE_APP_DIR || desktopDir);
 const check = process.argv[2];
-const CHECKS = ['navigation', 'diagram', 'doc', 'restore', 'reset', 'stale'];
+const CHECKS = ['navigation', 'diagram', 'doc', 'restore', 'reset', 'stale', 'change-diff'];
 if (!CHECKS.includes(check)) {
   console.error(`usage: smoke-screens.mjs ${CHECKS.join('|')}`);
   process.exit(2);
@@ -288,6 +291,71 @@ try {
     expect('a diagram position outside the diagram: the diagram at its defaults', e.graph, { hash: '#/graph', tab: 'Events and streams' });
     const screens = Object.values(saved().projects)[0].screens;
     expect('the reset screens are dropped from screen-state.json', [screens['/features'], screens['/graph']?.viewport], [undefined, undefined]);
+  }
+  if (check === 'change-diff') {
+    // a change of three entries of the copy: a 5000-character description, a nested stage, reordered steps
+    const yaml = createRequire(join(repoDir, 'packages/core/package.json'))('js-yaml');
+    const read = (file) => yaml.load(readFileSync(join(project, file), 'utf-8'));
+    const LONG = Array.from({ length: 100 }, (_, i) => `Line ${String(i).padStart(3, '0')} of the long description of the change.`).join('\n').padEnd(4980, '.') + ' END-OF-DESCRIPTION';
+    const feature = read('docs/product/core/features/spec/work_package.build.yml');
+    const workflow = read('docs/product/core/workflows/spec.release.yml');
+    const stream = read('docs/product/core/streams/catalog.change_lifecycle.yml');
+    const steps = [...workflow.steps].reverse();
+    const stages = stream.stages.map((st, i) => (i === 0 ? { ...st, name: 'Planned (nested)', exit_events: [...st.exit_events, 'smoke.nested.event'], performed_by: ['ai_agent', 'product_owner'] } : st));
+    const entries = [
+      { kind: 'feature', id: feature.id, op: 'upsert', data: { ...feature, description: LONG, acceptance: feature.acceptance.map((a, i) => (i === 0 ? { ...a, verify: 'pnpm SMOKE-VERIFY-CHANGED' } : a)) } },
+      { kind: 'workflow', id: workflow.workflow, op: 'upsert', data: { ...workflow, steps } },
+      { kind: 'stream', id: stream.stream, op: 'upsert', data: { ...stream, stages } },
+    ];
+    writeFileSync(join(project, 'docs/product/core/changes/SMOKE-DIFF.yml'), yaml.dump({ change: 'SMOKE-DIFF', name: 'Long and nested', lifecycle: 'draft', entries }));
+    const shots = process.env.PC_SMOKE_SHOT_DIR || work;
+    const common = `
+      const values = () => $$('[data-testid=diff-value]');
+      const scrollToValue = async () => { const v = values()[0]; if (v) v.scrollIntoView({ block: 'start', behavior: 'instant' }); await sleep(400); return v ? Math.round(v.getBoundingClientRect().top) : null; };`;
+    const folded = run('change-diff-folded', {
+      PC_SMOKE_ROUTE: '/changes/SMOKE-DIFF',
+      PC_SMOKE_SCREENSHOT: join(shots, 'change-diff-folded.png'),
+      PC_SMOKE_EVAL: script(`${common}
+        await sleep(1500);
+        const folded = values().filter((v) => v.dataset.folded === 'true');
+        const long = folded.find((v) => v.textContent.includes('Line 000'));
+        const button = long?.querySelector('[data-testid=diff-fold]');
+        const out = { folded: folded.length, shown: long ? long.textContent.length : 0, button: button?.textContent ?? null, hasEnd: document.body.textContent.includes('END-OF-DESCRIPTION') };
+        out.page = document.body.innerText;
+        out.overflowX = document.documentElement.scrollWidth > innerWidth + 1;
+        out.approve = Boolean($$('button').find((b) => /Approve/.test(b.innerText)));
+        out.top = await scrollToValue();
+        return out;`),
+    });
+    const f = folded.eval;
+    console.log('top of the first value after scrolling:', f.top);
+    expect('a long value is folded and the end of it is hidden', [f.folded >= 1, f.hasEnd], [true, false]);
+    expect('the fold says how much is hidden', f.button?.includes(String(LONG.length - 400)), true);
+    expect('the reordered steps are shown, old and new', [f.page.includes(workflow.steps.join(', ')), f.page.includes(steps.join(', '))], [true, true]);
+    expect('the nested stage is shown whole', ['Planned (nested)', 'smoke.nested.event', 'performed_by: ai_agent, product_owner', stream.stages[0].entry_events[0]].every((x) => f.page.includes(x)), true);
+    expect('the page shows the changed verify (the owner approves the whole plan, agent fields included)', f.page.includes('pnpm SMOKE-VERIFY-CHANGED'), true);
+    expect('the page stays usable: no sideways scroll, Approve is there', [f.overflowX, f.approve], [false, true]);
+    const open = run('change-diff-open', {
+      PC_SMOKE_ROUTE: '/changes/SMOKE-DIFF',
+      PC_SMOKE_SCREENSHOT: join(shots, 'change-diff-open.png'),
+      PC_SMOKE_EVAL: script(`${common}
+        await sleep(1500);
+        $$('[data-testid=diff-fold]').forEach((b) => b.click()); await sleep(500);
+        const text = values().map((v) => v.textContent).join('\\n');
+        const out = { complete: text.includes(${JSON.stringify(LONG)}), hasEnd: text.includes('END-OF-DESCRIPTION'), foldedLeft: values().filter((v) => v.dataset.folded === 'true').length, closeButton: $$('[data-testid=diff-fold]').map((b) => b.textContent) };
+        out.overflowX = document.documentElement.scrollWidth > innerWidth + 1;
+        const again = $$('[data-testid=diff-fold]')[0]; again.click(); await sleep(300);
+        out.foldedAgain = values().filter((v) => v.dataset.folded === 'true').length;
+        again.click(); await sleep(300);
+        out.top = await scrollToValue();
+        return out;`),
+    });
+    const o = open.eval;
+    console.log('top of the first value after scrolling:', o.top);
+    expect('opened in place, the 5000 characters are complete (new lines too)', [o.complete, o.hasEnd, o.foldedLeft], [true, true, 0]);
+    expect('an open value can be folded again', [o.closeButton[0], o.foldedAgain >= 1], ['Fold', true]);
+    expect('no sideways scroll when open', o.overflowX, false);
+    console.log(`screenshots: ${join(shots, 'change-diff-folded.png')}, ${join(shots, 'change-diff-open.png')}`);
   }
 } finally {
   rmSync(work, { recursive: true, force: true });

@@ -1,6 +1,6 @@
 import { getStorage } from '../../../storage';
 import logger from '../../../logger';
-import { buildWorkPackage } from '../../../spec/work';
+import { buildWorkPackage, PackageIncompleteError, packageText } from '../../../spec/work';
 import { projectOf } from '../../handlers';
 
 /**
@@ -17,8 +17,12 @@ export async function GET(request: Request) {
     const feature = url.searchParams.get('feature');
     if (!change === !feature) return Response.json({ error: 'pass change or feature' }, { status: 400 });
     try {
-      return Response.json(buildWorkPackage(project, storage.modelSnapshot(), change ? { change } : { feature: feature as string }));
+      // the compact text, the same as get_work_package and the prompt implement return; bytes is its size
+      const pkg = buildWorkPackage(project, storage.modelSnapshot(), change ? { change } : { feature: feature as string });
+      return new Response(packageText(pkg), { headers: { 'content-type': 'application/json' } });
     } catch (error) {
+      // never a partial package (spec.work_package.build R8)
+      if (error instanceof PackageIncompleteError) return Response.json({ error: error.message, code: error.code, entry: error.entry, field: error.field }, { status: 500 });
       return Response.json({ error: error instanceof Error ? error.message : String(error) }, { status: 404 });
     }
   } catch (error) {

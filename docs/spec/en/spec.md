@@ -366,9 +366,7 @@ A change holds proposed versions of entries without touching them: an implemente
 
 #### Review and approve a change (`catalog.change.review`)
 
-*implemented* · Component: Desktop app (Electron) · added 2026-11-30 05:37 UTC · changed 2026-11-30 06:24 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
-
-*Pending change: [PRODUCTCREATOR-19-complete](#productcreator-19-complete-nothing-is-cut-complete-work-packages-and-complete-differences-of-a-change)*
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 05:37 UTC · changed 2026-11-30 14:41 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
 
 Pages for changes: the list with status and tickets, a change with the per-entry difference to the current state, approve and implement; an entry with a pending change shows it.
 
@@ -384,6 +382,7 @@ Pages for changes: the list with status and tickets, a change with the per-entry
 - **R4** A feature, object, workflow or stream page shows a banner for each pending change of the entry with a link
 - **R5** A dropped change can be taken back to work: Back to work sets it to draft, so it can be planned into and needs approval again
 - **R6** A draft feature, business object, workflow or stream is approved from its page (objects: from their row) with Approve, and an approved one is set back to draft, without opening the form; the save checks apply, unsaved edits of the form are not dropped silently
+- **R7** The change page shows the full old and new value of everything that changes, including nested properties and order. A long value can be folded, but it says how much is hidden and opens in place; nothing is cut
 
 **Acceptance criteria**
 
@@ -392,6 +391,7 @@ Pages for changes: the list with status and tickets, a change with the per-entry
 - **A3** (covers R4): The page of a feature in the change shows the banner
 - **A4** (covers R5): A dropped change is set back to draft and a plan can be written into it again; the page of a dropped change shows Back to work
 - **A5** (covers R6): /api/entry-lifecycle approves a draft feature and sets it back to draft; implemented and unknown entries are refused; the feature page shows Approve for a draft
+- **A6** (covers R7): A 5000-character description, a nested stage and reordered steps are complete on the page of their change
 
 **Business objects:** `change` (write), `feature` (read), `workflow` (read), `stream` (read), `business_object` (read)
 
@@ -1026,7 +1026,7 @@ Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write sc
 
 *implemented* · Component: MCP server package · added 2026-11-30 06:05 UTC · changed 2026-11-30 09:35 UTC · Tickets: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52)
 
-*Pending change: [PRODUCTCREATOR-19-skill](#productcreator-19-skill-skill-go-or-no-go-proof-that-the-brief-was-read-trial-of-the-plan)*
+*Pending change: [PRODUCTCREATOR-19-skill](#productcreator-19-skill-skill-go-or-no-go-proof-that-the-brief-was-read-trial-of-the-plan-and-of-the-result)*
 
 The skill an agent reads before working with Product Creator: the PC flow step by step, its rules and the tools of each step. Served by the MCP server and exported as SKILL.md.
 
@@ -1212,6 +1212,8 @@ Opens one or several project folders: from the command line, from the current fo
 
 *implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-11-30 12:16 UTC · Tickets: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
 
+*Pending change: [PRODUCTCREATOR-19-gate](#productcreator-19-gate-go-and-no-go-limits-for-work-packages-and-their-parts)*
+
 Manifest and small chunks per feature, component and interface group, with ids, contracts, objects, acceptance with verify and code anchors.
 
 **Actors:** AI agent
@@ -1252,9 +1254,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 #### Changes in the spec (`spec.change.render`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-11-30 07:39 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62)
-
-*Pending change: [PRODUCTCREATOR-19-complete](#productcreator-19-complete-nothing-is-cut-complete-work-packages-and-complete-differences-of-a-change)*
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-11-30 14:41 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
 
 The spec shows the current state and the planned changes: people see what each change adds, changes and removes per entry; agents get the proposed entries.
 
@@ -1268,11 +1268,15 @@ The spec shows the current state and the planned changes: people see what each c
 - **R2** An entry with a pending change says so next to it, with a link to the change
 - **R3** The agent bundle has changes/<id>.json with the work package of the change: per entry only what it adds, changes or removes (requirements and acceptance with verify, other fields from → to), the context, the checklist and the issues of the change; never the full versions
 - **R4** Implemented changes are not shown as pending
+- **R5** The spec for people shows every added, removed and changed value of a change in full, with nested properties and order
+- **R6** The subject of the work in a contract shows the text of removed items in full
 
 **Acceptance criteria**
 
 - **A1** (covers R1, R2): The ru spec shows the change of PRODUCTCREATOR-47 with the events it adds to features; those features link to it
 - **A2** (covers R3, R4): The chunk of a change that adds a requirement holds that requirement and no full version of the entry
+- **A3** (covers R6): A removed requirement and a removed criterion of 5000 characters are complete in the subject of the work, in the resolved profile and in the blocks
+- **A4** (covers R5): In en and ru a 5000-character text, a nested stage and reordered steps of a change are complete in the spec
 
 **Business objects:** `change` (read), `feature` (read), `workflow` (read), `stream` (read), `business_object` (read)
 
@@ -1425,9 +1429,7 @@ A spec or a document can cover part of the product: components, tickets (a relea
 
 #### Build the work package of a change or a feature (`spec.work_package.build`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:05 UTC · changed 2026-11-30 08:03 UTC · Tickets: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63)
-
-*Pending change: [PRODUCTCREATOR-19-complete](#productcreator-19-complete-nothing-is-cut-complete-work-packages-and-complete-differences-of-a-change)*
+*implemented* · Component: Core package · added 2026-11-30 06:05 UTC · changed 2026-11-30 14:41 UTC · Tickets: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
 
 One call gives an agent the work of a change (or of a feature): what is new or changed, the context it touches and the checklist of acceptance criteria with their verify commands.
 
@@ -1441,18 +1443,26 @@ One call gives an agent the work of a change (or of a feature): what is new or c
 - **R2** The package resolves what the work touches: business objects with their fields, called features, code places (source_file and code_refs with the component path), goals with names, tickets, the issues of the change and of its entries
 - **R3** A checklist lists every acceptance criterion of the package with its verify command; a criterion without verify is marked
 - **R4** The package of a feature (new work, no change) holds all its requirements and acceptance with the same context and checklist
-- **R5** The package stays within the chunk budget of the agent bundle; when it is over, it says so and names the entries to read separately with get_catalog_entry *(should)*
+- **R5** The package is always complete: nothing is cut, shortened, summarised or left out because of its size, and there is no readSeparately. A new entry comes whole; a changed one has exact old and new values, with all nested properties and the order of lists. Only translations and the dates set by the storage are left out
 - **R6** Agents get it through MCP get_work_package (change or feature) and /api/work-package; nothing is written
 - **R7** The package is a complete brief: for a new or changed entry its decisions, constraints and open questions in full (not only as changed fields), the description and tickets of the change, and what to update besides the code (the docs folder of the project, the languages whose translations to keep)
+- **R8** Before a package is returned, its entries are rebuilt from it and the current entries, and compared with the planned ones (for a feature, its entry with the planned one). Any difference is the error package_incomplete, which names the entry and the field; then no package is returned
+- **R9** get_work_package, /api/work-package and the prompt implement return the package as JSON without indentation; bytes is the size of exactly that text. Files of the spec keep their indentation
 
 **Acceptance criteria**
 
 - **A1** (covers R1, R3): The package of a change that adds R5 and A5 to a feature holds only R5 and A5 (with verify) and a changed description with old and new text, and its checklist has A5
 - **A2** (covers R2): The package names the objects with fields, the code places with component paths and the goals of the feature
 - **A3** (covers R4): The package of a draft feature holds all its requirements and acceptance
-- **A4** (covers R5): A package over the budget is marked and names the entries to read separately
+- **A4** (covers R5): A package far over every size, with long texts, new lines, nested stages and fields, and reordered workflow steps, has every value unchanged, has the fields of all its objects and has no readSeparately
 - **A5** (covers R6): get_work_package of a change returns the package; an unknown change or feature is an error
 - **A6** (covers R7): The package of a change that adds a decision holds the decision in full, the description of the change, the docs folder and the languages
+- **A7** (covers R8): Every entry of every change of this repository, and a generated one with every schema property of every kind (new, changed, reordered, removed, deleted), is rebuilt exactly; so is a feature without a change. A package damaged in a text, a nested property or an order is refused with its field
+- **A8** (covers R9): All three return the same compact text with the same values as before; its UTF-8 size equals bytes
+
+**Decisions**
+
+- **D1** Too much content stops the work; it is never cut — An agent that does not see a part of the plan builds something else. In change 19 five descriptions were cut without notice; nested properties and the order of lists could be lost without a sign (2026-11-30)
 
 **Business objects:** `feature` (read), `business_object` (read)
 
@@ -2506,24 +2516,22 @@ A problem of the model found by validation (not stored; computed)
 
 ### Work package (`work_package`)
 
-*implemented* · computed (not stored) · Component: Core package · added 2026-11-30 06:05 UTC · changed 2026-11-30 06:29 UTC
-
-*Pending change: [PRODUCTCREATOR-19-complete](#productcreator-19-complete-nothing-is-cut-complete-work-packages-and-complete-differences-of-a-change)*
+*implemented* · computed (not stored) · Component: Core package · added 2026-11-30 06:05 UTC · changed 2026-11-30 14:41 UTC
 
 **Computed by:** Build the work package of a change or a feature (`spec.work_package.build`)
 
-Tickets: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61)
+Tickets: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
 
 What an agent needs to build a change or a feature, and nothing more: the new and changed requirements and acceptance with verify, the context they touch, a checklist
 
 | Field | Type | Description |
 | --- | --- | --- |
 | target | `string` | Change id or feature id |
-| entries | `json` | Per entry: what is new, changed and removed (requirements, acceptance, fields with old and new values); no full versions |
+| entries | `json` | Per entry, without loss: a new one whole, a changed one as exact old and new values with nested properties and order |
 | context | `json` | Objects with fields, calls, code places (source_file, code_refs with component paths), goals with names, tickets |
 | checklist | `json` | Every acceptance criterion of the package with its verify command |
 | issues | `json` | Issues of the change and of its entries |
-| bytes | `int` | Size; over the budget the package says which entries to read separately |
+| bytes | `int` | Size of the package text as it is returned |
 
 ### Workflow (`workflow`)
 
@@ -2724,108 +2732,172 @@ flowchart TB
 
 *Planned changes of entries that exist or are new: the entries above show the current state until a change is implemented.*
 
-### PRODUCTCREATOR-19-complete: Nothing is cut: complete work packages and complete differences of a change
-
-*draft* · Component: Core package · added 2026-11-30 11:02 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
-
-First of two changes from the observations of PRODUCTCREATOR-19 and 38. Hand over after the change PRODUCTCREATOR-19 is implemented. Also update the guides.
-
-**Feature Build the work package of a change or a feature** (`spec.work_package.build`) — changed
-
-- Added: `tickets` **PRODUCTCREATOR-19**
-- Added: `tickets` **PRODUCTCREATOR-38**
-- Added: `requirements` **R8** Before a package is returned, its entries are rebuilt from it and the current entries, and compared with the planned ones (for a feature, its entry with the pl…
-- Added: `requirements` **R9** get_work_package, /api/work-package and the prompt implement return the package as JSON without indentation; bytes is the size of exactly that text. Files of t…
-- Added: `acceptance` **A7** Every entry of every change of this repository, and a generated one with every schema property of every kind (new, changed, reordered, removed, deleted), is re…
-- Added: `acceptance` **A8** All three return the same compact text with the same values as before; its UTF-8 size equals bytes
-- Added: `decisions` **D1** Too much content stops the work; it is never cut
-- Changed: `requirements` **R5**: The package stays within the chunk budget of the agent bundle; when it is over, it says so and names the entries to read separately with get_catalog_entry → The package is always complete: nothing is cut, shortened, summarised or left out because of its size, and there is no readSeparately. A new entry comes whole;…
-- Changed: `acceptance` **A4**: A package over the budget is marked and names the entries to read separately → A package far over every size, with long texts, new lines, nested stages and fields, and reordered workflow steps, has every value unchanged, has the fields of…
-
-**Feature Review and approve a change** (`catalog.change.review`) — changed
-
-- Added: `requirements` **R7** The change page shows the full old and new value of everything that changes, including nested properties and order. A long value can be folded, but it says how…
-- Added: `acceptance` **A6** A 5000-character description, a nested stage and reordered steps are complete on the page of their change
-- Added: `tickets` **PRODUCTCREATOR-19**
-- Added: `tickets` **PRODUCTCREATOR-38**
-
-**Feature Changes in the spec** (`spec.change.render`) — changed
-
-- Added: `requirements` **R5** The spec for people shows every added, removed and changed value of a change in full, with nested properties and order
-- Added: `acceptance` **A3** In en and ru a 5000-character text, a nested stage and reordered steps of a change are complete in the spec
-- Added: `tickets` **PRODUCTCREATOR-19**
-- Added: `tickets` **PRODUCTCREATOR-38**
-
-**Business object Work package** (`work_package`) — changed
-
-- Added: `tickets` **PRODUCTCREATOR-19**
-- Added: `tickets` **PRODUCTCREATOR-38**
-- Changed: `fields` **entries**: entries → entries
-- Changed: `fields` **bytes**: bytes → bytes
-
 ### PRODUCTCREATOR-19-gate: Go and no-go limits for work packages and their parts
 
-*draft* · Component: Core package · added 2026-11-30 11:03 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+*approved* · Component: Core package · added 2026-11-30 11:03 UTC · changed 2026-11-30 16:36 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
 
-Second of three changes, after PRODUCTCREATOR-19-complete. Before the approval the planner adds spec.bundle.generate (R7, R8, D2: card and change chunks use these limits; only block fails the budget test), now in PRODUCTCREATOR-19. Update the guides.
+Second change, after PRODUCTCREATOR-19-complete, before the print documents. Also turns the budget test green again. Update the guides.
 
 **Feature Check sizes and decide go or no-go** (`spec.size.check`) — new
 
 Measures a work package and its parts. The verdict is go, warn or no-go; with no-go the work cannot be handed over.
 
-- `requirements` **R1** Sizes are UTF-8 bytes of compact JSON. Measured are the package; each planned entry (feature, business object, workflow, stream), whole, without translations a…
-- `requirements` **R2** Each limit has warn and block. Up to warn is go, above it warn, above block no-go; the worst part decides. Defaults, warn / block: package 30000 / 200000; feat…
+- `bounded_context` spec
+- `entity` size
+- `action` check
+- `owner` atai
+- `lifecycle` draft
+- `objects` **size_report** access: read
+- `objects` **project** access: write
+- `objects` **work_package** access: read
+- `objects` **change** access: read
+- `actors` product_owner, ai_agent
+- `goals` G1, G4
+- `requirements` **R1** Sizes are UTF-8 bytes of compact JSON. Measured are the package; each planned entry (feature, business object, workflow, stream), whole, without translations and storage dates; each item with an id or a name inside it (requirement, criterion, decision, stage, field, …); and the number of criteria to verify. Nothing is cut to fit
+  priority: must
+- `requirements` **R2** Each limit has warn and block. Up to warn is go, above it warn, above block no-go; the worst part decides. Defaults, warn / block: package 30000 / 200000; feature and stream 8000 / 40000; business object and workflow 4000 / 20000; item 800 / 4000; criteria 30 / 200; chunk (a card or diagram file of the agent bundle) 16000 / 64000; manifest 64000 / 200000
+  priority: must
 - `requirements` **R3** The report has the verdict and every part over a limit: what it is, its size, the limit and what to split. package_incomplete is always no-go
-- `requirements` **R4** With no-go nothing hands over the work: the prompt implement is an error, and get_work_package, /api/work-package and the chunk of the change in the spec have …
-- `requirements` **R5** validate_plan and apply_plan with a change return the report of the whole planned change, equal to the one after the write; no-go does not block writing a draf…
-- `requirements` **R6** limits in product-creator.yml overrides any value and the rest keep the defaults; they are edited in the project form. Values are positive integers with warn n…
-- `acceptance` **A1** For every limit, kind and nested item, sizes at warn and block and one above give the right verdict and report, also in Cyrillic; one part above block, or an i…
-- `acceptance` **A2** At no-go no way to get the work of a change or a feature returns plan content; after the limit is raised in the file or the part made smaller, each works witho…
-- `acceptance` **A3** The reports of validate_plan, apply_plan and the written change are equal, also for a small plan into a large change; a no-go draft is written; the page shows …
-- `acceptance` **A4** Partial overrides, every kind of invalid value and other project edits work as required; the form saves a limit, get_project shows it, update_project refuses l…
+  priority: must
+- `requirements` **R4** With no-go nothing hands over the work: the prompt implement is an error, and get_work_package, /api/work-package and the chunk of the change in the spec have only the report, for a change and for a feature. There is no override
+  priority: must
+- `requirements` **R5** validate_plan and apply_plan with a change return the report of the whole planned change, equal to the one after the write; no-go does not block writing a draft. The change page shows the report next to Approve, and no-go there says that the work cannot be handed over
+  priority: must
+- `requirements` **R6** limits in product-creator.yml overrides any value and the rest keep the defaults; they are edited in the project form. Values are positive integers with warn not above block. An invalid value is no-go and is named; the default is not used in its place. A change applies at once. get_project shows the limits in use and which are overridden; MCP cannot change them
+  priority: must
+- `acceptance` **A1** For every limit, kind and nested item, sizes at warn and block and one above give the right verdict and report, also in Cyrillic; one part above block, or an incomplete package, is no-go
+  covers: R1, R2, R3
+- `acceptance` **A2** At no-go no way to get the work of a change or a feature returns plan content; after the limit is raised in the file or the part made smaller, each works without a restart
+  covers: R4
+- `acceptance` **A3** The reports of validate_plan, apply_plan and the written change are equal, also for a small plan into a large change; a no-go draft is written; the page shows warn and no-go next to Approve
+  covers: R5
+- `acceptance` **A4** Partial overrides, every kind of invalid value and other project edits work as required; the form saves a limit, get_project shows it, update_project refuses limits
+  covers: R6
 - `decisions` **D1** The block limits are wide and only people change them
+  reason: Largest now: feature 7.6 KB, item 0.6 KB, package 90 KB, 47 criteria. A gate an agent can open is not a gate
+  date: 2026-11-30
+  status: accepted
+- `tickets` PRODUCTCREATOR-19, PRODUCTCREATOR-38
 
 **Business object Size limits** (`project.limits`) — new
 
 Limits of work packages and their parts, each with warn and block; a missing one has its default
 
-- `fields` **package** json? — Package
-- `fields` **feature** json? — Feature
-- `fields` **business_object** json? — Business object
-- `fields` **workflow** json? — Workflow
-- `fields` **stream** json? — Stream
-- `fields` **item** json? — Item
-- `fields` **criteria** json? — Number of criteria
+- `owner` atai
+- `lifecycle` draft
+- `kind` value
+- `active` true
+- `fields` **package** type: json?
+  description: Package
+- `fields` **feature** type: json?
+  description: Feature
+- `fields` **business_object** type: json?
+  description: Business object
+- `fields` **workflow** type: json?
+  description: Workflow
+- `fields` **stream** type: json?
+  description: Stream
+- `fields` **item** type: json?
+  description: Item
+- `fields` **criteria** type: json?
+  description: Number of criteria
+- `fields` **chunk** type: json?
+  description: Card or diagram file of the agent bundle
+- `fields` **manifest** type: json?
+  description: Manifest of the agent bundle
+- `tickets` PRODUCTCREATOR-19, PRODUCTCREATOR-38
 
 **Business object Size report** (`size_report`) — new
 
 Sizes of a planned change or feature against the limits
 
-- `fields` **verdict** string — go, warn or no-go
-- `fields` **parts** json — Parts over a limit with size, limit and advice
-- `fields` **bytes** int — Size of the package
+- `owner` atai
+- `lifecycle` draft
+- `kind` computed
+- `computedBy` spec.size.check
+- `active` true
+- `fields` **verdict** type: string
+  description: go, warn or no-go
+- `fields` **parts** type: json
+  description: Parts over a limit with size, limit and advice
+- `fields` **bytes** type: int
+  description: Size of the package
+- `tickets` PRODUCTCREATOR-19, PRODUCTCREATOR-38
 
 **Business object Project** (`project`) — changed
 
-- Added: `fields` **limits** project.limits? — Size limits of work packages and their parts
-- Added: `tickets` **PRODUCTCREATOR-19**
-- Added: `tickets` **PRODUCTCREATOR-38**
+- Added: `fields` **limits** type: project.limits?
+  description: Size limits of work packages and their parts
+- Added: `tickets` **PRODUCTCREATOR-19** PRODUCTCREATOR-19
+- Added: `tickets` **PRODUCTCREATOR-38** PRODUCTCREATOR-38
 
-### PRODUCTCREATOR-19-skill: Skill: go or no-go, proof that the brief was read, trial of the plan
+**Feature Generate the agent spec bundle** (`spec.bundle.generate`) — changed
 
-*draft* · Component: MCP server package · added 2026-11-30 11:03 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+- Added: `decisions` **D4** Bundle files are measured as compact JSON, with limits of their own and a wide block
+  reason: Replaces D2. Indentation and object fields made much of the size: after change 19 four files were over 16000 bytes; compact, the largest is 13.1 KB with all approved changes implemented
+  date: 2026-11-30
+  status: accepted
+- Added: `tickets` **PRODUCTCREATOR-19** PRODUCTCREATOR-19
+- Changed: `requirements` **R7**: Every chunk stays within 16 KB and the manifest within 64 KB; a chunk or manifest over its budget is flagged in the manifest (overBudget) and reported to the host
+  priority: must → The files of the bundle are measured as compact JSON against the limits of spec.size.check: card and diagram files by chunk, change files by package and its parts, the manifest by manifest. The files stay indented. Above warn the manifest flags a file (overBudget); above block it is also reported to the host
+  priority: must
+- Changed: `requirements` **R8**: The agent spec of this repository's own catalog is generated in the tests: a chunk or the manifest over its budget fails the build
+  priority: must → The tests generate the agent bundle of this repository's own catalog as it is and with all approved changes implemented: a file above its block limit fails the build, files above warn are listed
+  priority: must
+- Changed: `acceptance` **A7**: A chunk over the budget is flagged and reported once to the problem reporter with its kind, size and budget
+  covers: R7 → A file at warn is not flagged; one byte more flags it; one byte above block also reports it once with its kind, size and limit. This holds for chunk, package and manifest, for default and project limits, and does not depend on indentation
+  covers: R7
+- Changed: `acceptance` **A8**: The test generates the agent spec of this repo and finds no chunk and no manifest over budget
+  covers: R8 → For the catalog as it is and with all approved changes implemented, no file of the bundle is above block; a file put above block in a fixture fails the same check
+  covers: R8
+- Changed: `decisions` **D2**: Chunk budget 16 KB; a larger chunk is flagged overBudget in the manifest
+  reason: Answers Q2. An agent loads one chunk per task; the flag shows entries to split
+  date: 2026-11-28
+  status: accepted → Chunk budget 16 KB; a larger chunk is flagged overBudget in the manifest
+  reason: Answers Q2. An agent loads one chunk per task; the flag shows entries to split
+  date: 2026-11-28
+  status: superseded
 
-Last of three changes, after PRODUCTCREATOR-19-gate. Also update the guides.
+### PRODUCTCREATOR-19-skill: Skill: go or no-go, proof that the brief was read, trial of the plan and of the result
+
+*draft* · Component: MCP server package · added 2026-11-30 11:03 UTC · changed 2026-11-30 16:38 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+After PRODUCTCREATOR-19-gate. Update the guides.
 
 **Feature Give agents the working method of Product Creator** (`mcp.skill.serve`) — changed
 
-- Added: `tickets` **PRODUCTCREATOR-19**
-- Added: `tickets` **PRODUCTCREATOR-38**
-- Added: `requirements` **R10** The planner reads the report of validate_plan and apply_plan. warn: split the work, or tell the owner before the approval. no-go: split it, never hand it over …
-- Added: `requirements` **R11** The brief starts with its size, its number of entries and criteria and a code, and ends with a line with the same code. The implementer reads all of it, in par…
-- Added: `requirements` **R12** Before the approval the planner tries the plan on a copy of the project: every check the plan adds or tightens (or its nearest equivalent; output checks also i…
+- Added: `requirements` **R10** The planner reads the report of validate_plan and apply_plan. warn: split the work, or tell the owner before the approval. no-go: split it, never hand it over another way (own brief, get_change, files) and never edit limits; only the owner changes them
+  priority: must
+- Added: `requirements` **R11** The brief starts with its size, its number of entries and criteria and a code, and ends with a line with the same code. The implementer reads all of it, in parts if needed, and checks the counts and the last line before any code; if something is missing or cut, it stops and reports. The report starts with the code and the counts; without them the planner does not accept it
+  priority: must
+- Added: `requirements` **R12** Before the approval the planner tries the plan on a copy of the project: every check the plan adds or tightens (or its nearest equivalent; output checks also in another folder and locale) and the checks that read the catalog, with the change in it. Findings go into the plan; what cannot be tried is named to the owner
+  priority: must
+- Added: `requirements` **R13** Planning: the trial also checks a copy where the change is implemented, not only written. Criteria name boundary examples, also where a rule must NOT apply. For a new screen the plan has the user path and the place of each step in the menu, and the owner sees them before the approval
+  priority: must
+- Added: `requirements` **R14** Hand-over: large work goes in stages that are each accepted before the next. After two rejected reports of one implementer the planner stops it, takes a short state report and continues with a new one. Known defects are handed over as added criteria with the full packages of their features (a change holds only differences) and the state report
+  priority: must
+- Added: `requirements` **R15** Verifying: the implementer breaks each new check of a requirement once, confirms that it fails, restores the code and reports it. Visual work (documents, screens) is checked on real data of every variant, and both the implementer and the planner look at the result; the planner does so before it relies on the checks
+  priority: must
+- Added: `requirements` **R16** Every run of a program the planner or the implementer starts has a time limit and ends also on an error; a script that uses MCP closes its session
+  priority: must
+- Added: `requirements` **R17** Planning: the planner compares each new requirement with the requirements of other features for the same screen, document or file, resolves contradictions before the approval, and writes into the criteria what must NOT appear there
+  priority: must
 - Added: `acceptance` **A10** The planner part has the verdicts, what is forbidden at no-go, and the trial before the approval, in both variants (read-only without apply_plan)
-- Added: `acceptance` **A11** The size, counts and both codes fit the brief, and the code changes with any change of its content; a brief cut at any place fails the check described in it; t…
+  covers: R10, R12
+- Added: `acceptance` **A11** The size, counts and both codes fit the brief, and the code changes with any change of its content; a brief cut at any place fails the check described in it; the implementer part says to stop, and the report form asks for the code and the counts
+  covers: R11
+- Added: `acceptance` **A12** The planner part has these rules at their steps in both variants; hand-over rules that need write tools are only in the writable one; the implementer part has none of them
+  covers: R13, R14
+- Added: `acceptance` **A13** The planner part and the brief have the rules for checks, visual work, time limits and sessions; the report form asks for the result of each broken check and for what was looked at
+  covers: R15, R16
+- Added: `acceptance` **A14** The planning step of the planner part has this rule in both variants; the implementer part does not have it
+  covers: R17
+- Added: `tickets` **PRODUCTCREATOR-19** PRODUCTCREATOR-19
+- Added: `tickets` **PRODUCTCREATOR-38** PRODUCTCREATOR-38
+- Added: `decisions` **D1** The rules come from the work on PRODUCTCREATOR-19 and 38
+  reason: Green checks hid one column instead of two and cut contracts; the narrowed rule passed its own tests; two menu entries came from the plan; a catalog with the change implemented was never tried
+  date: 2026-11-30
+  status: accepted
 
 ## 7. Drafts
 

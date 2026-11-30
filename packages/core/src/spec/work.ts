@@ -1,7 +1,7 @@
 import * as path from 'path';
 import { projectLanguages, type ComponentModel, type ProjectModel } from '../project/model';
 import type { BusinessObject, Change, ChangeEntryKind, Feature, FeatureAcceptance, FeatureConstraint, FeatureDecision, FeatureQuestion, FeatureRequirement, Stream, Workflow } from '../types';
-import { entryDiff, type ChangedItem, type DiffItem } from '../change/diff';
+import { applyEntryDiff, DIFF_SKIP, entryDiff, isEmptyValue, sameValue, type EntryDiff } from '../change/diff';
 import { currentEntry, currentModel, plannedModel } from '../change/model';
 import { entriesOf, idOf, validateModel, type CatalogModel, type ValidationIssue } from '../validation/model';
 import { CHUNK_BUDGET_BYTES } from './agent';
@@ -12,6 +12,11 @@ import { CHUNK_BUDGET_BYTES } from './agent';
  * full versions); the context the work touches, resolved against the planned model (so entries new in the same
  * change resolve); a checklist of the acceptance criteria with their verify commands. Nothing is written.
  *
+ * Nothing is cut (PRODUCTCREATOR-19, R5, R8, R9): a new entry comes whole, a changed one has the exact old and new
+ * values with all nested properties and the order of lists; no size limit removes anything. Before it is returned
+ * every entry is rebuilt from the package and the current entry and compared with the planned one; a difference is
+ * the error package_incomplete and no package is returned. `bytes` is the size of the compact JSON text.
+ *
  * It is a complete brief (PRODUCTCREATOR-63, R7): decisions, constraints and open questions of a feature come as
  * whole items (not only as changed fields), with the description and tickets of the change and what to update
  * besides the code (the docs folder of the project, the languages whose translations to keep).
@@ -20,6 +25,8 @@ export interface WorkItem<T> {
   added: T[];
   changed: { id: string; from: T; to: T }[];
   removed: string[];
+  /** The ids in their new order, when the list is in another order than the current items followed by the added ones */
+  order?: string[];
 }
 
 export interface WorkEntry {
@@ -35,8 +42,8 @@ export interface WorkEntry {
   decisions?: WorkItem<FeatureDecision>;
   constraints?: WorkItem<FeatureConstraint>;
   open_questions?: WorkItem<FeatureQuestion>;
-  /** Other fields: added / removed list items and changed values (from → to) */
-  fields?: { added: DiffItem[]; removed: DiffItem[]; changed: ChangedItem[] };
+  /** Other fields: added / removed list items and changed values (from → to), exact, with the new order of lists */
+  fields?: EntryDiff;
 }
 
 export interface CodePlace {
@@ -65,10 +72,22 @@ export interface WorkPackage {
   };
   checklist: { entry: string; id: string; text: string; verify?: string; missingVerify?: true }[];
   issues: { severity: string; code: string; kind: string; id: string; field?: string; message: string }[];
+  /** The size in bytes (UTF-8) of this package as the compact JSON text that is returned */
   bytes: number;
+  /** Larger than a chunk of the agent bundle: said so, nothing is left out */
   overBudget?: true;
-  /** Over the budget: entries whose details were left out, to read with get_catalog_entry */
-  readSeparately?: { kind: 'business_object'; id: string }[];
+}
+
+/** The rebuilt entry differs from the planned one: the package is not complete and is not returned */
+export class PackageIncompleteError extends Error {
+  readonly code = 'package_incomplete';
+  constructor(
+    readonly entry: string,
+    readonly field: string,
+    detail: string
+  ) {
+    super(`package_incomplete: ${entry}, field ${field}: ${detail}`);
+  }
 }
 
 export type WorkTarget = { change: string } | { feature: string };
@@ -82,14 +101,35 @@ function items<T extends { id: string }>(before: T[] | undefined, after: T[] | u
   for (const [id, item] of now) {
     const old = was.get(id);
     if (!old) out.added.push(item);
-    else if (JSON.stringify(old) !== JSON.stringify(item)) out.changed.push({ id, from: old, to: item });
+    else if (!sameValue(old, item)) out.changed.push({ id, from: old, to: item });
   }
   for (const id of was.keys()) if (!now.has(id)) out.removed.push(id);
+  const natural = [...was.keys()].filter((id) => now.has(id)).concat([...now.keys()].filter((id) => !was.has(id)));
+  if (natural.join('\n') !== [...now.keys()].join('\n')) out.order = [...now.keys()];
+  return out;
+}
+/** The list of an entry from the current list and the whole items of the package */
+function applyItems<T extends { id: string }>(list: T[] | undefined, w: WorkItem<T> | undefined): T[] | undefined {
+  if (!w) return list;
+  const gone = new Set(w.removed);
+  const replaced = new Map(w.changed.map((c) => [c.id, c.to]));
+  let out = (list ?? []).filter((x) => !gone.has(x.id)).map((x) => replaced.get(x.id) ?? x);
+  out.push(...w.added);
+  if (w.order) {
+    const at = new Map(out.map((x) => [x.id, x]));
+    out = w.order.map((id) => at.get(id)).filter((x): x is T => x !== undefined);
+  }
   return out;
 }
 /** Spec lists of a feature that the package gives as whole items, not as changed fields */
 const WHOLE_ITEMS = ['requirements', 'acceptance', 'decisions', 'constraints', 'open_questions'] as const;
-const empty = (w: WorkItem<unknown>) => !w.added.length && !w.changed.length && !w.removed.length;
+/** The difference without the lists the package gives as whole items */
+function otherFields(kind: ChangeEntryKind, diff: EntryDiff): EntryDiff {
+  const other = (d: { field: string }) => !(kind === 'feature' && (WHOLE_ITEMS as readonly string[]).includes(d.field));
+  return { added: diff.added.filter(other), removed: diff.removed.filter(other), changed: diff.changed.filter(other), reordered: diff.reordered.filter(other) };
+}
+const hasDiff = (d: EntryDiff) => d.added.length > 0 || d.removed.length > 0 || d.changed.length > 0 || d.reordered.length > 0;
+const empty = (w: WorkItem<unknown>) => !w.added.length && !w.changed.length && !w.removed.length && !w.order;
 
 /** The package; an unknown change or feature is an error (thrown with a message for the caller) */
 export function buildWorkPackage(project: ProjectModel, model: CatalogModel, target: WorkTarget): WorkPackage {
@@ -135,9 +175,8 @@ export function buildWorkPackage(project: ProjectModel, model: CatalogModel, tar
       }
       if (e.op !== 'delete') {
         const diff = entryDiff(before, after);
-        const other = (d: DiffItem) => !(e.kind === 'feature' && (WHOLE_ITEMS as readonly string[]).includes(d.field));
-        const fields = { added: diff.added.filter(other), removed: diff.removed.filter(other), changed: diff.changed.filter(other) };
-        if (fields.added.length || fields.removed.length || fields.changed.length) w.fields = fields;
+        const fields = otherFields(e.kind, diff);
+        if (hasDiff(fields)) w.fields = fields;
       }
       pkgEntries.push(w);
     }
@@ -161,6 +200,8 @@ export function buildWorkPackage(project: ProjectModel, model: CatalogModel, tar
       ...(f.decisions?.length ? { decisions: { added: f.decisions, changed: [], removed: [] } } : {}),
       ...(f.constraints?.length ? { constraints: { added: f.constraints, changed: [], removed: [] } } : {}),
       ...(f.open_questions?.length ? { open_questions: { added: f.open_questions, changed: [], removed: [] } } : {}),
+      // every other value of the feature, whole, so that the entry can be rebuilt from the package alone
+      ...(hasDiff(otherFields('feature', entryDiff(null, f))) ? { fields: otherFields('feature', entryDiff(null, f)) } : {}),
     });
     touched.push({ kind: 'feature', data: f as unknown as Record<string, unknown>, component });
     issues = allIssues.filter((i) => i.kind === 'feature' && i.id === f.id);
@@ -207,21 +248,87 @@ export function buildWorkPackage(project: ProjectModel, model: CatalogModel, tar
     issues: issues.map(({ severity, code: c, kind, id, field, message }) => ({ severity, code: c, kind, id, ...(field ? { field } : {}), message })),
     bytes: 0,
   };
-  return withinBudget(pkg);
+  return finish(pkg, model);
 }
 
-/** Over the budget the fields of the objects go first; the package names them to read separately */
-function withinBudget(pkg: WorkPackage): WorkPackage {
-  const size = (p: WorkPackage) => Buffer.byteLength(JSON.stringify(p, null, 2));
-  pkg.bytes = size(pkg);
-  if (pkg.bytes <= CHUNK_BUDGET_BYTES) return pkg;
-  const withFields = pkg.context.objects.filter((o) => o.fields);
-  const lean: WorkPackage = {
-    ...pkg,
-    context: { ...pkg.context, objects: pkg.context.objects.map(({ fields: _fields, ...o }) => o) },
-    overBudget: true,
-    readSeparately: withFields.map((o) => ({ kind: 'business_object' as const, id: o.id })),
-  };
-  lean.bytes = size(lean);
-  return lean;
+/** The compact JSON text of a package: what the three ways to get it return */
+export const packageText = (pkg: WorkPackage): string => JSON.stringify(pkg);
+
+/** Sets bytes to the size of the compact text, which holds that number itself; marks a package over the budget; checks it */
+function finish(pkg: WorkPackage, model: CatalogModel): WorkPackage {
+  let bytes = 0;
+  for (let i = 0; i < 8; i++) {
+    const next = Buffer.byteLength(packageText({ ...pkg, bytes }));
+    if (next === bytes) break;
+    bytes = next;
+  }
+  pkg.bytes = bytes;
+  if (bytes > CHUNK_BUDGET_BYTES) {
+    pkg.overBudget = true;
+    // the mark is part of the text: set the size again
+    for (let i = 0; i < 8; i++) {
+      const next = Buffer.byteLength(packageText({ ...pkg, bytes }));
+      if (next === bytes) break;
+      bytes = next;
+    }
+    pkg.bytes = bytes;
+  }
+  verifyWorkPackage(model, pkg);
+  return pkg;
+}
+
+/**
+ * Rebuilds every entry of the package from it and the current entries and compares it with the planned one (for a
+ * feature, its entry with the planned one). Any difference is a PackageIncompleteError that names the entry and the
+ * field; the package is then not returned (spec.work_package.build R8).
+ */
+export function verifyWorkPackage(model: CatalogModel, pkg: WorkPackage): void {
+  const now = currentModel(model);
+  const planned: { kind: ChangeEntryKind; id: string; op: string; current: Record<string, unknown> | null; after: Record<string, unknown> | null }[] = [];
+  if ('change' in pkg.target) {
+    const target = pkg.target.change;
+    const change = (model.changes ?? []).find((c) => c.data.change === target)?.data;
+    if (!change) throw new PackageIncompleteError(target, 'change', 'the change is not in the model');
+    if (change.entries.length !== pkg.entries.length) throw new PackageIncompleteError(target, 'entries', `the change has ${change.entries.length} entries, the package ${pkg.entries.length}`);
+    for (const e of change.entries) planned.push({ kind: e.kind, id: e.id, op: e.op ?? 'upsert', current: (currentEntry(now, e.kind, e.id)?.data ?? null) as Record<string, unknown> | null, after: (e.data ?? null) as Record<string, unknown> | null });
+  } else {
+    const id = pkg.target.feature;
+    const found = entriesOf(plannedModel(model), 'feature').find((e) => idOf('feature', e.data) === id);
+    if (!found) throw new PackageIncompleteError(id, 'feature', 'the feature is not in the model');
+    planned.push({ kind: 'feature', id, op: 'upsert', current: null, after: found.data as unknown as Record<string, unknown> });
+  }
+  planned.forEach((p, i) => {
+    const w = pkg.entries[i];
+    const where = `${p.kind} ${p.id}`;
+    if (!w || w.kind !== p.kind || w.id !== p.id) throw new PackageIncompleteError(where, 'id', `the package has ${w ? `${w.kind} ${w.id}` : 'nothing'} in its place`);
+    if (p.op === 'delete') {
+      if (w.op !== 'delete') throw new PackageIncompleteError(where, 'op', `delete is ${w.op} in the package`);
+      return;
+    }
+    const rebuilt = rebuildEntry(p.current, w);
+    const want = withoutEmpty(p.after ?? {});
+    const got = withoutEmpty(rebuilt);
+    for (const field of [...new Set([...Object.keys(want), ...Object.keys(got)])]) {
+      if (!sameValue(want[field], got[field])) throw new PackageIncompleteError(where, field, 'the rebuilt value differs from the planned one');
+    }
+    if (w.name !== (String(p.after?.name ?? '') || undefined)) throw new PackageIncompleteError(where, 'name', 'differs from the planned one');
+  });
+}
+
+/** An entry from its current version and what the package says about it */
+function rebuildEntry(current: Record<string, unknown> | null, w: WorkEntry): Record<string, unknown> {
+  const out = applyEntryDiff(current, w.fields ?? { added: [], removed: [], changed: [], reordered: [] });
+  if (w.kind === 'feature') {
+    for (const field of WHOLE_ITEMS) {
+      const list = applyItems(current?.[field] as { id: string }[] | undefined, w[field] as WorkItem<{ id: string }> | undefined);
+      if (list?.length) out[field] = list;
+      else delete out[field];
+    }
+  }
+  return out;
+}
+
+/** Without translations and dates, and without the values that are no values (nothing, '' and []) */
+function withoutEmpty(entry: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(entry).filter(([k, v]) => !DIFF_SKIP.has(k) && !isEmptyValue(v)));
 }

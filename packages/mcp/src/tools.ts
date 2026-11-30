@@ -38,8 +38,8 @@ const MAX_LIST = 500;
 const DEFAULT_LIST = 100;
 const SYNC_TIMEOUT_MS = 180_000;
 
-function ok(data: unknown): CallToolResult {
-  return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
+function ok(data: unknown, compact = false): CallToolResult {
+  return { content: [{ type: 'text', text: compact ? JSON.stringify(data) : JSON.stringify(data, null, 2) }] };
 }
 function fail(message: string): CallToolResult {
   return { content: [{ type: 'text', text: message }], isError: true };
@@ -407,7 +407,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
 
   const define = <S extends z.ZodRawShape>(
     name: string,
-    spec: { title: string; description: string; write?: boolean; input: S },
+    spec: { title: string; description: string; write?: boolean; /** The result as JSON without indentation */ compact?: boolean; input: S },
     run: (args: z.infer<z.ZodObject<S>>) => Promise<unknown>
   ) => {
     const write = spec.write === true;
@@ -430,7 +430,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
         try {
           const result = await run(args);
           audit.record({ ...base, outcome: 'ok', durationMs: Date.now() - started });
-          return ok(result);
+          return ok(result, spec.compact);
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);
           audit.record({ ...base, outcome: 'error', durationMs: Date.now() - started, message: message.slice(0, 300) });
@@ -536,8 +536,9 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
     'get_work_package',
     {
       title: 'Get the work package of a change or a feature',
+      compact: true,
       description:
-        'What you need to build a change (or a feature) and nothing more (PRODUCTCREATOR-61): per entry only what the change adds, changes or removes (requirements and acceptance with verify, other fields from → to; never the full versions), the context it touches (business objects with fields, called features, code places with component paths, goals), the issues, and the checklist of acceptance criteria with their verify commands — run every one before implement_change. Over the size budget the object fields are left out and named in readSeparately. Nothing is written.',
+        'What you need to build a change (or a feature) and nothing more (PRODUCTCREATOR-61): per entry only what the change adds, changes or removes (requirements and acceptance with verify, other fields from → to, exact, with nested properties and the order of lists; never the full versions), the context it touches (business objects with all their fields, called features, code places with component paths, goals), the issues, and the checklist of acceptance criteria with their verify commands — run every one before implement_change. The package is always complete, however large (over the size of a chunk it only says overBudget); it is JSON without indentation and bytes is its size. Nothing is written.',
       input: { project: projectArg, change: z.string().optional().describe('Change id (usually the ticket key)'), feature: z.string().optional().describe('Feature id, for new work planned without a change') },
     },
     async ({ project, change, feature }) => (await workPackage(host, project, { change, feature })).pkg

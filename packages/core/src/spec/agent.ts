@@ -117,7 +117,7 @@ export function renderAgent(spec: SpecModel, meta: { labelsLanguage: string; lab
   // changes or removes, the context and the checklist; the full versions are read with get_catalog_entry / get_change
   for (const c of spec.changes) {
     const { entries: _entries, i18n: _i18n, ...change } = c.data;
-    const work = c.work ? { entries: c.work.entries, context: c.work.context, checklist: c.work.checklist, ...(c.work.readSeparately ? { readSeparately: c.work.readSeparately } : {}) } : { entries: c.entries.map((e) => ({ kind: e.kind, id: e.id, op: e.op, new: e.isNew, stale: e.stale, diff: e.diff })) };
+    const work = c.work ? { entries: c.work.entries, context: c.work.context, checklist: c.work.checklist } : { entries: c.entries.map((e) => ({ kind: e.kind, id: e.id, op: e.op, new: e.isNew, stale: e.stale, diff: e.diff })) };
     add('change', c.data.change, c.data.name, c.data.lifecycle, c.component.slug, 'changes', { kind: 'change', component: c.component.slug, change, ...work, stale: c.entries.filter((e) => e.stale).map((e) => `${e.kind}:${e.id}`), issues: c.issues }, c.issues.length);
   }
 

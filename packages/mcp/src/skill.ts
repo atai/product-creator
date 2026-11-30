@@ -99,7 +99,7 @@ As \`get_work_package\` returns it: per entry only what the work adds, changes o
 touches (objects, calls, code places, goals), the issues and the checklist.
 
 \`\`\`json
-${JSON.stringify(pkg, null, 2)}
+${JSON.stringify(pkg)}
 \`\`\`
 `;
 }

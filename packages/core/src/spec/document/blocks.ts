@@ -178,7 +178,7 @@ function contractBlocks(r: ResolvedDocument): Block[] {
         anchors.push(id);
       }
       for (const rm of s.removed) {
-        lines.push(`${m.doc.removedItems}: **${cell(name)}** (\`${id}\`) ${rm.field}${rm.key ? ` ${rm.key}` : ''}${rm.text ? ` — ${cell(rm.text)}` : ''}`);
+        lines.push(`${m.doc.removedItems}: **${cell(name)}** (\`${id}\`) ${rm.field}${rm.key ? ` ${rm.key}` : ''}${rm.text ? ` — ${rm.text.replace(/\|/g, '\\|').replace(/\n/g, '\n  ')}` : ''}`);
         anchors.push(`${id}#removed-${rm.key ?? rm.field}`);
       }
     }

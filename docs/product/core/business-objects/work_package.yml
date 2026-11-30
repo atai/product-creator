@@ -10,7 +10,7 @@ fields:
     description: Change id or feature id
   - name: entries
     type: json
-    description: 'Per entry: what is new, changed and removed (requirements, acceptance, fields with old and new values); no full versions'
+    description: 'Per entry, without loss: a new one whole, a changed one as exact old and new values with nested properties and order'
   - name: context
     type: json
     description: Objects with fields, calls, code places (source_file, code_refs with component paths), goals with names, tickets
@@ -22,15 +22,17 @@ fields:
     description: Issues of the change and of its entries
   - name: bytes
     type: int
-    description: Size; over the budget the package says which entries to read separately
+    description: Size of the package text as it is returned
 tables: []
 kind: computed
 computedBy:
   - spec.work_package.build
 tickets:
   - PRODUCTCREATOR-61
+  - PRODUCTCREATOR-19
+  - PRODUCTCREATOR-38
 created: '2026-11-30T06:05:17Z'
-updated: '2026-11-30T06:29:15Z'
+updated: '2026-11-30T14:41:42Z'
 i18n:
   ru:
     name: Рабочий пакет
@@ -39,7 +41,7 @@ i18n:
       target:
         description: Id изменения или фичи
       entries:
-        description: 'По каждой записи: что добавлено, изменено и удалено (требования, критерии, поля со старыми и новыми значениями); без полных версий'
+        description: 'По каждой записи, без потерь: новая целиком, изменённая — точные прежние и новые значения с вложенными свойствами и порядком'
       context:
         description: Объекты с полями, вызовы, места в коде (source_file, code_refs с путями компонентов), цели с названиями, тикеты
       checklist:
@@ -47,7 +49,7 @@ i18n:
       issues:
         description: Проблемы изменения и его записей
       bytes:
-        description: Размер; сверх бюджета пакет называет записи, которые читать отдельно
+        description: Размер текста пакета в том виде, в каком он выдаётся
     _source:
       name: b8c36f72
       description: 85a8990a
@@ -55,7 +57,7 @@ i18n:
         target:
           description: 07f37699
         entries:
-          description: 3364f8ae
+          description: 6ca3d301
         context:
           description: a4c9eb73
         checklist:
@@ -63,4 +65,4 @@ i18n:
         issues:
           description: c6999b84
         bytes:
-          description: b2f299f2
+          description: 59b38070

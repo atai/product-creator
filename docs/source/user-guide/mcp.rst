@@ -134,11 +134,14 @@ name from ``list_projects``) as an argument.
      - The work of a change (``change``) or a feature (``feature``) as a complete brief: the description
        and tickets of the change; per entry only what is new, changed or removed (requirements,
        acceptance with ``verify``, decisions, constraints and open questions as whole items, other fields
-       from → to); what to update besides the code (``update``: the docs folder of the project and the
+       from → to, exact, with nested properties and the order of lists); what to update besides the code (``update``: the docs folder of the project and the
        languages whose translations to keep); the context it touches (business objects with fields, called
        features, code places with component paths, goals), the issues and the checklist of acceptance
-       criteria with their ``verify`` commands. Over the size budget the object fields are left out and
-       named in ``readSeparately``
+       criteria with their ``verify`` commands. The package is always complete, however large: nothing is
+       cut, shortened or left out (over the size of a chunk it only carries ``overBudget``). It is JSON
+       without indentation and ``bytes`` is the size of that text. Before it is returned, every entry is rebuilt
+       from it and compared with the planned one; a difference is the error ``package_incomplete`` (with the
+       entry and the field) and no package is returned
    * - ``apply_plan``
      - read-write
      - Write several changes at once (same input as ``validate_plan``). The plan is checked as a whole,

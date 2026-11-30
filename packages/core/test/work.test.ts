@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ProjectModel } from '../src/project/model';
 import type { BusinessObject, Change, Feature } from '../src/types';
 import type { CatalogModel } from '../src/validation/model';
-import { buildWorkPackage } from '../src/spec/work';
+import { buildWorkPackage, packageText } from '../src/spec/work';
 import { CHUNK_BUDGET_BYTES } from '../src/spec/agent';
 
 const project: ProjectModel = {
@@ -104,15 +104,57 @@ describe('work package (PRODUCTCREATOR-61, spec.work_package.build)', () => {
     expect(() => buildWorkPackage(project, model(), { change: 'NOPE-1' })).toThrow(/not found/);
   });
 
-  it('A4: over the budget the object fields are left out and named to read separately', () => {
-    const big: BusinessObject = { ...order, fields: Array.from({ length: 400 }, (_, i) => ({ name: `field_${i}`, type: 'string', description: 'x'.repeat(40) })) };
+  it('A4 (PRODUCTCREATOR-19): a package far over every size keeps every value, all fields of its objects, no readSeparately', () => {
+    const big: BusinessObject = { ...order, fields: Array.from({ length: 400 }, (_, i) => ({ name: `field_${i}`, type: 'string', description: `d${i} ${'x'.repeat(40)}` })) };
     const m = model(change);
     m.objects = [{ data: big, component: 'c-api' }];
+    m.workflows = [{ data: { workflow: 'checkout', name: 'Checkout', steps: ['pay', 'ship', 'notify'], lifecycle: 'implemented' }, component: 'c-api' }];
+    m.streams = [{ data: { stream: 'sales', name: 'Sales', goal: 'Sell', lifecycle: 'implemented', stages: [{ id: 'ST1', name: 'Cart', entry_events: [], exit_events: [], features: ['shop.cart.read'], workflows: ['checkout'] }] }, component: 'c-api' }];
+    const long = `${'A very long description. '.repeat(200)}\nSecond line\n\n\tindented`;
+    const entries = (m.changes ?? [{ data: change, component: 'c-api' }])[0].data.entries;
+    const next: Change = {
+      ...change,
+      entries: [
+        { ...entries[0], data: { ...(entries[0].data as unknown as Feature), description: long, requirements: [...create.requirements!, { id: 'R5', text: long, priority: 'must' }] } },
+        { kind: 'workflow', id: 'checkout', op: 'upsert', data: { workflow: 'checkout', name: 'Checkout', steps: ['notify', 'pay', 'ship'], lifecycle: 'implemented' } },
+        { kind: 'stream', id: 'sales', op: 'upsert', data: { stream: 'sales', name: 'Sales', goal: 'Sell', lifecycle: 'implemented', stages: [{ id: 'ST1', name: long, entry_events: ['a'], exit_events: ['b'], features: ['shop.cart.read', 'shop.order.create'], workflows: ['checkout'], performed_by: ['buyer'] }] } },
+      ],
+    };
+    m.changes = [{ data: next, component: 'c-api' }];
     const pkg = buildWorkPackage(project, m, { change: 'SHOP-7' });
+    const text = packageText(pkg);
     expect(pkg.overBudget).toBe(true);
-    expect(pkg.readSeparately).toEqual([{ kind: 'business_object', id: 'order' }]);
-    expect(pkg.context.objects[0].fields).toBeUndefined();
-    expect(pkg.bytes).toBeLessThanOrEqual(CHUNK_BUDGET_BYTES);
+    expect(pkg.bytes).toBeGreaterThan(CHUNK_BUDGET_BYTES);
+    expect(text).not.toContain('readSeparately');
+    expect(pkg.context.objects[0].fields).toEqual(big.fields); // every field of the object
+    const [feature, workflow, stream] = pkg.entries;
+    expect(feature.fields?.changed).toEqual([{ field: 'description', from: 'Creates an order', to: long }]); // no cut, new lines kept
+    expect(feature.requirements?.added).toEqual([{ id: 'R5', text: long, priority: 'must' }]);
+    expect(workflow.fields?.reordered).toEqual([{ field: 'steps', from: ['pay', 'ship', 'notify'], to: ['notify', 'pay', 'ship'] }]);
+    const stage = (stream.fields?.changed ?? []).find((c) => c.field === 'stages');
+    expect(stage).toMatchObject({ key: 'ST1', to: { id: 'ST1', name: long, features: ['shop.cart.read', 'shop.order.create'], performed_by: ['buyer'] } });
+    expect(JSON.parse(text)).toEqual(JSON.parse(JSON.stringify(pkg)));
+  });
+
+  it('A8 (PRODUCTCREATOR-19): bytes is the UTF-8 size of the compact text', () => {
+    const own = { ...change, description: 'Ünï — 日本語 ✓' };
+    const pkg = buildWorkPackage(project, model(own), { change: 'SHOP-7' });
+    const text = packageText(pkg);
+    expect(text).not.toContain('\n');
+    expect(Buffer.byteLength(text)).toBe(pkg.bytes);
+    expect(JSON.parse(text).bytes).toBe(pkg.bytes);
+  });
+
+  it('the package keeps every field for agents: a change that touches only them is complete (PRODUCTCREATOR-19)', () => {
+    const only: Change = {
+      ...change,
+      entries: [{ ...change.entries[0], data: { ...(change.entries[0].data as unknown as Feature), description: create.description, requirements: create.requirements, acceptance: [{ ...create.acceptance![0], verify: 'pnpm test VERIFY-AGENT' }], source_file: 'SRC-AGENT.ts', calls: ['shop.cart.read', 'other.call'], code_refs: [{ component: 'web', file: 'CODEREF-AGENT.tsx', role: 'UI' }] } }],
+    };
+    const pkg = buildWorkPackage(project, model(only), { change: 'SHOP-7' });
+    const text = packageText(pkg);
+    for (const agent of ['pnpm test VERIFY-AGENT', 'SRC-AGENT.ts', 'other.call', 'CODEREF-AGENT.tsx']) expect(text, agent).toContain(agent);
+    expect(pkg.entries[0].acceptance?.changed[0].to).toMatchObject({ verify: 'pnpm test VERIFY-AGENT' });
+    expect(pkg.checklist[0].verify).toBe('pnpm test VERIFY-AGENT');
   });
 
   it('A6 (PRODUCTCREATOR-63): a change that adds a decision holds it in full, the description of the change, the docs folder and the languages', () => {

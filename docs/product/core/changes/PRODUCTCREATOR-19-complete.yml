@@ -1,6 +1,6 @@
 change: PRODUCTCREATOR-19-complete
 name: 'Nothing is cut: complete work packages and complete differences of a change'
-lifecycle: draft
+lifecycle: implemented
 entries:
   - kind: feature
     id: spec.work_package.build
@@ -166,7 +166,7 @@ entries:
               R4:
                 text: f16a46e8
               R5:
-                text: 0a703a7d
+                text: 36ce4348
               R6:
                 text: 95aa019e
               R7:
@@ -183,7 +183,7 @@ entries:
               A3:
                 text: 9968fd46
               A4:
-                text: dbee7b5b
+                text: 817d1c7f
               A5:
                 text: '85777268'
               A6:
@@ -424,6 +424,9 @@ entries:
         - id: R5
           priority: must
           text: The spec for people shows every added, removed and changed value of a change in full, with nested properties and order
+        - id: R6
+          priority: must
+          text: The subject of the work in a contract shows the text of removed items in full
       acceptance:
         - id: A1
           covers:
@@ -438,6 +441,11 @@ entries:
           text: The chunk of a change that adds a requirement holds that requirement and no full version of the entry
           verify: pnpm --filter @pc/core test spec
         - id: A3
+          covers:
+            - R6
+          text: A removed requirement and a removed criterion of 5000 characters are complete in the subject of the work, in the resolved profile and in the blocks
+          verify: pnpm --filter @pc/core test documentProfiles documentBlocks
+        - id: A4
           covers:
             - R5
           text: In en and ru a 5000-character text, a nested stage and reordered steps of a change are complete in the spec
@@ -474,12 +482,16 @@ entries:
               text: Реализованные изменения не показываются как ожидающие
             R5:
               text: ТЗ для людей показывает каждое добавленное, удалённое и изменённое значение change целиком, с вложенными свойствами и порядком
+            R6:
+              text: В «Предмете работ» договора текст удалённых пунктов показан целиком
           acceptance:
             A1:
               text: ru ТЗ показывает изменение PRODUCTCREATOR-47 с событиями, которые оно добавляет фичам; эти фичи ссылаются на него
             A2:
               text: Фрагмент изменения, добавляющего требование, содержит это требование и не содержит полной версии записи
             A3:
+              text: Удалённые требование и критерий по 5000 символов есть в «Предмете работ» целиком — и в собранном профиле, и в блоках
+            A4:
               text: На en и ru текст на 5000 символов, вложенный этап и переставленные шаги change показаны в ТЗ целиком
           _source:
             name: 5954b118
@@ -495,12 +507,16 @@ entries:
                 text: b65159c4
               R5:
                 text: 1d6ab4a1
+              R6:
+                text: 86f98146
             acceptance:
               A1:
                 text: 36063bfe
               A2:
                 text: 8a435547
               A3:
+                text: 825887f4
+              A4:
                 text: 2d729b40
   - kind: business_object
     id: work_package
@@ -565,7 +581,7 @@ entries:
               target:
                 description: 07f37699
               entries:
-                description: 6ca3d301
+                description: 3364f8ae
               context:
                 description: a4c9eb73
               checklist:
@@ -573,17 +589,17 @@ entries:
               issues:
                 description: c6999b84
               bytes:
-                description: 59b38070
-description: First of two changes from the observations of PRODUCTCREATOR-19 and 38. Hand over after the change PRODUCTCREATOR-19 is implemented. Also update the guides.
+                description: b2f299f2
+description: 'First of two changes from the observations of PRODUCTCREATOR-19 and 38. The stored baselines (documentMarkdown, specScope) change only where a change is shown: first check that everything else is byte-identical, then store them again and list the differences in the report. Also update the guides.'
 tickets:
   - PRODUCTCREATOR-19
   - PRODUCTCREATOR-38
 created: '2026-11-30T11:02:59Z'
-updated: '2026-11-30T11:02:59Z'
+updated: '2026-11-30T14:41:42Z'
 i18n:
   ru:
     name: 'Ничего не обрезается: полные рабочие пакеты и полные различия change'
-    description: Первый из двух changes по наблюдениям из PRODUCTCREATOR-19 и 38. Передать после реализации change PRODUCTCREATOR-19. Обновить руководства.
+    description: 'Первый из двух changes по наблюдениям из PRODUCTCREATOR-19 и 38. Сохранённые эталоны (documentMarkdown, specScope) меняются только там, где показан change: сначала проверить, что всё остальное совпадает побайтно, затем сохранить их заново и перечислить отличия в отчёте. Обновить руководства.'
     _source:
       name: 230742a6
-      description: d4220d6a
+      description: 834acc5a

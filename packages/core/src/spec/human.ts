@@ -2,6 +2,7 @@ import featureSchema from '../../schema/feature.schema.json';
 import workflowSchema from '../../schema/workflow.schema.json';
 import streamSchema from '../../schema/stream.schema.json';
 import businessObjectSchema from '../../schema/business-object.schema.json';
+import { describe, DIFF_SKIP, isEmptyValue } from '../change/diff';
 import { issueLink } from '../project/model';
 import { kindOf, type BusinessObject, type Feature, type Stream, type Workflow } from '../types';
 import { referencedType, typeKey } from '../validation/model';
@@ -19,6 +20,8 @@ import { renderBlocksMarkdown } from './document/markdown';
  */
 
 /** One line of table cell or inline text: no line breaks, no column separators */
+/** A value of a change in full (PRODUCTCREATOR-19): only the pipe is escaped, new lines stay, indented to continue the list item */
+const full = (text: string | undefined, inList = true) => (text ?? '').replace(/\|/g, '\\|').replace(/\n/g, inList ? '\n  ' : '\n');
 const cell = (text: string | undefined) => (text ?? '').replace(/\s*\n\s*/g, ' ').replace(/\|/g, '\\|');
 
 
@@ -62,9 +65,6 @@ function dateParts(m: Messages, data: { created?: string; updated?: string }): s
   if (data.updated && data.updated !== data.created) parts.push(`${m.changedAt} ${show(data.updated)}`);
   return parts;
 }
-
-/** Lists shown for a new entry of a change: what is to be agreed */
-const NEW_ENTRY_LISTS = new Set(['requirements', 'acceptance', 'decisions', 'constraints', 'open_questions', 'stages', 'kpis', 'fields']);
 
 export { headingAnchor };
 
@@ -343,16 +343,29 @@ export function composeSpecBlocks(spec: SpecModel, m: Messages, options: Compose
         if (e.stale) out.push(callout([m.staleEntry]));
         if (e.op === 'delete') continue;
         if (e.isNew) {
-          // a new entry: its description and the items to agree on (requirements, acceptance, decisions, stages, fields)
-          if (e.proposed?.description) out.push(text(cell(String(e.proposed.description))));
-          const added = e.diff.added.filter((d) => d.key && NEW_ENTRY_LISTS.has(d.field));
-          if (added.length) out.push(items(added.map((d) => `${label(d.field)} **${cell(d.key)}** ${cell(d.text)}`)));
+          // a new entry: its description, then every value meant for people (agent-only fields are not in humanProposed),
+          // with nested properties and in order; what stands in the heading (id, name) or above (description) is not repeated
+          if (e.humanProposed?.description) out.push(text(full(String(e.humanProposed.description), false)));
+          const own = new Set(['id', 'name', 'description', e.kind === 'workflow' ? 'workflow' : e.kind === 'stream' ? 'stream' : 'id', ...DIFF_SKIP]);
+          const lines: string[] = [];
+          for (const [field, value] of Object.entries(e.humanProposed ?? {})) {
+            if (own.has(field) || isEmptyValue(value)) continue;
+            if (Array.isArray(value) && value.every((x) => x !== null && typeof x === 'object' && !Array.isArray(x) && typeof ((x as Record<string, unknown>).id ?? (x as Record<string, unknown>).name) === 'string')) {
+              for (const item of value as Record<string, unknown>[]) {
+                const key = String(item.id ?? item.name);
+                const value = describe(item, key);
+                lines.push(`${label(field)} **${cell(key)}**${value ? ` ${full(value)}` : ''}`);
+              }
+            } else lines.push(`${label(field)} ${full(describe(value))}`);
+          }
+          if (lines.length) out.push(items(lines));
           continue;
         }
         const lines = [
-          ...e.diff.added.map((d) => `${m.added}: ${label(d.field)}${d.key ? ` **${cell(d.key)}**` : ''}${d.text ? ` ${cell(d.text)}` : ''}`),
-          ...e.diff.removed.map((d) => `${m.removedItems}: ${label(d.field)}${d.key ? ` **${cell(d.key)}**` : ''}${d.text ? ` ${cell(d.text)}` : ''}`),
-          ...e.diff.changed.map((d) => `${m.changedItems}: ${label(d.field)}${d.key ? ` **${cell(d.key)}**` : ''}: ${cell(d.from) || '—'} → ${cell(d.to) || '—'}`),
+          ...e.humanDiff.added.map((d) => `${m.added}: ${label(d.field)}${d.key ? ` **${cell(d.key)}**` : ''}${describe(d.value, d.key) ? ` ${full(describe(d.value, d.key))}` : ''}`),
+          ...e.humanDiff.removed.map((d) => `${m.removedItems}: ${label(d.field)}${d.key ? ` **${cell(d.key)}**` : ''}${describe(d.value, d.key) ? ` ${full(describe(d.value, d.key))}` : ''}`),
+          ...e.humanDiff.changed.map((d) => `${m.changedItems}: ${label(d.field)}${d.key ? ` **${cell(d.key)}**` : ''}: ${full(describe(d.from, d.key)) || '—'} → ${full(describe(d.to, d.key)) || '—'}`),
+          ...e.humanDiff.reordered.map((d) => `${m.reorderedItems}: ${label(d.field)}: ${full(describe(d.from))} → ${full(describe(d.to))}`),
         ];
         if (lines.length) out.push(items(lines));
       }

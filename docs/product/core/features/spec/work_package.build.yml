@@ -22,6 +22,8 @@ goals:
 tickets:
   - PRODUCTCREATOR-61
   - PRODUCTCREATOR-63
+  - PRODUCTCREATOR-19
+  - PRODUCTCREATOR-38
 actors:
   - ai_agent
 code_refs:
@@ -45,14 +47,20 @@ requirements:
     priority: must
     text: The package of a feature (new work, no change) holds all its requirements and acceptance with the same context and checklist
   - id: R5
-    priority: should
-    text: The package stays within the chunk budget of the agent bundle; when it is over, it says so and names the entries to read separately with get_catalog_entry
+    priority: must
+    text: 'The package is always complete: nothing is cut, shortened, summarised or left out because of its size, and there is no readSeparately. A new entry comes whole; a changed one has exact old and new values, with all nested properties and the order of lists. Only translations and the dates set by the storage are left out'
   - id: R6
     priority: must
     text: Agents get it through MCP get_work_package (change or feature) and /api/work-package; nothing is written
   - id: R7
     text: 'The package is a complete brief: for a new or changed entry its decisions, constraints and open questions in full (not only as changed fields), the description and tickets of the change, and what to update besides the code (the docs folder of the project, the languages whose translations to keep)'
     priority: must
+  - id: R8
+    priority: must
+    text: Before a package is returned, its entries are rebuilt from it and the current entries, and compared with the planned ones (for a feature, its entry with the planned one). Any difference is the error package_incomplete, which names the entry and the field; then no package is returned
+  - id: R9
+    priority: must
+    text: get_work_package, /api/work-package and the prompt implement return the package as JSON without indentation; bytes is the size of exactly that text. Files of the spec keep their indentation
 acceptance:
   - id: A1
     covers:
@@ -73,7 +81,7 @@ acceptance:
   - id: A4
     covers:
       - R5
-    text: A package over the budget is marked and names the entries to read separately
+    text: A package far over every size, with long texts, new lines, nested stages and fields, and reordered workflow steps, has every value unchanged, has the fields of all its objects and has no readSeparately
     verify: pnpm --filter @pc/core test work
   - id: A5
     covers:
@@ -85,8 +93,24 @@ acceptance:
       - R7
     text: The package of a change that adds a decision holds the decision in full, the description of the change, the docs folder and the languages
     verify: pnpm --filter @pc/core test work
+  - id: A7
+    covers:
+      - R8
+    text: Every entry of every change of this repository, and a generated one with every schema property of every kind (new, changed, reordered, removed, deleted), is rebuilt exactly; so is a feature without a change. A package damaged in a text, a nested property or an order is refused with its field
+    verify: pnpm --filter @pc/core test work
+  - id: A8
+    covers:
+      - R9
+    text: All three return the same compact text with the same values as before; its UTF-8 size equals bytes
+    verify: pnpm --filter @pc/core test work && pnpm --filter @pc/mcp test server
+decisions:
+  - id: D1
+    decision: Too much content stops the work; it is never cut
+    reason: An agent that does not see a part of the plan builds something else. In change 19 five descriptions were cut without notice; nested properties and the order of lists could be lost without a sign
+    date: '2026-11-30'
+    status: accepted
 created: '2026-11-30T06:05:17Z'
-updated: '2026-11-30T08:03:54Z'
+updated: '2026-11-30T14:41:42Z'
 i18n:
   ru:
     name: Собрать рабочий пакет изменения или фичи
@@ -101,11 +125,15 @@ i18n:
       R4:
         text: Пакет фичи (новая работа, без изменения) содержит все её требования и критерии приёмки с тем же контекстом и чек-листом
       R5:
-        text: Пакет укладывается в бюджет фрагмента пакета для агента; если нет — сообщает об этом и называет записи, которые читать отдельно через get_catalog_entry
+        text: 'Пакет всегда полный: ничего не обрезается, не сокращается, не пересказывается и не пропускается из-за размера, readSeparately больше нет. Новая запись дана целиком, у изменённой — точные прежние и новые значения со всеми вложенными свойствами и порядком списков. Нет только переводов и дат, которые ставит хранилище'
       R6:
         text: Агенты получают его через MCP get_work_package (изменение или фича) и /api/work-package; ничего не записывается
       R7:
         text: 'Пакет — полное ТЗ: для новой или изменённой записи её решения, ограничения и открытые вопросы целиком (а не только как изменённые поля), описание и тикеты изменения и что обновить кроме кода (папка документации проекта, языки, переводы которых поддерживать)'
+      R8:
+        text: Перед выдачей пакета его записи восстанавливаются из него и текущих записей и сравниваются с запланированными (для фичи — её запись с запланированной). Любое отличие — ошибка package_incomplete с указанием записи и поля, и пакет не выдаётся
+      R9:
+        text: get_work_package, /api/work-package и промпт implement возвращают пакет в JSON без отступов, bytes — размер именно этого текста. Файлы ТЗ остаются с отступами
     acceptance:
       A1:
         text: Пакет изменения, добавляющего фиче R5 и A5, содержит только R5 и A5 (с verify) и изменённое описание со старым и новым текстом, а его чек-лист — A5
@@ -114,11 +142,15 @@ i18n:
       A3:
         text: Пакет черновой фичи содержит все её требования и критерии приёмки
       A4:
-        text: Пакет сверх бюджета отмечен и называет записи, которые читать отдельно
+        text: В пакете, намного превышающем любой размер, с длинными текстами, переносами строк, вложенными этапами и полями и переставленными шагами процесса все значения неизменны, есть поля всех объектов и нет readSeparately
       A5:
         text: get_work_package изменения возвращает пакет; неизвестное изменение или фича — ошибка
       A6:
         text: Пакет изменения, добавляющего решение, содержит решение целиком, описание изменения, папку документации и языки
+      A7:
+        text: Каждая запись каждого change этого репозитория и сгенерированная со всеми свойствами схемы каждого вида (новая, изменённая, переставленная, с удалёнными значениями, удалённая) восстанавливается точно, как и фича без change. Пакет с повреждённым текстом, вложенным свойством или порядком отклоняется с указанием поля
+      A8:
+        text: Все три способа возвращают одинаковый текст без отступов с теми же значениями; его размер в UTF-8 равен bytes
     _source:
       name: 88359a95
       description: ad5e1ed1
@@ -132,11 +164,15 @@ i18n:
         R4:
           text: f16a46e8
         R5:
-          text: 36ce4348
+          text: 0a703a7d
         R6:
           text: 95aa019e
         R7:
           text: d22afd31
+        R8:
+          text: 8f32157c
+        R9:
+          text: 295f18b7
       acceptance:
         A1:
           text: eef5a69c
@@ -145,8 +181,20 @@ i18n:
         A3:
           text: 9968fd46
         A4:
-          text: 817d1c7f
+          text: dbee7b5b
         A5:
           text: '85777268'
         A6:
           text: e2318b34
+        A7:
+          text: 0779a939
+        A8:
+          text: 1e2926a6
+      decisions:
+        D1:
+          decision: 534e4fe1
+          reason: fb6ea1ec
+    decisions:
+      D1:
+        decision: Слишком большой объём останавливает работу, но никогда не обрезается
+        reason: Агент, который не видит часть плана, сделает не то. В change 19 были незаметно обрезаны пять описаний, а вложенные свойства и порядок списков могли пропасть без следа

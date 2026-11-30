@@ -8,6 +8,7 @@ import type { BusinessObject, Change, ChangeEntryKind, Feature, Stream, Workflow
 import { changeSchema } from '../validation/schemas';
 import { currentEntry, currentModel, entryFingerprint, isLive } from '../change/model';
 import { entryDiff, type EntryDiff } from '../change/diff';
+import { forAudience } from './audience';
 import { validateModel, type CatalogModel, type ValidationIssue } from '../validation/model';
 import { buildDiagram, type Diagram } from '../diagram/build';
 import { buildWorkPackage, type WorkPackage } from './work';
@@ -72,7 +73,11 @@ export interface SpecChangeEntry {
   stale: boolean;
   current: Record<string, unknown> | null;
   proposed: Record<string, unknown> | null;
+  /** Everything that changes, for agents (the agent chunk) */
   diff: EntryDiff;
+  /** The same for people: both versions are filtered by audience (x-audience, nested too) before the difference is taken */
+  humanProposed: Record<string, unknown> | null;
+  humanDiff: EntryDiff;
 }
 
 export interface SpecChange {
@@ -292,7 +297,9 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
       const schema = catalogSchemas[e.kind];
       const proposed = e.op === 'delete' || !e.data ? null : (tr(e.data, schema) as Record<string, unknown>);
       const before = current ? (tr(current.data, schema) as Record<string, unknown>) : null;
-      return { kind: e.kind, id: e.id, op: e.op ?? 'upsert', isNew: !current, stale: Boolean(current && e.base && entryFingerprint(current.data) !== e.base), current: before, proposed, diff: entryDiff(before, proposed) };
+      const forPeople = (v: Record<string, unknown> | null) => (v ? forAudience(v, schema, 'human') : null);
+      const humanProposed = forPeople(proposed);
+      return { kind: e.kind, id: e.id, op: e.op ?? 'upsert', isNew: !current, stale: Boolean(current && e.base && entryFingerprint(current.data) !== e.base), current: before, proposed, diff: entryDiff(before, proposed), humanProposed, humanDiff: entryDiff(forPeople(before), humanProposed) };
     });
     for (const e of entries) (result.pending[`${e.kind}:${e.id}`] ??= []).push(c.data.change);
     result.changes.push({

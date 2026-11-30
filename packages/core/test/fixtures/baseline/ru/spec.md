@@ -273,6 +273,11 @@ flowchart TB
 
 **Фича order cancel [EN]** (`shop.order.cancel`) — новая запись
 
+- `bounded_context` shop
+- `entity` order
+- `action` cancel
+- `owner` team-x
+- `lifecycle` draft
 - `requirements` **R1** A buyer cancels [EN]
 
 > **Проблемы:**

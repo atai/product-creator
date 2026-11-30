@@ -589,6 +589,19 @@ describe('tools (read-write token)', () => {
     expect(pkg.checklist).toEqual([{ entry: 'stock.item.count', id: 'A2', text: 'A count per place', verify: 'pnpm test places' }]);
     expect((await call('get_work_package', { change: 'NOPE-9' })).isError).toBe(true);
     expect((await call('get_work_package', {})).isError).toBe(true);
+    // A8 (PRODUCTCREATOR-19): compact text, no readSeparately, bytes is the UTF-8 size of exactly that text
+    const raw = text(await call('get_work_package', { change: 'STK-2' }));
+    expect(raw).toBe(JSON.stringify(JSON.parse(raw)));
+    expect(raw).not.toContain('\n');
+    expect(raw).not.toContain('readSeparately');
+    expect(Buffer.byteLength(raw)).toBe(pkg.bytes);
+    // the same text as the API returns
+    const { dispatch } = await import('@pc/core/http/router');
+    const viaApi = await (await dispatch(new Request(`http://pc.local/api/work-package?project=${encodeURIComponent(project.id)}&change=STK-2`))).text();
+    expect(viaApi).toBe(raw);
+    // and the prompt implement embeds the same text
+    const brief = (await client.getPrompt({ name: 'implement', arguments: { change: 'STK-2', project: project.slug } })).messages[0].content as { text: string };
+    expect(brief.text).toContain(`\`\`\`json\n${raw}\n\`\`\``);
     await client.close();
   });
 

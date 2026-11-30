@@ -89,6 +89,26 @@ describe('blocks (spec.document.compose A1)', () => {
   });
 });
 
+describe('removed items (spec.change.render A3, PRODUCTCREATOR-19)', () => {
+  it('a removed requirement and a removed criterion of 5000 characters are complete in the blocks of the subject of the work', () => {
+    const m = fixtureModel();
+    const create = m.features.find((f) => f.data.id === 'shop.order.create')!.data as Feature;
+    const long = `${'The buyer creates an order. '.repeat(180)}\nSecond line`;
+    const criterion = `${'An order exists and is found. '.repeat(170)}\nLast line`;
+    const was: Feature = { ...create, requirements: [{ id: 'R1', priority: 'must', text: long }], acceptance: [{ id: 'A1', covers: ['R1'], text: criterion, verify: 'pnpm test orders' }] };
+    m.features = m.features.map((f) => (f.data.id === create.id ? { ...f, data: was } : f));
+    m.changes = [{ data: { change: 'SHOP-21', name: 'x', lifecycle: 'approved', entries: [{ kind: 'feature', id: create.id, op: 'upsert', data: { ...was, requirements: [], acceptance: [] } }] }, component: 'c1' }];
+    const blocks = compose(doc('contract'), m).blocks;
+    const subject = blocks.find((b) => b.type === 'items' && (b.content as { items: string[] }).items.some((i) => i.startsWith('Removed:')));
+    const lines = (subject?.content as { items: string[] }).items.filter((i) => i.startsWith('Removed:'));
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toContain(long.replace('\n', '\n  '));
+    expect(lines[1]).toContain(criterion.replace('\n', '\n  '));
+    expect(lines.join('')).not.toMatch(/verify|pnpm test orders|covers:|priority:/);
+    expect(lines.join('')).not.toContain('…');
+  });
+});
+
 describe('scope (spec.document.compose A3)', () => {
   it('a document of a scope has the name of the scope and the outside section; the whole project has neither', () => {
     for (const profile of ['review', 'contract', 'overview'] as const) {

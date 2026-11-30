@@ -121,9 +121,33 @@ describe('contract (spec.profile.resolve A2, A5, A6)', () => {
     const create = m.features.find((f) => f.data.id === 'shop.order.create')!.data as Feature;
     m.changes = [{ data: { change: 'SHOP-20', name: 'x', lifecycle: 'approved', entries: [{ kind: 'feature', id: create.id, op: 'upsert', data: { ...create, requirements: [] } }] }, component: 'c1' }];
     const r = resolve(doc('contract'), m);
-    expect(r.subject?.entries.get('feature:shop.order.create')?.removed).toEqual([{ field: 'requirements', key: 'R1', text: 'A buyer creates an order' }]);
+    expect(r.subject?.entries.get('feature:shop.order.create')?.removed).toEqual([expect.objectContaining({ field: 'requirements', key: 'R1', text: expect.stringContaining('A buyer creates an order') })]);
+  });
+  it('A3 (PRODUCTCREATOR-19): a removed requirement and a removed criterion of 5000 characters are complete in the resolved profile', () => {
+    const { m, long, longCriterion } = longRemoval();
+    const removed = resolve(doc('contract'), m).subject?.entries.get('feature:shop.order.create')?.removed ?? [];
+    expect(removed.map((x) => [x.field, x.key])).toEqual([['requirements', 'R1'], ['acceptance', 'A1']]);
+    expect(removed[0].text).toContain(long);
+    expect(removed[1].text).toContain(longCriterion);
+    expect(removed[1].text).not.toContain('verify'); // a field for agents is not read by people
+    expect(removed.map((x) => x.text).join('')).not.toMatch(/covers:|priority:|pnpm test orders/); // no raw property names
+    expect(removed.every((x) => !x.text?.includes('…'))).toBe(true);
   });
 });
+
+/** An approved change that removes the requirement R1 and the criterion A1 of 5000 characters each (new lines kept) */
+function longRemoval() {
+  const m = model();
+  const create = m.features.find((f) => f.data.id === 'shop.order.create')!.data as Feature;
+  const long = `${'The buyer creates an order. '.repeat(180)}\nSecond line | with a pipe`;
+  const longCriterion = `${'An order exists and is found. '.repeat(170)}\nLast line`;
+  expect(long.length).toBeGreaterThan(5000);
+  expect(longCriterion.length).toBeGreaterThan(5000);
+  const was: Feature = { ...create, requirements: [{ id: 'R1', priority: 'must', text: long }], acceptance: [{ id: 'A1', covers: ['R1'], text: longCriterion, verify: 'pnpm test orders' }] };
+  m.features = m.features.map((f) => (f.data.id === create.id ? { ...f, data: was } : f));
+  m.changes = [{ data: { change: 'SHOP-21', name: 'x', lifecycle: 'approved', entries: [{ kind: 'feature', id: create.id, op: 'upsert', data: { ...was, requirements: [], acceptance: [] } }] }, component: 'c1' }];
+  return { m, long, longCriterion };
+}
 
 describe('overview (spec.profile.resolve A3)', () => {
   it('a feature of two goals is told once and linked once, and features without a goal come last', () => {

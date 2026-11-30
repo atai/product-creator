@@ -76,6 +76,11 @@
         "id": "R6",
         "text": "A draft feature, business object, workflow or stream is approved from its page (objects: from their row) with Approve, and an approved one is set back to draft, without opening the form; the save checks apply, unsaved edits of the form are not dropped silently",
         "priority": "must"
+      },
+      {
+        "id": "R7",
+        "text": "The change page shows the full old and new value of everything that changes, including nested properties and order. A long value can be folded, but it says how much is hidden and opens in place; nothing is cut",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -119,6 +124,14 @@
         ],
         "text": "/api/entry-lifecycle approves a draft feature and sets it back to draft; implemented and unknown entries are refused; the feature page shows Approve for a draft",
         "verify": "pnpm --filter @pc/core test features"
+      },
+      {
+        "id": "A6",
+        "covers": [
+          "R7"
+        ],
+        "text": "A 5000-character description, a nested stage and reordered steps are complete on the page of their change",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs change-diff"
       }
     ],
     "code_refs": [
@@ -135,10 +148,12 @@
     ],
     "tickets": [
       "PRODUCTCREATOR-44",
-      "PRODUCTCREATOR-47"
+      "PRODUCTCREATOR-47",
+      "PRODUCTCREATOR-19",
+      "PRODUCTCREATOR-38"
     ],
     "created": "2026-11-30T05:37:23Z",
-    "updated": "2026-11-30T06:24:41Z"
+    "updated": "2026-11-30T14:41:42Z"
   },
   "goals": [
     {

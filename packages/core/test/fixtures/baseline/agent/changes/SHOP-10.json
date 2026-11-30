@@ -37,35 +37,36 @@
         "added": [
           {
             "field": "id",
-            "text": "shop.order.cancel"
+            "value": "shop.order.cancel"
           },
           {
             "field": "name",
-            "text": "order cancel"
+            "value": "order cancel"
           },
           {
             "field": "bounded_context",
-            "text": "shop"
+            "value": "shop"
           },
           {
             "field": "entity",
-            "text": "order"
+            "value": "order"
           },
           {
             "field": "action",
-            "text": "cancel"
+            "value": "cancel"
           },
           {
             "field": "owner",
-            "text": "team-x"
+            "value": "team-x"
           },
           {
             "field": "lifecycle",
-            "text": "draft"
+            "value": "draft"
           }
         ],
         "removed": [],
-        "changed": []
+        "changed": [],
+        "reordered": []
       }
     }
   ],
