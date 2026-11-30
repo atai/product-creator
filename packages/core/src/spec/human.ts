@@ -34,6 +34,12 @@ function tickets(spec: SpecModel, keys: string[] | undefined): string {
   return (keys ?? []).map((k) => (issueLink(spec.project.tracker, k) ? `[${k}](${issueLink(spec.project.tracker, k)})` : k)).join(', ');
 }
 
+/** `G1 Errors visible early, G2 …` (PRODUCTCREATOR-46) */
+function goalNames(spec: SpecModel, ids: string[]): string {
+  const names = new Map(spec.goals.map((g) => [g.id, g.name]));
+  return ids.map((id) => (names.has(id) ? `${id} ${cell(names.get(id))}` : id)).join(', ');
+}
+
 function actorNames(spec: SpecModel, ids: string[] | undefined): string {
   const names = new Map((spec.project.actors ?? []).map((a) => [a.id, a.name]));
   return (ids ?? []).map((id) => names.get(id) ?? id).join(', ');
@@ -81,6 +87,7 @@ function featureSection(spec: SpecModel, m: Messages, entry: SpecFeature): strin
   out.push(...pendingLines(spec, m, 'feature', entry.data.id));
   if (f.description) out.push('', f.description);
   if (f.actors?.length) out.push('', `**${m.actors}:** ${actorNames(spec, f.actors)}`);
+  if (entry.goals.length) out.push('', `**${m.servesGoals}:** ${goalNames(spec, entry.goals)}`);
   if (f.requirements?.length) {
     out.push('', `**${m.requirements}**`, '');
     for (const r of f.requirements) out.push(`- **${r.id}** ${cell(r.text)}${r.priority && r.priority !== 'must' ? ` *(${m.priority[r.priority]})*` : ''}`);
@@ -158,7 +165,15 @@ export function renderHuman(spec: SpecModel, m: Messages): string {
   if (p.vision) out.push('', `### ${m.vision}`, '', p.vision);
   if (p.goals?.length) {
     out.push('', `### ${m.goals}`, '');
-    for (const g of p.goals) out.push(`- **${g.id}** ${cell(g.text)}`);
+    const streamName = new Map(spec.streams.map((st) => [st.data.stream, st.data.name ?? st.data.stream]));
+    for (const g of spec.goals) {
+      out.push(`- **${g.id} ${cell(g.name)}**${g.description ? ` — ${cell(g.description)}` : ''}`);
+      const served = [
+        ...g.features.map((id) => `${cell(featureName.get(id) ?? id)} (\`${id}\`)`),
+        ...(g.streams.length ? [`${m.streamsLabel}: ${g.streams.map((id) => `${cell(streamName.get(id) ?? id)} (\`${id}\`)`).join(', ')}`] : []),
+      ];
+      if (served.length) out.push(`  *${m.servedBy}:* ${served.join(', ')}`);
+    }
   }
   if (p.actors?.length) {
     out.push('', `### ${m.actors}`, '', `| ${m.actor} | ${m.description} |`, '| --- | --- |');
@@ -209,7 +224,8 @@ export function renderHuman(spec: SpecModel, m: Messages): string {
     if (o.description) out.push('', o.description);
     if (o.fields?.length) {
       out.push('', `| ${m.field} | ${m.type} | ${m.description} |`, '| --- | --- | --- |');
-      for (const fl of o.fields) out.push(`| ${cell(fl.name)} | ${typeLabel(fl.type)} | ${cell(fl.description)} |`);
+      // a deprecated field is marked with the field that replaces it (PRODUCTCREATOR-46)
+      for (const fl of o.fields) out.push(`| ${cell(fl.name)}${fl.deprecated ? ` *(${m.deprecatedField(fl.replaced_by)})*` : ''} | ${typeLabel(fl.type)} | ${cell(fl.description)} |`);
     }
     if (entry.usedBy.length) out.push('', `**${m.usedBy}:** ${entry.usedBy.map((u) => `${featureName.get(u.id) ?? u.id} (${u.access === 'write' ? m.write : m.read})`).join(', ')}`);
     out.push(...issueLines(m, entry.issues));
@@ -245,6 +261,7 @@ export function renderHuman(spec: SpecModel, m: Messages): string {
     out.push('', `### ${cell(st.name ?? entry.data.stream)} (\`${entry.data.stream}\`)`, '', meta.join(' · '));
     out.push(...pendingLines(spec, m, 'stream', entry.data.stream));
     if (st.goal) out.push('', `**${m.goal}:** ${cell(st.goal)}`);
+    if (entry.data.goals?.length) out.push('', `**${m.servesGoals}:** ${goalNames(spec, entry.data.goals)}`);
     if (st.description) out.push('', st.description);
     if (st.kpis?.length) {
       out.push('', `**${m.kpis}**`, '');

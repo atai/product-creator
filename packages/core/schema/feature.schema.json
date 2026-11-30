@@ -176,6 +176,15 @@
       },
       "description": "Who uses the feature: roles of people or systems, e.g. \"project owner\", \"AI agent\", \"CI\""
     },
+    "goals": {
+      "type": "array",
+      "x-audience": "both",
+      "description": "Goals of the product the entry serves: ids of product-creator.yml goals (G1, G2, …)",
+      "items": {
+        "type": "string",
+        "pattern": "^G[1-9][0-9]*$"
+      }
+    },
     "requirements": {
       "type": "array",
       "x-audience": "both",

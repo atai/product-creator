@@ -52,6 +52,10 @@ export const DESIGN_CHECKS = {
   unknown_performer: { intended: 'error', title: 'A stream stage is performed by someone the project does not define' },
   stage_without_work: { intended: 'warning', title: 'A stream stage names no feature, workflow or performer' },
   library_emits: { intended: 'error', title: 'A library declares runtime events (a library runs inside a service)' },
+  unknown_goal: { intended: 'error', title: 'A feature or stream names a goal the product does not define' },
+  feature_without_goal: { intended: 'warning', title: 'A feature serves no goal of the product' },
+  stream_without_goal: { intended: 'warning', title: 'A stream serves no goal of the product' },
+  replaced_by_unknown: { intended: 'error', title: 'A deprecated field is replaced by a field the object does not have' },
   translation_stale: { intended: 'warning', title: 'The primary text changed after it was translated' },
   translation_orphan: { intended: 'warning', title: 'A translation of an item that no longer exists' },
   translation_unknown_language: { intended: 'warning', title: 'A translation into a language the project does not have' },
@@ -404,6 +408,42 @@ export function designIssues(model: CatalogModel, context: DesignContext): Valid
       });
     }
   }
+  // ------------------------------------------------------------------ goals (PRODUCTCREATOR-46, validation.link.check)
+  // a feature in a stage of a stream serves the goals of the stream too
+  const streamGoals = new Map<string, Set<string>>();
+  for (const st of streams) {
+    for (const stage of st.data.stages ?? []) {
+      for (const fid of stage.features ?? []) {
+        const set = streamGoals.get(fid) ?? new Set<string>();
+        (st.data.goals ?? []).forEach((g) => set.add(g));
+        streamGoals.set(fid, set);
+      }
+    }
+  }
+  const checkGoals = (entry: ReturnType<typeof fEntry> | ReturnType<typeof sEntry>, goals: string[] | undefined, inherited: Set<string> | undefined, what: 'feature' | 'stream') => {
+    const defined = (entry.component ? owners.get(entry.component)?.project.goals : undefined) ?? [];
+    if (!defined.length) return; // a product without goals: nothing to link to
+    const ids = new Set(defined.map((g) => g.id));
+    const list = `${defined.map((g) => `${g.id} ${g.name}`).join(', ')}`;
+    (goals ?? []).forEach((g, i) => {
+      if (!ids.has(g)) add('unknown_goal', entry, `goals[${i}]`, `"${g}" is not a goal of the product (${list}). Use one of them, or add it to goals in product-creator.yml.`);
+    });
+    if (!goals?.length && !inherited?.size) {
+      const hint = what === 'feature' ? ' (a feature in a stage of a stream also serves the goals of the stream)' : '';
+      add(what === 'feature' ? 'feature_without_goal' : 'stream_without_goal', entry, 'goals', `The ${what} serves no goal of the product${hint}. Add the goals it serves (${list}), or check that it is needed.`);
+    }
+  };
+  for (const e of model.features.filter(live)) checkGoals(fEntry(e), e.data.goals, streamGoals.get(e.data.id), 'feature');
+  for (const st of streams) checkGoals(sEntry(st), st.data.goals, undefined, 'stream');
+
+  // deprecated fields of objects name a field that replaces them (catalog.object.edit)
+  for (const o of model.objects.filter(live)) {
+    const names = new Set((o.data.fields ?? []).map((f) => f.name));
+    (o.data.fields ?? []).forEach((f, i) => {
+      if (f.replaced_by && !names.has(f.replaced_by)) add('replaced_by_unknown', oEntry(o), `fields[${i}].replaced_by`, `Field ${f.name} is replaced by "${f.replaced_by}", which is not a field of ${o.data.id}. Name a field of the object.`);
+    });
+  }
+
   // ------------------------------------------------------------------ translations (PRODUCTCREATOR-37)
   const translations = (entry: { kind: IssueKind; id: string; component?: string; file?: string; lifecycle?: Lifecycle | null }, data: unknown, schema: object, project: ProjectModel | undefined) => {
     if (!project) return;

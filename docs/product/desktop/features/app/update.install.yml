@@ -30,3 +30,7 @@ decisions:
   - id: D1
     decision: macOS installs updates only into a signed app; Windows builds stay unsigned
     reason: No Windows code-signing certificate (PRODUCTCREATOR-21)
+goals:
+  - G5
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'

@@ -38,11 +38,15 @@ requirements:
   - id: R7
     text: The meta line of every entry shows when it was added and changed
     priority: must
+  - id: R8
+    text: The spec for people shows the goals next to each feature and stream, and in the product section each goal with its description and the features and streams that serve it (a feature in a stream counts)
+    priority: must
 tickets:
   - PRODUCTCREATOR-19
   - PRODUCTCREATOR-35
   - PRODUCTCREATOR-37
   - PRODUCTCREATOR-43
+  - PRODUCTCREATOR-46
   - PRODUCTCREATOR-59
 screens:
   - id: S1
@@ -55,6 +59,43 @@ decisions:
     reason: People read their language, agents need one stable source; translations are optional, so missing ones fall back to the primary text (PRODUCTCREATOR-37)
     date: '2026-11-28'
     status: accepted
+acceptance:
+  - id: A1
+    covers:
+      - R1
+      - R2
+      - R3
+    text: The human view says Not ready on top when the model has errors, shows problems next to the entry and leaves out agent fields
+    verify: pnpm --filter @pc/core test spec
+  - id: A2
+    covers:
+      - R4
+    text: A spec is written per project language with untranslated text marked
+    verify: pnpm --filter @pc/core test spec
+  - id: A3
+    covers:
+      - R5
+      - R6
+    text: The human spec renders a stream with its stages in en and ru
+    verify: pnpm --filter @pc/core test spec
+  - id: A4
+    covers:
+      - R7
+    text: The human spec shows Added and Changed of an entry with dates
+    verify: pnpm --filter @pc/core test spec
+  - id: A5
+    covers:
+      - R8
+    text: The human spec (en, ru) lists under G1 the feature and the stream that serve it and shows G1 on the feature
+    verify: pnpm --filter @pc/core test spec
+code_refs:
+  - component: core
+    file: spec/human.ts
+    role: streams section
+goals:
+  - G2
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'
 i18n:
   ru:
     name: ТЗ для людей
@@ -74,6 +115,8 @@ i18n:
         text: Удалённые потоки не выводятся; черновые помечены
       R7:
         text: Строка метаданных каждой записи показывает, когда её добавили и изменили
+      R8:
+        text: ТЗ для людей показывает цели у каждой фичи и потока, а в разделе о продукте — каждую цель с описанием и фичами и потоками, которые ей служат (фича в потоке учитывается)
     screens:
       S1:
         title: Сгенерированное ТЗ на странице Doc
@@ -99,6 +142,8 @@ i18n:
           text: 7dbf8a89
         R7:
           text: b08eb5c0
+        R8:
+          text: 442c0c0b
       decisions:
         D1:
           decision: a0a2530b
@@ -115,6 +160,8 @@ i18n:
           text: 98c4d095
         A4:
           text: b5ec8497
+        A5:
+          text: 711e105f
     acceptance:
       A1:
         text: ТЗ для людей сообщает «Не готово» в начале, если в модели есть ошибки, показывает проблемы рядом с записью и не выводит поля для агентов
@@ -124,31 +171,5 @@ i18n:
         text: ТЗ для людей показывает поток с этапами на en и ru
       A4:
         text: ТЗ для людей показывает «Добавлено» и «Изменено» у записи с датами
-acceptance:
-  - id: A1
-    covers:
-      - R1
-      - R2
-      - R3
-    text: The human view says Not ready on top when the model has errors, shows problems next to the entry and leaves out agent fields
-    verify: pnpm --filter @pc/core test spec
-  - id: A2
-    covers:
-      - R4
-    text: A spec is written per project language with untranslated text marked
-    verify: pnpm --filter @pc/core test spec
-  - id: A3
-    covers:
-      - R5
-      - R6
-    text: The human spec renders a stream with its stages in en and ru
-    verify: pnpm --filter @pc/core test spec
-  - id: A4
-    covers:
-      - R7
-    text: The human spec shows Added and Changed of an entry with dates
-    verify: pnpm --filter @pc/core test spec
-code_refs:
-  - component: core
-    file: spec/human.ts
-    role: streams section
+      A5:
+        text: ТЗ для людей (en, ru) перечисляет под G1 фичу и поток, которые ей служат, и показывает G1 у фичи

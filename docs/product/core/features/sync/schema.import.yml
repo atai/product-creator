@@ -38,3 +38,7 @@ decisions:
     decision: A Prisma enum becomes an enum<A|B> field type
     reason: Validation accepts it as a scalar; no separate object kind needed
     date: '2026-11-28'
+goals:
+  - G3
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'

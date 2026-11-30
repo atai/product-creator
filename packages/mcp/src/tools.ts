@@ -289,7 +289,10 @@ const updateProjectInput = {
   name: z.string().optional(),
   description: z.string().optional(),
   vision: z.string().optional(),
-  goals: z.array(z.object({ id: z.string(), text: z.string() })).optional(),
+  goals: z
+    .array(z.object({ id: z.string(), name: z.string(), description: z.string().optional() }))
+    .optional()
+    .describe('Goals of the product (G1, G2, …): a short name and an optional description; features and streams name the goals they serve in `goals`'),
   actors: z.array(z.object({ id: z.string(), name: z.string(), description: z.string().optional() })).optional(),
   systems: z
     .array(z.object({ id: z.string(), name: z.string(), description: z.string().optional(), emits: z.array(z.string()).optional(), consumes: z.array(z.string()).optional() }))
@@ -298,7 +301,7 @@ const updateProjectInput = {
   glossary: z.array(z.object({ term: z.string(), definition: z.string() })).optional(),
   tracker: z.object({ issueUrl: z.string() }).nullable().optional(),
   languages: z.array(z.string()).nullable().optional().describe('Languages of the content, first = primary, e.g. ["ru", "en"]'),
-  i18n: z.record(z.string(), z.record(z.string(), z.unknown())).nullable().optional().describe('Translations of the product context: { <lang>: { description, vision, goals: { G1: { text } }, actors: { <id>: { name, description } }, systems: { <id>: { name, description } }, glossary: { <term>: { definition } } } }'),
+  i18n: z.record(z.string(), z.record(z.string(), z.unknown())).nullable().optional().describe('Translations of the product context: { <lang>: { description, vision, goals: { G1: { name, description } }, actors: { <id>: { name, description } }, systems: { <id>: { name, description } }, glossary: { <term>: { definition } } } }'),
   screenshots: z
     .object({
       baseUrl: z.string().optional(),

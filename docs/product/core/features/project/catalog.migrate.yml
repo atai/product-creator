@@ -33,3 +33,7 @@ code_refs:
     file: main/cli.ts
     symbol: runCli
     role: CLI
+goals:
+  - G5
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'

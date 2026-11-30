@@ -45,6 +45,8 @@ export interface SpecScreen {
 }
 
 export interface SpecFeature extends SpecEntry<Feature> {
+  /** Goals the feature serves: its own, then those of the streams it is a stage of (PRODUCTCREATOR-46) */
+  goals: string[];
   screens: SpecScreen[];
   /** Features of the project that call this one */
   calledBy: string[];
@@ -77,7 +79,18 @@ export interface SpecChange {
   entries: SpecChangeEntry[];
 }
 
+/** A goal of the product with what serves it (PRODUCTCREATOR-46); a feature in a stream counts for the stream's goals */
+export interface SpecGoal {
+  id: string;
+  name: string;
+  description?: string;
+  features: string[];
+  streams: string[];
+}
+
 export interface SpecModel {
+  /** Goals in the spec language with the features and streams that serve them */
+  goals: SpecGoal[];
   project: { id: string; slug: string; name: string; description?: string } & Omit<ProductContext, 'spec'>;
   /** Language of this spec (PRODUCTCREATOR-37) */
   language: string;
@@ -166,7 +179,12 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
     const titles = new Map((localFeature.get(e.data.id)?.screens ?? []).map((s) => [s.id, s.title]));
     return screensOf(e).map((s) => ({ ...s, screen: { ...s.screen, title: titles.get(s.screen.id) ?? s.screen.title } }));
   };
+  // goals a feature serves: its own and those of the streams whose stages name it (PRODUCTCREATOR-46)
+  const goalsOfFeature = (f: Feature): string[] => [
+    ...new Set([...(f.goals ?? []), ...streams.filter((st) => st.data.stages?.some((s) => s.features?.includes(f.id))).flatMap((st) => st.data.goals ?? [])]),
+  ];
   const result: SpecModel = {
+    goals: [],
     project: {
       id: project.id,
       slug: project.slug,
@@ -188,6 +206,7 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
         data: localFeature.get(e.data.id) as Feature,
         component: components.get(e.component) as SpecComponent,
         issues: issuesOf('feature', e.data.id),
+        goals: goalsOfFeature(e.data),
         screens: localScreens(e),
         calledBy: features.filter((f) => f.data.calls?.includes(e.data.id)).map((f) => f.data.id).sort(),
         workflows: workflows
@@ -228,6 +247,11 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
     result.changes.push({ data: tr(c.data, changeSchema), component: components.get(c.component) as SpecComponent, issues: issuesOf('change', c.data.change), entries });
   }
   result.untranslated = untranslated;
+  result.goals = (result.project.goals ?? []).map((g) => ({
+    ...g,
+    features: result.features.filter((f) => f.goals.includes(g.id)).map((f) => f.data.id),
+    streams: result.streams.filter((st) => st.data.goals?.includes(g.id)).map((st) => st.data.stream),
+  }));
 
   // diagrams from the same model (catalog.diagram.build), relabelled with the names of this language
   const labels = new Map<string, string>([

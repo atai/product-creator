@@ -223,6 +223,35 @@ describe('design checks (PRODUCTCREATOR-34)', () => {
   });
 
   // validation.link.check A2 (R2, R3)
+  it('goals (PRODUCTCREATOR-46): unknown goals, features and streams without a goal, goals of a stream count for its features', () => {
+    const goals = project(undefined, { goals: [{ id: 'G1', name: 'Fast checkout' }, { id: 'G2', name: 'Fewer returns' }] });
+    const stream: Stream = { stream: 'shop.sale', name: 'Sale', goal: 'g', goals: ['G1'], lifecycle: 'draft', stages: [{ id: 'ST1', name: 'Pay', entry_events: [], exit_events: [], features: ['shop.order.pay'] }] };
+    const m = model(
+      {
+        features: [feature('shop.order.place', 'core', { goals: ['G9'] }), feature('shop.order.pay', 'core'), feature('shop.order.ship', 'core'), feature('shop.order.track', 'core', { goals: ['G2'] })],
+        streams: [{ data: stream, component: 'core' }, { data: { ...stream, stream: 'shop.return', name: 'Return', goals: undefined, stages: [] }, component: 'core' }],
+      },
+      goals
+    );
+    const found = codes(design(m));
+    expect(found).toContain('unknown_goal:shop.order.place:goals[0]');
+    expect(found).toContain('feature_without_goal:shop.order.ship:goals');
+    expect(found).toContain('stream_without_goal:shop.return:goals');
+    expect(found).not.toContain('feature_without_goal:shop.order.pay:goals'); // a stage of shop.sale (G1)
+    expect(found).not.toContain('feature_without_goal:shop.order.place:goals'); // names a goal, even an unknown one
+    expect(found.filter((c) => c.includes('goal') && c.includes('shop.order.track'))).toEqual([]);
+    expect(design(m).find((i) => i.code === 'unknown_goal')?.message).toContain('G1 Fast checkout');
+    // a product without goals reports nothing about goals
+    expect(codes(design(model(m))).filter((c) => /goal/.test(c))).toEqual([]);
+  });
+
+  it('a deprecated field names a field of the object that replaces it (catalog.object.edit)', () => {
+    const goal = object('project.goal', { fields: [{ name: 'id', type: 'string' }, { name: 'name', type: 'string' }, { name: 'text', type: 'text?', deprecated: true, replaced_by: 'name' }] });
+    const broken = object('project.actor', { fields: [{ name: 'label', type: 'string', deprecated: true, replaced_by: 'title' }] });
+    expect(codes(design(model({ objects: [goal, broken] })))).toEqual(expect.arrayContaining(['replaced_by_unknown:project.actor:fields[0].replaced_by']));
+    expect(codes(design(model({ objects: [goal] }))).filter((c) => c.startsWith('replaced_by'))).toEqual([]);
+  });
+
   it('object_never_read: an entity written and never read; read by its writer or held by a read object is fine', () => {
     const found = codes(
       design(

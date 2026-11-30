@@ -61,8 +61,10 @@ screens:
   - id: S1
     title: Projects, services and libraries in the workspace
     path: /workspace
+goals:
+  - G5
 created: '2026-11-30T05:37:23Z'
-updated: '2026-11-30T05:37:23Z'
+updated: '2026-11-30T06:03:04Z'
 i18n:
   ru:
     name: Изменение проектов, сервисов и библиотек

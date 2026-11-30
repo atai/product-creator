@@ -5,6 +5,10 @@ entity: plan
 action: check
 owner: atai
 lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
 description: Applies proposed upserts and deletes to a copy of the model and reports only the errors the plan introduces.
 source_file: validation/plan.ts
 calls:
@@ -36,3 +40,8 @@ code_refs:
   - component: core
     file: http/routes/validate-plan/route.ts
     role: API
+goals:
+  - G1
+  - G4
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'

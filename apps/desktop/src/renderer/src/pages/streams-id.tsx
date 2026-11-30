@@ -10,6 +10,7 @@ import { LanguageTabs, TranslationEditor, useProjectLanguages } from '@/componen
 import PendingChanges from '@/components/PendingChanges';
 import EntryDates from '@/components/EntryDates';
 import { t } from '@/i18n';
+import { GoalPicker } from '@/components/GoalPicker';
 
 /**
  * Stream editor (PRODUCTCREATOR-43): a business process across stages. Each stage starts and ends with events and
@@ -32,6 +33,8 @@ interface StreamFormData {
   stream: string;
   name: string;
   goal: string;
+  /** Goals of the product the stream serves (PRODUCTCREATOR-46) */
+  goals: string[];
   description: string;
   lifecycle: Lifecycle;
   owner: string;
@@ -164,7 +167,7 @@ export default function StreamEditPage() {
   const [performers, setPerformers] = useState<Option[]>([]);
 
   const { register, control, handleSubmit, reset, watch, getValues, formState: { errors } } = useForm<StreamFormData>({
-    defaultValues: { stream: '', name: '', goal: '', description: '', lifecycle: 'draft', owner: '', tickets: '', kpis: [], stages: [] },
+    defaultValues: { stream: '', name: '', goal: '', goals: [], description: '', lifecycle: 'draft', owner: '', tickets: '', kpis: [], stages: [] },
   });
   const kpis = useFieldArray({ control, name: 'kpis' });
   const stages = useFieldArray({ control, name: 'stages', keyName: 'key' });
@@ -194,6 +197,7 @@ export default function StreamEditPage() {
         stream: stream.stream,
         name: stream.name ?? '',
         goal: stream.goal ?? '',
+        goals: stream.goals ?? [],
         description: stream.description ?? '',
         lifecycle: stream.lifecycle ?? 'draft',
         owner: stream.owner ?? '',
@@ -223,6 +227,7 @@ export default function StreamEditPage() {
       stream: data.stream.trim(),
       name: data.name.trim(),
       goal: data.goal.trim(),
+      goals: data.goals.length ? data.goals : undefined,
       description: data.description.trim() || undefined,
       lifecycle: data.lifecycle,
       owner: data.owner.trim() || undefined,
@@ -303,6 +308,11 @@ export default function StreamEditPage() {
                 <span className="block text-sm font-medium text-fg-2 mb-1">{t('st.goal')}</span>
                 <textarea {...register('goal', { required: true })} rows={2} placeholder={t('st.goalPlaceholder')} className={input} />
               </label>
+              <div>
+                <span className="block text-sm font-medium text-fg-2 mb-1">{t('goals.serves')}</span>
+                <p className="text-xs text-meta mb-2">{t('goals.servesStreamHint')}</p>
+                <Controller control={control} name="goals" render={({ field }) => <GoalPicker value={field.value} onChange={field.onChange} />} />
+              </div>
               <label className="block">
                 <span className="block text-sm font-medium text-fg-2 mb-1">{t('common.description')}</span>
                 <textarea {...register('description')} rows={2} placeholder={t('st.descriptionPlaceholder')} className={input} />

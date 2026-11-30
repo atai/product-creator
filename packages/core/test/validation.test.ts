@@ -3,6 +3,7 @@ import type { BusinessObject, Feature, Workflow } from '../src/types';
 import { referencedType, validateModel, type CatalogModel } from '../src/validation/model';
 import { findDuplicates, impactOf, planIssues } from '../src/validation/plan';
 import { matchPrismaToBusinessObjects } from '../src/sync/matcher';
+import { asSaved } from '../src/catalog/save';
 import type { SyncMapping } from '../src/sync/mappingStorage';
 
 const feature = (id: string, extra: Partial<Feature> = {}): Feature => {
@@ -119,6 +120,22 @@ describe('business object kinds (PRODUCTCREATOR-39)', () => {
     expect(deleted).toEqual(expect.arrayContaining(['order', 'customer']));
     expect(deleted).not.toContain('order.note');
     expect(deleted).not.toContain('report');
+  });
+});
+
+describe('deprecated fields of business objects (PRODUCTCREATOR-46, catalog.object.edit)', () => {
+  it('a field marked deprecated with the field that replaces it is valid and saved as it is', () => {
+    const goal = object('project.goal', [{ name: 'name', type: 'string' }, { name: 'text', type: 'text?', deprecated: true, replaced_by: 'name' }]);
+    const m = model();
+    m.objects.push({ data: goal, component: 'svc' });
+    expect(validateModel(m)).toEqual([]);
+    expect(asSaved('business_object', null, goal, { dates: false }).fields[1]).toEqual({ name: 'text', type: 'text?', deprecated: true, replaced_by: 'name' });
+  });
+
+  it('the schema rejects an empty replaced_by and a deprecated that is not a boolean', () => {
+    const m = model();
+    m.objects.push({ data: object('bad', [{ name: 'a', type: 'string', replaced_by: '' }, { name: 'b', type: 'string', deprecated: 'yes' as unknown as boolean }]), component: 'svc' });
+    expect(validateModel(m).filter((i) => i.code === 'schema').map((i) => i.field)).toEqual(['fields.0.replaced_by', 'fields.1.deprecated']);
   });
 });
 

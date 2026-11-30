@@ -42,3 +42,7 @@ decisions:
   - id: D1
     decision: The workspace is remembered per OS user on each machine (workspace.json in the app data folder); dev and installed builds keep separate lists
     reason: Current behaviour; projects are local folders, so a shared list would point to paths that do not exist elsewhere
+goals:
+  - G5
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'

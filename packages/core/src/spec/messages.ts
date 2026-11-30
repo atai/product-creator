@@ -81,6 +81,11 @@ export interface Messages {
   system: string;
   streams: string;
   goal: string;
+  /** Goals of the product an entry serves (PRODUCTCREATOR-46) */
+  servesGoals: string;
+  servedBy: string;
+  streamsLabel: string;
+  deprecatedField: (replacedBy?: string) => string;
   kpis: string;
   target: string;
   stage: string;
@@ -178,6 +183,10 @@ const en: Messages = {
   system: 'System',
   streams: 'Streams',
   goal: 'Goal',
+  servesGoals: 'Serves goals',
+  servedBy: 'Served by',
+  streamsLabel: 'streams',
+  deprecatedField: (r) => (r ? `deprecated, use ${r}` : 'deprecated'),
   kpis: 'KPIs',
   target: 'target',
   stage: 'Stage',
@@ -273,6 +282,10 @@ const ru: Messages = {
   system: 'Система',
   streams: 'Потоки',
   goal: 'Цель',
+  servesGoals: 'Служит целям',
+  servedBy: 'Служат',
+  streamsLabel: 'потоки',
+  deprecatedField: (r) => (r ? `устарело, используйте ${r}` : 'устарело'),
   kpis: 'KPI',
   target: 'цель',
   stage: 'Этап',
@@ -368,6 +381,10 @@ const de: Messages = {
   system: 'System',
   streams: 'Streams',
   goal: 'Ziel',
+  servesGoals: 'Dient den Zielen',
+  servedBy: 'Dienen',
+  streamsLabel: 'Streams',
+  deprecatedField: (r) => (r ? `veraltet, stattdessen ${r}` : 'veraltet'),
   kpis: 'KPIs',
   target: 'Ziel',
   stage: 'Phase',

@@ -10,6 +10,7 @@ emits: []
 consumes: []
 apis: []
 description: 'The spec carries the diagrams: the human spec in every language gets the events-and-streams diagram of the product and one per stream, and the data diagram; the agent bundle gets the graph data of these modes.'
+source_file: spec/mermaid.ts
 calls:
   - catalog.diagram.build
 objects:
@@ -67,6 +68,29 @@ acceptance:
     verify: 'PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/doc (development.rst): the Doc page draws the ```mermaid blocks as SVG'
 tickets:
   - PRODUCTCREATOR-51
+decisions:
+  - id: D1
+    decision: Diagrams are Mermaid blocks inside the Markdown spec
+    reason: 'Text in the spec: drawn by GitHub and the Doc page, readable by agents, line diffs in git, no layout engine in Node'
+    date: '2026-11-29'
+    status: accepted
+code_refs:
+  - component: core
+    file: spec/build.ts
+    role: diagrams of the spec
+  - component: core
+    file: spec/human.ts
+    role: human spec
+  - component: core
+    file: spec/agent.ts
+    role: agent bundle
+  - component: desktop
+    file: renderer/src/components/MermaidDiagram.tsx
+    role: Doc page
+goals:
+  - G2
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'
 i18n:
   ru:
     name: Схемы в ТЗ
@@ -125,23 +149,3 @@ i18n:
       D1:
         decision: Схемы — блоки Mermaid внутри Markdown-ТЗ
         reason: 'Текст в ТЗ: рисуется GitHub и страницей Doc, читается агентами, построчные изменения в git, без движка раскладки в Node'
-decisions:
-  - id: D1
-    decision: Diagrams are Mermaid blocks inside the Markdown spec
-    reason: 'Text in the spec: drawn by GitHub and the Doc page, readable by agents, line diffs in git, no layout engine in Node'
-    date: '2026-11-29'
-    status: accepted
-source_file: spec/mermaid.ts
-code_refs:
-  - component: core
-    file: spec/build.ts
-    role: diagrams of the spec
-  - component: core
-    file: spec/human.ts
-    role: human spec
-  - component: core
-    file: spec/agent.ts
-    role: agent bundle
-  - component: desktop
-    file: renderer/src/components/MermaidDiagram.tsx
-    role: Doc page

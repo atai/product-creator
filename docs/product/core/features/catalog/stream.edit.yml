@@ -37,9 +37,13 @@ requirements:
     text: Texts of a stream are translatable and checked for staleness
   - id: R8
     text: The stream form edits every field, keeps unknown ones, and has language tabs
+  - id: R9
+    text: 'A stream lists the goals it serves (goals: [G1, …]); the stream form picks them from the goals of the product'
+    priority: must
 tickets:
   - PRODUCTCREATOR-34
   - PRODUCTCREATOR-43
+  - PRODUCTCREATOR-46
   - PRODUCTCREATOR-7
 code_refs:
   - component: desktop
@@ -89,6 +93,18 @@ acceptance:
       - R8
     text: The stream form has no hard-coded texts and its catalogs are complete
     verify: pnpm --filter desktop test i18n
+  - id: A5
+    covers:
+      - R9
+    text: Saving a stream keeps its goals
+    verify: pnpm --filter @pc/core test streams
+actors:
+  - ai_agent
+  - product_owner
+goals:
+  - G2
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'
 i18n:
   ru:
     requirements:
@@ -104,6 +120,8 @@ i18n:
         text: Тексты потока переводятся и проверяются на устаревание
       R8:
         text: Форма потока редактирует все поля, сохраняет неизвестные и имеет вкладки языков
+      R9:
+        text: 'Поток перечисляет цели, которым служит (goals: [G1, …]); форма потока выбирает их из целей продукта'
     acceptance:
       A2:
         text: Проверки схемы, ссылок, статусов и переводов потоков
@@ -111,6 +129,8 @@ i18n:
         text: Агент применяет план с потоком; поток с неизвестной фичей отклоняется
       A4:
         text: В форме потока нет текстов, вписанных в код, а каталоги полны
+      A5:
+        text: Сохранение потока сохраняет его цели
     decisions:
       D2:
         decision: Схема потока переписана без миграции; rules.unique_function_per_stage убран
@@ -129,6 +149,8 @@ i18n:
           text: 19b5f9c7
         R8:
           text: ca0b4e96
+        R9:
+          text: 81ade5c1
       acceptance:
         A2:
           text: 52c1a87f
@@ -136,10 +158,9 @@ i18n:
           text: 3e4bbac5
         A4:
           text: 7e372038
+        A5:
+          text: 76d90c88
       decisions:
         D2:
           decision: 1f9ceaec
           reason: 9202ba62
-actors:
-  - ai_agent
-  - product_owner

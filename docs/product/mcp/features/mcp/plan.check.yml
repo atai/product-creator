@@ -31,3 +31,7 @@ acceptance:
     when: validate_plan runs
     then: it returns ok and the errors the whole plan would add; nothing is written
     verify: pnpm --filter @pc/mcp test server
+goals:
+  - G1
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'

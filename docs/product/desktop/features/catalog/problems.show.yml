@@ -41,6 +41,10 @@ acceptance:
       - R2
     text: The Problems page has a level filter and a design-checks-only switch (screenshot catalog.problems.show S1)
     verify: pnpm catalog:spec
+goals:
+  - G1
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'
 i18n:
   ru:
     name: Проблемы каталога

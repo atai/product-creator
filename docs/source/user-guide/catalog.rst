@@ -54,6 +54,10 @@ functions in code.
        file: pages/contacts/new.tsx
        role: UI
    tickets: [CRM-42]            # tracker issues; linked with tracker.issueUrl of product-creator.yml
+   goals: [G1]                  # goals of the product it serves (product-creator.yml)
+
+``goals`` answers why the feature exists: the ids of the product goals it serves (see
+:doc:`projects-and-services`). A feature in a stage of a stream also serves the goals of the stream.
 
 ``source_file`` and ``calls`` are the link to the implementation; :doc:`sync` fills them in.
 ``source_file`` is the main file in the feature's own component; a feature that also lives elsewhere
@@ -262,11 +266,21 @@ Business objects, workflows, streams
        - { name: id, type: string }
        - { name: text, type: text }
        - { name: priority, type: 'enum<must|should|could>?' }
+
+  A field kept for compatibility is marked ``deprecated: true`` with the field that replaces it
+  (``replaced_by``, a field of the same object). The object page and the spec mark it; the form has the
+  *Deprecated* checkbox.
+
+  .. code-block:: yaml
+
+     fields:
+       - { name: name, type: string }
+       - { name: text, type: text?, deprecated: true, replaced_by: name }
 * **Workflows** — ordered ``steps`` (feature ids) with optional compensations, a ``lifecycle`` (the
   same statuses as features: a planned workflow is ``draft``), a ``description`` and ``tickets``.
   Business objects can carry ``tickets`` too.
 * **Streams** — business processes across stages (PRODUCTCREATOR-43). A stream has a goal, a
-  ``lifecycle`` like features, ``tickets``, KPIs (``K1``…) and stages (``ST1``…). Each stage starts and
+  ``lifecycle`` like features, ``tickets``, the ``goals`` of the product it serves, KPIs (``K1``…) and stages (``ST1``…). Each stage starts and
   ends with events and names what does its work: features, workflows, and actors or external systems
   of the project (``performed_by``). Streams are planned (``validate_plan`` / ``apply_plan``), checked,
   translated and shown in the spec like workflows.
@@ -459,6 +473,16 @@ warning from them.
      - error
      - A library declares runtime events (``emits`` in ``library.pc.yml``); declare them on the service
        that runs the library
+   * - ``unknown_goal``
+     - error
+     - A feature or stream names a goal that is not in ``goals`` of ``product-creator.yml``
+   * - ``feature_without_goal`` / ``stream_without_goal``
+     - warning
+     - A feature or stream serves no goal (a feature in a stage of a stream counts the goals of the
+       stream); not reported while the product has no goals
+   * - ``replaced_by_unknown``
+     - error
+     - A deprecated field of a business object is replaced by a field the object does not have
 
 **Advisory by default.** While the checks are new they are *advisory*: every design check is reported one
 level below its intended severity — an intended error is a warning, an intended warning is ``info``. So

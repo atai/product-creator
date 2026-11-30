@@ -13,15 +13,24 @@ vision: >-
   model.
 goals:
   - id: G1
-    text: >-
+    name: Errors visible early
+    description: >-
       Planning and design errors are visible to people and agents as soon as they are written: in the editor, through
       MCP and in CI
   - id: G2
-    text: Specs for people and for agents are generated from one model and never written twice
+    name: One model, two specs
+    description: Specs for people and for agents are generated from one model and never written twice
   - id: G3
-    text: Every feature is traceable to its code, tickets and tests
+    name: Traceable features
+    description: Every feature is traceable to its code, tickets and tests
   - id: G4
-    text: Agents plan and change the catalog safely through MCP
+    name: Agents change the catalog safely
+    description: Agents plan and change the catalog safely through MCP
+  - id: G5
+    name: Convenient work in the app without an agent
+    description: >-
+      People plan, review and approve the catalog in the desktop app without an agent: navigation, forms, state of
+      screens, changes
 actors:
   - id: product_owner
     name: Product owner
@@ -98,15 +107,24 @@ i18n:
       планировали её вместе, видели ошибки планирования до написания кода и получали ТЗ из той же модели.
     goals:
       G1:
-        text: >-
+        name: Ошибки видны сразу
+        description: >-
           Ошибки планирования и проектирования видны людям и агентам сразу, как только они записаны: в редакторе, через
           MCP и в CI
       G2:
-        text: ТЗ для людей и для агентов строятся из одной модели и никогда не пишутся дважды
+        name: Одна модель — два ТЗ
+        description: ТЗ для людей и для агентов строятся из одной модели и никогда не пишутся дважды
       G3:
-        text: Каждая фича прослеживается до кода, задач и тестов
+        name: Фичи прослеживаются
+        description: Каждая фича прослеживается до кода, задач и тестов
       G4:
-        text: Агенты безопасно планируют и меняют каталог через MCP
+        name: Агенты меняют каталог безопасно
+        description: Агенты безопасно планируют и меняют каталог через MCP
+      G5:
+        name: С каталогом удобно работать в приложении без агента
+        description: >-
+          Люди планируют, просматривают и согласуют каталог в приложении без агента: навигация, формы, состояние
+          экранов, изменения
     actors:
       product_owner:
         name: Владелец продукта
@@ -145,13 +163,20 @@ i18n:
       vision: e8776b39
       goals:
         G1:
-          text: 40a8b19f
+          name: 13623d53
+          description: 40a8b19f
         G2:
-          text: c105de92
+          name: '19237914'
+          description: c105de92
         G3:
-          text: 2068fc69
+          name: 00ec6c79
+          description: 2068fc69
         G4:
-          text: 5ed8dc7c
+          name: 6eb83d50
+          description: 5ed8dc7c
+        G5:
+          name: 005dd8bb
+          description: 6a3605b5
       actors:
         product_owner:
           name: 59d2cb7e

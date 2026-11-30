@@ -20,7 +20,11 @@
           "id": {
             "type": "string"
           },
-          "text": {
+          "name": {
+            "type": "string",
+            "x-translatable": true
+          },
+          "description": {
             "type": "string",
             "x-translatable": true
           }

@@ -22,6 +22,9 @@ fields:
     type: stream.kpi[]
   - name: stages
     type: stream.stage[]
+  - name: goals
+    type: project.goal[]
+    description: Goals the entry serves
   - name: tickets
     type: string[]
   - name: i18n
@@ -33,6 +36,11 @@ fields:
     type: datetime?
     description: when its content last changed (set by the storage)
 tables: []
+tickets:
+  - PRODUCTCREATOR-46
+  - PRODUCTCREATOR-59
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'
 i18n:
   ru:
     name: Поток
@@ -40,5 +48,9 @@ i18n:
     _source:
       name: 1eec3071
       description: ed2745d9
-tickets:
-  - PRODUCTCREATOR-59
+      fields:
+        goals:
+          description: 585bd9b0
+    fields:
+      goals:
+        description: Цели, которым служит запись

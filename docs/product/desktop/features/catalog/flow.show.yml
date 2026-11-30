@@ -10,6 +10,7 @@ emits: []
 consumes: []
 apis: []
 description: 'Mode Events and streams: who starts work and what follows. Emitters and consumers of every event: features, workflows, external systems and services (runtime events); streams as lanes of their stages.'
+source_file: renderer/src/pages/graph.tsx
 calls:
   - catalog.diagram.build
 objects:
@@ -63,6 +64,10 @@ acceptance:
     verify: 'PC_SMOKE_TEST=1 PC_SMOKE_ROUTE="/graph?mode=events" PC_SMOKE_SCREENSHOT=<png> (development.rst): a consumed event without emitter ends in a flag with a red border'
 tickets:
   - PRODUCTCREATOR-51
+goals:
+  - G2
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'
 i18n:
   ru:
     name: События и потоки
@@ -106,4 +111,3 @@ i18n:
           text: '55966433'
         A3:
           text: 25de1ee8
-source_file: renderer/src/pages/graph.tsx

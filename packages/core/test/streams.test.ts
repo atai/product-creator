@@ -59,13 +59,14 @@ describe('streams (PRODUCTCREATOR-43)', () => {
   it('a stream is saved with every field, translations stamped, and read back', async () => {
     const storage = await load();
     const catalog = path.join(root, project.components[0].catalog);
-    const data = stream({ description: 'Scope', owner: 'atai', i18n: { ru: { name: 'От ошибки до исправления', stages: { ST1: { name: 'Поймана' } } } } });
+    const data = stream({ description: 'Scope', owner: 'atai', goals: ['G1'], i18n: { ru: { name: 'От ошибки до исправления', stages: { ST1: { name: 'Поймана' } } } } });
     expect((await storage.saveStream(data, catalog)).success).toBe(true);
     const file = yaml.load(fs.readFileSync(path.join(catalog, 'streams/app.error_lifecycle.yml'), 'utf8')) as Stream & { i18n: { ru: { _source: { name: string } } } };
     expect(file).toMatchObject({ lifecycle: 'draft', owner: 'atai', description: 'Scope', tickets: ['PRODUCTCREATOR-43'], kpis: [{ id: 'K1' }] });
     expect(file.i18n.ru._source.name).toMatch(/^[0-9a-f]{8}$/);
     const back = (await load()).getStreamById('app.error_lifecycle');
     expect(back?.stages[1].performed_by).toEqual(['glitchtip']);
+    expect(back?.goals).toEqual(['G1']); // PRODUCTCREATOR-46
   });
 
   it('references: stage features and performers must exist; ids of stages and KPIs are unique', async () => {

@@ -70,10 +70,11 @@ export interface ComponentModel {
   catalog: string;
 }
 
-/** Product goal (PRODUCTCREATOR-33): G1, G2, … */
+/** Product goal (PRODUCTCREATOR-33, -46): G1, G2, …; features and streams name the goals they serve */
 export interface ProductGoal {
   id: string;
-  text: string;
+  name: string;
+  description?: string;
 }
 
 /** Who uses the product; features refer to actors by id in `actors` */
@@ -377,7 +378,11 @@ export const CONTEXT_LISTS = [
     idField: 'id',
     idLabel: 'Goal id',
     idRule: { pattern: /^G[1-9][0-9]*$/, hint: 'must be G1, G2, …' },
-    read: (g) => (str(g.id) && str(g.text) ? { id: str(g.id) as string, text: str(g.text) as string } : null),
+    // `text` is the earlier format of a goal (PRODUCTCREATOR-46): it is read as the name
+    read: (g) => {
+      const name = str(g.name) ?? str(g.text);
+      return str(g.id) && name ? { id: str(g.id) as string, name, ...(str(g.description) ? { description: str(g.description) } : {}) } : null;
+    },
   } satisfies ContextList<'goals'>,
   {
     key: 'actors',
@@ -553,10 +558,40 @@ export function readProject(rootDir: string): ProjectModel | null {
     screenshots: readScreenshotSettings(raw.screenshots),
     checks: readChecksSettings(raw.checks),
     languages: readLanguages(raw.languages),
-    i18n: typeof raw.i18n === 'object' && raw.i18n !== null ? (raw.i18n as Record<string, unknown>) : undefined,
+    i18n: typeof raw.i18n === 'object' && raw.i18n !== null ? goalTranslations(raw.i18n as Record<string, unknown>) : undefined,
     root,
     components,
   };
+}
+
+/**
+ * Translations of goals written in the earlier format (goals.<id>.text, also in _source) become goals.<id>.name,
+ * like the goals themselves (PRODUCTCREATOR-46). The fingerprint stays valid: the name is the former text.
+ */
+function goalTranslations(i18n: Record<string, unknown>): Record<string, unknown> {
+  const rename = (goals: unknown) => {
+    if (!goals || typeof goals !== 'object') return goals;
+    return Object.fromEntries(
+      Object.entries(goals as Record<string, unknown>).map(([id, g]) => {
+        if (!g || typeof g !== 'object') return [id, g];
+        const { text, ...rest } = g as Record<string, unknown>;
+        return [id, text !== undefined && rest.name === undefined ? { ...rest, name: text } : g];
+      })
+    );
+  };
+  return Object.fromEntries(
+    Object.entries(i18n).map(([lang, texts]) => {
+      if (!texts || typeof texts !== 'object') return [lang, texts];
+      const t = { ...(texts as Record<string, unknown>) };
+      if (t.goals) t.goals = rename(t.goals);
+      if (t._source && typeof t._source === 'object') {
+        const source = { ...(t._source as Record<string, unknown>) };
+        if (source.goals) source.goals = rename(source.goals);
+        t._source = source;
+      }
+      return [lang, t];
+    })
+  );
 }
 
 // ---------------------------------------------------------------------------------------------

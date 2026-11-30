@@ -1,6 +1,7 @@
-import { useFieldArray, type Control, type UseFormRegister } from 'react-hook-form';
+import { useController, useFieldArray, type Control, type UseFormRegister } from 'react-hook-form';
 import type { Feature, FeatureAcceptance, FeatureCodeRef, FeatureConstraint, FeatureDecision, FeatureQuestion, FeatureRequirement, FeatureScreen } from '@pc/core/types';
 import { t } from '@/i18n';
+import { GoalPicker } from '@/components/GoalPicker';
 
 /**
  * Spec fields of a feature (PRODUCTCREATOR-32): actors, requirements, acceptance, constraints, decisions, open questions.
@@ -8,6 +9,8 @@ import { t } from '@/i18n';
  */
 export interface SpecFormData {
   actors: { value: string }[];
+  /** Goals the feature serves (PRODUCTCREATOR-46) */
+  goals: string[];
   requirements: FeatureRequirement[];
   acceptance: (Omit<FeatureAcceptance, 'covers'> & { covers: string })[];
   constraints: FeatureConstraint[];
@@ -28,11 +31,12 @@ export type FeatureFormData = Omit<Feature, 'tags' | 'emits' | 'consumes' | keyo
     consumes: { value: string }[];
   };
 
-type SpecFields = Pick<Feature, 'actors' | 'requirements' | 'acceptance' | 'constraints' | 'decisions' | 'open_questions' | 'tickets' | 'code_refs' | 'screens'>;
+type SpecFields = Pick<Feature, 'actors' | 'goals' | 'requirements' | 'acceptance' | 'constraints' | 'decisions' | 'open_questions' | 'tickets' | 'code_refs' | 'screens'>;
 
 export function specToForm(f: Partial<Feature> | null | undefined): SpecFormData {
   return {
     actors: (f?.actors ?? []).map((value) => ({ value })),
+    goals: f?.goals ?? [],
     requirements: f?.requirements ?? [],
     acceptance: (f?.acceptance ?? []).map((a) => ({ ...a, covers: (a.covers ?? []).join(', ') })),
     constraints: f?.constraints ?? [],
@@ -60,6 +64,7 @@ function compact<T extends object>(item: T): T {
 export function specFromForm(d: Partial<SpecFormData>): SpecFields {
   const spec: SpecFields = {
     actors: (d.actors ?? []).map((a) => a.value.trim()).filter(Boolean),
+    goals: d.goals ?? [],
     requirements: (d.requirements ?? []).map(compact).filter((r) => r.text),
     acceptance: (d.acceptance ?? [])
       .map(({ covers, ...a }) => compact({ ...a, covers: covers.split(/[\s,]+/).filter(Boolean) }))
@@ -129,6 +134,7 @@ function SpecList({ control, register, name, label, hint, addLabel, children }: 
 
 export default function FeatureSpecFields({ control, register }: Form) {
   const actors = useFieldArray({ control, name: 'actors' });
+  const goals = useController({ control, name: 'goals' });
   const codeRefs = useFieldArray({ control, name: 'code_refs' });
   const form = { control, register };
 
@@ -163,6 +169,12 @@ export default function FeatureSpecFields({ control, register }: Form) {
       </div>
 
       <h2 className="text-lg font-semibold pt-2">{t('sf.spec')}</h2>
+
+      <div>
+        <label className="block text-sm font-medium mb-1 text-fg-2">{t('goals.serves')}</label>
+        <p className="text-xs text-meta mb-2">{t('goals.servesHint')}</p>
+        <GoalPicker value={(goals.field.value as string[] | undefined) ?? []} onChange={goals.field.onChange} />
+      </div>
 
       <div>
         <label className="block text-sm font-medium mb-1 text-fg-2">{t('sf.actors')}</label>

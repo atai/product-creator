@@ -57,6 +57,18 @@ acceptance:
 tickets:
   - PRODUCTCREATOR-44
   - PRODUCTCREATOR-47
+code_refs:
+  - component: core
+    file: http/routes/implement-change/route.ts
+    role: POST /api/implement-change
+  - component: core
+    file: http/routes/change-lifecycle/route.ts
+    role: POST /api/change-lifecycle
+goals:
+  - G3
+  - G4
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'
 i18n:
   ru:
     name: Реализация изменения
@@ -92,10 +104,3 @@ i18n:
           text: 01433f79
         A2:
           text: 5ff674c0
-code_refs:
-  - component: core
-    file: http/routes/implement-change/route.ts
-    role: POST /api/implement-change
-  - component: core
-    file: http/routes/change-lifecycle/route.ts
-    role: POST /api/change-lifecycle

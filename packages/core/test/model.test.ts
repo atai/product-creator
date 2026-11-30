@@ -187,13 +187,13 @@ describe('product context (PRODUCTCREATOR-33)', () => {
     openProject(root);
     updateProject(root, {
       vision: 'Specs people and agents can check',
-      goals: [{ id: 'G1', text: 'Planning errors are visible' }],
+      goals: [{ id: 'G1', name: 'Planning errors are visible', description: 'In the editor, through MCP and in CI' }],
       actors: [{ id: 'ai_agent', name: 'AI agent', description: 'Plans and writes through MCP' }],
       glossary: [{ term: 'Feature', definition: 'A business capability' }],
       tracker: { issueUrl: 'https://example.youtrack.cloud/issue/{id}' },
     });
     const file = yaml.load(fs.readFileSync(path.join(root, PROJECT_FILE), 'utf8')) as Record<string, unknown>;
-    expect(file.goals).toEqual([{ id: 'G1', text: 'Planning errors are visible' }]);
+    expect(file.goals).toEqual([{ id: 'G1', name: 'Planning errors are visible', description: 'In the editor, through MCP and in CI' }]);
     const project = readProject(root)!;
     expect(project.actors?.[0]).toEqual({ id: 'ai_agent', name: 'AI agent', description: 'Plans and writes through MCP' });
     expect(issueLink(project.tracker, 'PC-12')).toBe('https://example.youtrack.cloud/issue/PC-12');
@@ -203,6 +203,25 @@ describe('product context (PRODUCTCREATOR-33)', () => {
     expect(readProject(root)!.glossary).toHaveLength(1);
     updateProject(root, { glossary: [], tracker: null });
     expect(readProject(root)!).toMatchObject({ glossary: undefined, tracker: undefined, vision: 'Specs people and agents can check' });
+  });
+
+  it('goals written in the earlier format (text) are read with the text as the name, translations too (PRODUCTCREATOR-46)', () => {
+    monorepo();
+    openProject(root);
+    const file = path.join(root, PROJECT_FILE);
+    const raw = yaml.load(fs.readFileSync(file, 'utf8')) as Record<string, unknown>;
+    raw.languages = ['en', 'ru'];
+    raw.goals = [{ id: 'G1', text: 'Errors are visible' }];
+    raw.i18n = { ru: { goals: { G1: { text: 'Ошибки видны' } }, _source: { goals: { G1: { text: 'abcd1234' } } } } };
+    fs.writeFileSync(file, yaml.dump(raw));
+    const project = readProject(root)!;
+    expect(project.goals).toEqual([{ id: 'G1', name: 'Errors are visible' }]);
+    expect(project.i18n).toEqual({ ru: { goals: { G1: { name: 'Ошибки видны' } }, _source: { goals: { G1: { name: 'abcd1234' } } } } });
+    // the next save writes the new format
+    updateProject(root, { vision: 'v' });
+    const saved = yaml.load(fs.readFileSync(file, 'utf8')) as { goals: unknown; i18n: { ru: { goals: unknown } } };
+    expect(saved.goals).toEqual([{ id: 'G1', name: 'Errors are visible' }]);
+    expect(saved.i18n.ru.goals).toEqual({ G1: { name: 'Ошибки видны' } });
   });
 
   it('external systems: saved with their events, ids unique and apart from actors (PRODUCTCREATOR-43)', () => {
@@ -223,7 +242,7 @@ describe('product context (PRODUCTCREATOR-33)', () => {
   it('rejects bad ids, duplicates and a tracker URL without {id}', () => {
     monorepo();
     openProject(root);
-    expect(() => updateProject(root, { goals: [{ id: 'goal-1', text: 'x' }] })).toThrow(/G1, G2/);
+    expect(() => updateProject(root, { goals: [{ id: 'goal-1', name: 'x' }] })).toThrow(/G1, G2/);
     expect(() => updateProject(root, { actors: [{ id: 'AI Agent', name: 'x' }] })).toThrow(/a-z, 0-9 and _/);
     expect(() => updateProject(root, { glossary: [{ term: 'Feature', definition: 'a' }, { term: 'feature', definition: 'b' }] })).toThrow(/used twice/);
     expect(() => updateProject(root, { tracker: { issueUrl: 'https://example.com/issue' } })).toThrow(/\{id\}/);

@@ -40,6 +40,8 @@ export interface Feature extends Dated {
   // Spec fields (PRODUCTCREATOR-32): what the feature must do. Item ids are local to the feature (R1, A1, …)
   /** Who uses the feature: roles of people or systems */
   actors?: string[];
+  /** Goals of the product the feature serves: G1, G2, … (PRODUCTCREATOR-46) */
+  goals?: string[];
   requirements?: FeatureRequirement[];
   acceptance?: FeatureAcceptance[];
   constraints?: FeatureConstraint[];
@@ -201,6 +203,8 @@ export interface Stream extends Dated {
   stream: string;
   name: string;
   goal: string;
+  /** Goals of the product the stream serves: G1, G2, … (PRODUCTCREATOR-46) */
+  goals?: string[];
   description?: string;
   lifecycle: Lifecycle;
   owner?: string;
@@ -243,6 +247,10 @@ export interface BusinessObjectField {
   name: string;
   type: string;
   description?: string;
+  /** Kept for compatibility, not to be used (PRODUCTCREATOR-46) */
+  deprecated?: boolean;
+  /** Field of the same object that replaces the deprecated one */
+  replaced_by?: string;
 }
 
 export interface BusinessObjectTableColumn {

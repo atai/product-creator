@@ -473,7 +473,8 @@ function ProjectForm({ project, onSave, onCancel }: { project: ProjectModel; onS
   const [v, setV] = useState({ name: project.name, slug: project.slug, description: project.description ?? '', docs: project.docs ?? '', catalogRoot: project.catalogRoot });
   // product context (PRODUCTCREATOR-33)
   const [vision, setVision] = useState(project.vision ?? '');
-  const [goals, setGoals] = useState<Row[]>((project.goals ?? []).map((g) => ({ ...g })));
+  // a goal has a short name and a description (PRODUCTCREATOR-46)
+  const [goals, setGoals] = useState<Row[]>((project.goals ?? []).map((g) => ({ id: g.id, name: g.name, description: g.description ?? '' })));
   const [actors, setActors] = useState<Row[]>((project.actors ?? []).map((a) => ({ id: a.id, name: a.name, description: a.description ?? '' })));
   const [glossary, setGlossary] = useState<Row[]>((project.glossary ?? []).map((t) => ({ ...t })));
   // external systems (PRODUCTCREATOR-43): event lists are comma-separated in the form
@@ -498,7 +499,7 @@ function ProjectForm({ project, onSave, onCancel }: { project: ProjectModel; onS
         onSave({
           ...v,
           vision,
-          goals: filled(goals, ['id', 'text']).map((g) => ({ id: g.id.trim(), text: g.text.trim() })),
+          goals: filled(goals, ['id', 'name']).map((g) => ({ id: g.id.trim(), name: g.name.trim(), ...(g.description?.trim() ? { description: g.description.trim() } : {}) })),
           actors: filled(actors, ['id', 'name']).map((a) => ({ id: a.id.trim(), name: a.name.trim(), ...(a.description?.trim() ? { description: a.description.trim() } : {}) })),
           glossary: filled(glossary, ['term', 'definition']).map((t) => ({ term: t.term.trim(), definition: t.definition.trim() })),
           systems: filled(systems, ['id', 'name']).map((x) => ({
@@ -572,7 +573,7 @@ function ProjectForm({ project, onSave, onCancel }: { project: ProjectModel; onS
       </div>
       <div className="col-span-2">
         <Field label={t('ws.goals')} hint="G1, G2, …">
-          <RowsEditor rows={goals} onChange={setGoals} addLabel={t('ws.addGoal')} newRow={() => ({ id: nextGoalId(goals), text: '' })} columns={[{ key: 'id', placeholder: 'G1', width: 'w-16' }, { key: 'text', placeholder: t('ws.goalPlaceholder') }]} />
+          <RowsEditor rows={goals} onChange={setGoals} addLabel={t('ws.addGoal')} newRow={() => ({ id: nextGoalId(goals), name: '', description: '' })} columns={[{ key: 'id', placeholder: 'G1', width: 'w-16' }, { key: 'name', placeholder: t('ws.goalPlaceholder'), width: 'w-64' }, { key: 'description', placeholder: t('ws.goalDescription') }]} />
         </Field>
       </div>
       <div className="col-span-2">

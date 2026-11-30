@@ -73,8 +73,10 @@ acceptance:
 tickets:
   - PRODUCTCREATOR-44
   - PRODUCTCREATOR-47
+goals:
+  - G4
 created: '2026-11-30T05:38:18Z'
-updated: '2026-11-30T05:38:18Z'
+updated: '2026-11-30T06:03:04Z'
 i18n:
   ru:
     name: Работа с изменениями через MCP

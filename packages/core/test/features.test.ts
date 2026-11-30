@@ -103,13 +103,15 @@ describe('feature spec fields in storage (PRODUCTCREATOR-32)', () => {
     expect(issues.filter((i) => i.check === 'design').every((i) => i.severity !== 'error')).toBe(true);
     expect(issues.map((i) => i.code)).toContain('missing_source_file');
 
-    await storage.saveFeature({ ...feature, name: 'Create order' }, catalog);
+    await storage.saveFeature({ ...feature, name: 'Create order', goals: ['G1'] }, catalog);
     const saved = fs.readFileSync(path.join(catalog, 'features/orders/order.create.yml'), 'utf8');
     expect(saved).toContain('requirements:');
     expect(saved).toContain('covers:');
     // the card keeps id, name … on top after a save (PRODUCTCREATOR-36)
     expect(saved.split('\n')[0]).toBe('id: orders.order.create');
     expect(storage.getFeatureById('orders.order.create')?.actors).toEqual(['AI agent']);
+    // the goals the feature serves are kept (PRODUCTCREATOR-46)
+    expect(storage.getFeatureById('orders.order.create')?.goals).toEqual(['G1']);
     // a YAML date stays a YYYY-MM-DD string through read and save (no Date / ISO timestamp)
     expect(storage.getFeatureById('orders.order.create')?.decisions?.[0].date).toBe('2026-11-28');
     expect(saved).not.toContain('T00:00:00');

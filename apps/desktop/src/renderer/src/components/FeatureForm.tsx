@@ -30,7 +30,7 @@ const toForm = (card: Feature | null | undefined): FeatureFormData =>
 
 /** Form values → the card as it is checked, previewed and saved */
 function toPayload(data: FeatureFormData, id: string, i18n: Feature['i18n']): Feature {
-  const { tags, emits, consumes, actors: _actors, requirements: _r, acceptance: _a, constraints: _c, decisions: _d, open_questions: _q, tickets: _t, code_refs: _cr, screens: _sc, ...rest } = data;
+  const { tags, emits, consumes, actors: _actors, goals: _g, requirements: _r, acceptance: _a, constraints: _c, decisions: _d, open_questions: _q, tickets: _t, code_refs: _cr, screens: _sc, ...rest } = data;
   const payload: Feature = {
     ...rest,
     id,

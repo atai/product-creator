@@ -37,6 +37,10 @@ screens:
     title: Workflow form with lifecycle and steps
     path: /workflows/agent.plan_change
     wait: form
+goals:
+  - G2
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'
 i18n:
   ru:
     name: Создание и изменение процесса

@@ -58,6 +58,10 @@ owner: atai
 description: From an unhandled error on a user machine to the release with the fix installed on that machine.
 tickets:
   - PRODUCTCREATOR-26
+goals:
+  - G5
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'
 i18n:
   ru:
     name: От ошибки до исправленного релиза

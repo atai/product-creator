@@ -1,0 +1,5071 @@
+change: PRODUCTCREATOR-46
+name: Goals as objects; features and streams link to the goals they serve
+lifecycle: implemented
+entries:
+  - kind: feature
+    id: project.context.edit
+    op: upsert
+    base: 2b737f6acb57
+    data:
+      id: project.context.edit
+      name: Edit the product context
+      bounded_context: project
+      entity: context
+      action: edit
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Vision, goals, actors, glossary and tracker of a project, stored in product-creator.yml: the first part of a spec.'
+      source_file: project/model.ts
+      objects:
+        - id: project
+          access: write
+      actors:
+        - ai_agent
+        - product_owner
+      requirements:
+        - id: R1
+          text: Vision, goals (G1…), actors, glossary and tracker are saved in product-creator.yml and survive other project edits
+        - id: R2
+          text: Goal ids, actor ids and glossary terms are unique; actor ids use a-z, 0-9, _; the tracker URL contains {id}
+        - id: R3
+          text: An agent reads the context with get_project and changes it with update_project
+        - id: R4
+          text: Ticket keys of entries link to the tracker
+        - id: R5
+          text: 'systems in product-creator.yml: id, name, description, emits, consumes; ids unique and different from actor ids'
+        - id: R6
+          text: Events a system emits count as emitted, events it consumes as consumed, in the event checks
+        - id: R7
+          text: Names and descriptions of systems are translatable like actors
+        - id: R8
+          text: Systems are edited in the Workspace project form and through MCP get_project / update_project
+        - id: R9
+          text: The spec lists the external systems in the product section
+        - id: R10
+          text: update_project merges i18n per language and item (null removes); goals, actors, systems and glossary items are upserted and removed by id (upsert, remove) without sending the whole list
+          priority: must
+        - id: R11
+          text: A goal has an id (G1…), a name and an optional description; name and description are translatable. A goal written with `text` (the earlier format) is read with the text as its name
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: updateProject saves, keeps and clears the context and rejects bad ids
+          verify: pnpm --filter @pc/core test model
+        - id: A2
+          covers:
+            - R3
+          text: get_project returns what update_project wrote; a bad goal id is rejected
+          verify: pnpm --filter @pc/mcp test server
+        - id: A3
+          covers:
+            - R4
+          text: Ticket keys become tracker links (issueUrl with {id}) in the spec
+          verify: pnpm --filter @pc/core test spec model
+        - id: A4
+          covers:
+            - R5
+          text: updateProject saves systems and rejects duplicate ids, ids of actors and bad event names
+          verify: pnpm --filter @pc/core test model
+        - id: A5
+          covers:
+            - R6
+          text: A stream stage waiting for an event a system emits is not reported
+          verify: pnpm --filter @pc/core test streams
+        - id: A6
+          covers:
+            - R8
+          text: An agent adds a system with update_project and reads it with get_project
+          verify: pnpm --filter @pc/mcp test server
+        - id: A7
+          covers:
+            - R7
+            - R9
+          text: The human spec lists the systems, translated in ru
+          verify: pnpm --filter @pc/core test spec
+        - id: A8
+          covers:
+            - R10
+          text: Adding the ru translation of one system and upserting one actor keep the other translations and actors
+          verify: pnpm --filter @pc/core test model && pnpm --filter @pc/mcp test server
+        - id: A9
+          covers:
+            - R11
+          text: updateProject saves the name and description of goals; a product-creator.yml with goals as text is read with the text as the name
+          verify: pnpm --filter @pc/core test model
+      screens:
+        - id: S1
+          title: Workspace with the project and its components
+          path: /workspace
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/workspace.tsx
+          symbol: ProjectForm
+          role: UI
+        - component: mcp
+          file: tools.ts
+          symbol: update_project
+          role: MCP
+        - component: core
+          file: validation/design.ts
+          role: checks
+      decisions:
+        - id: D1
+          decision: External emitters are systems in the product context, apart from actors
+          reason: Actors are people and roles; a system has events. Found while planning PRODUCTCREATOR-26
+          date: '2026-11-28'
+          status: accepted
+      tickets:
+        - PRODUCTCREATOR-43
+        - PRODUCTCREATOR-45
+        - PRODUCTCREATOR-46
+      i18n:
+        ru:
+          name: Изменение контекста продукта
+          description: 'Видение, цели, участники, глоссарий и трекер проекта хранятся в product-creator.yml: это первая часть ТЗ.'
+          requirements:
+            R1:
+              text: Видение, цели (G1…), участники, глоссарий и трекер сохраняются в product-creator.yml и не теряются при других изменениях проекта
+            R2:
+              text: Id целей, id участников и термины глоссария уникальны; id участников — из a-z, 0-9, _; URL трекера содержит {id}
+            R3:
+              text: Агент читает контекст через get_project и меняет его через update_project
+            R4:
+              text: Ключи задач у записей становятся ссылками на трекер
+            R5:
+              text: 'systems в product-creator.yml: id, name, description, emits, consumes; id уникальны и не совпадают с id участников'
+            R6:
+              text: События, которые публикует система, считаются опубликованными, а которые она принимает — принятыми, в проверках событий
+            R7:
+              text: Названия и описания систем переводятся, как у участников
+            R8:
+              text: Системы редактируются в форме проекта в Workspace и через MCP get_project / update_project
+            R9:
+              text: ТЗ перечисляет внешние системы в разделе о продукте
+            R10:
+              text: update_project сливает i18n по языкам и элементам (null удаляет); элементы целей, участников, систем и глоссария добавляются, меняются и удаляются по id (upsert, remove) без пересылки всего списка
+            R11:
+              text: У цели есть id (G1…), название и необязательное описание; название и описание переводятся. Цель, записанная с `text` (прежний формат), читается с этим текстом в качестве названия
+          acceptance:
+            A1:
+              text: updateProject сохраняет, сохраняет при других изменениях и очищает контекст, а неверные id отклоняет
+            A2:
+              text: get_project возвращает то, что записал update_project; неверный id цели отклоняется
+            A3:
+              text: Ключи задач становятся ссылками на трекер (issueUrl с {id}) в ТЗ
+            A4:
+              text: updateProject сохраняет системы и отклоняет повторные id, id участников и неверные имена событий
+            A5:
+              text: Этап потока, который ждёт событие системы, не считается ошибкой
+            A6:
+              text: Агент добавляет систему через update_project и читает её через get_project
+            A7:
+              text: ТЗ для людей перечисляет системы, на ru — в переводе
+            A8:
+              text: Добавление ru-перевода одной системы и upsert одного участника сохраняют остальные переводы и участников
+            A9:
+              text: updateProject сохраняет название и описание целей; product-creator.yml с целями в виде text читается с текстом в качестве названия
+          screens:
+            S1:
+              title: Рабочая область с проектом и его компонентами
+          _source:
+            name: 8027a8a9
+            description: f4cf54f1
+            requirements:
+              R1:
+                text: '25273840'
+              R2:
+                text: 19700ac2
+              R3:
+                text: 49cfd5db
+              R4:
+                text: ebb41fe9
+              R5:
+                text: 852ce12a
+              R6:
+                text: 7765bc50
+              R7:
+                text: fe17d019
+              R8:
+                text: b2a3af7f
+              R9:
+                text: ab8f1e82
+              R10:
+                text: 33e98e53
+              R11:
+                text: 4343cffb
+            acceptance:
+              A1:
+                text: ec454ca6
+              A2:
+                text: 1ca6ecb3
+              A3:
+                text: 6287029c
+              A4:
+                text: cbdd6f34
+              A5:
+                text: 021dbdb5
+              A6:
+                text: b3933fdc
+              A7:
+                text: d8c7a6d3
+              A8:
+                text: 7b99df5d
+              A9:
+                text: ab01d7e9
+            screens:
+              S1:
+                title: 715e12b8
+            decisions:
+              D1:
+                decision: 57a349a0
+                reason: c8227139
+          decisions:
+            D1:
+              decision: Внешние источники событий — системы в контексте продукта, отдельно от участников
+              reason: Участники — люди и роли; у системы есть события. Найдено при планировании PRODUCTCREATOR-26
+      goals:
+        - G2
+  - kind: feature
+    id: catalog.feature.edit
+    op: upsert
+    base: c8c5edd8b209
+    data:
+      id: catalog.feature.edit
+      name: Create and edit a feature
+      bounded_context: catalog
+      entity: feature
+      action: edit
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Creates or changes a feature card with its spec; the save is validated before writing.
+      source_file: http/routes/save/route.ts
+      calls:
+        - validation.save.guard
+      objects:
+        - id: feature
+          access: write
+      actors:
+        - ai_agent
+        - product_owner
+      requirements:
+        - id: R1
+          text: A feature is saved to features/<context>/<entity>.<action>.yml of its component
+        - id: R2
+          text: Spec fields (actors, requirements, acceptance, constraints, decisions, open questions) are saved with the card
+        - id: R3
+          text: A save that adds a model error is rejected with the issues
+        - id: R4
+          text: 'A feature lists the goals it serves (goals: [G1, …]); the feature form picks them from the goals of the product and the feature page shows them with their names'
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R2
+          text: Reading a card and saving it back keeps every field
+          verify: pnpm --filter @pc/core test features
+        - id: A2
+          covers:
+            - R3
+          given: a feature whose calls name a missing feature
+          when: it is saved
+          then: the response is 400 with unknown_feature
+          verify: pnpm --filter @pc/core test features
+        - id: A3
+          covers:
+            - R1
+          text: A saved card is written to features/<context>/<entity>.<action>.yml, also when it was read from functions/
+          verify: pnpm --filter @pc/core test features
+        - id: A4
+          covers:
+            - R4
+          text: Saving a feature keeps its goals; the feature page shows G1 with its name
+          verify: pnpm --filter @pc/core test features
+      tickets:
+        - PRODUCTCREATOR-32
+        - PRODUCTCREATOR-46
+        - PRODUCTCREATOR-7
+      code_refs:
+        - component: desktop
+          file: renderer/src/components/FeatureForm.tsx
+          role: UI
+      screens:
+        - id: S1
+          title: 'New feature form: links and spec'
+          path: /features/new
+          wait: form
+        - id: S2
+          title: A feature page with its spec, tickets and impact
+          path: /features/catalog.feature.edit
+          wait: h3
+      i18n:
+        ru:
+          name: Создание и изменение фичи
+          description: Создаёт или меняет карточку фичи с её ТЗ; сохранение проверяется до записи.
+          requirements:
+            R1:
+              text: Фича сохраняется в features/<context>/<entity>.<action>.yml своего компонента
+            R2:
+              text: Поля ТЗ (участники, требования, приёмка, ограничения, решения, открытые вопросы) сохраняются вместе с карточкой
+            R3:
+              text: Сохранение, которое добавляет ошибку модели, отклоняется со списком проблем
+            R4:
+              text: 'Фича перечисляет цели, которым служит (goals: [G1, …]); форма фичи выбирает их из целей продукта, страница фичи показывает их с названиями'
+          acceptance:
+            A2:
+              given: фича, в calls которой указана несуществующая фича
+              when: её сохраняют
+              then: ответ — 400 с unknown_feature
+            A1:
+              text: Карточка, прочитанная и сохранённая обратно, сохраняет все поля
+            A3:
+              text: Сохранённая карточка пишется в features/<context>/<entity>.<action>.yml, даже если была прочитана из functions/
+            A4:
+              text: Сохранение фичи сохраняет её цели; страница фичи показывает G1 с названием
+          screens:
+            S1:
+              title: 'Форма новой фичи: связи и ТЗ'
+            S2:
+              title: Страница фичи с ТЗ, задачами и влиянием изменений
+          _source:
+            name: 1f5caf71
+            description: 45759d16
+            requirements:
+              R1:
+                text: ace44987
+              R2:
+                text: 51fc39f4
+              R3:
+                text: 7b99b58a
+              R4:
+                text: a91f7fe0
+            acceptance:
+              A2:
+                given: 7fa42587
+                when: 1517dbfa
+                then: 8c8e2741
+              A1:
+                text: cf5937db
+              A3:
+                text: 22c944f1
+              A4:
+                text: 1eb0acd2
+            screens:
+              S1:
+                title: 1cb0590d
+              S2:
+                title: 3f093cea
+      goals:
+        - G2
+        - G3
+  - kind: feature
+    id: catalog.stream.edit
+    op: upsert
+    base: 0cf6275ee79a
+    data:
+      id: catalog.stream.edit
+      name: Create and edit a stream
+      bounded_context: catalog
+      entity: stream
+      action: edit
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Creates or changes a stream: a business process with stages, KPIs and workflows per stage.'
+      source_file: http/routes/save-stream/route.ts
+      objects:
+        - id: stream
+          access: write
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: project
+          access: read
+      requirements:
+        - id: R1
+          text: Streams are saved as YAML in streams/
+        - id: R2
+          text: A stage runs existing workflows and waits for events something emits
+        - id: R3
+          text: A stream has id like a workflow, name, goal, description, lifecycle, owner, tickets, KPIs (K1…) and stages (ST1…) with entry and exit events, features, workflows and performers (actor or system)
+        - id: R4
+          text: validate_plan and apply_plan take streams; a save that adds an error is rejected
+        - id: R5
+          text: Unknown stage features, workflows and performers, duplicate stream ids, repeated KPI or stage ids are reported
+        - id: R6
+          text: A stage using removed, draft or deprecated features or workflows is reported like a workflow step
+        - id: R7
+          text: Texts of a stream are translatable and checked for staleness
+        - id: R8
+          text: The stream form edits every field, keeps unknown ones, and has language tabs
+        - id: R9
+          text: 'A stream lists the goals it serves (goals: [G1, …]); the stream form picks them from the goals of the product'
+          priority: must
+      tickets:
+        - PRODUCTCREATOR-34
+        - PRODUCTCREATOR-43
+        - PRODUCTCREATOR-46
+        - PRODUCTCREATOR-7
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/streams-id.tsx
+          role: UI
+        - component: core
+          file: validation/model.ts
+          role: references
+        - component: core
+          file: validation/plan.ts
+          role: plans
+        - component: core
+          file: validation/design.ts
+          role: stream checks
+      decisions:
+        - id: D1
+          decision: 'Streams stay and are validated: schema, stage workflows, stage events'
+          reason: They describe the business process the workflows serve
+          date: '2026-11-28'
+        - id: D2
+          decision: The stream schema is rewritten without migration; rules.unique_function_per_stage is removed
+          reason: No project has streams; the rule was never checked
+          date: '2026-11-28'
+          status: accepted
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: Stream schema, unknown workflows and unknown stage events are reported
+          verify: pnpm --filter @pc/core test design
+        - id: A2
+          covers:
+            - R3
+            - R5
+            - R6
+            - R7
+          text: Schema, references, lifecycle and translation checks of streams
+          verify: pnpm --filter @pc/core test streams
+        - id: A3
+          covers:
+            - R4
+          text: An agent applies a plan with a stream; a stream with an unknown feature is rejected
+          verify: pnpm --filter @pc/mcp test server
+        - id: A4
+          covers:
+            - R8
+          text: The stream form has no hard-coded texts and its catalogs are complete
+          verify: pnpm --filter desktop test i18n
+        - id: A5
+          covers:
+            - R9
+          text: Saving a stream keeps its goals
+          verify: pnpm --filter @pc/core test streams
+      i18n:
+        ru:
+          requirements:
+            R3:
+              text: У потока есть id как у процесса, название, цель, описание, статус, владелец, задачи, KPI (K1…) и этапы (ST1…) с событиями входа и выхода, фичами, процессами и исполнителями (участник или система)
+            R4:
+              text: validate_plan и apply_plan принимают потоки; сохранение, которое добавляет ошибку, отклоняется
+            R5:
+              text: Неизвестные фичи, процессы и исполнители этапов, повторные id потоков, повторные id KPI и этапов обнаруживаются
+            R6:
+              text: Этап, использующий удалённые, черновые или устаревшие фичи и процессы, обнаруживается так же, как шаг процесса
+            R7:
+              text: Тексты потока переводятся и проверяются на устаревание
+            R8:
+              text: Форма потока редактирует все поля, сохраняет неизвестные и имеет вкладки языков
+            R9:
+              text: 'Поток перечисляет цели, которым служит (goals: [G1, …]); форма потока выбирает их из целей продукта'
+          acceptance:
+            A2:
+              text: Проверки схемы, ссылок, статусов и переводов потоков
+            A3:
+              text: Агент применяет план с потоком; поток с неизвестной фичей отклоняется
+            A4:
+              text: В форме потока нет текстов, вписанных в код, а каталоги полны
+            A5:
+              text: Сохранение потока сохраняет его цели
+          decisions:
+            D2:
+              decision: Схема потока переписана без миграции; rules.unique_function_per_stage убран
+              reason: Ни в одном проекте нет потоков; правило никогда не проверялось
+          _source:
+            requirements:
+              R3:
+                text: aaddb554
+              R4:
+                text: 10a99507
+              R5:
+                text: 62ff011c
+              R6:
+                text: d92aa45a
+              R7:
+                text: 19b5f9c7
+              R8:
+                text: ca0b4e96
+              R9:
+                text: 81ade5c1
+            acceptance:
+              A2:
+                text: 52c1a87f
+              A3:
+                text: 3e4bbac5
+              A4:
+                text: 7e372038
+              A5:
+                text: 76d90c88
+            decisions:
+              D2:
+                decision: 1f9ceaec
+                reason: 9202ba62
+      actors:
+        - ai_agent
+        - product_owner
+      goals:
+        - G2
+  - kind: feature
+    id: validation.link.check
+    op: upsert
+    base: dc17ed222399
+    data:
+      id: validation.link.check
+      name: Find unlinked features and unread objects
+      bounded_context: validation
+      entity: link
+      action: check
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Design checks that find planning gaps in the links of the catalog: a feature that nothing connects to the rest of the product, and an entity that is written but never read.'
+      source_file: validation/design.ts
+      objects:
+        - id: feature
+          access: read
+        - id: business_object
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: project
+          access: read
+      actors:
+        - product_owner
+        - ai_agent
+      calls: []
+      requirements:
+        - id: R1
+          text: A feature with no call (either way), no workflow step, no stream stage, no event shared with another feature, workflow, system, component or stream, and no object shared with another feature is reported as feature_unlinked (intended warning)
+          priority: must
+        - id: R2
+          text: An entity that features write, but no feature reads and no read object holds as a field, is reported as object_never_read (intended warning)
+          priority: must
+        - id: R3
+          text: A feature that keeps its own state declares both write and read of that object, and is then not reported
+          priority: should
+        - id: R4
+          text: 'unknown_goal (error; warning in advisory mode): a feature or stream references a goal that is not in the product context'
+          priority: must
+        - id: R5
+          text: 'feature_without_goal / stream_without_goal (warning; info in advisory mode): a feature or stream serves no goal; a feature in a stage of a stream counts the goals of the stream; nothing is reported while the product has no goals'
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: An isolated feature is reported; a feature linked only by a shared object, an event of a system or a stream stage is not
+          verify: pnpm --filter @pc/core test design
+        - id: A2
+          covers:
+            - R2
+            - R3
+          text: An entity written and never read is reported; one also read by its writer, or held by a read object, is not
+          verify: pnpm --filter @pc/core test design
+        - id: A3
+          covers:
+            - R4
+          text: 'A feature with goals: [G9] in a product with G1 and G2 gets unknown_goal'
+          verify: pnpm --filter @pc/core test design
+        - id: A4
+          covers:
+            - R5
+          text: A feature without goals is reported, the same feature in a stage of a stream with G1 is not, and a product without goals reports nothing
+          verify: pnpm --filter @pc/core test design
+      decisions:
+        - id: D1
+          decision: Advisory like the other design checks (intended warning, info in advisory mode, capped for drafts)
+          reason: New checks must not block saves of an existing catalog
+          date: '2026-11-29'
+          status: accepted
+      tickets:
+        - PRODUCTCREATOR-46
+        - PRODUCTCREATOR-51
+      i18n:
+        ru:
+          name: Поиск несвязанных фич и непрочитанных объектов
+          description: 'Проверки проектирования, которые находят пробелы в связях каталога: фичу, которую ничто не связывает с остальным продуктом, и сущность, которую пишут, но не читают.'
+          requirements:
+            R1:
+              text: Фича без вызовов (в обе стороны), шагов workflow, этапов потока, событий, общих с другой фичей, workflow, системой, компонентом или потоком, и без объектов, общих с другой фичей, получает feature_unlinked (уровень warning)
+            R2:
+              text: Сущность, которую фичи пишут, но ни одна не читает и ни один читаемый объект не содержит в поле, получает object_never_read (уровень warning)
+            R3:
+              text: Фича, которая хранит собственное состояние, указывает и запись, и чтение объекта, и тогда не получает замечания
+            R4:
+              text: 'unknown_goal (ошибка; в мягком режиме — предупреждение): фича или поток ссылается на цель, которой нет в контексте продукта'
+            R5:
+              text: 'feature_without_goal / stream_without_goal (предупреждение; в мягком режиме — замечание): фича или поток не служит ни одной цели; фича в этапе потока учитывает цели потока; пока у продукта нет целей, ничего не сообщается'
+          acceptance:
+            A1:
+              text: Изолированная фича получает замечание; фича, связанная только общим объектом, событием системы или этапом потока, — нет
+            A2:
+              text: Сущность, которую пишут и не читают, получает замечание; та, что читает её же писатель или содержит читаемый объект, — нет
+            A3:
+              text: 'Фича с goals: [G9] в продукте с целями G1 и G2 получает unknown_goal'
+            A4:
+              text: Фича без целей отмечается, та же фича в этапе потока с G1 — нет, а продукт без целей не отмечает ничего
+          decisions:
+            D1:
+              decision: Рекомендательные, как остальные проверки проектирования (уровень warning, info в режиме advisory, ограничение для черновиков)
+              reason: Новые проверки не должны блокировать сохранение существующего каталога
+          _source:
+            name: 858e0911
+            description: '88692599'
+            requirements:
+              R1:
+                text: 553c9104
+              R2:
+                text: 89ab3a13
+              R3:
+                text: 51d7fe16
+              R4:
+                text: a970101d
+              R5:
+                text: 845074ef
+            acceptance:
+              A1:
+                text: a4630427
+              A2:
+                text: 2b0ea602
+              A3:
+                text: c773f2d4
+              A4:
+                text: cbe1801a
+            decisions:
+              D1:
+                decision: efb4e07c
+                reason: faa9f21e
+      code_refs: []
+      goals:
+        - G1
+  - kind: feature
+    id: spec.document.render
+    op: upsert
+    base: 76a86b6ddbf4
+    data:
+      id: spec.document.render
+      name: Render the spec for people
+      bounded_context: spec
+      entity: document
+      action: render
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: The Doc page renders the human spec (ТЗ) from the model, per project language, and writes it as Markdown. HTML/PDF export belongs to PRODUCTCREATOR-19.
+      source_file: renderer/src/pages/doc.tsx
+      calls:
+        - validation.model.validate
+      objects:
+        - id: stream
+          access: read
+        - id: project
+          access: read
+      actors:
+        - ai_agent
+        - client
+        - product_owner
+      requirements:
+        - id: R1
+          text: A spec with errors says so on top
+        - id: R2
+          text: Problems are shown next to the affected feature
+        - id: R3
+          text: 'Fields marked x-audience: agent are left out'
+        - id: R4
+          text: The spec is shown in every project language; untranslated text is marked with the primary language
+        - id: R5
+          text: 'The human spec has a Streams section: goal, KPIs and a stage table with events in and out, features, workflows and performers, and the problems of the stream'
+        - id: R6
+          text: Removed streams are left out; draft ones are marked
+        - id: R7
+          text: The meta line of every entry shows when it was added and changed
+          priority: must
+        - id: R8
+          text: The spec for people shows the goals next to each feature and stream, and in the product section each goal with its description and the features and streams that serve it (a feature in a stream counts)
+          priority: must
+      tickets:
+        - PRODUCTCREATOR-19
+        - PRODUCTCREATOR-35
+        - PRODUCTCREATOR-37
+        - PRODUCTCREATOR-43
+        - PRODUCTCREATOR-46
+        - PRODUCTCREATOR-59
+      screens:
+        - id: S1
+          title: The generated spec on the Doc page
+          path: /doc
+          wait: article
+      decisions:
+        - id: D1
+          decision: One human spec per project language; one agent bundle in the primary language
+          reason: People read their language, agents need one stable source; translations are optional, so missing ones fall back to the primary text (PRODUCTCREATOR-37)
+          date: '2026-11-28'
+          status: accepted
+      i18n:
+        ru:
+          name: ТЗ для людей
+          description: Страница Doc показывает ТЗ для людей, построенное по модели, на каждом языке проекта и записывает его в Markdown. Экспорт в HTML/PDF — в PRODUCTCREATOR-19.
+          requirements:
+            R1:
+              text: ТЗ с ошибками сообщает об этом в начале
+            R2:
+              text: Проблемы показаны рядом с фичей, к которой относятся
+            R3:
+              text: 'Поля с x-audience: agent не выводятся'
+            R4:
+              text: ТЗ показывается на каждом языке проекта; непереведённый текст помечен основным языком
+            R5:
+              text: 'В ТЗ для людей есть раздел «Потоки»: цель, KPI и таблица этапов с событиями входа и выхода, фичами, процессами и исполнителями, а также проблемы потока'
+            R6:
+              text: Удалённые потоки не выводятся; черновые помечены
+            R7:
+              text: Строка метаданных каждой записи показывает, когда её добавили и изменили
+            R8:
+              text: ТЗ для людей показывает цели у каждой фичи и потока, а в разделе о продукте — каждую цель с описанием и фичами и потоками, которые ей служат (фича в потоке учитывается)
+          screens:
+            S1:
+              title: Сгенерированное ТЗ на странице Doc
+          decisions:
+            D1:
+              decision: Отдельное ТЗ для людей на каждом языке проекта; один пакет для агентов на основном языке
+              reason: Люди читают на своём языке, агентам нужен один стабильный источник; переводы необязательны, поэтому вместо отсутствующих показывается основной текст (PRODUCTCREATOR-37)
+          _source:
+            name: d50fad81
+            description: 776d3e20
+            requirements:
+              R1:
+                text: 71b913b9
+              R2:
+                text: bc5b0433
+              R3:
+                text: bae11980
+              R4:
+                text: bd43d03f
+              R5:
+                text: c4bfd460
+              R6:
+                text: 7dbf8a89
+              R7:
+                text: b08eb5c0
+              R8:
+                text: 442c0c0b
+            decisions:
+              D1:
+                decision: a0a2530b
+                reason: ec23f00d
+            screens:
+              S1:
+                title: d252d5bc
+            acceptance:
+              A1:
+                text: 7861e7b3
+              A2:
+                text: 1da76c74
+              A3:
+                text: 98c4d095
+              A4:
+                text: b5ec8497
+              A5:
+                text: 711e105f
+          acceptance:
+            A1:
+              text: ТЗ для людей сообщает «Не готово» в начале, если в модели есть ошибки, показывает проблемы рядом с записью и не выводит поля для агентов
+            A2:
+              text: ТЗ пишется на каждом языке проекта, непереведённый текст помечен
+            A3:
+              text: ТЗ для людей показывает поток с этапами на en и ru
+            A4:
+              text: ТЗ для людей показывает «Добавлено» и «Изменено» у записи с датами
+            A5:
+              text: ТЗ для людей (en, ru) перечисляет под G1 фичу и поток, которые ей служат, и показывает G1 у фичи
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+            - R3
+          text: The human view says Not ready on top when the model has errors, shows problems next to the entry and leaves out agent fields
+          verify: pnpm --filter @pc/core test spec
+        - id: A2
+          covers:
+            - R4
+          text: A spec is written per project language with untranslated text marked
+          verify: pnpm --filter @pc/core test spec
+        - id: A3
+          covers:
+            - R5
+            - R6
+          text: The human spec renders a stream with its stages in en and ru
+          verify: pnpm --filter @pc/core test spec
+        - id: A4
+          covers:
+            - R7
+          text: The human spec shows Added and Changed of an entry with dates
+          verify: pnpm --filter @pc/core test spec
+        - id: A5
+          covers:
+            - R8
+          text: The human spec (en, ru) lists under G1 the feature and the stream that serve it and shows G1 on the feature
+          verify: pnpm --filter @pc/core test spec
+      code_refs:
+        - component: core
+          file: spec/human.ts
+          role: streams section
+      goals:
+        - G2
+  - kind: feature
+    id: spec.bundle.generate
+    op: upsert
+    base: 0cd2f006cc59
+    data:
+      id: spec.bundle.generate
+      name: Generate the agent spec bundle
+      bounded_context: spec
+      entity: bundle
+      action: generate
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Manifest and small chunks per feature, component and interface group, with ids, contracts, objects, acceptance with verify and code anchors.
+      source_file: spec/agent.ts
+      calls:
+        - validation.model.validate
+      objects:
+        - id: stream
+          access: read
+        - id: project
+          access: read
+      actors:
+        - ai_agent
+      requirements:
+        - id: R1
+          text: Unresolved validation issues are part of the bundle next to the affected feature
+        - id: R2
+          text: 'Fields marked x-audience: human are left out'
+        - id: R3
+          text: The agent bundle has streams/<id>.json with the stages and the features, workflows and systems they name
+        - id: R4
+          text: Chunks of entries carry created and updated
+          priority: must
+        - id: R5
+          text: 'The agent bundle: feature and stream chunks carry their goals with names (a feature also the goals of its streams); the manifest lists the goals with what serves them'
+          priority: must
+      tickets:
+        - PRODUCTCREATOR-35
+        - PRODUCTCREATOR-43
+        - PRODUCTCREATOR-46
+        - PRODUCTCREATOR-59
+      decisions:
+        - id: D1
+          decision: 'One bundle per project: every live feature, object and workflow'
+          reason: Answers Q1. Scoped bundles (component, release by tickets) are PRODUCTCREATOR-38
+          date: '2026-11-28'
+          status: accepted
+        - id: D2
+          decision: Chunk budget 16 KB; a larger chunk is flagged overBudget in the manifest
+          reason: Answers Q2. An agent loads one chunk per task; the flag shows entries to split
+          date: '2026-11-28'
+          status: accepted
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: The manifest lists entries with their issues; chunks carry agent fields only, with resolved objects
+          verify: pnpm --filter @pc/core test spec
+        - id: A2
+          covers:
+            - R1
+          text: An agent reads the manifest and one chunk through MCP get_spec
+          verify: pnpm --filter @pc/mcp test server
+        - id: A3
+          covers:
+            - R3
+          text: The manifest lists stream chunks; get_spec returns one
+          verify: pnpm --filter @pc/mcp test server
+        - id: A4
+          covers:
+            - R4
+          text: A feature chunk has created and updated
+          verify: pnpm --filter @pc/core test spec
+        - id: A5
+          covers:
+            - R5
+          text: The chunk of a feature has goals [{id, name}] and the manifest has G1 with its features and streams
+          verify: pnpm --filter @pc/core test spec
+      i18n:
+        ru:
+          requirements:
+            R3:
+              text: В пакете для агентов есть streams/<id>.json с этапами и фичами, процессами и системами, которые они называют
+            R4:
+              text: Фрагменты записей содержат created и updated
+            R5:
+              text: 'Пакет для агента: фрагменты фич и потоков содержат их цели с названиями (фича — и цели своих потоков); манифест перечисляет цели с тем, что им служит'
+          acceptance:
+            A3:
+              text: Манифест перечисляет фрагменты потоков; get_spec возвращает один из них
+            A4:
+              text: Фрагмент фичи содержит created и updated
+            A5:
+              text: Фрагмент фичи содержит goals [{id, name}], а манифест — G1 с её фичами и потоками
+          _source:
+            requirements:
+              R3:
+                text: 2c06e67d
+              R4:
+                text: 0b8ef36f
+              R5:
+                text: 947c13e0
+            acceptance:
+              A3:
+                text: d7e04c2f
+              A4:
+                text: b9780c08
+              A5:
+                text: 571cef24
+      code_refs:
+        - component: core
+          file: spec/build.ts
+          role: model
+      goals:
+        - G2
+  - kind: business_object
+    id: project.goal
+    op: upsert
+    base: ccb8963563bc
+    data:
+      id: project.goal
+      name: Goal
+      owner: atai
+      lifecycle: implemented
+      description: 'A goal of the product: what the product is for; features and streams name the goals they serve'
+      active: true
+      fields:
+        - name: id
+          type: string
+          description: G1, …
+        - name: name
+          type: string
+        - name: description
+          type: text?
+        - name: text
+          type: text?
+          description: 'Earlier format: read as the name'
+          deprecated: true
+          replaced_by: name
+      tables: []
+      kind: value
+      i18n:
+        ru:
+          description: 'Цель продукта: для чего он нужен; фичи и потоки называют цели, которым служат'
+          _source:
+            description: e4517f3b
+            fields:
+              text:
+                description: 9c64a4a7
+          fields:
+            text:
+              description: 'Прежний формат: читается как название'
+      tickets:
+        - PRODUCTCREATOR-46
+  - kind: business_object
+    id: feature
+    op: upsert
+    base: 56818a9fb041
+    data:
+      id: feature
+      name: Feature
+      owner: atai
+      lifecycle: implemented
+      description: 'A business capability: features/<context>/<entity>.<action>.yml'
+      active: true
+      fields:
+        - name: id
+          type: string
+          description: <bounded_context>.<entity>.<action>
+        - name: name
+          type: string
+        - name: lifecycle
+          type: enum<draft|approved|implemented|deprecated|removed>
+        - name: description
+          type: text?
+        - name: calls
+          type: feature[]
+        - name: objects
+          type: feature.object_ref[]
+          description: With access read | write
+        - name: source_file
+          type: string?
+        - name: actors
+          type: string[]
+        - name: requirements
+          type: feature.requirement[]
+        - name: acceptance
+          type: feature.acceptance[]
+        - name: constraints
+          type: feature.constraint[]
+        - name: decisions
+          type: feature.decision[]
+        - name: open_questions
+          type: feature.question[]
+        - name: code_refs
+          type: feature.code_ref[]
+          description: component, file, symbol, role
+        - name: goals
+          type: project.goal[]
+          description: Goals the entry serves
+        - name: tickets
+          type: string[]
+        - name: screens
+          type: feature.screen[]
+          description: screenshots for the spec
+        - name: i18n
+          type: translation[]
+        - name: created
+          type: datetime?
+          description: when the entry was added (set by the storage)
+        - name: updated
+          type: datetime?
+          description: when its content last changed (set by the storage)
+      tables: []
+      tickets:
+        - PRODUCTCREATOR-46
+        - PRODUCTCREATOR-59
+      i18n:
+        ru:
+          fields:
+            goals:
+              description: Цели, которым служит запись
+          _source:
+            fields:
+              goals:
+                description: 585bd9b0
+  - kind: business_object
+    id: stream
+    op: upsert
+    base: 3a0e026b4285
+    data:
+      id: stream
+      name: Stream
+      owner: atai
+      lifecycle: implemented
+      description: 'A value stream from a start event to an outcome, in stages: streams/<context>.<name>.yml'
+      active: true
+      fields:
+        - name: stream
+          type: string
+          description: <context>.<name>
+        - name: name
+          type: string
+        - name: goal
+          type: text
+        - name: description
+          type: text?
+        - name: lifecycle
+          type: enum<draft|approved|implemented|deprecated|removed>
+        - name: owner
+          type: string?
+        - name: kpis
+          type: stream.kpi[]
+        - name: stages
+          type: stream.stage[]
+        - name: goals
+          type: project.goal[]
+          description: Goals the entry serves
+        - name: tickets
+          type: string[]
+        - name: i18n
+          type: translation[]
+        - name: created
+          type: datetime?
+          description: when the entry was added (set by the storage)
+        - name: updated
+          type: datetime?
+          description: when its content last changed (set by the storage)
+      tables: []
+      i18n:
+        ru:
+          name: Поток
+          description: 'Поток ценности от стартового события до результата, по этапам: streams/<context>.<name>.yml'
+          _source:
+            name: 1eec3071
+            description: ed2745d9
+            fields:
+              goals:
+                description: 585bd9b0
+          fields:
+            goals:
+              description: Цели, которым служит запись
+      tickets:
+        - PRODUCTCREATOR-46
+        - PRODUCTCREATOR-59
+  - kind: feature
+    id: catalog.object.edit
+    op: upsert
+    base: dd1d26ed3a41
+    data:
+      id: catalog.object.edit
+      name: Create and edit a business object
+      bounded_context: catalog
+      entity: object
+      action: edit
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Creates or changes a business object with its fields; field types are scalars or other business objects.
+      source_file: http/routes/save-business-object/route.ts
+      calls:
+        - validation.save.guard
+      objects:
+        - id: business_object
+          access: write
+      requirements:
+        - id: R1
+          text: A field type is a scalar (string, int, uuid, enum<a|b>, …) or an existing business object
+        - id: R2
+          priority: must
+          text: 'A field of a business object can be marked deprecated (deprecated: true) with the field that replaces it (replaced_by, a field of the same object); the object form shows the mark and the spec marks the field as deprecated'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: A field of unknown type is rejected with unknown_type
+          verify: pnpm --filter @pc/core test validation
+        - id: A2
+          covers:
+            - R2
+          text: An object with a deprecated field is saved with deprecated and replaced_by; replaced_by naming a missing field is reported; the human spec shows the field as deprecated
+          verify: pnpm --filter @pc/core test validation design spec
+      tickets:
+        - PRODUCTCREATOR-46
+        - PRODUCTCREATOR-7
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/business-objects-new.tsx
+          role: UI
+      i18n:
+        ru:
+          requirements:
+            R2:
+              text: 'Поле бизнес-объекта можно пометить устаревшим (deprecated: true) с полем, которое его заменяет (replaced_by, поле того же объекта); форма объекта показывает отметку, ТЗ помечает поле как устаревшее'
+          acceptance:
+            A2:
+              text: Объект с устаревшим полем сохраняется с deprecated и replaced_by; replaced_by на несуществующее поле отмечается; ТЗ для людей показывает поле как устаревшее
+          _source:
+            requirements:
+              R2:
+                text: b8215323
+            acceptance:
+              A2:
+                text: bcbd096c
+      goals:
+        - G2
+  - kind: feature
+    id: validation.model.validate
+    op: upsert
+    base: 5c8140499a29
+    data:
+      id: validation.model.validate
+      name: Validate the catalog
+      bounded_context: validation
+      entity: model
+      action: validate
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Checks the whole model: schemas, ids, references, field types, duplicates, spec items. One implementation for the UI, MCP and CLI.'
+      source_file: validation/model.ts
+      objects:
+        - id: feature
+          access: read
+        - id: business_object
+          access: read
+        - id: workflow
+          access: read
+      actors:
+        - ai_agent
+        - ci
+        - product_owner
+      requirements:
+        - id: R1
+          text: References of calls, objects, steps and compensations resolve across all loaded projects
+        - id: R2
+          text: Every issue names the entry, the field and a message a person understands
+        - id: R3
+          text: Streams are validated too
+          priority: should
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: A catalog with unknown references, types and duplicates reports each with code and field
+          verify: pnpm --filter @pc/core test validation
+        - id: A2
+          covers:
+            - R3
+          text: A stream is checked against its schema and its stage workflows must exist
+          verify: pnpm --filter @pc/core test validation
+      constraints:
+        - id: C1
+          kind: performance
+          text: Validating a catalog of 1000 entries takes under 1 s
+      tickets:
+        - PRODUCTCREATOR-29
+        - PRODUCTCREATOR-32
+      code_refs:
+        - component: core
+          file: http/routes/validation/route.ts
+          role: API
+      goals:
+        - G1
+  - kind: feature
+    id: validation.design.check
+    op: upsert
+    base: 4f6a14ea5278
+    data:
+      id: validation.design.check
+      name: Check the design, strictness by lifecycle
+      bounded_context: validation
+      entity: design
+      action: check
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Design-level checks: architecture (calls vs dependsOn, cycles), events, object usage and kinds, lifecycle consistency, completeness of agreed features, code links, OpenAPI, actors, streams. Advisory by default.'
+      source_file: validation/design.ts
+      calls:
+        - validation.model.validate
+      actors:
+        - ai_agent
+        - ci
+        - product_owner
+      requirements:
+        - id: R1
+          text: A feature calling a feature of a component its component does not depend on is reported
+        - id: R2
+          text: An agreed feature without requirements, with a requirement not covered by acceptance, or with open questions is reported
+        - id: R3
+          text: An agreed feature or workflow depending on a draft is reported
+        - id: R4
+          text: An implemented feature without an existing source_file is reported
+        - id: R5
+          text: References to removed entries and new references to deprecated ones are reported
+        - id: R6
+          text: A draft never gets more than a warning from a design check
+        - id: R7
+          text: In advisory mode (default) a check is reported one level below its intended severity and blocks nothing; strict and per-check overrides are set in product-creator.yml
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: Architecture checks find calls outside dependsOn and cycles
+          verify: pnpm --filter @pc/core test design
+        - id: A2
+          covers:
+            - R2
+            - R4
+          text: Completeness and code-link checks report agreed / implemented gaps
+          verify: pnpm --filter @pc/core test design
+        - id: A3
+          covers:
+            - R3
+            - R5
+          text: Lifecycle checks report drafts, deprecated and removed references
+          verify: pnpm --filter @pc/core test design
+        - id: A4
+          covers:
+            - R6
+            - R7
+          given: the same model
+          when: checks run in advisory, strict, with an override and off
+          then: severities follow the mode, an advisory plan is not rejected, a strict one is
+          verify: pnpm --filter @pc/core test design
+      decisions:
+        - id: D1
+          decision: Strictness depends on lifecycle
+          reason: Drafting is never blocked; agreed work must be complete
+          date: '2026-11-28'
+        - id: D2
+          decision: 'Design checks start advisory: one level below the intended severity'
+          reason: Nothing is blocked while the checks are new; strict is opt-in per project
+          date: '2026-11-28'
+      tickets:
+        - PRODUCTCREATOR-34
+      goals:
+        - G1
+  - kind: feature
+    id: validation.change.check
+    op: upsert
+    base: 56818d46f761
+    data:
+      id: validation.change.check
+      name: Check changes
+      bounded_context: validation
+      entity: change
+      action: check
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Checks of changes: the planned model must be as valid as the current one, a proposal must still fit the entry it changes, and two changes must not propose different versions of one entry.'
+      source_file: change/check.ts
+      objects:
+        - id: change
+          access: read
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: business_object
+          access: read
+      actors:
+        - product_owner
+        - ai_agent
+        - ci
+      requirements:
+        - id: R1
+          text: The planned model is validated with the model and design checks; an issue that the change brings is reported on the change with its entry and field
+          priority: must
+        - id: R2
+          text: 'change_stale: the base of a proposed entry differs from the fingerprint of the current entry (the entry was edited after the proposal)'
+          priority: must
+        - id: R3
+          text: 'change_conflict: two draft or approved changes propose the same entry'
+          priority: must
+        - id: R4
+          text: 'change_unknown_entry: an upsert with a base or a delete names an entry that does not exist'
+          priority: must
+        - id: R5
+          text: 'Severity follows the lifecycle of the change, like entries: a draft change gets at most warnings'
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R5
+          text: A draft change that adds a call to a missing feature gets unknown_feature on the change as a warning; approved, as an error
+          verify: pnpm --filter @pc/core test changes
+        - id: A2
+          covers:
+            - R2
+          text: Editing a feature after a change proposed it reports change_stale
+          verify: pnpm --filter @pc/core test changes
+        - id: A3
+          covers:
+            - R3
+            - R4
+          text: Two changes of one feature report change_conflict; a delete of a missing entry reports change_unknown_entry
+          verify: pnpm --filter @pc/core test changes
+      tickets:
+        - PRODUCTCREATOR-44
+      i18n:
+        ru:
+          name: Проверка изменений
+          description: 'Проверки изменений: планируемая модель должна быть так же корректна, как текущая, предложение должно соответствовать записи, которую меняет, а два изменения не должны предлагать разные версии одной записи.'
+          requirements:
+            R1:
+              text: Планируемая модель проверяется проверками модели и проектирования; замечание, которое вносит изменение, показывается на изменении с его записью и полем
+            R2:
+              text: 'change_stale: base предлагаемой записи не совпадает с отпечатком текущей записи (запись правили после предложения)'
+            R3:
+              text: 'change_conflict: два изменения draft или approved предлагают одну и ту же запись'
+            R4:
+              text: 'change_unknown_entry: upsert с base или delete называет несуществующую запись'
+            R5:
+              text: 'Уровень следует статусу изменения, как у записей: черновик изменения получает не больше предупреждений'
+          acceptance:
+            A1:
+              text: Черновик изменения, добавляющий вызов несуществующей фичи, получает unknown_feature на изменении как предупреждение; согласованный — как ошибку
+            A2:
+              text: Правка фичи после предложения её изменения даёт change_stale
+            A3:
+              text: Два изменения одной фичи дают change_conflict; удаление несуществующей записи даёт change_unknown_entry
+          _source:
+            name: 01a78dc3
+            description: 6b4aa00c
+            requirements:
+              R1:
+                text: f15943c2
+              R2:
+                text: 8b694f86
+              R3:
+                text: 455661a4
+              R4:
+                text: 637bc445
+              R5:
+                text: 975b4cf4
+            acceptance:
+              A1:
+                text: 28959b53
+              A2:
+                text: 0141468e
+              A3:
+                text: 132000c9
+      code_refs:
+        - component: core
+          file: validation/model.ts
+          role: validateModel
+      goals:
+        - G1
+  - kind: feature
+    id: validation.catalog.lint
+    op: upsert
+    base: adc05211d984
+    data:
+      id: validation.catalog.lint
+      name: Lint the catalog from a terminal and CI
+      bounded_context: validation
+      entity: catalog
+      action: lint
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: '`product-creator lint` validates the catalogs of a project; exit code 1 on errors. CI runs it on this repo.'
+      source_file: main/cli.ts
+      calls:
+        - validation.model.validate
+      actors:
+        - ci
+        - developer
+      requirements:
+        - id: R1
+          text: Exit code is 1 when there are errors
+        - id: R2
+          text: '--json prints the issues for tools'
+        - id: R3
+          text: CI fails when this repo's catalog has errors
+      acceptance:
+        - id: A1
+          covers:
+            - R3
+          text: pnpm catalog:lint is a CI step
+          verify: pnpm catalog:lint
+        - id: A2
+          covers:
+            - R1
+            - R2
+          text: lint exits with 1 on errors and --json prints the counts and issues
+          verify: pnpm --filter desktop test cli
+      tickets:
+        - PRODUCTCREATOR-29
+        - PRODUCTCREATOR-33
+      goals:
+        - G1
+  - kind: feature
+    id: validation.plan.check
+    op: upsert
+    base: a06e92926088
+    data:
+      id: validation.plan.check
+      name: Check a plan before writing
+      bounded_context: validation
+      entity: plan
+      action: check
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Applies proposed upserts and deletes to a copy of the model and reports only the errors the plan introduces.
+      source_file: validation/plan.ts
+      calls:
+        - validation.model.validate
+      actors:
+        - ai_agent
+      requirements:
+        - id: R1
+          text: Nothing is written
+        - id: R2
+          text: Only errors introduced by the plan make ok false; existing problems are reported separately
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          given: a plan with a workflow step that does not exist
+          when: validate_plan runs
+          then: ok is false, introduced has unknown_feature, no file changed
+          verify: pnpm --filter @pc/mcp test
+      decisions:
+        - id: D1
+          decision: Plan checks apply changes to a copy of the snapshot
+          reason: One validation for real and planned state; no second implementation
+          date: '2026-11-20'
+      tickets:
+        - PRODUCTCREATOR-29
+      code_refs:
+        - component: core
+          file: http/routes/validate-plan/route.ts
+          role: API
+      goals:
+        - G1
+        - G4
+  - kind: feature
+    id: validation.save.guard
+    op: upsert
+    base: 6f6fe7d7f190
+    data:
+      id: validation.save.guard
+      name: Reject saves that break the model
+      bounded_context: validation
+      entity: save
+      action: guard
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Every save (UI, MCP) is checked before and after the change; it is rejected only if it adds an error.
+      source_file: validation/guard.ts
+      calls:
+        - validation.plan.check
+      requirements:
+        - id: R1
+          text: A catalog that already has problems stays editable
+        - id: R2
+          text: The rejection lists the introduced issues
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: Writes that add errors are rejected, consistent ones accepted, existing problems stay editable
+          verify: pnpm --filter @pc/core test features
+      tickets:
+        - PRODUCTCREATOR-29
+      goals:
+        - G1
+        - G4
+  - kind: feature
+    id: validation.duplicates.find
+    op: upsert
+    base: cf803136ca0b
+    data:
+      id: validation.duplicates.find
+      name: Find duplicates before creating
+      bounded_context: validation
+      entity: duplicates
+      action: find
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Finds entries with the same or a similar name or id.
+      source_file: validation/plan.ts
+      actors:
+        - ai_agent
+      requirements:
+        - id: R1
+          text: Similar names and ids are found across components
+      tickets:
+        - PRODUCTCREATOR-29
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: find_duplicates finds the same entity.action and similar names, also in other components
+          verify: pnpm --filter @pc/core test validation
+      goals:
+        - G1
+  - kind: feature
+    id: catalog.problems.show
+    op: upsert
+    base: 7a7fb520bbfa
+    data:
+      id: catalog.problems.show
+      name: Show the problems of the catalog
+      bounded_context: catalog
+      entity: problems
+      action: show
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: The Problems page lists validation errors and warnings with links to the entries.
+      source_file: renderer/src/pages/problems.tsx
+      calls:
+        - validation.model.validate
+      objects:
+        - id: validation_issue
+          access: read
+      actors:
+        - product_owner
+      requirements:
+        - id: R1
+          text: Every issue shows its level, the entry (link) and the field; a design check shows its level in strict mode
+        - id: R2
+          text: Issues can be filtered by level (errors, warnings, info) and to design checks only
+      tickets:
+        - PRODUCTCREATOR-29
+        - PRODUCTCREATOR-34
+      screens:
+        - id: S1
+          title: Problems of the catalog
+          path: /problems
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: /api/validation returns each issue with entry, field, level, check and intended level, and the counts
+          verify: pnpm --filter @pc/core test features
+        - id: A2
+          covers:
+            - R2
+          text: The Problems page has a level filter and a design-checks-only switch (screenshot catalog.problems.show S1)
+          verify: pnpm catalog:spec
+      i18n:
+        ru:
+          name: Проблемы каталога
+          description: Страница «Проблемы» показывает ошибки и предупреждения проверки со ссылками на записи.
+          requirements:
+            R1:
+              text: У каждой проблемы видны уровень, запись (ссылка) и поле; у проверки проектирования — её уровень в strict-режиме
+            R2:
+              text: Проблемы фильтруются по уровню (ошибки, предупреждения, подсказки) и отдельно по проверкам проектирования
+          acceptance:
+            A1:
+              text: /api/validation возвращает каждую проблему с записью, полем, уровнем, проверкой и уровнем в strict, а также счётчики
+            A2:
+              text: На странице «Проблемы» есть фильтр уровня и переключатель «только проверки проектирования» (скриншот catalog.problems.show S1)
+          screens:
+            S1:
+              title: Проблемы каталога
+          _source:
+            name: 58670c57
+            description: 43658d59
+            requirements:
+              R1:
+                text: fa3e39f9
+              R2:
+                text: 91c0c9ba
+            acceptance:
+              A1:
+                text: 9a256c63
+              A2:
+                text: c7b7b225
+            screens:
+              S1:
+                title: 9d1d5618
+      goals:
+        - G1
+  - kind: feature
+    id: catalog.unlinked.show
+    op: upsert
+    base: 643a6d8079f3
+    data:
+      id: catalog.unlinked.show
+      name: Show unlinked features
+      bounded_context: catalog
+      entity: unlinked
+      action: show
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Mode Unlinked: features that nothing links to the rest of the product and entities that are written but never read, as a list with the reason and a link to fix it, instead of nodes floating on the canvas.'
+      source_file: renderer/src/pages/graph.tsx
+      calls:
+        - catalog.diagram.build
+      objects:
+        - id: feature
+          access: read
+        - id: business_object
+          access: read
+        - id: validation_issue
+          access: read
+      actors:
+        - product_owner
+        - developer
+        - ai_agent
+      requirements:
+        - id: R1
+          text: The list shows every feature with feature_unlinked and every entity with object_never_read or object_never_written, with the message of the check
+          priority: must
+        - id: R2
+          text: An item opens its entry for editing
+          priority: must
+        - id: R3
+          text: Unlinked features are not drawn as free nodes in the other modes; those modes say how many are left out and link to this list
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: An isolated feature appears with its reason; a click opens it
+          verify: 'PC_SMOKE_TEST=1 PC_SMOKE_ROUTE="/graph?mode=unlinked" PC_SMOKE_SCREENSHOT=<png> (development.rst): an isolated feature is listed with its reason and opens on click'
+        - id: A2
+          covers:
+            - R3
+          text: The other modes do not draw it and show the count with a link to this mode
+          verify: 'PC_SMOKE_TEST=1 PC_SMOKE_ROUTE="/graph?mode=events" PC_SMOKE_SCREENSHOT=<png> (development.rst): the other modes show the count of left-out features with a link to Unlinked'
+      tickets:
+        - PRODUCTCREATOR-51
+      i18n:
+        ru:
+          name: Несвязанные фичи
+          description: 'Режим «Несвязанные»: фичи, которые ничто не связывает с продуктом, и сущности, которые пишут, но не читают, — списком с причиной и ссылкой на исправление, а не узлами, висящими на полотне.'
+          requirements:
+            R1:
+              text: Список показывает каждую фичу с feature_unlinked и каждую сущность с object_never_read или object_never_written с сообщением проверки
+            R2:
+              text: Элемент открывает свою запись для правки
+            R3:
+              text: Несвязанные фичи не рисуются свободными узлами в других режимах; эти режимы показывают, сколько их пропущено, и ссылаются на этот список
+          acceptance:
+            A1:
+              text: Изолированная фича появляется с причиной; клик её открывает
+            A2:
+              text: Другие режимы её не рисуют и показывают счётчик со ссылкой на этот режим
+          _source:
+            name: '01948744'
+            description: 01d4eaf6
+            requirements:
+              R1:
+                text: e7af72a3
+              R2:
+                text: f5a83781
+              R3:
+                text: f6004047
+            acceptance:
+              A1:
+                text: 6fd1de44
+              A2:
+                text: 48a882db
+      goals:
+        - G1
+  - kind: feature
+    id: mcp.plan.check
+    op: upsert
+    base: 88e5e7f9ebcb
+    data:
+      id: mcp.plan.check
+      name: Check plans through MCP
+      bounded_context: mcp
+      entity: plan
+      action: check
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: validate_catalog, validate_plan, impact_of_change, find_duplicates for agents.
+      source_file: tools.ts
+      calls:
+        - validation.model.validate
+        - validation.plan.check
+        - validation.change.impact
+        - validation.duplicates.find
+      actors:
+        - ai_agent
+      requirements:
+        - id: R1
+          text: An agent checks a whole plan in one call before writing code
+      tickets:
+        - PRODUCTCREATOR-29
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          given: a plan of several changes
+          when: validate_plan runs
+          then: it returns ok and the errors the whole plan would add; nothing is written
+          verify: pnpm --filter @pc/mcp test server
+      goals:
+        - G1
+  - kind: feature
+    id: spec.change.render
+    op: upsert
+    base: e4a0252aef63
+    data:
+      id: spec.change.render
+      name: Changes in the spec
+      bounded_context: spec
+      entity: change
+      action: render
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'The spec shows the current state and the planned changes: people see what each change adds, changes and removes per entry; agents get the proposed entries.'
+      source_file: spec/human.ts
+      objects:
+        - id: change
+          access: read
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: business_object
+          access: read
+      actors:
+        - client
+        - product_owner
+        - ai_agent
+      requirements:
+        - id: R1
+          text: 'The human spec has a section Changes: per draft or approved change its name, status, tickets and, per entry, the added, changed and removed items (requirements, acceptance, fields, stages, events) and changed texts'
+          priority: must
+        - id: R2
+          text: An entry with a pending change says so next to it, with a link to the change
+          priority: must
+        - id: R3
+          text: The agent bundle has changes/<id>.json with the change, the current and the proposed version of each entry and the issues of the change
+          priority: must
+        - id: R4
+          text: Implemented changes are not shown as pending
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: The ru spec shows the change of PRODUCTCREATOR-47 with the events it adds to features; those features link to it
+          verify: pnpm --filter @pc/core test changes
+        - id: A2
+          covers:
+            - R3
+            - R4
+          text: The agent bundle has changes/<id>.json with current and proposed versions; an implemented change is not in Changes
+          verify: pnpm --filter @pc/core test changes
+      tickets:
+        - PRODUCTCREATOR-44
+      i18n:
+        ru:
+          name: Изменения в ТЗ
+          description: 'ТЗ показывает текущее состояние и запланированные изменения: людям — что каждое изменение добавляет, меняет и удаляет в каждой записи; агентам — предлагаемые записи.'
+          requirements:
+            R1:
+              text: 'В ТЗ для людей есть раздел «Изменения»: для каждого изменения draft или approved — имя, статус, задачи и по каждой записи добавленные, изменённые и удалённые пункты (требования, приёмка, поля, этапы, события) и изменённые тексты'
+            R2:
+              text: У записи с ожидающим изменением рядом указано это изменение со ссылкой
+            R3:
+              text: В пакете для агентов есть changes/<id>.json с изменением, текущей и предлагаемой версией каждой записи и замечаниями изменения
+            R4:
+              text: Реализованные изменения не показываются как ожидающие
+          acceptance:
+            A1:
+              text: ru ТЗ показывает изменение PRODUCTCREATOR-47 с событиями, которые оно добавляет фичам; эти фичи ссылаются на него
+            A2:
+              text: В пакете для агентов есть changes/<id>.json с текущей и предлагаемой версией; реализованного изменения в разделе нет
+          _source:
+            name: 5954b118
+            description: '469208e1'
+            requirements:
+              R1:
+                text: 4ca0d9d6
+              R2:
+                text: 88f1f1e3
+              R3:
+                text: 3ab5dcb2
+              R4:
+                text: b65159c4
+            acceptance:
+              A1:
+                text: 36063bfe
+              A2:
+                text: 61b6808d
+      code_refs:
+        - component: core
+          file: change/diff.ts
+          role: difference of an entry
+        - component: core
+          file: spec/build.ts
+          role: pending changes
+        - component: core
+          file: spec/agent.ts
+          role: changes/<id>.json
+      goals:
+        - G2
+  - kind: feature
+    id: spec.diagram.render
+    op: upsert
+    base: c6f6029b5069
+    data:
+      id: spec.diagram.render
+      name: Diagrams in the spec
+      bounded_context: spec
+      entity: diagram
+      action: render
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'The spec carries the diagrams: the human spec in every language gets the events-and-streams diagram of the product and one per stream, and the data diagram; the agent bundle gets the graph data of these modes.'
+      source_file: spec/mermaid.ts
+      calls:
+        - catalog.diagram.build
+      objects:
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: project
+          access: read
+        - id: business_object
+          access: read
+      actors:
+        - client
+        - product_owner
+        - ai_agent
+      requirements:
+        - id: R1
+          text: The human spec has a diagram of events and streams of the product, one diagram per stream in its section and a data diagram in the objects section
+          priority: must
+        - id: R2
+          text: Diagram labels are in the language of the spec (names of entries translated, ids kept)
+          priority: must
+        - id: R3
+          text: The agent bundle has the nodes and edges of the event and data modes (ids, kinds, events, access), without layout
+          priority: must
+        - id: R4
+          text: The diagrams are generated from the model; generating twice gives the same output
+          priority: must
+        - id: R5
+          text: The Doc page shows the diagrams of the spec
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: The ru spec of this repo shows the error stream diagram with Russian names
+          verify: pnpm --filter @pc/core test diagram
+        - id: A2
+          covers:
+            - R3
+          text: The agent bundle has graph data that lists app.error.report → app.error.reported → glitchtip
+          verify: pnpm --filter @pc/core test diagram
+        - id: A3
+          covers:
+            - R4
+          text: Two generations give byte-identical files
+          verify: pnpm --filter @pc/core test diagram
+        - id: A4
+          covers:
+            - R5
+          text: The Doc page renders the diagrams
+          verify: 'PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/doc (development.rst): the Doc page draws the ```mermaid blocks as SVG'
+      tickets:
+        - PRODUCTCREATOR-51
+      i18n:
+        ru:
+          name: Схемы в ТЗ
+          description: 'ТЗ содержит схемы: ТЗ для людей на каждом языке получает схему событий и потоков продукта, по схеме на каждый поток и схему данных; пакет для агентов — данные графа этих режимов.'
+          requirements:
+            R1:
+              text: В ТЗ для людей есть схема событий и потоков продукта, по схеме на поток в его разделе и схема данных в разделе объектов
+            R2:
+              text: Подписи схем на языке ТЗ (имена записей переведены, id сохраняются)
+            R3:
+              text: В пакете для агентов есть узлы и связи режимов событий и данных (id, виды, события, доступ), без раскладки
+            R4:
+              text: Схемы строятся из модели; две генерации дают одинаковый результат
+            R5:
+              text: Страница Doc показывает схемы ТЗ
+          acceptance:
+            A1:
+              text: ru ТЗ этого репозитория показывает схему потока ошибок с русскими именами
+            A2:
+              text: В пакете для агентов есть данные графа с app.error.report → app.error.reported → glitchtip
+            A3:
+              text: Две генерации дают побайтно одинаковые файлы
+            A4:
+              text: Страница Doc отображает схемы
+          _source:
+            name: ad0713c9
+            description: e2ac7fd5
+            requirements:
+              R1:
+                text: 51d195df
+              R2:
+                text: 6f2847ff
+              R3:
+                text: 6259c630
+              R4:
+                text: e26a273a
+              R5:
+                text: 7f6f3c04
+            acceptance:
+              A1:
+                text: d74b5602
+              A2:
+                text: a50f6ce8
+              A3:
+                text: 5fd3d406
+              A4:
+                text: 277cb5b6
+            open_questions:
+              Q1:
+                question: f0de7138
+            decisions:
+              D1:
+                decision: 720db667
+                reason: 8b5cdee8
+          decisions:
+            D1:
+              decision: Схемы — блоки Mermaid внутри Markdown-ТЗ
+              reason: 'Текст в ТЗ: рисуется GitHub и страницей Doc, читается агентами, построчные изменения в git, без движка раскладки в Node'
+      decisions:
+        - id: D1
+          decision: Diagrams are Mermaid blocks inside the Markdown spec
+          reason: 'Text in the spec: drawn by GitHub and the Doc page, readable by agents, line diffs in git, no layout engine in Node'
+          date: '2026-11-29'
+          status: accepted
+      code_refs:
+        - component: core
+          file: spec/build.ts
+          role: diagrams of the spec
+        - component: core
+          file: spec/human.ts
+          role: human spec
+        - component: core
+          file: spec/agent.ts
+          role: agent bundle
+        - component: desktop
+          file: renderer/src/components/MermaidDiagram.tsx
+          role: Doc page
+      goals:
+        - G2
+  - kind: feature
+    id: catalog.diagram.build
+    op: upsert
+    base: b16c2620c787
+    data:
+      id: catalog.diagram.build
+      name: Build the diagram data of a mode
+      bounded_context: catalog
+      entity: diagram
+      action: build
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Builds the nodes and edges of a diagram mode from the model: events and streams, data through objects, calls and workflows. One builder for the app, the spec and the agent bundle.'
+      source_file: diagram/build.ts
+      objects:
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: project
+          access: read
+        - id: business_object
+          access: read
+        - id: validation_issue
+          access: read
+      actors:
+        - ai_agent
+        - developer
+      requirements:
+        - id: R1
+          text: For a mode and filters (context, component, lifecycle, focus entry) it returns nodes and edges with ids, kinds, labels (events, access) and the issues of each node
+          priority: must
+        - id: R2
+          text: 'Events: emitters and consumers of an event among features, workflows, systems, services and stream stages, including dangling ends'
+          priority: must
+        - id: R3
+          text: 'Data: feature → entity edges for write, entity → feature for read; values folded into their entity; hub objects above a threshold folded with a count'
+          priority: must
+        - id: R4
+          text: Unlinked features and unread entities are returned apart, with the message of their check, not as nodes
+          priority: must
+        - id: R5
+          text: The same model gives the same output (stable order)
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R5
+          text: Building a mode twice gives equal output; filters and focus reduce the nodes
+          verify: pnpm --filter @pc/core test diagram
+        - id: A2
+          covers:
+            - R2
+          text: The events mode of this repo has app.error.report → app.error.reported → glitchtip and desktop → app.error.raised
+          verify: pnpm --filter @pc/core test diagram
+        - id: A3
+          covers:
+            - R3
+          text: The data mode has app.settings.edit → mcp_settings → mcp.server.serve; feature is folded
+          verify: pnpm --filter @pc/core test diagram
+        - id: A4
+          covers:
+            - R4
+          text: An isolated feature is in the unlinked part, not among the nodes
+          verify: pnpm --filter @pc/core test diagram
+      tickets:
+        - PRODUCTCREATOR-51
+      i18n:
+        ru:
+          name: Построение данных схемы
+          description: 'Строит узлы и связи режима схемы из модели: события и потоки, данные через объекты, вызовы и workflow. Один построитель для приложения, ТЗ и пакета для агентов.'
+          requirements:
+            R1:
+              text: Для режима и фильтров (контекст, компонент, статус, запись в фокусе) возвращает узлы и связи с id, видами, подписями (события, доступ) и замечаниями каждого узла
+            R2:
+              text: 'События: отправители и получатели события среди фич, workflow, систем, сервисов и этапов потоков, включая висящие концы'
+            R3:
+              text: 'Данные: связи фича → сущность для записи, сущность → фича для чтения; значения свёрнуты в свою сущность; объекты-хабы выше порога свёрнуты со счётчиком'
+            R4:
+              text: Несвязанные фичи и непрочитанные сущности возвращаются отдельно, с сообщением своей проверки, а не узлами
+            R5:
+              text: Одна и та же модель даёт одинаковый результат (стабильный порядок)
+          acceptance:
+            A1:
+              text: Двойное построение даёт одинаковый результат; фильтры и фокус уменьшают число узлов
+            A2:
+              text: Режим событий этого репозитория содержит app.error.report → app.error.reported → glitchtip и desktop → app.error.raised
+            A3:
+              text: Режим данных содержит app.settings.edit → mcp_settings → mcp.server.serve; feature свёрнут
+            A4:
+              text: Изолированная фича находится в несвязанной части, а не среди узлов
+          _source:
+            name: 3d747a00
+            description: 22e4e5c0
+            requirements:
+              R1:
+                text: 937d0ad9
+              R2:
+                text: a9a9633c
+              R3:
+                text: 01b8be4a
+              R4:
+                text: cc69f24a
+              R5:
+                text: 8e7bf66a
+            acceptance:
+              A1:
+                text: 84f2026f
+              A2:
+                text: 2156be5a
+              A3:
+                text: e3188404
+              A4:
+                text: 1f3e1c2f
+      code_refs:
+        - component: core
+          file: http/routes/diagram/route.ts
+          role: GET /api/diagram
+      goals:
+        - G2
+  - kind: feature
+    id: catalog.diagram.show
+    op: upsert
+    base: 76105911fc13
+    data:
+      id: catalog.diagram.show
+      name: Show the catalog diagram in modes
+      bounded_context: catalog
+      entity: diagram
+      action: show
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'One diagram page with modes, each answering one question: events and streams, data through objects, calls and workflows, unlinked features. Shared interactions for every mode.'
+      source_file: renderer/src/pages/graph.tsx
+      calls:
+        - catalog.flow.show
+        - catalog.dataflow.show
+        - catalog.graph.show
+        - catalog.unlinked.show
+      objects:
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: project
+          access: read
+        - id: business_object
+          access: read
+        - id: validation_issue
+          access: read
+      actors:
+        - product_owner
+        - developer
+        - ai_agent
+      requirements:
+        - id: R1
+          text: The page has the modes Events and streams, Data, Calls and workflows and Unlinked; the mode is part of the URL
+          priority: must
+        - id: R2
+          text: A click on a node opens its entry (feature, object, workflow, stream, system, service)
+          priority: must
+        - id: R3
+          text: Focus on one entry shows it with its direct neighbours; the rest is hidden
+          priority: must
+        - id: R4
+          text: 'Filters: bounded context, component, lifecycle (drafts shown as drafts, removed hidden)'
+          priority: must
+        - id: R5
+          text: Every mode has a legend of its node and edge styles
+          priority: must
+        - id: R6
+          text: An entry with problems (validation issues) is marked on the diagram and the mark lists them
+          priority: should
+        - id: R7
+          text: The diagram exports to SVG and PNG
+          priority: should
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: Each mode opens from its URL and shows its own content
+          verify: 'PC_SMOKE_TEST=1 PC_SMOKE_ROUTE="/graph?mode=events" PC_SMOKE_SCREENSHOT=<png> (development.rst): mode tabs; /graph?mode=data|calls|unlinked open their mode'
+        - id: A2
+          covers:
+            - R2
+            - R3
+          text: A click opens the entry; focus shows only the entry and its neighbours
+          verify: 'PC_SMOKE_TEST=1 PC_SMOKE_ROUTE="/graph?mode=events&focus=system:glitchtip" PC_SMOKE_SCREENSHOT=<png> (development.rst): only GlitchTip and its neighbours remain'
+        - id: A3
+          covers:
+            - R4
+            - R5
+          text: Filters change what is shown; the legend matches the styles used
+          verify: 'PC_SMOKE_TEST=1 PC_SMOKE_ROUTE="/graph?mode=events" PC_SMOKE_SCREENSHOT=<png> (development.rst): legend matches the drawn styles; filters change the nodes'
+        - id: A4
+          covers:
+            - R6
+          text: A feature with a design issue is marked and the mark names the issue
+          verify: 'PC_SMOKE_TEST=1 PC_SMOKE_ROUTE="/graph?mode=events" PC_SMOKE_SCREENSHOT=<png> (development.rst): a node with issues has a red border and hover lists them'
+        - id: A5
+          covers:
+            - R7
+          text: Exported SVG and PNG show the current view
+          verify: 'PC_SMOKE_TEST=1 PC_SMOKE_ROUTE="/graph?mode=events" PC_SMOKE_SCREENSHOT=<png> (development.rst): Export PNG / SVG download the view'
+      tickets:
+        - PRODUCTCREATOR-51
+      i18n:
+        ru:
+          name: Схема каталога в режимах
+          description: 'Одна страница схемы с режимами, каждый отвечает на свой вопрос: события и потоки, данные через объекты, вызовы и workflow, несвязанные фичи. Общие действия во всех режимах.'
+          requirements:
+            R1:
+              text: На странице есть режимы «События и потоки», «Данные», «Вызовы и workflow» и «Несвязанные»; режим — часть URL
+            R2:
+              text: Клик по узлу открывает его запись (фичу, объект, workflow, поток, систему, сервис)
+            R3:
+              text: Фокус на записи показывает её и прямых соседей; остальное скрыто
+            R4:
+              text: 'Фильтры: контекст, компонент, статус (черновики показаны как черновики, удалённые скрыты)'
+            R5:
+              text: У каждого режима есть легенда стилей узлов и связей
+            R6:
+              text: Запись с проблемами (замечаниями проверки) помечена на схеме, отметка их перечисляет
+            R7:
+              text: Схема экспортируется в SVG и PNG
+          acceptance:
+            A1:
+              text: Каждый режим открывается по своему URL и показывает своё содержимое
+            A2:
+              text: Клик открывает запись; фокус показывает только запись и её соседей
+            A3:
+              text: Фильтры меняют показанное; легенда соответствует используемым стилям
+            A4:
+              text: Фича с замечанием помечена, отметка называет замечание
+            A5:
+              text: SVG и PNG показывают текущий вид
+          _source:
+            name: f3700e6b
+            description: 92f9f556
+            requirements:
+              R1:
+                text: 5beebd25
+              R2:
+                text: 066242f0
+              R3:
+                text: 76388d92
+              R4:
+                text: 9012e8e7
+              R5:
+                text: 8d808cee
+              R6:
+                text: c46abeed
+              R7:
+                text: 40a87cef
+            acceptance:
+              A1:
+                text: 42f1befa
+              A2:
+                text: bbfbea2b
+              A3:
+                text: 37c9f9ff
+              A4:
+                text: 317da110
+              A5:
+                text: 22e9b31e
+      decisions:
+        - id: D1
+          decision: Settings of the diagram (mode, filters, focus, zoom) are saved by the screen state of PRODUCTCREATOR-50
+          reason: One place for screen state of all pages
+          date: '2026-11-29'
+          status: accepted
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/business-objects.tsx
+          role: open an object by ?id=
+      goals:
+        - G2
+  - kind: feature
+    id: catalog.flow.show
+    op: upsert
+    base: 10b127a52efc
+    data:
+      id: catalog.flow.show
+      name: Show events and streams
+      bounded_context: catalog
+      entity: flow
+      action: show
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Mode Events and streams: who starts work and what follows. Emitters and consumers of every event: features, workflows, external systems and services (runtime events); streams as lanes of their stages.'
+      source_file: renderer/src/pages/graph.tsx
+      calls:
+        - catalog.diagram.build
+      objects:
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: project
+          access: read
+        - id: business_object
+          access: read
+      actors:
+        - product_owner
+        - developer
+        - ai_agent
+      requirements:
+        - id: R1
+          text: 'Nodes: features, workflows, external systems and services that emit runtime events, each with its own style'
+          priority: must
+        - id: R2
+          text: An edge goes from an emitter to a consumer of an event and is labelled with the event
+          priority: must
+        - id: R3
+          text: A stream is drawn as lanes of its stages in order; a stage holds its features, workflows and performers, its entry and exit events are visible
+          priority: must
+        - id: R4
+          text: An event nobody emits or nobody consumes is drawn as a dangling edge in the problem style
+          priority: must
+        - id: R5
+          text: Choosing a stream shows only that stream with its stages
+          priority: should
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: The error stream of this repo shows desktop → app.error.raised → app.error.report → app.error.reported → GlitchTip
+          verify: 'PC_SMOKE_TEST=1 PC_SMOKE_ROUTE="/graph?mode=events" PC_SMOKE_SCREENSHOT=<png> (development.rst): desktop → app.error.raised → ST1, app.error.report → app.error.reported → GlitchTip'
+        - id: A2
+          covers:
+            - R3
+            - R5
+          text: Choosing app.error_lifecycle shows its five stages in order with their work and events
+          verify: 'PC_SMOKE_TEST=1 PC_SMOKE_ROUTE="/graph?mode=events&stream=app.error_lifecycle" PC_SMOKE_SCREENSHOT=<png> (development.rst): the five stages of the stream in order with their work'
+        - id: A3
+          covers:
+            - R4
+          text: A consumed event without an emitter is drawn dangling and marked
+          verify: 'PC_SMOKE_TEST=1 PC_SMOKE_ROUTE="/graph?mode=events" PC_SMOKE_SCREENSHOT=<png> (development.rst): a consumed event without emitter ends in a flag with a red border'
+      tickets:
+        - PRODUCTCREATOR-51
+      i18n:
+        ru:
+          name: События и потоки
+          description: 'Режим «События и потоки»: кто запускает работу и что идёт дальше. Отправители и получатели каждого события: фичи, workflow, внешние системы и сервисы (события процесса); потоки — дорожки их этапов.'
+          requirements:
+            R1:
+              text: 'Узлы: фичи, workflow, внешние системы и сервисы, отправляющие события процесса, каждый своим стилем'
+            R2:
+              text: Связь идёт от отправителя к получателю события и подписана событием
+            R3:
+              text: Поток нарисован дорожками этапов по порядку; этап содержит свои фичи, workflow и исполнителей, видны события входа и выхода
+            R4:
+              text: Событие, которое никто не отправляет или не получает, нарисовано висящей связью в стиле проблемы
+            R5:
+              text: Выбор потока показывает только его с этапами
+          acceptance:
+            A1:
+              text: Поток ошибок этого репозитория показывает desktop → app.error.raised → app.error.report → app.error.reported → GlitchTip
+            A2:
+              text: Выбор app.error_lifecycle показывает пять этапов по порядку с их работой и событиями
+            A3:
+              text: Потребляемое событие без отправителя нарисовано висящим и помечено
+          _source:
+            name: 83107c1b
+            description: edd0f5bc
+            requirements:
+              R1:
+                text: 232b1f8a
+              R2:
+                text: 120685ad
+              R3:
+                text: fda0a560
+              R4:
+                text: ed931364
+              R5:
+                text: 6e55813e
+            acceptance:
+              A1:
+                text: cd1b977b
+              A2:
+                text: '55966433'
+              A3:
+                text: 25de1ee8
+      goals:
+        - G2
+  - kind: feature
+    id: catalog.dataflow.show
+    op: upsert
+    base: bfc4a481cdaf
+    data:
+      id: catalog.dataflow.show
+      name: Show data through objects
+      bounded_context: catalog
+      entity: dataflow
+      action: show
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Mode Data: which features write an object and which read it, feature → object → feature. Hub objects used by many features are collapsed so that the picture stays readable.'
+      source_file: renderer/src/pages/graph.tsx
+      calls:
+        - catalog.diagram.build
+      objects:
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: project
+          access: read
+        - id: business_object
+          access: read
+      actors:
+        - product_owner
+        - developer
+        - ai_agent
+      requirements:
+        - id: R1
+          text: 'Nodes: features and entities; a write edge goes from a feature to an object, a read edge from an object to a feature, in two styles'
+          priority: must
+        - id: R2
+          text: Value objects are shown inside the entity that holds them, not as nodes
+          priority: must
+        - id: R3
+          text: An object used by more features than a threshold is collapsed to one node with a count; a click expands it
+          priority: must
+        - id: R4
+          text: An entity written and never read, or read and never written, is marked
+          priority: must
+        - id: R5
+          text: Choosing an object shows its writers and readers only
+          priority: should
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: mcp_settings shows app.settings.edit writing it and mcp.server.serve, mcp.relay.connect reading it
+          verify: 'PC_SMOKE_TEST=1 PC_SMOKE_ROUTE="/graph?mode=data" PC_SMOKE_SCREENSHOT=<png> (development.rst): app.settings.edit → MCP settings → mcp.server.serve, mcp.relay.connect'
+        - id: A2
+          covers:
+            - R3
+            - R5
+          text: feature is collapsed by default; expanding it or choosing it shows all its writers and readers
+          verify: 'PC_SMOKE_TEST=1 PC_SMOKE_ROUTE="/graph?mode=data" PC_SMOKE_SCREENSHOT=<png> (development.rst): Feature (n) is folded; a click expands it'
+        - id: A3
+          covers:
+            - R4
+          text: An object with object_never_read or object_never_written is marked
+          verify: 'PC_SMOKE_TEST=1 PC_SMOKE_ROUTE="/graph?mode=data" PC_SMOKE_SCREENSHOT=<png> (development.rst): objects with object_never_read/written have a red border'
+      tickets:
+        - PRODUCTCREATOR-51
+      i18n:
+        ru:
+          name: Данные через объекты
+          description: 'Режим «Данные»: какие фичи пишут объект и какие читают, фича → объект → фича. Объекты-хабы, которые использует много фич, свёрнуты, чтобы картинка оставалась читаемой.'
+          requirements:
+            R1:
+              text: 'Узлы: фичи и сущности; связь записи идёт от фичи к объекту, чтения — от объекта к фиче, двумя стилями'
+            R2:
+              text: Значения показаны внутри сущности, которая их содержит, а не отдельными узлами
+            R3:
+              text: Объект, который использует больше фич, чем порог, свёрнут в один узел со счётчиком; клик его разворачивает
+            R4:
+              text: Сущность, которую пишут и не читают или читают и не пишут, помечена
+            R5:
+              text: Выбор объекта показывает только его писателей и читателей
+          acceptance:
+            A1:
+              text: mcp_settings показывает, что его пишет app.settings.edit, а читают mcp.server.serve и mcp.relay.connect
+            A2:
+              text: feature по умолчанию свёрнут; разворот или выбор показывает всех его писателей и читателей
+            A3:
+              text: Объект с object_never_read или object_never_written помечен
+          _source:
+            name: 7af7a9be
+            description: 8c8d1b0b
+            requirements:
+              R1:
+                text: 9bdfe2b9
+              R2:
+                text: af3cad2d
+              R3:
+                text: 63168a99
+              R4:
+                text: 09ba9909
+              R5:
+                text: 52a68ecb
+            acceptance:
+              A1:
+                text: 2597cd56
+              A2:
+                text: 4d2c6a83
+              A3:
+                text: a8d6f661
+      decisions:
+        - id: D1
+          decision: This mode shows data flow between features; the class diagram of objects (fields, relations, cardinality) is PRODUCTCREATOR-49
+          reason: 'Two different questions: who changes the data, and how the data is structured'
+          date: '2026-11-29'
+          status: accepted
+      goals:
+        - G2
+  - kind: feature
+    id: catalog.graph.show
+    op: upsert
+    base: ab3669cdfd03
+    data:
+      id: catalog.graph.show
+      name: Show calls and workflows
+      bounded_context: catalog
+      entity: graph
+      action: show
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Mode Calls and workflows of the catalog diagram: calls between features and consecutive workflow steps, coloured by lifecycle. Events are the mode Events and streams.'
+      source_file: renderer/src/pages/graph.tsx
+      objects:
+        - id: feature
+          access: read
+      tickets:
+        - PRODUCTCREATOR-35
+        - PRODUCTCREATOR-51
+        - PRODUCTCREATOR-7
+      screens:
+        - id: S1
+          title: 'Feature graph: calls, workflow steps and events'
+          path: /graph
+          wait: canvas
+      requirements:
+        - id: R1
+          text: Calls and workflow steps are drawn as arrows of their own style, with a legend
+        - id: R2
+          text: A node is as large as its name and no two nodes overlap
+        - id: R3
+          text: A labelled arrow is long enough for its label plus a margin at both ends
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: /api/diagram?mode=calls returns the calls and workflow-step edges between the shown features
+          verify: pnpm --filter @pc/core test features
+        - id: A2
+          covers:
+            - R2
+            - R3
+          text: Every name is shown in full and labelled arrows show their start and head (screenshot catalog.graph.show S1)
+          verify: pnpm catalog:spec
+      i18n:
+        ru:
+          name: Вызовы и workflow
+          description: 'Режим «Вызовы и workflow» схемы каталога: вызовы между фичами и соседние шаги workflow, цвет — по статусу. События — режим «События и потоки».'
+          requirements:
+            R1:
+              text: Вызовы и шаги workflow рисуются стрелками своего стиля, есть легенда
+            R2:
+              text: Узел по размеру вмещает своё название, узлы не перекрываются
+            R3:
+              text: Стрелка с подписью длиннее подписи на отступ с обеих сторон
+          acceptance:
+            A1:
+              text: /api/diagram?mode=calls возвращает связи вызовов и шагов workflow между показанными фичами
+            A2:
+              text: Каждое название видно целиком, у подписанных стрелок видны начало и наконечник (скриншот catalog.graph.show S1)
+          screens:
+            S1:
+              title: 'Граф фич: вызовы, шаги процессов и события'
+          _source:
+            name: 3ce2c206
+            description: 2de004e3
+            requirements:
+              R1:
+                text: f0338c27
+              R2:
+                text: 21366baf
+              R3:
+                text: 17eae6bb
+            acceptance:
+              A1:
+                text: 95eef9cd
+              A2:
+                text: 51077d13
+            screens:
+              S1:
+                title: e8b5fdb1
+      goals:
+        - G2
+  - kind: feature
+    id: catalog.matrix.show
+    op: upsert
+    base: c44b1742244d
+    data:
+      id: catalog.matrix.show
+      name: Show the entity × action matrix
+      bounded_context: catalog
+      entity: matrix
+      action: show
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Entity × action coverage per bounded context.
+      source_file: renderer/src/pages/matrix.tsx
+      objects:
+        - id: feature
+          access: read
+      tickets:
+        - PRODUCTCREATOR-7
+      screens:
+        - id: S1
+          title: Entity × action matrix
+          path: /matrix
+      requirements:
+        - id: R1
+          text: For a bounded context, entities × actions show which features exist
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: Choosing a context shows its entity × action grid with the features in the cells (screenshot catalog.matrix.show S1)
+          verify: pnpm catalog:spec
+      i18n:
+        ru:
+          name: Матрица «сущность × действие»
+          description: Покрытие «сущность × действие» по контекстам.
+          requirements:
+            R1:
+              text: Для контекста видно, какие фичи есть для каждой пары «сущность × действие»
+          acceptance:
+            A1:
+              text: Выбор контекста показывает сетку «сущность × действие» с фичами в ячейках (скриншот catalog.matrix.show S1)
+          screens:
+            S1:
+              title: Матрица «сущность × действие»
+          _source:
+            name: ec7e8b37
+            description: 9346edc2
+            requirements:
+              R1:
+                text: 31e6496b
+            acceptance:
+              A1:
+                text: a313e0fd
+            screens:
+              S1:
+                title: 032cf5bd
+      goals:
+        - G2
+  - kind: feature
+    id: catalog.translation.edit
+    op: upsert
+    base: 3c1712897624
+    data:
+      id: catalog.translation.edit
+      name: Translate the catalog content
+      bounded_context: catalog
+      entity: translation
+      action: edit
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Texts of features, business objects, workflows and the product context in the other project languages, stored in i18n.<language> of the same file.
+      source_file: i18n/index.ts
+      objects:
+        - id: feature
+          access: write
+        - id: workflow
+          access: write
+        - id: stream
+          access: write
+        - id: business_object
+          access: write
+        - id: project
+          access: write
+      actors:
+        - product_owner
+        - ai_agent
+      requirements:
+        - id: R1
+          text: The project lists its languages; the first is primary and holds the normal fields
+        - id: R2
+          text: Translatable fields are declared in the schemas (x-translatable); list items are keyed by id
+        - id: R3
+          text: A translation remembers the primary text it was made from; a changed primary text marks it stale
+        - id: R4
+          text: Stale translations, translations of removed items and unknown languages are reported by the checks
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: Languages are saved in product-creator.yml; translatable paths come from the schemas
+          verify: pnpm --filter @pc/core test i18n
+        - id: A2
+          covers:
+            - R3
+            - R4
+          text: A changed primary text makes the translation stale; removed items and unknown languages are reported
+          verify: pnpm --filter @pc/core test i18n
+        - id: A3
+          covers:
+            - R1
+          text: An agent sets languages, writes a translation and reads the spec in that language
+          verify: pnpm --filter @pc/mcp test server
+      tickets:
+        - PRODUCTCREATOR-37
+      i18n:
+        ru:
+          name: Перевод содержимого каталога
+          description: Тексты фич, бизнес-объектов, процессов и контекста продукта на других языках проекта, в i18n.<язык> того же файла.
+          requirements:
+            R1:
+              text: Проект перечисляет свои языки; первый — основной, он хранится в обычных полях
+            R2:
+              text: Переводимые поля объявлены в схемах (x-translatable); элементы списков адресуются по id
+            R3:
+              text: Перевод помнит основной текст, с которого сделан; изменение основного текста делает перевод устаревшим
+            R4:
+              text: Проверки сообщают об устаревших переводах, переводах удалённых элементов и неизвестных языках
+          acceptance:
+            A1:
+              text: Языки сохраняются в product-creator.yml; переводимые пути берутся из схем
+            A2:
+              text: Изменённый основной текст делает перевод устаревшим; удалённые элементы и неизвестные языки обнаруживаются
+            A3:
+              text: Агент задаёт языки, пишет перевод и читает ТЗ на этом языке
+          _source:
+            name: e414141c
+            description: 3843cbe7
+            requirements:
+              R1:
+                text: eda28263
+              R2:
+                text: 90f8729f
+              R3:
+                text: d83fe91f
+              R4:
+                text: 780fb5a1
+            acceptance:
+              A1:
+                text: 92b46a57
+              A2:
+                text: 4d346100
+              A3:
+                text: 39536edc
+      goals:
+        - G2
+  - kind: feature
+    id: catalog.workflow.edit
+    op: upsert
+    base: 838fa9d07d4d
+    data:
+      id: catalog.workflow.edit
+      name: Create and edit a workflow
+      bounded_context: catalog
+      entity: workflow
+      action: edit
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Creates or changes a workflow: ordered steps (features) with compensations.'
+      source_file: http/routes/save-workflow/route.ts
+      calls:
+        - validation.save.guard
+      objects:
+        - id: workflow
+          access: write
+      requirements:
+        - id: R1
+          text: Every step and compensation is an existing feature
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: A step that is not a feature is rejected with unknown_feature
+          verify: pnpm --filter @pc/mcp test
+      tickets:
+        - PRODUCTCREATOR-7
+        - PRODUCTCREATOR-33
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/workflows-id.tsx
+          role: UI
+      screens:
+        - id: S1
+          title: Workflow form with lifecycle and steps
+          path: /workflows/agent.plan_change
+          wait: form
+      i18n:
+        ru:
+          name: Создание и изменение процесса
+          description: 'Создаёт или меняет процесс: упорядоченные шаги (фичи) с компенсациями.'
+          requirements:
+            R1:
+              text: Каждый шаг и каждая компенсация — существующая фича
+          acceptance:
+            A1:
+              text: Шаг, который не является фичей, отклоняется с unknown_feature
+          screens:
+            S1:
+              title: Форма процесса со статусом и шагами
+          _source:
+            name: 1ac479f2
+            description: f7b6d7d3
+            requirements:
+              R1:
+                text: 3fc814a3
+            acceptance:
+              A1:
+                text: a7a438aa
+            screens:
+              S1:
+                title: e9347f8c
+      goals:
+        - G2
+  - kind: feature
+    id: sync.code.link
+    op: upsert
+    base: '836566163e72'
+    data:
+      id: sync.code.link
+      name: Link code to features
+      bounded_context: sync
+      entity: code
+      action: link
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Code sync matches exported code functions to existing features: linked / proposed / candidate / stale. Creates a feature only on request.'
+      source_file: sync/codeSyncService.ts
+      objects:
+        - id: feature
+          access: write
+        - id: code_link
+          access: write
+        - id: code_link
+          access: read
+      actors:
+        - ai_agent
+        - developer
+      requirements:
+        - id: R1
+          text: A matched code function proposes a link that sets source_file and calls
+        - id: R2
+          text: An unmatched code function is a candidate; nothing is created by default
+        - id: R3
+          text: A feature whose code is gone is stale; it is never marked removed automatically
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+            - R3
+          text: Matching yields linked, proposed, candidate and stale items
+          verify: pnpm --filter @pc/core test codeMatcher
+      tickets:
+        - PRODUCTCREATOR-4
+        - PRODUCTCREATOR-30
+      decisions:
+        - id: D1
+          decision: calls are set when a code function is linked; later runs skip linked features and do not refresh calls
+          reason: 'Current behaviour: hand-edited calls are never overwritten; to refresh, unlink and link again'
+      goals:
+        - G3
+  - kind: feature
+    id: sync.schema.import
+    op: upsert
+    base: 28480264bdd4
+    data:
+      id: sync.schema.import
+      name: Import business objects from Prisma
+      bounded_context: sync
+      entity: schema
+      action: import
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Schema sync creates and updates business objects from a Prisma schema.
+      source_file: sync/syncService.ts
+      objects:
+        - id: business_object
+          access: write
+      requirements:
+        - id: R1
+          text: Models become business objects with fields and tables
+        - id: R2
+          text: Prisma enums become field types that validation accepts
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: A Prisma schema is parsed into models and fields
+          verify: pnpm --filter @pc/core test prisma
+        - id: A2
+          covers:
+            - R2
+          text: Enum fields are parsed as enum<…> types
+          verify: pnpm --filter @pc/core test prisma
+      tickets:
+        - PRODUCTCREATOR-3
+        - PRODUCTCREATOR-34
+      decisions:
+        - id: D1
+          decision: A Prisma enum becomes an enum<A|B> field type
+          reason: Validation accepts it as a scalar; no separate object kind needed
+          date: '2026-11-28'
+      goals:
+        - G3
+  - kind: feature
+    id: interfaces.openapi.generate
+    op: upsert
+    base: 7fd78885e670
+    data:
+      id: interfaces.openapi.generate
+      name: Generate OpenAPI specs
+      bounded_context: interfaces
+      entity: openapi
+      action: generate
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Runs the OpenAPI generate command of a component and reloads its operations.
+      source_file: interfaces/generator.ts
+      objects:
+        - id: component
+          access: read
+      requirements:
+        - id: R1
+          text: The command runs in the component folder with the login shell PATH
+        - id: R2
+          text: One generation per component at a time; it can be cancelled
+      acceptance:
+        - id: A1
+          covers:
+            - R2
+          text: The manager runs, deduplicates and cancels generations
+          verify: pnpm --filter @pc/core test generator
+        - id: A2
+          covers:
+            - R1
+          text: Commands run in their folder with node_modules/.bin and the login shell PATH
+          verify: pnpm --filter @pc/core test process
+      tickets:
+        - PRODUCTCREATOR-23
+      goals:
+        - G3
+  - kind: feature
+    id: interfaces.operation.list
+    op: upsert
+    base: 71cd7e79dfc5
+    data:
+      id: interfaces.operation.list
+      name: List interface operations
+      bounded_context: interfaces
+      entity: operation
+      action: list
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Loads committed or generated OpenAPI specs and lists their operations (Interfaces page, MCP).
+      source_file: interfaces/openapi.ts
+      objects:
+        - id: interface_operation
+          access: read
+      requirements:
+        - id: R1
+          text: Operations are addressed as <componentId>#<METHOD> <path>
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: YAML and JSON specs load into operations
+          verify: pnpm --filter @pc/core test openapi
+      tickets:
+        - PRODUCTCREATOR-9
+      goals:
+        - G3
+  - kind: feature
+    id: catalog.entry.stamp
+    op: upsert
+    base: 4ab2391eeedf
+    data:
+      id: catalog.entry.stamp
+      name: Stamp creation and change dates
+      bounded_context: catalog
+      entity: entry
+      action: stamp
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Every catalog entry carries when it was added and when its content last changed. The storage sets both on save, the one place every write goes through, so the app, MCP, plans and implemented changes stamp them the same way.
+      source_file: repository/dates.ts
+      objects:
+        - id: feature
+          access: write
+        - id: business_object
+          access: write
+        - id: workflow
+          access: write
+        - id: stream
+          access: write
+        - id: change
+          access: write
+      actors:
+        - product_owner
+        - developer
+        - ai_agent
+      requirements:
+        - id: R1
+          text: 'Features, business objects, workflows, streams and changes have created and updated: ISO 8601 date-time in UTC (2026-11-28T17:46:42Z)'
+          priority: must
+        - id: R2
+          text: created is set when an entry is saved for the first time and is kept afterwards, also when the entry moves to another component
+          priority: must
+        - id: R3
+          text: updated is set when the content changed; a save that changes nothing keeps the file and its dates as they are
+          priority: must
+        - id: R4
+          text: 'created and updated sent by a client (form, MCP, plan) are ignored: the storage owns them'
+          priority: must
+        - id: R5
+          text: Proposed versions in a change carry no dates; implementing the change stamps the entries it writes; the change itself has its own created and updated
+          priority: must
+        - id: R6
+          text: Dates are not part of the difference of a change and do not make a change stale
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+            - R3
+          text: Saving a new feature stamps both dates; saving it again unchanged keeps them; changing its description moves updated only
+          verify: pnpm --filter @pc/core test changes
+        - id: A2
+          covers:
+            - R4
+          text: A plan with other dates writes the storage dates
+          verify: pnpm --filter @pc/core test changes
+        - id: A3
+          covers:
+            - R5
+            - R6
+          text: A change proposes an entry without dates; after implementing, the entry has a new updated and its old created; the change diff shows no date fields
+          verify: pnpm --filter @pc/core test changes
+      tickets:
+        - PRODUCTCREATOR-59
+      i18n:
+        ru:
+          name: Простановка дат добавления и изменения
+          description: Каждая запись каталога хранит, когда её добавили и когда в последний раз изменили её содержимое. Обе даты ставит хранилище при сохранении — единственное место, через которое проходит любая запись, поэтому приложение, MCP, планы и реализованные изменения ставят их одинаково.
+          requirements:
+            R1:
+              text: 'У фич, бизнес-объектов, workflow, потоков и изменений есть created и updated: дата и время ISO 8601 в UTC (2026-11-28T17:46:42Z)'
+            R2:
+              text: created ставится при первом сохранении записи и дальше сохраняется, в том числе при переносе в другой компонент
+            R3:
+              text: updated ставится, когда изменилось содержимое; сохранение без изменений оставляет файл и даты как есть
+            R4:
+              text: 'created и updated, присланные клиентом (форма, MCP, план), игнорируются: ими владеет хранилище'
+            R5:
+              text: Предлагаемые версии в изменении не несут дат; реализация изменения ставит даты записям, которые она пишет; у самого изменения свои created и updated
+            R6:
+              text: Даты не входят в разницу изменения и не делают изменение устаревшим
+          acceptance:
+            A1:
+              text: Сохранение новой фичи ставит обе даты; повторное сохранение без изменений их не трогает; изменение описания двигает только updated
+            A2:
+              text: План с другими датами записывает даты хранилища
+            A3:
+              text: Изменение предлагает запись без дат; после реализации у записи новый updated и прежний created; в разнице изменения нет полей дат
+          decisions:
+            D1:
+              decision: Дата и время в UTC, а не только дата
+              reason: Порядок правок внутри дня виден, сортировка точная
+            D2:
+              decision: 'Без заполнения из git: записи получают даты при первом сохранении после внедрения (владелец продукта, 2026-11-29)'
+              reason: Решение владельца продукта
+            D3:
+              decision: Ручная правка YAML мимо приложения не обновляет даты; это описано как ограничение
+              reason: Каталог правят через PC; сверка с git потребовала бы git в каждой проверке
+          _source:
+            name: 3d495ceb
+            description: 3a319bdc
+            requirements:
+              R1:
+                text: d3886bf0
+              R2:
+                text: 0b3728d0
+              R3:
+                text: 3734eb66
+              R4:
+                text: 5fd98d98
+              R5:
+                text: 4a3c0cfd
+              R6:
+                text: 3f861bca
+            acceptance:
+              A1:
+                text: ea7e4164
+              A2:
+                text: bc0ad962
+              A3:
+                text: 3bcb9ebb
+            decisions:
+              D1:
+                decision: d53eebf4
+                reason: 9871af22
+              D2:
+                decision: 9d3fb113
+                reason: 1d94ecec
+              D3:
+                decision: f9114700
+                reason: e9c2f78a
+      decisions:
+        - id: D1
+          decision: Date-time in UTC, not only the date
+          reason: The order of edits within a day stays visible and sorting is exact
+          date: '2026-11-29'
+          status: accepted
+        - id: D2
+          decision: 'No backfill from git: entries get dates from their first save after this lands (product owner, 2026-11-29)'
+          reason: Decided by the product owner
+          date: '2026-11-29'
+          status: accepted
+        - id: D3
+          decision: Hand edits of the YAML outside the app do not update the dates; documented as a limitation
+          reason: The catalog is edited through PC; checking against git would need git in every check
+          date: '2026-11-29'
+          status: accepted
+      code_refs:
+        - component: core
+          file: storage.ts
+          role: stamps every save
+        - component: core
+          file: change/model.ts
+          role: fingerprint without dates
+        - component: core
+          file: change/diff.ts
+          role: diff without dates
+      goals:
+        - G3
+  - kind: feature
+    id: catalog.entry_date.show
+    op: upsert
+    base: a03f93bd5153
+    data:
+      id: catalog.entry_date.show
+      name: Show creation and change dates
+      bounded_context: catalog
+      entity: entry_date
+      action: show
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'The app shows when an entry was added and changed: on the entry page, and as a sortable column of the lists.'
+      source_file: renderer/src/components/EntryDates.tsx
+      objects:
+        - id: feature
+          access: read
+        - id: business_object
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+      actors:
+        - product_owner
+        - developer
+      requirements:
+        - id: R1
+          text: Feature, workflow and stream pages and the expanded object row show Added and Changed, read only, in the local time of the user
+          priority: must
+        - id: R2
+          text: The lists of features, business objects, workflows and streams have a Changed column and can be sorted by it, newest first
+          priority: must
+        - id: R3
+          text: An entry without dates (saved before the dates existed) shows a dash
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R3
+          text: The page of a saved feature shows both dates; an older entry shows a dash
+          verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/features/<id> and /features with the order Last changed first (development.rst)
+        - id: A2
+          covers:
+            - R2
+          text: Sorting the feature list by Changed puts the last edited feature on top
+          verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/features/<id> and /features with the order Last changed first (development.rst)
+      tickets:
+        - PRODUCTCREATOR-59
+      i18n:
+        ru:
+          name: Показ дат добавления и изменения
+          description: 'Приложение показывает, когда запись добавили и изменили: на странице записи и сортируемой колонкой в списках.'
+          requirements:
+            R1:
+              text: Страницы фичи, workflow и потока и раскрытая строка объекта показывают «Добавлено» и «Изменено», только для чтения, в местном времени пользователя
+            R2:
+              text: Списки фич, бизнес-объектов, workflow и потоков имеют колонку «Изменено» и сортируются по ней, новые сверху
+            R3:
+              text: У записи без дат (сохранённой до появления дат) показан прочерк
+          acceptance:
+            A1:
+              text: Страница сохранённой фичи показывает обе даты; старая запись показывает прочерк
+            A2:
+              text: Сортировка списка фич по «Изменено» ставит последнюю изменённую фичу наверх
+          _source:
+            name: b20adc1d
+            description: 2ff87a42
+            requirements:
+              R1:
+                text: f9ffaa19
+              R2:
+                text: fdbbd193
+              R3:
+                text: 578c59e8
+            acceptance:
+              A1:
+                text: 530e4c0b
+              A2:
+                text: 2223d4f0
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/features.tsx
+          role: list order
+        - component: desktop
+          file: renderer/src/pages/features-id.tsx
+          role: entry page
+      goals:
+        - G3
+  - kind: feature
+    id: validation.change.impact
+    op: upsert
+    base: c8d53f4d336e
+    data:
+      id: validation.change.impact
+      name: Show what a change affects
+      bounded_context: validation
+      entity: change
+      action: impact
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'For a business object or feature: the features that use or call it, their callers, workflows and objects with fields of its type.'
+      source_file: validation/plan.ts
+      objects:
+        - id: feature
+          access: read
+        - id: business_object
+          access: read
+        - id: workflow
+          access: read
+      requirements:
+        - id: R1
+          text: Impact of an object lists features by access and the workflows that use them
+        - id: R2
+          text: Impact of a feature lists callers two levels up
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: impactOf returns features, workflows and objects with the reason (via)
+          verify: pnpm --filter @pc/core test validation
+      tickets:
+        - PRODUCTCREATOR-29
+      goals:
+        - G3
+  - kind: feature
+    id: catalog.change.apply
+    op: upsert
+    base: 1c4a6a9cc361
+    data:
+      id: catalog.change.apply
+      name: Implement a change
+      bounded_context: catalog
+      entity: change
+      action: apply
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits:
+        - catalog.change.implemented
+      consumes: []
+      apis: []
+      description: When the work of a change is done, implementing it writes the proposed versions into the entries (or removes them) and marks the change implemented.
+      source_file: change/write.ts
+      calls:
+        - validation.change.check
+      objects:
+        - id: change
+          access: write
+        - id: feature
+          access: write
+        - id: workflow
+          access: write
+        - id: stream
+          access: write
+        - id: business_object
+          access: write
+      actors:
+        - developer
+        - ai_agent
+      requirements:
+        - id: R1
+          text: Implementing an approved change writes every proposed entry (upsert) or removes it (delete) in one step; nothing is written when one of them would fail
+          priority: must
+        - id: R2
+          text: A stale or conflicting change cannot be implemented; the refusal names the entries
+          priority: must
+        - id: R3
+          text: After it the change is implemented, keeps its entries as the record of what changed, and is not checked or applied again
+          priority: must
+        - id: R4
+          text: A draft change cannot be implemented; approving is a lifecycle change of the change itself
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R3
+          text: Implementing a change writes the feature files as proposed and sets the change to implemented
+          verify: pnpm --filter @pc/core test changes
+        - id: A2
+          covers:
+            - R2
+            - R4
+          text: A stale change and a draft change are refused with the reason; no file changes
+          verify: pnpm --filter @pc/core test changes
+      tickets:
+        - PRODUCTCREATOR-44
+        - PRODUCTCREATOR-47
+      i18n:
+        ru:
+          name: Реализация изменения
+          description: Когда работа по изменению сделана, его реализация записывает предлагаемые версии в записи (или удаляет их) и переводит изменение в implemented.
+          requirements:
+            R1:
+              text: Реализация согласованного изменения записывает каждую предлагаемую запись (upsert) или удаляет её (delete) за один шаг; если хоть одна запись не проходит, ничего не пишется
+            R2:
+              text: Устаревшее или конфликтующее изменение нельзя реализовать; отказ называет записи
+            R3:
+              text: После этого изменение в статусе implemented хранит свои записи как историю изменения и больше не проверяется и не применяется
+            R4:
+              text: Черновик изменения реализовать нельзя; согласование — смена статуса самого изменения
+          acceptance:
+            A1:
+              text: Реализация изменения записывает файлы фич как предложено и переводит изменение в implemented
+            A2:
+              text: Устаревшее изменение и черновик отклоняются с причиной; файлы не меняются
+          _source:
+            name: 41cf4cf9
+            description: db9ed9cf
+            requirements:
+              R1:
+                text: 9234416f
+              R2:
+                text: 1dc965c7
+              R3:
+                text: bbad7377
+              R4:
+                text: 64ec11c7
+            acceptance:
+              A1:
+                text: 01433f79
+              A2:
+                text: 5ff674c0
+      code_refs:
+        - component: core
+          file: http/routes/implement-change/route.ts
+          role: POST /api/implement-change
+        - component: core
+          file: http/routes/change-lifecycle/route.ts
+          role: POST /api/change-lifecycle
+      goals:
+        - G3
+        - G4
+  - kind: feature
+    id: mcp.server.serve
+    op: upsert
+    base: 2f77bff96e74
+    data:
+      id: mcp.server.serve
+      name: Serve MCP to local agents
+      bounded_context: mcp
+      entity: server
+      action: serve
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default.
+      source_file: server.ts
+      objects:
+        - id: mcp_settings
+          access: read
+      actors:
+        - ai_agent
+      requirements:
+        - id: R1
+          text: Only 127.0.0.1 is listened on
+        - id: R2
+          text: Requests without the token are rejected
+        - id: R3
+          text: Read scope cannot call write tools
+      acceptance:
+        - id: A1
+          covers:
+            - R2
+            - R3
+          text: Wrong token → 401; write tool with read token → error
+          verify: pnpm --filter @pc/mcp test server
+        - id: A2
+          covers:
+            - R1
+          text: The server is not reachable on other network interfaces
+          verify: pnpm --filter @pc/mcp test server
+      constraints:
+        - id: C1
+          kind: security
+          text: The token is stored only in the app data folder (mode 0600)
+      tickets:
+        - PRODUCTCREATOR-18
+      goals:
+        - G4
+  - kind: feature
+    id: mcp.catalog.read
+    op: upsert
+    base: 500129487b90
+    data:
+      id: mcp.catalog.read
+      name: Read the catalog through MCP
+      bounded_context: mcp
+      entity: catalog
+      action: read
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: list_projects, get_project, list_components, list_catalog, get_catalog_entry, get_schema, get_object, list_interfaces.
+      source_file: tools.ts
+      calls:
+        - interfaces.operation.list
+      objects:
+        - id: feature
+          access: read
+        - id: business_object
+          access: read
+        - id: workflow
+          access: read
+      actors:
+        - ai_agent
+      requirements:
+        - id: R1
+          text: An agent can read the schema of a card before writing it
+        - id: R2
+          text: Lists are compact and paged
+        - id: R3
+          text: 'A list of one component never falls back to the whole catalog: a component the store does not know yet (just created) has no entries'
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: get_schema(feature) lists the spec fields
+          verify: pnpm --filter @pc/mcp test server
+        - id: A2
+          covers:
+            - R2
+          text: list_catalog returns compact rows with total and offset, limited by limit
+          verify: pnpm --filter @pc/mcp test server
+        - id: A3
+          covers:
+            - R3
+          text: Lists of features, business objects, workflows and streams for an unknown component id are empty
+          verify: pnpm --filter @pc/core test features
+      tickets:
+        - PRODUCTCREATOR-18
+        - PRODUCTCREATOR-32
+        - PRODUCTCREATOR-33
+        - PRODUCTCREATOR-45
+      i18n:
+        ru:
+          requirements:
+            R3:
+              text: 'Список одного компонента никогда не подменяется всем каталогом: у компонента, которого хранилище ещё не знает (только что создан), записей нет'
+          acceptance:
+            A3:
+              text: Списки фич, бизнес-объектов, воркфлоу и потоков для неизвестного id компонента пусты
+          _source:
+            requirements:
+              R3:
+                text: f861005b
+            acceptance:
+              A3:
+                text: ad183ff9
+      goals:
+        - G4
+  - kind: feature
+    id: mcp.catalog.write
+    op: upsert
+    base: 35114a72b179
+    data:
+      id: mcp.catalog.write
+      name: Write the catalog through MCP
+      bounded_context: mcp
+      entity: catalog
+      action: write
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: apply_plan, create_catalog_entry, update_catalog_entry, update_project; writes are validated and rejected with issues.
+      source_file: tools.ts
+      calls:
+        - catalog.feature.edit
+        - catalog.object.edit
+        - catalog.workflow.edit
+        - catalog.stream.edit
+        - project.context.edit
+      actors:
+        - ai_agent
+      requirements:
+        - id: R1
+          text: A write that adds model errors is rejected with the issues
+        - id: R2
+          text: update_catalog_entry changes only what the patch names; null removes a field
+        - id: R3
+          text: 'apply_plan writes a whole plan at once: entries may reference each other, nothing is written if the plan adds errors, a failed write is rolled back'
+        - id: R4
+          text: A read-only session is told which setting enables writing
+        - id: R5
+          text: 'update_catalog_entry applies the patch as a JSON merge patch (RFC 7386): nested objects such as i18n are merged per language and item, null removes, lists are replaced'
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: Creating a feature with an unknown object returns unknown_object
+          verify: pnpm --filter @pc/mcp test server
+        - id: A2
+          covers:
+            - R3
+          text: A plan with cross-references is applied in one call; a broken plan writes nothing
+          verify: pnpm --filter @pc/mcp test server
+        - id: A3
+          covers:
+            - R4
+          text: Read-only server instructions name Settings → MCP → scope
+          verify: pnpm --filter @pc/mcp test server
+        - id: A4
+          covers:
+            - R2
+          text: update_catalog_entry merges the patch; null removes the field
+          verify: pnpm --filter @pc/mcp test server
+        - id: A5
+          covers:
+            - R5
+          text: Patching the ru name of one requirement keeps the other translations of the entry
+          verify: pnpm --filter @pc/mcp test server
+      tickets:
+        - PRODUCTCREATOR-18
+        - PRODUCTCREATOR-33
+        - PRODUCTCREATOR-45
+      code_refs:
+        - component: core
+          file: http/routes/apply-plan/route.ts
+          role: API
+      i18n:
+        ru:
+          requirements:
+            R5:
+              text: 'update_catalog_entry применяет патч как JSON merge patch (RFC 7386): вложенные объекты, например i18n, сливаются по языкам и элементам, null удаляет, списки заменяются'
+            R2:
+              text: update_catalog_entry меняет только то, что названо в патче; null удаляет поле
+          acceptance:
+            A5:
+              text: Патч ru-названия одного требования сохраняет остальные переводы записи
+          _source:
+            requirements:
+              R5:
+                text: a243f138
+              R2:
+                text: 2ba87278
+            acceptance:
+              A5:
+                text: f92a79f2
+      goals:
+        - G4
+  - kind: feature
+    id: mcp.change.manage
+    op: upsert
+    base: b809edd5bd8e
+    data:
+      id: mcp.change.manage
+      name: Work with changes through MCP
+      bounded_context: mcp
+      entity: change
+      action: manage
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits:
+        - catalog.change.approved
+      consumes: []
+      apis: []
+      description: Agents plan into a change, read changes and implement them through MCP, with the same checks as the app.
+      source_file: tools.ts
+      calls:
+        - catalog.change.plan
+        - catalog.change.apply
+      objects:
+        - id: change
+          access: write
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: business_object
+          access: read
+      actors:
+        - ai_agent
+      requirements:
+        - id: R1
+          text: validate_plan and apply_plan accept change (id, name, tickets); the result says which change was written
+          priority: must
+        - id: R2
+          text: list_changes and get_change return changes with status, tickets, entries (current and proposed) and issues
+          priority: must
+        - id: R3
+          text: implement_change (write scope) implements an approved change or returns the refusal
+          priority: must
+        - id: R4
+          text: list_catalog and get_catalog_entry mark entries that have pending changes
+          priority: should
+        - id: R5
+          text: set_change_lifecycle (write scope) approves a change, sets it back to draft or drops it; an agent approves only what the product owner agreed
+          priority: must
+        - id: R6
+          text: apply_plan into an approved change says when the change was set back to draft and needs a new approval of the product owner
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: apply_plan with a change writes the change, not the entries
+          verify: pnpm --filter @pc/mcp test server
+        - id: A2
+          covers:
+            - R2
+            - R4
+          text: get_change returns both versions; get_catalog_entry of a changed feature names the change
+          verify: pnpm --filter @pc/mcp test server
+        - id: A3
+          covers:
+            - R3
+            - R5
+          text: implement_change of a draft change is refused; of an approved one writes the entries
+          verify: pnpm --filter @pc/mcp test server
+        - id: A4
+          covers:
+            - R6
+          text: The answer of apply_plan into an approved change has lifecycle draft and the note that approval is needed again
+          verify: pnpm --filter @pc/mcp test server
+      tickets:
+        - PRODUCTCREATOR-44
+        - PRODUCTCREATOR-47
+      i18n:
+        ru:
+          name: Работа с изменениями через MCP
+          description: Агенты планируют в изменение, читают изменения и реализуют их через MCP с теми же проверками, что и приложение.
+          requirements:
+            R1:
+              text: validate_plan и apply_plan принимают change (id, имя, задачи); результат называет записанное изменение
+            R2:
+              text: list_changes и get_change возвращают изменения со статусом, задачами, записями (текущей и предлагаемой версией) и замечаниями
+            R3:
+              text: implement_change (запись) реализует согласованное изменение или возвращает отказ
+            R4:
+              text: list_catalog и get_catalog_entry отмечают записи с ожидающими изменениями
+            R5:
+              text: set_change_lifecycle (запись) согласует изменение, возвращает его в черновик или отменяет; агент согласует только то, что согласовал владелец продукта
+            R6:
+              text: apply_plan в согласованное изменение сообщает, что изменение вернулось в черновик и требует нового согласования владельцем продукта
+          acceptance:
+            A1:
+              text: apply_plan с изменением пишет изменение, а не записи
+            A2:
+              text: get_change возвращает обе версии; get_catalog_entry изменённой фичи называет изменение
+            A3:
+              text: implement_change черновика отклоняется; согласованного — пишет записи
+            A4:
+              text: Ответ apply_plan в согласованное изменение содержит lifecycle draft и пометку, что нужно повторное согласование
+          _source:
+            name: 979617a2
+            description: ac59d0ec
+            requirements:
+              R1:
+                text: 8a134592
+              R2:
+                text: abc5e9e9
+              R3:
+                text: 0567e412
+              R4:
+                text: e4d3db51
+              R5:
+                text: c2de7657
+              R6:
+                text: 706f72ad
+            acceptance:
+              A1:
+                text: 7620248f
+              A2:
+                text: be49a568
+              A3:
+                text: 1339e528
+              A4:
+                text: 64d6c39b
+      goals:
+        - G4
+  - kind: feature
+    id: mcp.actions.log
+    op: upsert
+    base: 8d6a0aa6d620
+    data:
+      id: mcp.actions.log
+      name: Log agent actions
+      bounded_context: mcp
+      entity: actions
+      action: log
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Every tool call is recorded with compacted arguments and shown in the app.
+      source_file: audit.ts
+      objects:
+        - id: action_log_entry
+          access: write
+      requirements:
+        - id: R1
+          text: Every tool call, local or relayed, is recorded
+      tickets:
+        - PRODUCTCREATOR-18
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: Local and relayed tool calls, and denied ones, appear in the action log
+          verify: pnpm --filter @pc/mcp test server
+      goals:
+        - G4
+  - kind: feature
+    id: mcp.relay.connect
+    op: upsert
+    base: 800c582a6af6
+    data:
+      id: mcp.relay.connect
+      name: Reach the app remotely through the relay
+      bounded_context: mcp
+      entity: relay
+      action: connect
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Remote agents reach the local MCP server through the Emperor relay; scope is the stricter of the bot token and the local setting.
+      source_file: relay/client.ts
+      calls:
+        - mcp.server.serve
+      objects:
+        - id: mcp_settings
+          access: read
+      actors:
+        - ai_agent
+      requirements:
+        - id: R1
+          text: The effective scope is the stricter of the relay token and the local setting
+        - id: R2
+          text: Empty or typeless local responses are passed as 204
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: Handshake, scope and relayed requests behave as specified
+          verify: pnpm --filter @pc/mcp test relay
+      tickets:
+        - PRODUCTCREATOR-20
+        - PRODUCTCREATOR-25
+        - PRODUCTCREATOR-27
+      goals:
+        - G4
+  - kind: feature
+    id: catalog.change.plan
+    op: upsert
+    base: bbc07f95e15a
+    data:
+      id: catalog.change.plan
+      name: Plan a change of existing entries
+      bounded_context: catalog
+      entity: change
+      action: plan
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits:
+        - catalog.change.proposed
+      consumes: []
+      apis: []
+      description: 'A change holds proposed versions of entries without touching them: an implemented feature stays implemented while its change is drafted and approved. Plans can write into a change instead of the entries.'
+      source_file: change/model.ts
+      calls:
+        - validation.change.check
+      objects:
+        - id: change
+          access: write
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: business_object
+          access: read
+      actors:
+        - product_owner
+        - ai_agent
+      requirements:
+        - id: R1
+          text: A change is an entry of the catalog (changes/<id>.yml) with name, lifecycle draft|approved|implemented, tickets and entries (kind, id, op upsert|delete, component, base, data)
+          priority: must
+        - id: R2
+          text: 'validate_plan and apply_plan take a change id: the changes of the plan are written into that change (created if missing), the entries themselves stay as they are'
+          priority: must
+        - id: R3
+          text: An entry proposed for an existing entry records the fingerprint of the current entry as base
+          priority: must
+        - id: R4
+          text: The planned model is the current model with the draft and approved changes applied; an entry new in a change exists only there
+          priority: must
+        - id: R5
+          text: Texts of proposed entries are stamped for translation like the entries (i18n _source)
+          priority: should
+        - id: R6
+          text: 'A plan written into an approved change that changes its entries sets the change back to draft: an approved scope never changes without a new approval. A plan that proposes the same versions again keeps the approval'
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R3
+          text: Saving a change keeps every field; an upsert of an existing entry has the fingerprint of that entry as base
+          verify: pnpm --filter @pc/core test changes
+        - id: A2
+          covers:
+            - R2
+          text: apply_plan with a change writes the change file and leaves the feature file unchanged
+          verify: pnpm --filter @pc/core test changes
+        - id: A3
+          covers:
+            - R4
+          text: The planned model has the proposed version and the new entries; the current model does not
+          verify: pnpm --filter @pc/core test changes
+        - id: A4
+          covers:
+            - R5
+          text: A translated text of a proposed entry is not reported stale after the plan
+          verify: pnpm --filter @pc/core test changes
+        - id: A5
+          covers:
+            - R6
+          text: apply_plan with a new requirement into an approved change leaves it a draft; the same plan into an approved change keeps it approved
+          verify: pnpm --filter @pc/core test changes
+      tickets:
+        - PRODUCTCREATOR-44
+        - PRODUCTCREATOR-47
+      decisions:
+        - id: D1
+          decision: A change is a file of its own with full proposed versions of the entries, one change per task (decision of the product owner, 2026-11-29)
+          reason: A task touches several entries (e.g. a new stream and events of several features); full versions make diffs and conflicts simple
+          date: '2026-11-29'
+          status: accepted
+      code_refs:
+        - component: core
+          file: change/write.ts
+          role: plan into a change
+        - component: core
+          file: http/routes/apply-plan/route.ts
+          role: POST /api/apply-plan
+        - component: core
+          file: storage.ts
+          role: changes/<id>.yml
+      i18n:
+        ru:
+          name: Планирование изменения существующих записей
+          description: 'Изменение хранит предлагаемые версии записей, не трогая их: реализованная фича остаётся реализованной, пока её изменение готовится и согласуется. План может записывать в изменение вместо самих записей.'
+          requirements:
+            R1:
+              text: Изменение — запись каталога (changes/<id>.yml) с именем, статусом draft|approved|implemented, задачами и записями (kind, id, op upsert|delete, component, base, data)
+            R2:
+              text: 'validate_plan и apply_plan принимают id изменения: изменения плана записываются в это изменение (создаётся, если нет), сами записи остаются как есть'
+            R3:
+              text: Предлагаемая версия существующей записи хранит отпечаток текущей записи как base
+            R4:
+              text: Планируемая модель — текущая модель с применёнными изменениями draft и approved; новая запись изменения существует только в ней
+            R5:
+              text: Тексты предлагаемых записей получают отметки перевода, как сами записи (i18n _source)
+            R6:
+              text: 'План, записанный в согласованное изменение и меняющий его записи, возвращает изменение в черновик: согласованный объём не меняется без нового согласования. План, повторно предлагающий те же версии, согласование сохраняет'
+          acceptance:
+            A1:
+              text: Сохранение изменения сохраняет все поля; upsert существующей записи хранит её отпечаток как base
+            A2:
+              text: apply_plan с изменением пишет файл изменения и не меняет файл фичи
+            A3:
+              text: В планируемой модели есть предлагаемая версия и новые записи; в текущей — нет
+            A4:
+              text: Переведённый текст предлагаемой записи после плана не считается устаревшим
+            A5:
+              text: apply_plan с новым требованием в согласованное изменение оставляет его черновиком; тот же план в согласованное изменение сохраняет согласование
+          decisions:
+            D1:
+              decision: Изменение — отдельный файл с полными предлагаемыми версиями записей, одно изменение на задачу (решение владельца продукта, 2026-11-29)
+              reason: Задача затрагивает несколько записей (например, новый поток и события нескольких фич); полные версии упрощают сравнение и конфликты
+          _source:
+            name: 3d1c74f7
+            description: dda85bd8
+            requirements:
+              R1:
+                text: f8700b95
+              R2:
+                text: 729cb436
+              R3:
+                text: 93cf8585
+              R4:
+                text: 692aa40d
+              R5:
+                text: 4fc31113
+              R6:
+                text: 7a40d8c1
+            acceptance:
+              A1:
+                text: b85e6663
+              A2:
+                text: 28483b77
+              A3:
+                text: 12947af4
+              A4:
+                text: 71ea2f2e
+              A5:
+                text: 18d4a250
+            decisions:
+              D1:
+                decision: 7b983ae6
+                reason: b4f35f8b
+      goals:
+        - G4
+  - kind: feature
+    id: catalog.change.review
+    op: upsert
+    base: 110005d4ae0a
+    data:
+      id: catalog.change.review
+      name: Review and approve a change
+      bounded_context: catalog
+      entity: change
+      action: review
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits:
+        - catalog.change.approved
+      consumes: []
+      apis: []
+      description: 'Pages for changes: the list with status and tickets, a change with the per-entry difference to the current state, approve and implement; an entry with a pending change shows it.'
+      source_file: renderer/src/pages/changes-id.tsx
+      calls:
+        - catalog.change.apply
+      objects:
+        - id: change
+          access: write
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: business_object
+          access: read
+      actors:
+        - product_owner
+        - developer
+      requirements:
+        - id: R1
+          text: The Changes page lists changes with name, status, tickets and the number of entries and issues
+          priority: must
+        - id: R2
+          text: A change page shows, per entry, the difference to the current version (added, changed, removed items and texts) and the issues of the change
+          priority: must
+        - id: R3
+          text: Approve sets the change to approved; Implement runs catalog.change.apply and shows a refusal with its reason
+          priority: must
+        - id: R4
+          text: A feature, object, workflow or stream page shows a banner for each pending change of the entry with a link
+          priority: must
+        - id: R5
+          text: 'A dropped change can be taken back to work: Back to work sets it to draft, so it can be planned into and needs approval again'
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: The change of PRODUCTCREATOR-47 is listed and its page shows the added events per feature
+          verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/changes/<id> PC_SMOKE_SCREENSHOT=<png> (development.rst)
+        - id: A2
+          covers:
+            - R3
+          text: Approve and Implement change the status; a stale change is refused with the entries named
+          verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/changes/<id> PC_SMOKE_SCREENSHOT=<png> (development.rst)
+        - id: A3
+          covers:
+            - R4
+          text: The page of a feature in the change shows the banner
+          verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/changes/<id> PC_SMOKE_SCREENSHOT=<png> (development.rst)
+        - id: A4
+          covers:
+            - R5
+          text: A dropped change is set back to draft and a plan can be written into it again; the page of a dropped change shows Back to work
+          verify: pnpm --filter @pc/core test changes
+      tickets:
+        - PRODUCTCREATOR-44
+        - PRODUCTCREATOR-47
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/changes.tsx
+          role: list
+        - component: desktop
+          file: renderer/src/components/PendingChanges.tsx
+          role: banner
+      i18n:
+        ru:
+          name: Просмотр и согласование изменения
+          description: 'Страницы изменений: список со статусом и задачами, изменение с разницей с текущим состоянием по каждой записи, согласование и реализация; запись с ожидающим изменением показывает его.'
+          requirements:
+            R1:
+              text: Страница «Изменения» перечисляет изменения с именем, статусом, задачами, числом записей и замечаний
+            R2:
+              text: Страница изменения показывает по каждой записи разницу с текущей версией (добавленные, изменённые, удалённые пункты и тексты) и замечания изменения
+            R3:
+              text: «Согласовать» переводит изменение в approved; «Реализовать» вызывает catalog.change.apply и показывает отказ с причиной
+            R4:
+              text: Страница фичи, объекта, workflow или потока показывает баннер для каждого ожидающего изменения записи со ссылкой
+            R5:
+              text: 'Удалённое изменение можно вернуть в работу: «Вернуть в работу» переводит его в черновик, в него снова можно планировать, и оно требует нового согласования'
+          acceptance:
+            A1:
+              text: Изменение PRODUCTCREATOR-47 есть в списке, его страница показывает добавленные события по фичам
+            A2:
+              text: «Согласовать» и «Реализовать» меняют статус; устаревшее изменение отклоняется с названными записями
+            A3:
+              text: Страница фичи из изменения показывает баннер
+            A4:
+              text: Удалённое изменение возвращается в черновик, и в него снова записывается план; на странице удалённого изменения есть «Вернуть в работу»
+          _source:
+            name: 207cc13b
+            description: 3f12e943
+            requirements:
+              R1:
+                text: 7235b2dd
+              R2:
+                text: edd6dcf8
+              R3:
+                text: 5175ca77
+              R4:
+                text: 0da5bbcc
+              R5:
+                text: bd5e232f
+            acceptance:
+              A1:
+                text: 47991d13
+              A2:
+                text: ce03e9aa
+              A3:
+                text: 16b0fde9
+              A4:
+                text: 00a2a971
+      goals:
+        - G4
+        - G5
+  - kind: stream
+    id: catalog.change_lifecycle
+    op: upsert
+    base: 19ea24465d3f
+    data:
+      stream: catalog.change_lifecycle
+      name: The life of a catalog change
+      goal: Every change of the product is planned, agreed and checked before it is built, and its spec is released with the code
+      lifecycle: implemented
+      kpis:
+        - id: K1
+          name: Changes implemented without a stale or conflict refusal
+          target: 100%
+        - id: K2
+          name: Time from the task to the released spec
+          target: < 1 week
+      stages:
+        - id: ST1
+          name: Planned
+          entry_events:
+            - youtrack.issue.created
+          exit_events:
+            - catalog.change.proposed
+          features:
+            - catalog.change.plan
+          workflows:
+            - agent.plan_change
+          performed_by:
+            - ai_agent
+        - id: ST2
+          name: Approved
+          entry_events:
+            - catalog.change.proposed
+          exit_events:
+            - catalog.change.approved
+          features:
+            - validation.change.check
+            - catalog.change.review
+          performed_by:
+            - product_owner
+        - id: ST3
+          name: Built
+          entry_events:
+            - catalog.change.approved
+          exit_events:
+            - catalog.change.implemented
+          features:
+            - sync.code.link
+            - catalog.change.apply
+          performed_by:
+            - developer
+            - ai_agent
+        - id: ST4
+          name: Released
+          entry_events:
+            - catalog.change.implemented
+          exit_events:
+            - github.release.published
+          workflows:
+            - spec.release
+          performed_by:
+            - ci
+            - github
+      owner: atai
+      description: 'From a task in the tracker to a released spec: an agent plans the change, the product owner approves it, it is built and implemented in the catalog, and the release publishes the spec with the code.'
+      tickets:
+        - PRODUCTCREATOR-47
+        - PRODUCTCREATOR-44
+      i18n:
+        ru:
+          name: Жизнь изменения каталога
+          goal: Каждое изменение продукта планируется, согласуется и проверяется до того, как его делают, а его ТЗ выпускается вместе с кодом
+          description: 'От задачи в трекере до выпущенного ТЗ: агент планирует изменение, владелец продукта его согласует, его делают и реализуют в каталоге, а релиз публикует ТЗ вместе с кодом.'
+          kpis:
+            K1:
+              name: Изменения, реализованные без отказа из-за устаревания или конфликта
+            K2:
+              name: Время от задачи до выпущенного ТЗ
+          stages:
+            ST1:
+              name: Запланировано
+            ST2:
+              name: Согласовано
+            ST3:
+              name: Сделано
+            ST4:
+              name: Выпущено
+          _source:
+            name: a5609d19
+            goal: 495d12f0
+            description: 7755aea4
+            kpis:
+              K1:
+                name: 10d75432
+              K2:
+                name: aeaf18b3
+            stages:
+              ST1:
+                name: fb6f7c93
+              ST2:
+                name: 87b42e40
+              ST3:
+                name: cfe0e6cb
+              ST4:
+                name: f33deea9
+      goals:
+        - G4
+  - kind: feature
+    id: app.settings.edit
+    op: upsert
+    base: 885d654cb621
+    data:
+      id: app.settings.edit
+      name: Edit the app settings
+      bounded_context: app
+      entity: settings
+      action: edit
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Settings: run the MCP server, its scope, port and token; remote access through the relay.'
+      source_file: renderer/src/pages/settings.tsx
+      objects:
+        - id: mcp_settings
+          access: write
+        - id: action_log_entry
+          access: read
+      code_refs:
+        - component: desktop
+          file: main/settings.ts
+          role: storage
+      actors:
+        - product_owner
+        - developer
+      tickets:
+        - PRODUCTCREATOR-18
+        - PRODUCTCREATOR-20
+      requirements:
+        - id: R1
+          text: The token is generated once and kept in the app data folder (mode 0600)
+        - id: R2
+          text: Changing scope or token ends the open agent sessions
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: SettingsStore generates, keeps and regenerates the token
+          verify: pnpm --filter desktop test settings
+        - id: A2
+          covers:
+            - R2
+          text: A token change ends local sessions
+          verify: pnpm --filter @pc/mcp test server
+      goals:
+        - G5
+  - kind: feature
+    id: app.update.install
+    op: upsert
+    base: 620075a4d217
+    data:
+      id: app.update.install
+      name: Update the app
+      bounded_context: app
+      entity: update
+      action: install
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits:
+        - app.update.installed
+      consumes:
+        - github.release.published
+      apis: []
+      description: Signed releases update automatically; a check can be started from the menu.
+      source_file: main/updater.ts
+      actors:
+        - product_owner
+      requirements:
+        - id: R1
+          text: 'Only a packaged build updates itself: not in dev, not in smoke runs, not with PC_DISABLE_AUTO_UPDATE, on Linux only the AppImage'
+      tickets:
+        - PRODUCTCREATOR-21
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: canAutoUpdate is true only for a packaged build outside smoke runs and without PC_DISABLE_AUTO_UPDATE
+          verify: pnpm --filter desktop test updater
+      decisions:
+        - id: D1
+          decision: macOS installs updates only into a signed app; Windows builds stay unsigned
+          reason: No Windows code-signing certificate (PRODUCTCREATOR-21)
+      goals:
+        - G5
+  - kind: feature
+    id: app.error.report
+    op: upsert
+    base: b067cca88580
+    data:
+      id: app.error.report
+      name: Report app errors to GlitchTip
+      bounded_context: app
+      entity: error
+      action: report
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits:
+        - app.error.reported
+      consumes: []
+      apis: []
+      description: Unhandled errors of the desktop app (main process, renderer, MCP server) are sent to the self-hosted GlitchTip (Sentry protocol) of ecooz, with the app version, without project content.
+      source_file: shared/sentry.ts
+      actors:
+        - developer
+      requirements:
+        - id: R1
+          text: Unhandled errors and promise rejections of the main process, the renderer and the MCP server are reported
+          priority: must
+        - id: R2
+          text: An event carries release product-creator@<version> and environment production, or prerelease for a version with a pre-release tag
+          priority: must
+        - id: R3
+          text: Reporting is on only in builds that have a DSN; the DSN is set by the release workflow, so local and dev builds send nothing
+          priority: must
+        - id: R4
+          text: No catalog or YAML content, file contents or user paths leave the machine; MCP tokens (pcmcp_), relay keys (rld_, rly_) and Bearer values are removed from events and breadcrumbs
+          priority: must
+        - id: R5
+          text: 'Stack traces of a release are readable: the release build uploads the source maps of main, preload and renderer for release product-creator@<version> before packaging'
+          priority: must
+        - id: R6
+          text: The packaged app contains no .map files
+          priority: must
+        - id: R7
+          text: Without the upload token the release still builds and says that the source maps were not uploaded
+          priority: should
+      constraints:
+        - id: C1
+          kind: security
+          text: 'Nothing about the user is collected (dataCollection: no user or IP, headers, cookies, bodies, query strings, frame variables); the host name and extra are removed from every event'
+        - id: C2
+          kind: performance
+          text: 'No tracing: tracesSampleRate 0; reporting adds no work to the UI thread'
+      decisions:
+        - id: D1
+          decision: Self-hosted GlitchTip error.y.ecooz.net, org ecooz, project product-creator
+          reason: The pattern of monkey-mobile; Consolieri desktop, named in the ticket, has no error reporting
+          date: '2026-11-28'
+          status: accepted
+        - id: D2
+          decision: Always on in release builds, no opt-out
+          reason: Decided by the product owner; the user docs say what is sent
+          date: '2026-11-28'
+          status: accepted
+        - id: D3
+          decision: DSN injected at build time from a GitHub Actions secret, never in the repository
+          reason: Same as the mobile apps (build-time env); a build without it is a no-op
+          date: '2026-11-28'
+          status: accepted
+        - id: D4
+          decision: Native crash dumps, console breadcrumbs, screenshots and local variables of frames are not sent
+          reason: They can carry catalog content (process memory, log lines naming files and entries, values of variables); R4 forbids it
+          date: '2026-11-29'
+          status: accepted
+        - id: D5
+          decision: Source maps are part of this feature, uploaded by the release build (apps/desktop/scripts/sourcemaps.mjs from dist.mjs, secrets in release.yml), with debug ids
+          reason: Readable stacks are what the feature promises (R5); the upload is a build step, not a separate capability of the product
+          date: '2026-11-29'
+          status: accepted
+      acceptance:
+        - id: A1
+          covers:
+            - R4
+          text: The scrubber removes tokens, keys, Bearer values, user paths and request bodies from an event and its breadcrumbs
+          verify: pnpm --filter desktop test sentry
+        - id: A2
+          covers:
+            - R2
+            - R3
+          text: 'Options: disabled without a DSN; release and environment follow the version'
+          verify: pnpm --filter desktop test sentry
+        - id: A3
+          covers:
+            - R1
+            - R5
+          text: A test error of a packaged release build is in GlitchTip with its release, environment and a symbolicated stack
+          verify: pnpm sentry:check-release
+        - id: A4
+          covers:
+            - R6
+          text: After the source maps step out/ has no .map files
+          verify: pnpm --filter desktop test sourcemaps
+        - id: A5
+          covers:
+            - R7
+          text: Without the upload token the source maps step exits with success and prints that the maps were not uploaded
+          verify: pnpm --filter desktop test sourcemaps
+      tickets:
+        - PRODUCTCREATOR-26
+      i18n:
+        ru:
+          name: Отправка ошибок приложения в GlitchTip
+          description: Необработанные ошибки desktop-приложения (main-процесс, renderer, MCP-сервер) отправляются в self-hosted GlitchTip (протокол Sentry) ecooz с версией приложения и без содержимого проектов.
+          requirements:
+            R1:
+              text: Отправляются необработанные ошибки и отклонённые промисы main-процесса, renderer и MCP-сервера
+            R2:
+              text: У события есть release product-creator@<версия> и environment production, или prerelease для версии с pre-release тегом
+            R3:
+              text: Отправка включена только в сборках с DSN; DSN задаёт релизный workflow, поэтому локальные и dev-сборки ничего не отправляют
+            R4:
+              text: Содержимое каталога и YAML, содержимое файлов и пути пользователя не покидают машину; MCP-токены (pcmcp_), ключи релея (rld_, rly_) и значения Bearer удаляются из событий и breadcrumbs
+            R5:
+              text: 'Стеки релиза читаемы: релизная сборка до упаковки загружает source maps main, preload и renderer для релиза product-creator@<версия>'
+            R6:
+              text: В собранном приложении нет файлов .map
+            R7:
+              text: Без токена загрузки релиз всё равно собирается и сообщает, что source maps не загружены
+          constraints:
+            C1:
+              text: 'О пользователе ничего не собирается (dataCollection: нет пользователя и IP, заголовков, cookies, тел, query-строк, переменных кадров); имя хоста и extra удаляются из каждого события'
+            C2:
+              text: 'Без трассировки: tracesSampleRate 0; отправка не нагружает UI-поток'
+          decisions:
+            D1:
+              decision: Self-hosted GlitchTip error.y.ecooz.net, org ecooz, проект product-creator
+              reason: Паттерн monkey-mobile; в Consolieri desktop, указанном в тикете, отправки ошибок нет
+            D2:
+              decision: Всегда включено в релизных сборках, без отключения
+              reason: Решение владельца продукта; в документации для пользователей описано, что отправляется
+            D3:
+              decision: DSN подставляется при сборке из секрета GitHub Actions и никогда не хранится в репозитории
+              reason: Как в мобильных приложениях (env на этапе сборки); сборка без DSN ничего не делает
+            D4:
+              decision: Нативные дампы падений, breadcrumbs консоли, скриншоты и локальные переменные кадров не отправляются
+              reason: В них может оказаться содержимое каталога (память процесса, строки логов с именами файлов и записей, значения переменных); R4 это запрещает
+            D5:
+              decision: Source maps — часть этой фичи; их загружает релизная сборка (apps/desktop/scripts/sourcemaps.mjs из dist.mjs, секреты в release.yml), с debug id
+              reason: Читаемые стеки — то, что обещает фича (R5); загрузка — шаг сборки, а не отдельная возможность продукта
+          acceptance:
+            A1:
+              text: Очистка удаляет токены, ключи, значения Bearer, пути пользователя и тела запросов из события и его breadcrumbs
+            A2:
+              text: 'Настройки: без DSN отправка выключена; release и environment следуют версии'
+            A3:
+              text: Тестовая ошибка собранной релизной сборки видна в GlitchTip с её release, environment и символизированным стеком
+            A4:
+              text: После шага source maps в out/ нет файлов .map
+            A5:
+              text: Без токена загрузки шаг source maps завершается успешно и сообщает, что карты не загружены
+          _source:
+            name: 41ffb8e7
+            description: 022c2de4
+            requirements:
+              R1:
+                text: c5d58ed0
+              R2:
+                text: 3eb2b455
+              R3:
+                text: 65a719da
+              R4:
+                text: 5efdaae2
+              R5:
+                text: 44ee3845
+              R6:
+                text: 99df0940
+              R7:
+                text: c6782f58
+            acceptance:
+              A1:
+                text: 29cd7297
+              A2:
+                text: d1c06228
+              A3:
+                text: 7430ce2c
+              A4:
+                text: ebb64df7
+              A5:
+                text: 87ee773a
+            constraints:
+              C1:
+                text: 6a9a4fc0
+              C2:
+                text: ba9b54b7
+            decisions:
+              D1:
+                decision: 26e71c81
+                reason: '10817e84'
+              D2:
+                decision: 911ba7c1
+                reason: fffc55dc
+              D3:
+                decision: 7dd559ac
+                reason: 3e385be8
+              D4:
+                decision: b46d8058
+                reason: b199bdf1
+              D5:
+                decision: 32231e3b
+                reason: be38aea8
+      code_refs:
+        - component: desktop
+          file: main/sentry.ts
+          role: main process
+        - component: desktop
+          file: renderer/src/sentry.ts
+          role: renderer
+        - component: desktop
+          file: shared/sentry.test.ts
+          role: tests
+      goals:
+        - G5
+  - kind: feature
+    id: project.workspace.open
+    op: upsert
+    base: caf70e81be01
+    data:
+      id: project.workspace.open
+      name: Open projects
+      bounded_context: project
+      entity: workspace
+      action: open
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Opens one or several project folders: from the command line, from the current folder or from the Workspace page.'
+      source_file: main/workspace.ts
+      calls:
+        - project.layout.import
+      objects:
+        - id: project
+          access: read
+      actors:
+        - developer
+        - product_owner
+      requirements:
+        - id: R1
+          text: '`product-creator` opens the current folder; folders given as arguments open together'
+        - id: R2
+          text: The Workspace page adds and removes projects
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: Folders from the command line open together, relative to where it was started
+          verify: pnpm --filter desktop test args
+        - id: A2
+          covers:
+            - R2
+          text: Projects are added and removed, and the next launch opens what was open
+          verify: pnpm --filter desktop test workspace
+      tickets:
+        - PRODUCTCREATOR-6
+        - PRODUCTCREATOR-9
+      decisions:
+        - id: D1
+          decision: The workspace is remembered per OS user on each machine (workspace.json in the app data folder); dev and installed builds keep separate lists
+          reason: Current behaviour; projects are local folders, so a shared list would point to paths that do not exist elsewhere
+      goals:
+        - G5
+  - kind: feature
+    id: project.component.edit
+    op: upsert
+    base: a0125b150a19
+    data:
+      id: project.component.edit
+      name: Edit projects, services and libraries
+      bounded_context: project
+      entity: component
+      action: edit
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Edits the project and its components in the app; the YAML files are the database.
+      source_file: renderer/src/pages/workspace.tsx
+      objects:
+        - id: project
+          access: write
+        - id: component
+          access: write
+      requirements:
+        - id: R1
+          text: Name, paths, dependencies and the OpenAPI command of a component can be edited
+        - id: R2
+          text: Saving keeps the UUID of the component
+        - id: R3
+          text: Components are created, changed (name, description, path, catalog, codeBasePath, dbSchemaPath, OpenAPI command, dependsOn, runtime events) and removed through MCP (create_component, update_component, delete_component) with the checks of the app
+          priority: must
+        - id: R4
+          text: 'A component that still has catalog entries is not deleted through MCP: the agent is told how many entries are left and to move or delete them first'
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R2
+          text: Renaming a component keeps its id
+          verify: pnpm --filter @pc/core test model
+        - id: A2
+          covers:
+            - R1
+          text: Name, slug, kind, dependencies and the OpenAPI command are saved in the component's *.pc.yml
+          verify: pnpm --filter @pc/core test model generator
+        - id: A3
+          covers:
+            - R3
+          text: An agent creates a library, sets its paths and the dependency of a service on it, and deletes it
+          verify: pnpm --filter @pc/mcp test server
+        - id: A4
+          covers:
+            - R4
+          text: delete_component of a service with features is refused with the count of its entries
+          verify: pnpm --filter @pc/mcp test server
+      tickets:
+        - PRODUCTCREATOR-12
+        - PRODUCTCREATOR-14
+        - PRODUCTCREATOR-45
+      code_refs:
+        - component: core
+          file: project/model.ts
+          symbol: saveComponent
+          role: storage
+      screens:
+        - id: S1
+          title: Projects, services and libraries in the workspace
+          path: /workspace
+      i18n:
+        ru:
+          name: Изменение проектов, сервисов и библиотек
+          description: Меняет проект и его компоненты в приложении; YAML-файлы — это база данных.
+          requirements:
+            R1:
+              text: Можно менять название, пути, зависимости и команду OpenAPI компонента
+            R2:
+              text: При сохранении UUID компонента не меняется
+            R3:
+              text: Компоненты создаются, меняются (имя, описание, path, catalog, codeBasePath, dbSchemaPath, команда OpenAPI, зависимости, события процесса) и удаляются через MCP (create_component, update_component, delete_component) с проверками приложения
+            R4:
+              text: 'Компонент, в котором остались записи каталога, через MCP не удаляется: агенту сообщается, сколько записей осталось, и что их нужно сначала перенести или удалить'
+          acceptance:
+            A1:
+              text: При переименовании компонента его id сохраняется
+            A2:
+              text: Название, slug, вид, зависимости и команда OpenAPI сохраняются в *.pc.yml компонента
+            A3:
+              text: Агент создаёт библиотеку, задаёт её пути и зависимость сервиса от неё и удаляет её
+            A4:
+              text: delete_component сервиса с фичами отклоняется с числом его записей
+          screens:
+            S1:
+              title: Проекты, сервисы и библиотеки в рабочей области
+          _source:
+            name: 81a8fe96
+            description: 686548a2
+            requirements:
+              R1:
+                text: 003641d8
+              R2:
+                text: e08c8d4a
+              R3:
+                text: d8309f87
+              R4:
+                text: 96b9e9d8
+            acceptance:
+              A1:
+                text: 3f1f92de
+              A2:
+                text: 9646bb57
+              A3:
+                text: '81324633'
+              A4:
+                text: 687733ca
+            screens:
+              S1:
+                title: d2115ecb
+      goals:
+        - G5
+  - kind: feature
+    id: project.layout.import
+    op: upsert
+    base: b13b2b965222
+    data:
+      id: project.layout.import
+      name: Import services and libraries on first open
+      bounded_context: project
+      entity: layout
+      action: import
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: When a repository is opened for the first time, services and libraries are found from its layout and written to product-creator.yml and *.pc.yml.
+      source_file: project/model.ts
+      objects:
+        - id: project
+          access: write
+        - id: component
+          access: write
+      actors:
+        - product_owner
+      requirements:
+        - id: R1
+          text: Services and libraries are discovered from the repository layout (apps/, packages/, …)
+        - id: R2
+          text: Ids are UUIDs that never change after the import
+        - id: R3
+          text: Later opens read the YAML files and do not import again
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          given: a monorepo opened for the first time
+          when: the import runs
+          then: product-creator.yml and one *.pc.yml per component exist with UUIDs
+          verify: pnpm --filter @pc/core test model
+        - id: A2
+          covers:
+            - R3
+          text: Reopening the folder changes no file
+          verify: pnpm --filter @pc/core test model
+      tickets:
+        - PRODUCTCREATOR-8
+        - PRODUCTCREATOR-12
+        - PRODUCTCREATOR-13
+      goals:
+        - G5
+  - kind: feature
+    id: project.catalog.migrate
+    op: upsert
+    base: 03d8b3d3f047
+    data:
+      id: project.catalog.migrate
+      name: Move functions/ folders to features/
+      bounded_context: project
+      entity: catalog
+      action: migrate
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Moves the old functions/ catalog folders to features/ without overwriting anything (app banner and `product-creator migrate`).
+      source_file: catalog/migrate.ts
+      objects:
+        - id: feature
+          access: write
+      requirements:
+        - id: R1
+          text: Files move from functions/ to features/ of every component
+        - id: R2
+          text: 'A file with different content in features/ is a conflict: it stays and is reported'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: migrate moves files, removes identical copies and reports conflicts
+          verify: pnpm --filter desktop test cli
+      tickets:
+        - PRODUCTCREATOR-28
+      code_refs:
+        - component: desktop
+          file: main/cli.ts
+          symbol: runCli
+          role: CLI
+      goals:
+        - G5
+  - kind: stream
+    id: app.error_lifecycle
+    op: upsert
+    base: 3e7729d86050
+    data:
+      stream: app.error_lifecycle
+      name: From an error to the fixed release
+      goal: Errors of users are found and fixed without their help
+      lifecycle: implemented
+      kpis:
+        - id: K1
+          name: Releases whose stacks are symbolicated
+          target: 100%
+        - id: K2
+          name: Time from the first event to the installed fix
+          target: < 1 week
+      stages:
+        - id: ST1
+          name: Caught and scrubbed
+          entry_events:
+            - app.error.raised
+          exit_events:
+            - app.error.reported
+          features:
+            - app.error.report
+        - id: ST2
+          name: Grouped with a readable stack
+          entry_events:
+            - app.error.reported
+          exit_events:
+            - glitchtip.issue.created
+          performed_by:
+            - ci
+            - glitchtip
+        - id: ST3
+          name: Triaged into a ticket
+          entry_events:
+            - glitchtip.issue.created
+          exit_events:
+            - youtrack.issue.created
+          performed_by:
+            - developer
+            - youtrack
+        - id: ST4
+          name: Fixed and released
+          entry_events:
+            - youtrack.issue.created
+          exit_events:
+            - github.release.published
+          performed_by:
+            - developer
+            - ci
+            - github
+        - id: ST5
+          name: Delivered to the user
+          entry_events:
+            - github.release.published
+          exit_events:
+            - app.update.installed
+          features:
+            - app.update.install
+      owner: atai
+      description: From an unhandled error on a user machine to the release with the fix installed on that machine.
+      tickets:
+        - PRODUCTCREATOR-26
+      i18n:
+        ru:
+          name: От ошибки до исправленного релиза
+          goal: Ошибки пользователей находятся и исправляются без их участия
+          description: От необработанной ошибки на машине пользователя до установленного на этой машине релиза с исправлением.
+          kpis:
+            K1:
+              name: Релизы с символизированными стеками
+            K2:
+              name: Время от первого события до установленного исправления
+          stages:
+            ST1:
+              name: Поймана и очищена
+            ST2:
+              name: Сгруппирована, стек читаем
+            ST3:
+              name: Разобрана в задачу
+            ST4:
+              name: Исправлена и выпущена
+            ST5:
+              name: Доставлена пользователю
+          _source:
+            name: 4792ec10
+            goal: 28393d74
+            description: 71a7c316
+            kpis:
+              K1:
+                name: f4b27f01
+              K2:
+                name: 190033c9
+            stages:
+              ST1:
+                name: 9b15c082
+              ST2:
+                name: def8118d
+              ST3:
+                name: dce64ed1
+              ST4:
+                name: ab7fe6c5
+              ST5:
+                name: 20ad409b
+      goals:
+        - G5
+description: A goal gets a name and a description; features and streams name the goals they serve; checks and the spec show the links.
+tickets:
+  - PRODUCTCREATOR-46
+created: '2026-11-30T05:46:20Z'
+updated: '2026-11-30T06:03:04Z'
+i18n:
+  ru:
+    name: Цели как объекты; фичи и потоки ссылаются на цели, которым служат
+    description: У цели появляются название и описание; фичи и потоки называют цели, которым служат; проверки и ТЗ показывают эти связи.
+    _source:
+      name: 1d3bdd76
+      description: 35a9de8d

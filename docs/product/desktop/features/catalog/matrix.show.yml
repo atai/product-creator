@@ -29,6 +29,10 @@ acceptance:
       - R1
     text: Choosing a context shows its entity × action grid with the features in the cells (screenshot catalog.matrix.show S1)
     verify: pnpm catalog:spec
+goals:
+  - G2
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'
 i18n:
   ru:
     name: Матрица «сущность × действие»

@@ -10,6 +10,7 @@ emits: []
 consumes: []
 apis: []
 description: Every catalog entry carries when it was added and when its content last changed. The storage sets both on save, the one place every write goes through, so the app, MCP, plans and implemented changes stamp them the same way.
+source_file: repository/dates.ts
 objects:
   - id: feature
     access: write
@@ -65,6 +66,36 @@ acceptance:
     verify: pnpm --filter @pc/core test changes
 tickets:
   - PRODUCTCREATOR-59
+decisions:
+  - id: D1
+    decision: Date-time in UTC, not only the date
+    reason: The order of edits within a day stays visible and sorting is exact
+    date: '2026-11-29'
+    status: accepted
+  - id: D2
+    decision: 'No backfill from git: entries get dates from their first save after this lands (product owner, 2026-11-29)'
+    reason: Decided by the product owner
+    date: '2026-11-29'
+    status: accepted
+  - id: D3
+    decision: Hand edits of the YAML outside the app do not update the dates; documented as a limitation
+    reason: The catalog is edited through PC; checking against git would need git in every check
+    date: '2026-11-29'
+    status: accepted
+code_refs:
+  - component: core
+    file: storage.ts
+    role: stamps every save
+  - component: core
+    file: change/model.ts
+    role: fingerprint without dates
+  - component: core
+    file: change/diff.ts
+    role: diff without dates
+goals:
+  - G3
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'
 i18n:
   ru:
     name: Простановка дат добавления и изменения
@@ -132,30 +163,3 @@ i18n:
         D3:
           decision: f9114700
           reason: e9c2f78a
-decisions:
-  - id: D1
-    decision: Date-time in UTC, not only the date
-    reason: The order of edits within a day stays visible and sorting is exact
-    date: '2026-11-29'
-    status: accepted
-  - id: D2
-    decision: 'No backfill from git: entries get dates from their first save after this lands (product owner, 2026-11-29)'
-    reason: Decided by the product owner
-    date: '2026-11-29'
-    status: accepted
-  - id: D3
-    decision: Hand edits of the YAML outside the app do not update the dates; documented as a limitation
-    reason: The catalog is edited through PC; checking against git would need git in every check
-    date: '2026-11-29'
-    status: accepted
-source_file: repository/dates.ts
-code_refs:
-  - component: core
-    file: storage.ts
-    role: stamps every save
-  - component: core
-    file: change/model.ts
-    role: fingerprint without dates
-  - component: core
-    file: change/diff.ts
-    role: diff without dates

@@ -19,15 +19,43 @@ objects:
 requirements:
   - id: R1
     text: A field type is a scalar (string, int, uuid, enum<a|b>, …) or an existing business object
+  - id: R2
+    priority: must
+    text: 'A field of a business object can be marked deprecated (deprecated: true) with the field that replaces it (replaced_by, a field of the same object); the object form shows the mark and the spec marks the field as deprecated'
 acceptance:
   - id: A1
     covers:
       - R1
     text: A field of unknown type is rejected with unknown_type
     verify: pnpm --filter @pc/core test validation
+  - id: A2
+    covers:
+      - R2
+    text: An object with a deprecated field is saved with deprecated and replaced_by; replaced_by naming a missing field is reported; the human spec shows the field as deprecated
+    verify: pnpm --filter @pc/core test validation design spec
 tickets:
+  - PRODUCTCREATOR-46
   - PRODUCTCREATOR-7
 code_refs:
   - component: desktop
     file: renderer/src/pages/business-objects-new.tsx
     role: UI
+goals:
+  - G2
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'
+i18n:
+  ru:
+    requirements:
+      R2:
+        text: 'Поле бизнес-объекта можно пометить устаревшим (deprecated: true) с полем, которое его заменяет (replaced_by, поле того же объекта); форма объекта показывает отметку, ТЗ помечает поле как устаревшее'
+    acceptance:
+      A2:
+        text: Объект с устаревшим полем сохраняется с deprecated и replaced_by; replaced_by на несуществующее поле отмечается; ТЗ для людей показывает поле как устаревшее
+    _source:
+      requirements:
+        R2:
+          text: b8215323
+      acceptance:
+        A2:
+          text: bcbd096c

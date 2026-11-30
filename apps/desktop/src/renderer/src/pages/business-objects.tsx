@@ -204,7 +204,10 @@ export default function BusinessObjectsPage() {
                                       className="border border-border rounded-lg p-3 bg-surface"
                                     >
                                       <div className="flex justify-between items-center text-sm font-medium text-fg">
-                                        <span>{field.name}</span>
+                                        <span>
+                                          {field.name}
+                                          {field.deprecated && <span className="ml-2 text-xs font-normal text-warn-fg">{t('bo.deprecatedMark', { field: field.replaced_by ?? '—' })}</span>}
+                                        </span>
                                         <span className="text-xs uppercase tracking-wide text-meta">
                                           {field.type}
                                         </span>
@@ -336,6 +339,7 @@ export default function BusinessObjectsPage() {
                                                       <span className="font-medium text-fg">
                                                         {field.name}
                                                       </span>
+                                                      {field.deprecated && <span className="ml-2 text-warn-fg">{t('bo.deprecatedMark', { field: field.replaced_by ?? '—' })}</span>}
                                                       <span className="ml-2 text-meta">
                                                         {field.type}
                                                       </span>

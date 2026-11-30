@@ -10,6 +10,7 @@ emits: []
 consumes: []
 apis: []
 description: 'The spec shows the current state and the planned changes: people see what each change adds, changes and removes per entry; agents get the proposed entries.'
+source_file: spec/human.ts
 objects:
   - id: change
     access: read
@@ -53,6 +54,20 @@ acceptance:
     verify: pnpm --filter @pc/core test changes
 tickets:
   - PRODUCTCREATOR-44
+code_refs:
+  - component: core
+    file: change/diff.ts
+    role: difference of an entry
+  - component: core
+    file: spec/build.ts
+    role: pending changes
+  - component: core
+    file: spec/agent.ts
+    role: changes/<id>.json
+goals:
+  - G2
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'
 i18n:
   ru:
     name: Изменения в ТЗ
@@ -88,14 +103,3 @@ i18n:
           text: 36063bfe
         A2:
           text: 61b6808d
-source_file: spec/human.ts
-code_refs:
-  - component: core
-    file: change/diff.ts
-    role: difference of an entry
-  - component: core
-    file: spec/build.ts
-    role: pending changes
-  - component: core
-    file: spec/agent.ts
-    role: changes/<id>.json

@@ -89,6 +89,15 @@
             "type": "string",
             "description": "Field purpose or behavior",
             "x-translatable": true
+          },
+          "deprecated": {
+            "type": "boolean",
+            "description": "The field is kept for compatibility and should not be used (PRODUCTCREATOR-46)"
+          },
+          "replaced_by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Field of the same object that replaces a deprecated one"
           }
         },
         "additionalProperties": false

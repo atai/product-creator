@@ -26,6 +26,9 @@ requirements:
     text: Spec fields (actors, requirements, acceptance, constraints, decisions, open questions) are saved with the card
   - id: R3
     text: A save that adds a model error is rejected with the issues
+  - id: R4
+    text: 'A feature lists the goals it serves (goals: [G1, …]); the feature form picks them from the goals of the product and the feature page shows them with their names'
+    priority: must
 acceptance:
   - id: A1
     covers:
@@ -44,9 +47,15 @@ acceptance:
       - R1
     text: A saved card is written to features/<context>/<entity>.<action>.yml, also when it was read from functions/
     verify: pnpm --filter @pc/core test features
+  - id: A4
+    covers:
+      - R4
+    text: Saving a feature keeps its goals; the feature page shows G1 with its name
+    verify: pnpm --filter @pc/core test features
 tickets:
-  - PRODUCTCREATOR-7
   - PRODUCTCREATOR-32
+  - PRODUCTCREATOR-46
+  - PRODUCTCREATOR-7
 code_refs:
   - component: desktop
     file: renderer/src/components/FeatureForm.tsx
@@ -60,6 +69,11 @@ screens:
     title: A feature page with its spec, tickets and impact
     path: /features/catalog.feature.edit
     wait: h3
+goals:
+  - G2
+  - G3
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'
 i18n:
   ru:
     name: Создание и изменение фичи
@@ -71,6 +85,8 @@ i18n:
         text: Поля ТЗ (участники, требования, приёмка, ограничения, решения, открытые вопросы) сохраняются вместе с карточкой
       R3:
         text: Сохранение, которое добавляет ошибку модели, отклоняется со списком проблем
+      R4:
+        text: 'Фича перечисляет цели, которым служит (goals: [G1, …]); форма фичи выбирает их из целей продукта, страница фичи показывает их с названиями'
     acceptance:
       A2:
         given: фича, в calls которой указана несуществующая фича
@@ -80,6 +96,8 @@ i18n:
         text: Карточка, прочитанная и сохранённая обратно, сохраняет все поля
       A3:
         text: Сохранённая карточка пишется в features/<context>/<entity>.<action>.yml, даже если была прочитана из functions/
+      A4:
+        text: Сохранение фичи сохраняет её цели; страница фичи показывает G1 с названием
     screens:
       S1:
         title: 'Форма новой фичи: связи и ТЗ'
@@ -95,6 +113,8 @@ i18n:
           text: 51fc39f4
         R3:
           text: 7b99b58a
+        R4:
+          text: a91f7fe0
       acceptance:
         A2:
           given: 7fa42587
@@ -104,6 +124,8 @@ i18n:
           text: cf5937db
         A3:
           text: 22c944f1
+        A4:
+          text: 1eb0acd2
       screens:
         S1:
           title: 1cb0590d

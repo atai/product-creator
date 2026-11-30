@@ -10,6 +10,7 @@ emits: []
 consumes: []
 apis: []
 description: 'Mode Data: which features write an object and which read it, feature → object → feature. Hub objects used by many features are collapsed so that the picture stays readable.'
+source_file: renderer/src/pages/graph.tsx
 calls:
   - catalog.diagram.build
 objects:
@@ -63,6 +64,16 @@ acceptance:
     verify: 'PC_SMOKE_TEST=1 PC_SMOKE_ROUTE="/graph?mode=data" PC_SMOKE_SCREENSHOT=<png> (development.rst): objects with object_never_read/written have a red border'
 tickets:
   - PRODUCTCREATOR-51
+decisions:
+  - id: D1
+    decision: This mode shows data flow between features; the class diagram of objects (fields, relations, cardinality) is PRODUCTCREATOR-49
+    reason: 'Two different questions: who changes the data, and how the data is structured'
+    date: '2026-11-29'
+    status: accepted
+goals:
+  - G2
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'
 i18n:
   ru:
     name: Данные через объекты
@@ -106,10 +117,3 @@ i18n:
           text: 4d2c6a83
         A3:
           text: a8d6f661
-decisions:
-  - id: D1
-    decision: This mode shows data flow between features; the class diagram of objects (fields, relations, cardinality) is PRODUCTCREATOR-49
-    reason: 'Two different questions: who changes the data, and how the data is structured'
-    date: '2026-11-29'
-    status: accepted
-source_file: renderer/src/pages/graph.tsx

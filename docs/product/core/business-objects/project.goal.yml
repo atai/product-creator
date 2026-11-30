@@ -1,12 +1,36 @@
 id: project.goal
 name: Goal
-description: A goal of the product
 owner: atai
 lifecycle: implemented
-kind: value
+description: 'A goal of the product: what the product is for; features and streams name the goals they serve'
+active: true
 fields:
   - name: id
     type: string
     description: G1, …
+  - name: name
+    type: string
+  - name: description
+    type: text?
   - name: text
-    type: text
+    type: text?
+    description: 'Earlier format: read as the name'
+    deprecated: true
+    replaced_by: name
+tables: []
+kind: value
+tickets:
+  - PRODUCTCREATOR-46
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'
+i18n:
+  ru:
+    description: 'Цель продукта: для чего он нужен; фичи и потоки называют цели, которым служат'
+    _source:
+      description: e4517f3b
+      fields:
+        text:
+          description: 9c64a4a7
+    fields:
+      text:
+        description: 'Прежний формат: читается как название'

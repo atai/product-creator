@@ -32,6 +32,15 @@
       "x-audience": "both",
       "x-translatable": true
     },
+    "goals": {
+      "type": "array",
+      "x-audience": "both",
+      "description": "Goals of the product the entry serves: ids of product-creator.yml goals (G1, G2, …)",
+      "items": {
+        "type": "string",
+        "pattern": "^G[1-9][0-9]*$"
+      }
+    },
     "description": {
       "type": "string",
       "description": "Scope and boundaries of the stream",

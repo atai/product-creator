@@ -24,3 +24,7 @@ acceptance:
       - R1
     text: find_duplicates finds the same entity.action and similar names, also in other components
     verify: pnpm --filter @pc/core test validation
+goals:
+  - G1
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'

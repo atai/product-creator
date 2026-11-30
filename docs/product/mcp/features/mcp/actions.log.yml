@@ -25,3 +25,7 @@ acceptance:
       - R1
     text: Local and relayed tool calls, and denied ones, appear in the action log
     verify: pnpm --filter @pc/mcp test server
+goals:
+  - G4
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'

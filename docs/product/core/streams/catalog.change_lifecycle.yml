@@ -1,12 +1,7 @@
 stream: catalog.change_lifecycle
 name: The life of a catalog change
-lifecycle: implemented
-owner: atai
 goal: Every change of the product is planned, agreed and checked before it is built, and its spec is released with the code
-description: 'From a task in the tracker to a released spec: an agent plans the change, the product owner approves it, it is built and implemented in the catalog, and the release publishes the spec with the code.'
-tickets:
-  - PRODUCTCREATOR-47
-  - PRODUCTCREATOR-44
+lifecycle: implemented
 kpis:
   - id: K1
     name: Changes implemented without a stale or conflict refusal
@@ -61,6 +56,15 @@ stages:
     performed_by:
       - ci
       - github
+owner: atai
+description: 'From a task in the tracker to a released spec: an agent plans the change, the product owner approves it, it is built and implemented in the catalog, and the release publishes the spec with the code.'
+tickets:
+  - PRODUCTCREATOR-47
+  - PRODUCTCREATOR-44
+goals:
+  - G4
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'
 i18n:
   ru:
     name: Жизнь изменения каталога

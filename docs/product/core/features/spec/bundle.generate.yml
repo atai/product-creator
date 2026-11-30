@@ -30,9 +30,13 @@ requirements:
   - id: R4
     text: Chunks of entries carry created and updated
     priority: must
+  - id: R5
+    text: 'The agent bundle: feature and stream chunks carry their goals with names (a feature also the goals of its streams); the manifest lists the goals with what serves them'
+    priority: must
 tickets:
   - PRODUCTCREATOR-35
   - PRODUCTCREATOR-43
+  - PRODUCTCREATOR-46
   - PRODUCTCREATOR-59
 decisions:
   - id: D1
@@ -67,6 +71,19 @@ acceptance:
       - R4
     text: A feature chunk has created and updated
     verify: pnpm --filter @pc/core test spec
+  - id: A5
+    covers:
+      - R5
+    text: The chunk of a feature has goals [{id, name}] and the manifest has G1 with its features and streams
+    verify: pnpm --filter @pc/core test spec
+code_refs:
+  - component: core
+    file: spec/build.ts
+    role: model
+goals:
+  - G2
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'
 i18n:
   ru:
     requirements:
@@ -74,23 +91,27 @@ i18n:
         text: В пакете для агентов есть streams/<id>.json с этапами и фичами, процессами и системами, которые они называют
       R4:
         text: Фрагменты записей содержат created и updated
+      R5:
+        text: 'Пакет для агента: фрагменты фич и потоков содержат их цели с названиями (фича — и цели своих потоков); манифест перечисляет цели с тем, что им служит'
     acceptance:
       A3:
         text: Манифест перечисляет фрагменты потоков; get_spec возвращает один из них
       A4:
         text: Фрагмент фичи содержит created и updated
+      A5:
+        text: Фрагмент фичи содержит goals [{id, name}], а манифест — G1 с её фичами и потоками
     _source:
       requirements:
         R3:
           text: 2c06e67d
         R4:
           text: 0b8ef36f
+        R5:
+          text: 947c13e0
       acceptance:
         A3:
           text: d7e04c2f
         A4:
           text: b9780c08
-code_refs:
-  - component: core
-    file: spec/build.ts
-    role: model
+        A5:
+          text: 571cef24

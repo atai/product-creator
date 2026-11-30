@@ -449,7 +449,10 @@ describe('tools (read-write token)', () => {
     expect(updated.isError).toBeFalsy();
     const ctx = json(await call('get_project', {}));
     expect(ctx).toMatchObject({ vision: 'Plans that can be checked', actors: [{ id: 'ai_agent', name: 'AI agent' }], tracker: { issueUrl: 'https://example.youtrack.cloud/issue/{id}' } });
-    const bad = await call('update_project', { goals: [{ id: 'first', text: 'x' }] });
+    // goals have a name and a description (PRODUCTCREATOR-46)
+    expect((await call('update_project', { goals: [{ id: 'G1', name: 'Checked plans', description: 'Errors are visible when written' }] })).isError).toBeFalsy();
+    expect(json(await call('get_project', {})).goals).toEqual([{ id: 'G1', name: 'Checked plans', description: 'Errors are visible when written' }]);
+    const bad = await call('update_project', { goals: [{ id: 'first', name: 'x' }] });
     expect(bad.isError).toBe(true);
     expect(text(bad)).toContain('G1, G2');
     await client.close();

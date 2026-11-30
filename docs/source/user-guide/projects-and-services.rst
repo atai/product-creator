@@ -102,7 +102,8 @@ File format
    vision: One place where the product is planned and checked
    goals:
      - id: G1                   # G1, G2, …
-       text: Planning errors are visible before code is written
+       name: Errors visible early  # short name; features and streams name the goals they serve
+       description: Planning errors are visible before code is written
    actors:                      # features refer to actors by id
      - id: product_owner        # a-z, 0-9, _
        name: Product owner
@@ -118,6 +119,11 @@ File format
        definition: A business capability of the product
    tracker:
      issueUrl: https://example.youtrack.cloud/issue/{id}   # tickets of entries link here
+
+A **goal** has an id, a short ``name`` and an optional ``description`` (both translatable). Features and
+streams name the goals they serve in ``goals`` (see :doc:`catalog`); the checks report entries without a goal
+and the spec lists what serves each goal. A goal written in the earlier format (``text``) is read with the text
+as its name and saved in the new format.
 
 ``checks`` (advisory or strict design checks, per-check overrides, see :ref:`design-checks`), ``spec``
 (language, output folder) and ``screenshots`` (how screenshots of the UI are captured) configure

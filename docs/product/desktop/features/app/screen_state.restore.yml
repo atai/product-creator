@@ -1,0 +1,117 @@
+id: app.screen_state.restore
+name: Restore the state of screens
+bounded_context: app
+entity: screen_state
+action: restore
+owner: atai
+lifecycle: draft
+tags: []
+emits: []
+consumes: []
+apis: []
+description: Filters, sorting, tabs and diagram settings of every screen are kept in the app profile per project and restored when the screen is opened again or the app restarts.
+source_file: renderer/src/screenState.ts
+objects:
+  - id: screen_state
+    access: read
+  - id: screen_state
+    access: write
+code_refs:
+  - component: desktop
+    file: main/screenState.ts
+    role: storage
+actors:
+  - product_owner
+  - developer
+tickets:
+  - PRODUCTCREATOR-50
+requirements:
+  - id: R1
+    priority: must
+    text: 'Saved per screen: filters, search, sorting, the selected tabs (content language) and the chosen component of the list pages and of the Problems page; on the diagram the mode, the filters, the expanded streams, the zoom and the position'
+  - id: R2
+    priority: must
+    text: The state is kept in the app data folder (screen-state.json) per project; with several projects open, per set of open projects. Nothing is written into the project folder
+  - id: R3
+    priority: must
+    text: A screen opened again, or after a restart, shows its saved state; a link with its own parameters (a crumb, a link from another page) wins over the saved state and becomes the saved state
+  - id: R4
+    priority: must
+    text: Reset view on a screen returns it to the defaults; Settings has Reset all screens
+  - id: R5
+    priority: must
+    text: The saved state is restored as it is, the zoom and the position of the diagram too; a state that cannot be applied (a broken file, an unknown value, a component, filter or stream that no longer exists, a position outside the diagram) is reset to the defaults of that screen. The state of projects not opened for 90 days is dropped
+acceptance:
+  - id: A1
+    covers:
+      - R2
+      - R5
+    text: ScreenStateStore keeps the state per project, survives a broken file, drops projects not used for 90 days, resets one screen and all
+    verify: pnpm --filter desktop test screenState
+  - id: A2
+    covers:
+      - R1
+      - R3
+    text: Filters of Features and the mode of the diagram are restored after a restart; a link with ?mode= opens that mode and keeps it
+    verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=<route> PC_SMOKE_EVAL=<script> (development.rst)
+  - id: A3
+    covers:
+      - R4
+    text: Reset view returns the Features filters to the defaults
+    verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=<route> PC_SMOKE_EVAL=<script> (development.rst)
+  - id: A4
+    covers:
+      - R5
+    text: A saved filter for a component that no longer exists and a diagram position outside the diagram reset that screen to its defaults
+    verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=<route> PC_SMOKE_EVAL=<script> (development.rst)
+goals:
+  - G5
+created: '2026-11-30T05:41:55Z'
+updated: '2026-11-30T06:00:10Z'
+i18n:
+  ru:
+    name: Восстанавливать состояние экранов
+    description: Фильтры, сортировка, вкладки и настройки схемы каждого экрана хранятся в профиле приложения по проекту и восстанавливаются при повторном открытии экрана или перезапуске.
+    requirements:
+      R1:
+        text: 'Для каждого экрана сохраняются: фильтры, поиск, сортировка, выбранные вкладки (язык содержимого) и выбранный компонент списков и страницы «Проблемы»; на схеме — режим, фильтры, раскрытые потоки, масштаб и положение'
+      R2:
+        text: Состояние хранится в папке данных приложения (screen-state.json) по проекту; при нескольких открытых проектах — по набору открытых проектов. В папку проекта ничего не пишется
+      R3:
+        text: Экран, открытый снова или после перезапуска, показывает сохранённое состояние; ссылка со своими параметрами (крошка, ссылка с другой страницы) важнее сохранённого состояния и становится сохранённым
+      R4:
+        text: «Сбросить вид» на экране возвращает настройки по умолчанию; в настройках есть «Сбросить все экраны»
+      R5:
+        text: Сохранённое состояние восстанавливается как есть, в том числе масштаб и положение схемы; состояние, которое нельзя применить (повреждённый файл, неизвестное значение, компонент, фильтр или поток, которых больше нет, положение за пределами схемы), сбрасывается к настройкам экрана по умолчанию. Состояние проектов, не открывавшихся 90 дней, удаляется
+    acceptance:
+      A1:
+        text: ScreenStateStore хранит состояние по проекту, переживает повреждённый файл, удаляет проекты, не открывавшиеся 90 дней, сбрасывает один экран и все
+      A2:
+        text: Фильтры фич и режим схемы восстанавливаются после перезапуска; ссылка с ?mode= открывает этот режим и сохраняет его
+      A3:
+        text: «Сбросить вид» возвращает фильтры фич по умолчанию
+      A4:
+        text: Сохранённый фильтр по компоненту, которого больше нет, и положение схемы за её пределами сбрасывают этот экран к настройкам по умолчанию
+    _source:
+      name: a81d7fd3
+      description: 541d4092
+      requirements:
+        R1:
+          text: c268b12c
+        R2:
+          text: 3fa904da
+        R3:
+          text: fdefbf68
+        R4:
+          text: 5417203a
+        R5:
+          text: c67dea3d
+      acceptance:
+        A1:
+          text: 285accf8
+        A2:
+          text: a8cb465e
+        A3:
+          text: b92069dd
+        A4:
+          text: 12e7bde1

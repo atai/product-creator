@@ -1,0 +1,47 @@
+id: screen_state
+name: Screen state
+owner: atai
+lifecycle: draft
+tickets:
+  - PRODUCTCREATOR-50
+description: 'screen-state.json in the app data folder: the view settings of every screen per project, never in the project folder'
+fields:
+  - name: project
+    type: string
+    description: 'Key of the open projects: the project id, or the ids of several open projects'
+  - name: screen
+    type: string
+    description: 'Screen key: the path of the page in the page table (/features, /graph)'
+  - name: state
+    type: json
+    description: Filters, search, sorting, tabs, chosen component; for the diagram mode, filters, expanded streams, zoom and position
+  - name: usedAt
+    type: datetime
+    description: Last time the project was opened; state of projects not opened for 90 days is dropped
+created: '2026-11-30T05:41:55Z'
+updated: '2026-11-30T05:41:55Z'
+i18n:
+  ru:
+    name: Состояние экрана
+    description: 'screen-state.json в папке данных приложения: настройки вида каждого экрана по проекту, никогда в папке проекта'
+    fields:
+      project:
+        description: 'Ключ открытых проектов: id проекта или id нескольких открытых проектов'
+      screen:
+        description: 'Ключ экрана: путь страницы в таблице страниц (/features, /graph)'
+      state:
+        description: Фильтры, поиск, сортировка, вкладки, выбранный компонент; для схемы — режим, фильтры, раскрытые потоки, масштаб и положение
+      usedAt:
+        description: Когда проект открывался последний раз; состояние проектов, не открывавшихся 90 дней, удаляется
+    _source:
+      name: ed5493f1
+      description: e7fb5df2
+      fields:
+        project:
+          description: 6bf3ff58
+        screen:
+          description: 1b85a203
+        state:
+          description: 9989f278
+        usedAt:
+          description: f2bee612

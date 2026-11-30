@@ -76,8 +76,11 @@ code_refs:
   - component: desktop
     file: renderer/src/components/PendingChanges.tsx
     role: banner
+goals:
+  - G4
+  - G5
 created: '2026-11-30T05:37:23Z'
-updated: '2026-11-30T05:37:23Z'
+updated: '2026-11-30T06:03:04Z'
 i18n:
   ru:
     name: Просмотр и согласование изменения

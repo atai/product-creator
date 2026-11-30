@@ -224,6 +224,9 @@ export default function NewBusinessObjectPage() {
               name: field.name.trim(),
               type: field.type.trim(),
               description: field.description?.trim() || '',
+              // a deprecated field names the field that replaces it (PRODUCTCREATOR-46)
+              deprecated: field.deprecated || undefined,
+              replaced_by: (field.deprecated && field.replaced_by?.trim()) || undefined,
             })),
             tables:
               form.tables.length > 0
@@ -477,6 +480,31 @@ export default function NewBusinessObjectPage() {
                         className="border border-border-strong rounded px-3 py-2 text-sm"
                       />
                     </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3 text-sm text-fg-2">
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(field.deprecated)}
+                        onChange={(e) => updateField(index, e.target.checked ? { deprecated: true } : { deprecated: undefined, replaced_by: undefined })}
+                      />
+                      {t('bo.deprecated')}
+                    </label>
+                    {field.deprecated && (
+                      <label className="flex items-center gap-2">
+                        {t('bo.replacedBy')}
+                        <select value={field.replaced_by ?? ''} onChange={(e) => updateField(index, { replaced_by: e.target.value || undefined })} className="border border-border-strong rounded px-2 py-1 text-sm">
+                          <option value="">{t('bo.replacedByNone')}</option>
+                          {form.fields
+                            .filter((other, j) => j !== index && other.name.trim())
+                            .map((other) => (
+                              <option key={other.name} value={other.name}>
+                                {other.name}
+                              </option>
+                            ))}
+                        </select>
+                      </label>
+                    )}
                   </div>
                 </div>
               ))}

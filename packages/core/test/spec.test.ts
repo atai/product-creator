@@ -22,7 +22,7 @@ const project = (extra: Partial<ProjectModel> = {}): ProjectModel => ({
   root,
   components: [{ id: 'c1', slug: 'api', name: 'API', kind: 'service', path: 'api', catalog: 'docs/product/api' }],
   vision: 'Sell things',
-  goals: [{ id: 'G1', text: 'Checkout in one minute' }],
+  goals: [{ id: 'G1', name: 'Checkout in one minute' }],
   actors: [{ id: 'buyer', name: 'Buyer' }],
   tracker: { issueUrl: 'https://t.example/issue/{id}' },
   ...extra,
@@ -104,7 +104,7 @@ describe('spec generation (PRODUCTCREATOR-35)', () => {
     const md = files['en/spec.md'];
     expect(md).toMatch(/^# Shop: Specification/);
     expect(md).toContain('**Not ready:** the model has 1 error(s)');
-    expect(md).toContain('- **G1** Checkout in one minute');
+    expect(md).toContain('- **G1 Checkout in one minute**');
     expect(md).toContain('**Actors:** Buyer');
     expect(md).toContain('[SHOP-1](https://t.example/issue/SHOP-1)');
     expect(md).toContain('**Given** a cart; **When** the buyer pays; **Then** an order exists');
@@ -167,6 +167,35 @@ describe('spec generation (PRODUCTCREATOR-35)', () => {
     expect(files['en/spec.md']).not.toContain('[EN]');
     expect(languages.find((l) => l.language === 'en')?.untranslated).toBe(0);
     expect(languages.find((l) => l.language === 'ru')?.untranslated).toBeGreaterThan(0);
+  });
+
+  it('goals: what serves each goal, the goals of a feature (its own and of its streams) and of a stream, for people and agents (PRODUCTCREATOR-46)', () => {
+    const m = model();
+    m.features[0] = { ...m.features[0], data: { ...m.features[0].data, goals: ['G2'] } };
+    const delivery: Stream = { stream: 'shop.delivery', name: 'Delivery', goal: 'On time', goals: ['G1'], lifecycle: 'draft', stages: [{ id: 'ST1', name: 'Ordered', entry_events: [], exit_events: [], features: ['shop.order.create'] }] };
+    m.streams = [{ data: delivery, component: 'c1' }];
+    m.objects[0] = { ...m.objects[0], data: { ...m.objects[0].data, fields: [...m.objects[0].data.fields, { name: 'sum', type: 'decimal', deprecated: true, replaced_by: 'total' }] } };
+    const p = project({
+      languages: ['en', 'ru'],
+      goals: [{ id: 'G1', name: 'Checkout in one minute', description: 'From cart to order' }, { id: 'G2', name: 'Fewer mistakes' }],
+      i18n: { ru: { goals: { G1: { name: 'Оформление за минуту' } } } },
+    });
+    const { files } = generateSpec(p, m);
+    const en = files['en/spec.md'];
+    expect(en).toContain('- **G1 Checkout in one minute** — From cart to order');
+    expect(en).toContain('  *Served by:* order create (`shop.order.create`), streams: Delivery (`shop.delivery`)');
+    expect(en).toContain('**Serves goals:** G2 Fewer mistakes, G1 Checkout in one minute');
+    expect(en).toContain('**Serves goals:** G1 Checkout in one minute\n');
+    expect(en).toContain('| sum *(deprecated, use total)* | `decimal` |');
+    const ru = files['ru/spec.md'];
+    expect(ru).toContain('- **G1 Оформление за минуту**');
+    expect(ru).toContain('**Служит целям:** G2 Fewer mistakes [EN], G1 Оформление за минуту');
+    expect(ru).toContain('| sum *(устарело, используйте total)* |');
+    const chunk = JSON.parse(files['agent/features/shop.order.create.json']);
+    expect(chunk.goals).toEqual([{ id: 'G2', name: 'Fewer mistakes' }, { id: 'G1', name: 'Checkout in one minute' }]);
+    expect(JSON.parse(files['agent/streams/shop.delivery.json']).goals).toEqual([{ id: 'G1', name: 'Checkout in one minute' }]);
+    const manifest = JSON.parse(files['agent/manifest.json']);
+    expect(manifest.goals[0]).toMatchObject({ id: 'G1', features: ['shop.order.create'], streams: ['shop.delivery'] });
   });
 
   it('labels follow spec.language and fall back to English when there is no catalog for it', () => {

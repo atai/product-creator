@@ -10,6 +10,7 @@ emits: []
 consumes: []
 apis: []
 description: 'Builds the nodes and edges of a diagram mode from the model: events and streams, data through objects, calls and workflows. One builder for the app, the spec and the agent bundle.'
+source_file: diagram/build.ts
 objects:
   - id: feature
     access: read
@@ -66,6 +67,14 @@ acceptance:
     verify: pnpm --filter @pc/core test diagram
 tickets:
   - PRODUCTCREATOR-51
+code_refs:
+  - component: core
+    file: http/routes/diagram/route.ts
+    role: GET /api/diagram
+goals:
+  - G2
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'
 i18n:
   ru:
     name: Построение данных схемы
@@ -113,8 +122,3 @@ i18n:
           text: e3188404
         A4:
           text: 1f3e1c2f
-source_file: diagram/build.ts
-code_refs:
-  - component: core
-    file: http/routes/diagram/route.ts
-    role: GET /api/diagram

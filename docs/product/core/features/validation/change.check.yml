@@ -10,6 +10,7 @@ emits: []
 consumes: []
 apis: []
 description: 'Checks of changes: the planned model must be as valid as the current one, a proposal must still fit the entry it changes, and two changes must not propose different versions of one entry.'
+source_file: change/check.ts
 objects:
   - id: change
     access: read
@@ -61,6 +62,14 @@ acceptance:
     verify: pnpm --filter @pc/core test changes
 tickets:
   - PRODUCTCREATOR-44
+code_refs:
+  - component: core
+    file: validation/model.ts
+    role: validateModel
+goals:
+  - G1
+created: '2026-11-30T06:03:04Z'
+updated: '2026-11-30T06:03:04Z'
 i18n:
   ru:
     name: Проверка изменений
@@ -104,8 +113,3 @@ i18n:
           text: 0141468e
         A3:
           text: 132000c9
-source_file: change/check.ts
-code_refs:
-  - component: core
-    file: validation/model.ts
-    role: validateModel

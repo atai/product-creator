@@ -35,6 +35,9 @@ export function renderAgent(spec: SpecModel, meta: { labelsLanguage: string; lab
   const files: Record<string, string> = {};
   const entries: AgentEntry[] = [];
   const objects = new Map(spec.objects.map((o) => [o.data.id, o.data]));
+  // goals with names (PRODUCTCREATOR-46): a feature carries its own and those of its streams
+  const goalById = new Map(spec.goals.map((g) => [g.id, g]));
+  const goalsOf = (ids: string[] | undefined) => (ids ?? []).map((id) => (goalById.has(id) ? { id, name: goalById.get(id)?.name } : { id, missing: true }));
   const add = (kind: AgentEntry['kind'], id: string, name: string, lifecycle: string, component: string, folder: string, chunk: unknown, issues: number) => {
     const file = `${folder}/${fileName(id)}`;
     files[file] = json(chunk);
@@ -48,7 +51,7 @@ export function renderAgent(spec: SpecModel, meta: { labelsLanguage: string; lab
       const o = objects.get(ref.id);
       return { id: ref.id, access: ref.access, ...(o ? { name: o.name, fields: o.fields } : { missing: true }) };
     });
-    add('feature', f.data.id, f.data.name, f.data.lifecycle, f.component.slug, 'features', { kind: 'feature', component: f.component.slug, feature, objects: used, calledBy: f.calledBy, workflows: f.workflows, ...(f.screens.length ? { screenshots: f.screens.map((s) => ({ id: s.screen.id, title: s.screen.title, path: s.screen.path, file: s.file, exists: s.exists, ...(s.error ? { error: s.error } : {}) })) } : {}), issues: f.issues }, f.issues.length);
+    add('feature', f.data.id, f.data.name, f.data.lifecycle, f.component.slug, 'features', { kind: 'feature', component: f.component.slug, feature, goals: goalsOf(f.goals), objects: used, calledBy: f.calledBy, workflows: f.workflows, ...(f.screens.length ? { screenshots: f.screens.map((s) => ({ id: s.screen.id, title: s.screen.title, path: s.screen.path, file: s.file, exists: s.exists, ...(s.error ? { error: s.error } : {}) })) } : {}), issues: f.issues }, f.issues.length);
   }
   for (const o of spec.objects) {
     add('business_object', o.data.id, o.data.name, o.data.lifecycle, o.component.slug, 'objects', { kind: 'business_object', component: o.component.slug, object: forAudience(o.data, businessObjectSchema, 'agent'), usedBy: o.usedBy, issues: o.issues }, o.issues.length);
@@ -78,7 +81,7 @@ export function renderAgent(spec: SpecModel, meta: { labelsLanguage: string; lab
       performed_by: (stage.performed_by ?? []).map((id) => performers.get(id) ?? { id, missing: true }),
     }));
     const stream = { ...forAudience(st.data, streamSchema, 'agent'), stages };
-    add('stream', st.data.stream, st.data.name ?? st.data.stream, st.data.lifecycle, st.component.slug, 'streams', { kind: 'stream', component: st.component.slug, stream, issues: st.issues }, st.issues.length);
+    add('stream', st.data.stream, st.data.name ?? st.data.stream, st.data.lifecycle, st.component.slug, 'streams', { kind: 'stream', component: st.component.slug, stream, goals: goalsOf(st.data.goals), issues: st.issues }, st.issues.length);
   }
 
   // pending changes (PRODUCTCREATOR-44, spec.change.render R3): current and proposed version of every entry
@@ -98,6 +101,7 @@ export function renderAgent(spec: SpecModel, meta: { labelsLanguage: string; lab
   files['manifest.json'] = json({
     format: AGENT_FORMAT,
     project: spec.project,
+    goals: spec.goals,
     language: spec.language,
     labels: { language: meta.labelsLanguage, ...(meta.labelsFallback ? { fallback: true } : {}) },
     components: spec.components,

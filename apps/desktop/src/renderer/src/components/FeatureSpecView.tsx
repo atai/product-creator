@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Feature } from '@pc/core/types';
 import { t } from '@/i18n';
+import { GoalList } from '@/components/GoalPicker';
 
 /**
  * Issue link template of the open projects (PRODUCTCREATOR-33). Used only when exactly one tracker is configured:
@@ -76,8 +77,8 @@ export function FeatureLinksView({ feature }: { feature: Feature }) {
 /** Read-only spec of a feature (PRODUCTCREATOR-32): actors, requirements, acceptance, constraints, decisions, open questions */
 export default function FeatureSpecView({ feature }: { feature: Feature }) {
   const actorNames = useActorNames();
-  const { actors = [], requirements = [], acceptance = [], constraints = [], decisions = [], open_questions = [] } = feature;
-  if (![actors, requirements, acceptance, constraints, decisions, open_questions].some((l) => l.length)) return null;
+  const { actors = [], goals = [], requirements = [], acceptance = [], constraints = [], decisions = [], open_questions = [] } = feature;
+  if (![actors, goals, requirements, acceptance, constraints, decisions, open_questions].some((l) => l.length)) return null;
   const tag = (id: string) => <span className="font-mono text-xs text-meta mr-2">{id}</span>;
   const section = (title: string, body: React.ReactNode) => (
     <div className="mt-6">
@@ -100,6 +101,7 @@ export default function FeatureSpecView({ feature }: { feature: Feature }) {
             ))}
           </p>
         )}
+      {goals.length > 0 && section(t('goals.serves'), <GoalList ids={goals} />)}
       {requirements.length > 0 &&
         section(
           t('spec.requirements'),
