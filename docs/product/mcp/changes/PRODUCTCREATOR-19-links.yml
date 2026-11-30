@@ -1,6 +1,6 @@
 change: PRODUCTCREATOR-19-links
 name: Missing links of features to the catalog objects they read
-lifecycle: approved
+lifecycle: implemented
 entries:
   - kind: feature
     id: mcp.catalog.read
@@ -762,7 +762,7 @@ description: 'Only the catalog: adds links that the code already has, no code ch
 tickets:
   - PRODUCTCREATOR-19
 created: '2026-11-30T18:09:21Z'
-updated: '2026-11-30T18:13:17Z'
+updated: '2026-11-30T18:14:43Z'
 i18n:
   ru:
     name: Недостающие связи фич с объектами каталога, которые они читают

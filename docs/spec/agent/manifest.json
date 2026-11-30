@@ -580,7 +580,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.catalog.read.json",
-      "bytes": 4398,
+      "bytes": 5213,
       "issues": 0
     },
     {
@@ -700,7 +700,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.bundle.generate.json",
-      "bytes": 6976,
+      "bytes": 9845,
       "issues": 0
     },
     {
@@ -727,70 +727,70 @@
       "kind": "feature",
       "id": "spec.diagram.split",
       "name": "Split diagrams into an overview and details",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "core",
       "file": "features/spec.diagram.split.json",
-      "bytes": 11969,
+      "bytes": 11972,
       "issues": 0
     },
     {
       "kind": "feature",
       "id": "spec.document.check",
       "name": "Check that a document is ready",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "core",
       "file": "features/spec.document.check.json",
-      "bytes": 8297,
+      "bytes": 8300,
       "issues": 0
     },
     {
       "kind": "feature",
       "id": "spec.document.compose",
       "name": "Compose a document from blocks",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "core",
       "file": "features/spec.document.compose.json",
-      "bytes": 12270,
+      "bytes": 12273,
       "issues": 0
     },
     {
       "kind": "feature",
       "id": "spec.document.configure",
       "name": "Set up documents, parties and brands",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "core",
       "file": "features/spec.document.configure.json",
-      "bytes": 8716,
+      "bytes": 8719,
       "issues": 0
     },
     {
       "kind": "feature",
       "id": "spec.document.export",
       "name": "Export a document to PDF and HTML",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "desktop",
       "file": "features/spec.document.export.json",
-      "bytes": 7045,
+      "bytes": 7048,
       "issues": 0
     },
     {
       "kind": "feature",
       "id": "spec.document.layout",
       "name": "Lay out a document for print",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "desktop",
       "file": "features/spec.document.layout.json",
-      "bytes": 10740,
+      "bytes": 10743,
       "issues": 0
     },
     {
       "kind": "feature",
       "id": "spec.document.preview",
       "name": "Preview a document",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "desktop",
       "file": "features/spec.document.preview.json",
-      "bytes": 4704,
+      "bytes": 4707,
       "issues": 0
     },
     {
@@ -800,7 +800,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/spec.document.render.json",
-      "bytes": 5042,
+      "bytes": 7911,
       "issues": 0
     },
     {
@@ -817,10 +817,10 @@
       "kind": "feature",
       "id": "spec.profile.resolve",
       "name": "Resolve a document profile",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "core",
       "file": "features/spec.profile.resolve.json",
-      "bytes": 8799,
+      "bytes": 8802,
       "issues": 0
     },
     {
@@ -850,7 +850,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.work_package.build.json",
-      "bytes": 7668,
+      "bytes": 9823,
       "issues": 0
     },
     {
@@ -940,7 +940,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.model.validate.json",
-      "bytes": 4618,
+      "bytes": 5433,
       "issues": 0
     },
     {
@@ -977,10 +977,10 @@
       "kind": "business_object",
       "id": "brand",
       "name": "Brand",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "core",
       "file": "objects/brand.json",
-      "bytes": 891,
+      "bytes": 894,
       "issues": 0
     },
     {
@@ -990,7 +990,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/business_object.json",
-      "bytes": 2240,
+      "bytes": 2332,
       "issues": 0
     },
     {
@@ -1010,7 +1010,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/change.json",
-      "bytes": 1561,
+      "bytes": 1610,
       "issues": 0
     },
     {
@@ -1047,70 +1047,70 @@
       "kind": "business_object",
       "id": "document",
       "name": "Document",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "core",
       "file": "objects/document.json",
-      "bytes": 2146,
+      "bytes": 2149,
       "issues": 0
     },
     {
       "kind": "business_object",
       "id": "document.block",
       "name": "Document block",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "core",
       "file": "objects/document.block.json",
-      "bytes": 1235,
+      "bytes": 1238,
       "issues": 0
     },
     {
       "kind": "business_object",
       "id": "document.diagrams",
       "name": "Diagram print settings",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "core",
       "file": "objects/document.diagrams.json",
-      "bytes": 1230,
+      "bytes": 1233,
       "issues": 0
     },
     {
       "kind": "business_object",
       "id": "document.issue",
       "name": "Document issue",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "core",
       "file": "objects/document.issue.json",
-      "bytes": 931,
+      "bytes": 934,
       "issues": 0
     },
     {
       "kind": "business_object",
       "id": "document.page",
       "name": "Page settings",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "core",
       "file": "objects/document.page.json",
-      "bytes": 634,
+      "bytes": 637,
       "issues": 0
     },
     {
       "kind": "business_object",
       "id": "document.party_ref",
       "name": "Party in a document",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "core",
       "file": "objects/document.party_ref.json",
-      "bytes": 597,
+      "bytes": 600,
       "issues": 0
     },
     {
       "kind": "business_object",
       "id": "document.text",
       "name": "Own text",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "core",
       "file": "objects/document.text.json",
-      "bytes": 654,
+      "bytes": 657,
       "issues": 0
     },
     {
@@ -1120,7 +1120,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/feature.json",
-      "bytes": 3000,
+      "bytes": 3092,
       "issues": 0
     },
     {
@@ -1227,20 +1227,20 @@
       "kind": "business_object",
       "id": "party",
       "name": "Party",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "core",
       "file": "objects/party.json",
-      "bytes": 1071,
+      "bytes": 1074,
       "issues": 0
     },
     {
       "kind": "business_object",
       "id": "party.signatory",
       "name": "Signatory",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "core",
       "file": "objects/party.signatory.json",
-      "bytes": 577,
+      "bytes": 580,
       "issues": 0
     },
     {
@@ -1340,7 +1340,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/stream.json",
-      "bytes": 2133,
+      "bytes": 2275,
       "issues": 0
     },
     {
@@ -1400,7 +1400,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/workflow.json",
-      "bytes": 1968,
+      "bytes": 2109,
       "issues": 0
     },
     {
@@ -1455,12 +1455,12 @@
     },
     {
       "kind": "change",
-      "id": "PRODUCTCREATOR-19-links",
-      "name": "Missing links of features to the catalog objects they read",
+      "id": "PRODUCTCREATOR-19-approve",
+      "name": "Entries of an approved change become approved when it is implemented",
       "lifecycle": "draft",
-      "component": "mcp",
-      "file": "changes/PRODUCTCREATOR-19-links.json",
-      "bytes": 8845,
+      "component": "core",
+      "file": "changes/PRODUCTCREATOR-19-approve.json",
+      "bytes": 14577,
       "issues": 0
     },
     {
@@ -1480,7 +1480,7 @@
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/data.json",
-      "bytes": 13099,
+      "bytes": 13138,
       "issues": 0
     }
   ],

@@ -22,6 +22,10 @@
       {
         "id": "workflow",
         "access": "read"
+      },
+      {
+        "id": "stream",
+        "access": "read"
       }
     ],
     "actors": [
@@ -85,7 +89,7 @@
       "PRODUCTCREATOR-32"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-11-30T06:03:04Z"
+    "updated": "2026-11-30T18:14:43Z"
   },
   "goals": [
     {
@@ -270,6 +274,69 @@
         {
           "name": "description",
           "type": "text?"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    },
+    {
+      "id": "stream",
+      "access": "read",
+      "name": "Stream",
+      "fields": [
+        {
+          "name": "stream",
+          "type": "string",
+          "description": "<context>.<name>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "goal",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "owner",
+          "type": "string?"
+        },
+        {
+          "name": "kpis",
+          "type": "stream.kpi[]"
+        },
+        {
+          "name": "stages",
+          "type": "stream.stage[]"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
         },
         {
           "name": "tickets",

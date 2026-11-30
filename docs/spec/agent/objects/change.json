@@ -108,6 +108,10 @@
       "access": "read"
     },
     {
+      "id": "spec.work_package.build",
+      "access": "read"
+    },
+    {
       "id": "validation.change.check",
       "access": "read"
     }

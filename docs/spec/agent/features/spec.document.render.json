@@ -21,6 +21,18 @@
       {
         "id": "project",
         "access": "read"
+      },
+      {
+        "id": "feature",
+        "access": "read"
+      },
+      {
+        "id": "business_object",
+        "access": "read"
+      },
+      {
+        "id": "workflow",
+        "access": "read"
       }
     ],
     "actors": [
@@ -145,7 +157,7 @@
       }
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-11-30T12:16:04Z"
+    "updated": "2026-11-30T18:14:43Z"
   },
   "goals": [
     {
@@ -283,6 +295,203 @@
           "name": "limits",
           "type": "project.limits?",
           "description": "Size limits of work packages and their parts"
+        }
+      ]
+    },
+    {
+      "id": "feature",
+      "access": "read",
+      "name": "Feature",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "<bounded_context>.<entity>.<action>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "calls",
+          "type": "feature[]"
+        },
+        {
+          "name": "objects",
+          "type": "feature.object_ref[]",
+          "description": "With access read | write"
+        },
+        {
+          "name": "source_file",
+          "type": "string?"
+        },
+        {
+          "name": "actors",
+          "type": "string[]"
+        },
+        {
+          "name": "requirements",
+          "type": "feature.requirement[]"
+        },
+        {
+          "name": "acceptance",
+          "type": "feature.acceptance[]"
+        },
+        {
+          "name": "constraints",
+          "type": "feature.constraint[]"
+        },
+        {
+          "name": "decisions",
+          "type": "feature.decision[]"
+        },
+        {
+          "name": "open_questions",
+          "type": "feature.question[]"
+        },
+        {
+          "name": "code_refs",
+          "type": "feature.code_ref[]",
+          "description": "component, file, symbol, role"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "screens",
+          "type": "feature.screen[]",
+          "description": "screenshots for the spec"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    },
+    {
+      "id": "business_object",
+      "access": "read",
+      "name": "Business object",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "fields",
+          "type": "business_object.field[]",
+          "description": "name, type, description"
+        },
+        {
+          "name": "tables",
+          "type": "json?",
+          "description": "Physical tables (from Prisma)"
+        },
+        {
+          "name": "kind",
+          "type": "enum<entity|value|computed>?",
+          "description": "default entity"
+        },
+        {
+          "name": "computedBy",
+          "type": "feature[]",
+          "description": "features that produce a computed object"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "access": "read",
+      "name": "Workflow",
+      "fields": [
+        {
+          "name": "workflow",
+          "type": "string",
+          "description": "<context>.<name>"
+        },
+        {
+          "name": "name",
+          "type": "string?"
+        },
+        {
+          "name": "steps",
+          "type": "feature[]"
+        },
+        {
+          "name": "compensations",
+          "type": "json?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
         }
       ]
     }

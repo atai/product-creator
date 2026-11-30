@@ -115,6 +115,10 @@
       "access": "read"
     },
     {
+      "id": "spec.bundle.generate",
+      "access": "read"
+    },
+    {
       "id": "spec.change.render",
       "access": "read"
     },
@@ -131,11 +135,19 @@
       "access": "read"
     },
     {
+      "id": "spec.document.render",
+      "access": "read"
+    },
+    {
       "id": "spec.output.check",
       "access": "read"
     },
     {
       "id": "spec.scope.select",
+      "access": "read"
+    },
+    {
+      "id": "spec.work_package.build",
       "access": "read"
     },
     {

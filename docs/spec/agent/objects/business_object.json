@@ -118,6 +118,10 @@
       "access": "read"
     },
     {
+      "id": "spec.bundle.generate",
+      "access": "read"
+    },
+    {
       "id": "spec.change.render",
       "access": "read"
     },
@@ -131,6 +135,10 @@
     },
     {
       "id": "spec.document.compose",
+      "access": "read"
+    },
+    {
+      "id": "spec.document.render",
       "access": "read"
     },
     {

@@ -119,6 +119,10 @@
       "access": "write"
     },
     {
+      "id": "mcp.catalog.read",
+      "access": "read"
+    },
+    {
       "id": "mcp.change.manage",
       "access": "read"
     },
@@ -155,11 +159,19 @@
       "access": "read"
     },
     {
+      "id": "spec.work_package.build",
+      "access": "read"
+    },
+    {
       "id": "validation.change.check",
       "access": "read"
     },
     {
       "id": "validation.link.check",
+      "access": "read"
+    },
+    {
+      "id": "validation.model.validate",
       "access": "read"
     }
   ],

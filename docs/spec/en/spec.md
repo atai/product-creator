@@ -12,8 +12,7 @@ The model has no validation problems.
 4. Workflows
 5. Streams
 6. Changes
-7. Drafts
-8. Problems
+7. Problems
 
 ## 1. Product
 
@@ -307,6 +306,8 @@ Signed releases update automatically; a check can be started from the menu.
 
 *implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
 
+*Pending change: [PRODUCTCREATOR-19-approve](#productcreator-19-approve-entries-of-an-approved-change-become-approved-when-it-is-implemented)*
+
 When the work of a change is done, implementing it writes the proposed versions into the entries (or removes them) and marks the change implemented.
 
 **Actors:** Developer, AI agent
@@ -367,6 +368,8 @@ A change holds proposed versions of entries without touching them: an implemente
 #### Review and approve a change (`catalog.change.review`)
 
 *implemented* · Component: Desktop app (Electron) · added 2026-11-30 05:37 UTC · changed 2026-11-30 14:41 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+*Pending change: [PRODUCTCREATOR-19-approve](#productcreator-19-approve-entries-of-an-approved-change-become-approved-when-it-is-implemented)*
 
 Pages for changes: the list with status and tickets, a change with the per-entry difference to the current state, approve and implement; an entry with a pending change shows it.
 
@@ -878,9 +881,7 @@ Every tool call is recorded with compacted arguments and shown in the app.
 
 #### Read the catalog through MCP (`mcp.catalog.read`)
 
-*implemented* · Component: MCP server package · added 2026-11-30 05:37 UTC · changed 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45)
-
-*Pending change: [PRODUCTCREATOR-19-links](#productcreator-19-links-missing-links-of-features-to-the-catalog-objects-they-read)*
+*implemented* · Component: MCP server package · added 2026-11-30 05:37 UTC · changed 2026-11-30 18:14 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45)
 
 list_projects, get_project, list_components, list_catalog, get_catalog_entry, get_schema, get_object, list_interfaces.
 
@@ -900,7 +901,7 @@ list_projects, get_project, list_components, list_catalog, get_catalog_entry, ge
 - **A2** (covers R2): list_catalog returns compact rows with total and offset, limited by limit
 - **A3** (covers R3): Lists of features, business objects, workflows and streams for an unknown component id are empty
 
-**Business objects:** `feature` (read), `business_object` (read), `workflow` (read)
+**Business objects:** `feature` (read), `business_object` (read), `workflow` (read), `stream` (read)
 
 #### Write the catalog through MCP (`mcp.catalog.write`)
 
@@ -931,6 +932,8 @@ apply_plan, create_catalog_entry, update_catalog_entry, update_project; writes a
 #### Work with changes through MCP (`mcp.change.manage`)
 
 *implemented* · Component: MCP server package · added 2026-11-30 05:38 UTC · changed 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
+
+*Pending change: [PRODUCTCREATOR-19-approve](#productcreator-19-approve-entries-of-an-approved-change-become-approved-when-it-is-implemented)*
 
 Agents plan into a change, read changes and implement them through MCP, with the same checks as the app.
 
@@ -1227,9 +1230,7 @@ Opens one or several project folders: from the command line, from the current fo
 
 #### Generate the agent spec bundle (`spec.bundle.generate`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-11-30 17:32 UTC · Tickets: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
-
-*Pending change: [PRODUCTCREATOR-19-links](#productcreator-19-links-missing-links-of-features-to-the-catalog-objects-they-read)*
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-11-30 18:14 UTC · Tickets: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
 
 Manifest and small chunks per feature, component and interface group, with ids, contracts, objects, acceptance with verify and code anchors.
 
@@ -1268,7 +1269,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 - **D3** The bundle holds the whole project, or the scope that was asked for — Replaces D1. Agents and releases need a part of a large product; without a scope the bundle stays as it was (PRODUCTCREATOR-38) (2026-11-30)
 - **D4** Bundle files are measured as compact JSON, with limits of their own and a wide block — Replaces D2. Indentation and object fields made much of the size: after change 19 four files were over 16000 bytes; compact, the largest is 13.1 KB with all approved changes implemented (2026-11-30)
 
-**Business objects:** `stream` (read), `project` (read)
+**Business objects:** `stream` (read), `project` (read), `feature` (read), `business_object` (read), `workflow` (read)
 
 #### Changes in the spec (`spec.change.render`)
 
@@ -1329,11 +1330,258 @@ The spec carries the diagrams: the human spec in every language gets the events-
 
 **Business objects:** `feature` (read), `workflow` (read), `stream` (read), `project` (read), `business_object` (read)
 
+#### Split diagrams into an overview and details (`spec.diagram.split`)
+
+*approved* · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-11-30 18:17 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+Instead of one diagram of everything, a document gets an overview of the product by scopes or goals and detail diagrams of its streams, workflows and scopes. Features on the overview lead to the diagrams they are on.
+
+**Actors:** Product owner, Client
+
+**Serves goals:** G2 One model, two specs
+
+**Requirements**
+
+- **R1** The overview by scopes has a block per bounded context with the ids of its features (catalog.change.apply), each exactly once, and arrows between blocks with the number of calls and events between them
+- **R2** The overview by goals has a block per goal with its name and the ids of the features that serve it, directly or through a stream. A feature of several goals is in each of them; features without a goal are in their own block; a goal without features stays, marked as empty
+- **R3** Every feature on an overview shows the numbers of the detail diagrams that cover it and links to the first: its stream or workflow if it has one, otherwise its scope. When the document has no such diagram, it links to the description of the feature; there are no dead links
+- **R4** Detail diagrams are one per stream, one per workflow, and per scope one of links (calls and events; all its features, also those without links) and one of data (the features that use objects, with the objects). They name features in the language of the document
+- **R5** A feature of another part is drawn with a dashed border, its id and the number of its own diagram, and links there; a feature outside the scope of the document is marked "outside" and links to the section "Outside this scope". Overviews hold only features of the scope. Every detail diagram links back to the overview
+- **R6** A scope diagram with more than 30 nodes or 40 arrows is split at whole entities, and an entity that is still too large at its features; a stream is split between stages and a workflow between steps. Parts are numbered (1/2); every arrow is on a part, and one that crosses parts is shown on both with a link. One feature with its neighbours, one stage or one step is not split further; if it is still over the limit it gets a warning (diagram_dense)
+- **R7** When the layout asks to split a diagram that does not fit its sheet, it is split by the same rules. An overview that does not fit becomes a map of its blocks with the number of features in each, and one sheet per block
+- **R8** Diagrams are numbered after all splits: overviews first, then streams, workflows and scopes. The same model and settings give the same parts in the same order
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2): In a fixture every feature is once on the overview by scopes; the arrow counts equal the calls and events between scopes; features of two goals, of a stream goal and without a goal, and an empty goal are drawn as required
+- **A2** (covers R3, R4, R5): For every combination of detail kinds each link of an overview, a neighbour, a feature outside the scope and the way back has an existing target; with links diagrams on, every feature is on one
+- **A3** (covers R6, R7): Scopes, entities, streams and workflows at and over the limits split as required and keep every arrow; asked again, parts split down to the smallest; an overview becomes a map with a sheet per block
+- **A4** (covers R8): Two builds are equal; the numbers are consecutive, in the required order, and every reference uses the number after the splits
+
+**Decisions**
+
+- **D1** Scope diagrams cover what streams and workflows do not — In this repository only 18 of 54 features are in a stream or workflow: without scope diagrams two thirds of the overview would lead nowhere (2026-11-30)
+- **D2** Diagrams are limited by density as well as by font size — In the prototype the data diagram of catalog (64 arrows) had readable text on A3, but its lines merged; in two parts (37 and 27 arrows) both fit A4 (2026-11-30)
+- **D3** Only documents are split; the Markdown spec, the agent bundle and the Diagram page stay as they are — They have no sheets: the app zooms and filters, agents read the data (2026-11-30)
+
+**Business objects:** `feature` (read), `business_object` (read), `workflow` (read), `stream` (read), `project` (read), `document` (read), `document.block` (read)
+
+#### Check that a document is ready (`spec.document.check`)
+
+*approved* · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-11-30 18:17 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+Says what keeps a document from being final. A document that is not ready can still be exported, but it says so itself.
+
+**Actors:** Product owner
+
+**Serves goals:** G1 Errors visible early, G2 One model, two specs
+
+**Requirements**
+
+- **R1** In every profile blockers are: errors in the model the document is built from, broken settings, and a logo that is missing or cannot be read
+- **R2** In contract blockers are also: no customer or no contractor, a party without details or a signatory, no number, version or date, open questions of an included entry, an included feature without acceptance criteria, stale or conflicting approved changes, untranslated or stale texts, and labels missing in the language of the document
+- **R3** Draft entries and draft changes are never in contract; the check warns how many were left out
+- **R4** While there are blockers, from the check or from the layout, every page has the watermark "Draft" in the language of the document; it cannot be switched off
+- **R5** Every issue names its place and how to fix it; one list is shown before export and returned with its result
+- **R6** For contract a blocker is also scope_incomplete: an included entry needs one that is not in the agreed model (only in a draft, or in an approved change that is not applied), the entry and the change are named. Warnings are other_change (an included entry has an approved change that is not applied) and nothing_to_build (the subject of the work is empty). In every profile a scope that selects nothing is a blocker, and a filter value without matches is a warning, in contract a blocker
+
+**Acceptance criteria**
+
+- **A1** (covers R6): A dependency only in another approved change, an approved change that is not applied, an empty subject, an empty scope and a ticket without matches give the listed issues with their names
+- **A2** (covers R1, R2, R3): A table test triggers every listed blocker and warning one by one; the same valid document has none, and contract-only blockers do not appear in review and overview
+- **A3** (covers R4, R5): A document with one blocker has the watermark on every PDF page and the issue in the result; after the fix both are gone
+
+**Decisions**
+
+- **D1** Not ready means a watermark, not a refusal — People need drafts to discuss; the danger is a draft that looks final. The same rule as "Not ready" in the spec (2026-11-30)
+
+**Business objects:** `document` (read), `party` (read), `document.block` (read), `document.issue` (read), `validation_issue` (read), `scope` (read), `change` (read)
+
+#### Compose a document from blocks (`spec.document.compose`)
+
+*approved* · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-11-30 18:17 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+The spec model and a resolved profile become a list of universal blocks. Markdown and print are two renderers of these blocks.
+
+**Actors:** Product owner, Client
+
+**Serves goals:** G2 One model, two specs
+
+**Requirements**
+
+- **R1** Every document is made only of the block types of document.block; a block holds data and placement rules, never HTML, colours or page coordinates
+- **R2** The spec in Markdown is rendered from the same blocks and does not change
+- **R3** The parties block shows one to four parties side by side or stacked, with role, name, details and logo. review and overview leave out missing parties; contract shows an empty marked place
+- **R4** The signatures block has a place per party: position, name, basis, signature, date and stamp; it is never split and keeps at least the previous block with it
+- **R5** Own texts go to their places; HTML in them and in the catalog is shown as text
+- **R6** Stable ids (featureId#R1) are the anchors. contract shows them next to the clause numbers, because numbers shift between versions
+- **R7** A document has a content fingerprint: the same content and settings give the same one, and any change of text, party, brand, logo, page or diagram setting changes it. contract prints it in the footer of every page
+- **R8** An empty optional section is left out together with its heading and contents line
+- **R9** A document of a scope names the scope on the cover and in the header and has the section "Outside this scope"; the document of the whole project has neither
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R3, R4, R5): Blocks of the three profiles match the schema; parties work for 0, 1, 2 and 4 parties, the signatures block is marked to stay whole, and <script> in a text stays text
+- **A2** (covers R2): The Markdown of a fixture with all kinds of entries, problems, drafts and changes is byte-identical to the stored output of the renderer before this change (made with the en sort order), in en and ru
+- **A3** (covers R9): A document of a scope has the name of the scope and the outside section, and the document of the whole project has neither
+- **A4** (covers R6, R7, R8): Anchors stay when a feature is inserted before them, the fingerprint is the same for equal input and differs for each listed change, and empty optional sections are absent
+
+**Decisions**
+
+- **D1** One block list for Markdown and print — Parsing the Markdown back would lose the structure (what is a party, a requirement, a diagram), and a second composer would write the spec twice, against G2 (2026-11-30)
+
+**Business objects:** `document` (read), `party` (read), `brand` (read), `document.block` (read), `feature` (read), `business_object` (read), `workflow` (read), `stream` (read), `change` (read), `project` (read)
+
+#### Set up documents, parties and brands (`spec.document.configure`)
+
+*approved* · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-11-30 18:17 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+Documents, parties and brands of a project are kept in product-creator.documents.yml next to product-creator.yml and edited in the app. Without the file the built-in documents work.
+
+**Actors:** Product owner
+
+**Serves goals:** G5 Convenient work in the app without an agent, G2 One model, two specs
+
+**Requirements**
+
+- **R1** Documents, parties and brands are saved in product-creator.documents.yml, checked by a schema; a file with errors is reported with the field and is never overwritten
+- **R2** Without the file the project has one built-in document per profile; the default is review. Saving a changed one creates the file
+- **R3** A party has no role: each document names its parties with the roles customer, contractor or other, several per role, with an optional own label; the same organisation can be the customer in one document and the contractor in another
+- **R4** Names, details, positions, roles, footers and own texts are translatable with the same stale-translation marks as the catalog
+- **R5** A party or brand used by a document cannot be deleted; the message names the documents
+- **R6** Invalid settings are refused with a reason: an unknown profile, language, scope, party, brand or section, columns narrower than 80 mm after margins and binding, switching off a required section of contract
+- **R7** A logo is a PNG, JPEG or SVG file up to 2 MB inside the project, also after symlinks are resolved
+- **R8** The print settings of diagrams are part of the document: which diagrams it has, their place, automatic or fixed sheet size for overviews and for details, orientation, the largest automatic size (up to A1) and one PDF or one per page size. A fixed size above A1, or the size of the other paper family, is refused
+- **R9** Parties and signatories never reach agents through Product Creator: they are not in the agent bundle, MCP answers, the action log or error reports
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2, R4, R5): Settings are saved and read back with translations, a missing file gives three built-in documents, a broken file stays byte-identical, deleting a used party names its documents
+- **A2** (covers R3, R6, R7): Roles, own labels and several parties per role are kept; every listed invalid setting and a logo symlink that leaves the project are refused with the field
+- **A3** (covers R8): All diagram print settings are saved and read back; A0, and A3 in a Letter document, are refused with the field
+- **A4** (covers R9): With marked parties and signatories, no marker is found in the bundle, the answers of the MCP read tools, the action log or a reported settings error
+- **A5** (covers R1, R3): In the app a person adds two parties, gives them roles in a document, saves it and sees the same after a restart
+
+**Constraints**
+
+- **C1** *security* The app adds no network request with document settings
+
+**Decisions**
+
+- **D1** A separate file, not product-creator.yml — Legal and personal data can be kept out of git by one .gitignore line, and agents that read the project file do not get it. Whether to commit it is the decision of the owner (2026-11-30)
+- **D2** Party details are label and value pairs — Tax and bank details differ by country; fixed fields would fit only one (2026-11-30)
+
+**Business objects:** `document` (write), `party` (write), `brand` (write), `project` (read), `scope` (read)
+
+#### Export a document to PDF and HTML (`spec.document.export`)
+
+*approved* · Component: Desktop app (Electron) · added 2026-11-30 12:16 UTC · changed 2026-11-30 18:17 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+A person exports a document as PDF or as one HTML file that works offline.
+
+**Actors:** Product owner
+
+**Serves goals:** G2 One model, two specs, G5 Convenient work in the app without an agent
+
+**Requirements**
+
+- **R1** The PDF has the page sizes of the layout, selectable text, working links, an outline of its headings and tags for screen readers
+- **R2** The HTML is one file with styles, fonts, images and drawn diagrams inside, without scripts or outside resources; printing it gives the same layout, but its contents has links without page numbers
+- **R3** An export works on a snapshot of the catalog and settings taken at its start; later edits do not mix into it
+- **R4** The person chooses the file. It is written to a temporary file next to it and then renamed, so a failed or cancelled export leaves the earlier file as it was and no temporary file. A file that cannot be written (open, read-only, no space) is reported with its reason
+- **R5** One export runs at a time, with its progress shown; it can be cancelled and stops with a message after two minutes without progress. Its window is closed in every case, also when it crashes
+- **R6** With files: by_size the export gives one PDF per page size (A4, A2, …), with the size in the file name. Pages keep their numbers in the whole document; a link to a page of another file becomes its number as text. The files replace the earlier ones only when all are ready; a failed replacement restores the earlier files
+- **R7** The suggested file name is made of the document, number, version and language, without characters forbidden on macOS, Windows or Linux; a document that is not ready has "draft" in it
+
+**Acceptance criteria**
+
+- **A1** (covers R1): The PDFs of the three profiles have the expected page sizes, text, links, outline and tags
+- **A2** (covers R2): The HTML opens offline with no scripts and no outside resources and shows every diagram; printed, it has the page sizes of the PDF
+- **A3** (covers R3, R4, R5): An edit during an export is not in the file; after a cancel, a read-only target, a crash of the window or a timeout (shortened in the test) the earlier file is byte-identical, with no temporary file or window left; a second export is refused while one runs
+- **A4** (covers R6): In by_size each file has pages of one size and no dead links, and together they have every page once with its number; a failed second file leaves all earlier files byte-identical
+- **A5** (covers R7): File names are safe for Cyrillic, quotes, slashes and names reserved by Windows, and mark drafts
+
+**Constraints**
+
+- **C1** *security* The export window is sandboxed, without Node, and all network requests are blocked: remote images and links in the catalog are never loaded
+- **C2** *performance* The review PDF of this repository is exported in under 15 s on a developer machine
+
+**Decisions**
+
+- **D1** PDF and HTML from the app only; no DOCX, command line or MCP export in this ticket — They cover the output required by the ticket. DOCX needs a second layout engine; the command line and agents keep the Markdown spec (2026-11-30)
+
+**Business objects:** `document` (read), `document.block` (read), `document.issue` (read)
+
+#### Lay out a document for print (`spec.document.layout`)
+
+*approved* · Component: Desktop app (Electron) · added 2026-11-30 12:16 UTC · changed 2026-11-30 18:17 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+Blocks become pages: text in columns, wide blocks at full width, diagrams on appendix sheets from A4 to A1. Preview, HTML and PDF use one layout.
+
+**Actors:** Product owner, Client
+
+**Serves goals:** G2 One model, two specs
+
+**Requirements**
+
+- **R1** Consecutive flow blocks form a section in columns; a wide block stands between sections at full width. The order of reading is the order of the blocks
+- **R2** Every diagram is measured in the directions TB and LR and the allowed orientations. auto takes the smallest size from A4 to maxSheet where the text is at least 10 pt on an overview and 6 pt on a detail; of equal sizes it takes the larger text, then landscape. Diagrams are never enlarged above 12 pt
+- **R3** A fixed sheet size or orientation is always kept. A diagram that does not fit it, or does not fit maxSheet, is split further (spec.diagram.split) and measured again
+- **R4** With place: appendix all diagrams are in the appendix "Diagrams", overviews first, in the order of their numbers; the text has links with the number and the page. Neighbouring diagrams on sheets of the same size and orientation share a sheet when each stays whole with its title, legend and size of text
+- **R5** With place: inline a detail diagram stays in the text at full width when its text is at least 6 pt there and it takes at most 60% of the page height; the others and the overviews go to the appendix
+- **R6** A diagram that cannot be split further and is still too small on its largest allowed sheet is placed there whole as vector graphics and reported with its text size and the size it needs (diagram_small). It is never cropped or left out; an empty diagram is left out
+- **R7** A diagram that cannot be drawn shows its source with the error and is a blocker (diagram_broken)
+- **R8** A table is wide when it has four or more columns or its cells do not fit a column. Up to eight rows stay together when they fit on a page; a longer table repeats its header, and a row is split only when it is taller than a page
+- **R9** Ids break only after . _ / and -, other long words anywhere rather than overflow. Nothing leaves the page or covers another block; a heading never ends a column or a page
+- **R10** Screens keep their proportions and take at most 60% of the page height; a wide one that would be unreadable in a column takes the full width. A missing image is a marked place with a warning in review, and is left out with a warning in contract and overview
+- **R11** Contents and links to diagrams show the pages of the final PDF. When the numbers do not settle in three passes they are left out with a warning (page_numbers_unstable), never wrong
+- **R12** Headers and footers hold the document, version, page and number of pages; the cover has none; the sheets do, with the size of the sheet. Meaning never depends on colour alone, and a pale accent is darkened for text to a contrast of 4.5:1
+- **R13** The fonts shipped with the app cover Latin and Cyrillic; other scripts use a system font with a warning (font_fallback)
+
+**Acceptance criteria**
+
+- **A1** (covers R2, R3, R4, R5, R6, R7): The placement function is tested at its limits: 5.9 and 6 pt, 9.9 and 10 pt, 60% of the height, every size from A4 to A1 and from Letter to ANSI D, fixed sizes and orientations, ties, sharing a sheet, splits until a diagram fits, one that never fits, empty and broken ones
+- **A2** (covers R1, R8, R9): A stress document (a 100-row table, a row taller than a page, long words and ids, a heading near the end of a column) has no overflow, overlap or heading left alone, and repeats table headers; checked in 1 and 2 columns, landscape and portrait, A4 and Letter
+- **A3** (covers R2, R4, R6): In the PDF of this repository (ru, review, auto) the overview has all its features at 10 pt or more and every detail diagram is whole at 6 pt or more on a sheet up to A1; the sizes of the pages are the chosen ones, and every link between text, overview and details, both ways, leads to the page of its target
+- **A4** (covers R3, R5, R6): With details fixed to A4 portrait every detail sheet is A4 portrait and large diagrams are split, with diagram_small for what cannot be; place: inline puts only diagrams that can be read there into the text
+- **A5** (covers R10, R13): Tall, wide and missing screens and a text in a third script follow the rules and give the listed warnings
+- **A6** (covers R11, R12): Every page number in the contents equals the page its link leads to; headers and footers are on every page but the cover; a forced unstable numbering leaves the numbers out with the warning; contrast is checked for a pale accent
+
+**Decisions**
+
+- **D1** Chromium (printToPDF with CSS page sizes) is the layout engine, without a paged-layout library or LaTeX — Prototype on the ru spec in Electron 45 (Chromium 156): about 40 pages in under a second, with mixed page sizes (A4, A3 and A2) in one file, page footers, links and an outline (2026-11-30)
+- **D2** Separate sections in columns instead of column-span: all — In the prototype spanning blocks left nearly empty pages and separated headings from diagrams and table headers from rows (2026-11-30)
+- **D3** Split first, then choose the sheet; all diagrams in the appendix by default — The undivided diagrams had 2.0–5.6 pt text on A4. In the prototype 22 detail diagrams are at 6.1 pt or more, 21 on A4 and one on A3; both overviews are at 10.7–12 pt on A2; all 54 links of the scope overview lead to diagrams of the right scope. In the appendix sheets do not break the text and can be printed separately (2026-11-30)
+- **D4** Page numbers come from the PDF of the previous pass — Chromium 156 reports support for target-counter but does not print it; string-set is not supported, so headers do not show the chapter. PDF links do lead to the right pages (2026-11-30)
+
+**Business objects:** `document` (read), `document.block` (read), `brand` (read), `document.issue` (read)
+
+#### Preview a document (`spec.document.preview`)
+
+*approved* · Component: Desktop app (Electron) · added 2026-11-30 12:16 UTC · changed 2026-11-30 18:17 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+On the Doc page a person picks a document and sees it as it will be printed, with its issues, before exporting it.
+
+**Actors:** Product owner
+
+**Serves goals:** G5 Convenient work in the app without an agent, G2 One model, two specs
+
+**Requirements**
+
+- **R1** A person picks the spec or a document on the Doc page; a document is shown page by page with the layout of its PDF, its readiness and its issues, next to the export buttons
+- **R2** After a change of the catalog or the settings the preview says it is out of date and is rebuilt on request; a failed rebuild keeps the last preview, marked as old, with the error
+- **R3** The print settings of diagrams are edited next to the preview and saved with the document. Before export it lists the sheets per size and the diagrams that were split or are too small
+
+**Acceptance criteria**
+
+- **A1** (covers R3): Choosing A1 for overviews and A3 for details changes the sizes of the previewed sheets and their list, is saved with the document and is used by the PDF
+- **A2** (covers R1, R2): The preview of each profile has the same number and sizes of pages as its PDF and shows its issues; after an edit it is marked out of date, and a failed rebuild keeps it with the error
+
+**Business objects:** `document` (read), `document.block` (read), `document.issue` (read)
+
 #### Render the spec for people (`spec.document.render`)
 
-*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-11-30 12:16 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
-
-*Pending change: [PRODUCTCREATOR-19-links](#productcreator-19-links-missing-links-of-features-to-the-catalog-objects-they-read)*
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-11-30 18:14 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
 
 The Doc page renders the human spec (ТЗ) from the model, per project language, and writes it as Markdown. Print documents, PDF and HTML are spec.document.preview and spec.document.export.
 
@@ -1370,7 +1618,7 @@ The Doc page renders the human spec (ТЗ) from the model, per project language,
 
 *S1 — The generated spec on the Doc page*
 
-**Business objects:** `stream` (read), `project` (read)
+**Business objects:** `stream` (read), `project` (read), `feature` (read), `business_object` (read), `workflow` (read)
 
 #### Check that the committed spec is up to date (`spec.output.check`)
 
@@ -1405,6 +1653,44 @@ product-creator spec --check compares the spec in the repository with the one ge
 - **D2** docs/spec is regenerated in this change and once more after implement_change — On 2026-11-30 the committed spec had 67 outdated and 6 missing files. Implementing a change also changes the catalog, so the spec is regenerated again before the commit (2026-11-30)
 
 **Business objects:** `project` (read), `scope` (read), `feature` (read), `business_object` (read), `workflow` (read), `stream` (read), `change` (read)
+
+#### Resolve a document profile (`spec.profile.resolve`)
+
+*approved* · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-11-30 18:17 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+Three built-in profiles for three situations: review (work it out together), contract (agree and sign), overview (decide whether to do it). They differ in content, order and rules, not in colours.
+
+**Actors:** Product owner, Client
+
+**Serves goals:** G2 One model, two specs
+
+**Requirements**
+
+- **R1** review: A4 landscape, two columns, diagrams in the appendix (overview by scopes, all kinds of details), grouped by bounded context. Everything people discuss: statuses, tickets, decisions, open questions, drafts, pending changes, problems; parties in short, no signatures
+- **R2** contract: A4 portrait, one column, 10 mm binding, diagrams in the appendix (overview by scopes, all kinds of details), numbered clauses. The agreed state: approved and implemented entries with approved changes applied (for a scope with tickets only the changes of those tickets), and nothing of draft changes; a new entry of an approved change counts as agreed. Includes parties in full, document control, requirements, constraints, data, processes, acceptance and signatures; leaves out tickets, owners, entry dates, internal decisions, open questions, drafts and problems
+- **R3** overview: A4 landscape, one column, grouped by goals: for each goal its value, streams, key screens and features in one paragraph each. The overview diagram is by goals, the details are streams and workflows, in the text where they can be read. No requirements, acceptance, data fields or tickets, and ids only on the overview diagram; deprecated and draft features are left out; a feature of several goals is told once and linked from the others; features without a goal come last
+- **R4** A document changes the page, the diagram settings and the optional sections of its profile; everything else comes from the profile. Parties, document control, requirements, acceptance and signatures of contract are required
+- **R5** Any profile works with any brand, page orientation and project language
+- **R6** Any profile works for the whole project or for a saved scope (spec.scope.select)
+- **R7** contract separates the subject of the work from what is already in place. Every included entry, requirement and acceptance criterion is marked new, changed or in place: new or changed by an applied approved change, or new in an approved entry that is not implemented yet; everything else is in place. The section "Subject of the work" lists the new and changed items and, with their text, the removed ones; acceptance applies to the subject
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2, R3): One fixture gives three different section lists and entry sets: drafts only in review, approved changes applied only in contract, goals as chapters only in overview
+- **A2** (covers R2): In contract a changed feature shows its approved version, a new feature of an approved change is included and draft changes are not
+- **A3** (covers R3): In overview a feature of two goals is told once and linked once, and features without a goal come last
+- **A4** (covers R4, R5): Page and section overrides are applied, a required section cannot be switched off, and all profiles resolve for both orientations with and without a brand
+- **A5** (covers R2, R6): For a scope of one ticket contract applies its approved change and not the approved change of another ticket to the same feature; each profile builds for the scope
+- **A6** (covers R7): An implemented feature with an approved change has its new, changed and removed items in the subject and the others marked in place; an approved feature is all new, an implemented one without a change is all in place
+
+**Decisions**
+
+- **D1** Profiles differ by the decision the reader makes: work out, sign, go or no-go — Other variants (internal or client, formal or light) differ in colours and a few switches: a brand and sections cover them (2026-11-30)
+- **D2** No template language, template copies or eject with merges in this ticket: a document is a profile, settings and own texts — Templates from an opened repository would be code to run or sandbox, and every copy would need merging after an update; settings checked by a schema update with the app. This replaces the eject criterion of the ticket (2026-11-30)
+- **D3** A contract shows the subject of the work, not only the features of a ticket — Tickets add up on a feature and its requirements have none (30 of 54 features here have several tickets): selecting features by ticket alone would sell again what is already delivered (2026-11-30)
+- **D4** After the work is implemented, contract shows it as in place; what was signed is the saved PDF with its fingerprint — The model has the current state and the planned changes, not the old texts of every entry; an issued document must not change with it (2026-11-30)
+
+**Business objects:** `document` (read), `scope` (read), `change` (read)
 
 #### Select the scope of a spec (`spec.scope.select`)
 
@@ -1481,9 +1767,7 @@ Measures a work package and its parts. The verdict is go, warn or no-go; with no
 
 #### Build the work package of a change or a feature (`spec.work_package.build`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:05 UTC · changed 2026-11-30 14:41 UTC · Tickets: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
-
-*Pending change: [PRODUCTCREATOR-19-links](#productcreator-19-links-missing-links-of-features-to-the-catalog-objects-they-read)*
+*implemented* · Component: Core package · added 2026-11-30 06:05 UTC · changed 2026-11-30 18:14 UTC · Tickets: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
 
 One call gives an agent the work of a change (or of a feature): what is new or changed, the context it touches and the checklist of acceptance criteria with their verify commands.
 
@@ -1518,7 +1802,7 @@ One call gives an agent the work of a change (or of a feature): what is new or c
 
 - **D1** Too much content stops the work; it is never cut — An agent that does not see a part of the plan builds something else. In change 19 five descriptions were cut without notice; nested properties and the order of lists could be lost without a sign (2026-11-30)
 
-**Business objects:** `feature` (read), `business_object` (read)
+**Business objects:** `feature` (read), `business_object` (read), `change` (read), `workflow` (read), `stream` (read)
 
 ### sync
 
@@ -1600,6 +1884,8 @@ Schema sync creates and updates business objects from a Prisma schema.
 #### Check changes (`validation.change.check`)
 
 *implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44)
+
+*Pending change: [PRODUCTCREATOR-19-approve](#productcreator-19-approve-entries-of-an-approved-change-become-approved-when-it-is-implemented)*
 
 Checks of changes: the planned model must be as valid as the current one, a proposal must still fit the entry it changes, and two changes must not propose different versions of one entry.
 
@@ -1727,9 +2013,7 @@ Design checks that find planning gaps in the links of the catalog: a feature tha
 
 #### Validate the catalog (`validation.model.validate`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32)
-
-*Pending change: [PRODUCTCREATOR-19-links](#productcreator-19-links-missing-links-of-features-to-the-catalog-objects-they-read)*
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-11-30 18:14 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32)
 
 Checks the whole model: schemas, ids, references, field types, duplicates, spec items. One implementation for the UI, MCP and CLI.
 
@@ -1752,7 +2036,7 @@ Checks the whole model: schemas, ids, references, field types, duplicates, spec 
 
 - **C1** *performance* Validating a catalog of 1000 entries takes under 1 s
 
-**Business objects:** `feature` (read), `business_object` (read), `workflow` (read)
+**Business objects:** `feature` (read), `business_object` (read), `workflow` (read), `stream` (read)
 
 #### Check a plan before writing (`validation.plan.check`)
 
@@ -1825,13 +2109,13 @@ flowchart TB
   n23("Select the scope of a spec")
   n24("Check sizes and decide go or no-go")
   n25("Link code to features")
-  n26[("Business object (26)")]
-  n27[("Change (13)")]
+  n26[("Business object (28)")]
+  n27[("Change (14)")]
   n28[("Document (8)")]
-  n29[("Feature (30)")]
+  n29[("Feature (32)")]
   n30[("Project (20)")]
-  n31[("Stream (22)")]
-  n32[("Workflow (24)")]
+  n31[("Stream (25)")]
+  n32[("Workflow (27)")]
   n33[("Action log entry")]
   n34[("Brand")]
   n35[("Code link")]
@@ -1887,8 +2171,6 @@ flowchart TB
   n17 ==> n41
   n23 ==> n42
   n25 ==> n35
-  classDef draft stroke-dasharray: 4 3
-  class n14,n15,n16,n17,n18,n19,n20,n22,n28,n34,n37,n38,n41 draft
 ```
 
 *Thick arrow: the feature writes the object · dotted arrow: the feature reads it · (n): an object used by n features, folded*
@@ -1911,7 +2193,7 @@ One MCP tool call recorded in the action log
 
 ### Brand (`brand`)
 
-*draft* · stored entity · Component: Core package · added 2026-11-30 12:16 UTC
+*approved* · stored entity · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-11-30 18:17 UTC
 
 Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
 
@@ -1948,7 +2230,7 @@ A data entity of the product: business-objects/<id>.yml
 | created | `datetime?` | when the entry was added (set by the storage) |
 | updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Show events and streams (read), Create and edit a business object (write), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Build the work package of a change or a feature (read), Import business objects from Prisma (write), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Show events and streams (read), Create and edit a business object (write), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Build the work package of a change or a feature (read), Import business objects from Prisma (write), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
 
 ### Field (`business_object.field`)
 
@@ -1983,7 +2265,7 @@ A planned change of the catalog: proposed versions of entries that go draft → 
 | created | `datetime?` | when the entry was added (set by the storage) |
 | updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (write), Review and approve a change (write), Stamp creation and change dates (write), Work with changes through MCP (write), Changes in the spec (read), Check that a document is ready (read), Compose a document from blocks (read), Check that the committed spec is up to date (read), Resolve a document profile (read), Select the scope of a spec (read), Check sizes and decide go or no-go (read), Check changes (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (write), Review and approve a change (write), Stamp creation and change dates (write), Work with changes through MCP (write), Changes in the spec (read), Check that a document is ready (read), Compose a document from blocks (read), Check that the committed spec is up to date (read), Resolve a document profile (read), Select the scope of a spec (read), Check sizes and decide go or no-go (read), Build the work package of a change or a feature (read), Check changes (read)
 
 ### Changed entry (`change.entry`)
 
@@ -2039,7 +2321,7 @@ A service or library of a project; <catalog>/service.pc.yml or library.pc.yml
 
 ### Document (`document`)
 
-*draft* · stored entity · Component: Core package · added 2026-11-30 12:16 UTC
+*approved* · stored entity · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-11-30 18:17 UTC
 
 Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
 
@@ -2068,7 +2350,7 @@ A named document of the project: a profile and what differs from it
 
 ### Document block (`document.block`)
 
-*draft* · computed (not stored) · Component: Core package · added 2026-11-30 12:16 UTC
+*approved* · computed (not stored) · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-11-30 18:17 UTC
 
 **Computed by:** Compose a document from blocks (`spec.document.compose`)
 
@@ -2088,7 +2370,7 @@ One universal block of a document: what it says and how it may be placed, withou
 
 ### Diagram print settings (`document.diagrams`)
 
-*draft* · value object (part of other objects, not stored on its own) · Component: Core package · added 2026-11-30 12:16 UTC
+*approved* · value object (part of other objects, not stored on its own) · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-11-30 18:17 UTC
 
 Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
 
@@ -2107,7 +2389,7 @@ Which diagrams a document has and what they are printed on. Letter documents use
 
 ### Document issue (`document.issue`)
 
-*draft* · computed (not stored) · Component: Core package · added 2026-11-30 12:16 UTC
+*approved* · computed (not stored) · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-11-30 18:17 UTC
 
 **Computed by:** Check that a document is ready (`spec.document.check`), Lay out a document for print (`spec.document.layout`)
 
@@ -2126,7 +2408,7 @@ What keeps a document from being final, or is worth a look
 
 ### Page settings (`document.page`)
 
-*draft* · value object (part of other objects, not stored on its own) · Component: Core package · added 2026-11-30 12:16 UTC
+*approved* · value object (part of other objects, not stored on its own) · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-11-30 18:17 UTC
 
 Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
 
@@ -2141,7 +2423,7 @@ The page of a document
 
 ### Party in a document (`document.party_ref`)
 
-*draft* · value object (part of other objects, not stored on its own) · Component: Core package · added 2026-11-30 12:16 UTC
+*approved* · value object (part of other objects, not stored on its own) · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-11-30 18:17 UTC
 
 Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
 
@@ -2155,7 +2437,7 @@ A party and its role in one document
 
 ### Own text (`document.text`)
 
-*draft* · value object (part of other objects, not stored on its own) · Component: Core package · added 2026-11-30 12:16 UTC
+*approved* · value object (part of other objects, not stored on its own) · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-11-30 18:17 UTC
 
 Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
 
@@ -2199,7 +2481,7 @@ A business capability: features/<context>/<entity>.<action>.yml
 | created | `datetime?` | when the entry was added (set by the storage) |
 | updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Create and edit a feature (write), Show events and streams (read), Show calls and workflows (read), Show the entity × action matrix (read), Create and edit a stream (read), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Move functions/ folders to features/ (write), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Build the work package of a change or a feature (read), Link code to features (write), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Create and edit a feature (write), Show events and streams (read), Show calls and workflows (read), Show the entity × action matrix (read), Create and edit a stream (read), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Move functions/ folders to features/ (write), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Build the work package of a change or a feature (read), Link code to features (write), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
 
 ### Acceptance criterion (`feature.acceptance`)
 
@@ -2342,7 +2624,7 @@ settings.json in the app data folder
 
 ### Party (`party`)
 
-*draft* · stored entity · Component: Core package · added 2026-11-30 12:16 UTC
+*approved* · stored entity · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-11-30 18:17 UTC
 
 Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
 
@@ -2361,7 +2643,7 @@ An organisation or a person documents are made for or by; it has no role of its 
 
 ### Signatory (`party.signatory`)
 
-*draft* · value object (part of other objects, not stored on its own) · Component: Core package · added 2026-11-30 12:16 UTC
+*approved* · value object (part of other objects, not stored on its own) · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-11-30 18:17 UTC
 
 Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
 
@@ -2550,7 +2832,7 @@ A value stream from a start event to an outcome, in stages: streams/<context>.<n
 | created | `datetime?` | when the entry was added (set by the storage) |
 | updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Show events and streams (read), Create and edit a stream (write), Translate the catalog content (write), Work with changes through MCP (read), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Check changes (read), Find unlinked features and unread objects (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Show events and streams (read), Create and edit a stream (write), Translate the catalog content (write), Read the catalog through MCP (read), Work with changes through MCP (read), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Build the work package of a change or a feature (read), Check changes (read), Find unlinked features and unread objects (read), Validate the catalog (read)
 
 ### Stream KPI (`stream.kpi`)
 
@@ -2656,7 +2938,7 @@ An ordered sequence of features: workflows/<key>.yml
 | created | `datetime?` | when the entry was added (set by the storage) |
 | updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Show events and streams (read), Create and edit a stream (read), Translate the catalog content (write), Create and edit a workflow (write), Read the catalog through MCP (read), Work with changes through MCP (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Show events and streams (read), Create and edit a stream (read), Translate the catalog content (write), Create and edit a workflow (write), Read the catalog through MCP (read), Work with changes through MCP (read), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Build the work package of a change or a feature (read), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
 
 ## 4. Workflows
 
@@ -2834,331 +3116,55 @@ flowchart TB
 
 *Planned changes of entries that exist or are new: the entries above show the current state until a change is implemented.*
 
-### PRODUCTCREATOR-19-links: Missing links of features to the catalog objects they read
-
-*draft* · Component: MCP server package · added 2026-11-30 18:09 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
-
-Only the catalog: adds links that the code already has, no code changes. After it the data diagrams, the impact and the work packages include these objects.
-
-**Feature Read the catalog through MCP** (`mcp.catalog.read`) — changed
-
-- Added: `objects` **stream** access: read
-
-**Feature Validate the catalog** (`validation.model.validate`) — changed
-
-- Added: `objects` **stream** access: read
-
-**Feature Generate the agent spec bundle** (`spec.bundle.generate`) — changed
-
-- Added: `objects` **feature** access: read
-- Added: `objects` **business_object** access: read
-- Added: `objects` **workflow** access: read
-
-**Feature Render the spec for people** (`spec.document.render`) — changed
-
-- Added: `objects` **feature** access: read
-- Added: `objects` **business_object** access: read
-- Added: `objects` **workflow** access: read
-
-**Feature Build the work package of a change or a feature** (`spec.work_package.build`) — changed
-
-- Added: `objects` **change** access: read
-- Added: `objects` **workflow** access: read
-- Added: `objects` **stream** access: read
-
-## 7. Drafts
-
-*Not agreed yet: these features may still change.*
-
-### spec
-
-#### Split diagrams into an overview and details (`spec.diagram.split`)
-
-*draft* · Component: Core package · added 2026-11-30 12:16 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
-
-Instead of one diagram of everything, a document gets an overview of the product by scopes or goals and detail diagrams of its streams, workflows and scopes. Features on the overview lead to the diagrams they are on.
-
-**Actors:** Product owner, Client
-
-**Serves goals:** G2 One model, two specs
-
-**Requirements**
-
-- **R1** The overview by scopes has a block per bounded context with the ids of its features (catalog.change.apply), each exactly once, and arrows between blocks with the number of calls and events between them
-- **R2** The overview by goals has a block per goal with its name and the ids of the features that serve it, directly or through a stream. A feature of several goals is in each of them; features without a goal are in their own block; a goal without features stays, marked as empty
-- **R3** Every feature on an overview shows the numbers of the detail diagrams that cover it and links to the first: its stream or workflow if it has one, otherwise its scope. When the document has no such diagram, it links to the description of the feature; there are no dead links
-- **R4** Detail diagrams are one per stream, one per workflow, and per scope one of links (calls and events; all its features, also those without links) and one of data (the features that use objects, with the objects). They name features in the language of the document
-- **R5** A feature of another part is drawn with a dashed border, its id and the number of its own diagram, and links there; a feature outside the scope of the document is marked "outside" and links to the section "Outside this scope". Overviews hold only features of the scope. Every detail diagram links back to the overview
-- **R6** A scope diagram with more than 30 nodes or 40 arrows is split at whole entities, and an entity that is still too large at its features; a stream is split between stages and a workflow between steps. Parts are numbered (1/2); every arrow is on a part, and one that crosses parts is shown on both with a link. One feature with its neighbours, one stage or one step is not split further; if it is still over the limit it gets a warning (diagram_dense)
-- **R7** When the layout asks to split a diagram that does not fit its sheet, it is split by the same rules. An overview that does not fit becomes a map of its blocks with the number of features in each, and one sheet per block
-- **R8** Diagrams are numbered after all splits: overviews first, then streams, workflows and scopes. The same model and settings give the same parts in the same order
-
-**Acceptance criteria**
-
-- **A1** (covers R1, R2): In a fixture every feature is once on the overview by scopes; the arrow counts equal the calls and events between scopes; features of two goals, of a stream goal and without a goal, and an empty goal are drawn as required
-- **A2** (covers R3, R4, R5): For every combination of detail kinds each link of an overview, a neighbour, a feature outside the scope and the way back has an existing target; with links diagrams on, every feature is on one
-- **A3** (covers R6, R7): Scopes, entities, streams and workflows at and over the limits split as required and keep every arrow; asked again, parts split down to the smallest; an overview becomes a map with a sheet per block
-- **A4** (covers R8): Two builds are equal; the numbers are consecutive, in the required order, and every reference uses the number after the splits
-
-**Decisions**
-
-- **D1** Scope diagrams cover what streams and workflows do not — In this repository only 18 of 54 features are in a stream or workflow: without scope diagrams two thirds of the overview would lead nowhere (2026-11-30)
-- **D2** Diagrams are limited by density as well as by font size — In the prototype the data diagram of catalog (64 arrows) had readable text on A3, but its lines merged; in two parts (37 and 27 arrows) both fit A4 (2026-11-30)
-- **D3** Only documents are split; the Markdown spec, the agent bundle and the Diagram page stay as they are — They have no sheets: the app zooms and filters, agents read the data (2026-11-30)
-
-**Business objects:** `feature` (read), `business_object` (read), `workflow` (read), `stream` (read), `project` (read), `document` (read), `document.block` (read)
-
-#### Check that a document is ready (`spec.document.check`)
-
-*draft* · Component: Core package · added 2026-11-30 12:16 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
-
-Says what keeps a document from being final. A document that is not ready can still be exported, but it says so itself.
-
-**Actors:** Product owner
-
-**Serves goals:** G1 Errors visible early, G2 One model, two specs
-
-**Requirements**
-
-- **R1** In every profile blockers are: errors in the model the document is built from, broken settings, and a logo that is missing or cannot be read
-- **R2** In contract blockers are also: no customer or no contractor, a party without details or a signatory, no number, version or date, open questions of an included entry, an included feature without acceptance criteria, stale or conflicting approved changes, untranslated or stale texts, and labels missing in the language of the document
-- **R3** Draft entries and draft changes are never in contract; the check warns how many were left out
-- **R4** While there are blockers, from the check or from the layout, every page has the watermark "Draft" in the language of the document; it cannot be switched off
-- **R5** Every issue names its place and how to fix it; one list is shown before export and returned with its result
-- **R6** For contract a blocker is also scope_incomplete: an included entry needs one that is not in the agreed model (only in a draft, or in an approved change that is not applied), the entry and the change are named. Warnings are other_change (an included entry has an approved change that is not applied) and nothing_to_build (the subject of the work is empty). In every profile a scope that selects nothing is a blocker, and a filter value without matches is a warning, in contract a blocker
-
-**Acceptance criteria**
-
-- **A1** (covers R6): A dependency only in another approved change, an approved change that is not applied, an empty subject, an empty scope and a ticket without matches give the listed issues with their names
-- **A2** (covers R1, R2, R3): A table test triggers every listed blocker and warning one by one; the same valid document has none, and contract-only blockers do not appear in review and overview
-- **A3** (covers R4, R5): A document with one blocker has the watermark on every PDF page and the issue in the result; after the fix both are gone
-
-**Decisions**
-
-- **D1** Not ready means a watermark, not a refusal — People need drafts to discuss; the danger is a draft that looks final. The same rule as "Not ready" in the spec (2026-11-30)
-
-**Business objects:** `document` (read), `party` (read), `document.block` (read), `document.issue` (read), `validation_issue` (read), `scope` (read), `change` (read)
-
-#### Compose a document from blocks (`spec.document.compose`)
-
-*draft* · Component: Core package · added 2026-11-30 12:16 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
-
-The spec model and a resolved profile become a list of universal blocks. Markdown and print are two renderers of these blocks.
-
-**Actors:** Product owner, Client
-
-**Serves goals:** G2 One model, two specs
-
-**Requirements**
-
-- **R1** Every document is made only of the block types of document.block; a block holds data and placement rules, never HTML, colours or page coordinates
-- **R2** The spec in Markdown is rendered from the same blocks and does not change
-- **R3** The parties block shows one to four parties side by side or stacked, with role, name, details and logo. review and overview leave out missing parties; contract shows an empty marked place
-- **R4** The signatures block has a place per party: position, name, basis, signature, date and stamp; it is never split and keeps at least the previous block with it
-- **R5** Own texts go to their places; HTML in them and in the catalog is shown as text
-- **R6** Stable ids (featureId#R1) are the anchors. contract shows them next to the clause numbers, because numbers shift between versions
-- **R7** A document has a content fingerprint: the same content and settings give the same one, and any change of text, party, brand, logo, page or diagram setting changes it. contract prints it in the footer of every page
-- **R8** An empty optional section is left out together with its heading and contents line
-- **R9** A document of a scope names the scope on the cover and in the header and has the section "Outside this scope"; the document of the whole project has neither
-
-**Acceptance criteria**
-
-- **A1** (covers R1, R3, R4, R5): Blocks of the three profiles match the schema; parties work for 0, 1, 2 and 4 parties, the signatures block is marked to stay whole, and <script> in a text stays text
-- **A2** (covers R2): The Markdown of a fixture with all kinds of entries, problems, drafts and changes is byte-identical to the stored output of the renderer before this change (made with the en sort order), in en and ru
-- **A3** (covers R9): A document of a scope has the name of the scope and the outside section, and the document of the whole project has neither
-- **A4** (covers R6, R7, R8): Anchors stay when a feature is inserted before them, the fingerprint is the same for equal input and differs for each listed change, and empty optional sections are absent
-
-**Decisions**
-
-- **D1** One block list for Markdown and print — Parsing the Markdown back would lose the structure (what is a party, a requirement, a diagram), and a second composer would write the spec twice, against G2 (2026-11-30)
-
-**Business objects:** `document` (read), `party` (read), `brand` (read), `document.block` (read), `feature` (read), `business_object` (read), `workflow` (read), `stream` (read), `change` (read), `project` (read)
-
-#### Set up documents, parties and brands (`spec.document.configure`)
-
-*draft* · Component: Core package · added 2026-11-30 12:16 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
-
-Documents, parties and brands of a project are kept in product-creator.documents.yml next to product-creator.yml and edited in the app. Without the file the built-in documents work.
-
-**Actors:** Product owner
-
-**Serves goals:** G5 Convenient work in the app without an agent, G2 One model, two specs
-
-**Requirements**
-
-- **R1** Documents, parties and brands are saved in product-creator.documents.yml, checked by a schema; a file with errors is reported with the field and is never overwritten
-- **R2** Without the file the project has one built-in document per profile; the default is review. Saving a changed one creates the file
-- **R3** A party has no role: each document names its parties with the roles customer, contractor or other, several per role, with an optional own label; the same organisation can be the customer in one document and the contractor in another
-- **R4** Names, details, positions, roles, footers and own texts are translatable with the same stale-translation marks as the catalog
-- **R5** A party or brand used by a document cannot be deleted; the message names the documents
-- **R6** Invalid settings are refused with a reason: an unknown profile, language, scope, party, brand or section, columns narrower than 80 mm after margins and binding, switching off a required section of contract
-- **R7** A logo is a PNG, JPEG or SVG file up to 2 MB inside the project, also after symlinks are resolved
-- **R8** The print settings of diagrams are part of the document: which diagrams it has, their place, automatic or fixed sheet size for overviews and for details, orientation, the largest automatic size (up to A1) and one PDF or one per page size. A fixed size above A1, or the size of the other paper family, is refused
-- **R9** Parties and signatories never reach agents through Product Creator: they are not in the agent bundle, MCP answers, the action log or error reports
-
-**Acceptance criteria**
-
-- **A1** (covers R1, R2, R4, R5): Settings are saved and read back with translations, a missing file gives three built-in documents, a broken file stays byte-identical, deleting a used party names its documents
-- **A2** (covers R3, R6, R7): Roles, own labels and several parties per role are kept; every listed invalid setting and a logo symlink that leaves the project are refused with the field
-- **A3** (covers R8): All diagram print settings are saved and read back; A0, and A3 in a Letter document, are refused with the field
-- **A4** (covers R9): With marked parties and signatories, no marker is found in the bundle, the answers of the MCP read tools, the action log or a reported settings error
-- **A5** (covers R1, R3): In the app a person adds two parties, gives them roles in a document, saves it and sees the same after a restart
-
-**Constraints**
-
-- **C1** *security* The app adds no network request with document settings
-
-**Decisions**
-
-- **D1** A separate file, not product-creator.yml — Legal and personal data can be kept out of git by one .gitignore line, and agents that read the project file do not get it. Whether to commit it is the decision of the owner (2026-11-30)
-- **D2** Party details are label and value pairs — Tax and bank details differ by country; fixed fields would fit only one (2026-11-30)
-
-**Business objects:** `document` (write), `party` (write), `brand` (write), `project` (read), `scope` (read)
-
-#### Export a document to PDF and HTML (`spec.document.export`)
-
-*draft* · Component: Desktop app (Electron) · added 2026-11-30 12:16 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
-
-A person exports a document as PDF or as one HTML file that works offline.
-
-**Actors:** Product owner
-
-**Serves goals:** G2 One model, two specs, G5 Convenient work in the app without an agent
-
-**Requirements**
-
-- **R1** The PDF has the page sizes of the layout, selectable text, working links, an outline of its headings and tags for screen readers
-- **R2** The HTML is one file with styles, fonts, images and drawn diagrams inside, without scripts or outside resources; printing it gives the same layout, but its contents has links without page numbers
-- **R3** An export works on a snapshot of the catalog and settings taken at its start; later edits do not mix into it
-- **R4** The person chooses the file. It is written to a temporary file next to it and then renamed, so a failed or cancelled export leaves the earlier file as it was and no temporary file. A file that cannot be written (open, read-only, no space) is reported with its reason
-- **R5** One export runs at a time, with its progress shown; it can be cancelled and stops with a message after two minutes without progress. Its window is closed in every case, also when it crashes
-- **R6** With files: by_size the export gives one PDF per page size (A4, A2, …), with the size in the file name. Pages keep their numbers in the whole document; a link to a page of another file becomes its number as text. The files replace the earlier ones only when all are ready; a failed replacement restores the earlier files
-- **R7** The suggested file name is made of the document, number, version and language, without characters forbidden on macOS, Windows or Linux; a document that is not ready has "draft" in it
-
-**Acceptance criteria**
-
-- **A1** (covers R1): The PDFs of the three profiles have the expected page sizes, text, links, outline and tags
-- **A2** (covers R2): The HTML opens offline with no scripts and no outside resources and shows every diagram; printed, it has the page sizes of the PDF
-- **A3** (covers R3, R4, R5): An edit during an export is not in the file; after a cancel, a read-only target, a crash of the window or a timeout (shortened in the test) the earlier file is byte-identical, with no temporary file or window left; a second export is refused while one runs
-- **A4** (covers R6): In by_size each file has pages of one size and no dead links, and together they have every page once with its number; a failed second file leaves all earlier files byte-identical
-- **A5** (covers R7): File names are safe for Cyrillic, quotes, slashes and names reserved by Windows, and mark drafts
-
-**Constraints**
-
-- **C1** *security* The export window is sandboxed, without Node, and all network requests are blocked: remote images and links in the catalog are never loaded
-- **C2** *performance* The review PDF of this repository is exported in under 15 s on a developer machine
-
-**Decisions**
-
-- **D1** PDF and HTML from the app only; no DOCX, command line or MCP export in this ticket — They cover the output required by the ticket. DOCX needs a second layout engine; the command line and agents keep the Markdown spec (2026-11-30)
-
-**Business objects:** `document` (read), `document.block` (read), `document.issue` (read)
-
-#### Lay out a document for print (`spec.document.layout`)
-
-*draft* · Component: Desktop app (Electron) · added 2026-11-30 12:16 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
-
-Blocks become pages: text in columns, wide blocks at full width, diagrams on appendix sheets from A4 to A1. Preview, HTML and PDF use one layout.
-
-**Actors:** Product owner, Client
-
-**Serves goals:** G2 One model, two specs
-
-**Requirements**
-
-- **R1** Consecutive flow blocks form a section in columns; a wide block stands between sections at full width. The order of reading is the order of the blocks
-- **R2** Every diagram is measured in the directions TB and LR and the allowed orientations. auto takes the smallest size from A4 to maxSheet where the text is at least 10 pt on an overview and 6 pt on a detail; of equal sizes it takes the larger text, then landscape. Diagrams are never enlarged above 12 pt
-- **R3** A fixed sheet size or orientation is always kept. A diagram that does not fit it, or does not fit maxSheet, is split further (spec.diagram.split) and measured again
-- **R4** With place: appendix all diagrams are in the appendix "Diagrams", overviews first, in the order of their numbers; the text has links with the number and the page. Neighbouring diagrams on sheets of the same size and orientation share a sheet when each stays whole with its title, legend and size of text
-- **R5** With place: inline a detail diagram stays in the text at full width when its text is at least 6 pt there and it takes at most 60% of the page height; the others and the overviews go to the appendix
-- **R6** A diagram that cannot be split further and is still too small on its largest allowed sheet is placed there whole as vector graphics and reported with its text size and the size it needs (diagram_small). It is never cropped or left out; an empty diagram is left out
-- **R7** A diagram that cannot be drawn shows its source with the error and is a blocker (diagram_broken)
-- **R8** A table is wide when it has four or more columns or its cells do not fit a column. Up to eight rows stay together when they fit on a page; a longer table repeats its header, and a row is split only when it is taller than a page
-- **R9** Ids break only after . _ / and -, other long words anywhere rather than overflow. Nothing leaves the page or covers another block; a heading never ends a column or a page
-- **R10** Screens keep their proportions and take at most 60% of the page height; a wide one that would be unreadable in a column takes the full width. A missing image is a marked place with a warning in review, and is left out with a warning in contract and overview
-- **R11** Contents and links to diagrams show the pages of the final PDF. When the numbers do not settle in three passes they are left out with a warning (page_numbers_unstable), never wrong
-- **R12** Headers and footers hold the document, version, page and number of pages; the cover has none; the sheets do, with the size of the sheet. Meaning never depends on colour alone, and a pale accent is darkened for text to a contrast of 4.5:1
-- **R13** The fonts shipped with the app cover Latin and Cyrillic; other scripts use a system font with a warning (font_fallback)
-
-**Acceptance criteria**
-
-- **A1** (covers R2, R3, R4, R5, R6, R7): The placement function is tested at its limits: 5.9 and 6 pt, 9.9 and 10 pt, 60% of the height, every size from A4 to A1 and from Letter to ANSI D, fixed sizes and orientations, ties, sharing a sheet, splits until a diagram fits, one that never fits, empty and broken ones
-- **A2** (covers R1, R8, R9): A stress document (a 100-row table, a row taller than a page, long words and ids, a heading near the end of a column) has no overflow, overlap or heading left alone, and repeats table headers; checked in 1 and 2 columns, landscape and portrait, A4 and Letter
-- **A3** (covers R2, R4, R6): In the PDF of this repository (ru, review, auto) the overview has all its features at 10 pt or more and every detail diagram is whole at 6 pt or more on a sheet up to A1; the sizes of the pages are the chosen ones, and every link between text, overview and details, both ways, leads to the page of its target
-- **A4** (covers R3, R5, R6): With details fixed to A4 portrait every detail sheet is A4 portrait and large diagrams are split, with diagram_small for what cannot be; place: inline puts only diagrams that can be read there into the text
-- **A5** (covers R10, R13): Tall, wide and missing screens and a text in a third script follow the rules and give the listed warnings
-- **A6** (covers R11, R12): Every page number in the contents equals the page its link leads to; headers and footers are on every page but the cover; a forced unstable numbering leaves the numbers out with the warning; contrast is checked for a pale accent
-
-**Decisions**
-
-- **D1** Chromium (printToPDF with CSS page sizes) is the layout engine, without a paged-layout library or LaTeX — Prototype on the ru spec in Electron 45 (Chromium 156): about 40 pages in under a second, with mixed page sizes (A4, A3 and A2) in one file, page footers, links and an outline (2026-11-30)
-- **D2** Separate sections in columns instead of column-span: all — In the prototype spanning blocks left nearly empty pages and separated headings from diagrams and table headers from rows (2026-11-30)
-- **D3** Split first, then choose the sheet; all diagrams in the appendix by default — The undivided diagrams had 2.0–5.6 pt text on A4. In the prototype 22 detail diagrams are at 6.1 pt or more, 21 on A4 and one on A3; both overviews are at 10.7–12 pt on A2; all 54 links of the scope overview lead to diagrams of the right scope. In the appendix sheets do not break the text and can be printed separately (2026-11-30)
-- **D4** Page numbers come from the PDF of the previous pass — Chromium 156 reports support for target-counter but does not print it; string-set is not supported, so headers do not show the chapter. PDF links do lead to the right pages (2026-11-30)
-
-**Business objects:** `document` (read), `document.block` (read), `brand` (read), `document.issue` (read)
-
-#### Preview a document (`spec.document.preview`)
-
-*draft* · Component: Desktop app (Electron) · added 2026-11-30 12:16 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
-
-On the Doc page a person picks a document and sees it as it will be printed, with its issues, before exporting it.
-
-**Actors:** Product owner
-
-**Serves goals:** G5 Convenient work in the app without an agent, G2 One model, two specs
-
-**Requirements**
-
-- **R1** A person picks the spec or a document on the Doc page; a document is shown page by page with the layout of its PDF, its readiness and its issues, next to the export buttons
-- **R2** After a change of the catalog or the settings the preview says it is out of date and is rebuilt on request; a failed rebuild keeps the last preview, marked as old, with the error
-- **R3** The print settings of diagrams are edited next to the preview and saved with the document. Before export it lists the sheets per size and the diagrams that were split or are too small
-
-**Acceptance criteria**
-
-- **A1** (covers R3): Choosing A1 for overviews and A3 for details changes the sizes of the previewed sheets and their list, is saved with the document and is used by the PDF
-- **A2** (covers R1, R2): The preview of each profile has the same number and sizes of pages as its PDF and shows its issues; after an edit it is marked out of date, and a failed rebuild keeps it with the error
-
-**Business objects:** `document` (read), `document.block` (read), `document.issue` (read)
-
-#### Resolve a document profile (`spec.profile.resolve`)
-
-*draft* · Component: Core package · added 2026-11-30 12:16 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
-
-Three built-in profiles for three situations: review (work it out together), contract (agree and sign), overview (decide whether to do it). They differ in content, order and rules, not in colours.
-
-**Actors:** Product owner, Client
-
-**Serves goals:** G2 One model, two specs
-
-**Requirements**
-
-- **R1** review: A4 landscape, two columns, diagrams in the appendix (overview by scopes, all kinds of details), grouped by bounded context. Everything people discuss: statuses, tickets, decisions, open questions, drafts, pending changes, problems; parties in short, no signatures
-- **R2** contract: A4 portrait, one column, 10 mm binding, diagrams in the appendix (overview by scopes, all kinds of details), numbered clauses. The agreed state: approved and implemented entries with approved changes applied (for a scope with tickets only the changes of those tickets), and nothing of draft changes; a new entry of an approved change counts as agreed. Includes parties in full, document control, requirements, constraints, data, processes, acceptance and signatures; leaves out tickets, owners, entry dates, internal decisions, open questions, drafts and problems
-- **R3** overview: A4 landscape, one column, grouped by goals: for each goal its value, streams, key screens and features in one paragraph each. The overview diagram is by goals, the details are streams and workflows, in the text where they can be read. No requirements, acceptance, data fields or tickets, and ids only on the overview diagram; deprecated and draft features are left out; a feature of several goals is told once and linked from the others; features without a goal come last
-- **R4** A document changes the page, the diagram settings and the optional sections of its profile; everything else comes from the profile. Parties, document control, requirements, acceptance and signatures of contract are required
-- **R5** Any profile works with any brand, page orientation and project language
-- **R6** Any profile works for the whole project or for a saved scope (spec.scope.select)
-- **R7** contract separates the subject of the work from what is already in place. Every included entry, requirement and acceptance criterion is marked new, changed or in place: new or changed by an applied approved change, or new in an approved entry that is not implemented yet; everything else is in place. The section "Subject of the work" lists the new and changed items and, with their text, the removed ones; acceptance applies to the subject
-
-**Acceptance criteria**
-
-- **A1** (covers R1, R2, R3): One fixture gives three different section lists and entry sets: drafts only in review, approved changes applied only in contract, goals as chapters only in overview
-- **A2** (covers R2): In contract a changed feature shows its approved version, a new feature of an approved change is included and draft changes are not
-- **A3** (covers R3): In overview a feature of two goals is told once and linked once, and features without a goal come last
-- **A4** (covers R4, R5): Page and section overrides are applied, a required section cannot be switched off, and all profiles resolve for both orientations with and without a brand
-- **A5** (covers R2, R6): For a scope of one ticket contract applies its approved change and not the approved change of another ticket to the same feature; each profile builds for the scope
-- **A6** (covers R7): An implemented feature with an approved change has its new, changed and removed items in the subject and the others marked in place; an approved feature is all new, an implemented one without a change is all in place
-
-**Decisions**
-
-- **D1** Profiles differ by the decision the reader makes: work out, sign, go or no-go — Other variants (internal or client, formal or light) differ in colours and a few switches: a brand and sections cover them (2026-11-30)
-- **D2** No template language, template copies or eject with merges in this ticket: a document is a profile, settings and own texts — Templates from an opened repository would be code to run or sandbox, and every copy would need merging after an update; settings checked by a schema update with the app. This replaces the eject criterion of the ticket (2026-11-30)
-- **D3** A contract shows the subject of the work, not only the features of a ticket — Tickets add up on a feature and its requirements have none (30 of 54 features here have several tickets): selecting features by ticket alone would sell again what is already delivered (2026-11-30)
-- **D4** After the work is implemented, contract shows it as in place; what was signed is the saved PDF with its fingerprint — The model has the current state and the planned changes, not the old texts of every entry; an issued document must not change with it (2026-11-30)
-
-**Business objects:** `document` (read), `scope` (read), `change` (read)
-
-## 8. Problems
+### PRODUCTCREATOR-19-approve: Entries of an approved change become approved when it is implemented
+
+*draft* · Component: Core package · added 2026-11-30 18:20 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+An entry proposed as draft stayed a draft after its approved change was implemented, so its agreed plan was open to direct edits. Update the guides. Goal: G4.
+
+**Feature Implement a change** (`catalog.change.apply`) — changed
+
+- Added: `requirements` **R5** An entry proposed as draft, new or existing, is written as approved: the owner approved it with the change. Every other lifecycle is written as proposed. Implementing never sets implemented. The change keeps the entries as they were written, and the answer lists the entries set to approved this way. Changes implemented earlier are not touched
+  priority: must
+- Added: `acceptance` **A3** A change with a feature, business object, workflow and stream proposed as draft, existing entries proposed as draft, approved, implemented and deprecated, and a removal: only the drafts become approved, the rest is as proposed; the answer lists exactly those entries, and the change keeps the written versions. A refused or failed implementation leaves every entry and the change as they were
+  covers: R5
+- Added: `tickets` **PRODUCTCREATOR-19** PRODUCTCREATOR-19
+- Added: `decisions` **D1** The lifecycle changes when the change is implemented, not when it is approved
+  reason: Until then a change can go back to draft and be planned again, and the same plan must keep its approval
+  date: 2026-11-30
+  status: accepted
+- Changed: `requirements` **R1**: Implementing an approved change writes every proposed entry (upsert) or removes it (delete) in one step; nothing is written when one of them would fail
+  priority: must → Implementing an approved change writes every proposed entry (upsert; its lifecycle by R5) or removes it (delete) in one step; nothing is written when one of them would fail
+  priority: must
+- Changed: `acceptance` **A1**: Implementing a change writes the feature files as proposed and sets the change to implemented
+  covers: R1, R3 → Implementing a change writes the feature files as proposed, apart from the lifecycle of R5, and sets the change to implemented
+  covers: R1, R3
+
+**Feature Check changes** (`validation.change.check`) — changed
+
+- Added: `requirements` **R6** The check of a change sees its entries with the lifecycle they get when it is implemented (catalog.change.apply R5), and so those of other approved changes; entries of other draft changes stay as proposed. So a gap of a new entry shows before the approval and not first when the change is implemented. The checks of a plan written into a change (validate_plan, apply_plan) stay as they are: incomplete drafts can be planned step by step, also in strict mode
+  priority: must
+- Added: `acceptance` **A4** A new draft feature without acceptance gives requirement_not_covered on its change: a warning while the change is a draft, also in strict mode; in an approved change a warning in advisory mode and an error in strict mode. In strict mode that approved change is refused at implementing and nothing is written, but apply_plan still writes the incomplete feature into a draft change
+  covers: R6
+- Added: `acceptance` **A5** A new feature that calls another new feature of the same change or of another approved change gives no uses_draft; when that feature is in a draft change, it gives uses_draft
+  covers: R6
+- Added: `tickets` **PRODUCTCREATOR-19** PRODUCTCREATOR-19
+
+**Feature Review and approve a change** (`catalog.change.review`) — changed
+
+- Added: `requirements` **R8** The page of a draft or approved change shows the lifecycle that an entry gets when the change is implemented: approved for an entry proposed as draft, with a note that approving the change also approves the entry. Other lifecycles are shown as proposed and without the note. Work packages and the stored proposals are not changed for this
+  priority: must
+- Added: `acceptance` **A7** On the page of a change, a new entry proposed as draft shows approved with the note, in en, ru and de, and no draft as its lifecycle; an implemented entry that stays implemented has no note
+  covers: R8
+
+**Feature Work with changes through MCP** (`mcp.change.manage`) — changed
+
+- Added: `requirements` **R7** implement_change returns the entries it set to approved. Its description, the skill and the guides say: an entry proposed as draft becomes approved; after that the planner sets only the verified entries to implemented, and the others stay approved
+  priority: must
+- Added: `acceptance` **A5** The answer of implement_change lists the entries set to approved, and only them; the description of the tool and step 8 of the writable skill have the rule, and nothing says any more that implementing does not change the lifecycle; the read-only skill has no such step
+  covers: R7
+- Added: `tickets` **PRODUCTCREATOR-19** PRODUCTCREATOR-19
+
+## 7. Problems
 
 The model has no validation problems.

@@ -18,6 +18,12 @@ objects:
     access: read
   - id: project
     access: read
+  - id: feature
+    access: read
+  - id: business_object
+    access: read
+  - id: workflow
+    access: read
 actors:
   - ai_agent
 requirements:
@@ -128,7 +134,7 @@ code_refs:
 goals:
   - G2
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T17:32:29Z'
+updated: '2026-11-30T18:14:43Z'
 i18n:
   ru:
     requirements:

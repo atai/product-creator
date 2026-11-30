@@ -1,0 +1,637 @@
+change: PRODUCTCREATOR-19-approve
+name: Entries of an approved change become approved when it is implemented
+lifecycle: approved
+entries:
+  - kind: feature
+    id: catalog.change.apply
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: 6e10d46a7a6a
+    data:
+      id: catalog.change.apply
+      name: Implement a change
+      bounded_context: catalog
+      entity: change
+      action: apply
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits:
+        - catalog.change.implemented
+      consumes: []
+      apis: []
+      description: When the work of a change is done, implementing it writes the proposed versions into the entries (or removes them) and marks the change implemented.
+      source_file: change/write.ts
+      calls:
+        - validation.change.check
+      objects:
+        - id: change
+          access: write
+        - id: feature
+          access: write
+        - id: workflow
+          access: write
+        - id: stream
+          access: write
+        - id: business_object
+          access: write
+      actors:
+        - developer
+        - ai_agent
+      requirements:
+        - id: R1
+          text: Implementing an approved change writes every proposed entry (upsert; its lifecycle by R5) or removes it (delete) in one step; nothing is written when one of them would fail
+          priority: must
+        - id: R2
+          text: A stale or conflicting change cannot be implemented; the refusal names the entries
+          priority: must
+        - id: R3
+          text: After it the change is implemented, keeps its entries as the record of what changed, and is not checked or applied again
+          priority: must
+        - id: R4
+          text: A draft change cannot be implemented; approving is a lifecycle change of the change itself
+          priority: must
+        - id: R5
+          priority: must
+          text: 'An entry proposed as draft, new or existing, is written as approved: the owner approved it with the change. Every other lifecycle is written as proposed. Implementing never sets implemented. The change keeps the entries as they were written, and the answer lists the entries set to approved this way. Changes implemented earlier are not touched'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R3
+          text: Implementing a change writes the feature files as proposed, apart from the lifecycle of R5, and sets the change to implemented
+          verify: pnpm --filter @pc/core test changes
+        - id: A2
+          covers:
+            - R2
+            - R4
+          text: A stale change and a draft change are refused with the reason; no file changes
+          verify: pnpm --filter @pc/core test changes
+        - id: A3
+          covers:
+            - R5
+          text: 'A change with a feature, business object, workflow and stream proposed as draft, existing entries proposed as draft, approved, implemented and deprecated, and a removal: only the drafts become approved, the rest is as proposed; the answer lists exactly those entries, and the change keeps the written versions. A refused or failed implementation leaves every entry and the change as they were'
+          verify: pnpm --filter @pc/core test changes
+      tickets:
+        - PRODUCTCREATOR-44
+        - PRODUCTCREATOR-47
+        - PRODUCTCREATOR-19
+      code_refs:
+        - component: core
+          file: http/routes/implement-change/route.ts
+          role: POST /api/implement-change
+        - component: core
+          file: http/routes/change-lifecycle/route.ts
+          role: POST /api/change-lifecycle
+      goals:
+        - G3
+        - G4
+      i18n:
+        ru:
+          name: Реализация изменения
+          description: Когда работа по изменению сделана, его реализация записывает предлагаемые версии в записи (или удаляет их) и переводит изменение в implemented.
+          requirements:
+            R1:
+              text: Реализация согласованного изменения записывает каждую предлагаемую запись (upsert; статус по R5) или удаляет её (delete) за один шаг; ничего не записывается, если хотя бы одна операция не пройдёт
+            R2:
+              text: Устаревшее или конфликтующее изменение нельзя реализовать; отказ называет записи
+            R3:
+              text: После этого изменение в статусе implemented хранит свои записи как историю изменения и больше не проверяется и не применяется
+            R4:
+              text: Черновик изменения реализовать нельзя; согласование — смена статуса самого изменения
+            R5:
+              text: 'Запись, предложенная в статусе draft, новая или существующая, записывается как approved: владелец согласовал её вместе с изменением. Любой другой статус записывается как предложено. Реализация сама никогда не ставит implemented. Изменение хранит записи в том виде, в каком они записаны, а в ответе перечислены записи, ставшие так approved. Ранее реализованные изменения не затрагиваются'
+          acceptance:
+            A1:
+              text: При реализации изменения файлы фич записываются как предложено, кроме статуса по R5, а изменение становится implemented
+            A2:
+              text: Устаревшее изменение и черновик отклоняются с причиной; файлы не меняются
+            A3:
+              text: 'Изменение с фичей, бизнес-объектом, процессом и потоком в статусе draft, с существующими записями в статусах draft, approved, implemented и deprecated и с удалением: approved становятся только черновики, остальное — как предложено; в ответе ровно эти записи, а изменение хранит записанные версии. При отказе или сбое все записи и изменение остаются прежними'
+          _source:
+            name: 41cf4cf9
+            description: db9ed9cf
+            requirements:
+              R1:
+                text: f3c4826f
+              R2:
+                text: 1dc965c7
+              R3:
+                text: bbad7377
+              R4:
+                text: 64ec11c7
+              R5:
+                text: 3e94cd6e
+            acceptance:
+              A1:
+                text: 456a8065
+              A2:
+                text: 5ff674c0
+              A3:
+                text: e3ee6d07
+            decisions:
+              D1:
+                decision: 8700e346
+                reason: c73bdb18
+          decisions:
+            D1:
+              decision: Статус меняется при реализации изменения, а не при его согласовании
+              reason: До реализации изменение можно вернуть в черновик и перепланировать, а повтор того же плана должен сохранять согласование
+      decisions:
+        - id: D1
+          decision: The lifecycle changes when the change is implemented, not when it is approved
+          reason: Until then a change can go back to draft and be planned again, and the same plan must keep its approval
+          date: '2026-11-30'
+          status: accepted
+  - kind: feature
+    id: validation.change.check
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: a8977f188dac
+    data:
+      id: validation.change.check
+      name: Check changes
+      bounded_context: validation
+      entity: change
+      action: check
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Checks of changes: the planned model must be as valid as the current one, a proposal must still fit the entry it changes, and two changes must not propose different versions of one entry.'
+      source_file: change/check.ts
+      objects:
+        - id: change
+          access: read
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: business_object
+          access: read
+      actors:
+        - product_owner
+        - ai_agent
+        - ci
+      requirements:
+        - id: R1
+          text: The planned model is validated with the model and design checks; an issue that the change brings is reported on the change with its entry and field
+          priority: must
+        - id: R2
+          text: 'change_stale: the base of a proposed entry differs from the fingerprint of the current entry (the entry was edited after the proposal)'
+          priority: must
+        - id: R3
+          text: 'change_conflict: two draft or approved changes propose the same entry'
+          priority: must
+        - id: R4
+          text: 'change_unknown_entry: an upsert with a base or a delete names an entry that does not exist'
+          priority: must
+        - id: R5
+          text: 'Severity follows the lifecycle of the change, like entries: a draft change gets at most warnings'
+          priority: must
+        - id: R6
+          priority: must
+          text: 'The check of a change sees its entries with the lifecycle they get when it is implemented (catalog.change.apply R5), and so those of other approved changes; entries of other draft changes stay as proposed. So a gap of a new entry shows before the approval and not first when the change is implemented. The checks of a plan written into a change (validate_plan, apply_plan) stay as they are: incomplete drafts can be planned step by step, also in strict mode'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R5
+          text: A draft change that adds a call to a missing feature gets unknown_feature on the change as a warning; approved, as an error
+          verify: pnpm --filter @pc/core test changes
+        - id: A2
+          covers:
+            - R2
+          text: Editing a feature after a change proposed it reports change_stale
+          verify: pnpm --filter @pc/core test changes
+        - id: A3
+          covers:
+            - R3
+            - R4
+          text: Two changes of one feature report change_conflict; a delete of a missing entry reports change_unknown_entry
+          verify: pnpm --filter @pc/core test changes
+        - id: A4
+          covers:
+            - R6
+          text: 'A new draft feature without acceptance gives requirement_not_covered on its change: a warning while the change is a draft, also in strict mode; in an approved change a warning in advisory mode and an error in strict mode. In strict mode that approved change is refused at implementing and nothing is written, but apply_plan still writes the incomplete feature into a draft change'
+          verify: pnpm --filter @pc/core test changes
+        - id: A5
+          covers:
+            - R6
+          text: A new feature that calls another new feature of the same change or of another approved change gives no uses_draft; when that feature is in a draft change, it gives uses_draft
+          verify: pnpm --filter @pc/core test changes
+      tickets:
+        - PRODUCTCREATOR-44
+        - PRODUCTCREATOR-19
+      code_refs:
+        - component: core
+          file: validation/model.ts
+          role: validateModel
+      goals:
+        - G1
+      i18n:
+        ru:
+          name: Проверка изменений
+          description: 'Проверки изменений: планируемая модель должна быть так же корректна, как текущая, предложение должно соответствовать записи, которую меняет, а два изменения не должны предлагать разные версии одной записи.'
+          requirements:
+            R1:
+              text: Планируемая модель проверяется проверками модели и проектирования; замечание, которое вносит изменение, показывается на изменении с его записью и полем
+            R2:
+              text: 'change_stale: base предлагаемой записи не совпадает с отпечатком текущей записи (запись правили после предложения)'
+            R3:
+              text: 'change_conflict: два изменения draft или approved предлагают одну и ту же запись'
+            R4:
+              text: 'change_unknown_entry: upsert с base или delete называет несуществующую запись'
+            R5:
+              text: 'Уровень следует статусу изменения, как у записей: черновик изменения получает не больше предупреждений'
+            R6:
+              text: 'Проверка изменения видит его записи с тем статусом, который они получат при реализации (catalog.change.apply R5), и так же записи других согласованных изменений; записи других черновиков изменений остаются как предложено. Поэтому пробел в новой записи виден до согласования, а не только при реализации. Проверки плана, который записывают в изменение (validate_plan, apply_plan), не меняются: неполные черновики можно планировать постепенно, в том числе в строгом режиме'
+          acceptance:
+            A1:
+              text: Черновик изменения, добавляющий вызов несуществующей фичи, получает unknown_feature на изменении как предупреждение; согласованный — как ошибку
+            A2:
+              text: Правка фичи после предложения её изменения даёт change_stale
+            A3:
+              text: Два изменения одной фичи дают change_conflict; удаление несуществующей записи даёт change_unknown_entry
+            A4:
+              text: 'Новая черновая фича без критериев даёт requirement_not_covered на своём изменении: предупреждение, пока изменение — черновик, в том числе в строгом режиме; в согласованном — предупреждение в advisory и ошибка в строгом режиме. В строгом режиме реализация такого согласованного изменения отклоняется и ничего не записывается, но apply_plan по-прежнему записывает неполную фичу в черновик изменения'
+            A5:
+              text: Новая фича, вызывающая другую новую фичу из того же или другого согласованного изменения, не даёт uses_draft; если та фича в черновике изменения — даёт
+          _source:
+            name: 01a78dc3
+            description: 6b4aa00c
+            requirements:
+              R1:
+                text: f15943c2
+              R2:
+                text: 8b694f86
+              R3:
+                text: 455661a4
+              R4:
+                text: 637bc445
+              R5:
+                text: 975b4cf4
+              R6:
+                text: 5f666b82
+            acceptance:
+              A1:
+                text: 28959b53
+              A2:
+                text: 0141468e
+              A3:
+                text: 132000c9
+              A4:
+                text: 427909b4
+              A5:
+                text: d731bd34
+  - kind: feature
+    id: catalog.change.review
+    op: upsert
+    component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+    base: 399db4c4c2a8
+    data:
+      id: catalog.change.review
+      name: Review and approve a change
+      bounded_context: catalog
+      entity: change
+      action: review
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits:
+        - catalog.change.approved
+      consumes: []
+      apis: []
+      description: 'Pages for changes: the list with status and tickets, a change with the per-entry difference to the current state, approve and implement; an entry with a pending change shows it.'
+      source_file: renderer/src/pages/changes-id.tsx
+      calls:
+        - catalog.change.apply
+      objects:
+        - id: change
+          access: write
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: business_object
+          access: read
+      actors:
+        - product_owner
+        - developer
+      requirements:
+        - id: R1
+          text: The Changes page lists changes with name, status, tickets and the number of entries and issues
+          priority: must
+        - id: R2
+          text: A change page shows, per entry, the difference to the current version (added, changed, removed items and texts) and the issues of the change
+          priority: must
+        - id: R3
+          text: Approve sets the change to approved; Implement runs catalog.change.apply and shows a refusal with its reason
+          priority: must
+        - id: R4
+          text: A feature, object, workflow or stream page shows a banner for each pending change of the entry with a link
+          priority: must
+        - id: R5
+          text: 'A dropped change can be taken back to work: Back to work sets it to draft, so it can be planned into and needs approval again'
+          priority: must
+        - id: R6
+          priority: must
+          text: 'A draft feature, business object, workflow or stream is approved from its page (objects: from their row) with Approve, and an approved one is set back to draft, without opening the form; the save checks apply, unsaved edits of the form are not dropped silently'
+        - id: R7
+          priority: must
+          text: The change page shows the full old and new value of everything that changes, including nested properties and order. A long value can be folded, but it says how much is hidden and opens in place; nothing is cut
+        - id: R8
+          priority: must
+          text: 'The page of a draft or approved change shows the lifecycle that an entry gets when the change is implemented: approved for an entry proposed as draft, with a note that approving the change also approves the entry. Other lifecycles are shown as proposed and without the note. Work packages and the stored proposals are not changed for this'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: The change of PRODUCTCREATOR-47 is listed and its page shows the added events per feature
+          verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/changes/<id> PC_SMOKE_SCREENSHOT=<png> (development.rst)
+        - id: A2
+          covers:
+            - R3
+          text: Approve and Implement change the status; a stale change is refused with the entries named
+          verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/changes/<id> PC_SMOKE_SCREENSHOT=<png> (development.rst)
+        - id: A3
+          covers:
+            - R4
+          text: The page of a feature in the change shows the banner
+          verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/changes/<id> PC_SMOKE_SCREENSHOT=<png> (development.rst)
+        - id: A4
+          covers:
+            - R5
+          text: A dropped change is set back to draft and a plan can be written into it again; the page of a dropped change shows Back to work
+          verify: pnpm --filter @pc/core test changes
+        - id: A5
+          covers:
+            - R6
+          text: /api/entry-lifecycle approves a draft feature and sets it back to draft; implemented and unknown entries are refused; the feature page shows Approve for a draft
+          verify: pnpm --filter @pc/core test features
+        - id: A6
+          covers:
+            - R7
+          text: A 5000-character description, a nested stage and reordered steps are complete on the page of their change
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs change-diff
+        - id: A7
+          covers:
+            - R8
+          text: On the page of a change, a new entry proposed as draft shows approved with the note, in en, ru and de, and no draft as its lifecycle; an implemented entry that stays implemented has no note
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs change-diff
+      tickets:
+        - PRODUCTCREATOR-44
+        - PRODUCTCREATOR-47
+        - PRODUCTCREATOR-19
+        - PRODUCTCREATOR-38
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/changes.tsx
+          role: list
+        - component: desktop
+          file: renderer/src/components/PendingChanges.tsx
+          role: banner
+      goals:
+        - G4
+        - G5
+      i18n:
+        ru:
+          name: Просмотр и согласование изменения
+          description: 'Страницы изменений: список со статусом и задачами, изменение с разницей с текущим состоянием по каждой записи, согласование и реализация; запись с ожидающим изменением показывает его.'
+          requirements:
+            R1:
+              text: Страница «Изменения» перечисляет изменения с именем, статусом, задачами, числом записей и замечаний
+            R2:
+              text: Страница изменения показывает по каждой записи разницу с текущей версией (добавленные, изменённые, удалённые пункты и тексты) и замечания изменения
+            R3:
+              text: «Согласовать» переводит изменение в approved; «Реализовать» вызывает catalog.change.apply и показывает отказ с причиной
+            R4:
+              text: Страница фичи, объекта, workflow или потока показывает баннер для каждого ожидающего изменения записи со ссылкой
+            R5:
+              text: 'Удалённое изменение можно вернуть в работу: «Вернуть в работу» переводит его в черновик, в него снова можно планировать, и оно требует нового согласования'
+            R6:
+              text: Черновую фичу, бизнес-объект, воркфлоу или поток согласуют на их странице (объект — в его строке) кнопкой «Согласовать», а согласованную возвращают в черновик, не открывая форму; действуют проверки сохранения, несохранённые правки формы молча не теряются
+            R7:
+              text: Страница change показывает полное прежнее и новое значение всего, что меняется, включая вложенные свойства и порядок. Длинное значение может быть свёрнуто, но видно, сколько скрыто, и оно раскрывается на месте; ничего не обрезается
+            R8:
+              text: 'Страница черновика или согласованного изменения показывает статус, который запись получит при реализации: approved для записи, предложенной в draft, с пояснением, что согласование изменения согласует и её. Другие статусы показаны как предложено и без пояснения. Пакеты работы и сохранённые предложения для этого не меняются'
+          acceptance:
+            A1:
+              text: Изменение PRODUCTCREATOR-47 есть в списке, его страница показывает добавленные события по фичам
+            A2:
+              text: «Согласовать» и «Реализовать» меняют статус; устаревшее изменение отклоняется с названными записями
+            A3:
+              text: Страница фичи из изменения показывает баннер
+            A4:
+              text: Удалённое изменение возвращается в черновик, и в него снова записывается план; на странице удалённого изменения есть «Вернуть в работу»
+            A5:
+              text: /api/entry-lifecycle согласует черновую фичу и возвращает её в черновик; реализованные и неизвестные записи отклоняются; страница черновой фичи показывает «Согласовать»
+            A6:
+              text: Описание на 5000 символов, вложенный этап и переставленные шаги видны на странице change целиком
+            A7:
+              text: На странице изменения у новой записи, предложенной в draft, показан approved с пояснением на en, ru и de, а статуса draft нет; у реализованной записи, которая остаётся implemented, пояснения нет
+          _source:
+            name: 207cc13b
+            description: 3f12e943
+            requirements:
+              R1:
+                text: 7235b2dd
+              R2:
+                text: edd6dcf8
+              R3:
+                text: 5175ca77
+              R4:
+                text: 0da5bbcc
+              R5:
+                text: bd5e232f
+              R6:
+                text: 2f0eec42
+              R7:
+                text: 156da25c
+              R8:
+                text: 9f6ed32d
+            acceptance:
+              A1:
+                text: 47991d13
+              A2:
+                text: ce03e9aa
+              A3:
+                text: 16b0fde9
+              A4:
+                text: 00a2a971
+              A5:
+                text: 9bcd56e8
+              A6:
+                text: 426b652e
+              A7:
+                text: 1e85d8df
+  - kind: feature
+    id: mcp.change.manage
+    op: upsert
+    component: 5b6d1c0e-8d0f-4a52-9e0b-7d3c1b8f2a64
+    base: 16121a1c406c
+    data:
+      id: mcp.change.manage
+      name: Work with changes through MCP
+      bounded_context: mcp
+      entity: change
+      action: manage
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits:
+        - catalog.change.approved
+      consumes: []
+      apis: []
+      description: Agents plan into a change, read changes and implement them through MCP, with the same checks as the app.
+      source_file: tools.ts
+      calls:
+        - catalog.change.plan
+        - catalog.change.apply
+      objects:
+        - id: change
+          access: write
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: business_object
+          access: read
+      actors:
+        - ai_agent
+      requirements:
+        - id: R1
+          text: validate_plan and apply_plan accept change (id, name, tickets); the result says which change was written
+          priority: must
+        - id: R2
+          text: list_changes and get_change return changes with status, tickets, entries (current and proposed) and issues
+          priority: must
+        - id: R3
+          text: implement_change (write scope) implements an approved change or returns the refusal
+          priority: must
+        - id: R4
+          text: list_catalog and get_catalog_entry mark entries that have pending changes
+          priority: should
+        - id: R5
+          text: set_change_lifecycle (write scope) approves a change, sets it back to draft or drops it; an agent approves only what the product owner agreed
+          priority: must
+        - id: R6
+          text: apply_plan into an approved change says when the change was set back to draft and needs a new approval of the product owner
+          priority: must
+        - id: R7
+          priority: must
+          text: 'implement_change returns the entries it set to approved. Its description, the skill and the guides say: an entry proposed as draft becomes approved; after that the planner sets only the verified entries to implemented, and the others stay approved'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: apply_plan with a change writes the change, not the entries
+          verify: pnpm --filter @pc/mcp test server
+        - id: A2
+          covers:
+            - R2
+            - R4
+          text: get_change returns both versions; get_catalog_entry of a changed feature names the change
+          verify: pnpm --filter @pc/mcp test server
+        - id: A3
+          covers:
+            - R3
+            - R5
+          text: implement_change of a draft change is refused; of an approved one writes the entries
+          verify: pnpm --filter @pc/mcp test server
+        - id: A4
+          covers:
+            - R6
+          text: The answer of apply_plan into an approved change has lifecycle draft and the note that approval is needed again
+          verify: pnpm --filter @pc/mcp test server
+        - id: A5
+          covers:
+            - R7
+          text: The answer of implement_change lists the entries set to approved, and only them; the description of the tool and step 8 of the writable skill have the rule, and nothing says any more that implementing does not change the lifecycle; the read-only skill has no such step
+          verify: pnpm --filter @pc/mcp test server && pnpm --filter @pc/mcp test skill
+      tickets:
+        - PRODUCTCREATOR-44
+        - PRODUCTCREATOR-47
+        - PRODUCTCREATOR-19
+      goals:
+        - G4
+      i18n:
+        ru:
+          name: Работа с изменениями через MCP
+          description: Агенты планируют в изменение, читают изменения и реализуют их через MCP с теми же проверками, что и приложение.
+          requirements:
+            R1:
+              text: validate_plan и apply_plan принимают change (id, имя, задачи); результат называет записанное изменение
+            R2:
+              text: list_changes и get_change возвращают изменения со статусом, задачами, записями (текущей и предлагаемой версией) и замечаниями
+            R3:
+              text: implement_change (запись) реализует согласованное изменение или возвращает отказ
+            R4:
+              text: list_catalog и get_catalog_entry отмечают записи с ожидающими изменениями
+            R5:
+              text: set_change_lifecycle (запись) согласует изменение, возвращает его в черновик или отменяет; агент согласует только то, что согласовал владелец продукта
+            R6:
+              text: apply_plan в согласованное изменение сообщает, что изменение вернулось в черновик и требует нового согласования владельцем продукта
+            R7:
+              text: 'implement_change возвращает записи, которые стали approved. В его описании, скилле и руководствах сказано: запись, предложенная в draft, становится approved; затем планировщик переводит в implemented только проверенные записи, остальные остаются approved'
+          acceptance:
+            A1:
+              text: apply_plan с изменением пишет изменение, а не записи
+            A2:
+              text: get_change возвращает обе версии; get_catalog_entry изменённой фичи называет изменение
+            A3:
+              text: implement_change черновика отклоняется; согласованного — пишет записи
+            A4:
+              text: Ответ apply_plan в согласованное изменение содержит lifecycle draft и пометку, что нужно повторное согласование
+            A5:
+              text: Ответ implement_change перечисляет записи, ставшие approved, и только их; правило есть в описании инструмента и на шаге 8 скилла с записью, и нигде больше не сказано, что реализация не меняет статус; в скилле только для чтения такого шага нет
+          _source:
+            name: 979617a2
+            description: ac59d0ec
+            requirements:
+              R1:
+                text: 8a134592
+              R2:
+                text: abc5e9e9
+              R3:
+                text: 0567e412
+              R4:
+                text: e4d3db51
+              R5:
+                text: c2de7657
+              R6:
+                text: 706f72ad
+              R7:
+                text: fbf31b63
+            acceptance:
+              A1:
+                text: 7620248f
+              A2:
+                text: be49a568
+              A3:
+                text: 1339e528
+              A4:
+                text: 64d6c39b
+              A5:
+                text: 73c53e86
+description: 'An entry proposed as draft stayed a draft after its approved change was implemented, so its agreed plan was open to direct edits. Update the guides. Goal: G4.'
+tickets:
+  - PRODUCTCREATOR-19
+created: '2026-11-30T18:20:01Z'
+updated: '2026-11-30T18:21:03Z'
+i18n:
+  ru:
+    name: При реализации согласованного изменения его записи становятся approved
+    description: 'Запись, предложенная в draft, оставалась черновиком и после реализации согласованного изменения, поэтому её согласованный план можно было менять напрямую. Обновить руководства. Цель: G4.'
+    _source:
+      name: cb54e49a
+      description: e104989b

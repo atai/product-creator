@@ -124,7 +124,7 @@
       "kind": "feature",
       "ref": "spec.diagram.split",
       "label": "Split diagrams into an overview and details",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "spec",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
     },
@@ -133,7 +133,7 @@
       "kind": "feature",
       "ref": "spec.document.check",
       "label": "Check that a document is ready",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "spec",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
     },
@@ -142,7 +142,7 @@
       "kind": "feature",
       "ref": "spec.document.compose",
       "label": "Compose a document from blocks",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "spec",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
     },
@@ -151,7 +151,7 @@
       "kind": "feature",
       "ref": "spec.document.configure",
       "label": "Set up documents, parties and brands",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "spec",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
     },
@@ -160,7 +160,7 @@
       "kind": "feature",
       "ref": "spec.document.export",
       "label": "Export a document to PDF and HTML",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "spec",
       "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
     },
@@ -169,7 +169,7 @@
       "kind": "feature",
       "ref": "spec.document.layout",
       "label": "Lay out a document for print",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "spec",
       "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
     },
@@ -178,7 +178,7 @@
       "kind": "feature",
       "ref": "spec.document.preview",
       "label": "Preview a document",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "spec",
       "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
     },
@@ -196,7 +196,7 @@
       "kind": "feature",
       "ref": "spec.profile.resolve",
       "label": "Resolve a document profile",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "spec",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
     },
@@ -234,7 +234,7 @@
       "label": "Business object",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 26
+      "count": 28
     },
     {
       "id": "hub:change",
@@ -243,14 +243,14 @@
       "label": "Change",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 13
+      "count": 14
     },
     {
       "id": "hub:document",
       "kind": "hub",
       "ref": "document",
       "label": "Document",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
       "count": 8
     },
@@ -261,7 +261,7 @@
       "label": "Feature",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 30
+      "count": 32
     },
     {
       "id": "hub:project",
@@ -279,7 +279,7 @@
       "label": "Stream",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 22
+      "count": 25
     },
     {
       "id": "hub:workflow",
@@ -288,7 +288,7 @@
       "label": "Workflow",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 24
+      "count": 27
     },
     {
       "id": "object:action_log_entry",
@@ -303,7 +303,7 @@
       "kind": "object",
       "ref": "brand",
       "label": "Brand",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
     },
     {
@@ -327,7 +327,7 @@
       "kind": "object",
       "ref": "document.block",
       "label": "Document block",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
     },
     {
@@ -335,7 +335,7 @@
       "kind": "object",
       "ref": "document.issue",
       "label": "Document issue",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
     },
     {
@@ -359,7 +359,7 @@
       "kind": "object",
       "ref": "party",
       "label": "Party",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
       "members": [
         "party.signatory"
