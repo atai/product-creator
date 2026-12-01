@@ -766,7 +766,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       title: 'Apply a plan',
       write: true,
       description:
-        'Write several catalog changes at once (same `changes` as validate_plan: upserts and deletes of features, business objects, workflows, streams). The plan is checked as a whole, so entries that reference each other can be written together in any order. Nothing is written if the plan adds errors (the issues are returned); a failed write rolls back the changes already made. `component` is required for new entries. With `change` the plan is written into that change (changes/<id>.yml) and checked against the planned model; the entries are not touched. A plan that changes the entries of an approved change makes it a draft again (the answer has lifecycle and a note): the product owner approves it again.',
+        'Write several catalog changes at once (same `changes` as validate_plan: upserts and deletes of features, business objects, workflows, streams). The plan is checked as a whole, so entries that reference each other can be written together in any order. Nothing is written if the plan adds errors (the issues are returned); after a failed write the files of that write are put back (a file that someone changed meanwhile is left as it is, and the answer names it). `component` is required for new entries. With `change` the plan is written into that change (changes/<id>.yml) and checked against the planned model; the entries are not touched. A plan that changes the entries of an approved change makes it a draft again (the answer has lifecycle and a note): the product owner approves it again.',
       input: { project: projectArg, changes: z.array(planChangeSchema).min(1).max(200), change: changeArg },
     },
     async ({ project, changes, change }) => {
@@ -844,7 +844,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       title: 'Implement a change',
       write: true,
       description:
-        'Write an approved change into its entries (all of them, or nothing) and mark it implemented; it stays as the record of what changed. A draft, stale or conflicting change is refused with the reason. Implement when the code of the change is done.',
+        'Write an approved change into its entries (all of them, or nothing) and mark it implemented; it stays as the record of what changed. An entry proposed as draft is written as approved (the owner approved it with the change) and listed in `approved` of the answer; every other lifecycle is written as proposed, and implementing never sets implemented: after the code is done and verified, set those entries to implemented with update_catalog_entry. A draft, stale or conflicting change is refused with the reason (also a new entry that would be incomplete as approved, in strict mode). Implement when the code of the change is done.',
       input: { project: projectArg, id: z.string() },
     },
     async ({ project, id }) => {

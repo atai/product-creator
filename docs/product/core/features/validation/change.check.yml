@@ -42,6 +42,9 @@ requirements:
   - id: R5
     text: 'Severity follows the lifecycle of the change, like entries: a draft change gets at most warnings'
     priority: must
+  - id: R6
+    priority: must
+    text: 'The check of a change sees its entries with the lifecycle they get when it is implemented (catalog.change.apply R5), and so those of other approved changes; entries of other draft changes stay as proposed. So a gap of a new entry shows before the approval and not first when the change is implemented. The checks of a plan written into a change (validate_plan, apply_plan) stay as they are: incomplete drafts can be planned step by step, also in strict mode'
 acceptance:
   - id: A1
     covers:
@@ -60,8 +63,19 @@ acceptance:
       - R4
     text: Two changes of one feature report change_conflict; a delete of a missing entry reports change_unknown_entry
     verify: pnpm --filter @pc/core test changes
+  - id: A4
+    covers:
+      - R6
+    text: 'A new draft feature without acceptance gives requirement_not_covered on its change: a warning while the change is a draft, also in strict mode; in an approved change a warning in advisory mode and an error in strict mode. In strict mode that approved change is refused at implementing and nothing is written, but apply_plan still writes the incomplete feature into a draft change'
+    verify: pnpm --filter @pc/core test changes
+  - id: A5
+    covers:
+      - R6
+    text: A new feature that calls another new feature of the same change or of another approved change gives no uses_draft; when that feature is in a draft change, it gives uses_draft
+    verify: pnpm --filter @pc/core test changes
 tickets:
   - PRODUCTCREATOR-44
+  - PRODUCTCREATOR-19
 code_refs:
   - component: core
     file: validation/model.ts
@@ -69,7 +83,7 @@ code_refs:
 goals:
   - G1
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T06:03:04Z'
+updated: '2026-12-01T06:04:51Z'
 i18n:
   ru:
     name: Проверка изменений
@@ -85,6 +99,8 @@ i18n:
         text: 'change_unknown_entry: upsert с base или delete называет несуществующую запись'
       R5:
         text: 'Уровень следует статусу изменения, как у записей: черновик изменения получает не больше предупреждений'
+      R6:
+        text: 'Проверка изменения видит его записи с тем статусом, который они получат при реализации (catalog.change.apply R5), и так же записи других согласованных изменений; записи других черновиков изменений остаются как предложено. Поэтому пробел в новой записи виден до согласования, а не только при реализации. Проверки плана, который записывают в изменение (validate_plan, apply_plan), не меняются: неполные черновики можно планировать постепенно, в том числе в строгом режиме'
     acceptance:
       A1:
         text: Черновик изменения, добавляющий вызов несуществующей фичи, получает unknown_feature на изменении как предупреждение; согласованный — как ошибку
@@ -92,6 +108,10 @@ i18n:
         text: Правка фичи после предложения её изменения даёт change_stale
       A3:
         text: Два изменения одной фичи дают change_conflict; удаление несуществующей записи даёт change_unknown_entry
+      A4:
+        text: 'Новая черновая фича без критериев даёт requirement_not_covered на своём изменении: предупреждение, пока изменение — черновик, в том числе в строгом режиме; в согласованном — предупреждение в advisory и ошибка в строгом режиме. В строгом режиме реализация такого согласованного изменения отклоняется и ничего не записывается, но apply_plan по-прежнему записывает неполную фичу в черновик изменения'
+      A5:
+        text: Новая фича, вызывающая другую новую фичу из того же или другого согласованного изменения, не даёт uses_draft; если та фича в черновике изменения — даёт
     _source:
       name: 01a78dc3
       description: 6b4aa00c
@@ -106,6 +126,8 @@ i18n:
           text: 637bc445
         R5:
           text: 975b4cf4
+        R6:
+          text: 5f666b82
       acceptance:
         A1:
           text: 28959b53
@@ -113,3 +135,7 @@ i18n:
           text: 0141468e
         A3:
           text: 132000c9
+        A4:
+          text: 427909b4
+        A5:
+          text: d731bd34

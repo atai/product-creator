@@ -75,6 +75,11 @@
         "id": "R6",
         "text": "apply_plan into an approved change says when the change was set back to draft and needs a new approval of the product owner",
         "priority": "must"
+      },
+      {
+        "id": "R7",
+        "text": "implement_change returns the entries it set to approved. Its description, the skill and the guides say: an entry proposed as draft becomes approved; after that the planner sets only the verified entries to implemented, and the others stay approved",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -111,14 +116,23 @@
         ],
         "text": "The answer of apply_plan into an approved change has lifecycle draft and the note that approval is needed again",
         "verify": "pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A5",
+        "covers": [
+          "R7"
+        ],
+        "text": "The answer of implement_change lists the entries set to approved, and only them; the description of the tool and step 8 of the writable skill have the rule, and nothing says any more that implementing does not change the lifecycle; the read-only skill has no such step",
+        "verify": "pnpm --filter @pc/mcp test server && pnpm --filter @pc/mcp test skill"
       }
     ],
     "tickets": [
       "PRODUCTCREATOR-44",
-      "PRODUCTCREATOR-47"
+      "PRODUCTCREATOR-47",
+      "PRODUCTCREATOR-19"
     ],
     "created": "2026-11-30T05:38:18Z",
-    "updated": "2026-11-30T06:03:04Z"
+    "updated": "2026-12-01T06:04:51Z"
   },
   "goals": [
     {

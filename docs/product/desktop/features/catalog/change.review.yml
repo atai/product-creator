@@ -50,6 +50,9 @@ requirements:
   - id: R7
     priority: must
     text: The change page shows the full old and new value of everything that changes, including nested properties and order. A long value can be folded, but it says how much is hidden and opens in place; nothing is cut
+  - id: R8
+    priority: must
+    text: 'The page of a draft or approved change shows the lifecycle that an entry gets when the change is implemented: approved for an entry proposed as draft, with a note that approving the change also approves the entry. Other lifecycles are shown as proposed and without the note. Work packages and the stored proposals are not changed for this'
 acceptance:
   - id: A1
     covers:
@@ -82,6 +85,11 @@ acceptance:
       - R7
     text: A 5000-character description, a nested stage and reordered steps are complete on the page of their change
     verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs change-diff
+  - id: A7
+    covers:
+      - R8
+    text: On the page of a change, a new entry proposed as draft shows approved with the note, in en, ru and de, and no draft as its lifecycle; an implemented entry that stays implemented has no note
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs change-diff
 tickets:
   - PRODUCTCREATOR-44
   - PRODUCTCREATOR-47
@@ -98,7 +106,7 @@ goals:
   - G4
   - G5
 created: '2026-11-30T05:37:23Z'
-updated: '2026-11-30T14:41:42Z'
+updated: '2026-12-01T06:04:51Z'
 i18n:
   ru:
     name: Просмотр и согласование изменения
@@ -118,6 +126,8 @@ i18n:
         text: Черновую фичу, бизнес-объект, воркфлоу или поток согласуют на их странице (объект — в его строке) кнопкой «Согласовать», а согласованную возвращают в черновик, не открывая форму; действуют проверки сохранения, несохранённые правки формы молча не теряются
       R7:
         text: Страница change показывает полное прежнее и новое значение всего, что меняется, включая вложенные свойства и порядок. Длинное значение может быть свёрнуто, но видно, сколько скрыто, и оно раскрывается на месте; ничего не обрезается
+      R8:
+        text: 'Страница черновика или согласованного изменения показывает статус, который запись получит при реализации: approved для записи, предложенной в draft, с пояснением, что согласование изменения согласует и её. Другие статусы показаны как предложено и без пояснения. Пакеты работы и сохранённые предложения для этого не меняются'
     acceptance:
       A1:
         text: Изменение PRODUCTCREATOR-47 есть в списке, его страница показывает добавленные события по фичам
@@ -131,6 +141,8 @@ i18n:
         text: /api/entry-lifecycle согласует черновую фичу и возвращает её в черновик; реализованные и неизвестные записи отклоняются; страница черновой фичи показывает «Согласовать»
       A6:
         text: Описание на 5000 символов, вложенный этап и переставленные шаги видны на странице change целиком
+      A7:
+        text: На странице изменения у новой записи, предложенной в draft, показан approved с пояснением на en, ru и de, а статуса draft нет; у реализованной записи, которая остаётся implemented, пояснения нет
     _source:
       name: 207cc13b
       description: 3f12e943
@@ -149,6 +161,8 @@ i18n:
           text: 2f0eec42
         R7:
           text: 156da25c
+        R8:
+          text: 9f6ed32d
       acceptance:
         A1:
           text: 47991d13
@@ -162,3 +176,5 @@ i18n:
           text: 9bcd56e8
         A6:
           text: 426b652e
+        A7:
+          text: 1e85d8df

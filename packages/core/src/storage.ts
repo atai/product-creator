@@ -19,6 +19,7 @@ import { assertNever, idOf, isEntityKind, KIND_INFO, type AnyEntry, type EntryOf
 const tableOf = (kind: EntityKind): string => KIND_INFO[kind].table;
 import { BaseRepository } from './repository/BaseRepository';
 import { FileSystemAdapter } from './repository/FileSystemAdapter';
+import type { RollbackReport, WriteJournal } from './repository/journal';
 import {
   featureConfig,
   FEATURES_DIR,
@@ -361,6 +362,8 @@ class FunctionStorage {
    * Reload file using appropriate repository
    */
   private async reloadFile(filePath: string) {
+    // a temporary file of a save in progress (<file>.<id>.tmp) is no entry
+    if (!/\.ya?ml$/i.test(filePath)) return;
     if (isFeatureFile(filePath)) {
       await this.featureRepo.loadFile(filePath);
     } else if (filePath.includes('/workflows/')) {
@@ -382,6 +385,7 @@ class FunctionStorage {
    * Remove file from store using appropriate repository
    */
   private removeFileFromStore(filePath: string) {
+    if (!/\.ya?ml$/i.test(filePath)) return;
     if (isFeatureFile(filePath)) {
       this.featureRepo.removeByFilePath(filePath);
     } else if (filePath.includes('/workflows/')) {
@@ -714,6 +718,31 @@ class FunctionStorage {
       default:
         return assertNever(kind);
     }
+  }
+
+  /**
+   * After a failed write (catalog.change.apply R6): puts back the files of that write that still have what the
+   * write left, and reads the store again from every file the write touched, whatever it holds now. A file that
+   * cannot be read as an entry (someone broke it) is not in the store, as after loading a project. Returns what
+   * was put back and what was not, and why.
+   */
+  async rollBack(journal: WriteJournal): Promise<RollbackReport> {
+    const report = journal.rollBack();
+    // all rows of these files go first: an entry that moved is not left under the path of the file that is gone
+    for (const file of report.files) this.removeFileFromStore(file);
+    for (const file of report.files) {
+      if (!fs.existsSync(file)) continue;
+      try {
+        await this.reloadFile(file);
+      } catch (error) {
+        logger.error('Reading a file again after a rollback failed', { filePath: file, error });
+      }
+    }
+    this.buildEdges();
+    // events are derived from the features: those of a feature that is gone must go too
+    this.store.delTable('events');
+    this.indexEvents();
+    return report;
   }
 
   /** Removes the file of a catalog entry; false if it does not exist */

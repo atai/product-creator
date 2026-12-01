@@ -1,7 +1,7 @@
 /**
  * Writing plans (PRODUCTCREATOR-33) and changes (PRODUCTCREATOR-44) to the catalog.
  *
- * - writeEntries: the plan is checked as a whole and written atomically (rolled back if a write fails);
+ * - writeEntries: the plan is checked as a whole and written all or nothing (the files of this write are put back if a write fails);
  * - planIntoChange (catalog.change.plan): the plan goes into a change file, the entries stay as they are;
  * - implementChange (catalog.change.apply): an approved change is written into its entries, then marked implemented.
  */
@@ -11,10 +11,12 @@ import type { Change } from '../types';
 import type { ProjectModel } from '../project/model';
 import type { SizeReport } from '../spec/limits';
 import { changeSize } from '../spec/work';
+import { journaled, WriteJournal } from '../repository/journal';
 import { idOf, type CatalogModel, type ValidationIssue } from '../validation/model';
 import { planIssues, type PlanChange, type PlanResult } from '../validation/plan';
 import { changeIssues } from './check';
 import { mergeIntoChange, planChangesOf, plannedModel } from './model';
+import { approvedEntriesOf, changeWhenImplemented } from './resulting';
 
 export interface WriteResult {
   status: number;
@@ -88,37 +90,41 @@ const rejected = (plan: PlanResult): WriteResult => {
 
 /**
  * Checks the plan against `model` (default: the catalog as it is) and writes it; nothing is written when the
- * plan adds errors, and the writes made are rolled back when one fails.
+ * plan adds errors. When a write fails, the files of this write are put back byte for byte, dates included
+ * (`afterwards` is the last write of it: when it throws, they are put back too). A file that someone changed since
+ * it was written is left as it is and named in the answer, which then does not say "rolled back" (R6).
  */
-export async function writeEntries(storage: CatalogStorage, changes: PlanChange[], model: CatalogModel = storage.modelSnapshot()): Promise<WriteResult> {
+export async function writeEntries(storage: CatalogStorage, changes: PlanChange[], model: CatalogModel = storage.modelSnapshot(), afterwards?: () => Promise<void>): Promise<WriteResult> {
   const resolved = resolveSteps(storage, changes);
   if ('error' in resolved) return { status: 400, body: { error: resolved.error } };
   const { steps } = resolved;
   const plan = planIssues(model, steps.map((s) => s.change));
   if (!plan.ok) return rejected(plan);
 
-  const done: Step[] = [];
+  // every file this write writes or removes is noted before it is touched (repository/journal.ts)
+  const journal = new WriteJournal();
   try {
-    for (const step of steps) {
-      if (step.change.op === 'delete') {
-        if (!storage.deleteEntry(step.change.kind, step.id)) throw new Error(`could not delete ${step.change.kind} "${step.id}"`);
-      } else {
-        const result = await storage.saveEntry(step.change.kind, step.change.data, step.root as string);
-        if (!result.success) throw new Error(`could not write ${step.change.kind} "${step.id}": ${result.error ?? 'unknown error'}`);
+    await journaled(journal, async () => {
+      for (const step of steps) {
+        if (step.change.op === 'delete') {
+          if (!storage.deleteEntry(step.change.kind, step.id)) throw new Error(`could not delete ${step.change.kind} "${step.id}"`);
+        } else {
+          const result = await storage.saveEntry(step.change.kind, step.change.data, step.root as string);
+          if (!result.success) throw new Error(`could not write ${step.change.kind} "${step.id}": ${result.error ?? 'unknown error'}`);
+        }
       }
-      done.push(step);
-    }
+      // a last step that belongs to the same all-or-nothing write (the change itself, when it is implemented)
+      if (afterwards) await afterwards();
+    });
   } catch (error) {
-    // roll back in reverse order: restore what was there before, remove what was new
-    for (const step of done.reverse()) {
-      try {
-        if (step.previous && step.previousRoot) await storage.saveEntry(step.change.kind, step.previous, step.previousRoot);
-        else storage.deleteEntry(step.change.kind, step.id);
-      } catch (rollbackError) {
-        logger.error('Rollback of a plan step failed', { kind: step.change.kind, id: step.id, rollbackError });
-      }
-    }
+    // only the files of this write are put back; one that someone changed since is left and named
     const message = error instanceof Error ? error.message : String(error);
+    const report = await storage.rollBack(journal);
+    if (report.notPutBack.length) {
+      logger.error('Writing a plan failed and not every file was put back', { message, notPutBack: report.notPutBack });
+      const named = report.notPutBack.map((f) => `${f.file} (${f.reason})`).join('; ');
+      return { status: 500, body: { error: `Plan not applied: ${message}. NOT everything was put back, these files of the write were left as they are: ${named}`, notPutBack: report.notPutBack, putBack: report.putBack } };
+    }
     logger.error('Writing a plan failed, rolled back', { message });
     return { status: 500, body: { error: `Plan not applied (rolled back): ${message}` } };
   }
@@ -204,7 +210,8 @@ export async function planIntoChange(storage: CatalogStorage, project: ProjectMo
 
 /**
  * catalog.change.apply: an approved change is written into its entries in one step (R1); a stale or
- * conflicting one is refused (R2), a draft too (R4); then it is implemented and kept as the record (R3).
+ * conflicting one is refused (R2), a draft too (R4); then it is implemented and kept as the record (R3). Entries
+ * proposed as draft are written as approved (R5); a refusal or a failed write leaves the entries and the change as they were.
  */
 export async function implementChange(storage: CatalogStorage, id: string): Promise<WriteResult> {
   const change = storage.getChangeById(id);
@@ -215,12 +222,15 @@ export async function implementChange(storage: CatalogStorage, id: string): Prom
   if (blocking.length) return { status: 400, body: { error: `change "${id}" cannot be implemented: ${blocking.map((i) => i.message).join(' ')}`, issues: blocking } };
   // the gate is the catalog without this change: once written, its proposals are the entries themselves
   const others = { ...model, changes: (model.changes ?? []).filter((c) => c.data.change !== id) };
-  const written = await writeEntries(storage, planChangesOf(change), others);
-  if (written.status !== 200) return written;
+  // catalog.change.apply R5: an entry proposed as draft is written as approved; the change keeps what was written
+  const written = changeWhenImplemented(change);
   const root = storage.getChangeRoot(id);
-  const saved = root ? await storage.saveChange({ ...change, lifecycle: 'implemented' }, root) : { success: false, error: 'change file not found' };
-  if (!saved.success) return { status: 500, body: { error: `entries written, but change "${id}" could not be marked implemented: ${saved.error ?? 'unknown error'}` } };
-  return { status: 200, body: { ...written.body, change: id, lifecycle: 'implemented' } };
+  const result = await writeEntries(storage, planChangesOf(written), others, async () => {
+    const saved = root ? await storage.saveChange({ ...written, lifecycle: 'implemented' }, root) : { success: false, error: 'change file not found' };
+    if (!saved.success) throw new Error(`change "${id}" could not be marked implemented: ${saved.error ?? 'unknown error'}`);
+  });
+  if (result.status !== 200) return result;
+  return { status: 200, body: { ...result.body, change: id, lifecycle: 'implemented', approved: approvedEntriesOf(change) } };
 }
 
 /** Lifecycle of a change (approve, drop); implementing goes through implementChange */

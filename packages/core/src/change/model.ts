@@ -10,6 +10,7 @@ import { entriesOf, idOf, type CatalogModel, type ModelEntry } from '../validati
 import { applyPlan, type PlanChange } from '../validation/plan';
 import { withoutDates } from '../repository/dates';
 import { compareEn } from '../utils/sort';
+import { changeWhenImplemented } from './resulting';
 
 /** A change is live (checked, applied to the planned model) while it is a draft or approved */
 export const isLive = (c: Change) => c.lifecycle === 'draft' || c.lifecycle === 'approved';
@@ -56,13 +57,18 @@ export function currentModel(model: CatalogModel): CatalogModel {
 /**
  * The planned model: the current model with the live changes applied (ordered by id), optionally leaving one
  * change out (to check a plan that writes into it). The result carries no changes.
+ * With `implemented` the approved changes count as they will be written (catalog.change.apply R5: their drafts
+ * approved); draft changes stay as proposed. Work packages, sizes, documents and plan checks do not pass it.
  */
-export function plannedModel(model: CatalogModel, options: { except?: string; only?: string[] } = {}): CatalogModel {
+export function plannedModel(model: CatalogModel, options: { except?: string; only?: string[]; implemented?: boolean } = {}): CatalogModel {
   let next = currentModel(model);
   const changes = (model.changes ?? [])
     .filter((c) => isLive(c.data) && c.data.change !== options.except && (!options.only || options.only.includes(c.data.change)))
     .sort((a, b) => compareEn(a.data.change, b.data.change));
-  for (const c of changes) next = currentModel(applyPlan(next, planChangesOf(c.data)));
+  for (const c of changes) {
+    const proposed = options.implemented && c.data.lifecycle === 'approved' ? changeWhenImplemented(c.data) : c.data;
+    next = currentModel(applyPlan(next, planChangesOf(proposed)));
+  }
   return next;
 }
 

@@ -70,6 +70,8 @@ export const en = {
   "changes.kind.feature": "Feature",
   "changes.kind.stream": "Stream",
   "changes.kind.workflow": "Workflow",
+  "changes.lifecycleAfter": "Lifecycle when the change is implemented:",
+  "changes.lifecycleApproves": "Proposed as draft. Approving the change also approves this entry.",
   "changes.lifecycle.approved": "approved",
   "changes.lifecycle.draft": "draft",
   "changes.lifecycle.implemented": "implemented",

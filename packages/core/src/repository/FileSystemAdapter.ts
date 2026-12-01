@@ -2,6 +2,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as yaml from 'js-yaml';
 import logger from '../logger';
+import { writeFileAtomic } from './atomic';
+import { activeJournal } from './journal';
 
 /**
  * Handles all file system operations
@@ -51,18 +53,25 @@ export class FileSystemAdapter {
   }
 
   /**
-   * Save data as YAML file
+   * Save data as YAML file. The file is replaced in one step (a temporary file, renamed), so a failure leaves it as
+   * it was or complete, never partly written. A write that keeps a journal (catalog.change.apply R6) is told first.
    */
   saveYamlFile<T>(filePath: string, data: T): boolean {
     try {
+      const journal = activeJournal();
+      const bytes = Buffer.from(yaml.dump(data, { lineWidth: -1 }), 'utf-8');
+      journal?.willChange(filePath, bytes);
+
       // Ensure directory exists
       const dir = path.dirname(filePath);
       if (!fs.existsSync(dir)) {
+        const missing: string[] = [];
+        for (let d = dir; !fs.existsSync(d); d = path.dirname(d)) missing.push(d);
         fs.mkdirSync(dir, { recursive: true });
+        missing.forEach((d) => journal?.madeDir(d));
       }
 
-      const yamlContent = yaml.dump(data, { lineWidth: -1 });
-      fs.writeFileSync(filePath, yamlContent, 'utf-8');
+      writeFileAtomic(filePath, bytes);
 
       logger.info('Saved YAML file', { filePath });
       return true;
@@ -94,6 +103,7 @@ export class FileSystemAdapter {
    */
   deleteFile(filePath: string): boolean {
     try {
+      activeJournal()?.willChange(filePath, null);
       if (fs.existsSync(filePath)) {
         fs.unlinkSync(filePath);
         logger.info('Deleted YAML file', { filePath });

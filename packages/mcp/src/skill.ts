@@ -254,8 +254,8 @@ ${write ? '- New entries and changes are written as a plan: `validate_plan`, the
     yet, run its nearest equivalent; run a check of output (a file, a document, a screen) also in another folder
     and in another language and sort order than your own;
   - run the checks that read the catalog (lint, spec, generated documents) with the change in it, and again on a
-    second copy where the change is **implemented** (the proposed versions written into the entries), not
-    only written;
+    second copy where the change is **implemented** (the proposed versions written into the entries, the drafts as
+    approved), not only written;
   - put what you find into the plan, and keep a list of what you could not try;
   - give every program you start a time limit, so that it ends also on an error (here and in step 7), and close the
     session of a script that uses MCP.
@@ -339,7 +339,7 @@ ${write ? `- Known defects go to a **new** implementer (after two rejected repor
 
 ## 8. Implement (planner)
 
-${write ? '- `implement_change` writes the proposed versions of an approved change into its entries as they are (all or\n  nothing) and marks the change implemented; it does not change their lifecycle. A draft, stale or conflicting\n  change is refused with the reason: fix that, do not work around it.\n- Then set every entry whose code is done and verified to `implemented` with `update_catalog_entry`\n  (`patch: { lifecycle: implemented }`): the entries of the change and the ones of the ticket approved directly.\n  An entry with a criterion you could not verify stays approved; say which and why.\n- `validate_catalog` must show no new problems.\n- Commit only when the owner asks; the commit subject starts with the ticket key.' : '- Implementing needs the write tools (see above).'}
+${write ? '- `implement_change` writes the proposed versions of an approved change into its entries as they are (all or\n  nothing) and marks the change implemented. An entry proposed as draft is written as approved (the owner approved it with\n  the change; the answer lists these entries); every other lifecycle is written as proposed. It never sets\n  `implemented`. A draft, stale or conflicting change is refused with the reason: fix that, do not work around it.\n- Then set every entry whose code is done and verified to `implemented` with `update_catalog_entry`\n  (`patch: { lifecycle: implemented }`): the entries of the change and the ones of the ticket approved directly.\n  An entry with a criterion you could not verify stays approved; say which and why.\n- `validate_catalog` must show no new problems.\n- Commit only when the owner asks; the commit subject starts with the ticket key.' : '- Implementing needs the write tools (see above).'}
 
 ## Rules
 

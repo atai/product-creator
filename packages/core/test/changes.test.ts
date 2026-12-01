@@ -3,16 +3,38 @@ import * as os from 'os';
 import * as path from 'path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import yaml from 'js-yaml';
-import { openProject, toStorageEntities, updateProject, PROJECT_FILE, type ProjectModel } from '../src/project/model';
-import { configureStorage, getStorage, resetStorage } from '../src/storage';
+import { openProject, saveComponent, toStorageEntities, updateProject, PROJECT_FILE, type ProjectModel } from '../src/project/model';
+import { configureStorage, FunctionStorage, getStorage, resetStorage } from '../src/storage';
+import type { FileSystemAdapter } from '../src/repository/FileSystemAdapter';
 import { dispatch } from '../src/http/router';
 import { validateModel, type ValidationIssue } from '../src/validation/model';
+import { compareEn } from '../src/utils/sort';
 import { currentModel, entryFingerprint, plannedModel } from '../src/change/model';
+import { changeWhenImplemented } from '../src/change/resulting';
+import { buildWorkPackage, changeSize } from '../src/spec/work';
 import { generateSpec } from '../src/spec/index';
 import { applyEntryDiff, entryDiff } from '../src/change/diff';
 import { fixtureModel, fixtureProject } from './fixtures/specFixture';
 
 // PRODUCTCREATOR-44: catalog.change.plan, validation.change.check, catalog.change.apply
+
+// A write that stops halfway (a crash, a full disk): the file gets its first half and the write throws. It is set
+// for one file by a test; every other write goes to the real code (catalog.change.apply R6: a partly written file).
+const partial = vi.hoisted(() => ({ file: null as string | null }));
+vi.mock('../src/repository/atomic', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/repository/atomic')>();
+  const nodeFs = await import('fs');
+  return {
+    ...actual,
+    writeFileAtomic: (file: string, bytes: Buffer | string) => {
+      if (partial.file !== file) return actual.writeFileAtomic(file, bytes);
+      partial.file = null;
+      const all = Buffer.from(bytes);
+      nodeFs.writeFileSync(file,all.subarray(0, Math.floor(all.length / 2)));
+      throw new Error('disk full halfway');
+    },
+  };
+});
 
 let root: string;
 let project: ProjectModel;
@@ -458,5 +480,741 @@ describe('an added or removed value of a plain list is shown once (catalog.chang
     expect(itemText({ key: 'K', value: 'text' })).toEqual({ key: 'K', text: 'text' });
     expect(itemText({ value: 'whole' })).toEqual({ text: 'whole' });
     expect(itemText({ key: '7', value: 7 })).toEqual({ text: '7' });
+  });
+});
+
+// PRODUCTCREATOR-19: catalog.change.apply R5, validation.change.check R6, catalog.change.review R8
+describe('entries of an approved change become approved', () => {
+  const component = () => project.components[0].id;
+  const newFeature = (id: string, extra: Record<string, unknown> = {}) => {
+    const [bounded_context, entity, action] = id.split('.');
+    return {
+      kind: 'feature',
+      component: component(),
+      data: { id, name: id, bounded_context, entity, action, owner: 't', lifecycle: 'draft', description: 'd', requirements: [{ id: 'R1', text: 'does it', priority: 'must' }], ...extra },
+    };
+  };
+  const lifecycleOf = (id: string) => (yaml.load(fs.readFileSync(featureFile(id), 'utf8')) as { lifecycle: string }).lifecycle;
+  const strict = async () => {
+    updateProject(root, { checks: { mode: 'strict' } });
+    project = openProject(root).project;
+    await load();
+  };
+  const issuesOf = async (id: string) => changeIssues(validateModel((await getStorage()).modelSnapshot()), id);
+  const approve = (id: string) => post('/api/change-lifecycle', { id, lifecycle: 'approved' });
+
+  async function existing(id: string, lifecycle: string) {
+    write(path.relative(root, featureFile(id)), card(id).replace('lifecycle: implemented', `lifecycle: ${lifecycle}`));
+    await load();
+  }
+  // every file and folder of every component catalog as it is on the disk, byte for byte (nothing is left out of the
+  // comparison: a rolled back write must not leave a new `updated`, a temporary file or an empty folder)
+  const diskOf = () => {
+    const files: Record<string, string> = {};
+    const dirs: string[] = [];
+    const walk = (dir: string) => {
+      dirs.push(path.relative(root, dir));
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else files[path.relative(root, full)] = fs.readFileSync(full).toString('utf8');
+      }
+    };
+    for (const c of project.components) if (fs.existsSync(path.join(root, c.catalog))) walk(path.join(root, c.catalog));
+    return { files: Object.fromEntries(Object.entries(files).sort((x, y) => compareEn(x[0], y[0]))), dirs: dirs.sort(compareEn) };
+  };
+  // the entries of a storage with their dates and the files they are read from, by id (the store lists rows in the
+  // order they were put in, which is not content)
+  const entriesOf = (storage: FunctionStorage) => {
+    const by = <T,>(items: T[], key: (item: T) => string) => [...items].sort((a, b) => compareEn(key(a), key(b)));
+    const model = storage.modelSnapshot();
+    const where = (list: { data: object; file?: string }[], key: (data: never) => string) => by(list.map((e) => [key(e.data as never), e.file ? path.relative(root, e.file) : null] as [string, string | null]), (x) => x[0]);
+    return JSON.parse(
+      JSON.stringify({
+        features: by(storage.getAllFeatures(), (f) => f.id),
+        objects: by(storage.getAllBusinessObjects(), (o) => o.id),
+        workflows: by(storage.getAllWorkflows(), (w) => w.workflow),
+        streams: by(storage.getAllStreams(), (s) => s.stream),
+        changes: by(storage.getAllChanges(), (c) => c.change),
+        edges: by(storage.getEdges() as { source: string; event: string; target: string }[], (e) => `${e.source}|${e.event}|${e.target}`),
+        files: [where(model.features, (d: { id: string }) => d.id), where(model.objects, (d: { id: string }) => d.id), where(model.workflows, (d: { workflow: string }) => d.workflow), where(model.streams ?? [], (d: { stream: string }) => d.stream), where(model.changes ?? [], (d: { change: string }) => d.change)],
+      }),
+    );
+  };
+  const treeOf = async () => ({ ...diskOf(), entries: entriesOf(await getStorage()) });
+  // the store is what a new start would read from the files now, whatever they hold (edited, removed, broken)
+  const storeIsOnDisk = async () => {
+    const fresh = new FunctionStorage({ manifest: { ...toStorageEntities([project]), source: PROJECT_FILE }, watch: false });
+    await fresh.initialize();
+    expect(entriesOf(await getStorage())).toEqual(entriesOf(fresh));
+  };
+
+  it('catalog.change.apply A3 (R5): only the entries proposed as draft become approved; the answer lists them; the change keeps what was written', async () => {
+    await existing('orders.order.pay', 'approved');
+    await existing('orders.order.ship', 'deprecated');
+    await existing('orders.order.old', 'implemented');
+    const plan = [
+      newFeature('orders.order.cancel'),
+      { kind: 'business_object', component: component(), data: { id: 'cancel_reason', name: 'Cancel reason', owner: 't', lifecycle: 'draft', fields: [{ name: 'text', type: 'string' }] } },
+      { kind: 'workflow', component: component(), data: { workflow: 'orders.cancelflow', name: 'Cancel flow', lifecycle: 'draft', steps: ['orders.order.create'] } },
+      { kind: 'stream', component: component(), data: { stream: 'orders.cancel', name: 'Cancel', goal: 'g', lifecycle: 'draft', stages: [{ id: 'ST1', name: 'Cancel', entry_events: ['orders.order.created'], exit_events: ['orders.order.created'], features: ['orders.order.create'] }] } },
+      await proposal('orders.order.create', { lifecycle: 'draft', description: 'was implemented' }),
+      await proposal('orders.order.pay', { lifecycle: 'approved', description: 'pay' }),
+      await proposal('orders.order.notify', { lifecycle: 'implemented', description: 'notify' }),
+      await proposal('orders.order.ship', { lifecycle: 'deprecated', description: 'ship' }),
+      { kind: 'feature', op: 'delete', id: 'orders.order.old' },
+    ];
+    const planned = await post('/api/apply-plan', { change: 'PRJ-19', changes: plan });
+    expect(planned.status, JSON.stringify(planned.body)).toBe(200);
+    expect((await approve('PRJ-19')).status).toBe(200);
+    // approving does not touch the stored proposals
+    const proposed = (await getStorage()).getChangeById('PRJ-19')!;
+    expect(proposed.entries.filter((e) => e.data?.lifecycle === 'draft').map((e) => e.id).sort()).toEqual(['cancel_reason', 'orders.cancel', 'orders.cancelflow', 'orders.order.cancel', 'orders.order.create']);
+
+    const result = await post('/api/implement-change', { id: 'PRJ-19' });
+    expect(result.status, JSON.stringify(result.body)).toBe(200);
+    expect(result.body.approved).toEqual([
+      { kind: 'feature', id: 'orders.order.cancel' },
+      { kind: 'business_object', id: 'cancel_reason' },
+      { kind: 'workflow', id: 'orders.cancelflow' },
+      { kind: 'stream', id: 'orders.cancel' },
+      { kind: 'feature', id: 'orders.order.create' },
+    ]);
+    const storage = await getStorage();
+    expect(storage.getFeatureById('orders.order.cancel')?.lifecycle).toBe('approved');
+    expect(storage.getBusinessObjectById('cancel_reason')?.lifecycle).toBe('approved');
+    expect(storage.getWorkflowById('orders.cancelflow')?.lifecycle).toBe('approved');
+    expect(storage.getStreamById('orders.cancel')?.lifecycle).toBe('approved');
+    expect(lifecycleOf('orders.order.create')).toBe('approved');
+    expect(lifecycleOf('orders.order.pay')).toBe('approved');
+    expect(lifecycleOf('orders.order.notify')).toBe('implemented');
+    expect(lifecycleOf('orders.order.ship')).toBe('deprecated');
+    expect(fs.existsSync(featureFile('orders.order.old'))).toBe(false);
+    // the change keeps the written versions, and is implemented
+    const kept = storage.getChangeById('PRJ-19')!;
+    expect(kept.lifecycle).toBe('implemented');
+    expect(Object.fromEntries(kept.entries.filter((e) => e.op !== 'delete').map((e) => [e.id, e.data?.lifecycle]))).toEqual({
+      'orders.order.cancel': 'approved',
+      cancel_reason: 'approved',
+      'orders.cancelflow': 'approved',
+      'orders.cancel': 'approved',
+      'orders.order.create': 'approved',
+      'orders.order.pay': 'approved',
+      'orders.order.notify': 'implemented',
+      'orders.order.ship': 'deprecated',
+    });
+    // A1 (R1): apart from the lifecycle the entries are as proposed
+    expect(storage.getFeatureById('orders.order.create')).toMatchObject({ description: 'was implemented' });
+  });
+
+  it('catalog.change.apply A3 (R5): a failed write is rolled back, entries and change as before; a change that cannot be saved too', async () => {
+    const plan = [newFeature('orders.order.cancel'), await proposal('orders.order.create', { lifecycle: 'draft', description: 'again' })];
+    await post('/api/apply-plan', { change: 'PRJ-FAIL', changes: plan });
+    await approve('PRJ-FAIL');
+    const before = await treeOf();
+    const storage = await getStorage();
+    // the second entry cannot be written
+    const real = storage.saveEntry.bind(storage);
+    let calls = 0;
+    const spy = vi.spyOn(storage, 'saveEntry').mockImplementation(async (...args) => (++calls === 2 ? { success: false, error: 'disk full' } : real(...args)));
+    const failed = await post('/api/implement-change', { id: 'PRJ-FAIL' });
+    expect(failed.status).toBe(500);
+    spy.mockRestore();
+    expect(await treeOf()).toEqual(before);
+    // the change cannot be marked implemented: the entries written before are taken back
+    const saveChange = vi.spyOn(storage, 'saveChange').mockResolvedValue({ success: false, error: 'locked', lifecycle: 'implemented', approvalReset: false } as Awaited<ReturnType<typeof storage.saveChange>>);
+    const failedChange = await post('/api/implement-change', { id: 'PRJ-FAIL' });
+    expect(failedChange.status).toBe(500);
+    expect(String(failedChange.body.error)).toContain('rolled back');
+    saveChange.mockRestore();
+    expect(await treeOf()).toEqual(before);
+    expect((await getStorage()).getChangeById('PRJ-FAIL')).toMatchObject({ lifecycle: 'approved' });
+    // a real partial write: the change file is written (implemented), then the save reports an error
+    const realSave = storage.saveChange.bind(storage);
+    let first = true;
+    const partial = vi.spyOn(storage, 'saveChange').mockImplementation(async (data, target) => {
+      const saved = await realSave(data, target);
+      if (first) {
+        first = false;
+        return { ...saved, success: false, error: 'late failure' };
+      }
+      return saved;
+    });
+    const half = await post('/api/implement-change', { id: 'PRJ-FAIL' });
+    partial.mockRestore();
+    expect(half.status).toBe(500);
+    expect(await treeOf()).toEqual(before);
+    expect((await getStorage()).getChangeById('PRJ-FAIL')).toMatchObject({ lifecycle: 'approved', entries: [{ data: { lifecycle: 'draft' } }, { data: { lifecycle: 'draft' } }] });
+    // and it still works afterwards
+    expect((await post('/api/implement-change', { id: 'PRJ-FAIL' })).status).toBe(200);
+  });
+
+  // catalog.change.apply R6, A4: a failed write puts back the files of this write, and only those; the same for a
+  // direct apply_plan. Failures are made below the save code (the file adapter), so that the real save runs.
+  describe.each(['implement_change', 'apply_plan'] as const)('a failed %s (catalog.change.apply R6, A4)', (mode) => {
+    type Paths = ReturnType<typeof pathsOf>;
+    const adapterOf = (storage: FunctionStorage) => (storage as unknown as { fileSystem: FileSystemAdapter }).fileSystem;
+    // a hand-written file: its own key order and a comment, no dates
+    const HAND = 'lifecycle: implemented\n# written by hand: keep this comment and this key order\nowner: team\nname: orders.order.create\nid: orders.order.create\nbounded_context: orders\nentity: order\naction: create\n';
+    let other: string;
+    const rel = (file: string) => path.relative(root, file);
+    const pathsOf = () => {
+      const dirOther = path.join(root, project.components.find((c) => c.id === other)!.catalog);
+      return {
+        create: featureFile('orders.order.create'), // changed
+        cancel: featureFile('orders.order.cancel'), // new
+        cart: featureFile('shop.cart.add'), // new, in a folder this write creates
+        move: featureFile('orders.order.move'), // moved: the old file
+        movedTo: path.join(dirOther, 'features/orders/order.move.yml'), // moved: the new file
+        old: featureFile('orders.order.old'), // removed
+        fresh: path.join(dirOther, 'features/orders/order.fresh.yml'), // new, in the other component
+        audit: featureFile('orders.order.audit'), // not in the write
+        refund: featureFile('orders.order.refund'), // not in the write
+        change: Object.keys(diskOf().files).map((f) => path.join(root, f)).find((f) => f.includes('PRJ-ROLL')) ?? '', // implement_change only
+      };
+    };
+    // the failing step is the last one: the change file, or (apply_plan) the last entry
+    const lastOf = (p: Paths) => (mode === 'implement_change' ? p.change : p.fresh);
+
+    async function scenario() {
+      const component = saveComponent(root, { name: 'Other', slug: 'other', path: 'other', kind: 'service', openapi: [], openapiGenerate: undefined, emits: [] } as Parameters<typeof saveComponent>[1]);
+      project = openProject(root).project;
+      other = project.components.find((c) => c.id === component.id)!.id;
+      write(path.relative(root, featureFile('orders.order.create')), HAND);
+      for (const id of ['orders.order.old', 'orders.order.move', 'orders.order.audit', 'orders.order.refund']) write(path.relative(root, featureFile(id)), card(id));
+      await load();
+      const storage = await getStorage();
+      // one entry saved once in the normal form (it has dates), the others hand-written (they have none)
+      await storage.saveFeature({ ...storage.getFeatureById('orders.order.notify')!, description: 'normal form' }, catalog);
+      const plan = [
+        await proposal('orders.order.create', { lifecycle: 'draft', description: 'changed' }),
+        newFeature('orders.order.cancel'),
+        newFeature('shop.cart.add'),
+        { ...(await proposal('orders.order.move', { description: 'moved' })), component: other },
+        { kind: 'feature', op: 'delete', id: 'orders.order.old' },
+        { ...newFeature('orders.order.fresh'), component: other },
+      ];
+      if (mode === 'implement_change') {
+        expect((await post('/api/apply-plan', { change: 'PRJ-ROLL', changes: plan })).status).toBe(200);
+        await approve('PRJ-ROLL');
+      }
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date(Date.now() + 2 * 3600 * 1000)); // a new stamp would differ
+      const run = () => (mode === 'implement_change' ? post('/api/implement-change', { id: 'PRJ-ROLL' }) : post('/api/apply-plan', { changes: plan }));
+      return { storage, adapter: adapterOf(storage), p: pathsOf(), run };
+    }
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.useRealTimers();
+      partial.file = null;
+    });
+
+    /** A save of `file` that fails before it is written, after it was written, or when it is read back */
+    const failSave = (adapter: FileSystemAdapter, file: string, flavor: 'before' | 'after' | 'load', whenFailing?: () => void) => {
+      if (flavor === 'load') {
+        const realLoad = adapter.loadYamlFile.bind(adapter);
+        let armed = true;
+        vi.spyOn(adapter, 'loadYamlFile').mockImplementation(((f: string) => {
+          if (armed && f === file) {
+            armed = false;
+            whenFailing?.();
+            throw new Error('cannot read it back');
+          }
+          return realLoad(f);
+        }) as typeof adapter.loadYamlFile);
+        return;
+      }
+      const real = adapter.saveYamlFile.bind(adapter);
+      vi.spyOn(adapter, 'saveYamlFile').mockImplementation(((f: string, data: unknown) => {
+        if (f !== file) return real(f, data);
+        if (flavor === 'after') real(f, data);
+        whenFailing?.();
+        return false;
+      }) as typeof adapter.saveYamlFile);
+    };
+    /** The removal of `file` does not happen, or happens and then reports an error (returned or thrown) */
+    const failDelete = (adapter: FileSystemAdapter, file: string, flavor: 'before' | 'after' | 'throws-after') => {
+      const real = adapter.deleteFile.bind(adapter);
+      vi.spyOn(adapter, 'deleteFile').mockImplementation((f: string) => {
+        if (f !== file) return real(f);
+        if (flavor === 'before') return false;
+        real(f);
+        if (flavor === 'throws-after') throw new Error('boom');
+        return false;
+      });
+    };
+    /** The last step fails; `person` acts at that moment, when every file of this write has been written */
+    const failLast = (adapter: FileSystemAdapter, p: Paths, person: () => void) =>
+      failSave(adapter, lastOf(p), 'before', () => {
+        expect([p.cancel, p.cart, p.movedTo, ...(mode === 'implement_change' ? [p.fresh] : [])].every((f) => fs.existsSync(f)) && !fs.existsSync(p.old) && !fs.existsSync(p.move)).toBe(true);
+        person();
+      });
+    const edit = (file: string) => fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/^name: .*$/m, 'name: EDITED BY A PERSON'));
+    const without = (files: Record<string, string>, ...drop: string[]) => Object.fromEntries(Object.entries(files).filter(([f]) => !drop.includes(f)));
+
+    type Case = [string, (adapter: FileSystemAdapter, p: Paths) => void, boolean];
+    const cases: Case[] = [
+      ['a changed entry: its file is not written', (a, p) => failSave(a, p.create, 'before'), true],
+      ['a changed entry: its file is written, then the save reports an error', (a, p) => failSave(a, p.create, 'after'), true],
+      ['a changed entry: its file is written, then reading it back fails', (a, p) => failSave(a, p.create, 'load'), true],
+      ['a new entry: its file is not written', (a, p) => failSave(a, p.cancel, 'before'), true],
+      ['a new entry: its file is written, then the save reports an error', (a, p) => failSave(a, p.cancel, 'after'), true],
+      ['a new entry: its file is written, then reading it back fails', (a, p) => failSave(a, p.cancel, 'load'), true],
+      ['a new entry in a folder this write creates: written, then the save fails', (a, p) => failSave(a, p.cart, 'after'), true],
+      ['a moved entry: the old file is removed, the new one is not written', (a, p) => failSave(a, p.movedTo, 'before'), true],
+      ['a moved entry: the new file is written, then the save reports an error', (a, p) => failSave(a, p.movedTo, 'after'), true],
+      ['a moved entry: the new file is written, then reading it back fails', (a, p) => failSave(a, p.movedTo, 'load'), true],
+      ['a moved entry: the old file is removed, then the removal throws', (a, p) => failDelete(a, p.move, 'throws-after'), true],
+      ['a removed entry: the removal does not happen', (a, p) => failDelete(a, p.old, 'before'), true],
+      ['a removed entry: the file is removed, then the removal reports an error', (a, p) => failDelete(a, p.old, 'after'), true],
+      ['the last entry is written, then the save reports an error', (a, p) => failSave(a, p.fresh, 'after'), true],
+      ['the change is not saved', (a, p) => failSave(a, p.change, 'before'), false],
+      ['the change file is written, then the save reports an error', (a, p) => failSave(a, p.change, 'after'), false],
+      ['the change file is written, then reading it back fails', (a, p) => failSave(a, p.change, 'load'), false],
+    ];
+    it.each(cases.filter(([, , both]) => both || mode === 'implement_change'))('%s: every file with its dates, the folders and the store are as before', async (_name, fail) => {
+      const { storage, adapter, p, run } = await scenario();
+      const before = await treeOf();
+      fail(adapter, p);
+      const failed = await run();
+      expect(failed.status, JSON.stringify(failed.body)).toBe(500);
+      expect(String(failed.body.error)).toContain('rolled back');
+      expect(failed.body.notPutBack).toBeUndefined();
+      expect(await treeOf()).toEqual(before);
+      await storeIsOnDisk();
+      if (mode === 'implement_change') expect(storage.getChangeById('PRJ-ROLL')).toMatchObject({ lifecycle: 'approved' });
+      expect(fs.existsSync(p.old)).toBe(true);
+      expect(fs.existsSync(p.movedTo)).toBe(false);
+      expect(fs.existsSync(path.dirname(p.cart))).toBe(false);
+    });
+
+    it('the same write succeeds: dates are new, created is kept, the moved entry is in the other component, no temporary file is left', async () => {
+      const { storage, p, run } = await scenario();
+      const result = await run();
+      expect(result.status, JSON.stringify(result.body)).toBe(200);
+      expect(storage.getFeatureById('orders.order.create')).toMatchObject({ description: 'changed', updated: expect.any(String) });
+      expect(fs.existsSync(p.old)).toBe(false);
+      expect(fs.existsSync(p.move)).toBe(false);
+      expect(fs.existsSync(p.movedTo)).toBe(true);
+      expect(Object.keys(diskOf().files).filter((f) => f.endsWith('.tmp'))).toEqual([]);
+    });
+
+    it('people edit, add and remove other files meanwhile: all of it is kept, everything else is as before', async () => {
+      const { storage, adapter, p, run } = await scenario();
+      const before = await treeOf();
+      const added = featureFile('orders.order.extra');
+      const inNewFolder = path.join(catalog, 'features/people/theirs.yml');
+      failLast(adapter, p, () => {
+        edit(p.audit);
+        fs.writeFileSync(added, card('orders.order.extra'));
+        fs.mkdirSync(path.dirname(inNewFolder), { recursive: true });
+        fs.writeFileSync(inNewFolder, card('people.team.theirs'));
+        fs.rmSync(p.refund);
+      });
+      const failed = await run();
+      expect(failed.status, JSON.stringify(failed.body)).toBe(500);
+      expect(String(failed.body.error)).toContain('rolled back');
+      const after = diskOf();
+      expect(after.files).toEqual({
+        ...without(before.files, rel(p.audit), rel(p.refund)),
+        [rel(p.audit)]: fs.readFileSync(p.audit, 'utf8'),
+        [rel(added)]: card('orders.order.extra'),
+        [rel(inNewFolder)]: card('people.team.theirs'),
+      });
+      expect(after.files[rel(p.audit)]).toContain('EDITED BY A PERSON');
+      expect(after.dirs).toEqual([...before.dirs, rel(path.dirname(inNewFolder))].sort(compareEn));
+      // the rollback reads again only the files of this write: the store follows the other files through the
+      // watcher (tested below), so it is as it was before the write
+      expect((await treeOf()).entries).toEqual(before.entries);
+      expect(storage.getFeatureById('orders.order.refund')).not.toBeNull();
+    });
+
+    it('a file of this write that a person edited since keeps the edit and is named; every other file is put back', async () => {
+      const { adapter, p, run } = await scenario();
+      const before = await treeOf();
+      failLast(adapter, p, () => edit(p.create));
+      const failed = await run();
+      expect(failed.status).toBe(500);
+      expect(String(failed.body.error)).not.toContain('rolled back');
+      expect(String(failed.body.error)).toContain(p.create);
+      expect(failed.body.notPutBack).toEqual([{ file: p.create, reason: expect.stringContaining('changed by someone else') }]);
+      const after = diskOf();
+      expect(after.files[rel(p.create)]).toContain('EDITED BY A PERSON');
+      expect(without(after.files, rel(p.create))).toEqual(without(before.files, rel(p.create)));
+      expect(after.dirs).toEqual(before.dirs);
+      expect((await getStorage()).getFeatureById('orders.order.create')?.name).toBe('EDITED BY A PERSON');
+      await storeIsOnDisk();
+    });
+
+    it('a new file of this write that a person edited since is not deleted and is named; the other new files are removed', async () => {
+      const { adapter, p, run } = await scenario();
+      const before = await treeOf();
+      failLast(adapter, p, () => edit(p.cancel));
+      const failed = await run();
+      expect(String(failed.body.error)).not.toContain('rolled back');
+      expect((failed.body.notPutBack as { file: string }[]).map((f) => f.file)).toEqual([p.cancel]);
+      const after = diskOf();
+      expect(after.files[rel(p.cancel)]).toContain('EDITED BY A PERSON');
+      expect(without(after.files, rel(p.cancel))).toEqual(before.files);
+      expect(after.dirs).toEqual(before.dirs);
+      expect((await getStorage()).getFeatureById('orders.order.cancel')?.name).toBe('EDITED BY A PERSON');
+      await storeIsOnDisk();
+    });
+
+    it('a person removes a file of this write that changed an entry: it stays removed, is named, and the store does not hold it', async () => {
+      const { adapter, p, run } = await scenario();
+      const before = await treeOf();
+      failLast(adapter, p, () => fs.rmSync(p.create));
+      const failed = await run();
+      expect(String(failed.body.error)).not.toContain('rolled back');
+      expect(failed.body.notPutBack).toEqual([{ file: p.create, reason: expect.stringContaining('removed') }]);
+      expect(diskOf().files).toEqual(without(before.files, rel(p.create)));
+      expect((await getStorage()).getFeatureById('orders.order.create')).toBeNull();
+      await storeIsOnDisk();
+    });
+
+    it('a person removes a new file of this write: nothing is left to put back, so nothing is named', async () => {
+      const { adapter, p, run } = await scenario();
+      const before = await treeOf();
+      failLast(adapter, p, () => fs.rmSync(p.cancel));
+      const failed = await run();
+      expect(String(failed.body.error)).toContain('rolled back');
+      expect(await treeOf()).toEqual(before);
+      await storeIsOnDisk();
+    });
+
+    it.each([
+      ['removed', 'old', 'orders.order.old'],
+      ['moved', 'move', 'orders.order.move'],
+    ] as const)('a person creates a file where a %s entry used to be: it is neither overwritten nor deleted, and it is named', async (_what, key, id) => {
+      const { adapter, p, run } = await scenario();
+      const before = await treeOf();
+      failLast(adapter, p, () => fs.writeFileSync(p[key], card(id, 'description: written by a person\n')));
+      const failed = await run();
+      expect(String(failed.body.error)).not.toContain('rolled back');
+      expect(failed.body.notPutBack).toEqual([{ file: p[key], reason: expect.stringContaining('created there') }]);
+      const after = diskOf();
+      expect(after.files[rel(p[key])]).toContain('written by a person');
+      expect(without(after.files, rel(p[key]))).toEqual(without(before.files, rel(p[key])));
+      expect((await getStorage()).getFeatureById(id)?.description).toBe('written by a person');
+      await storeIsOnDisk();
+    });
+
+    it('a folder this write created is removed when empty and kept when a person put a file in it', async () => {
+      const { adapter, p, run } = await scenario();
+      const before = await treeOf();
+      const theirs = path.join(path.dirname(p.cart), 'theirs.yml');
+      failLast(adapter, p, () => fs.writeFileSync(theirs, card('shop.cart.theirs')));
+      const failed = await run();
+      expect(String(failed.body.error)).toContain('rolled back');
+      const after = diskOf();
+      expect(after.files).toEqual({ ...before.files, [rel(theirs)]: card('shop.cart.theirs') });
+      expect(after.dirs).toEqual([...before.dirs, rel(path.dirname(p.cart))].sort(compareEn));
+      expect((await treeOf()).entries).toEqual(before.entries);
+    });
+
+    it.each([
+      ['a changed entry', 'create'],
+      ['a new entry', 'cancel'],
+    ] as const)('%s is only partly written: it is not taken for a person\'s file, is left, and is named; the others are put back', async (_what, key) => {
+      const { adapter, p, run } = await scenario();
+      const before = await treeOf();
+      partial.file = p[key];
+      failSave(adapter, p.fresh, 'before');
+      const failed = await run();
+      expect(failed.status).toBe(500);
+      expect(String(failed.body.error)).not.toContain('rolled back');
+      expect(failed.body.notPutBack).toEqual([{ file: p[key], reason: expect.stringContaining('only partly written') }]);
+      const after = diskOf();
+      expect(after.files[rel(p[key])]).not.toBe(before.files[rel(p[key])]);
+      expect(without(after.files, rel(p[key]))).toEqual(without(before.files, rel(p[key])));
+      await storeIsOnDisk();
+    });
+
+    it('a file of this write that a person broke is left and named, and the store does not hold it', async () => {
+      const { adapter, p, run } = await scenario();
+      failLast(adapter, p, () => fs.writeFileSync(p.cancel, 'id: [this is: not yaml\n'));
+      const failed = await run();
+      expect((failed.body.notPutBack as { file: string }[]).map((f) => f.file)).toEqual([p.cancel]);
+      expect((await getStorage()).getFeatureById('orders.order.cancel')).toBeNull();
+      await storeIsOnDisk();
+    });
+
+    it('a save by a person in the app while the write runs is not part of the write: it is not undone', async () => {
+      const { storage, adapter, p, run } = await scenario();
+      // the person's call starts outside the write and continues when the last step fails
+      let open!: () => void;
+      const gate = new Promise<void>((resolve) => (open = resolve));
+      const person = (async () => {
+        await gate;
+        await storage.saveFeature({ ...storage.getFeatureById('orders.order.audit')!, description: 'saved by a person' }, catalog);
+      })();
+      failLast(adapter, p, open);
+      const failed = await run();
+      await person;
+      expect(String(failed.body.error)).toContain('rolled back');
+      expect(fs.readFileSync(p.audit, 'utf8')).toContain('saved by a person');
+      expect(storage.getFeatureById('orders.order.audit')?.description).toBe('saved by a person');
+      await storeIsOnDisk();
+    });
+
+    it('late, repeated and misordered watcher events for the files of the write and for the edits of people leave the store equal to a fresh load of the files', async () => {
+      const { storage, p, run } = await scenario();
+      // the storage's own watcher handlers, taken from a watcher that is then closed: no real event can arrive,
+      // every event below is sent by the test, so the result does not depend on the timing of the file system
+      (storage as unknown as { setupWatcher: () => void }).setupWatcher();
+      const watcher = (storage as unknown as { watcher: { listeners: (e: string) => ((f: string) => unknown)[]; close: () => Promise<void> } }).watcher;
+      const handlers = { add: watcher.listeners('add')[0], change: watcher.listeners('change')[0], unlink: watcher.listeners('unlink')[0] };
+      await watcher.close();
+      const send = async (event: 'add' | 'change' | 'unlink', file: string) => {
+        await handlers[event](file);
+      };
+      const before = await treeOf();
+      const added = featureFile('orders.order.extra');
+      failLast(adapterOf(storage), p, () => {
+        edit(p.audit);
+        fs.writeFileSync(added, card('orders.order.extra'));
+        fs.rmSync(p.refund);
+      });
+      const failed = await run();
+      expect(String(failed.body.error)).toContain('rolled back');
+      // right after the rollback, with no event yet: the entries of the write are as before (the others are not seen yet)
+      expect((await treeOf()).entries).toEqual(before.entries);
+      // the write's files that exist again: a late delete, then the add that follows, then repeats
+      for (const file of [p.create, p.move, p.old]) for (const event of ['unlink', 'add', 'change', 'add', 'change'] as const) await send(event, file);
+      // the write's files that are gone: late adds and changes of what was there for a moment, deletes last
+      for (const file of [p.cancel, p.cart, p.movedTo, p.fresh]) for (const event of ['add', 'change', 'unlink', 'add', 'unlink', 'unlink'] as const) await send(event, file);
+      // the temporary file of a save is no entry
+      const tmp = `${p.create}.ab12cd34.tmp`;
+      fs.writeFileSync(tmp, fs.readFileSync(p.create)); // while it is there, events come for it, and for its removal
+      for (const event of ['add', 'change'] as const) await send(event, tmp);
+      fs.rmSync(tmp);
+      await send('unlink', tmp);
+      // the edits of people, repeated
+      for (const event of ['change', 'change'] as const) await send(event, p.audit);
+      for (const event of ['add', 'add', 'change'] as const) await send(event, added);
+      for (const event of ['unlink', 'unlink'] as const) await send(event, p.refund);
+      await storeIsOnDisk();
+      expect(storage.getFeatureById('orders.order.audit')?.name).toBe('EDITED BY A PERSON');
+      expect(storage.getFeatureById('orders.order.extra')).not.toBeNull();
+      expect(storage.getFeatureById('orders.order.refund')).toBeNull();
+      expect(storage.getFeatureById('orders.order.cancel')).toBeNull();
+      expect(storage.getFeatureById('orders.order.create')?.description).not.toBe('changed');
+    });
+
+    describe('what the rollback does with a file that needs nothing, or must be left alone (R6)', () => {
+      const asRoot = process.getuid?.() === 0; // permissions do not apply to root
+      /** A small write: a new entry in the other component, and the changed entry `create`, in this order or the other */
+      async function small(order: 'create-first' | 'create-last') {
+        const component = saveComponent(root, { name: 'Other', slug: 'other', path: 'other', kind: 'service', openapi: [], openapiGenerate: undefined, emits: [] } as Parameters<typeof saveComponent>[1]);
+        project = openProject(root).project;
+        other = project.components.find((c) => c.id === component.id)!.id;
+        await load();
+        const storage = await getStorage();
+        const fresh = { ...newFeature('orders.order.fresh'), component: other };
+        const create = await proposal('orders.order.create', { description: 'changed' });
+        const plan = order === 'create-first' ? [create, fresh] : [fresh, create];
+        if (mode === 'implement_change') {
+          expect((await post('/api/apply-plan', { change: 'PRJ-SMALL', changes: plan })).status).toBe(200);
+          await approve('PRJ-SMALL');
+        }
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date(Date.now() + 2 * 3600 * 1000));
+        const run = () => (mode === 'implement_change' ? post('/api/implement-change', { id: 'PRJ-SMALL' }) : post('/api/apply-plan', { changes: plan }));
+        return { storage, adapter: adapterOf(storage), p: pathsOf(), run };
+      }
+      /** Runs the real save of `file`, after `beforeIt` */
+      const realSaveAfter = (adapter: FileSystemAdapter, file: string, beforeIt: () => void) => {
+        const real = adapter.saveYamlFile.bind(adapter);
+        vi.spyOn(adapter, 'saveYamlFile').mockImplementation(((f: string, data: unknown) => {
+          if (f === file) beforeIt();
+          return real(f, data);
+        }) as typeof adapter.saveYamlFile);
+      };
+
+      it.skipIf(asRoot)('the folder of the last file becomes read-only just before its save: that save fails, the file still has its old bytes and is not named', async () => {
+        const { adapter, p, run } = await small('create-last');
+        const before = await treeOf();
+        realSaveAfter(adapter, p.create, () => fs.chmodSync(path.dirname(p.create), 0o555));
+        const failed = await run().finally(() => fs.chmodSync(path.dirname(p.create), 0o755));
+        expect(failed.status, JSON.stringify(failed.body)).toBe(500);
+        expect(String(failed.body.error)).toContain('rolled back');
+        expect(failed.body.notPutBack).toBeUndefined();
+        expect(await treeOf()).toEqual(before);
+        await storeIsOnDisk();
+      });
+
+      it('a person removed the folder of a file of this write: the folder is not made again, the file stays removed and is named', async () => {
+        const { storage, adapter, p, run } = await small('create-first');
+        const folder = path.dirname(p.create);
+        failSave(adapter, p.fresh, 'before', () => fs.rmSync(folder, { recursive: true, force: true }));
+        const failed = await run();
+        expect(String(failed.body.error)).not.toContain('rolled back');
+        expect(failed.body.notPutBack).toEqual([{ file: p.create, reason: expect.stringContaining('removed') }]);
+        expect(fs.existsSync(folder)).toBe(false);
+        expect(storage.getFeatureById('orders.order.create')).toBeNull();
+      });
+
+      it.skipIf(asRoot)('a file of this write that a person made read-only is neither replaced nor deleted, and is named; the others are put back', async () => {
+        const { adapter, p, run } = await small('create-first');
+        const before = await treeOf();
+        failSave(adapter, p.fresh, 'before', () => fs.chmodSync(p.create, 0o444));
+        const failed = await run();
+        expect(String(failed.body.error)).not.toContain('rolled back');
+        expect(failed.body.notPutBack).toEqual([{ file: p.create, reason: expect.stringContaining('read-only') }]);
+        const after = diskOf();
+        expect(after.files[rel(p.create)]).toContain('changed');
+        expect(fs.statSync(p.create).mode & 0o777).toBe(0o444);
+        expect(without(after.files, rel(p.create))).toEqual(without(before.files, rel(p.create)));
+        await storeIsOnDisk();
+      });
+    });
+
+    it('a restore that fails is said so: every file not put back is named with the reason, the others are put back, the store matches', async () => {
+      const { adapter, p, run } = await scenario();
+      const before = await treeOf();
+      // a folder in the place of a file: it can be neither read nor replaced
+      failLast(adapter, p, () => {
+        for (const file of [p.cancel, p.create]) {
+          fs.rmSync(file);
+          fs.mkdirSync(file);
+        }
+      });
+      const failed = await run();
+      expect(failed.status).toBe(500);
+      expect(String(failed.body.error)).not.toContain('rolled back');
+      expect(String(failed.body.error)).toContain('NOT everything was put back');
+      const named = failed.body.notPutBack as { file: string; reason: string }[];
+      expect(named.map((f) => f.file)).toEqual([p.cancel, p.create].sort(compareEn));
+      for (const f of named) {
+        expect(f.reason).toContain('could not be put back');
+        expect(String(failed.body.error)).toContain(f.file);
+      }
+      expect(without(diskOf().files, rel(p.cancel), rel(p.create))).toEqual(without(before.files, rel(p.cancel), rel(p.create)));
+      expect((await getStorage()).getFeatureById('orders.order.cancel')).toBeNull();
+      await storeIsOnDisk();
+    });
+  });
+
+  it('catalog.change.apply R5: a change with no entry proposed as draft has an empty list; implemented never comes from draft', async () => {
+    await post('/api/apply-plan', { change: 'PRJ-NONE', changes: [await proposal('orders.order.create', { description: 'only text' })] });
+    await approve('PRJ-NONE');
+    expect(await post('/api/implement-change', { id: 'PRJ-NONE' })).toMatchObject({ status: 200, body: { approved: [] } });
+    expect(lifecycleOf('orders.order.create')).toBe('implemented');
+  });
+
+  it('catalog.change.apply R5: approving, back to draft and the same plan again keep the proposal and the approval (catalog.change.plan A5)', async () => {
+    const plan = async () => (await post('/api/apply-plan', { change: 'PRJ-RE19', changes: [newFeature('orders.order.cancel')] })).body as { lifecycle: string };
+    await plan();
+    await approve('PRJ-RE19');
+    expect((await getStorage()).getChangeById('PRJ-RE19')?.entries[0].data?.lifecycle).toBe('draft');
+    await post('/api/change-lifecycle', { id: 'PRJ-RE19', lifecycle: 'draft' });
+    expect(await plan()).toMatchObject({ lifecycle: 'draft' });
+    await approve('PRJ-RE19');
+    // the same plan again: still approved, the stored proposal is still draft
+    expect(await plan()).toMatchObject({ lifecycle: 'approved' });
+    expect((await getStorage()).getChangeById('PRJ-RE19')).toMatchObject({ lifecycle: 'approved', entries: [{ data: { lifecycle: 'draft' } }] });
+  });
+
+  it('catalog.change.apply R5: an entry without lifecycle is not a draft: it is refused by the schema, nothing is invented', async () => {
+    const { lifecycle: _lifecycle, ...data } = newFeature('orders.order.cancel').data;
+    const result = await post('/api/apply-plan', { change: 'PRJ-NOLC', changes: [{ kind: 'feature', component: component(), data }] });
+    expect(result.status).toBe(400);
+    expect(JSON.stringify(result.body)).toContain('lifecycle');
+    expect((await getStorage()).getChangeById('PRJ-NOLC')).toBeNull();
+  });
+
+  it('catalog.entry.stamp A3 (R5, R6): an entry that becomes approved gets a new updated and keeps created; a new one gets both; an earlier implemented change is not rewritten', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-11-29T12:00:00Z'));
+      const storage = await getStorage();
+      await storage.saveFeature({ ...storage.getFeatureById('orders.order.create')!, description: 'v1' }, catalog);
+      vi.setSystemTime(new Date('2026-11-29T13:00:00Z'));
+      await post('/api/apply-plan', { change: 'PRJ-EARLY', changes: [newFeature('orders.order.early')] });
+      await approve('PRJ-EARLY');
+      expect((await post('/api/implement-change', { id: 'PRJ-EARLY' })).status).toBe(200);
+      const early = fs.readFileSync(path.join(catalog, 'changes/PRJ-EARLY.yml'), 'utf8');
+      vi.setSystemTime(new Date('2026-11-29T14:00:00Z'));
+      const plan = [newFeature('orders.order.cancel'), await proposal('orders.order.create', { lifecycle: 'draft', description: 'v2' })];
+      await post('/api/apply-plan', { change: 'PRJ-STAMP', changes: plan });
+      // a proposal has no dates and its fingerprint ignores them: approving changes neither
+      const stored = (await getStorage()).getChangeById('PRJ-STAMP')!;
+      expect(stored.entries.every((e) => e.data?.created === undefined && e.data?.updated === undefined)).toBe(true);
+      await approve('PRJ-STAMP');
+      expect(await issuesOf('PRJ-STAMP')).not.toContain('warning:change_stale');
+      vi.setSystemTime(new Date('2026-11-29T15:00:00Z'));
+      expect((await post('/api/implement-change', { id: 'PRJ-STAMP' })).status).toBe(200);
+      const after = await getStorage();
+      expect(after.getFeatureById('orders.order.create')).toMatchObject({ lifecycle: 'approved', description: 'v2', created: '2026-11-29T12:00:00Z', updated: '2026-11-29T15:00:00Z' });
+      expect(after.getFeatureById('orders.order.cancel')).toMatchObject({ lifecycle: 'approved', created: '2026-11-29T15:00:00Z', updated: '2026-11-29T15:00:00Z' });
+      expect(fs.readFileSync(path.join(catalog, 'changes/PRJ-EARLY.yml'), 'utf8')).toBe(early);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('catalog.change.review R8: the work package and the size report of an approved change keep the planned lifecycle', async () => {
+    await post('/api/apply-plan', { change: 'PRJ-WP', changes: [newFeature('orders.order.cancel')] });
+    await approve('PRJ-WP');
+    const model = (await getStorage()).modelSnapshot();
+    const pkg = buildWorkPackage(project, model, { change: 'PRJ-WP' });
+    expect(pkg.entries[0]).toMatchObject({ id: 'orders.order.cancel', lifecycle: 'draft' });
+    // the same size as for the stored proposals
+    expect(changeSize(project, model, 'PRJ-WP').verdict).toBe('go');
+  });
+
+  it('validation.change.check A4 (R6): a gap of a new draft feature shows on its change before the approval, in advisory and strict mode', async () => {
+    const gap = (list: string[]) => list.filter((c) => c.endsWith('requirement_not_covered'));
+    const plan = [newFeature('orders.order.cancel')];
+    for (const mode of ['advisory', 'strict']) {
+      if (mode === 'strict') await strict();
+      const id = `PRJ-A4-${mode}`;
+      // another feature per mode: one entry in two live changes is a conflict
+      expect((await post('/api/apply-plan', { change: id, changes: [newFeature(`orders.order.${mode}`)] })).status).toBe(200);
+      // a draft change: a warning, in strict mode too
+      expect(gap(await issuesOf(id))).toEqual(['warning:requirement_not_covered']);
+      await approve(id);
+      expect(gap(await issuesOf(id))).toEqual([mode === 'strict' ? 'error:requirement_not_covered' : 'warning:requirement_not_covered']);
+    }
+    // strict: the approved change is refused, nothing is written
+    const before = await treeOf();
+    const refused = await post('/api/implement-change', { id: 'PRJ-A4-strict' });
+    expect(refused.status).toBe(400);
+    expect(JSON.stringify(refused.body)).toContain('requirement_not_covered');
+    expect(await treeOf()).toEqual(before);
+    expect((await getStorage()).getChangeById('PRJ-A4-strict')).toMatchObject({ lifecycle: 'approved' });
+    // apply_plan still writes the incomplete feature into a draft change, and a plan that adds it later too
+    expect((await post('/api/apply-plan', { change: 'PRJ-A4-draft', changes: plan.map((p) => ({ ...p, data: { ...p.data, id: 'orders.order.refund', action: 'refund' } })) })).status).toBe(200);
+    expect(gap(await issuesOf('PRJ-A4-draft'))).toEqual(['warning:requirement_not_covered']);
+    // validate_plan with a change sees the planned lifecycle (a draft): no error
+    const checked = await post('/api/validate-plan', { change: 'PRJ-A4-draft', changes: plan.map((p) => ({ ...p, data: { ...p.data, id: 'orders.order.refund', action: 'refund' } })) });
+    expect(checked.body.ok).toBe(true);
+  });
+
+  it('validation.change.check A5 (R6): a call of a feature of the same change or of another approved change is no uses_draft; of a draft change it is', async () => {
+    const calls = (id: string, target: string) => newFeature(id, { calls: [target], acceptance: [{ id: 'A1', covers: ['R1'], text: 't', verify: 'x' }] });
+    const covered = (id: string) => newFeature(id, { acceptance: [{ id: 'A1', covers: ['R1'], text: 't', verify: 'x' }] });
+    const uses = (list: string[]) => list.filter((c) => c.endsWith('uses_draft'));
+    // the same change
+    await post('/api/apply-plan', { change: 'PRJ-S', changes: [calls('orders.order.cancel', 'orders.order.refund'), covered('orders.order.refund')] });
+    // another approved change, and a draft change
+    await post('/api/apply-plan', { change: 'PRJ-OA', changes: [covered('orders.order.pay')] });
+    await post('/api/apply-plan', { change: 'PRJ-OD', changes: [covered('orders.order.ship')] });
+    await post('/api/apply-plan', { change: 'PRJ-C1', changes: [calls('orders.order.call1', 'orders.order.pay')] });
+    await post('/api/apply-plan', { change: 'PRJ-C2', changes: [calls('orders.order.call2', 'orders.order.ship')] });
+    for (const id of ['PRJ-S', 'PRJ-OA', 'PRJ-C1', 'PRJ-C2']) await approve(id);
+    expect(uses(await issuesOf('PRJ-S'))).toEqual([]);
+    expect(uses(await issuesOf('PRJ-C1'))).toEqual([]);
+    expect(uses(await issuesOf('PRJ-C2'))).toEqual([expect.stringMatching(/uses_draft$/)]);
+    // the checks of a plan stay as they are: the entries of a draft change are drafts there
+    expect((await getStorage()).getChangeById('PRJ-S')?.entries.map((e) => e.data?.lifecycle)).toEqual(['draft', 'draft']);
+    // the planned model of work packages, sizes and documents has the planned values; only the check asks for the resulting ones
+    const model = (await getStorage()).modelSnapshot();
+    const life = (m: ReturnType<typeof plannedModel>, id: string) => m.features.find((f) => f.data.id === id)?.data.lifecycle;
+    expect([life(plannedModel(model), 'orders.order.cancel'), life(plannedModel(model), 'orders.order.ship')]).toEqual(['draft', 'draft']);
+    expect([life(plannedModel(model, { implemented: true }), 'orders.order.cancel'), life(plannedModel(model, { implemented: true }), 'orders.order.ship')]).toEqual(['approved', 'draft']);
+    // the one rule of the core and of the page
+    expect(changeWhenImplemented((await getStorage()).getChangeById('PRJ-S')!).entries.map((e) => e.data?.lifecycle)).toEqual(['approved', 'approved']);
   });
 });

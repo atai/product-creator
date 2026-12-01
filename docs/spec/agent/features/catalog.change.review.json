@@ -81,6 +81,11 @@
         "id": "R7",
         "text": "The change page shows the full old and new value of everything that changes, including nested properties and order. A long value can be folded, but it says how much is hidden and opens in place; nothing is cut",
         "priority": "must"
+      },
+      {
+        "id": "R8",
+        "text": "The page of a draft or approved change shows the lifecycle that an entry gets when the change is implemented: approved for an entry proposed as draft, with a note that approving the change also approves the entry. Other lifecycles are shown as proposed and without the note. Work packages and the stored proposals are not changed for this",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -132,6 +137,14 @@
         ],
         "text": "A 5000-character description, a nested stage and reordered steps are complete on the page of their change",
         "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs change-diff"
+      },
+      {
+        "id": "A7",
+        "covers": [
+          "R8"
+        ],
+        "text": "On the page of a change, a new entry proposed as draft shows approved with the note, in en, ru and de, and no draft as its lifecycle; an implemented entry that stays implemented has no note",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs change-diff"
       }
     ],
     "code_refs": [
@@ -153,7 +166,7 @@
       "PRODUCTCREATOR-38"
     ],
     "created": "2026-11-30T05:37:23Z",
-    "updated": "2026-11-30T14:41:42Z"
+    "updated": "2026-12-01T06:04:51Z"
   },
   "goals": [
     {

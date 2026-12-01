@@ -9,7 +9,7 @@ import { parseChangeTarget, planIntoChange, writeEntries } from '../../../change
  *
  * The plan is checked as a whole (same check as /api/validate-plan), so entries that reference each other can be
  * written together in any order. Nothing is written when the plan adds errors (400 with the issues). If a write
- * fails, the changes already made are rolled back. `component` (app id) is required for new entries.
+ * fails, the files of this write are put back (a file someone changed since is left and named). `component` (app id) is required for new entries.
  * With `change` (an id, or { id, name?, description?, tickets? }) the plan is written into that change
  * (changes/<id>.yml, created as a draft) and the entries are not touched.
  */

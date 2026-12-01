@@ -72,6 +72,8 @@ export const de: Record<MessageKey, string> = {
   "changes.kind.feature": "Feature",
   "changes.kind.stream": "Stream",
   "changes.kind.workflow": "Workflow",
+  "changes.lifecycleAfter": "Status nach der Umsetzung der Änderung:",
+  "changes.lifecycleApproves": "Als Entwurf vorgeschlagen. Mit der Freigabe der Änderung wird auch dieser Eintrag freigegeben.",
   "changes.lifecycle.approved": "freigegeben",
   "changes.lifecycle.draft": "Entwurf",
   "changes.lifecycle.implemented": "umgesetzt",

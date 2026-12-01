@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { describe, entryDiff, itemText, type EntryDiff } from '@pc/core/change/diff';
+import { approvedByImplementing, entryWhenImplemented } from '@pc/core/change/resulting';
 import { t, type MessageKey } from '@/i18n';
 import ValidationIssues, { entryHref, type Issue } from '@/components/ValidationIssues';
 import FormHelpHint from '@/components/FormHelpHint';
@@ -250,6 +251,10 @@ export default function ChangePage() {
         <section className="mt-6 space-y-4">
           {c.entries.map((e) => {
             const name = String(e.data?.name ?? e.current?.name ?? e.id);
+            // catalog.change.review R8: a draft or approved change shows the entry as it is after implementing (no Node code: the rule is shared with the core)
+            const waiting = c.lifecycle === 'draft' || c.lifecycle === 'approved';
+            const becomesApproved = waiting && approvedByImplementing(e);
+            const shown = waiting ? entryWhenImplemented(e).data : e.data;
             const state = e.op === 'delete' ? t('changes.stateRemoved') : !e.current ? t('changes.stateNew') : t('changes.stateChanged');
             return (
               <article key={`${e.kind}|${e.id}`} className="bg-surface rounded shadow p-4">
@@ -269,7 +274,15 @@ export default function ChangePage() {
                   {e.op === 'delete' ? null : c.lifecycle === 'implemented' ? (
                     <p className="text-sm text-meta">{t('changes.implementedEntry')}</p>
                   ) : (
-                    <DiffList diff={entryDiff(e.current, e.data)} />
+                    <>
+                      {becomesApproved && (
+                        <p className="mb-2 text-sm text-fg" data-testid="lifecycle-after" data-lifecycle={String(shown?.lifecycle)}>
+                          <span className="text-fg-2">{t('changes.lifecycleAfter')}</span> <b>{t(`changes.lifecycle.${String(shown?.lifecycle)}` as MessageKey)}</b>
+                          <span className="block text-fg-2">{t('changes.lifecycleApproves')}</span>
+                        </p>
+                      )}
+                      <DiffList diff={entryDiff(e.current, shown)} />
+                    </>
                   )}
                 </div>
               </article>

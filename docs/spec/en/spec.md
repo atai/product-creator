@@ -11,8 +11,7 @@ The model has no validation problems.
 3. Data
 4. Workflows
 5. Streams
-6. Changes
-7. Problems
+6. Problems
 
 ## 1. Product
 
@@ -304,9 +303,7 @@ Signed releases update automatically; a check can be started from the menu.
 
 #### Implement a change (`catalog.change.apply`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
-
-*Pending change: [PRODUCTCREATOR-19-approve](#productcreator-19-approve-entries-of-an-approved-change-become-approved-when-it-is-implemented)*
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-01 06:04 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
 
 When the work of a change is done, implementing it writes the proposed versions into the entries (or removes them) and marks the change implemented.
 
@@ -316,15 +313,23 @@ When the work of a change is done, implementing it writes the proposed versions 
 
 **Requirements**
 
-- **R1** Implementing an approved change writes every proposed entry (upsert) or removes it (delete) in one step; nothing is written when one of them would fail
+- **R1** Implementing an approved change writes every proposed entry (upsert; its lifecycle by R5) or removes it (delete) in one step; nothing is written when one of them would fail
 - **R2** A stale or conflicting change cannot be implemented; the refusal names the entries
 - **R3** After it the change is implemented, keeps its entries as the record of what changed, and is not checked or applied again
 - **R4** A draft change cannot be implemented; approving is a lifecycle change of the change itself
+- **R5** An entry proposed as draft, new or existing, is written as approved: the owner approved it with the change. Every other lifecycle is written as proposed. Implementing never sets implemented. The change keeps the entries as they were written, and the answer lists the entries set to approved this way. Changes implemented earlier are not touched
+- **R6** After a failed write only the files that this write created, changed or removed are put back, byte for byte with their dates; the store matches the files. All other files stay as they are, also when someone edits, adds or removes one meanwhile. A file of this write that someone else changed meanwhile is neither overwritten nor deleted. If a file is not put back, the answer names it, says why, and does not say that everything was rolled back. A plan written directly (apply_plan) is rolled back in the same way
 
 **Acceptance criteria**
 
-- **A1** (covers R1, R3): Implementing a change writes the feature files as proposed and sets the change to implemented
+- **A1** (covers R1, R3): Implementing a change writes the feature files as proposed, apart from the lifecycle of R5, and sets the change to implemented
 - **A2** (covers R2, R4): A stale change and a draft change are refused with the reason; no file changes
+- **A3** (covers R5): A change with a feature, business object, workflow and stream proposed as draft, existing entries proposed as draft, approved, implemented and deprecated, and a removal: only the drafts become approved, the rest is as proposed; the answer lists exactly those entries, and the change keeps the written versions. A refused implementation changes nothing; after a failed one the entries of the change and the change itself are as before (R6)
+- **A4** (covers R6): Failures at every step (before a file is written, after it, while the change is saved) for a changed, new, removed and moved entry: files with dates and the store are as before, also for a hand-written file. A person who meanwhile edits, adds and removes other files keeps all of it. A file of the write that a person edits after it was written keeps that edit, and the answer names it. The same holds for apply_plan
+
+**Decisions**
+
+- **D1** The lifecycle changes when the change is implemented, not when it is approved — Until then a change can go back to draft and be planned again, and the same plan must keep its approval (2026-11-30)
 
 **Business objects:** `change` (write), `feature` (write), `workflow` (write), `stream` (write), `business_object` (write)
 
@@ -367,9 +372,7 @@ A change holds proposed versions of entries without touching them: an implemente
 
 #### Review and approve a change (`catalog.change.review`)
 
-*implemented* · Component: Desktop app (Electron) · added 2026-11-30 05:37 UTC · changed 2026-11-30 14:41 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
-
-*Pending change: [PRODUCTCREATOR-19-approve](#productcreator-19-approve-entries-of-an-approved-change-become-approved-when-it-is-implemented)*
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 05:37 UTC · changed 2026-12-01 06:04 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
 
 Pages for changes: the list with status and tickets, a change with the per-entry difference to the current state, approve and implement; an entry with a pending change shows it.
 
@@ -386,6 +389,7 @@ Pages for changes: the list with status and tickets, a change with the per-entry
 - **R5** A dropped change can be taken back to work: Back to work sets it to draft, so it can be planned into and needs approval again
 - **R6** A draft feature, business object, workflow or stream is approved from its page (objects: from their row) with Approve, and an approved one is set back to draft, without opening the form; the save checks apply, unsaved edits of the form are not dropped silently
 - **R7** The change page shows the full old and new value of everything that changes, including nested properties and order. A long value can be folded, but it says how much is hidden and opens in place; nothing is cut
+- **R8** The page of a draft or approved change shows the lifecycle that an entry gets when the change is implemented: approved for an entry proposed as draft, with a note that approving the change also approves the entry. Other lifecycles are shown as proposed and without the note. Work packages and the stored proposals are not changed for this
 
 **Acceptance criteria**
 
@@ -395,6 +399,7 @@ Pages for changes: the list with status and tickets, a change with the per-entry
 - **A4** (covers R5): A dropped change is set back to draft and a plan can be written into it again; the page of a dropped change shows Back to work
 - **A5** (covers R6): /api/entry-lifecycle approves a draft feature and sets it back to draft; implemented and unknown entries are refused; the feature page shows Approve for a draft
 - **A6** (covers R7): A 5000-character description, a nested stage and reordered steps are complete on the page of their change
+- **A7** (covers R8): On the page of a change, a new entry proposed as draft shows approved with the note, in en, ru and de, and no draft as its lifecycle; an implemented entry that stays implemented has no note
 
 **Business objects:** `change` (write), `feature` (read), `workflow` (read), `stream` (read), `business_object` (read)
 
@@ -931,9 +936,7 @@ apply_plan, create_catalog_entry, update_catalog_entry, update_project; writes a
 
 #### Work with changes through MCP (`mcp.change.manage`)
 
-*implemented* · Component: MCP server package · added 2026-11-30 05:38 UTC · changed 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
-
-*Pending change: [PRODUCTCREATOR-19-approve](#productcreator-19-approve-entries-of-an-approved-change-become-approved-when-it-is-implemented)*
+*implemented* · Component: MCP server package · added 2026-11-30 05:38 UTC · changed 2026-12-01 06:04 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
 
 Agents plan into a change, read changes and implement them through MCP, with the same checks as the app.
 
@@ -949,6 +952,7 @@ Agents plan into a change, read changes and implement them through MCP, with the
 - **R4** list_catalog and get_catalog_entry mark entries that have pending changes *(should)*
 - **R5** set_change_lifecycle (write scope) approves a change, sets it back to draft or drops it; an agent approves only what the product owner agreed
 - **R6** apply_plan into an approved change says when the change was set back to draft and needs a new approval of the product owner
+- **R7** implement_change returns the entries it set to approved. Its description, the skill and the guides say: an entry proposed as draft becomes approved; after that the planner sets only the verified entries to implemented, and the others stay approved
 
 **Acceptance criteria**
 
@@ -956,6 +960,7 @@ Agents plan into a change, read changes and implement them through MCP, with the
 - **A2** (covers R2, R4): get_change returns both versions; get_catalog_entry of a changed feature names the change
 - **A3** (covers R3, R5): implement_change of a draft change is refused; of an approved one writes the entries
 - **A4** (covers R6): The answer of apply_plan into an approved change has lifecycle draft and the note that approval is needed again
+- **A5** (covers R7): The answer of implement_change lists the entries set to approved, and only them; the description of the tool and step 8 of the writable skill have the rule, and nothing says any more that implementing does not change the lifecycle; the read-only skill has no such step
 
 **Business objects:** `change` (write), `feature` (read), `workflow` (read), `stream` (read), `business_object` (read)
 
@@ -1883,9 +1888,7 @@ Schema sync creates and updates business objects from a Prisma schema.
 
 #### Check changes (`validation.change.check`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44)
-
-*Pending change: [PRODUCTCREATOR-19-approve](#productcreator-19-approve-entries-of-an-approved-change-become-approved-when-it-is-implemented)*
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-01 06:04 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
 
 Checks of changes: the planned model must be as valid as the current one, a proposal must still fit the entry it changes, and two changes must not propose different versions of one entry.
 
@@ -1900,12 +1903,15 @@ Checks of changes: the planned model must be as valid as the current one, a prop
 - **R3** change_conflict: two draft or approved changes propose the same entry
 - **R4** change_unknown_entry: an upsert with a base or a delete names an entry that does not exist
 - **R5** Severity follows the lifecycle of the change, like entries: a draft change gets at most warnings
+- **R6** The check of a change sees its entries with the lifecycle they get when it is implemented (catalog.change.apply R5), and so those of other approved changes; entries of other draft changes stay as proposed. So a gap of a new entry shows before the approval and not first when the change is implemented. The checks of a plan written into a change (validate_plan, apply_plan) stay as they are: incomplete drafts can be planned step by step, also in strict mode
 
 **Acceptance criteria**
 
 - **A1** (covers R1, R5): A draft change that adds a call to a missing feature gets unknown_feature on the change as a warning; approved, as an error
 - **A2** (covers R2): Editing a feature after a change proposed it reports change_stale
 - **A3** (covers R3, R4): Two changes of one feature report change_conflict; a delete of a missing entry reports change_unknown_entry
+- **A4** (covers R6): A new draft feature without acceptance gives requirement_not_covered on its change: a warning while the change is a draft, also in strict mode; in an approved change a warning in advisory mode and an error in strict mode. In strict mode that approved change is refused at implementing and nothing is written, but apply_plan still writes the incomplete feature into a draft change
+- **A5** (covers R6): A new feature that calls another new feature of the same change or of another approved change gives no uses_draft; when that feature is in a draft change, it gives uses_draft
 
 **Business objects:** `change` (read), `feature` (read), `workflow` (read), `stream` (read), `business_object` (read)
 
@@ -3112,59 +3118,6 @@ flowchart TB
   n10 -.- n14
 ```
 
-## 6. Changes
-
-*Planned changes of entries that exist or are new: the entries above show the current state until a change is implemented.*
-
-### PRODUCTCREATOR-19-approve: Entries of an approved change become approved when it is implemented
-
-*draft* · Component: Core package · added 2026-11-30 18:20 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
-
-An entry proposed as draft stayed a draft after its approved change was implemented, so its agreed plan was open to direct edits. Update the guides. Goal: G4.
-
-**Feature Implement a change** (`catalog.change.apply`) — changed
-
-- Added: `requirements` **R5** An entry proposed as draft, new or existing, is written as approved: the owner approved it with the change. Every other lifecycle is written as proposed. Implementing never sets implemented. The change keeps the entries as they were written, and the answer lists the entries set to approved this way. Changes implemented earlier are not touched
-  priority: must
-- Added: `acceptance` **A3** A change with a feature, business object, workflow and stream proposed as draft, existing entries proposed as draft, approved, implemented and deprecated, and a removal: only the drafts become approved, the rest is as proposed; the answer lists exactly those entries, and the change keeps the written versions. A refused or failed implementation leaves every entry and the change as they were
-  covers: R5
-- Added: `tickets` **PRODUCTCREATOR-19** PRODUCTCREATOR-19
-- Added: `decisions` **D1** The lifecycle changes when the change is implemented, not when it is approved
-  reason: Until then a change can go back to draft and be planned again, and the same plan must keep its approval
-  date: 2026-11-30
-  status: accepted
-- Changed: `requirements` **R1**: Implementing an approved change writes every proposed entry (upsert) or removes it (delete) in one step; nothing is written when one of them would fail
-  priority: must → Implementing an approved change writes every proposed entry (upsert; its lifecycle by R5) or removes it (delete) in one step; nothing is written when one of them would fail
-  priority: must
-- Changed: `acceptance` **A1**: Implementing a change writes the feature files as proposed and sets the change to implemented
-  covers: R1, R3 → Implementing a change writes the feature files as proposed, apart from the lifecycle of R5, and sets the change to implemented
-  covers: R1, R3
-
-**Feature Check changes** (`validation.change.check`) — changed
-
-- Added: `requirements` **R6** The check of a change sees its entries with the lifecycle they get when it is implemented (catalog.change.apply R5), and so those of other approved changes; entries of other draft changes stay as proposed. So a gap of a new entry shows before the approval and not first when the change is implemented. The checks of a plan written into a change (validate_plan, apply_plan) stay as they are: incomplete drafts can be planned step by step, also in strict mode
-  priority: must
-- Added: `acceptance` **A4** A new draft feature without acceptance gives requirement_not_covered on its change: a warning while the change is a draft, also in strict mode; in an approved change a warning in advisory mode and an error in strict mode. In strict mode that approved change is refused at implementing and nothing is written, but apply_plan still writes the incomplete feature into a draft change
-  covers: R6
-- Added: `acceptance` **A5** A new feature that calls another new feature of the same change or of another approved change gives no uses_draft; when that feature is in a draft change, it gives uses_draft
-  covers: R6
-- Added: `tickets` **PRODUCTCREATOR-19** PRODUCTCREATOR-19
-
-**Feature Review and approve a change** (`catalog.change.review`) — changed
-
-- Added: `requirements` **R8** The page of a draft or approved change shows the lifecycle that an entry gets when the change is implemented: approved for an entry proposed as draft, with a note that approving the change also approves the entry. Other lifecycles are shown as proposed and without the note. Work packages and the stored proposals are not changed for this
-  priority: must
-- Added: `acceptance` **A7** On the page of a change, a new entry proposed as draft shows approved with the note, in en, ru and de, and no draft as its lifecycle; an implemented entry that stays implemented has no note
-  covers: R8
-
-**Feature Work with changes through MCP** (`mcp.change.manage`) — changed
-
-- Added: `requirements` **R7** implement_change returns the entries it set to approved. Its description, the skill and the guides say: an entry proposed as draft becomes approved; after that the planner sets only the verified entries to implemented, and the others stay approved
-  priority: must
-- Added: `acceptance` **A5** The answer of implement_change lists the entries set to approved, and only them; the description of the tool and step 8 of the writable skill have the rule, and nothing says any more that implementing does not change the lifecycle; the read-only skill has no such step
-  covers: R7
-- Added: `tickets` **PRODUCTCREATOR-19** PRODUCTCREATOR-19
-
-## 7. Problems
+## 6. Problems
 
 The model has no validation problems.

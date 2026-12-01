@@ -144,7 +144,29 @@ HTTP handlers
    * - ``GET /api/changes?app=`` / ``GET /api/change?id=``
      - planned changes (``src/change``): list / one change with current and proposed versions and issues
    * - ``POST /api/change-lifecycle`` / ``POST /api/implement-change``
-     - approve, back to draft or drop a change / write an approved change into its entries
+     - approve, back to draft or drop a change / write an approved change into its entries; the lifecycle an
+       entry gets is one pure rule (``src/change/resulting.ts``, no Node modules, also used by the page of a
+       change): ``draft`` becomes ``approved``, anything else stays. ``implementChange`` writes it and the
+       change keeps what was written; the check of a change (``changeIssues``) asks ``plannedModel`` for
+       ``implemented: true`` (approved changes as they will be written, drafts as proposed); work packages,
+       sizes, documents and ``validate_plan`` / ``apply_plan`` use the planned values.
+       ``writeEntries`` (``implement_change`` and a direct ``apply_plan``) runs its writes under a
+       ``WriteJournal`` (``src/repository/journal.ts``): the file adapter notes every file just before it writes or
+       removes it (the bytes it had, and the bytes it is about to leave) and every folder it creates. Only the
+       calls of this write are noted (an ``AsyncLocalStorage``), so a save of a person in the app meanwhile is
+       not. After a failure ``FunctionStorage.rollBack()`` puts a file back (its old bytes, or removes it when
+       it was new) only while it still holds exactly what the write left or what it had before; any other content
+       is a change of someone else or a partly written file, and is neither overwritten nor deleted. Such a file,
+       and a file that could not be put back, is named with the reason in ``notPutBack`` and the answer does not
+       say "rolled back". Folders the write created are removed when empty (``rmdir``, never with a file in them).
+       The store is then read again from every file of the write, whatever it holds now (a file that cannot be
+       parsed is not in the store). The file is compared first: nothing is staged or created for a file that
+       needs nothing or must be left alone (also not a folder a person removed); only then are the old bytes
+       staged in a temporary file, the file is read once more, and it is renamed, but a person can still write
+       between that read and the rename. A file that a person made read-only is left and named. To keep the
+       files whole, ``saveYamlFile`` writes a temporary file (``<file>.<id>.tmp``, ignored by the watcher) and
+       renames it over the file, for every kind of file it saves; a file that cannot be written is refused as
+       before (a rename alone would get around the permission)
    * - ``GET /api/impact?kind=&id=`` / ``GET /api/duplicates?kind=&name=&id=``
      - impact of a change / similar entries
    * - ``GET|POST /api/projects``, ``/api/projects/[id]``, ``GET|POST /api/apps``, ``/api/apps/[id]``

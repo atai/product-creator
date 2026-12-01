@@ -183,6 +183,15 @@ usually the ticket key.
 * **Implement** (when the code is done): the proposed versions are written into the entries at once (or
   nothing is written), and the change becomes ``implemented`` and stays as the record of what changed. A
   draft, stale or conflicting change is refused.
+* **What the entries become.** An entry proposed as ``draft`` is written as ``approved``: you approved it with
+  the change, so its plan is no longer open to direct edits. Every other lifecycle is written as proposed, and
+  implementing never sets ``implemented``: that is done when the code is built and verified. The change keeps
+  the entries as they were written, and an earlier implemented change is not touched. The page of a draft or
+  approved change shows this: such an entry shows ``approved`` with a note that approving the change also
+  approves it, and the stored proposal stays a draft until then. The checks of a change (problems on the
+  change, a strict mode that refuses to implement it) see the entries as they will be after implementing, so a
+  gap of a new draft entry (for example a requirement without acceptance criterion) shows before you approve;
+  on a draft change it is only a warning.
 
 .. _feature-spec:
 

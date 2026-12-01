@@ -21,7 +21,9 @@ describe('skill (PRODUCTCREATOR-61, mcp.skill.serve)', () => {
     // what implement_change does, documentation
     expect(text).toMatch(/Settle verify commands while planning/);
     expect(text).toMatch(/approved directly \(no change\): one `get_work_package` per feature/);
-    expect(text).toMatch(/it does not change their lifecycle/);
+    expect(text).toMatch(/An entry proposed as draft is written as approved/);
+    expect(text).toMatch(/It never sets\s+`implemented`/);
+    expect(text).not.toMatch(/it does not change their lifecycle/);
     expect(text).toMatch(/`patch: \{ lifecycle: implemented \}`/);
     expect(text).toMatch(/Update the documentation/);
   });
@@ -34,6 +36,7 @@ describe('skill (PRODUCTCREATOR-61, mcp.skill.serve)', () => {
     expect(read).toContain('This session is read-only');
     expect(read).toContain('Settings → MCP → scope');
     expect(read).not.toContain('`implement_change` writes');
+    expect(read).not.toMatch(/written as approved/);
   });
 
   it('the file form has frontmatter and a generated note; the summary points to the prompt and the resource', () => {

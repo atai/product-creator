@@ -17,7 +17,9 @@
  * - change-diff: the page of a change shows a 5000-character description (folded with the hidden count, then open
  *   in place, complete), a nested stage and reordered steps in full (catalog.change.review A6, PRODUCTCREATOR-19);
  *   an added item of a plain list (a ticket) is shown once, not twice (catalog.change.review R7);
- *   PC_SMOKE_SHOT_DIR=<folder> keeps the screenshots of the folded and of the open page
+ *   a new entry proposed as draft shows approved with the note that approving the change approves it, an implemented
+ *   entry has no note, in en, ru and de (catalog.change.review A7);
+ *   PC_SMOKE_SHOT_DIR=<folder> keeps the screenshots of the folded and of the open page and of the note
  * - limits: the change page shows the report of the sizes next to Approve, with warn and with no-go (also in ru and
  *   de); the project form saves a limit, refuses a value that cannot be saved, shows invalid values with what is
  *   wrong in each case (unknown limit name, not a whole number, ...) in en and ru, and a person corrects them there;
@@ -311,12 +313,16 @@ try {
     const feature = read('docs/product/core/features/spec/work_package.build.yml');
     const workflow = read('docs/product/core/workflows/spec.release.yml');
     const stream = read('docs/product/core/streams/catalog.change_lifecycle.yml');
+    const kept = read('docs/product/core/features/spec/change.render.yml');
     const steps = [...workflow.steps].reverse();
     const stages = stream.stages.map((st, i) => (i === 0 ? { ...st, name: 'Planned (nested)', exit_events: [...st.exit_events, 'smoke.nested.event'], performed_by: ['ai_agent', 'product_owner'] } : st));
     const entries = [
       { kind: 'feature', id: feature.id, op: 'upsert', data: { ...feature, tickets: [...(feature.tickets ?? []), 'SMOKE-TICKET-7'], description: LONG, acceptance: feature.acceptance.map((a, i) => (i === 0 ? { ...a, verify: 'pnpm SMOKE-VERIFY-CHANGED' } : a)) } },
       { kind: 'workflow', id: workflow.workflow, op: 'upsert', data: { ...workflow, steps } },
       { kind: 'stream', id: stream.stream, op: 'upsert', data: { ...stream, stages } },
+      // catalog.change.review R8: a new entry proposed as draft shows approved, with the note; an implemented one stays implemented, without it
+      { kind: 'feature', id: 'smoke.new.entry', op: 'upsert', component: 'core', data: { id: 'smoke.new.entry', name: 'Smoke new entry', bounded_context: 'smoke', entity: 'new', action: 'entry', owner: 'team', lifecycle: 'draft', description: 'A new entry proposed as draft' } },
+      { kind: 'feature', id: kept.id, op: 'upsert', data: { ...kept, description: 'An implemented entry that stays implemented' } },
     ];
     writeFileSync(join(project, 'docs/product/core/changes/SMOKE-DIFF.yml'), yaml.dump({ change: 'SMOKE-DIFF', name: 'Long and nested', lifecycle: 'draft', entries }));
     const shots = process.env.PC_SMOKE_SHOT_DIR || work;
@@ -369,6 +375,55 @@ try {
     expect('an open value can be folded again', [o.closeButton[0], o.foldedAgain >= 1], ['Fold', true]);
     expect('no sideways scroll when open', o.overflowX, false);
     console.log(`screenshots: ${join(shots, 'change-diff-folded.png')}, ${join(shots, 'change-diff-open.png')}`);
+
+    // catalog.change.review A7: the new draft entry shows approved with the note, in en, ru and de; the implemented one has no note
+    const WORDS = {
+      en: { approved: 'approved', note: 'Approving the change also approves this entry', draftRow: /lifecycle\s+draft/ },
+      ru: { approved: 'согласовано', note: 'Согласование изменения согласует и её', draftRow: /lifecycle\s+(черновик|draft)/ },
+      de: { approved: 'freigegeben', note: 'Mit der Freigabe der Änderung wird auch dieser Eintrag freigegeben', draftRow: /lifecycle\s+(Entwurf|draft)/ },
+    };
+    const lifecycleShot = (language) => join(shots, `change-lifecycle-${language}.png`);
+    for (const language of ['en', 'ru', 'de']) {
+      uiLanguage(language);
+      const word = WORDS[language];
+      const page = run(`change-lifecycle-${language}`, {
+        PC_SMOKE_ROUTE: '/changes/SMOKE-DIFF',
+        PC_SMOKE_SCREENSHOT: lifecycleShot(language),
+        PC_SMOKE_EVAL: script(`await sleep(2000);
+          const articles = $$('article');
+          const part = (id) => articles.find((a) => a.querySelector('h3 code')?.textContent === id);
+          const fresh = part('smoke.new.entry');
+          const stays = part(${JSON.stringify(kept.id)});
+          const notes = $$('[data-testid=lifecycle-after]');
+          const freshNote = fresh?.querySelector('[data-testid=lifecycle-after]');
+          fresh?.scrollIntoView({ block: 'center', behavior: 'instant' }); await sleep(400);
+          const box = freshNote?.getBoundingClientRect();
+          return {
+            freshNote: freshNote?.innerText ?? null,
+            freshLifecycle: freshNote?.dataset.lifecycle ?? null,
+            freshText: fresh?.innerText ?? '',
+            staysNote: stays?.querySelector('[data-testid=lifecycle-after]')?.innerText ?? null,
+            staysText: stays?.innerText ?? '',
+            notes: notes.length,
+            raw: /changes\\./.test(document.body.innerText),
+            cut: box ? box.right > innerWidth || freshNote.scrollWidth > freshNote.clientWidth + 1 : null,
+            overflowX: document.documentElement.scrollWidth > innerWidth + 1,
+          };`),
+      });
+      const x = page.eval;
+      expect(`${language}: the new draft entry shows approved with the note, once`, [x.freshLifecycle, x.freshNote?.includes(word.approved), x.freshNote?.includes(word.note), x.notes], ['approved', true, true, 1]);
+      expect(`${language}: no draft as its lifecycle, approved instead`, [word.draftRow.test(x.freshText), /lifecycle\s+approved/.test(x.freshText)], [false, true]);
+      expect(`${language}: the implemented entry that stays implemented has no note`, [x.staysNote, /lifecycle\s+(draft|approved)/.test(x.staysText)], [null, false]);
+      expect(`${language}: no raw keys, no cut note, no sideways scroll`, [x.raw, x.cut, x.overflowX], [false, false, false]);
+    }
+    uiLanguage('en');
+    // an implemented or a dropped change shows its proposals as they are, without the note
+    for (const [id, state] of [['SMOKE-DONE', 'implemented'], ['SMOKE-DROP', 'dropped']]) {
+      writeFileSync(join(project, `docs/product/core/changes/${id}.yml`), yaml.dump({ change: id, name: `Closed ${state}`, lifecycle: state === 'dropped' ? 'removed' : state, entries: [entries[3]] }));
+      const closed = run(`change-${state}`, { PC_SMOKE_ROUTE: `/changes/${id}`, PC_SMOKE_EVAL: script(`await sleep(2000); return { notes: $$('[data-testid=lifecycle-after]').length, page: document.body.innerText.includes('smoke.new.entry') };`) });
+      expect(`the ${state} change has no note`, [closed.eval.notes, closed.eval.page], [0, true]);
+    }
+    console.log(`screenshots: ${['en', 'ru', 'de'].map(lifecycleShot).join(', ')}`);
   }
 
   if (check === 'limits') {

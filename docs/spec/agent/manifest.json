@@ -295,7 +295,7 @@
     "objects": 44,
     "workflows": 3,
     "streams": 2,
-    "changes": 1
+    "changes": 0
   },
   "limits": {
     "chunk": {
@@ -370,7 +370,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.change.apply.json",
-      "bytes": 6416,
+      "bytes": 8723,
       "issues": 0
     },
     {
@@ -390,7 +390,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.change.review.json",
-      "bytes": 8158,
+      "bytes": 8852,
       "issues": 0
     },
     {
@@ -600,7 +600,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.change.manage.json",
-      "bytes": 6658,
+      "bytes": 7352,
       "issues": 0
     },
     {
@@ -890,7 +890,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.change.check.json",
-      "bytes": 6565,
+      "bytes": 7805,
       "issues": 0
     },
     {
@@ -1451,16 +1451,6 @@
       "component": "core",
       "file": "streams/catalog.change_lifecycle.json",
       "bytes": 3403,
-      "issues": 0
-    },
-    {
-      "kind": "change",
-      "id": "PRODUCTCREATOR-19-approve",
-      "name": "Entries of an approved change become approved when it is implemented",
-      "lifecycle": "draft",
-      "component": "core",
-      "file": "changes/PRODUCTCREATOR-19-approve.json",
-      "bytes": 14577,
       "issues": 0
     },
     {

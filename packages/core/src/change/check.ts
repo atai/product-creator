@@ -8,12 +8,14 @@
  * - change_conflict: two live changes propose the same entry;
  * - what the change brings to the planned model: the model and design checks of the planned model that the
  *   change adds, reported on the change with the entry and field.
- * A draft change gets at most warnings (like a draft entry); an implemented or removed one is not checked.
+ * The change is checked as it will be after implementing (catalog.change.apply R5): an entry proposed as draft counts
+ * as approved. A draft change gets at most warnings (like a draft entry); an implemented or removed one is not checked.
  */
 import type { Change } from '../types';
 import { validateChange } from '../validation/schemas';
 import { planIssues } from '../validation/plan';
 import type { CatalogModel, ModelEntry, ValidationIssue } from '../validation/model';
+import { changeWhenImplemented } from './resulting';
 import { currentEntry, currentModel, entryFingerprint, isLive, planChangesOf, plannedModel } from './model';
 
 export const CHANGE_CODES = ['change_stale', 'change_conflict', 'change_unknown_entry'] as const;
@@ -46,9 +48,10 @@ export function changeIssues(model: CatalogModel): ValidationIssue[] {
       }
     });
 
-    // what this change brings: the planned model with the other changes, then this one
-    const base = plannedModel(model, { except: c.change });
-    for (const issue of planIssues(base, planChangesOf(c)).introduced) {
+    // what this change brings, with its entries as they get when it is implemented (validation.change.check R6): the
+    // planned model with the other changes (approved ones as they will be written, drafts as proposed), then this one
+    const base = plannedModel(model, { except: c.change, implemented: true });
+    for (const issue of planIssues(base, planChangesOf(changeWhenImplemented(c))).introduced) {
       const index = c.entries.findIndex((x) => x.kind === issue.kind && x.id === issue.id);
       issues.push({
         ...issue,

@@ -490,7 +490,13 @@ describe('tools (read-write token)', () => {
     const replanned = json(await call('apply_plan', { change: 'PRJ-44', changes: [{ kind: 'feature', data: { ...f, description: 'Ships and tracks an order' } }, { kind: 'feature', data: { ...f, id: 'orders.order.track', action: 'track', name: 'Track', lifecycle: 'draft' }, component: 'svc' }] }));
     expect(replanned).toMatchObject({ lifecycle: 'draft', note: expect.stringContaining('needs a new approval') });
     expect(json(await call('set_change_lifecycle', { id: 'PRJ-44', lifecycle: 'approved' }))).toMatchObject({ lifecycle: 'approved' });
-    expect(json(await call('implement_change', { id: 'PRJ-44' }))).toMatchObject({ lifecycle: 'implemented' });
+    // PRODUCTCREATOR-19: the draft entry is written as approved and listed; the existing one stays as proposed
+    expect(json(await call('implement_change', { id: 'PRJ-44' }))).toMatchObject({ lifecycle: 'implemented', approved: [{ kind: 'feature', id: 'orders.order.track' }] });
+    expect(json(await call('get_catalog_entry', { kind: 'feature', id: 'orders.order.track' }))).toMatchObject({ entry: { lifecycle: 'approved' } });
+    expect(json(await call('get_catalog_entry', { kind: 'feature', id: 'orders.order.ship' }))).toMatchObject({ entry: { lifecycle: f.lifecycle } });
+    const tool = (await client.listTools()).tools.find((t) => t.name === 'implement_change');
+    expect(tool?.description).toMatch(/proposed as draft is written as approved/);
+    expect(tool?.description).toMatch(/never sets implemented/);
     expect(json(await call('get_catalog_entry', { kind: 'feature', id: 'orders.order.ship' }))).toMatchObject({ entry: { description: 'Ships and tracks an order' } });
     expect(json(await call('get_catalog_entry', { kind: 'feature', id: 'orders.order.ship' })).pendingChanges).toBeUndefined();
     await client.close();

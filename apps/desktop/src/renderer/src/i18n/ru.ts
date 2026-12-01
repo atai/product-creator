@@ -72,6 +72,8 @@ export const ru: Record<MessageKey, string> = {
   "changes.kind.feature": "Фича",
   "changes.kind.stream": "Поток",
   "changes.kind.workflow": "Workflow",
+  "changes.lifecycleAfter": "Статус после реализации изменения:",
+  "changes.lifecycleApproves": "Запись предложена как черновик. Согласование изменения согласует и её.",
   "changes.lifecycle.approved": "согласовано",
   "changes.lifecycle.draft": "черновик",
   "changes.lifecycle.implemented": "реализовано",

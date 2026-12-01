@@ -150,7 +150,10 @@ name from ``list_projects``) as an argument.
      - read-write
      - Write several changes at once (same input as ``validate_plan``). The plan is checked as a whole,
        so entries that reference each other are written together in any order; nothing is written if
-       it adds errors, and a failed write is rolled back. Use it instead of many single writes. With
+       it adds errors, and after a failed write the files of that write are put back byte for byte, dates
+       included (``implement_change`` does the same). Files that other people or tools changed meanwhile are
+       never touched; a file of the write that someone changed after it was written is left as it is, and the
+       answer names it and does not say "rolled back". Use it instead of many single writes. With
        ``change`` (an id, or id, name, description, tickets) the plan goes into that change instead of the
        entries — the way to plan new work on approved or implemented entries (see :ref:`changes`). With
        ``change`` the answer has ``size``, the same report as ``validate_plan`` and the stored change; a plan
@@ -164,8 +167,9 @@ name from ``list_projects``) as an argument.
      - Approve a change (only what the product owner agreed), set it back to draft, or drop it
    * - ``implement_change``
      - read-write
-     - Write an approved change into its entries and mark it implemented; a draft, stale or conflicting
-       change is refused
+     - Write an approved change into its entries and mark it implemented; an entry proposed as draft is
+       written as approved and listed in ``approved`` of the answer, nothing is set to ``implemented`` (do it
+       with ``update_catalog_entry`` once the code is verified); a draft, stale or conflicting change is refused
    * - ``capture_screens``
      - read-write
      - Run the screenshot commands of the project (``screenshots``) for the screens features declare, wait

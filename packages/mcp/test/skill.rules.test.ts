@@ -48,7 +48,7 @@ const PLANNER_RULES: Rule[] = [
   R('R12', 'plan', /run the checks that read the catalog \(lint, spec, generated documents\) with the change in it/),
   R('R12', 'plan', /put what you find into the plan, and keep a list of what you could not try/),
   R('R12', 'approval', /the findings of the trial, what you could not\s+try/),
-  R('R13', 'plan', /and again on a\s+second copy where the change is \*\*implemented\*\* \(the proposed versions written into the entries\), not\s+only written/),
+  R('R13', 'plan', /and again on a\s+second copy where the change is \*\*implemented\*\* \(the proposed versions written into the entries, the drafts as\s+approved\), not\s+only written/),
   R('R13', 'plan', /Criteria name boundary examples: a case at the edge where the rule applies, and one where it must \*\*not\*\* apply/),
   R('R13', 'plan', /A new screen: the plan has the user path \(each step a person takes\) and the place of each step in the menu/),
   R('R13', 'approval', /for a new screen, the user path with the place of each step in the menu/),

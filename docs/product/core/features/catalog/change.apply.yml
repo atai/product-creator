@@ -30,7 +30,7 @@ actors:
   - ai_agent
 requirements:
   - id: R1
-    text: Implementing an approved change writes every proposed entry (upsert) or removes it (delete) in one step; nothing is written when one of them would fail
+    text: Implementing an approved change writes every proposed entry (upsert; its lifecycle by R5) or removes it (delete) in one step; nothing is written when one of them would fail
     priority: must
   - id: R2
     text: A stale or conflicting change cannot be implemented; the refusal names the entries
@@ -41,12 +41,18 @@ requirements:
   - id: R4
     text: A draft change cannot be implemented; approving is a lifecycle change of the change itself
     priority: must
+  - id: R5
+    priority: must
+    text: 'An entry proposed as draft, new or existing, is written as approved: the owner approved it with the change. Every other lifecycle is written as proposed. Implementing never sets implemented. The change keeps the entries as they were written, and the answer lists the entries set to approved this way. Changes implemented earlier are not touched'
+  - id: R6
+    priority: must
+    text: After a failed write only the files that this write created, changed or removed are put back, byte for byte with their dates; the store matches the files. All other files stay as they are, also when someone edits, adds or removes one meanwhile. A file of this write that someone else changed meanwhile is neither overwritten nor deleted. If a file is not put back, the answer names it, says why, and does not say that everything was rolled back. A plan written directly (apply_plan) is rolled back in the same way
 acceptance:
   - id: A1
     covers:
       - R1
       - R3
-    text: Implementing a change writes the feature files as proposed and sets the change to implemented
+    text: Implementing a change writes the feature files as proposed, apart from the lifecycle of R5, and sets the change to implemented
     verify: pnpm --filter @pc/core test changes
   - id: A2
     covers:
@@ -54,9 +60,20 @@ acceptance:
       - R4
     text: A stale change and a draft change are refused with the reason; no file changes
     verify: pnpm --filter @pc/core test changes
+  - id: A3
+    covers:
+      - R5
+    text: 'A change with a feature, business object, workflow and stream proposed as draft, existing entries proposed as draft, approved, implemented and deprecated, and a removal: only the drafts become approved, the rest is as proposed; the answer lists exactly those entries, and the change keeps the written versions. A refused implementation changes nothing; after a failed one the entries of the change and the change itself are as before (R6)'
+    verify: pnpm --filter @pc/core test changes
+  - id: A4
+    covers:
+      - R6
+    verify: pnpm --filter @pc/core test changes
+    text: 'Failures at every step (before a file is written, after it, while the change is saved) for a changed, new, removed and moved entry: files with dates and the store are as before, also for a hand-written file. A person who meanwhile edits, adds and removes other files keeps all of it. A file of the write that a person edits after it was written keeps that edit, and the answer names it. The same holds for apply_plan'
 tickets:
   - PRODUCTCREATOR-44
   - PRODUCTCREATOR-47
+  - PRODUCTCREATOR-19
 code_refs:
   - component: core
     file: http/routes/implement-change/route.ts
@@ -67,40 +84,70 @@ code_refs:
 goals:
   - G3
   - G4
+decisions:
+  - id: D1
+    decision: The lifecycle changes when the change is implemented, not when it is approved
+    reason: Until then a change can go back to draft and be planned again, and the same plan must keep its approval
+    date: '2026-11-30'
+    status: accepted
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T06:03:04Z'
+updated: '2026-12-01T06:04:51Z'
 i18n:
   ru:
     name: Реализация изменения
     description: Когда работа по изменению сделана, его реализация записывает предлагаемые версии в записи (или удаляет их) и переводит изменение в implemented.
     requirements:
       R1:
-        text: Реализация согласованного изменения записывает каждую предлагаемую запись (upsert) или удаляет её (delete) за один шаг; если хоть одна запись не проходит, ничего не пишется
+        text: Реализация согласованного изменения записывает каждую предлагаемую запись (upsert; статус по R5) или удаляет её (delete) за один шаг; ничего не записывается, если хотя бы одна операция не пройдёт
       R2:
         text: Устаревшее или конфликтующее изменение нельзя реализовать; отказ называет записи
       R3:
         text: После этого изменение в статусе implemented хранит свои записи как историю изменения и больше не проверяется и не применяется
       R4:
         text: Черновик изменения реализовать нельзя; согласование — смена статуса самого изменения
+      R5:
+        text: 'Запись, предложенная в статусе draft, новая или существующая, записывается как approved: владелец согласовал её вместе с изменением. Любой другой статус записывается как предложено. Реализация сама никогда не ставит implemented. Изменение хранит записи в том виде, в каком они записаны, а в ответе перечислены записи, ставшие так approved. Ранее реализованные изменения не затрагиваются'
+      R6:
+        text: После сбоя записи возвращаются только файлы, которые эта запись создала, изменила или удалила, — побайтно, вместе с датами; хранилище в памяти соответствует файлам. Остальные файлы остаются как есть, даже если их в это время кто-то изменил, добавил или удалил. Файл этой записи, который в это время изменил кто-то другой, не перезаписывается и не удаляется. Если файл не возвращён, в ответе указаны он и причина и не сказано, что отменено всё. План, записанный напрямую (apply_plan), откатывается так же
     acceptance:
       A1:
-        text: Реализация изменения записывает файлы фич как предложено и переводит изменение в implemented
+        text: При реализации изменения файлы фич записываются как предложено, кроме статуса по R5, а изменение становится implemented
       A2:
         text: Устаревшее изменение и черновик отклоняются с причиной; файлы не меняются
+      A3:
+        text: 'Изменение с фичей, бизнес-объектом, процессом и потоком в статусе draft, с существующими записями в статусах draft, approved, implemented и deprecated и с удалением: approved становятся только черновики, остальное — как предложено; в ответе ровно эти записи, а изменение хранит записанные версии. При отказе ничего не меняется; после сбоя записи изменения и само изменение такие же, как до попытки (R6)'
+      A4:
+        text: 'Сбои на каждом шаге (до записи файла, после неё, при сохранении изменения) для изменённой, новой, удалённой и перенесённой записи: файлы с датами и хранилище такие же, как до попытки, в том числе для файла, отредактированного вручную. Если человек в это время меняет, добавляет и удаляет другие файлы, всё это сохраняется. Файл этой записи, который человек изменил после записи, сохраняет его правку и назван в ответе. То же верно для apply_plan'
     _source:
       name: 41cf4cf9
       description: db9ed9cf
       requirements:
         R1:
-          text: 9234416f
+          text: f3c4826f
         R2:
           text: 1dc965c7
         R3:
           text: bbad7377
         R4:
           text: 64ec11c7
+        R5:
+          text: 3e94cd6e
+        R6:
+          text: e80f808c
       acceptance:
         A1:
-          text: 01433f79
+          text: 456a8065
         A2:
           text: 5ff674c0
+        A3:
+          text: 0cf961ef
+        A4:
+          text: 8dd872a4
+      decisions:
+        D1:
+          decision: 8700e346
+          reason: c73bdb18
+    decisions:
+      D1:
+        decision: Статус меняется при реализации изменения, а не при его согласовании
+        reason: До реализации изменение можно вернуть в черновик и перепланировать, а повтор того же плана должен сохранять согласование
