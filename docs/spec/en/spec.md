@@ -11,7 +11,8 @@ The model has no validation problems.
 3. Data
 4. Workflows
 5. Streams
-6. Problems
+6. Changes
+7. Problems
 
 ## 1. Product
 
@@ -1375,6 +1376,8 @@ Instead of one diagram of everything, a document gets an overview of the product
 
 *approved* · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-11-30 18:17 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
 
+*Pending change: [PRODUCTCREATOR-19-print-text](#productcreator-19-print-text-print-documents-text-tables-signatures-and-watermark)*
+
 Says what keeps a document from being final. A document that is not ready can still be exported, but it says so itself.
 
 **Actors:** Product owner
@@ -1405,6 +1408,8 @@ Says what keeps a document from being final. A document that is not ready can st
 #### Compose a document from blocks (`spec.document.compose`)
 
 *approved* · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-11-30 18:17 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+*Pending change: [PRODUCTCREATOR-19-print-text](#productcreator-19-print-text-print-documents-text-tables-signatures-and-watermark)*
 
 The spec model and a resolved profile become a list of universal blocks. Markdown and print are two renderers of these blocks.
 
@@ -1520,6 +1525,8 @@ A person exports a document as PDF or as one HTML file that works offline.
 #### Lay out a document for print (`spec.document.layout`)
 
 *approved* · Component: Desktop app (Electron) · added 2026-11-30 12:16 UTC · changed 2026-11-30 18:17 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+
+*Pending change: [PRODUCTCREATOR-19-print-text](#productcreator-19-print-text-print-documents-text-tables-signatures-and-watermark)*
 
 Blocks become pages: text in columns, wide blocks at full width, diagrams on appendix sheets from A4 to A1. Preview, HTML and PDF use one layout.
 
@@ -3118,6 +3125,68 @@ flowchart TB
   n10 -.- n14
 ```
 
-## 6. Problems
+## 6. Changes
+
+*Planned changes of entries that exist or are new: the entries above show the current state until a change is implemented.*
+
+### PRODUCTCREATOR-19-print-text: Print documents: text, tables, signatures and watermark
+
+*draft* · Component: Desktop app (Electron) · added 2026-12-01 07:38 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+Fixes the text side of the print documents found on real ru documents of 0.6.0: labels and headings left alone, tables of uneven width, split signatures, cut borders and watermark, broken words, Markdown escapes, contents numbers and the place of inline diagrams. Diagram sheets are a change of their own (-print-diagrams).
+
+**Feature Lay out a document for print** (`spec.document.layout`) — changed
+
+- Added: `acceptance` **A7** In the ru documents of this repository in all three profiles, made with fictional parties: no heading, label or line under them ends a column or a page (found by the real blocks of the document, not by a list of words); in review, participants, external systems, components and glossary are full-width tables in this order, one under another; in all of them no word of a table cell is broken where R8 gives room for it, and no border is cut; in overview no diagram is between a chapter heading and its value
+  covers: R1, R5, R8, R9
+- Added: `decisions` **D5** Tables are grouped only when nothing but headings is between them
+  reason: On real documents, grouping by chapter made review 7 pages longer (105 instead of 98, the data chapter); this rule adds one page (99)
+  date: 2026-12-01
+  status: accepted
+- Added: `tickets` **PRODUCTCREATOR-38** PRODUCTCREATOR-38
+- Changed: `requirements` **R5**: With place: inline a detail diagram stays in the text at full width when its text is at least 6 pt there and it takes at most 60% of the page height; the others and the overviews go to the appendix
+  priority: must → With place: inline a detail diagram stays in the text at full width when its text is at least 6 pt there and it takes at most 60% of the page height; the others and the overviews go to the appendix. An inline diagram stands after the text it belongs to, never between a heading and its text; in overview it stands after the value and the streams of its goal
+  priority: must
+- Changed: `requirements` **R8**: A table is wide when it has four or more columns or its cells do not fit a column. Up to eight rows stay together when they fit on a page; a longer table repeats its header, and a row is split only when it is taller than a page
+  priority: must → A table is wide when it has four or more columns or its cells do not fit a column. Tables with only headings between them form a group: when one of them is wide, all of them are. Every column gets at least the width of its longest word (an id may break as in R9) when these widths fit the table. Up to eight rows stay together when they fit on a page; a longer table repeats its header, and a row is split only when it is taller than a page
+  priority: must
+- Changed: `requirements` **R9**: Ids break only after . _ / and -, other long words anywhere rather than overflow. Nothing leaves the page or covers another block; a heading never ends a column or a page
+  priority: must → Ids break only after . _ / and -, other long words anywhere rather than overflow. Nothing leaves the page or covers another block, and the borders of boxes and tables are whole. A heading or a label (a line like "Acceptance criteria"), with the lines right under it (status, tickets, links to diagrams), stays with the start of its content, also when the content is wide: none of them ends a column or a page. The first lines of neighbouring columns start at the same height
+  priority: must
+- Changed: `acceptance` **A2**: A stress document (a 100-row table, a row taller than a page, long words and ids, a heading near the end of a column) has no overflow, overlap or heading left alone, and repeats table headers; checked in 1 and 2 columns, landscape and portrait, A4 and Letter
+  covers: R1, R8, R9 → A stress document (a 100-row table, a row taller than a page, long words and ids; near the end of a column and of a page: a heading, a label before a list, a label before a wide screen, and a heading with a status line and diagram links before a table) has no overflow, overlap, or heading, label or line under them left alone, and repeats table headers. Three narrow tables and a wide one with only headings between them are all wide; with a paragraph between them, or without a wide one, the narrow ones stay in the column. Checked in 1 and 2 columns, landscape and portrait, A4 and Letter; the cases of column width and table groups in 2 columns
+  covers: R1, R8, R9
+
+**Feature Compose a document from blocks** (`spec.document.compose`) — changed
+
+- Added: `requirements` **R10** contract groups the acceptance criteria by feature: the name and id of the feature, then its criteria with their ids and marks; a feature without criteria in the subject is left out
+  priority: must
+- Added: `requirements` **R11** A number in the contents is the number of the heading it leads to, for every section, also signatures and diagrams; a heading without a number has none in the contents
+  priority: must
+- Added: `requirements` **R12** Print documents show text as people write it: no Markdown escapes (enum<draft\|approved>, not draft\\|approved), kinds of constraints in the language of the document, and a feature told elsewhere as one link with its name. The Markdown of the spec does not change (R2)
+  priority: must
+- Added: `acceptance` **A5** In en and ru: criteria of two features are under their names, a feature without any is absent, ids and marks stay; each contents number equals its heading number, also with own texts, without optional sections and with signatures and diagrams; a pipe, a backslash the author wrote, every kind of constraint and a feature told twice are shown as required, and the Markdown stays byte-identical
+  covers: R10, R11, R12
+- Added: `acceptance` **A6** In the ru contract of this repository the signatures are whole on one page with the last criterion before them, the page with the heading of acceptance also has criteria, and the numbers in the contents equal those of the headings; a short block, a list taller than a page and a table before the signatures give the same result. In all three documents no Markdown escape is shown, and no feature told elsewhere has its name twice in a row
+  covers: R4, R10, R11, R12
+- Added: `tickets` **PRODUCTCREATOR-38** PRODUCTCREATOR-38
+- Changed: `requirements` **R4**: The signatures block has a place per party: position, name, basis, signature, date and stamp; it is never split and keeps at least the previous block with it
+  priority: must → The signatures block has a place per party: position, name, basis, signature, date and stamp. It is never split, and at least the last paragraph, list item or table row before it stays with it; a longer block before it is split as usual
+  priority: must
+
+**Feature Check that a document is ready** (`spec.document.check`) — changed
+
+- Added: `decisions` **D2** The watermark is not the background of @page
+  reason: In a trial print an SVG background in @page did not show at all on the pages looked at. A mark behind the text plus one on every sheet worked there; a hidden copy of the word may stay in the text of the PDF
+  date: 2026-12-01
+  status: accepted
+- Changed: `requirements` **R4**: While there are blockers, from the check or from the layout, every page has the watermark "Draft" in the language of the document; it cannot be switched off
+  priority: must → While there are blockers, from the check or from the layout, every page, also the cover and the sheets of diagrams, shows the watermark "Draft" once in the language of the document: the whole word, in the middle of the page and scaled to its size, with text and diagrams still readable. It cannot be switched off
+  priority: must
+- Changed: `acceptance` **A3**: A document with one blocker has the watermark on every PDF page and the issue in the result; after the fix both are gone
+  covers: R4, R5 → A ru contract with one blocker and sheets from A4 to A1, and an en one with Letter and larger sheets, landscape and portrait: every page shows the watermark once, whole, with its middle at most 10% of the page width and height from the centre, and larger on larger sheets; the issue is in the result. A small, fully translated ru contract without blockers has neither
+  covers: R4, R5
+
+## 7. Problems
 
 The model has no validation problems.

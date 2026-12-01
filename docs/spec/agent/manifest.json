@@ -295,7 +295,7 @@
     "objects": 44,
     "workflows": 3,
     "streams": 2,
-    "changes": 0
+    "changes": 1
   },
   "limits": {
     "chunk": {
@@ -1451,6 +1451,17 @@
       "component": "core",
       "file": "streams/catalog.change_lifecycle.json",
       "bytes": 3403,
+      "issues": 0
+    },
+    {
+      "kind": "change",
+      "id": "PRODUCTCREATOR-19-print-text",
+      "name": "Print documents: text, tables, signatures and watermark",
+      "lifecycle": "draft",
+      "component": "desktop",
+      "file": "changes/PRODUCTCREATOR-19-print-text.json",
+      "bytes": 23890,
+      "overBudget": true,
       "issues": 0
     },
     {

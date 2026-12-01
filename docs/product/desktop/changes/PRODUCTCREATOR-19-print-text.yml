@@ -1,0 +1,688 @@
+change: PRODUCTCREATOR-19-print-text
+name: 'Print documents: text, tables, signatures and watermark'
+lifecycle: draft
+entries:
+  - kind: feature
+    id: spec.document.layout
+    op: upsert
+    component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+    base: ab3b5ded52ca
+    data:
+      id: spec.document.layout
+      name: Lay out a document for print
+      bounded_context: spec
+      entity: document
+      action: layout
+      owner: atai
+      lifecycle: approved
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Blocks become pages: text in columns, wide blocks at full width, diagrams on appendix sheets from A4 to A1. Preview, HTML and PDF use one layout.'
+      source_file: renderer/src/print/layout.ts
+      calls:
+        - spec.diagram.split
+      objects:
+        - id: document
+          access: read
+        - id: document.block
+          access: read
+        - id: brand
+          access: read
+        - id: document.issue
+          access: read
+      actors:
+        - product_owner
+        - client
+      goals:
+        - G2
+      tickets:
+        - PRODUCTCREATOR-19
+        - PRODUCTCREATOR-38
+      code_refs:
+        - component: desktop
+          file: renderer/src/print/diagrams.ts
+          role: diagram placement
+        - component: desktop
+          file: renderer/src/print/print.css
+          role: print styles
+      requirements:
+        - id: R1
+          text: Consecutive flow blocks form a section in columns; a wide block stands between sections at full width. The order of reading is the order of the blocks
+          priority: must
+        - id: R2
+          text: Every diagram is measured in the directions TB and LR and the allowed orientations. auto takes the smallest size from A4 to maxSheet where the text is at least 10 pt on an overview and 6 pt on a detail; of equal sizes it takes the larger text, then landscape. Diagrams are never enlarged above 12 pt
+          priority: must
+        - id: R3
+          text: A fixed sheet size or orientation is always kept. A diagram that does not fit it, or does not fit maxSheet, is split further (spec.diagram.split) and measured again
+          priority: must
+        - id: R4
+          text: 'With place: appendix all diagrams are in the appendix "Diagrams", overviews first, in the order of their numbers; the text has links with the number and the page. Neighbouring diagrams on sheets of the same size and orientation share a sheet when each stays whole with its title, legend and size of text'
+          priority: must
+        - id: R5
+          text: 'With place: inline a detail diagram stays in the text at full width when its text is at least 6 pt there and it takes at most 60% of the page height; the others and the overviews go to the appendix. An inline diagram stands after the text it belongs to, never between a heading and its text; in overview it stands after the value and the streams of its goal'
+          priority: must
+        - id: R6
+          text: A diagram that cannot be split further and is still too small on its largest allowed sheet is placed there whole as vector graphics and reported with its text size and the size it needs (diagram_small). It is never cropped or left out; an empty diagram is left out
+          priority: must
+        - id: R7
+          text: A diagram that cannot be drawn shows its source with the error and is a blocker (diagram_broken)
+          priority: must
+        - id: R8
+          text: 'A table is wide when it has four or more columns or its cells do not fit a column. Tables with only headings between them form a group: when one of them is wide, all of them are. Every column gets at least the width of its longest word (an id may break as in R9) when these widths fit the table. Up to eight rows stay together when they fit on a page; a longer table repeats its header, and a row is split only when it is taller than a page'
+          priority: must
+        - id: R9
+          text: 'Ids break only after . _ / and -, other long words anywhere rather than overflow. Nothing leaves the page or covers another block, and the borders of boxes and tables are whole. A heading or a label (a line like "Acceptance criteria"), with the lines right under it (status, tickets, links to diagrams), stays with the start of its content, also when the content is wide: none of them ends a column or a page. The first lines of neighbouring columns start at the same height'
+          priority: must
+        - id: R10
+          text: Screens keep their proportions and take at most 60% of the page height; a wide one that would be unreadable in a column takes the full width. A missing image is a marked place with a warning in review, and is left out with a warning in contract and overview
+          priority: must
+        - id: R11
+          text: Contents and links to diagrams show the pages of the final PDF. When the numbers do not settle in three passes they are left out with a warning (page_numbers_unstable), never wrong
+          priority: must
+        - id: R12
+          text: Headers and footers hold the document, version, page and number of pages; the cover has none; the sheets do, with the size of the sheet. Meaning never depends on colour alone, and a pale accent is darkened for text to a contrast of 4.5:1
+          priority: must
+        - id: R13
+          text: The fonts shipped with the app cover Latin and Cyrillic; other scripts use a system font with a warning (font_fallback)
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R2
+            - R3
+            - R4
+            - R5
+            - R6
+            - R7
+          text: 'The placement function is tested at its limits: 5.9 and 6 pt, 9.9 and 10 pt, 60% of the height, every size from A4 to A1 and from Letter to ANSI D, fixed sizes and orientations, ties, sharing a sheet, splits until a diagram fits, one that never fits, empty and broken ones'
+          verify: pnpm --filter desktop test documentDiagrams
+        - id: A2
+          covers:
+            - R1
+            - R8
+            - R9
+          text: 'A stress document (a 100-row table, a row taller than a page, long words and ids; near the end of a column and of a page: a heading, a label before a list, a label before a wide screen, and a heading with a status line and diagram links before a table) has no overflow, overlap, or heading, label or line under them left alone, and repeats table headers. Three narrow tables and a wide one with only headings between them are all wide; with a paragraph between them, or without a wide one, the narrow ones stay in the column. Checked in 1 and 2 columns, landscape and portrait, A4 and Letter; the cases of column width and table groups in 2 columns'
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs flow
+        - id: A3
+          covers:
+            - R2
+            - R4
+            - R6
+          text: In the PDF of this repository (ru, review, auto) the overview has all its features at 10 pt or more and every detail diagram is whole at 6 pt or more on a sheet up to A1; the sizes of the pages are the chosen ones, and every link between text, overview and details, both ways, leads to the page of its target
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs diagrams
+        - id: A4
+          covers:
+            - R3
+            - R5
+            - R6
+          text: 'With details fixed to A4 portrait every detail sheet is A4 portrait and large diagrams are split, with diagram_small for what cannot be; place: inline puts only diagrams that can be read there into the text'
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs sheets
+        - id: A5
+          covers:
+            - R10
+            - R13
+          text: Tall, wide and missing screens and a text in a third script follow the rules and give the listed warnings
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs media
+        - id: A6
+          covers:
+            - R11
+            - R12
+          text: Every page number in the contents equals the page its link leads to; headers and footers are on every page but the cover; a forced unstable numbering leaves the numbers out with the warning; contrast is checked for a pale accent
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs pages
+        - id: A7
+          covers:
+            - R1
+            - R5
+            - R8
+            - R9
+          text: 'In the ru documents of this repository in all three profiles, made with fictional parties: no heading, label or line under them ends a column or a page (found by the real blocks of the document, not by a list of words); in review, participants, external systems, components and glossary are full-width tables in this order, one under another; in all of them no word of a table cell is broken where R8 gives room for it, and no border is cut; in overview no diagram is between a chapter heading and its value'
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs real
+      decisions:
+        - id: D1
+          decision: Chromium (printToPDF with CSS page sizes) is the layout engine, without a paged-layout library or LaTeX
+          reason: 'Prototype on the ru spec in Electron 45 (Chromium 156): about 40 pages in under a second, with mixed page sizes (A4, A3 and A2) in one file, page footers, links and an outline'
+          date: '2026-11-30'
+          status: accepted
+        - id: D2
+          decision: 'Separate sections in columns instead of column-span: all'
+          reason: In the prototype spanning blocks left nearly empty pages and separated headings from diagrams and table headers from rows
+          date: '2026-11-30'
+          status: accepted
+        - id: D3
+          decision: Split first, then choose the sheet; all diagrams in the appendix by default
+          reason: The undivided diagrams had 2.0–5.6 pt text on A4. In the prototype 22 detail diagrams are at 6.1 pt or more, 21 on A4 and one on A3; both overviews are at 10.7–12 pt on A2; all 54 links of the scope overview lead to diagrams of the right scope. In the appendix sheets do not break the text and can be printed separately
+          date: '2026-11-30'
+          status: accepted
+        - id: D4
+          decision: Page numbers come from the PDF of the previous pass
+          reason: Chromium 156 reports support for target-counter but does not print it; string-set is not supported, so headers do not show the chapter. PDF links do lead to the right pages
+          date: '2026-11-30'
+          status: accepted
+        - id: D5
+          decision: Tables are grouped only when nothing but headings is between them
+          reason: On real documents, grouping by chapter made review 7 pages longer (105 instead of 98, the data chapter); this rule adds one page (99)
+          date: '2026-12-01'
+          status: accepted
+      i18n:
+        ru:
+          name: Вёрстка документа для печати
+          description: 'Блоки превращаются в страницы: текст в колонках, широкие блоки на всю ширину, схемы на листах приложения от A4 до A1. Просмотр, HTML и PDF используют одну вёрстку.'
+          requirements:
+            R1:
+              text: Идущие подряд блоки flow образуют секцию в колонках; блок wide стоит между секциями на всю ширину. Порядок чтения совпадает с порядком блоков
+            R2:
+              text: Каждая схема измеряется в направлениях TB и LR и в разрешённых ориентациях. auto выбирает наименьший формат от A4 до maxSheet, где текст не мельче 10 pt на обзоре и 6 pt на подробной схеме; при равном формате выбирается вариант с более крупным текстом, затем альбомный. Крупнее 12 pt схемы не увеличиваются
+            R3:
+              text: Заданные формат и ориентация всегда соблюдаются. Схема, которая не помещается на такой лист или на maxSheet, делится дальше (spec.diagram.split) и измеряется снова
+            R4:
+              text: 'При place: appendix все схемы стоят в приложении «Схемы» по порядку номеров, обзоры первыми; в тексте ссылки с номером и страницей. Соседние схемы на листах одного формата и ориентации размещаются на одном листе, если каждая помещается целиком с названием и легендой и её текст не становится мельче'
+            R5:
+              text: 'При place: inline подробная схема остаётся в тексте на всю ширину, если её текст там не мельче 6 pt, а сама она занимает не больше 60% высоты страницы; остальные подробные схемы и обзоры идут в приложение. Схема в тексте стоит после текста, к которому относится, и никогда — между заголовком и его текстом; в overview — после ценности и потоков своей цели'
+            R6:
+              text: Схема, которую уже нельзя разделить и которая всё ещё слишком мелкая на наибольшем разрешённом листе, выводится на нём целиком в векторе и попадает в замечания с размером текста и нужным форматом (diagram_small). Схемы не обрезаются и не пропускаются; пустая схема не выводится
+            R7:
+              text: Если схему не удалось нарисовать, вместо неё выводятся исходный текст и ошибка, а готовность блокируется (diagram_broken)
+            R8:
+              text: 'Таблица широкая, если в ней четыре и более столбца или её ячейки не помещаются в колонку. Таблицы, между которыми только заголовки, образуют группу: если одна из них широкая, широкие все. Каждый столбец не уже своего самого длинного слова (id переносятся по R9), если эти ширины помещаются в таблицу. До восьми строк не разрываются, если помещаются на страницу; более длинная таблица повторяет шапку, а строка делится, только если она выше страницы'
+            R9:
+              text: 'Id переносятся только после . _ / и -, другие длинные слова — в любом месте, лишь бы не выходить за край. Ничто не выходит за страницу и не перекрывает другой блок, а рамки блоков и таблиц видны целиком. Заголовок или подпись (строка вроде «Критерии приёмки») вместе со строками сразу под ними (статус, задачи, ссылки на схемы) не отрываются от начала своего содержания, даже если оно широкое: ни одна из этих строк не остаётся последней в колонке или на странице. Первые строки соседних колонок начинаются на одной высоте'
+            R10:
+              text: 'Экраны сохраняют пропорции и занимают не больше 60% высоты страницы; широкий экран, который не прочитать в колонке, выводится на всю ширину. Нет изображения: в review — отмеченное место с предупреждением, в contract и overview оно пропускается с предупреждением'
+            R11:
+              text: В оглавлении и ссылках на схемы указаны страницы итогового PDF. Если за три прохода номера не установились, они не выводятся и появляется предупреждение (page_numbers_unstable); неверных номеров не бывает
+            R12:
+              text: В колонтитулах есть документ, версия, страница и число страниц; на обложке их нет, на листах со схемами есть, вместе с форматом листа. Смысл не передаётся одним цветом, а бледный акцентный цвет для текста затемняется до контраста 4,5:1
+            R13:
+              text: Шрифты из поставки приложения покрывают латиницу и кириллицу; для других письменностей берётся системный шрифт с предупреждением (font_fallback)
+          acceptance:
+            A1:
+              text: 'Функция размещения проверена на границах: 5,9 и 6 pt, 9,9 и 10 pt, 60% высоты, все форматы от A4 до A1 и от Letter до ANSI D, заданные форматы и ориентации, равные варианты, несколько схем на листе, деление до тех пор, пока схема не поместится, схема, которая не помещается никогда, пустая и с ошибкой'
+            A2:
+              text: 'В стресс-документе (таблица на 100 строк, строка выше страницы, длинные слова и id; у конца колонки и страницы: заголовок, подпись перед списком, подпись перед широким снимком экрана, заголовок со статусом и ссылками на схемы перед таблицей) ничто не выходит за край и не перекрывается, ни заголовок, ни подпись, ни строки под ними не остаются одни, шапки таблиц повторяются. Три узкие таблицы и широкая, между которыми только заголовки, — все широкие; если между ними есть абзац или нет широкой, узкие остаются в колонке. Проверено в 1 и 2 колонки, в альбомной и книжной ориентации, на A4 и Letter; ширина столбцов и группы таблиц — в 2 колонки'
+            A3:
+              text: В PDF этого репозитория (ru, review, auto) на обзоре есть все фичи, текст не мельче 10 pt, каждая подробная схема помещается целиком с текстом не мельче 6 pt на листе до A1; размеры страниц соответствуют выбранным, а каждая ссылка между текстом, обзором и подробными схемами в обе стороны ведёт на страницу своей цели
+            A4:
+              text: 'Если для подробных схем задан A4 книжный, все их листы A4 книжные, крупные схемы разделены, а для неделимых есть diagram_small; при place: inline в тексте только те схемы, которые там можно прочитать'
+            A5:
+              text: Высокий, широкий и отсутствующий экраны, а также текст на третьей письменности обрабатываются по правилам и дают указанные предупреждения
+            A6:
+              text: Каждый номер в оглавлении совпадает со страницей, куда ведёт ссылка; колонтитулы есть на всех страницах, кроме обложки; при искусственно нестабильной нумерации номеров нет и есть предупреждение; контраст проверен на бледном цвете
+            A7:
+              text: 'В русских документах этого репозитория во всех трёх профилях (стороны вымышленные): ни заголовок, ни подпись, ни строки под ними не остаются последними в колонке или на странице (ищем по настоящим блокам документа, а не по списку слов); в review участники, внешние системы, компоненты и глоссарий — таблицы во всю ширину друг под другом в этом порядке; нигде слова в ячейках не разрываются там, где R8 даёт им место, и рамки не обрезаны; в overview между заголовком главы и ценностью цели нет схемы'
+          decisions:
+            D1:
+              decision: Движок вёрстки — Chromium (printToPDF и размеры страниц из CSS), без библиотеки постраничной вёрстки и LaTeX
+              reason: 'Прототип на русском ТЗ в Electron 45 (Chromium 156): около 40 страниц меньше чем за секунду, страницы A4, A3 и A2 в одном файле, нижние колонтитулы, ссылки и закладки'
+            D2:
+              decision: 'Отдельные секции в колонках вместо column-span: all'
+              reason: В прототипе блоки на всю ширину оставляли почти пустые страницы, отрывали заголовки от схем и шапки таблиц от строк
+            D3:
+              decision: Сначала деление, затем подбор листа; по умолчанию все схемы в приложении
+              reason: 'У неделёных схем на A4 текст был 2,0–5,6 pt. В прототипе у 22 подробных схем текст не мельче 6,1 pt: 21 на A4 и одна на A3; оба обзора на A2 с текстом 10,7–12 pt; все 54 ссылки обзора по скоупам ведут на схемы нужного скоупа. В приложении листы не разрывают текст, и их можно напечатать отдельно'
+            D4:
+              decision: Номера страниц берутся из PDF предыдущего прохода
+              reason: Chromium 156 сообщает о поддержке target-counter, но не выводит его; string-set не поддерживается, поэтому главы в колонтитулах нет. При этом ссылки в PDF ведут на правильные страницы
+            D5:
+              decision: Таблицы образуют группу, только если между ними нет ничего, кроме заголовков
+              reason: На настоящих документах группировка по главам удлинила review на 7 страниц (105 вместо 98, глава «Данные»); с этим правилом добавляется одна страница (99)
+          _source:
+            name: ca92bde7
+            description: f6dcabb8
+            requirements:
+              R1:
+                text: 6b5073ed
+              R2:
+                text: 7c8ceff9
+              R3:
+                text: '44330293'
+              R4:
+                text: d9df5f07
+              R5:
+                text: a0bcaa67
+              R6:
+                text: 788f35d4
+              R7:
+                text: 2ecdbb72
+              R8:
+                text: f86d5bc9
+              R9:
+                text: 79abd03d
+              R10:
+                text: 02161eb4
+              R11:
+                text: 592addec
+              R12:
+                text: 3a8f8dbc
+              R13:
+                text: 593a388b
+            acceptance:
+              A1:
+                text: 1b3bab3f
+              A2:
+                text: 5949951e
+              A3:
+                text: a42dacd3
+              A4:
+                text: 81a0998f
+              A5:
+                text: 16e83b68
+              A6:
+                text: 4dbbb457
+              A7:
+                text: c652813d
+            decisions:
+              D1:
+                decision: 67fd8491
+                reason: e4b15dc2
+              D2:
+                decision: 08e9b7cd
+                reason: 952d42ff
+              D3:
+                decision: 0d63d53e
+                reason: 45cfcbd9
+              D4:
+                decision: a878a43b
+                reason: bf7f6038
+              D5:
+                decision: 3524f23e
+                reason: 4d443251
+  - kind: feature
+    id: spec.document.compose
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: 528612bd7419
+    data:
+      id: spec.document.compose
+      name: Compose a document from blocks
+      bounded_context: spec
+      entity: document
+      action: compose
+      owner: atai
+      lifecycle: approved
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: The spec model and a resolved profile become a list of universal blocks. Markdown and print are two renderers of these blocks.
+      source_file: spec/document/blocks.ts
+      calls:
+        - spec.profile.resolve
+        - spec.diagram.split
+      objects:
+        - id: document
+          access: read
+        - id: party
+          access: read
+        - id: brand
+          access: read
+        - id: document.block
+          access: read
+        - id: feature
+          access: read
+        - id: business_object
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: change
+          access: read
+        - id: project
+          access: read
+      actors:
+        - product_owner
+        - client
+      goals:
+        - G2
+      tickets:
+        - PRODUCTCREATOR-19
+        - PRODUCTCREATOR-38
+      code_refs:
+        - component: core
+          file: spec/human.ts
+          role: Markdown renderer
+      requirements:
+        - id: R1
+          text: Every document is made only of the block types of document.block; a block holds data and placement rules, never HTML, colours or page coordinates
+          priority: must
+        - id: R2
+          text: The spec in Markdown is rendered from the same blocks and does not change
+          priority: must
+        - id: R3
+          text: The parties block shows one to four parties side by side or stacked, with role, name, details and logo. review and overview leave out missing parties; contract shows an empty marked place
+          priority: must
+        - id: R4
+          text: 'The signatures block has a place per party: position, name, basis, signature, date and stamp. It is never split, and at least the last paragraph, list item or table row before it stays with it; a longer block before it is split as usual'
+          priority: must
+        - id: R5
+          text: Own texts go to their places; HTML in them and in the catalog is shown as text
+          priority: must
+        - id: R6
+          text: Stable ids (featureId#R1) are the anchors. contract shows them next to the clause numbers, because numbers shift between versions
+          priority: must
+        - id: R7
+          text: 'A document has a content fingerprint: the same content and settings give the same one, and any change of text, party, brand, logo, page or diagram setting changes it. contract prints it in the footer of every page'
+          priority: must
+        - id: R8
+          text: An empty optional section is left out together with its heading and contents line
+          priority: must
+        - id: R9
+          text: A document of a scope names the scope on the cover and in the header and has the section "Outside this scope"; the document of the whole project has neither
+          priority: must
+        - id: R10
+          priority: must
+          text: 'contract groups the acceptance criteria by feature: the name and id of the feature, then its criteria with their ids and marks; a feature without criteria in the subject is left out'
+        - id: R11
+          priority: must
+          text: A number in the contents is the number of the heading it leads to, for every section, also signatures and diagrams; a heading without a number has none in the contents
+        - id: R12
+          priority: must
+          text: 'Print documents show text as people write it: no Markdown escapes (enum<draft|approved>, not draft\|approved), kinds of constraints in the language of the document, and a feature told elsewhere as one link with its name. The Markdown of the spec does not change (R2)'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R3
+            - R4
+            - R5
+          text: Blocks of the three profiles match the schema; parties work for 0, 1, 2 and 4 parties, the signatures block is marked to stay whole, and <script> in a text stays text
+          verify: pnpm --filter @pc/core test documentBlocks
+        - id: A2
+          covers:
+            - R2
+          text: The Markdown of a fixture with all kinds of entries, problems, drafts and changes is byte-identical to the stored output of the renderer before this change (made with the en sort order), in en and ru
+          verify: pnpm --filter @pc/core test documentMarkdown
+        - id: A3
+          covers:
+            - R9
+          text: A document of a scope has the name of the scope and the outside section, and the document of the whole project has neither
+          verify: pnpm --filter @pc/core test documentBlocks
+        - id: A4
+          covers:
+            - R6
+            - R7
+            - R8
+          text: Anchors stay when a feature is inserted before them, the fingerprint is the same for equal input and differs for each listed change, and empty optional sections are absent
+          verify: pnpm --filter @pc/core test documentBlocks
+        - id: A5
+          covers:
+            - R10
+            - R11
+            - R12
+          text: 'In en and ru: criteria of two features are under their names, a feature without any is absent, ids and marks stay; each contents number equals its heading number, also with own texts, without optional sections and with signatures and diagrams; a pipe, a backslash the author wrote, every kind of constraint and a feature told twice are shown as required, and the Markdown stays byte-identical'
+          verify: pnpm --filter @pc/core test documentBlocks && pnpm --filter @pc/core test documentMarkdown
+        - id: A6
+          covers:
+            - R4
+            - R10
+            - R11
+            - R12
+          text: In the ru contract of this repository the signatures are whole on one page with the last criterion before them, the page with the heading of acceptance also has criteria, and the numbers in the contents equal those of the headings; a short block, a list taller than a page and a table before the signatures give the same result. In all three documents no Markdown escape is shown, and no feature told elsewhere has its name twice in a row
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs real
+      decisions:
+        - id: D1
+          decision: One block list for Markdown and print
+          reason: Parsing the Markdown back would lose the structure (what is a party, a requirement, a diagram), and a second composer would write the spec twice, against G2
+          date: '2026-11-30'
+          status: accepted
+      i18n:
+        ru:
+          name: Сборка документа из блоков
+          description: Модель ТЗ и собранный профиль превращаются в список универсальных блоков. Markdown и печатный вид строятся из этих блоков.
+          requirements:
+            R1:
+              text: Документ состоит только из типов блоков document.block; блок хранит данные и правила размещения, но не HTML, цвета или координаты на странице
+            R2:
+              text: ТЗ в Markdown строится из тех же блоков и не меняется
+            R3:
+              text: 'Блок сторон показывает от одной до четырёх сторон рядом или друг под другом: роль, название, реквизиты, логотип. В review и overview отсутствующие стороны не выводятся, в contract вместо них отмеченное пустое место'
+            R4:
+              text: 'В блоке подписей для каждой стороны есть место: должность, ФИО, основание, подпись, дата и печать. Блок никогда не разрывается, и вместе с ним остаётся хотя бы последний абзац, пункт списка или строка таблицы перед ним; более длинный блок перед ним делится как обычно'
+            R5:
+              text: Собственные тексты встают на свои места; HTML в них и в каталоге выводится как текст
+            R6:
+              text: Якорями служат стабильные id (featureId#R1). В contract они стоят рядом с номерами пунктов, потому что номера меняются от версии к версии
+            R7:
+              text: 'У документа есть отпечаток: при том же содержании и настройках он одинаковый, а любое изменение текста, стороны, бренда, логотипа, страницы или настроек схем его меняет. В contract он напечатан внизу каждой страницы'
+            R8:
+              text: Пустой необязательный раздел не выводится вместе с заголовком и строкой в оглавлении
+            R9:
+              text: Документ по скоупу называет скоуп на обложке и в колонтитуле, и в нём есть раздел «За пределами скоупа»; в документе по всему проекту ни того, ни другого нет
+            R10:
+              text: 'contract группирует критерии приёмки по фичам: название и id фичи, затем её критерии с id и отметками; фича без критериев в предмете работ не выводится'
+            R11:
+              text: Номер в содержании совпадает с номером заголовка, на который ведёт, для всех разделов, включая подписи и схемы; если у заголовка нет номера, его нет и в содержании
+            R12:
+              text: 'В печатных документах текст выглядит так, как его пишут люди: без экранирования Markdown (enum<draft|approved>, а не draft\|approved), виды ограничений — на языке документа, а фича, описанная в другом месте, — одна ссылка с её названием. Markdown в ТЗ не меняется (R2)'
+          acceptance:
+            A1:
+              text: Блоки трёх профилей соответствуют схеме; блок сторон работает для 0, 1, 2 и 4 сторон, блок подписей помечен как неразрывный, а <script> в тексте остаётся текстом
+            A2:
+              text: Markdown для тестовых данных со всеми видами записей, проблемами, черновиками и changes побайтно совпадает с сохранённым результатом прежнего рендерера (с порядком сортировки en) на en и ru
+            A3:
+              text: В документе по скоупу есть название скоупа и раздел о том, что за его пределами, а в документе по всему проекту их нет
+            A4:
+              text: Якоря сохраняются, если перед ними добавить фичу; отпечаток одинаков при тех же данных и меняется при каждом из перечисленных изменений; пустых необязательных разделов нет
+            A5:
+              text: 'На en и ru: критерии двух фич стоят под их названиями, фичи без критериев нет, id и отметки сохраняются; каждый номер в содержании совпадает с номером заголовка, в том числе с собственными текстами, без необязательных разделов, с подписями и схемами; вертикальная черта, обратная косая черта, которую написал автор, все виды ограничений и фича, упомянутая дважды, показаны по правилам, а Markdown побайтно тот же'
+            A6:
+              text: В русском contract этого репозитория подписи целиком на одной странице вместе с последним критерием перед ними, на странице с заголовком «Приёмка» есть и критерии, а номера в содержании совпадают с номерами заголовков; короткий блок, список выше страницы и таблица перед подписями дают тот же результат. Ни в одном из трёх документов не видно экранирования Markdown, а название фичи, описанной в другом месте, не стоит два раза подряд
+          decisions:
+            D1:
+              decision: Один список блоков для Markdown и печати
+              reason: При обратном разборе Markdown теряется структура (где сторона, требование, схема), а вторая сборка означала бы писать ТЗ дважды, что противоречит G2
+          _source:
+            name: e7678ef0
+            description: bad7840e
+            requirements:
+              R1:
+                text: 76aac7bc
+              R2:
+                text: 4287ddc5
+              R3:
+                text: b58276ac
+              R4:
+                text: 7a075002
+              R5:
+                text: 7c75bab8
+              R6:
+                text: 5329992a
+              R7:
+                text: add7ef27
+              R8:
+                text: f927aeab
+              R9:
+                text: 429589ab
+              R10:
+                text: b01006ac
+              R11:
+                text: de275eca
+              R12:
+                text: e128863d
+            acceptance:
+              A1:
+                text: 7a014226
+              A2:
+                text: 2a7ff7fb
+              A3:
+                text: 2f86a577
+              A4:
+                text: 94d84b39
+              A5:
+                text: 1eb00a66
+              A6:
+                text: c845a777
+            decisions:
+              D1:
+                decision: fb1f1039
+                reason: 834476d5
+  - kind: feature
+    id: spec.document.check
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: 0552fc05c70a
+    data:
+      id: spec.document.check
+      name: Check that a document is ready
+      bounded_context: spec
+      entity: document
+      action: check
+      owner: atai
+      lifecycle: approved
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Says what keeps a document from being final. A document that is not ready can still be exported, but it says so itself.
+      source_file: spec/document/check.ts
+      calls:
+        - spec.document.compose
+        - validation.model.validate
+      objects:
+        - id: document
+          access: read
+        - id: party
+          access: read
+        - id: document.block
+          access: read
+        - id: document.issue
+          access: read
+        - id: validation_issue
+          access: read
+        - id: scope
+          access: read
+        - id: change
+          access: read
+      actors:
+        - product_owner
+      goals:
+        - G1
+        - G2
+      tickets:
+        - PRODUCTCREATOR-19
+        - PRODUCTCREATOR-38
+      requirements:
+        - id: R1
+          text: 'In every profile blockers are: errors in the model the document is built from, broken settings, and a logo that is missing or cannot be read'
+          priority: must
+        - id: R2
+          text: 'In contract blockers are also: no customer or no contractor, a party without details or a signatory, no number, version or date, open questions of an included entry, an included feature without acceptance criteria, stale or conflicting approved changes, untranslated or stale texts, and labels missing in the language of the document'
+          priority: must
+        - id: R3
+          text: Draft entries and draft changes are never in contract; the check warns how many were left out
+          priority: must
+        - id: R4
+          text: 'While there are blockers, from the check or from the layout, every page, also the cover and the sheets of diagrams, shows the watermark "Draft" once in the language of the document: the whole word, in the middle of the page and scaled to its size, with text and diagrams still readable. It cannot be switched off'
+          priority: must
+        - id: R5
+          text: Every issue names its place and how to fix it; one list is shown before export and returned with its result
+          priority: must
+        - id: R6
+          text: 'For contract a blocker is also scope_incomplete: an included entry needs one that is not in the agreed model (only in a draft, or in an approved change that is not applied), the entry and the change are named. Warnings are other_change (an included entry has an approved change that is not applied) and nothing_to_build (the subject of the work is empty). In every profile a scope that selects nothing is a blocker, and a filter value without matches is a warning, in contract a blocker'
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R6
+          text: A dependency only in another approved change, an approved change that is not applied, an empty subject, an empty scope and a ticket without matches give the listed issues with their names
+          verify: pnpm --filter @pc/core test documentCheck
+        - id: A2
+          covers:
+            - R1
+            - R2
+            - R3
+          text: A table test triggers every listed blocker and warning one by one; the same valid document has none, and contract-only blockers do not appear in review and overview
+          verify: pnpm --filter @pc/core test documentCheck
+        - id: A3
+          covers:
+            - R4
+            - R5
+          text: 'A ru contract with one blocker and sheets from A4 to A1, and an en one with Letter and larger sheets, landscape and portrait: every page shows the watermark once, whole, with its middle at most 10% of the page width and height from the centre, and larger on larger sheets; the issue is in the result. A small, fully translated ru contract without blockers has neither'
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs watermark
+      decisions:
+        - id: D1
+          decision: Not ready means a watermark, not a refusal
+          reason: People need drafts to discuss; the danger is a draft that looks final. The same rule as "Not ready" in the spec
+          date: '2026-11-30'
+          status: accepted
+        - id: D2
+          decision: The watermark is not the background of @page
+          reason: In a trial print an SVG background in @page did not show at all on the pages looked at. A mark behind the text plus one on every sheet worked there; a hidden copy of the word may stay in the text of the PDF
+          date: '2026-12-01'
+          status: accepted
+      i18n:
+        ru:
+          name: Проверка готовности документа
+          description: Сообщает, что мешает считать документ готовым. Неготовый документ можно экспортировать, но это видно в нём самом.
+          requirements:
+            R1:
+              text: Во всех профилях готовность блокируют ошибки в модели, из которой собран документ, ошибки в настройках и логотип, которого нет или который не читается
+            R2:
+              text: 'В contract готовность также блокируют: нет заказчика или исполнителя, у стороны нет реквизитов или подписанта, нет номера, версии или даты, открытые вопросы включённой записи, включённая фича без критериев приёмки, устаревшие или конфликтующие утверждённые changes, непереведённые или устаревшие тексты, нет подписей интерфейса документа на его языке'
+            R3:
+              text: Черновые записи и черновые changes в contract не попадают; проверка предупреждает, сколько их пропущено
+            R4:
+              text: 'Пока есть блокирующие замечания (от проверки или вёрстки), на каждой странице, включая обложку и листы со схемами, один раз показан водяной знак «Черновик» на языке документа: слово целиком, в середине страницы и в масштабе её размера, а текст и схемы остаются читаемыми. Отключить его нельзя'
+            R5:
+              text: Каждое замечание указывает место и способ исправления; один и тот же список показан до экспорта и возвращается с его результатом
+            R6:
+              text: 'Для contract готовность также блокирует scope_incomplete: включённой записи нужна запись, которой нет в согласованной модели (она есть только в черновике или в неприменённом утверждённом change); названы и запись, и change. Предупреждения: other_change (у включённой записи есть неприменённый утверждённый change) и nothing_to_build (предмет работ пуст). В любом профиле скоуп, в который ничего не попало, блокирует готовность, а значение фильтра без совпадений даёт предупреждение, в contract — блокирует'
+          acceptance:
+            A1:
+              text: Зависимость, которая есть только в другом утверждённом change, неприменённый утверждённый change, пустой предмет работ, пустой скоуп и задача без совпадений дают указанные замечания с названиями
+            A2:
+              text: Табличный тест вызывает каждое блокирующее замечание и предупреждение по одному; у того же правильного документа их нет, а замечания только для contract не появляются в review и overview
+            A3:
+              text: 'Русский contract с одним блокирующим замечанием и листами от A4 до A1, а также английский с листами от Letter и больше, в альбомной и книжной ориентации: на каждой странице один раз виден водяной знак целиком, его середина отстоит от центра не больше чем на 10% ширины и высоты страницы, а на больших листах он крупнее; замечание есть в результате. В небольшом полностью переведённом русском contract без блокирующих замечаний нет ни водяного знака, ни замечания'
+          decisions:
+            D1:
+              decision: Неготовый документ получает водяной знак, но экспортируется
+              reason: Черновики нужны для обсуждения; опасен черновик, похожий на готовый документ. То же правило, что и «Не готово» в ТЗ
+            D2:
+              decision: Водяной знак — не фон @page
+              reason: В пробной печати SVG-фон в @page совсем не появился на просмотренных страницах. Метка под текстом и отдельная метка на каждом листе со схемами там сработали; скрытая копия слова может остаться в тексте PDF
+          _source:
+            name: e35aff9c
+            description: 3269b3db
+            requirements:
+              R1:
+                text: 4340ed41
+              R2:
+                text: 7f3ee7e7
+              R3:
+                text: 96209dac
+              R4:
+                text: ec40202d
+              R5:
+                text: 8a41c5a4
+              R6:
+                text: 3dcbc690
+            acceptance:
+              A1:
+                text: b5f1fa15
+              A2:
+                text: 6f10467e
+              A3:
+                text: 96723f3c
+            decisions:
+              D1:
+                decision: 0245a739
+                reason: 3b7a6d5a
+              D2:
+                decision: 87cba18b
+                reason: fcde664a
+description: 'Fixes the text side of the print documents found on real ru documents of 0.6.0: labels and headings left alone, tables of uneven width, split signatures, cut borders and watermark, broken words, Markdown escapes, contents numbers and the place of inline diagrams. Diagram sheets are a change of their own (-print-diagrams).'
+tickets:
+  - PRODUCTCREATOR-19
+  - PRODUCTCREATOR-38
+created: '2026-12-01T07:38:31Z'
+updated: '2026-12-01T07:38:31Z'
+i18n:
+  ru:
+    name: 'Печатные документы: текст, таблицы, подписи и водяной знак'
+    description: 'Исправляет текстовую часть печатных документов по итогам печати настоящих русских документов 0.6.0: одинокие подписи и заголовки, таблицы разной ширины, разорванные подписи сторон, обрезанные рамки и водяной знак, разорванные слова, экранирование Markdown, номера в содержании и место схем в тексте. Листы со схемами — отдельное изменение (-print-diagrams).'
+    _source:
+      name: cf517862
+      description: b9c584d9

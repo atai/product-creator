@@ -1,0 +1,1106 @@
+{
+  "kind": "change",
+  "component": "desktop",
+  "change": {
+    "change": "PRODUCTCREATOR-19-print-text",
+    "name": "Print documents: text, tables, signatures and watermark",
+    "lifecycle": "draft",
+    "description": "Fixes the text side of the print documents found on real ru documents of 0.6.0: labels and headings left alone, tables of uneven width, split signatures, cut borders and watermark, broken words, Markdown escapes, contents numbers and the place of inline diagrams. Diagram sheets are a change of their own (-print-diagrams).",
+    "tickets": [
+      "PRODUCTCREATOR-19",
+      "PRODUCTCREATOR-38"
+    ],
+    "created": "2026-12-01T07:38:31Z",
+    "updated": "2026-12-01T07:38:31Z"
+  },
+  "entries": [
+    {
+      "kind": "feature",
+      "id": "spec.document.layout",
+      "op": "upsert",
+      "component": "desktop",
+      "name": "Lay out a document for print",
+      "lifecycle": "approved",
+      "requirements": {
+        "added": [],
+        "changed": [
+          {
+            "id": "R5",
+            "from": {
+              "id": "R5",
+              "text": "With place: inline a detail diagram stays in the text at full width when its text is at least 6 pt there and it takes at most 60% of the page height; the others and the overviews go to the appendix",
+              "priority": "must"
+            },
+            "to": {
+              "id": "R5",
+              "text": "With place: inline a detail diagram stays in the text at full width when its text is at least 6 pt there and it takes at most 60% of the page height; the others and the overviews go to the appendix. An inline diagram stands after the text it belongs to, never between a heading and its text; in overview it stands after the value and the streams of its goal",
+              "priority": "must"
+            }
+          },
+          {
+            "id": "R8",
+            "from": {
+              "id": "R8",
+              "text": "A table is wide when it has four or more columns or its cells do not fit a column. Up to eight rows stay together when they fit on a page; a longer table repeats its header, and a row is split only when it is taller than a page",
+              "priority": "must"
+            },
+            "to": {
+              "id": "R8",
+              "text": "A table is wide when it has four or more columns or its cells do not fit a column. Tables with only headings between them form a group: when one of them is wide, all of them are. Every column gets at least the width of its longest word (an id may break as in R9) when these widths fit the table. Up to eight rows stay together when they fit on a page; a longer table repeats its header, and a row is split only when it is taller than a page",
+              "priority": "must"
+            }
+          },
+          {
+            "id": "R9",
+            "from": {
+              "id": "R9",
+              "text": "Ids break only after . _ / and -, other long words anywhere rather than overflow. Nothing leaves the page or covers another block; a heading never ends a column or a page",
+              "priority": "must"
+            },
+            "to": {
+              "id": "R9",
+              "text": "Ids break only after . _ / and -, other long words anywhere rather than overflow. Nothing leaves the page or covers another block, and the borders of boxes and tables are whole. A heading or a label (a line like \"Acceptance criteria\"), with the lines right under it (status, tickets, links to diagrams), stays with the start of its content, also when the content is wide: none of them ends a column or a page. The first lines of neighbouring columns start at the same height",
+              "priority": "must"
+            }
+          }
+        ],
+        "removed": []
+      },
+      "acceptance": {
+        "added": [
+          {
+            "id": "A7",
+            "covers": [
+              "R1",
+              "R5",
+              "R8",
+              "R9"
+            ],
+            "text": "In the ru documents of this repository in all three profiles, made with fictional parties: no heading, label or line under them ends a column or a page (found by the real blocks of the document, not by a list of words); in review, participants, external systems, components and glossary are full-width tables in this order, one under another; in all of them no word of a table cell is broken where R8 gives room for it, and no border is cut; in overview no diagram is between a chapter heading and its value",
+            "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs real"
+          }
+        ],
+        "changed": [
+          {
+            "id": "A2",
+            "from": {
+              "id": "A2",
+              "covers": [
+                "R1",
+                "R8",
+                "R9"
+              ],
+              "text": "A stress document (a 100-row table, a row taller than a page, long words and ids, a heading near the end of a column) has no overflow, overlap or heading left alone, and repeats table headers; checked in 1 and 2 columns, landscape and portrait, A4 and Letter",
+              "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs flow"
+            },
+            "to": {
+              "id": "A2",
+              "covers": [
+                "R1",
+                "R8",
+                "R9"
+              ],
+              "text": "A stress document (a 100-row table, a row taller than a page, long words and ids; near the end of a column and of a page: a heading, a label before a list, a label before a wide screen, and a heading with a status line and diagram links before a table) has no overflow, overlap, or heading, label or line under them left alone, and repeats table headers. Three narrow tables and a wide one with only headings between them are all wide; with a paragraph between them, or without a wide one, the narrow ones stay in the column. Checked in 1 and 2 columns, landscape and portrait, A4 and Letter; the cases of column width and table groups in 2 columns",
+              "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs flow"
+            }
+          }
+        ],
+        "removed": []
+      },
+      "decisions": {
+        "added": [
+          {
+            "id": "D5",
+            "decision": "Tables are grouped only when nothing but headings is between them",
+            "reason": "On real documents, grouping by chapter made review 7 pages longer (105 instead of 98, the data chapter); this rule adds one page (99)",
+            "date": "2026-12-01",
+            "status": "accepted"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      },
+      "fields": {
+        "added": [
+          {
+            "field": "tickets",
+            "key": "PRODUCTCREATOR-38",
+            "value": "PRODUCTCREATOR-38"
+          }
+        ],
+        "removed": [],
+        "changed": [],
+        "reordered": []
+      }
+    },
+    {
+      "kind": "feature",
+      "id": "spec.document.compose",
+      "op": "upsert",
+      "component": "core",
+      "name": "Compose a document from blocks",
+      "lifecycle": "approved",
+      "requirements": {
+        "added": [
+          {
+            "id": "R10",
+            "priority": "must",
+            "text": "contract groups the acceptance criteria by feature: the name and id of the feature, then its criteria with their ids and marks; a feature without criteria in the subject is left out"
+          },
+          {
+            "id": "R11",
+            "priority": "must",
+            "text": "A number in the contents is the number of the heading it leads to, for every section, also signatures and diagrams; a heading without a number has none in the contents"
+          },
+          {
+            "id": "R12",
+            "priority": "must",
+            "text": "Print documents show text as people write it: no Markdown escapes (enum<draft|approved>, not draft\\|approved), kinds of constraints in the language of the document, and a feature told elsewhere as one link with its name. The Markdown of the spec does not change (R2)"
+          }
+        ],
+        "changed": [
+          {
+            "id": "R4",
+            "from": {
+              "id": "R4",
+              "text": "The signatures block has a place per party: position, name, basis, signature, date and stamp; it is never split and keeps at least the previous block with it",
+              "priority": "must"
+            },
+            "to": {
+              "id": "R4",
+              "text": "The signatures block has a place per party: position, name, basis, signature, date and stamp. It is never split, and at least the last paragraph, list item or table row before it stays with it; a longer block before it is split as usual",
+              "priority": "must"
+            }
+          }
+        ],
+        "removed": []
+      },
+      "acceptance": {
+        "added": [
+          {
+            "id": "A5",
+            "covers": [
+              "R10",
+              "R11",
+              "R12"
+            ],
+            "text": "In en and ru: criteria of two features are under their names, a feature without any is absent, ids and marks stay; each contents number equals its heading number, also with own texts, without optional sections and with signatures and diagrams; a pipe, a backslash the author wrote, every kind of constraint and a feature told twice are shown as required, and the Markdown stays byte-identical",
+            "verify": "pnpm --filter @pc/core test documentBlocks && pnpm --filter @pc/core test documentMarkdown"
+          },
+          {
+            "id": "A6",
+            "covers": [
+              "R4",
+              "R10",
+              "R11",
+              "R12"
+            ],
+            "text": "In the ru contract of this repository the signatures are whole on one page with the last criterion before them, the page with the heading of acceptance also has criteria, and the numbers in the contents equal those of the headings; a short block, a list taller than a page and a table before the signatures give the same result. In all three documents no Markdown escape is shown, and no feature told elsewhere has its name twice in a row",
+            "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs real"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      },
+      "fields": {
+        "added": [
+          {
+            "field": "tickets",
+            "key": "PRODUCTCREATOR-38",
+            "value": "PRODUCTCREATOR-38"
+          }
+        ],
+        "removed": [],
+        "changed": [],
+        "reordered": []
+      }
+    },
+    {
+      "kind": "feature",
+      "id": "spec.document.check",
+      "op": "upsert",
+      "component": "core",
+      "name": "Check that a document is ready",
+      "lifecycle": "approved",
+      "requirements": {
+        "added": [],
+        "changed": [
+          {
+            "id": "R4",
+            "from": {
+              "id": "R4",
+              "text": "While there are blockers, from the check or from the layout, every page has the watermark \"Draft\" in the language of the document; it cannot be switched off",
+              "priority": "must"
+            },
+            "to": {
+              "id": "R4",
+              "text": "While there are blockers, from the check or from the layout, every page, also the cover and the sheets of diagrams, shows the watermark \"Draft\" once in the language of the document: the whole word, in the middle of the page and scaled to its size, with text and diagrams still readable. It cannot be switched off",
+              "priority": "must"
+            }
+          }
+        ],
+        "removed": []
+      },
+      "acceptance": {
+        "added": [],
+        "changed": [
+          {
+            "id": "A3",
+            "from": {
+              "id": "A3",
+              "covers": [
+                "R4",
+                "R5"
+              ],
+              "text": "A document with one blocker has the watermark on every PDF page and the issue in the result; after the fix both are gone",
+              "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs watermark"
+            },
+            "to": {
+              "id": "A3",
+              "covers": [
+                "R4",
+                "R5"
+              ],
+              "text": "A ru contract with one blocker and sheets from A4 to A1, and an en one with Letter and larger sheets, landscape and portrait: every page shows the watermark once, whole, with its middle at most 10% of the page width and height from the centre, and larger on larger sheets; the issue is in the result. A small, fully translated ru contract without blockers has neither",
+              "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs watermark"
+            }
+          }
+        ],
+        "removed": []
+      },
+      "decisions": {
+        "added": [
+          {
+            "id": "D2",
+            "decision": "The watermark is not the background of @page",
+            "reason": "In a trial print an SVG background in @page did not show at all on the pages looked at. A mark behind the text plus one on every sheet worked there; a hidden copy of the word may stay in the text of the PDF",
+            "date": "2026-12-01",
+            "status": "accepted"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      }
+    }
+  ],
+  "context": {
+    "goals": [
+      {
+        "id": "G2",
+        "name": "One model, two specs"
+      },
+      {
+        "id": "G1",
+        "name": "Errors visible early"
+      }
+    ],
+    "objects": [
+      {
+        "id": "document",
+        "name": "Document",
+        "access": [
+          "read"
+        ],
+        "fields": [
+          {
+            "name": "id",
+            "type": "string",
+            "description": "a-z, 0-9, -"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Title on the cover, translatable"
+          },
+          {
+            "name": "profile",
+            "type": "string",
+            "description": "review, contract or overview"
+          },
+          {
+            "name": "language",
+            "type": "string",
+            "description": "One of the project languages"
+          },
+          {
+            "name": "scope",
+            "type": "scope?",
+            "description": "Id of a saved scope; none: the whole project"
+          },
+          {
+            "name": "parties",
+            "type": "document.party_ref[]",
+            "description": "Parties with their roles"
+          },
+          {
+            "name": "brand",
+            "type": "brand?",
+            "description": "Brand id; none: the neutral look"
+          },
+          {
+            "name": "page",
+            "type": "document.page?",
+            "description": "What differs from the page of the profile"
+          },
+          {
+            "name": "diagrams",
+            "type": "document.diagrams?",
+            "description": "What differs from the diagram settings of the profile"
+          },
+          {
+            "name": "sections",
+            "type": "json?",
+            "description": "Optional sections switched on or off"
+          },
+          {
+            "name": "texts",
+            "type": "document.text[]",
+            "description": "Own texts of the document"
+          },
+          {
+            "name": "number",
+            "type": "string?",
+            "description": "Document number"
+          },
+          {
+            "name": "version",
+            "type": "string?",
+            "description": "Version agreed by people"
+          },
+          {
+            "name": "date",
+            "type": "date?",
+            "description": "Date of the document, set by a person, never the time of export"
+          },
+          {
+            "name": "basis",
+            "type": "string?",
+            "description": "Contract the document belongs to, translatable"
+          },
+          {
+            "name": "revisions",
+            "type": "json?",
+            "description": "Version, date and summary of earlier versions"
+          }
+        ]
+      },
+      {
+        "id": "document.block",
+        "name": "Document block",
+        "access": [
+          "read"
+        ],
+        "fields": [
+          {
+            "name": "type",
+            "type": "string",
+            "description": "cover, parties, control, contents, heading, text, meta, items, table, diagram, screen, callout, signatures"
+          },
+          {
+            "name": "placement",
+            "type": "string",
+            "description": "flow (a column), wide (full width) or auto (decided by measuring)"
+          },
+          {
+            "name": "anchor",
+            "type": "string?",
+            "description": "Stable id for links"
+          },
+          {
+            "name": "keep",
+            "type": "json?",
+            "description": "Keep whole, keep with the next block"
+          },
+          {
+            "name": "content",
+            "type": "json",
+            "description": "Data of the block, by type"
+          }
+        ]
+      },
+      {
+        "id": "brand",
+        "name": "Brand",
+        "access": [
+          "read"
+        ],
+        "fields": [
+          {
+            "name": "id",
+            "type": "string",
+            "description": "a-z, 0-9, _"
+          },
+          {
+            "name": "logo",
+            "type": "string?",
+            "description": "PNG, JPEG or SVG file inside the project"
+          },
+          {
+            "name": "accent",
+            "type": "string?",
+            "description": "Accent colour, #rrggbb"
+          },
+          {
+            "name": "font",
+            "type": "string?",
+            "description": "sans or serif: fonts shipped with the app"
+          },
+          {
+            "name": "footer",
+            "type": "string?",
+            "description": "Footer text, translatable"
+          }
+        ]
+      },
+      {
+        "id": "document.issue",
+        "name": "Document issue",
+        "access": [
+          "read"
+        ],
+        "fields": [
+          {
+            "name": "code",
+            "type": "string",
+            "description": "e.g. party_missing, diagram_small"
+          },
+          {
+            "name": "severity",
+            "type": "string",
+            "description": "blocker or warning"
+          },
+          {
+            "name": "target",
+            "type": "string?",
+            "description": "Entry, setting or block"
+          },
+          {
+            "name": "message",
+            "type": "string",
+            "description": "What is wrong and how to fix it"
+          }
+        ]
+      },
+      {
+        "id": "party",
+        "name": "Party",
+        "access": [
+          "read"
+        ],
+        "fields": [
+          {
+            "name": "id",
+            "type": "string",
+            "description": "a-z, 0-9, _"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Full legal name, translatable"
+          },
+          {
+            "name": "shortName",
+            "type": "string?",
+            "description": "Short name for headers"
+          },
+          {
+            "name": "details",
+            "type": "json?",
+            "description": "Ordered label and value pairs (tax id, address, bank, e-mail): no fields of one country"
+          },
+          {
+            "name": "signatory",
+            "type": "party.signatory?",
+            "description": "Who signs"
+          },
+          {
+            "name": "logo",
+            "type": "string?",
+            "description": "PNG, JPEG or SVG file inside the project"
+          }
+        ]
+      },
+      {
+        "id": "feature",
+        "name": "Feature",
+        "access": [
+          "read"
+        ],
+        "fields": [
+          {
+            "name": "id",
+            "type": "string",
+            "description": "<bounded_context>.<entity>.<action>"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "lifecycle",
+            "type": "enum<draft|approved|implemented|deprecated|removed>"
+          },
+          {
+            "name": "description",
+            "type": "text?"
+          },
+          {
+            "name": "calls",
+            "type": "feature[]"
+          },
+          {
+            "name": "objects",
+            "type": "feature.object_ref[]",
+            "description": "With access read | write"
+          },
+          {
+            "name": "source_file",
+            "type": "string?"
+          },
+          {
+            "name": "actors",
+            "type": "string[]"
+          },
+          {
+            "name": "requirements",
+            "type": "feature.requirement[]"
+          },
+          {
+            "name": "acceptance",
+            "type": "feature.acceptance[]"
+          },
+          {
+            "name": "constraints",
+            "type": "feature.constraint[]"
+          },
+          {
+            "name": "decisions",
+            "type": "feature.decision[]"
+          },
+          {
+            "name": "open_questions",
+            "type": "feature.question[]"
+          },
+          {
+            "name": "code_refs",
+            "type": "feature.code_ref[]",
+            "description": "component, file, symbol, role"
+          },
+          {
+            "name": "goals",
+            "type": "project.goal[]",
+            "description": "Goals the entry serves"
+          },
+          {
+            "name": "tickets",
+            "type": "string[]"
+          },
+          {
+            "name": "screens",
+            "type": "feature.screen[]",
+            "description": "screenshots for the spec"
+          },
+          {
+            "name": "i18n",
+            "type": "translation[]"
+          },
+          {
+            "name": "created",
+            "type": "datetime?",
+            "description": "when the entry was added (set by the storage)"
+          },
+          {
+            "name": "updated",
+            "type": "datetime?",
+            "description": "when its content last changed (set by the storage)"
+          }
+        ]
+      },
+      {
+        "id": "business_object",
+        "name": "Business object",
+        "access": [
+          "read"
+        ],
+        "fields": [
+          {
+            "name": "id",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "lifecycle",
+            "type": "enum<draft|approved|implemented|deprecated|removed>"
+          },
+          {
+            "name": "fields",
+            "type": "business_object.field[]",
+            "description": "name, type, description"
+          },
+          {
+            "name": "tables",
+            "type": "json?",
+            "description": "Physical tables (from Prisma)"
+          },
+          {
+            "name": "kind",
+            "type": "enum<entity|value|computed>?",
+            "description": "default entity"
+          },
+          {
+            "name": "computedBy",
+            "type": "feature[]",
+            "description": "features that produce a computed object"
+          },
+          {
+            "name": "i18n",
+            "type": "translation[]"
+          },
+          {
+            "name": "created",
+            "type": "datetime?",
+            "description": "when the entry was added (set by the storage)"
+          },
+          {
+            "name": "updated",
+            "type": "datetime?",
+            "description": "when its content last changed (set by the storage)"
+          }
+        ]
+      },
+      {
+        "id": "workflow",
+        "name": "Workflow",
+        "access": [
+          "read"
+        ],
+        "fields": [
+          {
+            "name": "workflow",
+            "type": "string",
+            "description": "<context>.<name>"
+          },
+          {
+            "name": "name",
+            "type": "string?"
+          },
+          {
+            "name": "steps",
+            "type": "feature[]"
+          },
+          {
+            "name": "compensations",
+            "type": "json?"
+          },
+          {
+            "name": "lifecycle",
+            "type": "enum<draft|approved|implemented|deprecated|removed>"
+          },
+          {
+            "name": "description",
+            "type": "text?"
+          },
+          {
+            "name": "tickets",
+            "type": "string[]"
+          },
+          {
+            "name": "i18n",
+            "type": "translation[]"
+          },
+          {
+            "name": "created",
+            "type": "datetime?",
+            "description": "when the entry was added (set by the storage)"
+          },
+          {
+            "name": "updated",
+            "type": "datetime?",
+            "description": "when its content last changed (set by the storage)"
+          }
+        ]
+      },
+      {
+        "id": "stream",
+        "name": "Stream",
+        "access": [
+          "read"
+        ],
+        "fields": [
+          {
+            "name": "stream",
+            "type": "string",
+            "description": "<context>.<name>"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "goal",
+            "type": "text"
+          },
+          {
+            "name": "description",
+            "type": "text?"
+          },
+          {
+            "name": "lifecycle",
+            "type": "enum<draft|approved|implemented|deprecated|removed>"
+          },
+          {
+            "name": "owner",
+            "type": "string?"
+          },
+          {
+            "name": "kpis",
+            "type": "stream.kpi[]"
+          },
+          {
+            "name": "stages",
+            "type": "stream.stage[]"
+          },
+          {
+            "name": "goals",
+            "type": "project.goal[]",
+            "description": "Goals the entry serves"
+          },
+          {
+            "name": "tickets",
+            "type": "string[]"
+          },
+          {
+            "name": "i18n",
+            "type": "translation[]"
+          },
+          {
+            "name": "created",
+            "type": "datetime?",
+            "description": "when the entry was added (set by the storage)"
+          },
+          {
+            "name": "updated",
+            "type": "datetime?",
+            "description": "when its content last changed (set by the storage)"
+          }
+        ]
+      },
+      {
+        "id": "change",
+        "name": "Change",
+        "access": [
+          "read"
+        ],
+        "fields": [
+          {
+            "name": "change",
+            "type": "string",
+            "description": "id, e.g. the ticket key"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "text?"
+          },
+          {
+            "name": "lifecycle",
+            "type": "enum<draft|approved|implemented|removed>"
+          },
+          {
+            "name": "owner",
+            "type": "string?"
+          },
+          {
+            "name": "tickets",
+            "type": "string[]"
+          },
+          {
+            "name": "entries",
+            "type": "change.entry[]"
+          },
+          {
+            "name": "i18n",
+            "type": "translation[]"
+          },
+          {
+            "name": "created",
+            "type": "datetime?",
+            "description": "when the entry was added (set by the storage)"
+          },
+          {
+            "name": "updated",
+            "type": "datetime?",
+            "description": "when its content last changed (set by the storage)"
+          }
+        ]
+      },
+      {
+        "id": "project",
+        "name": "Project",
+        "access": [
+          "read"
+        ],
+        "fields": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "description": "Stable id, never changes"
+          },
+          {
+            "name": "slug",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "text?"
+          },
+          {
+            "name": "catalogRoot",
+            "type": "string",
+            "description": "Folder of the component catalogs, e.g. docs/product"
+          },
+          {
+            "name": "components",
+            "type": "component[]"
+          },
+          {
+            "name": "vision",
+            "type": "text?"
+          },
+          {
+            "name": "goals",
+            "type": "project.goal[]",
+            "description": "G1… with text"
+          },
+          {
+            "name": "actors",
+            "type": "project.actor[]",
+            "description": "id, name, description"
+          },
+          {
+            "name": "glossary",
+            "type": "project.glossary_term[]"
+          },
+          {
+            "name": "systems",
+            "type": "project.system[]"
+          },
+          {
+            "name": "tracker",
+            "type": "json?",
+            "description": "issueUrl with {id}"
+          },
+          {
+            "name": "i18n",
+            "type": "translation[]"
+          },
+          {
+            "name": "limits",
+            "type": "project.limits?",
+            "description": "Size limits of work packages and their parts"
+          }
+        ]
+      },
+      {
+        "id": "validation_issue",
+        "name": "Validation issue",
+        "access": [
+          "read"
+        ],
+        "fields": [
+          {
+            "name": "severity",
+            "type": "enum<error|warning>"
+          },
+          {
+            "name": "code",
+            "type": "string",
+            "description": "e.g. unknown_feature, duplicate_item_id"
+          },
+          {
+            "name": "kind",
+            "type": "enum<feature|workflow|business_object>"
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "description": "Id of the entry with the problem"
+          },
+          {
+            "name": "field",
+            "type": "string?"
+          },
+          {
+            "name": "message",
+            "type": "text"
+          },
+          {
+            "name": "file",
+            "type": "string?"
+          },
+          {
+            "name": "component",
+            "type": "component?"
+          }
+        ]
+      },
+      {
+        "id": "scope",
+        "name": "Scope",
+        "access": [
+          "read"
+        ],
+        "fields": [
+          {
+            "name": "id",
+            "type": "string",
+            "description": "a-z, 0-9, -"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Translatable"
+          },
+          {
+            "name": "components",
+            "type": "string[]",
+            "description": "Component slugs"
+          },
+          {
+            "name": "tickets",
+            "type": "string[]",
+            "description": "Ticket keys"
+          },
+          {
+            "name": "lifecycles",
+            "type": "string[]",
+            "description": "draft, approved, implemented, deprecated"
+          },
+          {
+            "name": "features",
+            "type": "string[]",
+            "description": "Feature ids"
+          }
+        ]
+      }
+    ],
+    "calls": [
+      {
+        "id": "spec.diagram.split",
+        "name": "Split diagrams into an overview and details"
+      },
+      {
+        "id": "spec.profile.resolve",
+        "name": "Resolve a document profile"
+      },
+      {
+        "id": "spec.document.compose",
+        "name": "Compose a document from blocks"
+      },
+      {
+        "id": "validation.model.validate",
+        "name": "Validate the catalog"
+      }
+    ],
+    "code": [
+      {
+        "component": "desktop",
+        "file": "renderer/src/print/layout.ts",
+        "path": "apps/desktop/src/renderer/src/print/layout.ts",
+        "role": "source_file"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/print/diagrams.ts",
+        "path": "apps/desktop/src/renderer/src/print/diagrams.ts",
+        "role": "diagram placement"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/print/print.css",
+        "path": "apps/desktop/src/renderer/src/print/print.css",
+        "role": "print styles"
+      },
+      {
+        "component": "core",
+        "file": "spec/document/blocks.ts",
+        "path": "packages/core/src/spec/document/blocks.ts",
+        "role": "source_file"
+      },
+      {
+        "component": "core",
+        "file": "spec/human.ts",
+        "path": "packages/core/src/spec/human.ts",
+        "role": "Markdown renderer"
+      },
+      {
+        "component": "core",
+        "file": "spec/document/check.ts",
+        "path": "packages/core/src/spec/document/check.ts",
+        "role": "source_file"
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "entry": "spec.document.layout",
+      "id": "A7",
+      "text": "In the ru documents of this repository in all three profiles, made with fictional parties: no heading, label or line under them ends a column or a page (found by the real blocks of the document, not by a list of words); in review, participants, external systems, components and glossary are full-width tables in this order, one under another; in all of them no word of a table cell is broken where R8 gives room for it, and no border is cut; in overview no diagram is between a chapter heading and its value",
+      "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs real"
+    },
+    {
+      "entry": "spec.document.layout",
+      "id": "A2",
+      "text": "A stress document (a 100-row table, a row taller than a page, long words and ids; near the end of a column and of a page: a heading, a label before a list, a label before a wide screen, and a heading with a status line and diagram links before a table) has no overflow, overlap, or heading, label or line under them left alone, and repeats table headers. Three narrow tables and a wide one with only headings between them are all wide; with a paragraph between them, or without a wide one, the narrow ones stay in the column. Checked in 1 and 2 columns, landscape and portrait, A4 and Letter; the cases of column width and table groups in 2 columns",
+      "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs flow"
+    },
+    {
+      "entry": "spec.document.compose",
+      "id": "A5",
+      "text": "In en and ru: criteria of two features are under their names, a feature without any is absent, ids and marks stay; each contents number equals its heading number, also with own texts, without optional sections and with signatures and diagrams; a pipe, a backslash the author wrote, every kind of constraint and a feature told twice are shown as required, and the Markdown stays byte-identical",
+      "verify": "pnpm --filter @pc/core test documentBlocks && pnpm --filter @pc/core test documentMarkdown"
+    },
+    {
+      "entry": "spec.document.compose",
+      "id": "A6",
+      "text": "In the ru contract of this repository the signatures are whole on one page with the last criterion before them, the page with the heading of acceptance also has criteria, and the numbers in the contents equal those of the headings; a short block, a list taller than a page and a table before the signatures give the same result. In all three documents no Markdown escape is shown, and no feature told elsewhere has its name twice in a row",
+      "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs real"
+    },
+    {
+      "entry": "spec.document.check",
+      "id": "A3",
+      "text": "A ru contract with one blocker and sheets from A4 to A1, and an en one with Letter and larger sheets, landscape and portrait: every page shows the watermark once, whole, with its middle at most 10% of the page width and height from the centre, and larger on larger sheets; the issue is in the result. A small, fully translated ru contract without blockers has neither",
+      "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs watermark"
+    }
+  ],
+  "stale": [],
+  "issues": [],
+  "size": {
+    "verdict": "warn",
+    "bytes": 23838,
+    "criteria": 5,
+    "parts": [
+      {
+        "part": "entry",
+        "limit": "feature",
+        "what": "feature spec.document.layout",
+        "size": 9663,
+        "unit": "bytes",
+        "warn": 8000,
+        "block": 40000,
+        "level": "warn",
+        "advice": "Split feature spec.document.layout into smaller entries, or move parts of it into entries of their own"
+      }
+    ]
+  }
+}
