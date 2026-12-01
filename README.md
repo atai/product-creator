@@ -1,9 +1,11 @@
 # Product Creator
 
+Feature catalog and traceable product documentation (ТЗ) linked to code: a desktop app and an MCP server for people and AI agents. Overview: [docs/source/index.rst](docs/source/index.rst).
+
 Documentation (Sphinx, sources in [`docs/source`](docs/source)):
 
 - **User Docs** — [docs/source/user-guide](docs/source/user-guide/index.rst)
-  - [Installation](docs/source/user-guide/installation.rst) · [Launching from a project folder](docs/source/user-guide/launching.rst) · [Projects and services](docs/source/user-guide/projects-and-services.rst) · [Feature catalog](docs/source/user-guide/catalog.rst) · [Sync with code and DB schema](docs/source/user-guide/sync.rst) · [Interfaces (OpenAPI)](docs/source/user-guide/interfaces.rst) · [MCP server for AI agents](docs/source/user-guide/mcp.rst)
+  - [Installation](docs/source/user-guide/installation.rst) · [Launching from a project folder](docs/source/user-guide/launching.rst) · [Projects and services](docs/source/user-guide/projects-and-services.rst) · [Feature catalog](docs/source/user-guide/catalog.rst) · [Specification (ТЗ)](docs/source/user-guide/spec.rst) · [Documents](docs/source/user-guide/documents.rst) · [Sync with code and DB schema](docs/source/user-guide/sync.rst) · [Interfaces (OpenAPI)](docs/source/user-guide/interfaces.rst) · [MCP server for AI agents](docs/source/user-guide/mcp.rst)
 - **Dev Docs** — [docs/source/developer-guide](docs/source/developer-guide/index.rst)
   - [Architecture](docs/source/developer-guide/architecture.rst) · [Repository layout](docs/source/developer-guide/repository-layout.rst) · [Development](docs/source/developer-guide/development.rst) · [Core package](docs/source/developer-guide/core-package.rst) · [Roadmap](docs/source/developer-guide/roadmap.rst)
 
