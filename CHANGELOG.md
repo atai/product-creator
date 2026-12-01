@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-01
+
+### Changed
+-  PRODUCTCREATOR-19 Approve draft entries on implement; roll back only the files of a failed write. ([73c8aa2](https://github.com/atai/product-creator/commit/73c8aa2fdad20510257e1306f79b26684451d990))
+- PRODUCTCREATOR-19 Link catalog objects, approve print entries, plan approval on implement. ([e7c38df](https://github.com/atai/product-creator/commit/e7c38df1cf2f9ea25f22e04b9cea2e9383153393))
+- PRODUCTCREATOR-19 Skill: size verdicts, complete brief check, planning and acceptance rules. ([f276449](https://github.com/atai/product-creator/commit/f27644902917d430d40a46a0aa4225808d628ac1))
+- PRODUCTCREATOR-19 Go and no-go limits for work packages. ([10c4760](https://github.com/atai/product-creator/commit/10c4760042e1d1412e1bb3be7607af6afaf18587))
+- Enhance change review functionality and UI updates ([d86a650](https://github.com/atai/product-creator/commit/d86a650378aebeeb98ff18369e0f21050176379e))
+- PRODUCTCREATOR-19 Checkpoint: spec scopes and freshness check; print documents unfinished ([0475fc9](https://github.com/atai/product-creator/commit/0475fc985f4ca3bee995c9dfb4672973a200295e))
+
 ## [0.5.0] - 2026-11-30
 
 ### Changed
