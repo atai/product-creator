@@ -13,6 +13,7 @@ import type { SpecFeature, SpecModel } from './build';
 import type { Messages } from './messages';
 import type { Block, ContentOf, Placement } from './document/types';
 import { renderBlocksMarkdown } from './document/markdown';
+import { literal, markPipes } from './document/escape';
 
 /**
  * Human view of the spec (PRODUCTCREATOR-35): one Markdown document. Only fields for people (`x-audience`
@@ -21,8 +22,10 @@ import { renderBlocksMarkdown } from './document/markdown';
 
 /** One line of table cell or inline text: no line breaks, no column separators */
 /** A value of a change in full (PRODUCTCREATOR-19): only the pipe is escaped, new lines stay, indented to continue the list item */
-const full = (text: string | undefined, inList = true) => (text ?? '').replace(/\|/g, '\\|').replace(/\n/g, inList ? '\n  ' : '\n');
-const cell = (text: string | undefined) => (text ?? '').replace(/\s*\n\s*/g, ' ').replace(/\|/g, '\\|');
+const full = (text: string | undefined, inList = true) => markPipes(text ?? '').replace(/\n/g, inList ? '\n  ' : '\n');
+const cell = (text: string | undefined) => markPipes((text ?? '').replace(/\s*\n\s*/g, ' '));
+/** A name of an entry in a text that the print layout reads as inline Markdown: its brackets, stars and quotes are text (R12); free texts of authors stay as they are */
+const named = (text: string | undefined) => literal(cell(text));
 
 
 /** Builders of blocks: the spec is a list of universal blocks (PRODUCTCREATOR-19, spec.document.compose) */
@@ -30,7 +33,9 @@ export const block = <T extends Block['type']>(type: T, content: ContentOf[T], e
   ({ type, placement: extra.placement ?? (type === 'table' || type === 'diagram' || type === 'screen' ? 'auto' : 'flow'), ...(extra.anchor ? { anchor: extra.anchor } : {}), ...(extra.keep ? { keep: extra.keep } : {}), content }) as Block;
 const heading = (level: number, text: string, anchor?: string): Block => block('heading', { level, text }, { anchor: anchor ?? headingAnchor(text), keep: { withNext: true } });
 const text = (value: string): Block => block('text', { text: value });
-const meta = (parts: string[]): Block => block('meta', { parts });
+/** A line under a heading (status, tickets, what is pending) or a label before a list: it stays with what follows (spec.document.layout R9) */
+const lead = (value: string): Block => block('text', { text: value }, { keep: { withNext: true } });
+const meta = (parts: string[]): Block => block('meta', { parts }, { keep: { withNext: true } });
 const items = (list: string[], ordered = false): Block => block('items', { items: list, ...(ordered ? { ordered: true } : {}) });
 const table = (header: string[], rows: string[][]): Block => block('table', { header, rows }, { placement: 'auto', keep: rows.length <= 8 ? { whole: true } : undefined });
 const callout = (lines: string[], title?: string, list?: string[]): Block => block('callout', { ...(title ? { title } : {}), lines, ...(list ? { items: list } : {}) });
@@ -49,12 +54,12 @@ function tickets(spec: SpecModel, keys: string[] | undefined): string {
 /** `G1 Errors visible early, G2 …` (PRODUCTCREATOR-46) */
 function goalNames(spec: SpecModel, ids: string[]): string {
   const names = new Map(spec.goals.map((g) => [g.id, g.name]));
-  return ids.map((id) => (names.has(id) ? `${id} ${cell(names.get(id))}` : id)).join(', ');
+  return ids.map((id) => (names.has(id) ? `${id} ${literal(cell(names.get(id)))}` : id)).join(', ');
 }
 
 function actorNames(spec: SpecModel, ids: string[] | undefined): string {
   const names = new Map((spec.project.actors ?? []).map((a) => [a.id, a.name]));
-  return (ids ?? []).map((id) => names.get(id) ?? id).join(', ');
+  return (ids ?? []).map((id) => named(names.get(id) ?? id)).join(', ');
 }
 
 /** `added 2026-11-29 08:00 UTC · changed …` of an entry with dates (PRODUCTCREATOR-59) */
@@ -72,7 +77,7 @@ export { headingAnchor };
 function pendingBlocks(spec: SpecModel, m: Messages, kind: string, id: string): Block[] {
   const ids = spec.pending[`${kind}:${id}`];
   if (!ids?.length) return [];
-  return [text(`*${m.pendingChange}: ${ids.map((c) => `[${c}](#${headingAnchor(changeHeading(spec, c))})`).join(', ')}*`)];
+  return [lead(`*${m.pendingChange}: ${ids.map((c) => `[${literal(c)}](#${headingAnchor(changeHeading(spec, c))})`).join(', ')}*`)];
 }
 
 function changeHeading(spec: SpecModel, id: string): string {
@@ -80,9 +85,9 @@ function changeHeading(spec: SpecModel, id: string): string {
   return `${id}: ${c?.data.name ?? id}`;
 }
 
-export function featureBlocks(spec: SpecModel, m: Messages, entry: SpecFeature): Block[] {
+export function featureBlocks(spec: SpecModel, m: Messages, entry: SpecFeature, print = false): Block[] {
   const f = forAudience(entry.data, featureSchema, 'human') as Partial<Feature>;
-  const out: Block[] = [heading(4, `${cell(f.name)} (\`${entry.data.id}\`)`, entry.data.id)];
+  const out: Block[] = [heading(4, `${named(f.name)} (\`${entry.data.id}\`)`, entry.data.id)];
   const metaParts = [`*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle}*`, `${m.component}: ${entry.component.name}`, ...dateParts(m, entry.data)];
   if (f.tickets?.length) metaParts.push(`${m.tickets}: ${tickets(spec, f.tickets)}`);
   out.push(meta(metaParts));
@@ -91,11 +96,11 @@ export function featureBlocks(spec: SpecModel, m: Messages, entry: SpecFeature):
   if (f.actors?.length) out.push(text(`**${m.actors}:** ${actorNames(spec, f.actors)}`));
   if (entry.goals.length) out.push(text(`**${m.servesGoals}:** ${goalNames(spec, entry.goals)}`));
   if (f.requirements?.length) {
-    out.push(text(`**${m.requirements}**`));
+    out.push(lead(`**${m.requirements}**`));
     out.push(items(f.requirements.map((r) => `**${r.id}** ${cell(r.text)}${r.priority && r.priority !== 'must' ? ` *(${m.priority[r.priority]})*` : ''}`)));
   }
   if (f.acceptance?.length) {
-    out.push(text(`**${m.acceptance}**`));
+    out.push(lead(`**${m.acceptance}**`));
     out.push(
       items(
         f.acceptance.map((a) => {
@@ -107,11 +112,12 @@ export function featureBlocks(spec: SpecModel, m: Messages, entry: SpecFeature):
     );
   }
   if (f.constraints?.length) {
-    out.push(text(`**${m.constraints}**`));
-    out.push(items(f.constraints.map((c) => `**${c.id}**${c.kind ? ` *${c.kind}*` : ''} ${cell(c.text)}`)));
+    out.push(lead(`**${m.constraints}**`));
+    // a print document names the kind in its language; the Markdown spec keeps the id of the kind
+    out.push(items(f.constraints.map((c) => `**${c.id}**${c.kind ? ` *${print ? m.doc.constraintKind[c.kind] ?? c.kind : c.kind}*` : ''} ${cell(c.text)}`)));
   }
   if (f.decisions?.length) {
-    out.push(text(`**${m.decisions}**`));
+    out.push(lead(`**${m.decisions}**`));
     out.push(
       items(
         f.decisions.map((d) => {
@@ -122,11 +128,11 @@ export function featureBlocks(spec: SpecModel, m: Messages, entry: SpecFeature):
     );
   }
   if (f.open_questions?.length) {
-    out.push(text(`**${m.openQuestions}**`));
+    out.push(lead(`**${m.openQuestions}**`));
     out.push(items(f.open_questions.map((q) => `**${q.id}** ${cell(q.question)}${q.owner ? ` — ${q.owner}` : ''}`)));
   }
   if (entry.screens.length) {
-    out.push(text(`**${m.screens}**`));
+    out.push(lead(`**${m.screens}**`));
     for (const s of entry.screens) {
       const caption = `${s.screen.id} — ${cell(s.screen.title)}`;
       // spec.md lives in <lang>/, images under the output folder
@@ -141,7 +147,7 @@ export function featureBlocks(spec: SpecModel, m: Messages, entry: SpecFeature):
   return out;
 }
 
-export function featureGroupBlocks(spec: SpecModel, m: Messages, features: SpecFeature[]): Block[] {
+export function featureGroupBlocks(spec: SpecModel, m: Messages, features: SpecFeature[], print = false): Block[] {
   const out: Block[] = [];
   let context = '';
   for (const f of features) {
@@ -149,7 +155,7 @@ export function featureGroupBlocks(spec: SpecModel, m: Messages, features: SpecF
       context = f.data.bounded_context;
       out.push(heading(3, context, `context-${context}`));
     }
-    out.push(...featureBlocks(spec, m, f));
+    out.push(...featureBlocks(spec, m, f, print));
   }
   return out;
 }
@@ -212,22 +218,22 @@ export function composeSpecBlocks(spec: SpecModel, m: Messages, options: Compose
             ...g.features.map((id) => `${cell(featureName.get(id) ?? id)} (\`${id}\`)`),
             ...(g.streams.length ? [`${m.streamsLabel}: ${g.streams.map((id) => `${cell(streamName.get(id) ?? id)} (\`${id}\`)`).join(', ')}`] : []),
           ];
-          return `**${g.id} ${cell(g.name)}**${g.description ? ` — ${cell(g.description)}` : ''}${served.length ? `\n  *${m.servedBy}:* ${served.join(', ')}` : ''}`;
+          return `**${g.id} ${named(g.name)}**${g.description ? ` — ${cell(g.description)}` : ''}${served.length ? `\n  *${m.servedBy}:* ${served.join(', ')}` : ''}`;
         })
       )
     );
   }
   if (p.actors?.length) {
-    out.push(heading(3, m.actors), table([m.actor, m.description], p.actors.map((a) => [cell(a.name), cell(a.description)])));
+    out.push(heading(3, m.actors), table([m.actor, m.description], p.actors.map((a) => [named(a.name), cell(a.description)])));
   }
   if (p.systems?.length) {
     const events = (list: string[] | undefined) => (list ?? []).map((e) => `\`${e}\``).join(', ');
-    out.push(heading(3, m.systems), table([m.system, m.description, m.emits, m.consumes], p.systems.map((x) => [cell(x.name), cell(x.description), events(x.emits), events(x.consumes)])));
+    out.push(heading(3, m.systems), table([m.system, m.description, m.emits, m.consumes], p.systems.map((x) => [named(x.name), cell(x.description), events(x.emits), events(x.consumes)])));
   }
   // components that emit events by themselves (PRODUCTCREATOR-43); the event checks count them
   const emitting = spec.components.filter((c) => c.emits?.length);
   if (emitting.length) {
-    out.push(heading(3, m.components), table([m.component, m.runtimeEvents], emitting.map((c) => [cell(c.name), (c.emits ?? []).map((e) => `\`${e}\``).join(', ')])));
+    out.push(heading(3, m.components), table([m.component, m.runtimeEvents], emitting.map((c) => [named(c.name), (c.emits ?? []).map((e) => `\`${e}\``).join(', ')])));
   }
   // the product as events and streams (PRODUCTCREATOR-51): who starts work and what follows
   const streamNames = new Map(spec.streams.map((st) => [st.data.stream, st.data.name ?? st.data.stream]));
@@ -240,7 +246,7 @@ export function composeSpecBlocks(spec: SpecModel, m: Messages, options: Compose
   }
 
   h2('features', m.features);
-  out.push(...(agreed.length ? featureGroupBlocks(spec, m, agreed) : [text(m.none)]));
+  out.push(...(agreed.length ? featureGroupBlocks(spec, m, agreed, print) : [text(m.none)]));
 
   h2('data', m.data);
   // field types that name an object (value objects, references) get the object's name (PRODUCTCREATOR-39)
@@ -248,19 +254,19 @@ export function composeSpecBlocks(spec: SpecModel, m: Messages, options: Compose
   const typeLabel = (type: string) => {
     const ref = referencedType(type);
     const name = ref ? objectNames.get(typeKey(ref)) : undefined;
-    return `\`${cell(type)}\`${name ? ` — ${cell(name)}` : ''}`;
+    return `\`${cell(type)}\`${name ? ` — ${named(name)}` : ''}`;
   };
   if (!print && spec.diagrams.data.nodes.length) out.push(heading(3, m.dataDiagram), block('diagram', { diagram: spec.diagrams.data }), text(`*${m.dataLegend}*`));
   for (const entry of spec.objects) {
     const o = forAudience(entry.data, businessObjectSchema, 'human') as Partial<BusinessObject>;
-    out.push(heading(3, `${cell(o.name)} (\`${entry.data.id}\`)`, `object-${entry.data.id}`), meta([`*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle}*`, m.objectKind[kindOf(entry.data)], `${m.component}: ${entry.component.name}`, ...dateParts(m, entry.data)]));
+    out.push(heading(3, `${named(o.name)} (\`${entry.data.id}\`)`, `object-${entry.data.id}`), meta([`*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle}*`, m.objectKind[kindOf(entry.data)], `${m.component}: ${entry.component.name}`, ...dateParts(m, entry.data)]));
     out.push(...pendingBlocks(spec, m, 'business_object', entry.data.id));
-    if (o.computedBy?.length) out.push(text(`**${m.computedBy}:** ${o.computedBy.map((id) => `${featureName.get(id) ?? id} (\`${id}\`)`).join(', ')}`));
-    if (o.tickets?.length) out.push(text(`${m.tickets}: ${tickets(spec, o.tickets)}`));
+    if (o.computedBy?.length) out.push(lead(`**${m.computedBy}:** ${o.computedBy.map((id) => `${featureName.get(id) ?? id} (\`${id}\`)`).join(', ')}`));
+    if (o.tickets?.length) out.push(lead(`${m.tickets}: ${tickets(spec, o.tickets)}`));
     if (o.description) out.push(text(o.description));
     if (o.fields?.length) {
       // a deprecated field is marked with the field that replaces it (PRODUCTCREATOR-46)
-      out.push(table([m.field, m.type, m.description], o.fields.map((fl) => [`${cell(fl.name)}${fl.deprecated ? ` *(${m.deprecatedField(fl.replaced_by)})*` : ''}`, typeLabel(fl.type), cell(fl.description)])));
+      out.push(table([m.field, m.type, m.description], o.fields.map((fl) => [`${named(fl.name)}${fl.deprecated ? ` *(${m.deprecatedField(fl.replaced_by)})*` : ''}`, typeLabel(fl.type), cell(fl.description)])));
     }
     if (entry.usedBy.length) out.push(text(`**${m.usedBy}:** ${entry.usedBy.map((u) => `${featureName.get(u.id) ?? u.id} (${u.access === 'write' ? m.write : m.read})`).join(', ')}`));
     out.push(...issueBlocks(m, entry.issues));
@@ -270,12 +276,12 @@ export function composeSpecBlocks(spec: SpecModel, m: Messages, options: Compose
   h2('workflows', m.workflows);
   for (const entry of spec.workflows) {
     const w = forAudience(entry.data, workflowSchema, 'human') as Partial<Workflow>;
-    out.push(heading(3, `${cell(w.name ?? entry.data.workflow)} (\`${entry.data.workflow}\`)`, `workflow-${entry.data.workflow}`), meta([`*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle ?? '?'}*`, ...dateParts(m, entry.data)]));
+    out.push(heading(3, `${named(w.name ?? entry.data.workflow)} (\`${entry.data.workflow}\`)`, `workflow-${entry.data.workflow}`), meta([`*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle ?? '?'}*`, ...dateParts(m, entry.data)]));
     out.push(...pendingBlocks(spec, m, 'workflow', entry.data.workflow));
-    if (w.tickets?.length) out.push(text(`${m.tickets}: ${tickets(spec, w.tickets)}`));
+    if (w.tickets?.length) out.push(lead(`${m.tickets}: ${tickets(spec, w.tickets)}`));
     if (w.description) out.push(text(w.description));
     if (w.steps?.length) {
-      out.push(text(`**${m.steps}**`));
+      out.push(lead(`**${m.steps}**`));
       out.push(
         items(
           w.steps.map((step) => {
@@ -298,14 +304,14 @@ export function composeSpecBlocks(spec: SpecModel, m: Messages, options: Compose
     const st = forAudience(entry.data, streamSchema, 'human') as Partial<Stream>;
     const metaParts = [`*${m.lifecycle[entry.data.lifecycle] ?? entry.data.lifecycle ?? '?'}*`, `${m.component}: ${entry.component.name}`, ...dateParts(m, entry.data)];
     if (st.tickets?.length) metaParts.push(`${m.tickets}: ${tickets(spec, st.tickets)}`);
-    out.push(heading(3, `${cell(st.name ?? entry.data.stream)} (\`${entry.data.stream}\`)`, `stream-${entry.data.stream}`), meta(metaParts));
+    out.push(heading(3, `${named(st.name ?? entry.data.stream)} (\`${entry.data.stream}\`)`, `stream-${entry.data.stream}`), meta(metaParts));
     out.push(...pendingBlocks(spec, m, 'stream', entry.data.stream));
     if (st.goal) out.push(text(`**${m.goal}:** ${cell(st.goal)}`));
     if (entry.data.goals?.length) out.push(text(`**${m.servesGoals}:** ${goalNames(spec, entry.data.goals)}`));
     if (st.description) out.push(text(st.description));
     if (st.kpis?.length) {
-      out.push(text(`**${m.kpis}**`));
-      out.push(items(st.kpis.map((k) => `**${k.id}** ${cell(k.name)}${k.target ? ` (${m.target}: ${cell(k.target)})` : ''}`)));
+      out.push(lead(`**${m.kpis}**`));
+      out.push(items(st.kpis.map((k) => `**${k.id}** ${named(k.name)}${k.target ? ` (${m.target}: ${cell(k.target)})` : ''}`)));
     }
     if (st.stages?.length) {
       const events = (list: string[] | undefined) => (list ?? []).map((e) => `\`${e}\``).join(', ');
@@ -314,8 +320,8 @@ export function composeSpecBlocks(spec: SpecModel, m: Messages, options: Compose
           [m.stage, m.entryEvents, m.exitEvents, m.work, m.performedBy],
           st.stages.map((stage) => {
             const work = [...(stage.features ?? []).map((id) => `${cell(featureName.get(id) ?? id)} (\`${id}\`)${outsideMark(id)}`), ...(stage.workflows ?? []).map((id) => `${cell(workflowName.get(id) ?? id)} (\`${id}\`)`)].join(', ');
-            const who = (stage.performed_by ?? []).map((id) => cell(performer.get(id) ?? id)).join(', ');
-            return [`**${stage.id}** ${cell(stage.name)}`, events(stage.entry_events), events(stage.exit_events), work, who];
+            const who = (stage.performed_by ?? []).map((id) => named(performer.get(id) ?? id)).join(', ');
+            return [`**${stage.id}** ${named(stage.name)}`, events(stage.entry_events), events(stage.exit_events), work, who];
           })
         )
       );
@@ -339,7 +345,7 @@ export function composeSpecBlocks(spec: SpecModel, m: Messages, options: Compose
       for (const e of c.entries) {
         const name = String(e.proposed?.name ?? e.current?.name ?? e.id);
         const state = e.op === 'delete' ? m.entryRemoved : e.isNew ? m.entryNew : m.entryChanged;
-        out.push(text(`**${m.entryKind[e.kind]} ${cell(name)}** (\`${e.id}\`) — ${state}`));
+        out.push(lead(`**${m.entryKind[e.kind]} ${named(name)}** (\`${e.id}\`) — ${state}`));
         if (e.stale) out.push(callout([m.staleEntry]));
         if (e.op === 'delete') continue;
         if (e.isNew) {
@@ -376,13 +382,13 @@ export function composeSpecBlocks(spec: SpecModel, m: Messages, options: Compose
 
   if (drafts.length) {
     h2('drafts', m.drafts);
-    out.push(text(`*${m.draftsNote}*`), ...featureGroupBlocks(spec, m, drafts));
+    out.push(text(`*${m.draftsNote}*`), ...featureGroupBlocks(spec, m, drafts, print));
   }
 
   if (spec.scope) {
     h2('outside', m.outsideScope);
     out.push(text(`*${m.outsideNote}*`));
-    out.push(spec.scope.outside.length ? items(spec.scope.outside.map((o) => `${cell(o.name)} (\`${o.id}\`)`)) : text(m.none));
+    out.push(spec.scope.outside.length ? items(spec.scope.outside.map((o) => `${named(o.name)} (\`${o.id}\`)`)) : text(m.none));
   }
 
   h2('problems', m.problems);

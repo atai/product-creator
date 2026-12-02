@@ -65,7 +65,20 @@ The check lists **blockers** (for every profile: errors of the model, broken set
 a missing customer, contractor, number, version or date, a party without details or signatory, open questions, a feature
 without acceptance criteria in its agreed version (new, changed or in place), stale or conflicting changes, untranslated texts, and entries that need something only in a draft or in an
 approved change that is not applied) and **warnings** (draft entries left out, other approved changes, an empty subject). Every issue names its place and
-how to fix it. A document with blockers is not refused: its pages carry the watermark "Draft".
+how to fix it. A document with blockers is not refused: every page, the cover and the sheets of diagrams too, carries the watermark "Draft" once, whole,
+in the middle of the page and scaled to its size; text and diagrams stay readable. A document without blockers has neither the mark nor an issue.
+
+How the pages are laid out
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* A heading or a label (such as "Acceptance criteria"), with the lines right under it (status, tickets, links to diagrams), always stays with the start of its content
+  and never ends a column or a page; the first lines of neighbouring columns start at the same height.
+* A table is as wide as the full text when it has four or more columns, a very long word, or words that do not fit a column. Tables with only headings between them
+  are all wide when one of them is. Every column is at least as wide as its longest word; a word breaks only when it cannot fit at all. Borders are never cut.
+* In a contract the acceptance criteria are grouped under the name and id of their feature. The signatures are never split and keep at least the last paragraph,
+  list item or table row before them. A number in the contents is the number of its heading (signatures and diagrams have none).
+* Texts are printed as people wrote them (``enum<draft|approved>``, never ``draft\|approved``), kinds of constraints in the language of the document, and a feature that
+  is told under another goal is one link with its name. An inline diagram stands after the text it belongs to, never between a heading and its text.
 
 The documents page
 ------------------

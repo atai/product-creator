@@ -1,7 +1,7 @@
 import mermaid from 'mermaid';
 import type { PrintJob } from '@pc/core/spec/document/job';
 import { splitFurther, type DiagramPart, type DiagramSet } from '@pc/core/diagram/parts';
-import { buildLayout, textAccent, type PlacedSheet } from './layout';
+import { buildLayout, finishLayout, keepTableHeaders, pageWidths, textAccent, type PlacedSheet } from './layout';
 import { fitsInline, placeDiagram, shareSheets, SHEETS, textOn, type DiagramToPlace, type Measured, type Outcome, type PlaceOptions, type SheetName } from './diagrams';
 import { mermaidOf } from './mermaidSource';
 import noto_sans_400_latin from '../../../../resources/fonts/noto-sans-latin-400-normal.woff2?inline';
@@ -16,7 +16,7 @@ import noto_serif_400_cyrillic from '../../../../resources/fonts/noto-serif-cyri
 import noto_serif_700_latin from '../../../../resources/fonts/noto-serif-latin-700-normal.woff2?inline';
 import noto_serif_700_latin_ext from '../../../../resources/fonts/noto-serif-latin-ext-700-normal.woff2?inline';
 import noto_serif_700_cyrillic from '../../../../resources/fonts/noto-serif-cyrillic-700-normal.woff2?inline';
-import type { PrintReady } from '../../../shared/print';
+import type { LayoutFindings, PrintReady } from '../../../shared/print';
 import './print.css';
 
 /** Fonts shipped with the app: Latin and Cyrillic, SIL Open Font License (apps/desktop/resources/fonts) */
@@ -213,9 +213,6 @@ async function run(): Promise<void> {
     )
   );
 
-  const layout = buildLayout({ job: used, images: job.images, sheets, inline, accent: accent.color, pageNumbers: job.pageNumbers, imageSizes });
-  issues.push(...layout.issues);
-  for (const it of sheets.flatMap((s) => s.items)) if (it.small) issues.push({ code: 'diagram_small', severity: 'warning', target: `diagram-${it.part.number}`, message: `Diagram ${it.part.number} (${it.part.title}) has text of ${it.textPt.toFixed(1)} pt on the largest allowed sheet: it needs a larger size` });
 
   // page rules: text pages, the cover and one page per sheet size and orientation
   const dim = (size: string, orientation: string) => `${size === 'Letter' ? 'letter' : size} ${orientation}`.replace('A4 ', 'A4 ');
@@ -225,7 +222,10 @@ async function run(): Promise<void> {
   const css: string[] = [...faces];
   const p = job.page;
   const textSize = `${p.size === 'Letter' ? 'letter' : p.size} ${p.orientation}`;
-  css.push(`@page cover{size:${textSize};margin:25mm;@top-left{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}`);
+  // the cover has the margins of the text pages: the fixed mark of the watermark is then in the middle of both
+  css.push(`@page cover{size:${textSize};margin:17mm 14mm 17mm ${14 + p.bindingMm}mm;@top-left{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}`);
+  // while the pages are measured in the window it is as wide as the text of a page; in print the page decides
+  css.push(`@media screen{body{width:${pageWidths(job).textMm}mm}}`);
   css.push(`@page text{size:${textSize};margin:17mm 14mm 17mm ${14 + p.bindingMm}mm;${boxes('')}}`);
   css.push(`@page{size:${textSize};margin:17mm 14mm 17mm ${14 + p.bindingMm}mm;${boxes('')}}`);
   for (const s of new Set(sheets.map((x) => `${x.sheet}|${x.orientation}`))) {
@@ -243,16 +243,36 @@ async function run(): Promise<void> {
   const style = document.createElement('style');
   style.textContent = css.join('\n');
   document.head.append(style);
+  // the window is as wide as the text of a page, so that tables and columns are measured as they are printed; fonts are loaded before anything is measured
+  const widths = pageWidths(job);
+  await Promise.all(['400', '700'].flatMap((weight) => [`${weight} 10pt "PC Sans"`, `${weight} 10pt "PC Serif"`].map((font) => document.fonts.load(font, 'Aa Яя'))));
+  const layout = buildLayout({ job: used, images: job.images, sheets, inline, accent: accent.color, pageNumbers: job.pageNumbers, imageSizes });
+  issues.push(...layout.issues);
+  for (const it of sheets.flatMap((s) => s.items)) if (it.small) issues.push({ code: 'diagram_small', severity: 'warning', target: `diagram-${it.part.number}`, message: `Diagram ${it.part.number} (${it.part.title}) has text of ${it.textPt.toFixed(1)} pt on the largest allowed sheet: it needs a larger size` });
   document.body.append(layout.root);
+  await document.fonts.ready;
+  const marks: LayoutFindings['marks'] = [];
   if (job.watermark) {
-    // the whole word, centred and scaled to the page whatever its size (container units of the page-sized box)
-    const w = document.createElement('div');
-    w.className = 'watermark';
-    const word = document.createElement('span');
-    word.textContent = job.labels.draft;
-    w.append(word);
-    document.body.append(w);
+    // the whole word, once, in the middle of the page and scaled to the page area: the fixed mark serves every page of the text
+    // (and the cover, which has the same margins), a sheet has a mark of its own above its white background
+    const text = job.labels.draft;
+    const ratio = wordRatio(text);
+    const place = (areaW: number, areaH: number, host: HTMLElement, cls: string, kind: 'pages' | 'sheet') => {
+      const fontMm = markSize(ratio, areaW, areaH);
+      const w = document.createElement('div');
+      w.className = cls;
+      const word = document.createElement('span');
+      word.textContent = text;
+      word.style.fontSize = `${fontMm}mm`;
+      w.append(word);
+      host.append(w);
+      marks.push({ kind, areaMm: [areaW, areaH], fontMm, word: text });
+    };
+    const text0 = { w: widths.pageMm, h: job.page.orientation === 'landscape' ? (job.page.size === 'A4' ? 210 : 215.9) : job.page.size === 'A4' ? 297 : 279.4 };
+    place(text0.w - 28 - job.page.bindingMm, text0.h - 34, document.body, 'watermark', 'pages');
+    document.querySelectorAll<HTMLElement>('section.sheet').forEach((sheet) => place(Number(sheet.dataset.areaW), Number(sheet.dataset.areaH), sheet, 'watermark on-sheet', 'sheet'));
   }
+  const findings: LayoutFindings = { ...finishLayout(layout.root, job), keeps: layout.keeps, keepsWanted: layout.keepsWanted, marks };
   // description links: a feature's own heading
   const ids = new Set(layout.anchors);
   document.querySelectorAll('a[data-feature]').forEach((a) => {
@@ -262,7 +282,28 @@ async function run(): Promise<void> {
   });
   await document.fonts.ready;
   await Promise.all(Array.from(document.images).map((i) => (i.complete ? Promise.resolve() : new Promise((r) => { i.onload = i.onerror = () => r(null); }))));
-  window.printBridge.ready({ issues, sheets: layout.sheetList, anchors: layout.anchors, parts: partsInfo, accent });
+  keepTableHeaders(layout.root, job);
+  window.printBridge.ready({ issues, sheets: layout.sheetList, anchors: layout.anchors, parts: partsInfo, accent, findings });
+}
+
+/** Width of a word in em, as the page's font sets it (bold) */
+function wordRatio(word: string): number {
+  const probe = document.createElement('span');
+  probe.className = 'probe';
+  probe.style.cssText = 'font-size:100px;font-weight:700;white-space:nowrap;line-height:1';
+  probe.textContent = word;
+  document.body.append(probe);
+  const ratio = probe.getBoundingClientRect().width / 100;
+  probe.remove();
+  return ratio;
+}
+
+/** Font size in mm that puts the whole word, turned by 30 degrees, in 90% of a page area `w` × `h` mm */
+export function markSize(ratio: number, w: number, h: number): number {
+  const cos = Math.cos(Math.PI / 6);
+  const sin = Math.sin(Math.PI / 6);
+  // the turned box of a word of `ratio` em by 1 em
+  return Math.round(Math.min((0.9 * w) / (ratio * cos + sin), (0.9 * h) / (ratio * sin + cos)) * 100) / 100;
 }
 
 /** Links on the drawn nodes: to the diagram that covers a feature, to its own diagram, or to its description */

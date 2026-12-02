@@ -8,8 +8,10 @@ import { blockProblems, blocksProblems } from '../src/spec/document/schema';
 import type { Block } from '../src/spec/document/types';
 import type { ProjectModel } from '../src/project/model';
 import type { CatalogModel } from '../src/validation/model';
-import type { Feature } from '../src/types';
+import type { Change, Feature } from '../src/types';
 import { fixtureModel, fixtureProject, makeRoot } from './fixtures/specFixture';
+import { generateSpec } from '../src/spec/index';
+import { LITERAL_MARK, markdownOf, plainOf, markPipes } from '../src/spec/document/escape';
 
 let root: string;
 let project: ProjectModel;
@@ -173,5 +175,144 @@ describe('anchors, fingerprint and empty sections (spec.document.compose A4)', (
     const bare = fixtureModel();
     bare.objects = [];
     expect(JSON.stringify(compose(doc('contract'), bare).blocks)).not.toContain('"text":"4. Data"');
+  });
+});
+
+describe('print text (spec.document.compose A5, PRODUCTCREATOR-19, -38)', () => {
+  const withCriteria = (): CatalogModel => {
+    const m = fixtureModel();
+    // a feature with criteria of its own, new in the subject, and one without any
+    const pay = { id: 'shop.order.pay', name: 'Pay | order', bounded_context: 'shop', entity: 'order', action: 'pay', owner: 'x', lifecycle: 'implemented', requirements: [{ id: 'R1', text: 'Pay' }], acceptance: [{ id: 'A1', text: 'Paid' }, { id: 'A2', text: 'Receipt' }] } as Feature;
+    const change: Change = { change: 'SHOP-30', name: 'Pay', lifecycle: 'approved', entries: [{ kind: 'feature', id: pay.id, op: 'upsert', component: 'c1', data: { ...pay } }] };
+    m.changes = [...(m.changes ?? []), { data: change, component: 'c1' }];
+    return m;
+  };
+  it.each(['en', 'ru'])('contract (%s) groups criteria under the feature, leaves out one without any, and keeps ids and marks', (language) => {
+    const blocks = compose(doc('contract', { language, parties: refs(2) }), withCriteria()).blocks;
+    const at = blocks.findIndex((b) => b.type === 'heading' && b.anchor === 'acceptance');
+    const rest = blocks.slice(at);
+    const heads = rest.filter((b) => b.type === 'heading' && b.anchor?.startsWith('acceptance-')).map((b) => b.anchor);
+    expect(heads).toEqual(['acceptance-shop.order.pay']);
+    expect((rest.find((b) => b.anchor === 'acceptance-shop.order.pay') as Extract<Block, { type: 'heading' }>).content.text.replace(new RegExp(LITERAL_MARK, 'g'), '')).toMatch(/^Pay \| order( \[EN\])? \(`shop.order.pay`\)$/);
+    // the list after a feature's heading holds only its criteria, with their ids and marks
+    const lists = rest.filter((b) => b.type === 'items') as Extract<Block, { type: 'items' }>[];
+    for (const list of lists) {
+      const id = list.content.anchors?.[0]?.split('#')[0];
+      if (id) expect(list.content.items.every((x, i) => x.includes(list.content.anchors?.[i] as string) && /\*\(.+\)\*/.test(x))).toBe(true);
+    }
+    expect(JSON.stringify(rest)).not.toContain('"shop.cart.read#');
+  });
+  it.each(['review', 'contract', 'overview'] as const)('%s: each number in the contents is the number of its heading; no number for a heading without one', (profile) => {
+    for (const extra of [{}, { texts: [{ id: 't', place: 'intro' as const, title: 'Own', body: 'x' }, { id: 'u', place: 'before_signatures' as const, title: 'Last', body: 'y' }] }, { sections: { signatures: true } }]) {
+      const blocks = compose(doc(profile, { parties: refs(2), ...extra })).blocks;
+      const contents = blocks.find((b) => b.type === 'contents') as Extract<Block, { type: 'contents' }>;
+      for (const item of contents.content.items) {
+        const head = blocks.find((b) => b.anchor === item.anchor && (b.type === 'heading' || b.type === 'signatures'));
+        const text = head?.type === 'heading' ? head.content.text : undefined;
+        const own = text ? /^(\d+)\.\s/.exec(text)?.[1] : undefined;
+        expect(item.number, `${profile} ${item.text}`).toBe(own);
+      }
+      const numbers = contents.content.items.map((i) => i.number).filter(Boolean);
+      expect(numbers).toEqual(numbers.map((_, i) => String(i + 1)));
+    }
+    const noOptional = compose(doc(profile, { parties: refs(2), sections: { drafts: false, changes: false, problems: false, glossary: false } as never })).blocks;
+    const items = (noOptional.find((b) => b.type === 'contents') as Extract<Block, { type: 'contents' }>).content.items;
+    expect(items.map((i) => i.number).filter(Boolean)).toEqual(items.map((i) => i.number).filter(Boolean).map((_, i) => String(i + 1)));
+  });
+  it('a pipe prints as a pipe, an author’s backslash stays, and the Markdown escapes the pipe as it always did', () => {
+    const m = fixtureModel();
+    (m.features[0].data as Feature).requirements = [{ id: 'R1', text: 'enum<draft|approved> and a\\b and c\\|d' }];
+    const print = JSON.stringify(compose(doc('contract'), m).blocks);
+    expect(print).toContain('enum<draft|approved> and a\\\\b and c\\\\|d');
+    expect(print).not.toContain('\\\\|approved');
+    expect(print).not.toContain(String.fromCharCode(0xfdd0)); // no mark is left in a print document; the former mark was');
+    const review = compose(doc('review'), m).blocks;
+    expect(JSON.stringify(review)).toContain('enum<draft|approved>');
+    // the Markdown: the same text, the pipe escaped (and the author's pipe after a backslash gets another)
+    const md = generateSpec(project, m).files['en/spec.md'];
+    expect(md).toContain('enum<draft\\|approved> and a\\b and c\\\\|d');
+  });
+  it.each([
+    ['U+E000 (the former mark)', String.fromCharCode(0xe000)],
+    ['U+FDD0 (the mark)', String.fromCharCode(0xfdd0)],
+    ['U+FDD1 followed by a digit (the escape)', `${String.fromCharCode(0xfdd1)}0`],
+  ])('a text with %s is printed as written, and the Markdown is what it was before the marks', (_, odd) => {
+    const m = fixtureModel();
+    const written = `a${odd}b | c ${odd}| d \\| e`;
+    (m.features[0].data as Feature).requirements = [{ id: 'R1', text: written }];
+    const printed = JSON.stringify(compose(doc('contract'), m).blocks);
+    expect(printed).toContain(JSON.stringify(written).slice(1, -1));
+    // the Markdown before the marks escaped the pipes with a backslash and changed nothing else
+    const md = generateSpec(project, m).files['en/spec.md'];
+    expect(md).toContain(written.replace(/\|/g, '\\|'));
+  });
+  it('a literal mark that an author wrote comes as two marks in a print document and stays one in the Markdown', () => {
+    const mark = String.fromCharCode(0xfdd2);
+    const written = `a${mark}*b* c`;
+    expect(plainOf(markPipes(written))).toBe(`a${mark}${mark}*b* c`);
+    expect(markdownOf(markPipes(written))).toBe(written);
+    const m = fixtureModel();
+    (m.features[0].data as Feature).requirements = [{ id: 'R1', text: written }];
+    expect(JSON.stringify(compose(doc('contract'), m).blocks)).toContain(`a${mark}${mark}*b* c`);
+    expect(generateSpec(project, m).files['en/spec.md']).toContain(written);
+  });
+  it('the name of a feature and its description are two words apart in the overview (a space after the bold name)', () => {
+    const m = fixtureModel();
+    for (const f of m.features) (f.data as Feature).description = `Describes ${f.data.id}.`;
+    const paragraphs = compose(doc('overview'), m).blocks.filter((b) => b.type === 'text').map((b) => (b.content as { text: string }).text).filter((t) => /^\*\*[^*]+\.\*\*/.test(t));
+    expect(paragraphs.filter((t) => t.includes('Describes ')).length).toBeGreaterThan(0);
+    expect(paragraphs.filter((t) => !/^\*\*[^*]+\.\*\*( \S.*)?$/s.test(t))).toEqual([]);
+  });
+  it('names of entries are marked as plain text in headings and cells, and the Markdown does not change', () => {
+    const m = fixtureModel();
+    const name = 'Order [x] (y) *z* `c` ~d~';
+    const marked = name.replace(/[[\]()*`~]/g, (c) => `${LITERAL_MARK}${c}`);
+    m.objects[0].data.name = name;
+    // the two composers of print blocks: the review and overview profiles (human.ts) and the contract (blocks.ts)
+    for (const profile of ['review', 'contract'] as const) {
+      const blocks = compose(doc(profile), m).blocks;
+      const head = blocks.find((b) => b.type === 'heading' && b.anchor === `object-${m.objects[0].data.id}`) as Extract<Block, { type: 'heading' }>;
+      expect(head?.content.text.startsWith(marked), profile).toBe(true);
+      expect(markdownOf(head.content.text).startsWith(name), profile).toBe(true);
+    }
+    expect(generateSpec(project, m).files['en/spec.md']).toContain(`### ${name} (\`${m.objects[0].data.id}\`)`);
+  });
+  it('kinds of constraints are in the language of the document; the Markdown keeps the id of the kind', () => {
+    const m = fixtureModel();
+    const text = (language: string) => JSON.stringify(compose(doc('review', { language }), m).blocks);
+    expect(text('en')).toContain('*performance*');
+    expect(text('ru')).toContain('*производительность*');
+    expect(text('ru')).not.toContain('*performance*');
+    expect(generateSpec(project, m).files['ru/spec.md']).toContain('*performance*');
+  });
+  it('a feature told under a second goal is one link with its name', () => {
+    const m = fixtureModel();
+    m.features.find((f) => f.data.id === 'shop.order.create')!.data.goals = ['G1', 'G2'];
+    const blocks = compose(doc('overview'), m).blocks;
+    const texts = blocks.filter((b) => b.type === 'text').map((b) => (b.content as { text: string }).text);
+    expect(texts.some((t) => / → /.test(t))).toBe(false);
+    expect(texts.filter((t) => /^\[[^\]]+\]\(#feature-shop\.order\.create\)$/.test(t)).length).toBe(1);
+  });
+  it('a feature told elsewhere keeps a name with brackets and Markdown characters as the text of one link; its Markdown is unchanged', () => {
+    const m = fixtureModel();
+    const create = m.features.find((f) => f.data.id === 'shop.order.create')!.data;
+    create.name = 'Link [EN] (x) *a* `c` ~d~ | e \\ f';
+    create.goals = ['G1', 'G2'];
+    const texts = compose(doc('overview'), m).blocks.filter((b) => b.type === 'text').map((b) => (b.content as { text: string }).text);
+    const link = texts.find((t) => t.endsWith('](#feature-shop.order.create)'));
+    expect(link).toBeTruthy();
+    const mark = String.fromCharCode(0xfdd2);
+    // every character that Markdown would read has the literal mark in front of it, inside the link text
+    expect(link).toContain(`Link ${mark}[EN${mark}] ${mark}(x${mark}) ${mark}*a${mark}* ${mark}\`c${mark}\` ${mark}~d${mark}~ | e \\ f`);
+    // the Markdown renderer drops the marks: the line is what it was before
+    expect(markdownOf(link as string)).toBe('[Link [EN] (x) *a* `c` ~d~ | e \\ f](#feature-shop.order.create)'.replace(' | ', ' | '));
+  });
+  it('headings, labels and the lines under them are marked to stay with what follows', () => {
+    const blocks = compose(doc('review')).blocks;
+    const requirements = blocks.findIndex((b) => b.type === 'text' && (b.content as { text: string }).text === '**Requirements**');
+    expect(blocks[requirements].keep?.withNext).toBe(true);
+    const meta = blocks.filter((b) => b.type === 'meta');
+    expect(meta.length).toBeGreaterThan(0);
+    expect(meta.every((b) => b.keep?.withNext)).toBe(true);
   });
 });

@@ -36,7 +36,7 @@ const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoDir = resolve(desktopDir, '../..');
 const appDir = resolve(process.env.PC_SMOKE_APP_DIR || desktopDir);
 const check = process.argv[2];
-const IMPLEMENTED = ['scope', 'settings', 'watermark', 'flow', 'diagrams', 'sheets', 'media', 'pages'];
+const IMPLEMENTED = ['scope', 'settings', 'watermark', 'flow', 'real', 'diagrams', 'sheets', 'media', 'pages'];
 const NOT_IMPLEMENTED = ['pdf', 'html', 'failures', 'by-size', 'print-settings', 'preview'];
 if (NOT_IMPLEMENTED.includes(check)) {
   console.error(`FAIL smoke-document ${check}: not implemented: this build has no print layout and no export window`);
@@ -63,16 +63,17 @@ for (const rel of execFileSync('git', ['ls-files', '-m', '-o', '--exclude-standa
   fs.copyFileSync(join(repoDir, rel), join(project, rel));
 }
 
-import { inspectPdf, sizeName } from './pdfInspect.mjs';
+import { borderFindings, cutBorders, inspectPdf, openRenderer, sizeName, tablePartProblems, watermarkPixels } from './pdfInspect.mjs';
 import { deflateSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 
 /** Renders documents with the print window of the built app (PC_SMOKE_DOCUMENT): the PDFs and the layout result of each job */
-function renderJobs(jobs, label = 'render') {
+function renderJobs(jobs, label = 'render', projectDir = project) {
   const dir = fs.mkdtempSync(join(work, `${label}-`));
   const request = { jobs: jobs.map((j, i) => ({ ...j, out: join(dir, `${i}-${j.name}.pdf`) })) };
   fs.writeFileSync(join(dir, 'request.json'), JSON.stringify(request));
   const electron = require(join(appDir, 'node_modules/electron'));
-  const result = spawnSync(electron, [appDir, '--project', project], { env: { ...process.env, PC_SMOKE_TEST: '1', PC_USER_DATA_DIR: userData, PC_SMOKE_DOCUMENT: join(dir, 'request.json') }, encoding: 'utf-8', timeout: 600_000 });
+  const result = spawnSync(electron, [appDir, '--project', projectDir], { env: { ...process.env, PC_SMOKE_TEST: '1', PC_USER_DATA_DIR: projectDir === project ? userData : `${userData}-${projectDir.split('/').pop()}`, PC_SMOKE_DOCUMENT: join(dir, 'request.json') }, encoding: 'utf-8', timeout: 600_000, killSignal: 'SIGKILL', maxBuffer: 256 * 1024 * 1024 });
   const out = `${result.stdout}\n${result.stderr}`;
   const at = out.indexOf('PC_SMOKE_RESULT ');
   if (at < 0) throw new Error(`${label}: no PC_SMOKE_RESULT\n${out.slice(-2500)}`);
@@ -87,6 +88,7 @@ function renderJobs(jobs, label = 'render') {
     }
   }
   const results = JSON.parse(text.slice(0, end));
+  if (typeof results.error === 'string') throw new Error(`${label}: the render failed: ${results.error.slice(0, 1500)}`);
   return Object.fromEntries(request.jobs.map((j) => [j.name, { ...results[j.name], pdf: j.out }]));
 }
 
@@ -118,6 +120,39 @@ const png = (w, h) => {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(rows)), chunk('IEND', Buffer.alloc(0))]);
 };
 
+/**
+ * A small project of its own with one feature, a customer and a contractor and one ru contract, every text of them translated into ru
+ * (with the fingerprints the catalog stamps on save), so that the real check of the contract has no blocker. `addUntranslated` adds
+ * one requirement without its ru text: the same check then has exactly one blocker.
+ */
+function miniProject() {
+  const dir = fs.mkdtempSync(join(work, 'mini-'));
+  const fp = (s) => createHash('sha256').update(s).digest('hex').slice(0, 8);
+  const write = (rel, value) => {
+    fs.mkdirSync(dirname(join(dir, rel)), { recursive: true });
+    fs.writeFileSync(join(dir, rel), JSON.stringify(value, null, 2));
+  };
+  // texts by path with their ru, and the entry with `i18n.ru` and the fingerprints of the primary texts
+  const translated = (entry, pairs) => ({ ...entry, i18n: { ru: { ...Object.fromEntries(pairs.map(([p, , ru]) => [p, ru])), _source: Object.fromEntries(pairs.map(([p, en]) => [p, fp(en)])) } } });
+  write('product-creator.yml', {
+    version: 2, id: '6f1c2f0e-3c1b-4d55-9d0a-0a9a5a1b7c01', slug: 'mini', name: 'Mini', description: 'A small shop', docs: 'docs', catalogRoot: 'docs/product', vision: 'Sell things',
+    goals: [{ id: 'G1', name: 'Checkout in a minute', description: 'From cart to order' }], languages: ['en', 'ru'],
+    i18n: { ru: { description: 'Небольшой магазин', vision: 'Продавать', goals: { G1: { name: 'Оформление за минуту', description: 'От корзины до заказа' } } } },
+  });
+  write('docs/product/app/service.pc.yml', { id: '0b7f6d2a-52a4-4bfa-8d2e-5a2a1d9c3e02', slug: 'app', name: 'App', path: 'app', codeBasePath: 'app' });
+  const feature = (extraRequirement) => ({
+    id: 'shop.order.create', name: 'Create an order', bounded_context: 'shop', entity: 'order', action: 'create', owner: 'team', lifecycle: 'approved',
+    requirements: [{ id: 'R1', text: 'A buyer creates an order', priority: 'must' }, ...(extraRequirement ? [{ id: 'R2', text: 'A buyer pays by card', priority: 'must' }] : [])],
+    acceptance: [{ id: 'A1', covers: ['R1'], given: 'a cart', when: 'the buyer pays', then: 'an order exists' }],
+    i18n: { ru: { name: 'Создать заказ', requirements: { R1: { text: 'Покупатель создаёт заказ' } }, acceptance: { A1: { given: 'корзина', when: 'покупатель платит', then: 'заказ есть' } } } },
+  });
+  write('docs/product/app/features/shop/order.create.yml', feature(false));
+  const party = (id, name, ruName, tax, signatory) => translated({ id, name, details: [{ label: 'Tax', value: tax }], signatory: { name: signatory } }, [['name', name, ruName], ['details.0.label', 'Tax', 'ИНН'], ['details.0.value', tax, tax]]);
+  const doc = translated({ id: 'mini', name: 'Mini contract', profile: 'contract', language: 'ru', number: '1', version: '1.0', date: '2026-11-30', parties: [{ party: 'acme', role: 'customer' }, { party: 'dev', role: 'contractor' }] }, [['name', 'Mini contract', 'Малый договор']]);
+  write('product-creator.documents.yml', { version: 1, parties: [party('acme', 'Acme', 'Акме', '1', 'Ann'), party('dev', 'Globex', 'Глобекс', '2', 'Bob')], brands: [], documents: [doc] });
+  return { dir, addUntranslated: () => write('docs/product/app/features/shop/order.create.yml', feature(true)) };
+}
+
 const block = (type, content, extra = {}) => ({ type, placement: extra.placement ?? 'flow', ...extra, content });
 const pad = (n) => String(n).padStart(3, '0');
 /** Text of the stress document: a 100-row table, a row taller than a page, long words and ids, headings that fall near the end of a column */
@@ -133,6 +168,143 @@ function stressBlocks() {
     if (k === 12) blocks.push(block('table', { header: ['Tall', 'Cell'], rows: [['one', `${'A row that is much taller than a page of the document and has to be split. '.repeat(260)}`]] }, { placement: 'auto' }));
   }
   return blocks;
+}
+const keepNext = { keep: { withNext: true } };
+/** What the stress document adds for the text side (spec.document.layout R8, R9): headings, labels and lines before lists, wide screens and tables at every height; table groups; words that fit and words that cannot */
+function extraBlocks() {
+  const blocks = [];
+  const filler = (k) => block('text', { text: `Filler ${k}. ` + 'The system keeps the order until it is paid, shipped or cancelled by the buyer. '.repeat(1 + (k % 4)) });
+  const label = (text) => block('text', { text }, keepNext);
+  const list = (n, prefix) => block('items', { items: Array.from({ length: n }, (_, i) => `**${prefix}${i + 1}** An item of the list with some words so that it takes a line or two in a column of the page.`) });
+  const shot = (id) => block('screen', { screen: { id, title: id, file: 'screens/media/wide.png', exists: true }, caption: id, missingText: 'none' }, { placement: 'auto' });
+  for (let k = 1; k <= 36; k++) {
+    blocks.push(filler(k), filler(k + 100));
+    blocks.push(block('heading', { level: 3, text: `Keep heading ${pad(k)}` }, { anchor: `kh${k}`, keep: { withNext: true } }));
+    // a status line of one line, and (every second one) of four or more lines: it is never split between columns or pages
+    if (k % 3 === 0) blocks.push(block('meta', { parts: ['*implemented*', 'Component: web', `Tickets: T-${k}`, ...(k % 2 === 0 ? [`added 2026-11-30 06:03 UTC, changed 2026-11-30 07:39 UTC, tickets ${Array.from({ length: 12 }, (_, i) => `PRODUCT-${k}${i}`).join(', ')}, see also ${Array.from({ length: 8 }, (_, i) => `feature.part${i}`).join(' ')}`] : [])] }, keepNext));
+    if (k % 3 === 1 && k % 2 === 0) blocks.push(block('meta', { parts: [`*draft* ${'a long status line with many words '.repeat(9)}`] }, keepNext));
+    if (k % 3 === 1) blocks.push(label(`Label before a list ${pad(k)}`), list(2 + (k % 3), 'A'));
+    if (k % 3 === 2) blocks.push(label(`Label before a wide screen ${pad(k)}`), shot(`shot${k}`));
+    if (k % 3 === 0) blocks.push(block('table', { header: ['Name', 'Value'], rows: [['one', 'first'], ['two', 'second']] }, { placement: 'auto' }));
+  }
+  const table = (words, columns = 3) => block('table', { header: Array.from({ length: columns }, (_, i) => `H${i + 1}`), rows: [Array.from({ length: columns }, (_, i) => words[i % words.length]), Array.from({ length: columns }, (_, i) => `${words[(i + 1) % words.length]} and more words`)] }, { placement: 'auto' });
+  const head = (level, text) => block('heading', { level, text }, { anchor: text.replace(/\s/g, '-'), keep: { withNext: true } });
+  const narrow = (n) => block('table', { header: ['Term', 'Meaning'], rows: [[`t${n}`, 'short']] }, { placement: 'auto' });
+  const wide = block('table', { header: ['W1', 'W2', 'W3', 'W4', 'W5'], rows: [['a', 'b', 'c', 'd', 'e']] }, { placement: 'auto' });
+  // groups: only headings between the tables (all are wide when one is), a paragraph between, no wide table
+  blocks.push(head(2, 'Group one'), head(3, 'G1 narrow A'), narrow(1), head(4, 'G1 narrow B'), narrow(2), head(3, 'G1 narrow C'), narrow(3), head(3, 'G1 wide'), wide);
+  const gap = () => block('text', { text: 'A paragraph that ends the group of tables above.' });
+  blocks.push(gap(), head(2, 'Group two'), head(3, 'G2 narrow A'), narrow(4), block('text', { text: 'A paragraph between the tables.' }), head(3, 'G2 narrow B'), narrow(5), gap(), head(3, 'G2 wide'), wide);
+  blocks.push(gap(), head(2, 'Group three'), head(3, 'G3 narrow A'), narrow(6), head(3, 'G3 narrow B'), narrow(7));
+  // column widths: words that fit a column, words that fit only the full width, words that fit nowhere
+  blocks.push(gap(), head(3, 'W fits'), table(['documents', 'customers', 'suppliers'], 3));
+  blocks.push(gap(), head(3, 'W full'), table(['a'.repeat(24), 'b'.repeat(24), 'c'.repeat(24)], 3));
+  blocks.push(gap(), head(3, 'W nowhere'), table(['x'.repeat(70), 'y'.repeat(70), 'z'.repeat(70)], 3));
+  // a heading before a table of more than eight rows and before a paragraph of many lines, at every height of a column (R9, R8): only the start of the
+  // content stays with the heading; the rest may go on in the next column or on the next page
+  const longTable = (n) => block('table', { header: ['Long A', 'Long B'], rows: Array.from({ length: 14 }, (_, i) => [`cell ${n}.${i + 1}`, `value of the row ${i + 1} with some words`]) }, { placement: 'auto' });
+  for (let k = 1; k <= 14; k++) {
+    for (let f = 0; f < k % 7; f++) blocks.push(filler(300 + 10 * k + f));
+    blocks.push(head(3, `Long table ${pad(k)}`), ...(k % 2 === 0 ? [block('meta', { parts: ['*implemented*', 'Component: web', `Tickets: L-${k}`] }, keepNext)] : []), longTable(k));
+    blocks.push(head(3, `Long text ${pad(k)}`), block('text', { text: `Long ${k}. ` + 'A paragraph of many lines that goes on after its heading for more than a column. '.repeat(30) }));
+  }
+  // marks of plain text (spec.document.compose R12): a name with brackets and stars is shown as it is, emphasis around it still works,
+  // and a mark that an author wrote (two in a row) is neither lost nor read as a mark
+  const M = MARK;
+  blocks.push(block('text', { text: `Marked name Link ${M}[EN${M}] and ${M}*plain${M}* is shown as it is, *emphasis* stays, and an author mark: q${M}${M}r.` }));
+  return blocks;
+}
+const MARK = String.fromCharCode(0xfdd2);
+/**
+ * Tables of 16 rows after a wide table and a paragraph, so that the columns of their section start at many heights of a page (the room that is left
+ * under a wide table), with a header of one line (`Hone`) and one of several lines (`Hmany`): Chromium repeats a header only when it is small next to
+ * the column where the table starts, so a section that starts low on a page must move to the next one (spec.document.layout R8).
+ */
+const HEADER_CASES = 24;
+function headerBlocks() {
+  const blocks = [];
+  const wide = (rows) => block('table', { header: ['V1', 'V2', 'V3', 'V4', 'V5'], rows: Array.from({ length: rows }, (_, i) => ['a', 'b', 'c', 'd', `e${i}`]) }, { placement: 'auto' });
+  for (let n = 1; n <= HEADER_CASES; n++) {
+    const many = n % 2 === 0;
+    const header = many ? ['Hmany', 'A header of several lines in a narrow column: the words of the header that make its row as high as four or five lines of the text of the table, and more words to be sure. '.repeat(2)] : ['Hone', 'Value'];
+    const key = many ? 'p' : 'q';
+    blocks.push(block('heading', { level: 2, text: `Header case ${pad(n)}` }, { anchor: `hc${n}`, keep: { withNext: true } }), wide(1 + ((n * 7) % 31)));
+    blocks.push(block('text', { text: `A paragraph between the wide table and the table of case ${n}.` }));
+    blocks.push(block('heading', { level: 3, text: `Header table ${pad(n)}` }, { anchor: `ht${n}`, keep: { withNext: true } }));
+    blocks.push(block('table', { header, rows: Array.from({ length: 16 }, (_, i) => [`${key}${n}x${i + 1}`, `value of the row ${i + 1} with some words`]) }, { placement: 'auto' }));
+    // a paragraph ends the group of tables: without it the next wide table would make this one wide too
+    blocks.push(block('text', { text: `End of case ${n}.` }));
+  }
+  return blocks;
+}
+/**
+ * Tables of 4 to 8 rows after a paragraph (no heading before them) at many places of a column and a page: each stays whole in one column of one page
+ * when it fits (spec.document.layout R8). A paragraph of a different length before each table moves it over the height of a column.
+ */
+const SMALL_TABLES = 24;
+function smallTableBlocks() {
+  const blocks = [];
+  for (let n = 1; n <= SMALL_TABLES; n++) {
+    blocks.push(block('text', { text: `Small table ${n}. ` + 'A paragraph that stands before a small table and moves it down the column. '.repeat(1 + ((n * 5) % 9)) }));
+    blocks.push(block('table', { header: ['Sm', 'Meaning'], rows: Array.from({ length: 4 + (n % 5) }, (_, i) => [`s${n}r${i + 1}`, `short value ${i + 1}`]) }, { placement: 'auto' }));
+  }
+  return blocks;
+}
+/** The small tables (smallTableBlocks) whose rows are not all in one column of one page */
+function smallTableProblems(pdf) {
+  const problems = [];
+  for (let n = 1; n <= SMALL_TABLES; n++) {
+    const at = [];
+    for (const page of pdf.pages) for (const i of page.items) if (new RegExp(`^s${n}r\\d+$`).test(i.str)) at.push({ page: page.number, right: i.x >= page.widthMm / 2 - 3 });
+    const wanted = 4 + (n % 5);
+    if (at.length !== wanted) problems.push(`table ${n}: ${at.length} of ${wanted} rows found`);
+    else if (new Set(at.map((a) => `${a.page}${a.right}`)).size > 1) problems.push(`table ${n} is split`);
+  }
+  return problems;
+}
+/**
+ * Every part of a table in every column of every page: its header is there once above its first row (found in the text of the PDF; `keyOf` gives
+ * the number of the table from the text of the first cell of a row, or nothing). A table that goes on in another column or on another page,
+ * also from column 2 of one page to column 1 of the next, has its header there; one that goes on with no break has no second header.
+ * Returns `{ problems, parts }`; `parts` is the number of columns with a part of a table.
+ */
+function tableStarts(pdf, header, keyOf) {
+  const problems = [];
+  let parts = 0;
+  for (const page of pdf.pages) {
+    if (isSheet(page)) continue;
+    const mid = page.widthMm / 2;
+    for (const right of [false, true]) {
+      const tokens = page.items
+        .filter((i) => i.y > 20 && i.y < page.heightMm - 12 && (i.x >= mid - 3) === right)
+        .map((i) => (i.str === header ? { t: 'H', y: i.y } : keyOf(i.str) !== undefined ? { t: 'R', k: keyOf(i.str), y: i.y } : undefined))
+        .filter(Boolean)
+        .sort((a, b) => a.y - b.y);
+      if (tokens.length) parts++;
+      for (const p of tablePartProblems(tokens)) problems.push(`${page.number}${right ? 'r' : 'l'}: ${p}`);
+    }
+  }
+  return { problems, parts };
+}
+/** The headings before the tables of 14 rows (extraBlocks): the first row stands in the column of the heading, below it; `split`: tables that go on elsewhere */
+function longTableFindings(pdf) {
+  const apart = [];
+  let count = 0;
+  let split = 0;
+  for (let k = 1; k <= 14; k++) {
+    // the rows come in reading order; the first cell of a row is "cell k." (the id breaks after the dot) and its number
+    const found = (text) => pdf.pages.flatMap((page) => page.items.filter((x) => x.str === text).map((i) => ({ page, i })));
+    const head = found(`Long table ${pad(k)}`)[0];
+    const rows = found(`cell ${k}.`);
+    const first = rows[0];
+    const last = rows[13];
+    if (!head || rows.length !== 14) continue;
+    count++;
+    const column = (p) => Math.abs(p.i.x - head.i.x) < head.page.widthMm / 2 - 5;
+    if (first.page !== head.page || !column(first) || first.i.y <= head.i.y) apart.push(`${head.page.number}:Long table ${pad(k)}`);
+    if (last.page !== first.page || !column(last) || last.i.y < first.i.y) split++;
+  }
+  return { apart, count, split };
 }
 const items = (page) => page.items.filter((i) => i.y > 22 && i.y < page.heightMm - 20);
 
@@ -162,6 +334,87 @@ function flowFindings(pdf) {
   return { overflow, overlap, alone };
 }
 
+
+const clean = (s) => s.replace(/[\u{200b}\s]+/gu, '');
+const isSheet = (page) => / · (A\d|Letter|Tabloid|ANSI [CD])\b/.test(page.text);
+/**
+ * What must stay with what follows (the layout lists the real headings, labels and lines under them, `keeps`): each is found in the
+ * text of the PDF, in order, and the next text of the page body must be below it. A heading, a label or a line that is followed by
+ * the top of the next column or page is left alone. What this cannot see: text that is not in the PDF text (images), and a
+ * keep whose first words equal an earlier text (it reports it as not found, which fails too).
+ */
+function keepFindings(pdf, keeps) {
+  const flat = [];
+  // pages of sheets (their footer names the sheet) hold diagrams, not text
+  for (const page of pdf.pages) if (!isSheet(page)) for (const i of page.items) if (i.y > 20 && i.y < page.heightMm - 18) flat.push({ page, i });
+  let cursor = 0;
+  const notFound = [];
+  const alone = [];
+  const split = [];
+  for (const k of keeps) {
+    const want = clean(k.text);
+    if (!want) continue;
+    // the first items, joined, are the beginning of the text of the keep
+    let at = -1;
+    let end = -1;
+    for (let n = cursor; n < flat.length && at < 0; n++) {
+      let joined = '';
+      for (let m = n; m < flat.length && m < n + 8 && flat[m].page === flat[n].page; m++) {
+        joined += clean(flat[m].i.str);
+        if (!want.startsWith(joined)) break;
+        // (24 characters: the same words in a cell of a table, such as a type name, are not the heading)
+        if (joined.length >= Math.min(want.length, 24)) { at = n; end = m; break; }
+      }
+    }
+    if (at < 0) { notFound.push(k.text.slice(0, 40)); continue; }
+    // the rest of its text may take more items and lines
+    // (found by its end: the last characters of the text, in the items from its start on, whatever page or column they are on)
+    let got = clean(flat.slice(at, end + 1).map((x) => x.i.str).join(''));
+    const tail = want.slice(-12);
+    let complete = got.length >= want.length - 4 && got.endsWith(tail);
+    for (let m = end + 1; !complete && m < flat.length && m < at + 150; m++) {
+      got += clean(flat[m].i.str);
+      if (got.length >= want.length - 4 && got.endsWith(tail)) { end = m; complete = true; }
+    }
+    if (!complete) { notFound.push(`end of ${k.text.slice(0, 30)}`); continue; }
+    cursor = end + 1;
+    // all of the text of the keep is together: on one page, in one column (its lines go down; a jump up is the next column)
+    const parts = flat.slice(at, end + 1);
+    if (parts.some((x, j) => j > 0 && (x.page !== parts[j - 1].page || x.i.y < parts[j - 1].i.y - 0.5))) split.push(`${flat[at].page.number}:${k.text.slice(0, 40)}`);
+    const next = flat[end + 1];
+    const last = flat[end];
+    // an image below it is its content (its caption may stand in the footer zone, which is not read)
+    const imageBelow = last.page.images.some((m) => m.yMm >= last.i.y - 1);
+    if ((!next || next.page !== last.page || next.i.y < last.i.y - 0.5) && !(imageBelow && (!next || next.page !== last.page))) alone.push(`${last.page.number}:${k.text.slice(0, 40)}`);
+  }
+  return { notFound, alone, split, count: keeps.length };
+}
+
+/** Text outside the page, on other text (the flow checks), the cut borders of the rendered pages, and the layout's own findings */
+async function borderProblems(file, pdf) {
+  const r = await openRenderer(file);
+  const cuts = [];
+  try {
+    for (const page of pdf.pages) {
+      if (isSheet(page)) continue;
+      const img = await r.page(page.number, 1.5);
+      const pt = (mm) => (mm / 25.4) * 72 * img.scale;
+      // only the edges of the printed area (14 mm margins; no binding in these documents) can clip a border
+      const left = Math.min(...page.items.filter((i) => i.y > 20).map((i) => i.x), page.widthMm / 2);
+      const found = cutBorders(img, { left: pt(left - 1), right: pt(page.widthMm - 14) });
+      // lines inside an image (a screen) are the image's own
+      for (const c of found) if (!page.images.some((m) => c.y >= pt(m.yMm) - 2 && c.y <= pt(m.yMm + m.heightMm) + 2)) cuts.push(`${page.number}@${Math.round(c.y / img.scale)}pt ${c.missing}`);
+      // every line of every table and box once, on all four sides (the exact lines of the PDF; the places of images are left out)
+      const skip = page.images.map((m) => ({ x0: (m.xMm / 25.4) * 72, y0: (m.yMm / 25.4) * 72, x1: ((m.xMm + m.widthMm) / 25.4) * 72, y1: ((m.yMm + m.heightMm) / 25.4) * 72 }));
+      const lines = borderFindings(page.lines, skip);
+      for (const o of lines.open) cuts.push(`${page.number}@${Math.round(o.y)}pt open ${o.side}`);
+      for (const d of lines.double) cuts.push(`${page.number}@${Math.round(d.y)}pt double ${d.direction}`);
+    }
+  } finally {
+    await r.close();
+  }
+  return cuts;
+}
 
 const HELPERS = `
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -196,6 +449,8 @@ function run(env) {
   return JSON.parse(text.slice(0, end));
 }
 
+/** Words per line (the median of the longer cells of a table) under which a column of the table is squeezed by another one */
+const MIN_WORDS_PER_LINE = 2.2;
 const failures = [];
 function expect(label, actual, expected) {
   const ok = JSON.stringify(actual) === JSON.stringify(expected);
@@ -316,13 +571,109 @@ try {
     const b = await inspectPdf(second.fixed.pdf);
     expect('after the fix there is no blocker', second.fixed.issues.filter((i) => i.severity === 'blocker'), []);
     expect('after the fix no page has the watermark', draftWords(b).filter(Boolean).length, 0);
+
+    // every page of every kind of sheet shows the mark once, whole, in the middle, larger on larger sheets, in every language (R4, A3)
+    const WORDS = { ru: 'Черновик', en: 'Draft', de: 'Entwurf' };
+    const dg = (o) => `diagrams: { ${o} }`;
+    // contracts: the ru ones have the blockers of the real catalog (untranslated texts); the en ones have exactly one, a missing date
+    const who = 'number: "1", version: "1", parties: [{ party: acme, role: customer }, { party: globex, role: contractor }]';
+    const docs = [
+      ['wm-ru-a4', `profile: contract, language: ru, date: "2026-01-01", ${who}, ${dg('overviewSheet: A1, detailSheet: A4, orientation: landscape')}`],
+      ['wm-ru-a2', `profile: contract, language: ru, date: "2026-01-01", ${who}, ${dg('overviewSheet: A1, detailSheet: A2, orientation: portrait')}`],
+      ['wm-en-l', `profile: contract, language: en, ${who}, page: { size: Letter, orientation: landscape }, ${dg('overviewSheet: ANSI D, detailSheet: Tabloid, orientation: landscape, maxSheet: ANSI D')}`],
+      ['wm-en-p', `profile: contract, language: en, ${who}, page: { size: Letter, orientation: portrait }, ${dg('overviewSheet: ANSI D, detailSheet: ANSI C, orientation: portrait, maxSheet: ANSI D')}`],
+      // German is not a language of this project: its word is set on the job, as the German catalog of the app has it
+      ['wm-de', `profile: contract, language: en, ${who}`],
+    ];
+    const german = { draft: 'Entwurf', page: 'Seite', of: 'von', diagrams: 'Diagramme', sheet: 'Seite', contents: 'Inhalt', seeDiagram: 'Diagramm {n}', overview: 'Übersichten', tags: 'Tags' };
+    writeDocuments(docYaml(docs.map(([id, body]) => `  - { id: ${id}, name: ${id}, ${body} }`).join('\n')));
+    const wm = renderJobs(docs.map(([id]) => ({ name: id, document: id, patch: id === 'wm-de' ? { labels: german } : undefined })), 'watermark-matrix');
+    // the blockers come from the real check: the issue is in the result and the mark follows from it, nothing is patched
+    for (const [id] of docs) expect(`${id}: the issue is in the result (${id.includes('-ru') ? 'untranslated texts' : 'date_missing'}) and the mark follows`, [wm[id].issues.filter((i) => i.severity === 'blocker').map((i) => i.code).includes(id.includes('-ru') ? 'untranslated_text' : 'date_missing'), wm[id].watermark], [true, true]);
+    for (const id of ['wm-en-l', 'wm-en-p', 'wm-de']) expect(`${id}: its one blocker is the missing date`, wm[id].issues.filter((i) => i.severity === 'blocker').map((i) => i.code), ['date_missing']);
+    const renderer = {};
+    const mm2pt = 72 / 25.4;
+    const markOf = (page, word) => {
+      const W = page.widthMm * mm2pt;
+      const H = page.heightMm * mm2pt;
+      let best;
+      for (const i of page.items) {
+        if (i.str.trim() !== word || i.size < 30) continue;
+        const [a, b, c, d, e, f] = i.matrix;
+        const ul = Math.hypot(a, b) || 1;
+        const vl = Math.hypot(c, d) || 1;
+        const w = i.widthPt;
+        const fs = vl * 0.75;
+        const corners = [[e, f], [e + (w * a) / ul, f + (w * b) / ul], [e + (w * a) / ul + (fs * c) / vl, f + (w * b) / ul + (fs * d) / vl], [e + (fs * c) / vl, f + (fs * d) / vl]];
+        const xs = corners.map((p) => p[0]);
+        const ys = corners.map((p) => p[1]);
+        const whole = Math.min(...xs) >= -1 && Math.max(...xs) <= W + 1 && Math.min(...ys) >= -1 && Math.max(...ys) <= H + 1;
+        const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+        const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+        const central = Math.abs(cx - W / 2) <= 0.1 * W && Math.abs(cy - H / 2) <= 0.1 * H;
+        const cand = { whole, central, size: i.size, cx: cx / W, cy: cy / H };
+        if (!best || (cand.whole && cand.central && !(best.whole && best.central))) best = cand;
+      }
+      return best;
+    };
+    const sizesBy = {};
+    for (const [id] of docs) {
+      const word = WORDS[id.includes('-ru') ? 'ru' : id.includes('-de') ? 'de' : 'en'];
+      const pdf = await inspectPdf(wm[id].pdf);
+      const marks = pdf.pages.map((p) => markOf(p, word));
+      expect(`${id}: every page (${pdf.pageCount}) has the whole word "${word}", in the middle`, pdf.pages.filter((p, n) => !(marks[n]?.whole && marks[n]?.central)).map((p) => `${p.number} ${sizeName(p.widthMm, p.heightMm)}`).slice(0, 4), []);
+      pdf.pages.forEach((p, n) => {
+        const key = `${id.slice(0, 5)} ${sizeName(p.widthMm, p.heightMm).replace(/ (landscape|portrait)$/, '')}`;
+        if (marks[n] && isSheet(p)) sizesBy[key] = Math.max(sizesBy[key] ?? 0, marks[n].size);
+      });
+      // in pixels: once (one place, no darker double), whole and in the middle; over images the word tints the picture
+      const r = (renderer[id] = await openRenderer(wm[id].pdf));
+      try {
+        const sample = [...new Set([...pdf.pages.filter(isSheet).slice(0, 14).map((p) => p.number), ...pdf.pages.slice(0, 6).map((p) => p.number), ...pdf.pages.filter((p) => p.images.length).slice(0, 6).map((p) => p.number)])];
+        const bad = [];
+        for (const number of sample) {
+          const page = pdf.pages[number - 1];
+          const img = await r.page(number, 0.6);
+          const px = (mmv) => mmv * mm2pt * img.scale;
+          const boxes = page.images.map((m) => ({ x0: px(m.xMm), y0: px(m.yMm), x1: px(m.xMm + m.widthMm), y1: px(m.yMm + m.heightMm) }));
+          const w = watermarkPixels(img, boxes);
+          const inside = w.box && w.box.left > 0.002 && w.box.right < 0.998 && w.box.top > 0.002 && w.box.bottom < 0.998 && Math.abs(w.box.cx - 0.5) <= 0.1 && Math.abs(w.box.cy - 0.5) <= 0.1;
+          // a second mark on the first is darker where they meet: a share of the word's area; the shadows of a drawing are not that much
+          // (stacked marks are darker nearly everywhere; marks side by side are two places or move the middle; over a picture the word is seen as a tint there)
+          const once = (w.blobs === 1 || (!isSheet(page) && boxes.length > 0)) && w.double < w.single * 0.6;
+          // images of a sheet are parts of the drawing: only the pictures of the text pages are looked into
+          const onImage = isSheet(page) || boxes.length === 0 || w.over.every((n) => n > 30);
+          if (!(inside && once && onImage)) bad.push(`${number} ${sizeName(page.widthMm, page.heightMm)} inside=${Boolean(inside)} blobs=${w.blobs} single=${w.single} double=${w.double} over=${w.over.slice(0, 4).join(',')}`);
+        }
+        expect(`${id}: in pixels the word is whole, once and in the middle (${sample.length} pages looked at), also over images`, bad.slice(0, 3), []);
+      } finally {
+        await r.close();
+      }
+    }
+    const grow = (names) => names.map((n) => sizesBy[n]).every((s, k, all) => k === 0 || s > all[k - 1]);
+    expect('the word is larger on larger sheets (A4, A3, A2, A1 in ru; Letter, Tabloid, ANSI C, ANSI D in en)', [grow(['wm-ru A4', 'wm-ru A3', 'wm-ru A2', 'wm-ru A1'].filter((n) => n in sizesBy)), grow(['wm-en Letter', 'wm-en Tabloid', 'wm-en ANSI', 'wm-en ANSI'].filter((n) => n in sizesBy))], [true, true]);
+    // a small, fully translated ru contract: the REAL check runs on a catalog made for it (nothing is patched into the job)
+    const mini = miniProject();
+    const markShown = (pdf) => pdf.pages.some((p) => p.items.some((i) => i.size >= 30 && /Черновик|Draft|Entwurf/.test(i.str)));
+    const cleanRun = renderJobs([{ name: 'clean', document: 'mini' }], 'watermark-clean', mini.dir).clean;
+    expect('a small, fully translated ru contract has no issue at all and no mark in its result', [cleanRun.issues, cleanRun.watermark], [[], false]);
+    expect('and no page of its PDF has the mark', markShown(await inspectPdf(cleanRun.pdf)), false);
+    // one blocker added to the same catalog (a new requirement without its ru text) brings the issue and the mark on every page
+    mini.addUntranslated();
+    const dirty = renderJobs([{ name: 'dirty', document: 'mini' }], 'watermark-dirty', mini.dir).dirty;
+    const dpdf = await inspectPdf(dirty.pdf);
+    expect('one added blocker is in the result and puts the mark on the result', [dirty.issues.filter((i) => i.severity === 'blocker').map((i) => i.code), dirty.watermark], [['untranslated_text'], true]);
+    expect('and every page of its PDF has the mark', dpdf.pages.filter((p) => !p.items.some((i) => i.size >= 30 && /Черновик/.test(i.str))).map((p) => p.number), []);
   }
 
   if (check === 'flow') {
     writeDocuments(docYaml('  - { id: flow, name: Flow, profile: review, language: en }'));
+    fs.mkdirSync(join(project, 'docs/spec/screens/media'), { recursive: true });
+    fs.writeFileSync(join(project, 'docs/spec/screens/media/wide.png'), png(1800, 300));
     const variants = [];
     for (const size of ['A4', 'Letter']) for (const orientation of ['landscape', 'portrait']) for (const columns of [1, 2]) variants.push({ size, orientation, columns, bindingMm: 0 });
-    const jobs = variants.map((page) => ({ name: `${page.size}-${page.orientation}-${page.columns}`, document: 'flow', patch: { page, document: { ...{ profile: 'review', language: 'en', title: 'Stress', fingerprint: 'x' }, blocks: stressBlocks() }, diagrams: { overview: 'none', details: [], place: 'appendix', overviewSheet: 'auto', detailSheet: 'auto', orientation: 'auto', maxSheet: 'A1', files: 'one' }, parts: { parts: [], warnings: [] }, watermark: false } }));
+    const jobs = variants.map((page) => ({ name: `${page.size}-${page.orientation}-${page.columns}`, document: 'flow', patch: { page, document: { ...{ profile: 'review', language: 'en', title: 'Stress', fingerprint: 'x' }, blocks: [...stressBlocks(), ...extraBlocks(), ...headerBlocks(), ...smallTableBlocks()] }, images: ['screens/media/wide.png'], diagrams: { overview: 'none', details: [], place: 'appendix', overviewSheet: 'auto', detailSheet: 'auto', orientation: 'auto', maxSheet: 'A1', files: 'one' }, parts: { parts: [], warnings: [] }, watermark: false } }));
+    const keepsInJob = [...stressBlocks(), ...extraBlocks(), ...headerBlocks(), ...smallTableBlocks()].filter((b) => b.type !== 'cover' && b.keep?.withNext).length;
     const rendered = renderJobs(jobs, 'flow');
     for (const v of variants) {
       const name = `${v.size}-${v.orientation}-${v.columns}`;
@@ -336,7 +687,210 @@ try {
       expect(`${name}: the table spans several pages`, pagesWithTable.length > 1, true);
       expect(`${name}: the row taller than a page is split over pages`, pdf.pages.filter((p) => p.text.includes('A row that is much taller')).length > 1, true);
       expect(`${name}: the page size is ${v.size} ${v.orientation}`, [...new Set(pdf.pages.map((p) => sizeName(p.widthMm, p.heightMm)))], [`${v.size} ${v.orientation}`]);
+      // the real blocks: headings, labels and the lines under them (from the layout), found in the pages
+      const f2 = rendered[name].findings;
+      const k = keepFindings(pdf, f2.keeps);
+      expect(`${name}: no heading, label or line under them ends a column or a page (${f2.keeps.length} of them)`, k.alone, []);
+      expect(`${name}: they are all found in the pages`, k.notFound.slice(0, 3), []);
+      expect(`${name}: none of them is split between two columns or two pages (all of its lines are together)`, k.split.slice(0, 3), []);
+      // every block that asks to stay with the next one (counted in the blocks of the job) was kept by the layout, status lines too
+      expect(`${name}: the layout kept every block that asks to stay with the next one`, f2.keeps.length, f2.keepsWanted);
+      expect(`${name}: the blocks of the job ask for ${keepsInJob} keeps`, f2.keepsWanted, keepsInJob);
+      expect(`${name}: nothing overflows (no word broken where there is room, no border at the edge)`, [f2.brokenWords.slice(0, 3), f2.cutBorders.slice(0, 3)], [[], []]);
+      expect(`${name}: no border is cut in the rendered pages`, (await borderProblems(rendered[name].pdf, pdf)).slice(0, 3), []);
+      // a heading before a table of more than eight rows stays with the header and the first row of it (R9); the rest may go on elsewhere (R8)
+      const rowsWithHeading = longTableFindings(pdf);
+      expect(`${name}: a heading before a long table has the first row of it in its column`, rowsWithHeading.apart, []);
+      expect(`${name}: the long tables were found (${rowsWithHeading.count} of 14) and some of them are split`, [rowsWithHeading.count, rowsWithHeading.split > 0], [14, true]);
+      // every part of a table has its header once: the long table of 100 rows (also from column 2 of a page to column 1 of the next) and the 14 of 14 rows
+      const longParts = tableStarts(pdf, 'ColA', (s) => (/^row \d{3}$/.test(s) ? 0 : undefined));
+      expect(`${name}: every part of the table of 100 rows has its header once (${longParts.parts} parts)`, [longParts.problems.slice(0, 3), longParts.parts >= 2], [[], true]);
+      const shortParts = tableStarts(pdf, 'Long A', (s) => { const m = /^cell (\d+)\.$/.exec(s); return m ? Number(m[1]) : undefined; });
+      expect(`${name}: every part of the tables of 14 rows has its header once (${shortParts.parts} parts)`, [shortParts.problems.slice(0, 3), shortParts.parts > 14], [[], true]);
+      // tables that start where a section of columns has little room left: the header is there in every part (a short header and a header of several lines)
+      for (const [header, prefix, label] of [['Hone', 'q', 'one line'], ['Hmany', 'p', 'several lines']]) {
+        const parts = tableStarts(pdf, header, (s) => { const m = new RegExp(`^${prefix}(\\d+)x\\d+$`).exec(s); return m ? Number(m[1]) : undefined; });
+        expect(`${name}: every part of the tables with a header of ${label} has its header once (${parts.parts} parts)`, [parts.problems.slice(0, 3), parts.parts >= HEADER_CASES / 2], [[], true]);
+      }
+      // a table of up to eight rows stays whole wherever it fits, also after a paragraph (R8)
+      expect(`${name}: tables of 4 to 8 rows after a paragraph stay whole (${SMALL_TABLES} of them)`, smallTableProblems(pdf).slice(0, 3), []);
+      // marks of plain text: the names are shown as they are; a mark of an author is not lost
+      const flat = clean(pdf.pages.filter((p) => !isSheet(p)).map((p) => p.text).join(' '));
+      expect(`${name}: a name with brackets and stars is shown as it is, and a mark of an author stays`, [flat.includes('Link[EN]and*plain*isshownasitis,emphasisstays'), [0, 0xfdd2].includes(flat.match(/q(.)r\./)?.[1].charCodeAt(0) ?? -1)], [true, true]);
+      const t = (h) => f2.tables.find((x) => x.heading === h);
+      if (v.columns === 2) {
+        expect(`${name}: three narrow tables and a wide one with only headings between them are all wide`, ['G1 narrow A', 'G1 narrow B', 'G1 narrow C', 'G1 wide'].map((h) => t(h)?.wide), [true, true, true, true]);
+        expect(`${name}: with a paragraph between them the narrow ones stay in the column; without a wide one too`, ['G2 narrow A', 'G2 narrow B', 'G3 narrow A', 'G3 narrow B'].map((h) => t(h)?.wide), [false, false, false, false]);
+        expect(`${name}: words that fit a column keep it; words that fit the full width take it; words that fit nowhere break and nothing overflows`, [t('W fits')?.wide, t('W fits')?.tight, t('W full')?.wide, t('W full')?.tight, t('W nowhere')?.tight], [false, false, true, false, true]);
+      }
+      // the first lines of neighbouring columns start at the same height
+      if (v.columns === 2) {
+        const uneven = pdf.pages.filter((p) => {
+          const body = p.items.filter((i) => i.y > 16 && i.y < p.heightMm - 18);
+          const half = p.widthMm / 2;
+          // the top of the first line (a heading is larger than a paragraph, its baseline is lower)
+          // lines of text (and headings) in a column, not cells of tables, which may be wide
+          const textual = body;
+          // only what starts at the left edge of its column: the text of a table cell starts further in
+          const rightEdge = Math.min(...body.filter((i) => i.x > half + 1 && i.x < half + 12).map((i) => i.x), Infinity);
+          const top = (i) => i.y - i.size * 0.3528 * 0.75;
+          // the first line of each column: whatever starts in it (a cell of a table starts further in than a paragraph); the tolerance of
+          // 1.5 mm is for the difference between the top of a heading and of a paragraph (the size of the font is estimated), a margin is 3 mm
+          const left = textual.filter((i) => i.x < half - 2).map(top);
+          const right = textual.filter((i) => i.x >= half - 2 && Number.isFinite(rightEdge)).map(top);
+          // a page that starts with a full-width block (a wide table with its heading): its cells in the right half start above the first line of the right
+          // column, which starts under the block, as the left one does; nothing to compare
+          const edgeTop = Math.min(...textual.filter((i) => i.x >= half - 2 && i.x < half + 12).map(top));
+          const fullWidthAbove = textual.some((i) => i.x >= half + 12 && top(i) < edgeTop - 1.5);
+          return !fullWidthAbove && left.length > 3 && right.length > 3 && Math.min(...right) < 40 && Math.min(...left) < 40 && Math.abs(Math.min(...left) - Math.min(...right)) > 1.5;
+        });
+        expect(`${name}: the first lines of neighbouring columns start at the same height`, uneven.map((p) => p.number).slice(0, 5), []);
+      }
     }
+    // signatures: a short block, a list taller than a page and a table before them leave something on their page (spec.document.compose R4)
+    const places = ['Customer', 'Contractor'].map((role) => ({ party: { role: role.toLowerCase(), roleLabel: role, name: `${role} Ltd`, details: [] }, labels: { position: 'Position', name: 'Name', basis: 'Basis', signature: 'Signature', date: 'Date', stamp: 'Stamp' } }));
+    const signatures = block('signatures', { heading: 'Signatures', places }, { placement: 'wide', anchor: 'signatures', keep: { whole: true, withPrevious: true } });
+    const lead = (n) => Array.from({ length: n }, (_, i) => block('text', { text: `Lead paragraph ${i + 1}. ` + 'The system keeps the order until it is paid. '.repeat(4) }));
+    const before = {
+      short: [...lead(3), block('text', { text: 'MARK-LAST the last paragraph before the signatures' })],
+      list: [...lead(1), block('text', { text: 'Links: [to the last](#f#A130), [to the one before](#f#A129).' }), block('items', { ordered: true, items: Array.from({ length: 130 }, (_, i) => `Criterion ${i + 1} ${i === 129 ? 'MARK-LAST' : ''} with words that make the item take a line or two in the column of the page`), anchors: Array.from({ length: 130 }, (_, i) => `f#A${i + 1}`) })],
+      table: [...lead(1), block('table', { header: ['Row', 'Text'], rows: Array.from({ length: 70 }, (_, i) => [`row ${i + 1}`, i === 69 ? 'MARK-LAST text' : `text ${i + 1} ` + 'words '.repeat(i % 6)]) }, { placement: 'auto' })],
+    };
+    const sigJobs = [];
+    // `shift` one-line paragraphs in front move the end of the text over the whole height of a page, so that the signatures start at every place of it,
+    // also where they would not fit what is left of a page (then the block before them has to go with them)
+    for (const kind of Object.keys(before)) for (const columns of [1, 2]) for (let shift = 0; shift < 12; shift++) sigJobs.push({ kind, columns, shift, name: `sig-${kind}-${columns}-${shift}` });
+    const sigRendered = renderJobs(sigJobs.map((j) => ({ name: j.name, document: 'flow', patch: { page: { size: 'A4', orientation: 'portrait', columns: j.columns, bindingMm: 0 }, document: { profile: 'contract', language: 'en', title: 'Sig', fingerprint: 'x', blocks: [block('cover', { title: 'Sig', profile: 'contract', draft: false }, { placement: 'wide', anchor: 'cover' }), ...Array.from({ length: j.shift }, (_, i) => block('text', { text: `Pad ${i + 1}.` })), ...before[j.kind], signatures] }, diagrams: { overview: 'none', details: [], place: 'appendix', overviewSheet: 'auto', detailSheet: 'auto', orientation: 'auto', maxSheet: 'A1', files: 'one' }, parts: { parts: [], warnings: [] }, watermark: false } })), 'signatures');
+    for (const j of sigJobs) {
+      const pdf = await inspectPdf(sigRendered[j.name].pdf);
+      const page = pdf.pages.find((p) => p.items.some((i) => i.str === 'Signatures' && i.size > 11));
+      const stamp = page?.items.filter((i) => i.str.startsWith('Stamp')).length;
+      const mark = page?.items.some((i) => clean(i.str).includes('MARK'));
+      const all = pdf.pages.flatMap((p) => p.items).filter((i) => clean(i.str).includes('MARK')).length;
+      const head = page?.items.find((i) => i.str === 'Signatures' && i.size > 11);
+      expect(`${j.name}: the signatures are whole on one page, with the last paragraph, item or row before them, and nothing is printed twice`, [Boolean(page), stamp, Boolean(mark && head && page.items.some((i) => clean(i.str).includes('MARK') && i.y < head.y)), all], [true, 2, true, 1]);
+      if (j.kind === 'table') {
+        const parts = tableStarts(pdf, 'Row', (s) => (/^row \d+$/.test(s) ? 0 : undefined));
+        expect(`${j.name}: every part of the table before the signatures has its header once (${parts.parts} parts)`, [parts.problems.slice(0, 3), parts.parts >= 1], [[], true]);
+      }
+      if (j.kind === 'list') {
+        // the last item, which went to the signatures, looks like part of its list: where it stands under the item before it, the step is the step of the list
+        const at = (n) => pdf.pages.flatMap((p) => p.items.filter((i) => i.str === `${n}.`).map((i) => ({ page: p.number, y: i.y })))[0];
+        const [a, b, c] = [at(128), at(129), at(130)];
+        const together = a && b && c && a.page === b.page && b.page === c.page;
+        expect(`${j.name}: the last item of the list is as far from the item before it as the others are (${together ? 'same page' : 'a break between them'})`, !together || c.y - b.y <= b.y - a.y + 0.6, true);
+      }
+      if (j.kind === 'list') expect(`${j.name}: the list keeps its numbers`, Boolean(page?.items.some((i) => i.str === '130.')), true);
+      if (j.kind === 'list') expect(`${j.name}: the anchors stay`, Object.keys(pdf.destinations).filter((d) => d === 'f#A130' || d === 'f#A129').length, 2);
+    }
+  }
+
+  if (check === 'real') {
+    // this repository's catalog (on the temporary copy) in the three profiles, in ru, with fictional parties
+    writeDocuments(`version: 1
+parties:
+  - { id: acme, name: "ООО «Тестовый заказчик»", shortName: Заказчик, details: [{ label: ИНН, value: "0000000000" }, { label: Адрес, value: "г. Пример, ул. Тестовая, 1" }], signatory: { name: И. И. Примеров, position: Директор, basis: Устав } }
+  - { id: dev, name: "ООО «Тестовый исполнитель»", shortName: Исполнитель, details: [{ label: ИНН, value: "1111111111" }, { label: Адрес, value: "г. Образец, пр. Проверки, 2" }], signatory: { name: П. П. Образцов, position: Генеральный директор, basis: "Доверенность № 1" } }
+brands: [{ id: main, accent: "#1f5fa8", font: sans }]
+documents:
+  - { id: rev, name: Рабочее ТЗ, profile: review, language: ru, version: "0.5", brand: main, parties: [{ party: acme, role: customer }, { party: dev, role: contractor }] }
+  - { id: con, name: Техническое задание, profile: contract, language: ru, number: "19-38", version: "1.0", date: "2026-11-30", basis: "Договор № 1", brand: main, parties: [{ party: acme, role: customer }, { party: dev, role: contractor }] }
+  - { id: ovr, name: Обзор продукта, profile: overview, language: ru, version: "0.5", brand: main }
+`);
+    // everything the authors wrote: the text of the catalog files of the project, without spaces
+    const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : /\.ya?ml$/.test(e.name) ? [join(d, e.name)] : []));
+    const authorText = [join(project, 'product-creator.yml'), ...walk(join(project, 'docs/product'))].map((f) => fs.readFileSync(f, 'utf8')).join('\n').replace(/[\u{200b}\s]+/gu, '');
+    /** Marks of Markdown in the text of the pages that are not in the author's texts */
+    const rawMarkdown = (pdf, authorTexts) => {
+      const found = [];
+      for (const p of pdf.pages) {
+        const text = p.text;
+        for (const m of text.matchAll(/\*\*[^*]{1,200}\*\*|\[(?:[^[\]]|\[[^[\]]*\]){1,200}\]\(#[^)]{1,200}\)|`[^`]{1,200}`|~~[^~]{1,200}~~/g)) {
+          if (!authorTexts.includes(m[0].replace(/[\u{200b}\s]+/gu, ''))) found.push(`${p.number}:${m[0].slice(0, 50)}`);
+        }
+        // an unpaired mark at the start of a bold or struck-through text (the part of the text that was not read)
+        for (const m of text.matchAll(/(\*\*|~~)[A-Za-zА-Яа-я]/g)) if (!authorTexts.includes(m[0].replace(/\s+/g, ''))) found.push(`${p.number}:${m[0]}`);
+      }
+      return found;
+    };
+    const out = renderJobs([{ name: 'rev', document: 'rev' }, { name: 'con', document: 'con' }, { name: 'ovr', document: 'ovr' }], 'real');
+    const pdfs = {};
+    for (const id of ['rev', 'con', 'ovr']) {
+      const r = out[id];
+      const pdf = (pdfs[id] = await inspectPdf(r.pdf));
+      console.log(`${id}: ${pdf.pageCount} pages, ${r.findings.tables.length} tables, ${r.findings.keeps.length} headings, labels and lines to keep, ${r.findings.tight.length} tables with words that cannot all fit`);
+      const k = keepFindings(pdf, r.findings.keeps);
+      expect(`${id}: no heading, label or line under them ends a column or a page`, k.alone, []);
+      expect(`${id}: none of them is split between two columns or two pages (all of its lines are together)`, k.split.slice(0, 5), []);
+      expect(`${id}: the layout kept every block of the document that asks to stay with the next one`, r.findings.keeps.length, r.findings.keepsWanted);
+      expect(`${id}: every heading, label and line to keep is found in the pages`, k.notFound.length <= Math.floor(k.count * 0.02) ? [] : k.notFound.slice(0, 5), []);
+      expect(`${id}: no word is broken in a table that has room for it`, r.findings.brokenWords.slice(0, 5), []);
+      expect(`${id}: no table has a squeezed column (its longer texts keep ${MIN_WORDS_PER_LINE} words on a line or more)`, r.findings.tables.filter((t) => t.wordsPerLine > 0 && t.wordsPerLine < MIN_WORDS_PER_LINE).map((t) => `${t.heading}: ${t.header} ${t.wordsPerLine}`).slice(0, 5), []);
+      expect(`${id}: no box or table reaches the edge of the printed area (layout)`, r.findings.cutBorders.slice(0, 5), []);
+      expect(`${id}: no border is cut in the rendered pages`, (await borderProblems(r.pdf, pdf)).slice(0, 5), []);
+      // the escapes of the release: `enum<draft\|approved>` and `read \| write` (a text may talk about the escape itself, so the places are named)
+      expect(`${id}: no Markdown escape is shown`, pdf.pages.filter((p) => /enum<[^>]*\\\||(read|write|чтение|запись)\s*\\\|\s*(read|write|чтение|запись)|`\\\|/i.test(p.text)).map((p) => p.number), []);
+      // raw Markdown in the printed text (a link, bold, code, strike-through that was not turned into what it means); a mark that the author
+      // wrote is in the author's texts (the catalog files of the project), so it is not reported; no list of places
+      expect(`${id}: no raw Markdown (link, bold, code, strike-through) is shown that the author did not write`, rawMarkdown(pdf, authorText).slice(0, 5), []);
+      // `Name → Name` of the release, and a name that is simply there twice in a row
+      expect(`${id}: no feature told elsewhere has its name twice in a row`, pdf.pages.filter((p) => /(\S.{5,60}?) → \1(?!\S)/.test(p.text) || (id === 'ovr' && p.items.some((i, n, all) => n > 0 && i.str.length > 8 && i.str === all[n - 1].str))).map((p) => p.number), []);
+    }
+    // review: participants, external systems, components and glossary are full-width tables, in this order, one under another
+    const rev = out.rev.findings.tables;
+    const four = ['Участники', 'Внешние системы', 'Компоненты', 'Глоссарий'].map((h) => rev.find((t) => t.heading === h));
+    expect('rev: participants, external systems, components and glossary are tables', four.every(Boolean), true);
+    const textWidth = 182;
+    expect('rev: all four are full width', four.map((t) => Boolean(t?.wide) && (t?.widthMm ?? 0) >= textWidth - 2), [true, true, true, true]);
+    const where = four.map((t, n) => {
+      // the first word of the heading, in the size of a heading (the words are separate items)
+      const heading = ['Участники', 'Внешние', 'Компоненты', 'Глоссарий'][n];
+      for (const p of pdfs.rev.pages) { const i = p.items.find((x) => x.str === heading && x.size > 11); if (i) return { page: p.number, y: i.y, x: i.x }; }
+      return undefined;
+    });
+    expect('rev: in this order, one under another, from the same left edge', where.every(Boolean) && where.every((w, n) => n === 0 || (w.page > where[n - 1].page || (w.page === where[n - 1].page && w.y > where[n - 1].y)) && Math.abs(w.x - where[0].x) < 1), true);
+    expect('rev: the kinds of constraints are in Russian', pdfs.rev.pages.filter((p) => /\bC\d+\s+(performance|security|reliability|compatibility|usability|compliance|other)\b/.test(p.text)).map((p) => p.number), []);
+    expect('rev: a pipe is shown as a pipe', pdfs.rev.pages.some((p) => /draft\|approved|read\s*\|\s*write/.test(p.text)), true);
+    // contract: acceptance by feature, signatures, contents numbers
+    const con = pdfs.con;
+    const sigPage = con.destinations.signatures;
+    const sigPageItems = con.pages[sigPage - 1].items;
+    const sigHeading = sigPageItems.find((i) => i.str === 'Подписи');
+    const above = sigPageItems.filter((i) => i.y > 20 && i.y < sigHeading.y - 1);
+    expect('con: the signatures are whole on one page, with the last criterion before them', [Boolean(sigHeading), ['Заказчик', 'Исполнитель'].every((w) => sigPageItems.some((i) => i.str === w && i.y > sigHeading.y)), sigPageItems.some((i) => i.str.startsWith('Печать')), above.some((i) => /#A\d+$/.test(i.str) || /spec\./.test(i.str))], [true, true, true, true]);
+    const accPage = con.destinations.acceptance;
+    const accItems = con.pages[accPage - 1].items.filter((i) => i.y > 20 && i.y < con.pages[accPage - 1].heightMm - 18);
+    const accHead = accItems.find((i) => i.str === 'Приёмка' && i.size > 12);
+    expect('con: the page with the heading of acceptance has criteria too', [Boolean(accHead), clean(accItems.filter((i) => accHead && i.y > accHead.y + 1).map((i) => i.str).join('')).includes('#A')], [true, true]);
+    // the numbers of the contents (small, at the left edge of the contents) are the numbers of the headings, and only chapters have one
+    const contentsPage = con.pages.find((p) => p.items.some((i) => i.str === 'Содержание' && i.size > 12));
+    const contents = contentsPage.items;
+    const left = Math.min(...contents.filter((i) => i.size > 12).map((i) => i.x));
+    const numbered = contents.filter((i) => /^\d+\.$/.test(i.str) && i.size > 9 && i.size < 10 && Math.abs(i.x - left) < 1).map((i) => i.str);
+    const headings = con.pages.flatMap((p) => p.items).filter((i) => i.size > 12 && i.size < 20 && /^\d+\.$/.test(i.str)).map((i) => i.str);
+    expect('con: the contents numbers are the numbers of the headings', [numbered.length >= 6, numbered.every((s) => headings.includes(s)), numbered.join(' ') === ['1.', '2.', '3.', '4.', '5.', '6.'].join(' ')], [true, true, true]);
+    expect('con: the lines of signatures and diagrams in the contents have no number', contents.some((i) => i.str === 'Подписи') && contents.some((i) => i.str === 'Диаграммы') && numbered.length === 6, true);
+    // overview: no diagram between a chapter heading and its value
+    const ovrItems = pdfs.ovr.pages.flatMap((p) => p.items.filter((i) => i.y > 20 && i.y < p.heightMm - 18));
+    const between = [];
+    // the caption of a diagram: the word, then its number and a colon ("Диаграмма" "4: Title"); the link back is "Диаграмма" "1" without a colon
+    const isCaption = (k) => ovrItems[k].str === 'Диаграмма' && /^\d+:/.test(ovrItems[k + 1]?.str ?? '');
+    let chapters = 0;
+    let valued = 0;
+    ovrItems.forEach((h, n) => {
+      // the number of a chapter heading is an item of its own ("1.") or the start of its text ("1. Title")
+      if (!(h.size > 12 && h.size < 20 && /^\d+\.(\s|$)/.test(h.str))) return;
+      chapters++;
+      for (let k = n + 1; k < ovrItems.length; k++) {
+        if (ovrItems[k].str === 'Ценность' && ovrItems[k + 1]?.str === '.') { valued++; break; }
+        if (ovrItems[k].size > 12 && ovrItems[k].size < 20 && /^\d+\.(\s|$)/.test(ovrItems[k].str)) break;
+        if (isCaption(k)) { between.push(`${h.str} ${ovrItems[n + 1]?.str}`); break; }
+      }
+    });
+    expect('ovr: no diagram stands between a chapter heading and its value', between, []);
+    // the check looks at something: chapters with a value are found, and diagrams are in the text
+    expect('ovr: the chapters with a value were found, and the diagrams stand in the text', [chapters >= 3, valued >= 3, ovrItems.filter((_, k) => isCaption(k)).length >= 3], [true, true, true]);
+    expect('con: the watermark is there (the real catalog has untranslated texts)', out.con.watermark, true);
   }
 
   if (check === 'diagrams' || check === 'sheets' || check === 'pages') {
@@ -466,7 +1020,8 @@ try {
     expect('a dark enough accent is kept', (await (async () => out.ru.accent)()).darkened, false);
   }
 } finally {
-  fs.rmSync(work, { recursive: true, force: true });
+  if (process.env.PC_SMOKE_KEEP) console.log(`kept: ${work}`);
+  else fs.rmSync(work, { recursive: true, force: true });
 }
 
 if (failures.length) {

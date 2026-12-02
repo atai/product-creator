@@ -29,6 +29,7 @@ goals:
   - G2
 tickets:
   - PRODUCTCREATOR-19
+  - PRODUCTCREATOR-38
 code_refs:
   - component: desktop
     file: renderer/src/print/diagrams.ts
@@ -50,7 +51,7 @@ requirements:
     text: 'With place: appendix all diagrams are in the appendix "Diagrams", overviews first, in the order of their numbers; the text has links with the number and the page. Neighbouring diagrams on sheets of the same size and orientation share a sheet when each stays whole with its title, legend and size of text'
     priority: must
   - id: R5
-    text: 'With place: inline a detail diagram stays in the text at full width when its text is at least 6 pt there and it takes at most 60% of the page height; the others and the overviews go to the appendix'
+    text: 'With place: inline a detail diagram stays in the text at full width when its text is at least 6 pt there and it takes at most 60% of the page height; the others and the overviews go to the appendix. An inline diagram stands after the text it belongs to, never between a heading and its text; in overview it stands after the value and the streams of its goal'
     priority: must
   - id: R6
     text: A diagram that cannot be split further and is still too small on its largest allowed sheet is placed there whole as vector graphics and reported with its text size and the size it needs (diagram_small). It is never cropped or left out; an empty diagram is left out
@@ -59,10 +60,10 @@ requirements:
     text: A diagram that cannot be drawn shows its source with the error and is a blocker (diagram_broken)
     priority: must
   - id: R8
-    text: A table is wide when it has four or more columns or its cells do not fit a column. Up to eight rows stay together when they fit on a page; a longer table repeats its header, and a row is split only when it is taller than a page
+    text: 'A table is wide when it has four or more columns or its cells do not fit a column. Tables with only headings between them form a group: when one of them is wide, all of them are. Every column gets at least the width of its longest word (an id may break as in R9) when these widths fit the table. Up to eight rows stay together when they fit on a page; a longer table repeats its header, and a row is split only when it is taller than a page'
     priority: must
   - id: R9
-    text: Ids break only after . _ / and -, other long words anywhere rather than overflow. Nothing leaves the page or covers another block; a heading never ends a column or a page
+    text: 'Ids break only after . _ / and -, other long words anywhere rather than overflow. Nothing leaves the page or covers another block, and the borders of boxes and tables are whole. A heading or a label (a line like "Acceptance criteria"), with the lines right under it (status, tickets, links to diagrams), stays with the start of its content, also when the content is wide: none of them ends a column or a page. The first lines of neighbouring columns start at the same height'
     priority: must
   - id: R10
     text: Screens keep their proportions and take at most 60% of the page height; a wide one that would be unreadable in a column takes the full width. A missing image is a marked place with a warning in review, and is left out with a warning in contract and overview
@@ -92,7 +93,7 @@ acceptance:
       - R1
       - R8
       - R9
-    text: A stress document (a 100-row table, a row taller than a page, long words and ids, a heading near the end of a column) has no overflow, overlap or heading left alone, and repeats table headers; checked in 1 and 2 columns, landscape and portrait, A4 and Letter
+    text: 'A stress document (a 100-row table, a row taller than a page, long words and ids; near the end of a column and of a page: a heading, a label before a list, a label before a wide screen, and a heading with a status line and diagram links before a table) has no overflow, overlap, or heading, label or line under them left alone, and repeats table headers. Three narrow tables and a wide one with only headings between them are all wide; with a paragraph between them, or without a wide one, the narrow ones stay in the column. Checked in 1 and 2 columns, landscape and portrait, A4 and Letter; the cases of column width and table groups in 2 columns'
     verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs flow
   - id: A3
     covers:
@@ -120,6 +121,14 @@ acceptance:
       - R12
     text: Every page number in the contents equals the page its link leads to; headers and footers are on every page but the cover; a forced unstable numbering leaves the numbers out with the warning; contrast is checked for a pale accent
     verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs pages
+  - id: A7
+    covers:
+      - R1
+      - R5
+      - R8
+      - R9
+    text: 'In the ru documents of this repository in all three profiles, made with fictional parties: no heading, label or line under them ends a column or a page (found by the real blocks of the document, not by a list of words); in review, participants, external systems, components and glossary are full-width tables in this order, one under another; in all of them no word of a table cell is broken where R8 gives room for it, and no border is cut; in overview no diagram is between a chapter heading and its value'
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs real
 decisions:
   - id: D1
     decision: Chromium (printToPDF with CSS page sizes) is the layout engine, without a paged-layout library or LaTeX
@@ -141,8 +150,13 @@ decisions:
     reason: Chromium 156 reports support for target-counter but does not print it; string-set is not supported, so headers do not show the chapter. PDF links do lead to the right pages
     date: '2026-11-30'
     status: accepted
+  - id: D5
+    decision: Tables are grouped only when nothing but headings is between them
+    reason: On real documents, grouping by chapter made review 7 pages longer (105 instead of 98, the data chapter); this rule adds one page (99)
+    date: '2026-12-01'
+    status: accepted
 created: '2026-11-30T12:16:04Z'
-updated: '2026-11-30T18:17:12Z'
+updated: '2026-12-01T15:54:46Z'
 i18n:
   ru:
     name: Вёрстка документа для печати
@@ -157,15 +171,15 @@ i18n:
       R4:
         text: 'При place: appendix все схемы стоят в приложении «Схемы» по порядку номеров, обзоры первыми; в тексте ссылки с номером и страницей. Соседние схемы на листах одного формата и ориентации размещаются на одном листе, если каждая помещается целиком с названием и легендой и её текст не становится мельче'
       R5:
-        text: 'При place: inline подробная схема остаётся в тексте на всю ширину, если её текст там не мельче 6 pt, а сама она занимает не больше 60% высоты страницы; остальные схемы и обзоры уходят в приложение'
+        text: 'При place: inline подробная схема остаётся в тексте на всю ширину, если её текст там не мельче 6 pt, а сама она занимает не больше 60% высоты страницы; остальные подробные схемы и обзоры идут в приложение. Схема в тексте стоит после текста, к которому относится, и никогда — между заголовком и его текстом; в overview — после ценности и потоков своей цели'
       R6:
         text: Схема, которую уже нельзя разделить и которая всё ещё слишком мелкая на наибольшем разрешённом листе, выводится на нём целиком в векторе и попадает в замечания с размером текста и нужным форматом (diagram_small). Схемы не обрезаются и не пропускаются; пустая схема не выводится
       R7:
         text: Если схему не удалось нарисовать, вместо неё выводятся исходный текст и ошибка, а готовность блокируется (diagram_broken)
       R8:
-        text: Таблица выводится на всю ширину, если в ней от четырёх колонок или ячейки не помещаются в колонку текста. До восьми строк не разрываются, если помещаются на странице; таблица длиннее повторяет шапку, а строка разрывается, только если она выше страницы
+        text: 'Таблица широкая, если в ней четыре и более столбца или её ячейки не помещаются в колонку. Таблицы, между которыми только заголовки, образуют группу: если одна из них широкая, широкие все. Каждый столбец не уже своего самого длинного слова (id переносятся по R9), если эти ширины помещаются в таблицу. До восьми строк не разрываются, если помещаются на страницу; более длинная таблица повторяет шапку, а строка делится, только если она выше страницы'
       R9:
-        text: Id переносятся только после . _ / и -, другие длинные слова — в любом месте, чтобы не выходить за край. Ничто не выходит за страницу и не перекрывает другой блок; заголовок не бывает последним в колонке или на странице
+        text: 'Id переносятся только после . _ / и -, другие длинные слова — в любом месте, лишь бы не выходить за край. Ничто не выходит за страницу и не перекрывает другой блок, а рамки блоков и таблиц видны целиком. Заголовок или подпись (строка вроде «Критерии приёмки») вместе со строками сразу под ними (статус, задачи, ссылки на схемы) не отрываются от начала своего содержания, даже если оно широкое: ни одна из этих строк не остаётся последней в колонке или на странице. Первые строки соседних колонок начинаются на одной высоте'
       R10:
         text: 'Экраны сохраняют пропорции и занимают не больше 60% высоты страницы; широкий экран, который не прочитать в колонке, выводится на всю ширину. Нет изображения: в review — отмеченное место с предупреждением, в contract и overview оно пропускается с предупреждением'
       R11:
@@ -178,7 +192,7 @@ i18n:
       A1:
         text: 'Функция размещения проверена на границах: 5,9 и 6 pt, 9,9 и 10 pt, 60% высоты, все форматы от A4 до A1 и от Letter до ANSI D, заданные форматы и ориентации, равные варианты, несколько схем на листе, деление до тех пор, пока схема не поместится, схема, которая не помещается никогда, пустая и с ошибкой'
       A2:
-        text: В стресс-документе (таблица на 100 строк, строка выше страницы, длинные слова и id, заголовок у конца колонки) ничто не выходит за край и не перекрывается, заголовки не остаются одни, а шапки таблиц повторяются; проверено в 1 и 2 колонки, в альбомной и книжной ориентации, на A4 и Letter
+        text: 'В стресс-документе (таблица на 100 строк, строка выше страницы, длинные слова и id; у конца колонки и страницы: заголовок, подпись перед списком, подпись перед широким снимком экрана, заголовок со статусом и ссылками на схемы перед таблицей) ничто не выходит за край и не перекрывается, ни заголовок, ни подпись, ни строки под ними не остаются одни, шапки таблиц повторяются. Три узкие таблицы и широкая, между которыми только заголовки, — все широкие; если между ними есть абзац или нет широкой, узкие остаются в колонке. Проверено в 1 и 2 колонки, в альбомной и книжной ориентации, на A4 и Letter; ширина столбцов и группы таблиц — в 2 колонки'
       A3:
         text: В PDF этого репозитория (ru, review, auto) на обзоре есть все фичи, текст не мельче 10 pt, каждая подробная схема помещается целиком с текстом не мельче 6 pt на листе до A1; размеры страниц соответствуют выбранным, а каждая ссылка между текстом, обзором и подробными схемами в обе стороны ведёт на страницу своей цели
       A4:
@@ -187,6 +201,8 @@ i18n:
         text: Высокий, широкий и отсутствующий экраны, а также текст на третьей письменности обрабатываются по правилам и дают указанные предупреждения
       A6:
         text: Каждый номер в оглавлении совпадает со страницей, куда ведёт ссылка; колонтитулы есть на всех страницах, кроме обложки; при искусственно нестабильной нумерации номеров нет и есть предупреждение; контраст проверен на бледном цвете
+      A7:
+        text: 'В русских документах этого репозитория во всех трёх профилях (стороны вымышленные): ни заголовок, ни подпись, ни строки под ними не остаются последними в колонке или на странице (ищем по настоящим блокам документа, а не по списку слов); в review участники, внешние системы, компоненты и глоссарий — таблицы во всю ширину друг под другом в этом порядке; нигде слова в ячейках не разрываются там, где R8 даёт им место, и рамки не обрезаны; в overview между заголовком главы и ценностью цели нет схемы'
     decisions:
       D1:
         decision: Движок вёрстки — Chromium (printToPDF и размеры страниц из CSS), без библиотеки постраничной вёрстки и LaTeX
@@ -200,6 +216,9 @@ i18n:
       D4:
         decision: Номера страниц берутся из PDF предыдущего прохода
         reason: Chromium 156 сообщает о поддержке target-counter, но не выводит его; string-set не поддерживается, поэтому главы в колонтитулах нет. При этом ссылки в PDF ведут на правильные страницы
+      D5:
+        decision: Таблицы образуют группу, только если между ними нет ничего, кроме заголовков
+        reason: На настоящих документах группировка по главам удлинила review на 7 страниц (105 вместо 98, глава «Данные»); с этим правилом добавляется одна страница (99)
     _source:
       name: ca92bde7
       description: f6dcabb8
@@ -213,15 +232,15 @@ i18n:
         R4:
           text: d9df5f07
         R5:
-          text: 99b829eb
+          text: a0bcaa67
         R6:
           text: 788f35d4
         R7:
           text: 2ecdbb72
         R8:
-          text: e1c7fdbc
+          text: f86d5bc9
         R9:
-          text: 7a32625a
+          text: 79abd03d
         R10:
           text: 02161eb4
         R11:
@@ -234,7 +253,7 @@ i18n:
         A1:
           text: 1b3bab3f
         A2:
-          text: 7f98cf4d
+          text: 5949951e
         A3:
           text: a42dacd3
         A4:
@@ -243,6 +262,8 @@ i18n:
           text: 16e83b68
         A6:
           text: 4dbbb457
+        A7:
+          text: c652813d
       decisions:
         D1:
           decision: 67fd8491
@@ -256,3 +277,6 @@ i18n:
         D4:
           decision: a878a43b
           reason: bf7f6038
+        D5:
+          decision: 3524f23e
+          reason: 4d443251

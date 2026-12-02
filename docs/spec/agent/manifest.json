@@ -295,7 +295,7 @@
     "objects": 44,
     "workflows": 3,
     "streams": 2,
-    "changes": 1
+    "changes": 0
   },
   "limits": {
     "chunk": {
@@ -740,7 +740,7 @@
       "lifecycle": "approved",
       "component": "core",
       "file": "features/spec.document.check.json",
-      "bytes": 8300,
+      "bytes": 9031,
       "issues": 0
     },
     {
@@ -750,7 +750,7 @@
       "lifecycle": "approved",
       "component": "core",
       "file": "features/spec.document.compose.json",
-      "bytes": 12273,
+      "bytes": 14232,
       "issues": 0
     },
     {
@@ -780,7 +780,7 @@
       "lifecycle": "approved",
       "component": "desktop",
       "file": "features/spec.document.layout.json",
-      "bytes": 10743,
+      "bytes": 12751,
       "issues": 0
     },
     {
@@ -1451,17 +1451,6 @@
       "component": "core",
       "file": "streams/catalog.change_lifecycle.json",
       "bytes": 3403,
-      "issues": 0
-    },
-    {
-      "kind": "change",
-      "id": "PRODUCTCREATOR-19-print-text",
-      "name": "Print documents: text, tables, signatures and watermark",
-      "lifecycle": "draft",
-      "component": "desktop",
-      "file": "changes/PRODUCTCREATOR-19-print-text.json",
-      "bytes": 23890,
-      "overBudget": true,
       "issues": 0
     },
     {

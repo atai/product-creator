@@ -12,9 +12,9 @@ export type Placement = 'flow' | 'wide' | 'auto';
 export interface Keep {
   /** Never split between pages or columns */
   whole?: boolean;
-  /** Keep with the next block */
+  /** Keep with the next block (a heading, a label, a line under a heading); the layout keeps the start of what follows with it */
   withNext?: boolean;
-  /** Keep at least this many blocks before it with it (signatures keep the previous block) */
+  /** Keep the last paragraph, list item or table row before it with it (signatures); a longer block before it is split as usual */
   withPrevious?: boolean;
 }
 
@@ -43,7 +43,8 @@ export interface ContentOf {
   cover: { title: string; subtitle?: string; scope?: string; profile: string; number?: string; version?: string; date?: string; basis?: string; draft: boolean };
   parties: { parties: PartyView[]; heading: string };
   control: { heading: string; rows: { label: string; value: string }[]; revisions: { version: string; date?: string; summary?: string }[]; revisionLabels: { version: string; date: string; summary: string } };
-  contents: { heading: string; items: { text: string; anchor?: string; level: number }[] };
+  /** `number` is the number of the heading the line leads to; a heading without a number has none */
+  contents: { heading: string; items: { text: string; anchor?: string; level: number; number?: string }[] };
   heading: { level: number; text: string };
   text: { text: string };
   meta: { parts: string[] };

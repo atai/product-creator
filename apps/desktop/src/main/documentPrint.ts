@@ -7,7 +7,7 @@ import { specOutputDir } from '@pc/core/spec/output';
 import { buildPrintJob, type PrintJob } from '@pc/core/spec/document/job';
 import { hasBlockers, type DocumentIssue } from '@pc/core/spec/document/check';
 import type { CatalogModel } from '@pc/core/validation/model';
-import type { PrintReady } from '../shared/print';
+import type { LayoutFindings, PrintReady } from '../shared/print';
 import type { RenderControl } from './documentExport';
 
 /**
@@ -31,6 +31,8 @@ export interface RenderedDocument {
   watermark: boolean;
   /** The accent used for text: a pale accent is darkened to a contrast of 4.5:1 */
   accent: { color: string; darkened: boolean };
+  /** What the layout found in its own pages: tables, broken words, borders, what must stay together, the marks (smoke checks) */
+  findings?: LayoutFindings;
 }
 
 const MIME: Record<string, string> = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml' };
@@ -192,5 +194,5 @@ export async function renderDocument(request: RenderRequest, control: RenderCont
   const layoutIssues: DocumentIssue[] = last.ready.issues.map((i) => ({ code: i.code, severity: i.severity, ...(i.target ? { target: i.target } : {}), message: i.message }));
   const issues = [...job.issues, ...layoutIssues];
   if (unstable) issues.push({ code: 'page_numbers_unstable', severity: 'warning', message: 'The page numbers did not settle in three passes: they are left out of the contents' });
-  return { pdf: last.pdf, issues, sheets: last.ready.sheets, parts: last.ready.parts, pageNumbers: final.numbers, passes, pages, watermark: watermark || hasBlockers(issues), accent: last.ready.accent };
+  return { pdf: last.pdf, issues, sheets: last.ready.sheets, parts: last.ready.parts, pageNumbers: final.numbers, passes, pages, watermark: watermark || hasBlockers(issues), accent: last.ready.accent, ...(last.ready.findings ? { findings: last.ready.findings } : {}) };
 }

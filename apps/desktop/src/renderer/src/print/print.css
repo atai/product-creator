@@ -9,27 +9,52 @@ h1 { font-size: 24pt; } h2 { font-size: 14pt; border-bottom: 0.5pt solid var(--l
 .headwrap { break-after: avoid; break-inside: avoid; }
 .headwrap > * { break-after: avoid; }
 p { margin: 0.35em 0; overflow-wrap: anywhere; }
+/* a heading, a label or a line under a heading stays with the start of what follows (spec.document.layout R9) */
+.keep-next { break-after: avoid; break-inside: avoid; }
 ul, ol { margin: 0.35em 0; padding-left: 1.4em; overflow-wrap: anywhere; }
 li { break-inside: avoid; margin: 0.15em 0; }
-code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.9em; background: #f3f4f6; padding: 0 2pt; overflow-wrap: anywhere; }
+code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.9em; background: #f3f4f6; padding: 0 2pt; overflow-wrap: break-word; }
+.probe { position: absolute; left: -10000px; top: 0; visibility: hidden; }
 a { color: var(--accent); text-decoration: none; }
 blockquote { margin: 0.5em 0; padding: 4pt 8pt; border-left: 3pt solid #b45309; background: #fffbeb; break-inside: avoid; }
 blockquote p { margin: 0.2em 0; }
 .meta { color: var(--muted); }
-table { width: 100%; border-collapse: collapse; margin: 0.5em 0; font-size: 8.5pt; table-layout: auto; }
+/* separate borders: every cell draws its own right and bottom line (the first row its top line too: the header, which repeats), so that the last row on a page
+   keeps its bottom line: Chromium leaves a collapsed border out at a page break */
+table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 0.5em 0; font-size: 8.5pt; table-layout: auto; }
 thead { display: table-header-group; }
 tr { break-inside: avoid; }
-th, td { border: 0.5pt solid var(--line); padding: 2pt 4pt; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+/* a table of up to eight rows is not split when it fits a page (R8) */
+table.together { break-inside: avoid; }
+/* a column is at least as wide as its longest word (ids break after . _ / -); only when the words cannot all fit do they break anywhere (R8, R9) */
+th, td { border: 0; border-right: 0.5pt solid var(--line); border-bottom: 0.5pt solid var(--line); padding: 2pt 4pt; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+th, td { box-decoration-break: clone; }
+th:first-child, td:first-child { border-left: 0.5pt solid var(--line); }
+/* the top line only on the first row of a table (the header, which repeats; without a header the first body row): a header cell in every row would double the lines */
+thead th, table > tr:first-child > *, table > tbody:first-child > tr:first-child > * { border-top: 0.5pt solid var(--line); }
+table.tight th, table.tight td, table.tight code { overflow-wrap: anywhere; }
+/* the header stays with the first row */
+thead { break-after: avoid; }
+/* the signatures as the last row of a table: no lines; a list whose last item went to the signatures looks like one list */
+tr.sig-row > td { border: 0; padding: 0; }
+ul.split, ol.split { margin-bottom: 0; }
+ul.tail, ol.tail { margin-top: 0; }
 th { background: #f3f4f6; }
 .whole, figure { break-inside: avoid; }
 figure { margin: 0.6em 0; }
 figure img { max-width: 100%; max-height: 60vh; object-fit: contain; display: block; }
 figcaption { color: var(--muted); font-size: 8pt; }
 .missing-image { border: 1pt dashed var(--muted); padding: 14pt; text-align: center; color: var(--muted); }
-main.text { page: text; }
-section.cols { column-count: var(--cols, 1); column-gap: 8mm; column-fill: auto; }
-section.wide { column-span: none; }
-section.cover { page: cover; min-height: 80vh; display: flex; flex-direction: column; justify-content: center; break-after: page; }
+/* a small right padding keeps the right borders of boxes and tables inside the printed area: they are whole, not cut */
+main.text { page: text; padding-right: 0.4mm; }
+/* the first lines of neighbouring columns start at the same height: the first block has no margin that only the first column keeps */
+section.cols { column-count: var(--cols, 1); column-gap: 8mm; column-fill: auto; padding-top: 0.9em; }
+section.cols > :first-child, section.wide > :first-child, section.cols > .keep-chain:first-child > :first-child, section.wide > .keep-chain:first-child > :first-child { margin-top: 0; }
+/* an empty box before a section of columns with a table: it moves the section to the next page when the header would not be repeated (keepTableHeaders) */
+.header-room { break-inside: avoid; pointer-events: none; }
+section.wide { column-span: none; padding-top: 0.9em; }
+section.joined { padding-top: 0; }
+section.cover { page: cover; min-height: 80vh; display: flex; flex-direction: column; justify-content: center; break-after: page; padding-right: 0.4mm; }
 .cover .subtitle { font-size: 14pt; color: var(--muted); } .cover .scope { font-size: 12pt; } .cover .meta { margin-top: 18pt; }
 .brand-logo { max-width: 60mm; max-height: 30mm; margin-top: 18mm; }
 .party-row { display: flex; flex-wrap: wrap; gap: 6mm; }
@@ -37,17 +62,23 @@ section.cover { page: cover; min-height: 80vh; display: flex; flex-direction: co
 .party.missing { border-style: dashed; color: var(--muted); }
 .party .role, .sign .role { color: var(--accent); font-weight: 700; } .party .logo { max-height: 14mm; max-width: 40mm; }
 .sig-line { border-bottom: 0.5pt solid var(--muted); min-height: 14pt; margin-top: 6pt; } .sig-line .label { color: var(--muted); font-size: 8pt; }
-.signatures { break-before: avoid; }
 nav.contents ol { list-style: none; padding: 0; margin: 0; }
 nav.contents li { margin: 0.2em 0; }
+nav.contents .num { min-width: 1.6em; }
 nav.contents a { display: flex; align-items: baseline; gap: 4pt; color: var(--ink); } nav.contents .dots { flex: 1; border-bottom: 0.5pt dotted var(--muted); margin-bottom: 2pt; min-width: 6pt; } nav.contents .pn { min-width: 1.5em; text-align: right; }
 .appendix-intro { page: text; }
 .diagram-list { list-style: none; padding: 0; } .diagram-list li { display: flex; justify-content: space-between; gap: 6pt; }
 .keep-together { break-inside: avoid; }
-section.sheet { break-before: page; display: flex; flex-direction: column; gap: 4mm; }
+/* the box of a heading before a list or a table that can be split, and such a list or table before the signatures, ask to stay with what follows */
+.keep-chain.open, .keep-last { break-after: avoid; }
+/* a sheet is as high as its page area, with a white background above the mark of the text pages and a mark of its own (spec.document.check R4) */
+section.sheet { break-before: page; display: flex; flex-direction: column; gap: 4mm; position: relative; z-index: 11; background: #fff; }
 figure.diagram { margin: 0; }
 .diagram-title { font-size: 9pt; color: var(--ink); margin-bottom: 2mm; }
 .diagram .svg svg { width: 100%; height: 100%; display: block; }
 .inline-diagram { break-inside: avoid; }
-.watermark { position: fixed; inset: 0; container-type: size; display: flex; align-items: center; justify-content: center; z-index: 10; pointer-events: none; }
-.watermark span { font-size: 24cqmin; line-height: 1; font-weight: 700; color: rgba(185, 28, 28, 0.14); transform: rotate(-30deg); white-space: nowrap; }
+/* The mark of the text pages is one fixed box above the content (images do not hide it); its word is scaled to the page area by main.ts.
+   A sheet is above it and has its own mark of the size of its page. */
+.watermark { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10; pointer-events: none; overflow: hidden; }
+.watermark.on-sheet { position: absolute; z-index: 5; }
+.watermark span { line-height: 1; font-weight: 700; color: rgba(185, 28, 28, 0.14); transform: rotate(-30deg); white-space: nowrap; }

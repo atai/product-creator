@@ -1,6 +1,6 @@
 change: PRODUCTCREATOR-19-print-text
 name: 'Print documents: text, tables, signatures and watermark'
-lifecycle: draft
+lifecycle: implemented
 entries:
   - kind: feature
     id: spec.document.layout
@@ -678,7 +678,7 @@ tickets:
   - PRODUCTCREATOR-19
   - PRODUCTCREATOR-38
 created: '2026-12-01T07:38:31Z'
-updated: '2026-12-01T07:38:31Z'
+updated: '2026-12-01T15:54:46Z'
 i18n:
   ru:
     name: 'Печатные документы: текст, таблицы, подписи и водяной знак'

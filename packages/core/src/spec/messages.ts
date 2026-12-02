@@ -172,6 +172,8 @@ export interface DocMessages {
   linksTitle: string;
   dataTitle: string;
   pageShort: string;
+  /** Kinds of constraints as the print documents show them (the Markdown spec keeps the id of the kind) */
+  constraintKind: Record<string, string>;
 }
 
 const en: Messages = {
@@ -327,6 +329,7 @@ const en: Messages = {
     linksTitle: 'links',
     dataTitle: 'data',
     pageShort: 'p.',
+    constraintKind: { performance: 'performance', security: 'security', reliability: 'reliability', compatibility: 'compatibility', usability: 'usability', compliance: 'compliance', other: 'other' },
   },
 };
 
@@ -483,6 +486,7 @@ const ru: Messages = {
     linksTitle: 'связи',
     dataTitle: 'данные',
     pageShort: 'стр.',
+    constraintKind: { performance: 'производительность', security: 'безопасность', reliability: 'надёжность', compatibility: 'совместимость', usability: 'удобство', compliance: 'соответствие требованиям', other: 'прочее' },
   },
 };
 
@@ -639,6 +643,7 @@ const de: Messages = {
     linksTitle: 'Verknüpfungen',
     dataTitle: 'Daten',
     pageShort: 'S.',
+    constraintKind: { performance: 'Leistung', security: 'Sicherheit', reliability: 'Zuverlässigkeit', compatibility: 'Kompatibilität', usability: 'Bedienbarkeit', compliance: 'Konformität', other: 'Sonstiges' },
   },
 };
 

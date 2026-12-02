@@ -61,7 +61,7 @@
       },
       {
         "id": "R5",
-        "text": "With place: inline a detail diagram stays in the text at full width when its text is at least 6 pt there and it takes at most 60% of the page height; the others and the overviews go to the appendix",
+        "text": "With place: inline a detail diagram stays in the text at full width when its text is at least 6 pt there and it takes at most 60% of the page height; the others and the overviews go to the appendix. An inline diagram stands after the text it belongs to, never between a heading and its text; in overview it stands after the value and the streams of its goal",
         "priority": "must"
       },
       {
@@ -76,12 +76,12 @@
       },
       {
         "id": "R8",
-        "text": "A table is wide when it has four or more columns or its cells do not fit a column. Up to eight rows stay together when they fit on a page; a longer table repeats its header, and a row is split only when it is taller than a page",
+        "text": "A table is wide when it has four or more columns or its cells do not fit a column. Tables with only headings between them form a group: when one of them is wide, all of them are. Every column gets at least the width of its longest word (an id may break as in R9) when these widths fit the table. Up to eight rows stay together when they fit on a page; a longer table repeats its header, and a row is split only when it is taller than a page",
         "priority": "must"
       },
       {
         "id": "R9",
-        "text": "Ids break only after . _ / and -, other long words anywhere rather than overflow. Nothing leaves the page or covers another block; a heading never ends a column or a page",
+        "text": "Ids break only after . _ / and -, other long words anywhere rather than overflow. Nothing leaves the page or covers another block, and the borders of boxes and tables are whole. A heading or a label (a line like \"Acceptance criteria\"), with the lines right under it (status, tickets, links to diagrams), stays with the start of its content, also when the content is wide: none of them ends a column or a page. The first lines of neighbouring columns start at the same height",
         "priority": "must"
       },
       {
@@ -126,7 +126,7 @@
           "R8",
           "R9"
         ],
-        "text": "A stress document (a 100-row table, a row taller than a page, long words and ids, a heading near the end of a column) has no overflow, overlap or heading left alone, and repeats table headers; checked in 1 and 2 columns, landscape and portrait, A4 and Letter",
+        "text": "A stress document (a 100-row table, a row taller than a page, long words and ids; near the end of a column and of a page: a heading, a label before a list, a label before a wide screen, and a heading with a status line and diagram links before a table) has no overflow, overlap, or heading, label or line under them left alone, and repeats table headers. Three narrow tables and a wide one with only headings between them are all wide; with a paragraph between them, or without a wide one, the narrow ones stay in the column. Checked in 1 and 2 columns, landscape and portrait, A4 and Letter; the cases of column width and table groups in 2 columns",
         "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs flow"
       },
       {
@@ -166,6 +166,17 @@
         ],
         "text": "Every page number in the contents equals the page its link leads to; headers and footers are on every page but the cover; a forced unstable numbering leaves the numbers out with the warning; contrast is checked for a pale accent",
         "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs pages"
+      },
+      {
+        "id": "A7",
+        "covers": [
+          "R1",
+          "R5",
+          "R8",
+          "R9"
+        ],
+        "text": "In the ru documents of this repository in all three profiles, made with fictional parties: no heading, label or line under them ends a column or a page (found by the real blocks of the document, not by a list of words); in review, participants, external systems, components and glossary are full-width tables in this order, one under another; in all of them no word of a table cell is broken where R8 gives room for it, and no border is cut; in overview no diagram is between a chapter heading and its value",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs real"
       }
     ],
     "decisions": [
@@ -196,6 +207,13 @@
         "reason": "Chromium 156 reports support for target-counter but does not print it; string-set is not supported, so headers do not show the chapter. PDF links do lead to the right pages",
         "date": "2026-11-30",
         "status": "accepted"
+      },
+      {
+        "id": "D5",
+        "decision": "Tables are grouped only when nothing but headings is between them",
+        "reason": "On real documents, grouping by chapter made review 7 pages longer (105 instead of 98, the data chapter); this rule adds one page (99)",
+        "date": "2026-12-01",
+        "status": "accepted"
       }
     ],
     "code_refs": [
@@ -211,10 +229,11 @@
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-19"
+      "PRODUCTCREATOR-19",
+      "PRODUCTCREATOR-38"
     ],
     "created": "2026-11-30T12:16:04Z",
-    "updated": "2026-11-30T18:17:12Z"
+    "updated": "2026-12-01T15:54:46Z"
   },
   "goals": [
     {

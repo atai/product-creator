@@ -362,27 +362,39 @@ function createWindow() {
  * the PDF. The request: { jobs: [{ name, document: id or settings, out: path of the PDF, patch?: replacements of the job, forceUnstable? }] }.
  */
 async function runSmokeDocument(requestFile: string) {
-  const { renderDocument } = await import('./documentPrint');
-  const { documentOf } = await import('@pc/core/spec/document/job');
-  const { getStorage } = await import('@pc/core/storage');
   type Job = { name: string; document: string | Record<string, unknown>; out: string; patch?: Record<string, unknown>; forceUnstable?: boolean };
-  const request = JSON.parse(fs.readFileSync(requestFile, 'utf8')) as { jobs: Job[] };
-  const info = workspace.info().projects.find((p) => p.project);
-  const project = info?.project as ProjectModel;
-  const model = (await getStorage()).modelSnapshot();
   const results: Record<string, unknown> = {};
-  for (const j of request.jobs) {
-    const settings = typeof j.document === 'string' ? documentOf(project, j.document) : (j.document as never);
-    if (!settings) throw new Error(`no document ${String(j.document)}`);
-    const started = Date.now();
-    const rendered = await renderDocument({ project, model, document: settings, forceUnstable: j.forceUnstable, patch: j.patch ? (job) => ({ ...job, ...(j.patch as object) }) : undefined }, { progress: () => undefined, stopped: false });
-    fs.writeFileSync(j.out, rendered.pdf);
-    const { pdf: _pdf, ...rest } = rendered;
-    results[j.name] = { ...rest, ms: Date.now() - started };
+  // the run always ends by itself: after a time limit, and after an error, which is reported in the result
+  const limit = setTimeout(() => {
+    console.log('PC_SMOKE_RESULT ' + JSON.stringify({ error: 'the smoke render did not finish in time' }));
+    app.exit(1);
+  }, Number(process.env.PC_SMOKE_DOCUMENT_LIMIT_MS || 540_000));
+  try {
+    const { renderDocument } = await import('./documentPrint');
+    const { documentOf } = await import('@pc/core/spec/document/job');
+    const { getStorage } = await import('@pc/core/storage');
+    const request = JSON.parse(fs.readFileSync(requestFile, 'utf8')) as { jobs: Job[] };
+    const info = workspace.info().projects.find((p) => p.project);
+    const project = info?.project as ProjectModel;
+    const model = (await getStorage()).modelSnapshot();
+    for (const j of request.jobs) {
+      const settings = typeof j.document === 'string' ? documentOf(project, j.document) : (j.document as never);
+      if (!settings) throw new Error(`no document ${String(j.document)}`);
+      const started = Date.now();
+      const rendered = await renderDocument({ project, model, document: settings, forceUnstable: j.forceUnstable, patch: j.patch ? (job) => ({ ...job, ...(j.patch as object) }) : undefined }, { progress: () => undefined, stopped: false });
+      fs.writeFileSync(j.out, rendered.pdf);
+      const { pdf: _pdf, ...rest } = rendered;
+      results[j.name] = { ...rest, ms: Date.now() - started };
+    }
+    console.log('PC_SMOKE_RESULT ' + JSON.stringify(results, null, 2));
+    clearTimeout(limit);
+    await shutdown();
+    app.exit(0);
+  } catch (error) {
+    clearTimeout(limit);
+    console.log('PC_SMOKE_RESULT ' + JSON.stringify({ error: error instanceof Error ? error.stack ?? error.message : String(error) }));
+    app.exit(1);
   }
-  console.log('PC_SMOKE_RESULT ' + JSON.stringify(results, null, 2));
-  await shutdown();
-  app.exit(0);
 }
 
 async function runSmokeTest() {

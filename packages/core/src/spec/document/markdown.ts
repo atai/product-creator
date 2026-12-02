@@ -1,4 +1,5 @@
 import { renderMermaid } from '../mermaid';
+import { markdownOf } from './escape';
 import type { Block } from './types';
 
 /**
@@ -6,6 +7,10 @@ import type { Block } from './types';
  * separated by a blank line. The output of the spec before the blocks existed stays byte-identical.
  */
 export function blockMarkdown(block: Block): string[] {
+  return unitOf(block).map(markdownOf);
+}
+
+function unitOf(block: Block): string[] {
   switch (block.type) {
     case 'heading':
       return [`${'#'.repeat(block.content.level)} ${block.content.text}`];

@@ -2,6 +2,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { DocumentSettings, DocumentsFile } from '../src/project/documents';
+import { translatableTexts } from '../src/project/documentTexts';
+import { fingerprint } from '../src/i18n';
 import { resolveDocument } from '../src/spec/document/profiles';
 import { checkDocument, hasBlockers } from '../src/spec/document/check';
 import type { ProjectModel } from '../src/project/model';
@@ -138,5 +140,59 @@ describe('acceptance criteria of every included feature (spec.document.check R2)
     const m = modelOk();
     m.changes = [{ data: { change: 'SHOP-22', name: 'x', lifecycle: 'approved', entries: [{ kind: 'feature', id: 'shop.new.thing', op: 'upsert', component: 'c1', data: { ...featureOf({ id: 'shop.new.thing', entity: 'new', action: 'thing', lifecycle: 'draft' }).data } as unknown as Record<string, unknown> }] }, component: 'c1' }];
     expect(check(docOk('contract', all), m).filter((i) => i.code === 'acceptance_missing').map((i) => i.target)).toContain('shop.new.thing');
+  });
+});
+
+describe('a small ru contract without blockers (spec.document.check A3, PRODUCTCREATOR-19)', () => {
+  // one feature, no calls, objects or screens, every text of it and of the project translated into ru: the check has nothing to find
+  const small = () => {
+    const ruProject: ProjectModel = {
+      ...project,
+      components: [project.components[0]],
+      goals: [{ id: 'G1', name: 'Checkout in one minute', description: 'From cart to order' }],
+      actors: [],
+      systems: [],
+      glossary: [],
+      i18n: { ru: { description: 'Небольшой магазин', vision: 'Продавать', goals: { G1: { name: 'Оформление за минуту', description: 'От корзины до заказа' } } } },
+    };
+    const base: Feature = {
+      id: 'shop.order.create', name: 'Create an order', bounded_context: 'shop', entity: 'order', action: 'create', owner: 'team-x', lifecycle: 'implemented', tickets: ['SHOP-1'],
+      requirements: [{ id: 'R1', text: 'A buyer creates an order' }],
+      acceptance: [{ id: 'A1', covers: ['R1'], given: 'a cart', when: 'the buyer pays', then: 'an order exists', verify: 'pnpm test -- orders' }],
+      i18n: { ru: { name: 'Создать заказ', requirements: { R1: { text: 'Покупатель создаёт заказ' } }, acceptance: { A1: { given: 'корзина', when: 'покупатель платит', then: 'заказ есть' } } } },
+    };
+    const proposed: Feature = {
+      ...base,
+      requirements: [...(base.requirements ?? []), { id: 'R2', text: 'A receipt' }],
+      acceptance: [...(base.acceptance ?? []), { id: 'A2', covers: ['R2'], given: 'a paid order', when: 'it is shipped', then: 'a receipt is sent' }],
+      i18n: { ru: { name: 'Создать заказ', requirements: { R1: { text: 'Покупатель создаёт заказ' }, R2: { text: 'Квитанция' } }, acceptance: { A1: { given: 'корзина', when: 'покупатель платит', then: 'заказ есть' }, A2: { given: 'оплаченный заказ', when: 'он отправлен', then: 'квитанция отправлена' } } } },
+    };
+    const change: Change = { change: 'SHOP-11', name: 'Receipts', lifecycle: 'approved', tickets: ['SHOP-11'], entries: [{ kind: 'feature', id: base.id, op: 'upsert', base: entryFingerprint(base), data: { ...proposed } }] };
+    const model: CatalogModel = { features: [{ data: base, component: 'c1' }], workflows: [], objects: [], streams: [], changes: [{ data: change, component: 'c1' }] };
+    // every text of a party in ru, with the fingerprint of its primary text, as the catalog stamps a translation on save
+    const ruOf: Record<string, string> = { Acme: 'Акме', Globex: 'Глобекс', Tax: 'ИНН' };
+    const translated = (p: DocumentsFile['parties'][number]) => {
+      const texts = translatableTexts('party', p);
+      const ru: Record<string, unknown> = Object.fromEntries(Object.entries(texts).map(([path, primary]) => [path, ruOf[primary] ?? primary]));
+      ru._source = Object.fromEntries(Object.entries(texts).map(([path, primary]) => [path, fingerprint(primary)]));
+      return { ...p, i18n: { ru } };
+    };
+    const files: DocumentsFile = { ...filesOk(), parties: filesOk().parties.map(translated) };
+    return { ruProject, model, files };
+  };
+  it('a small, fully translated ru contract has no blocker, so its print has neither the watermark nor an issue', () => {
+    const { ruProject, model, files } = small();
+    const issues = check(docOk('contract', { language: 'ru' }), model, files, ruProject);
+    expect(issues).toEqual([]);
+    expect(hasBlockers(issues)).toBe(false);
+  });
+  it('the same contract with one text left untranslated has exactly that blocker, so the mark and the issue come', () => {
+    const { ruProject, model, files } = small();
+    // the agreed version of the feature has a new requirement that has no ru text yet
+    const entry = model.changes![0].data.entries[0].data as unknown as Feature;
+    entry.requirements = [...(entry.requirements ?? []), { id: 'R3', text: 'Pays by card' }];
+    const issues = check(docOk('contract', { language: 'ru' }), model, files, ruProject);
+    expect(issues.filter((i) => i.severity === 'blocker').map((i) => i.code)).toEqual(['untranslated_text']);
+    expect(hasBlockers(issues)).toBe(true);
   });
 });
