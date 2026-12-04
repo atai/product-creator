@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-04
+
+### Changed
+- PRODUCTCREATOR-19 Short hand-over: the implementer builds and runs the automatic checks ([6734940](https://github.com/atai/product-creator/commit/6734940733cc6b49a9268de2f6988980962bf18e))
+- PRODUCTCREATOR-19 Print text: tables, headings, signatures and watermark ([7f5cb8e](https://github.com/atai/product-creator/commit/7f5cb8e2371d2aa94bcb35c69bccae1a0e7fbb95))
+- PRODUCTCREATOR-19 Plan print text fixes. ([3062c5e](https://github.com/atai/product-creator/commit/3062c5e2bb6df715a5bd90e17d8cc62828392d03))
+- PRODUCTCREATOR-10 Product description in English for the current product: catalog, lifecycle, validation, spec and work packages, desktop app, MCP ([9c3c832](https://github.com/atai/product-creator/commit/9c3c832dd656160d293e07268f70abb2ace8b49d))
+
 ## [0.6.0] - 2026-12-01
 
 ### Changed
