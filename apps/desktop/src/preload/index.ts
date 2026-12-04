@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import { errorReportingMode } from '../shared/sentry';
+import type { DocumentProgress } from '../shared/documents';
 import { IPC, type GenerateEvent, type McpStatus, type PcBridge, type RelayView, type WorkspaceInfo } from '../shared/ipc';
 
 const bridge: PcBridge = {
@@ -64,6 +65,17 @@ const bridge: PcBridge = {
     get: () => ipcRenderer.invoke(IPC.screenStateGet),
     set: (screen, state) => ipcRenderer.invoke(IPC.screenStateSet, screen, state),
     reset: (screen) => ipcRenderer.invoke(IPC.screenStateReset, screen),
+  },
+  documents: {
+    preview: (root, id) => ipcRenderer.invoke(IPC.documentsPreview, root, id),
+    last: (root, id) => ipcRenderer.invoke(IPC.documentsLast, root, id),
+    export: (root, id) => ipcRenderer.invoke(IPC.documentsExport, root, id),
+    cancel: (kind) => ipcRenderer.invoke(IPC.documentsCancel, kind),
+  },
+  onDocumentProgress: (callback) => {
+    const listener = (_e: Electron.IpcRendererEvent, progress: DocumentProgress) => callback(progress);
+    ipcRenderer.on(IPC.documentsProgress, listener);
+    return () => ipcRenderer.removeListener(IPC.documentsProgress, listener);
   },
   onNavigate: (callback) => {
     const listener = (_e: Electron.IpcRendererEvent, direction: 'back' | 'forward') => callback(direction);

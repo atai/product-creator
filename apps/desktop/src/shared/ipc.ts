@@ -1,4 +1,5 @@
 import type { ErrorReportingMode } from './sentry';
+import type { DocumentExportResult, DocumentPreviewResult, DocumentProgress } from './documents';
 /** IPC contract between main, preload and renderer */
 import type { ComponentInput, ComponentModel, OpenApiGenerate, ProjectModel, ProjectPatch } from '@pc/core/project/model';
 import type { ComponentGenerateInfo, GenerateEvent, GenerateStatus } from '@pc/core/interfaces/generator';
@@ -159,6 +160,16 @@ export interface PcBridge {
     /** Reset one screen, or every screen of the open projects */
     reset(screen?: string): Promise<void>;
   };
+  /** Documents (PRODUCTCREATOR-19): the PDF of a document for the preview, and its export to a file the person chooses */
+  documents: {
+    preview(root: string, id: string): Promise<DocumentPreviewResult>;
+    /** The last preview that was built (kept in the main process, so it survives a reload of the window), or null */
+    last(root: string, id: string): Promise<DocumentPreviewResult | null>;
+    export(root: string, id: string): Promise<DocumentExportResult>;
+    /** Cancels the running preview or export */
+    cancel(kind: DocumentProgress['kind']): Promise<void>;
+  };
+  onDocumentProgress(callback: (progress: DocumentProgress) => void): () => void;
   /** Back / Forward from the OS (mouse buttons through app-command on Windows / Linux) */
   onNavigate(callback: (direction: 'back' | 'forward') => void): () => void;
 }
@@ -195,5 +206,10 @@ export const IPC = {
   screenStateGet: 'pc:screen-state:get',
   screenStateSet: 'pc:screen-state:set',
   screenStateReset: 'pc:screen-state:reset',
+  documentsPreview: 'pc:documents:preview',
+  documentsLast: 'pc:documents:last',
+  documentsExport: 'pc:documents:export',
+  documentsCancel: 'pc:documents:cancel',
+  documentsProgress: 'pc:documents:progress',
   navigate: 'pc:navigate',
 } as const;

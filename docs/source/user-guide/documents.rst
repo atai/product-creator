@@ -3,10 +3,10 @@ Documents: profiles, parties and brands
 
 .. note::
 
-   **Stage 1** (this version): the documents page (**Presentation → Documents**), the profiles, the readiness check, the split diagrams and the
-   print layout that makes the PDF pages (columns, appendix sheets, links, contents with page numbers, headers and footers, the watermark "Draft")
-   are there. **Stage 2** (the buttons **Export PDF** and **Export HTML**, one PDF per page size, progress and cancel, and the preview on the
-   Doc page) is not there yet: the print window exists and is used by the checks, but the app cannot write the files for you yet.
+   The menu has one entry, **Presentation → Documents** (in Russian «Документы»). Its page has tabs: **Spec** (the Markdown spec, the default
+   tab), a tab for each document of the project and **Settings**. A document tab shows its pages as they will be printed and has the button
+   **Export PDF**. The app exports **one PDF** per document. One HTML file and one PDF per page size are not there yet
+   (PRODUCTCREATOR-69): a document with ``files: by_size`` is exported as one PDF, and its issues have the warning ``files_by_size``.
 
 A document is made from the same model as the spec: a **profile** (what it says), the **parties** and a
 **brand** (how it looks), optionally a **scope** (a part of the product) and own texts.
@@ -80,12 +80,31 @@ How the pages are laid out
 * Texts are printed as people wrote them (``enum<draft|approved>``, never ``draft\|approved``), kinds of constraints in the language of the document, and a feature that
   is told under another goal is one link with its name. An inline diagram stands after the text it belongs to, never between a heading and its text.
 
-The documents page
+The Documents page
 ------------------
 
-**Presentation → Documents** edits the file in the app: parties (name, details, signatory, logo), brands, and documents with the role of each party in
-each document (several per role, with an own label), own texts, page and diagram settings, optional sections and translations. A refusal is shown with
-the field and the reason, and the file stays as it was.
+**Presentation → Documents** opens the page with the tabs.
+
+**Spec** is the Markdown spec of the project (the same text that ``product-creator spec`` writes), with its scope, screenshots and the button to write the files.
+
+**A document tab** (one per document of the project; a project without the documents file has the three built-in ones) builds the document with the same
+print window as the export and shows:
+
+* its **pages**, as they will be in the PDF, with the number and the size of each page;
+* whether it is **ready**, and its **issues** (blockers first, each with its place and how to fix it);
+* its **sheets** of diagrams per size, and the diagrams that were split or are too small;
+* the button **Export PDF**: you choose the file (its suggested name is made of the document, number, version and language, with ``draft`` when the document is not ready),
+  the app shows the progress, and the PDF is written to a temporary file next to it and then renamed, so a failed or cancelled export leaves the earlier file as it was.
+  One export runs at a time; **Cancel** stops it, and an export without progress for two minutes stops with a message. The export works on the catalog and the settings
+  as they were when it started: later edits are not in the file.
+
+The first time a tab is opened its preview is built (a large document takes a while); after that the tab shows the last preview. When the catalog or the settings
+change, the preview says it is **out of date** and is rebuilt with **Rebuild**. If a rebuild fails, the last preview stays, marked as old, with the error.
+
+**Settings** edits ``product-creator.documents.yml``: parties (name, details, signatory, logo), brands, and documents with the role of each party in
+each document (several per role, with an own label), own texts, page and diagram print settings (the sheet of overviews and of details, the largest automatic sheet,
+the orientation of sheets), optional sections and translations. A refusal is shown with the field and the reason, and the file stays as it was. The diagram settings
+are saved with the document and are used by the preview and the PDF.
 
 Print layout
 ------------

@@ -73,6 +73,7 @@ describe('every listed blocker and warning, one by one (spec.document.check A2)'
     ['settings_broken', 'blocker', () => checkDocument(project, filesOk(), resolveDocument(project, modelOk(), filesOk(), docOk()), { settingsErrors: [{ field: 'documents[0].profile', message: 'unknown profile' }] })],
     ['drafts_left_out', 'warning', () => check(docOk('contract', { scope: undefined }))],
     ['other_change', 'warning', () => check(docOk(), (() => { const m = modelOk(); m.changes!.push({ data: { ...m.changes![0].data, change: 'SHOP-13', tickets: ['SHOP-13'] }, component: 'c1' }); return m; })())],
+    ['files_by_size', 'warning', () => check(docOk('review', { diagrams: { files: 'by_size' } }))],
     ['nothing_to_build', 'warning', () => check(docOk('contract', { scope: 'sc-11' }), (() => { const m = modelOk(); m.changes = []; m.features[0].data.tickets = ['SHOP-11']; for (const w of m.workflows) w.data.lifecycle = 'implemented'; for (const st of m.streams ?? []) st.data.lifecycle = 'implemented'; return m; })())],
   ];
   it.each(cases)('%s (%s)', (code, severity, run) => {

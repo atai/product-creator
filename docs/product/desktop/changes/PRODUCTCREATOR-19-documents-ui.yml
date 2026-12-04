@@ -1,0 +1,300 @@
+change: PRODUCTCREATOR-19-documents-ui
+name: 'Documents in the app: one menu entry, preview and PDF export'
+lifecycle: implemented
+entries:
+  - kind: feature
+    id: spec.document.preview
+    op: upsert
+    component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+    base: 4c33a2eec7a8
+    data:
+      id: spec.document.preview
+      name: Preview a document
+      bounded_context: spec
+      entity: document
+      action: preview
+      owner: atai
+      lifecycle: approved
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: On the Doc page a person picks a document and sees it as it will be printed, with its issues, before exporting it.
+      source_file: renderer/src/components/DocumentPreview.tsx
+      calls:
+        - spec.document.compose
+        - spec.document.check
+        - spec.document.layout
+      objects:
+        - id: document
+          access: read
+        - id: document.block
+          access: read
+        - id: document.issue
+          access: read
+      actors:
+        - product_owner
+      goals:
+        - G5
+        - G2
+      tickets:
+        - PRODUCTCREATOR-19
+        - PRODUCTCREATOR-38
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/doc.tsx
+          role: UI
+      requirements:
+        - id: R1
+          text: 'The menu has one entry for documents, Documents (route /doc). Its page has tabs: the spec (the Markdown spec, the default tab), one tab per document of the project, and Settings (documents, parties, brands and print settings). A document tab shows the pages of its PDF as they will be exported, its readiness, its issues, the list of its sheets and the button Export PDF'
+          priority: must
+        - id: R2
+          text: After a change of the catalog or the settings the preview says it is out of date and is rebuilt on request; a failed rebuild keeps the last preview, marked as old, with the error
+          priority: must
+        - id: R3
+          text: The print settings of diagrams are edited on the Settings tab and saved with the document. A document tab lists its sheets per size and the diagrams that were split or are too small
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R3
+          text: Choosing A1 for overviews and A3 for details changes the sizes of the previewed sheets and their list, is saved with the document and is used by the PDF
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs print-settings
+        - id: A2
+          covers:
+            - R1
+            - R2
+          text: The preview of each profile has the same number and sizes of pages as its PDF and shows its issues; after an edit it is marked out of date, and a failed rebuild keeps it with the error
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs preview
+        - id: A3
+          covers:
+            - R1
+            - R3
+          text: The menu has the entry Documents (ru «Документы») and no other entry for documents; /doc opens the spec tab; a project without the documents file has a tab for each of the three built-in documents; a document tab shows pages, readiness, issues, the sheet list and Export PDF, and Export PDF writes the PDF to the chosen file
+          verify: pnpm --filter desktop test routes && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs documents
+      i18n:
+        ru:
+          name: Просмотр документа
+          description: На странице Doc человек выбирает документ и до экспорта видит его таким, каким он будет напечатан, вместе с замечаниями.
+          requirements:
+            R1:
+              text: 'В меню один пункт для документов — «Документы» (маршрут /doc). На его странице вкладки: ТЗ (спецификация в Markdown, вкладка по умолчанию), по вкладке на каждый документ проекта и «Настройки» (документы, стороны, бренды и настройки печати). Вкладка документа показывает страницы его PDF такими, какими они будут при экспорте, готовность, замечания, список листов и кнопку «Экспорт PDF»'
+            R2:
+              text: После изменения каталога или настроек просмотр сообщает, что устарел, и обновляется по запросу; если обновить не удалось, остаётся прежний просмотр с пометкой, что он старый, и текстом ошибки
+            R3:
+              text: Настройки печати схем меняются на вкладке «Настройки» и сохраняются в документе. Вкладка документа показывает листы по форматам и схемы, которые разделены или слишком мелкие
+          acceptance:
+            A1:
+              text: Если выбрать A1 для обзоров и A3 для подробных схем, меняются форматы листов в просмотре и их список; выбор сохраняется в документе и применяется в PDF
+            A2:
+              text: В просмотре каждого профиля столько же страниц и тех же размеров, что и в его PDF, и видны замечания; после правки он помечен как устаревший, а при ошибке обновления остаётся вместе с её текстом
+            A3:
+              text: В меню есть пункт «Документы» и нет другого пункта для документов; /doc открывает вкладку ТЗ; у проекта без файла документов есть вкладки трёх встроенных документов; вкладка документа показывает страницы, готовность, замечания, список листов и «Экспорт PDF», и «Экспорт PDF» записывает PDF в выбранный файл
+          _source:
+            name: 81ba0e60
+            description: 0a00ac1a
+            requirements:
+              R1:
+                text: 150d7075
+              R2:
+                text: baff6598
+              R3:
+                text: 85bd479c
+            acceptance:
+              A1:
+                text: ef6c07e7
+              A2:
+                text: 2074bf48
+              A3:
+                text: d7f7da93
+  - kind: feature
+    id: spec.document.export
+    op: upsert
+    component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+    base: b05f7fb6627a
+    data:
+      id: spec.document.export
+      name: Export a document to PDF and HTML
+      bounded_context: spec
+      entity: document
+      action: export
+      owner: atai
+      lifecycle: approved
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: A person exports a document as PDF or as one HTML file that works offline.
+      source_file: main/documentExport.ts
+      calls:
+        - spec.document.compose
+        - spec.document.check
+        - spec.document.layout
+      objects:
+        - id: document
+          access: read
+        - id: document.block
+          access: read
+        - id: document.issue
+          access: read
+      actors:
+        - product_owner
+      goals:
+        - G2
+        - G5
+      tickets:
+        - PRODUCTCREATOR-19
+        - PRODUCTCREATOR-69
+        - PRODUCTCREATOR-38
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/doc.tsx
+          role: UI
+      requirements:
+        - id: R1
+          text: The PDF has the page sizes of the layout, selectable text, working links, an outline of its headings and tags for screen readers
+          priority: must
+        - id: R3
+          text: An export works on a snapshot of the catalog and settings taken at its start; later edits do not mix into it
+          priority: must
+        - id: R4
+          text: The person chooses the file. It is written to a temporary file next to it and then renamed, so a failed or cancelled export leaves the earlier file as it was and no temporary file. A file that cannot be written (open, read-only, no space) is reported with its reason
+          priority: must
+        - id: R5
+          text: One export runs at a time, with its progress shown; it can be cancelled and stops with a message after two minutes without progress. Its window is closed in every case, also when it crashes
+          priority: must
+        - id: R7
+          text: The suggested file name is made of the document, number, version and language, without characters forbidden on macOS, Windows or Linux; a document that is not ready has "draft" in it
+          priority: must
+        - id: R8
+          priority: must
+          text: 'A document with files: by_size is exported as one PDF, with a warning in its issues'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R8
+          text: 'The PDFs of the three profiles have the expected page sizes, text, links, outline and tags; a document with files: by_size gives one PDF and the warning'
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs pdf
+        - id: A3
+          covers:
+            - R3
+            - R4
+            - R5
+          text: An edit during an export is not in the file; after a cancel, a read-only target, a crash of the window or a timeout (shortened in the test) the earlier file is byte-identical, with no temporary file or window left; a second export is refused while one runs
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs failures
+        - id: A5
+          covers:
+            - R7
+          text: File names are safe for Cyrillic, quotes, slashes and names reserved by Windows, and mark drafts
+          verify: pnpm --filter desktop test documentExport
+      constraints:
+        - id: C1
+          kind: security
+          text: 'The export window is sandboxed, without Node, and all network requests are blocked: remote images and links in the catalog are never loaded'
+        - id: C2
+          kind: performance
+          text: The review PDF of this repository is exported in under 15 s on a developer machine
+      decisions:
+        - id: D1
+          decision: PDF and HTML from the app only; no DOCX, command line or MCP export in this ticket
+          reason: They cover the output required by the ticket. DOCX needs a second layout engine; the command line and agents keep the Markdown spec
+          date: '2026-11-30'
+          status: accepted
+        - id: D2
+          decision: The app exports one PDF; one HTML file and one PDF per page size are PRODUCTCREATOR-69
+          reason: 'Agreed with the owner on 2026-12-04 to finish the ticket: without the PDF export the documents are not usable without MCP; HTML and by_size are not needed for that'
+          date: '2026-12-01'
+          status: accepted
+      i18n:
+        ru:
+          name: Экспорт документа в PDF и HTML
+          description: Человек экспортирует документ в PDF или в один HTML-файл, который работает без сети.
+          requirements:
+            R1:
+              text: В PDF размеры страниц соответствуют вёрстке, текст можно выделить, работают ссылки, есть закладки по заголовкам и теги для программ чтения с экрана
+            R3:
+              text: Экспорт работает со снимком каталога и настроек, сделанным в начале; более поздние правки в него не попадают
+            R4:
+              text: Файл выбирает человек. Результат сначала записывается во временный файл рядом, затем переименовывается, поэтому после ошибки или отмены прежний файл не меняется, а временного не остаётся. Если записать файл нельзя (открыт, только для чтения, нет места), сообщается причина
+            R5:
+              text: Одновременно идёт один экспорт, виден его ход; его можно отменить, а после двух минут без прогресса он останавливается с сообщением. Окно экспорта закрывается в любом случае, в том числе при сбое
+            R7:
+              text: Предлагаемое имя файла состоит из документа, номера, версии и языка, без символов, запрещённых в macOS, Windows и Linux; у неготового документа в имени есть «draft»
+            R8:
+              text: 'Документ с files: by_size экспортируется одним PDF с предупреждением в замечаниях'
+          acceptance:
+            A1:
+              text: 'В PDF всех трёх профилей правильные размеры страниц, текст, ссылки, закладки и теги; документ с files: by_size даёт один PDF и предупреждение'
+            A3:
+              text: Правка во время экспорта не попадает в файл; после отмены, запрета записи, сбоя окна или остановки по времени (в тесте время сокращено) прежний файл не меняется ни на байт, не остаётся ни временного файла, ни окна; пока идёт экспорт, второй не запускается
+            A5:
+              text: Имена файлов корректны для кириллицы, кавычек, косых черт и зарезервированных в Windows имён, а черновики помечены
+          constraints:
+            C1:
+              text: 'Окно экспорта изолировано, без Node, все сетевые запросы заблокированы: удалённые изображения и ссылки из каталога не загружаются'
+            C2:
+              text: PDF профиля review для этого репозитория экспортируется меньше чем за 15 с на компьютере разработчика
+          decisions:
+            D1:
+              decision: PDF и HTML только из приложения; в этой задаче нет DOCX и экспорта из командной строки или через MCP
+              reason: Этого достаточно для форматов, которых требует тикет. Для DOCX нужен второй движок вёрстки; для командной строки и агентов остаётся ТЗ в Markdown
+            D2:
+              decision: Приложение экспортирует один PDF; один HTML-файл и PDF по форматам — PRODUCTCREATOR-69
+              reason: 'Согласовано с владельцем 2026-12-04, чтобы закончить задачу: без экспорта PDF документами нельзя пользоваться без MCP; HTML и by_size для этого не нужны'
+          _source:
+            name: 047ac836
+            description: 8ca77b40
+            requirements:
+              R1:
+                text: 9fdde691
+              R2:
+                text: 5a1fcaef
+              R3:
+                text: 0032454f
+              R4:
+                text: 4ae0b950
+              R5:
+                text: 8dfe07dd
+              R6:
+                text: f97b6c11
+              R7:
+                text: 664027b6
+              R8:
+                text: 831be61a
+            acceptance:
+              A1:
+                text: 556efb01
+              A2:
+                text: cd0bee93
+              A3:
+                text: 86da45c9
+              A4:
+                text: ac1d6355
+              A5:
+                text: 960374eb
+            constraints:
+              C1:
+                text: 336d6cd1
+              C2:
+                text: f26888cd
+            decisions:
+              D1:
+                decision: e489f62e
+                reason: aa49854f
+              D2:
+                decision: 6cda38ed
+                reason: 9b99e2f3
+description: 'One menu entry Documents with tabs: the spec, a tab per document (pages of its PDF, readiness, issues, sheets, Export PDF) and Settings. The app exports a document as one PDF; one HTML file and one PDF per page size move to PRODUCTCREATOR-69.'
+tickets:
+  - PRODUCTCREATOR-19
+  - PRODUCTCREATOR-38
+created: '2026-12-04T10:31:11Z'
+updated: '2026-12-04T11:55:55Z'
+i18n:
+  ru:
+    name: 'Документы в приложении: один пункт меню, просмотр и экспорт PDF'
+    description: 'Один пункт меню «Документы» с вкладками: ТЗ, по вкладке на документ (страницы его PDF, готовность, замечания, листы, «Экспорт PDF») и «Настройки». Приложение экспортирует документ одним PDF; HTML-файл и PDF по форматам перенесены в PRODUCTCREATOR-69.'
+    _source:
+      name: eedd13ad
+      description: 55cabe7d

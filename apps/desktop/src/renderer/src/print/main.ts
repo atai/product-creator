@@ -172,7 +172,7 @@ async function run(): Promise<void> {
       void svg;
       placedItems.set(p.number, { part: p, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 60"><text x="4" y="20" font-size="12">${p.title.replace(/[<&>]/g, '')}: ${o.error.replace(/[<&>]/g, ' ').slice(0, 80)}</text></svg>`, widthMm: 150, heightMm: 20, textPt: 9 });
       outcomeList.push({ id: String(p.number), kind: 'placed', sheet: 'A4', orientation: 'portrait', direction: 'TB', textPt: 9, heightMm: 20 });
-      partsInfo.push({ number: p.number, key: p.key, title: p.title, sheet: 'A4' });
+      partsInfo.push({ number: p.number, key: p.key, title: p.title, sheet: 'A4', ...(p.part ? { part: p.part } : {}) });
       continue;
     }
     if (o.kind !== 'placed' && o.kind !== 'small') continue;
@@ -185,13 +185,13 @@ async function run(): Promise<void> {
         const scale = (fit.textPt / BASE_FONT_PT) * 1;
         inline.set(p.number, { ...item, widthMm: textWidthMm, heightMm: fit.heightMm, textPt: fit.textPt });
         void scale;
-        partsInfo.push({ number: p.number, key: p.key, title: p.title, textPt: fit.textPt, inline: true });
+        partsInfo.push({ number: p.number, key: p.key, title: p.title, textPt: fit.textPt, inline: true, ...(p.part ? { part: p.part } : {}) });
         continue;
       }
     }
     placedItems.set(p.number, item);
     outcomeList.push({ ...(o as Outcome & { kind: 'placed' | 'small' }), id: String(p.number) });
-    partsInfo.push({ number: p.number, key: p.key, title: p.title, sheet: o.sheet, orientation: o.orientation, textPt: item.textPt });
+    partsInfo.push({ number: p.number, key: p.key, title: p.title, sheet: o.sheet, orientation: o.orientation, textPt: item.textPt, ...(p.part ? { part: p.part } : {}) });
   }
   const sheets: PlacedSheet[] = shareSheets(outcomeList).map((s) => ({ sheet: s.sheet, orientation: s.orientation, items: s.ids.map((id) => placedItems.get(Number(id)) as PlacedSheet['items'][number]) }));
   const used = { ...job, images: Object.keys(job.images), parts: set } as PrintJob;

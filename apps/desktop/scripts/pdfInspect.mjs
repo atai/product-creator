@@ -77,7 +77,16 @@ export async function inspectPdf(file) {
       }
       else if (fn === pdfjs.OPS.paintImageXObject || fn === pdfjs.OPS.paintInlineImageXObject) images.push({ widthMm: Math.hypot(ctm[0], ctm[1]) * PT_TO_MM, heightMm: Math.hypot(ctm[2], ctm[3]) * PT_TO_MM, xMm: (ctm[4] - x0) * PT_TO_MM, yMm: (y1 - (ctm[5] + Math.hypot(ctm[2], ctm[3]))) * PT_TO_MM });
     });
-    pages.push({ number: n, images, lines, widthMm: (x1 - x0) * PT_TO_MM, heightMm: (y1 - y0) * PT_TO_MM, items, links, text: items.map((i) => i.str).join(' ') });
+    // the tags of the page (the structure tree of a tagged PDF): the roles of its nodes, e.g. H1, P, Link, Table
+    const roles = [];
+    const tree = await page.getStructTree();
+    const walkTree = (node) => {
+      if (!node) return;
+      if (node.role) roles.push(node.role);
+      for (const child of node.children ?? []) walkTree(child);
+    };
+    walkTree(tree);
+    pages.push({ number: n, roles, images, lines, widthMm: (x1 - x0) * PT_TO_MM, heightMm: (y1 - y0) * PT_TO_MM, items, links, text: items.map((i) => i.str).join(' ') });
   }
   const outline = await doc.getOutline();
   const numbers = {};

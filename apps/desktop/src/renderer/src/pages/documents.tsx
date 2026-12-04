@@ -34,20 +34,20 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-export default function DocumentsPage() {
+/**
+ * The Settings tab of the Documents page (PRODUCTCREATOR-19, documents-ui): the project is the one of the page; `onSaved` tells the page
+ * that the documents changed, so its tabs and previews follow.
+ */
+export default function DocumentsSettings({ projectId: given, onSaved }: { projectId: string; onSaved?: () => void }) {
   const [projects, setProjects] = useState<WorkspaceProjectInfo[]>([]);
-  const [projectId, setProjectId] = useState('');
+  const projectId = given;
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [file, setFile] = useState<DocumentsFile | null>(null);
   const [errors, setErrors] = useState<SettingsError[]>([]);
   const [message, setMessage] = useState('');
 
   useEffect(() => {
-    void window.pc.workspace.get().then((info) => {
-      const open = info.projects.filter((p) => p.project);
-      setProjects(open);
-      setProjectId((c) => c || open[0]?.project?.id || '');
-    });
+    void window.pc.workspace.get().then((info) => setProjects(info.projects.filter((p) => p.project)));
   }, []);
 
   const load = useCallback(async () => {
@@ -71,6 +71,7 @@ export default function DocumentsPage() {
     if (body.ok) {
       setMessage(t('documents.saved'));
       await load();
+      onSaved?.();
     }
   };
 
@@ -114,19 +115,9 @@ export default function DocumentsPage() {
   };
 
   return (
-    <div className="min-h-full bg-bg">
-      <div className="max-w-4xl mx-auto px-8 py-8 space-y-8" data-testid="documents-page">
+    <div>
+      <div className="space-y-8" data-testid="documents-page">
         <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-bold">{t('nav.documents')}</h1>
-          {projects.length > 1 && (
-            <select value={projectId} onChange={(e) => setProjectId(e.target.value)} className={input}>
-              {projects.map((p) => (
-                <option key={p.root} value={p.project?.id}>
-                  {p.project?.name}
-                </option>
-              ))}
-            </select>
-          )}
           <button type="button" data-testid="documents-save" onClick={() => void save()} className="px-3 py-2 bg-accent text-on rounded hover:bg-accent-hover text-sm">
             {t('documents.save')}
           </button>

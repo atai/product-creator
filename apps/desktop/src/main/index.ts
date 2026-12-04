@@ -20,6 +20,7 @@ import { DEFAULT_MCP_PORT, DEFAULT_MCP_PORT_DEV, SettingsStore } from './setting
 import { McpController } from './mcp';
 import { RelayController } from './relay';
 import { attachMacMultiDisplayResizeGuard } from './resizeGuard';
+import { noteDocumentsChanged, registerDocumentIpc } from './documents';
 import { errorReportingArguments, initErrorReporting } from './sentry';
 
 // Settings and data folder. Must run before anything reads userData and before the single-instance lock:
@@ -140,12 +141,15 @@ async function handleApi(request: ApiRequest): Promise<ApiResponse> {
       body: hasBody ? request.body : undefined,
     })
   );
+  // a write of the catalog or the settings makes the previews of documents out of date
+  if (response.ok && !['GET', 'HEAD'].includes(request.method.toUpperCase())) noteDocumentsChanged();
   const headers: Record<string, string> = {};
   response.headers.forEach((value, key) => (headers[key] = value));
   return { status: response.status, headers, body: await response.text() };
 }
 
 async function notifyWorkspaceChanged() {
+  noteDocumentsChanged();
   await workspace.reload();
   send(IPC.workspaceChanged, workspace.info());
   updateTitle();
@@ -187,6 +191,9 @@ function registerIpc() {
   ipcMain.handle(IPC.screenStateGet, () => screenState.get(openProjectsKey()));
   ipcMain.handle(IPC.screenStateSet, (_e, key: string, state: ScreenStateValue | null) => screenState.set(openProjectsKey(), String(key), state));
   ipcMain.handle(IPC.screenStateReset, (_e, key?: string) => screenState.reset(openProjectsKey(), key ? String(key) : undefined));
+
+  // documents: preview and PDF export (PRODUCTCREATOR-19)
+  registerDocumentIpc({ requireRoot: (root) => workspace.requireRoot(root), window: liveWindow, send });
 
   // MCP server settings
   ipcMain.handle(IPC.mcpStatus, () => mcp.status());
@@ -485,6 +492,8 @@ async function runSmokeTest() {
       report.evalAfterReload = await win.webContents.executeJavaScript(process.env.PC_SMOKE_EVAL_AFTER_RELOAD);
     }
     await new Promise((r) => setTimeout(r, 2500));
+    // windows still open at the end: only the app's own (a print window of an export is closed in every case)
+    report.windows = BrowserWindow.getAllWindows().length;
     report.rendererText = String(await win.webContents.executeJavaScript('document.body.innerText')).slice(0, 300);
     if (process.env.PC_SMOKE_TEXT_FILTER) {
       report.matches = String(await win.webContents.executeJavaScript('document.body.innerText'))

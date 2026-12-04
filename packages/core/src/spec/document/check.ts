@@ -21,7 +21,7 @@ export const BLOCKER_CODES = {
   all: ['settings_broken', 'model_errors', 'logo_missing', 'scope_empty', 'scope_unknown', 'diagram_broken'],
   contract: ['party_missing', 'party_details_missing', 'signatory_missing', 'number_missing', 'version_missing', 'date_missing', 'open_questions', 'acceptance_missing', 'change_stale', 'change_conflict', 'untranslated_text', 'labels_missing', 'scope_incomplete', 'scope_no_match'],
 } as const;
-export const WARNING_CODES = ['scope_no_match', 'drafts_left_out', 'other_change', 'nothing_to_build', 'diagram_small', 'diagram_dense', 'font_fallback', 'page_numbers_unstable', 'image_missing'] as const;
+export const WARNING_CODES = ['scope_no_match', 'drafts_left_out', 'other_change', 'nothing_to_build', 'diagram_small', 'diagram_dense', 'font_fallback', 'page_numbers_unstable', 'image_missing', 'files_by_size'] as const;
 
 const ROLE_FIX = (role: string) => `add a ${role} in the parties of the document`;
 
@@ -44,6 +44,8 @@ export function checkDocument(project: ProjectModel, files: DocumentsFile, r: Re
     const e = checkLogo(project.root, l.file, l.target);
     if (e) blocker('logo_missing', `The logo of ${l.target} ${e.message}: choose another file`, l.target);
   }
+  // the app exports one PDF; one file per page size is PRODUCTCREATOR-69
+  if (r.diagrams.files === 'by_size') warning('files_by_size', 'files: by_size is set, but the app exports one PDF with every sheet: one file per page size is not available yet', 'diagrams.files');
   if (r.scope) {
     for (const p of r.scope.errors) {
       blocker(p.code === 'unknown_scope' ? 'scope_unknown' : 'scope_empty', `${doc.scope ? `Scope ${doc.scope}` : 'The scope'}: ${p.message}`, doc.scope ?? 'scope');

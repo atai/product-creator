@@ -4,7 +4,7 @@ bounded_context: spec
 entity: document
 action: preview
 owner: atai
-lifecycle: approved
+lifecycle: implemented
 tags: []
 emits: []
 consumes: []
@@ -29,19 +29,20 @@ goals:
   - G2
 tickets:
   - PRODUCTCREATOR-19
+  - PRODUCTCREATOR-38
 code_refs:
   - component: desktop
     file: renderer/src/pages/doc.tsx
     role: UI
 requirements:
   - id: R1
-    text: A person picks the spec or a document on the Doc page; a document is shown page by page with the layout of its PDF, its readiness and its issues, next to the export buttons
+    text: 'The menu has one entry for documents, Documents (route /doc). Its page has tabs: the spec (the Markdown spec, the default tab), one tab per document of the project, and Settings (documents, parties, brands and print settings). A document tab shows the pages of its PDF as they will be exported, its readiness, its issues, the list of its sheets and the button Export PDF'
     priority: must
   - id: R2
     text: After a change of the catalog or the settings the preview says it is out of date and is rebuilt on request; a failed rebuild keeps the last preview, marked as old, with the error
     priority: must
   - id: R3
-    text: The print settings of diagrams are edited next to the preview and saved with the document. Before export it lists the sheets per size and the diagrams that were split or are too small
+    text: The print settings of diagrams are edited on the Settings tab and saved with the document. A document tab lists its sheets per size and the diagrams that were split or are too small
     priority: must
 acceptance:
   - id: A1
@@ -55,36 +56,46 @@ acceptance:
       - R2
     text: The preview of each profile has the same number and sizes of pages as its PDF and shows its issues; after an edit it is marked out of date, and a failed rebuild keeps it with the error
     verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs preview
+  - id: A3
+    covers:
+      - R1
+      - R3
+    text: The menu has the entry Documents (ru «Документы») and no other entry for documents; /doc opens the spec tab; a project without the documents file has a tab for each of the three built-in documents; a document tab shows pages, readiness, issues, the sheet list and Export PDF, and Export PDF writes the PDF to the chosen file
+    verify: pnpm --filter desktop test routes && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs documents
 created: '2026-11-30T12:16:04Z'
-updated: '2026-11-30T18:17:12Z'
+updated: '2026-12-04T11:55:55Z'
 i18n:
   ru:
     name: Просмотр документа
     description: На странице Doc человек выбирает документ и до экспорта видит его таким, каким он будет напечатан, вместе с замечаниями.
     requirements:
       R1:
-        text: На странице Doc человек выбирает ТЗ или документ; документ показан постранично с той же вёрсткой, что и PDF, вместе с готовностью, замечаниями и кнопками экспорта
+        text: 'В меню один пункт для документов — «Документы» (маршрут /doc). На его странице вкладки: ТЗ (спецификация в Markdown, вкладка по умолчанию), по вкладке на каждый документ проекта и «Настройки» (документы, стороны, бренды и настройки печати). Вкладка документа показывает страницы его PDF такими, какими они будут при экспорте, готовность, замечания, список листов и кнопку «Экспорт PDF»'
       R2:
         text: После изменения каталога или настроек просмотр сообщает, что устарел, и обновляется по запросу; если обновить не удалось, остаётся прежний просмотр с пометкой, что он старый, и текстом ошибки
       R3:
-        text: Настройки печати схем меняются рядом с просмотром и сохраняются в документе. До экспорта видно, сколько листов каждого формата и какие схемы разделены или слишком мелкие
+        text: Настройки печати схем меняются на вкладке «Настройки» и сохраняются в документе. Вкладка документа показывает листы по форматам и схемы, которые разделены или слишком мелкие
     acceptance:
       A1:
         text: Если выбрать A1 для обзоров и A3 для подробных схем, меняются форматы листов в просмотре и их список; выбор сохраняется в документе и применяется в PDF
       A2:
         text: В просмотре каждого профиля столько же страниц и тех же размеров, что и в его PDF, и видны замечания; после правки он помечен как устаревший, а при ошибке обновления остаётся вместе с её текстом
+      A3:
+        text: В меню есть пункт «Документы» и нет другого пункта для документов; /doc открывает вкладку ТЗ; у проекта без файла документов есть вкладки трёх встроенных документов; вкладка документа показывает страницы, готовность, замечания, список листов и «Экспорт PDF», и «Экспорт PDF» записывает PDF в выбранный файл
     _source:
       name: 81ba0e60
       description: 0a00ac1a
       requirements:
         R1:
-          text: c499f7bd
+          text: 150d7075
         R2:
           text: baff6598
         R3:
-          text: 85bd479c
+          text: 87f6fd55
       acceptance:
         A1:
           text: ef6c07e7
         A2:
           text: 2074bf48
+        A3:
+          text: d7f7da93

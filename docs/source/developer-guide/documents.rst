@@ -13,7 +13,7 @@ Pipeline
    product-creator.documents.yml ─► readDocuments (project/documents.ts)
    SpecModel + document settings ─► resolveDocument (spec/document/profiles.ts) ─► ResolvedDocument
    ResolvedDocument ──► composeDocument (spec/document/blocks.ts) ──► blocks ──► Markdown (spec/document/markdown.ts)
-                    └─► checkDocument (spec/document/check.ts)                └─► print layout (not in this build)
+                    └─► checkDocument (spec/document/check.ts)                └─► print layout (print window) ──► PDF
    SpecModel ──► buildParts (diagram/parts.ts) ──► numbered diagram parts
 
 * ``spec/human.ts`` composes the spec for people as **universal blocks** (``spec/document/types.ts``) and
@@ -53,8 +53,8 @@ The route ``/api/documents`` is used by the app only and is not an MCP tool. ``r
 changes (of the tickets of the scope, if it has any), keeps approved and implemented entries and the new entries of applied changes, and computes the subject of the work
 per item (``new``, ``changed``, ``in_place``, removed). Diagram parts (``diagram/parts.ts``) are numbered overviews, streams, workflows and scopes after all splits. A feature node of a detail part has ``link: 'description'``: the print window links it to the feature's heading in the text and leaves it without a link when the document has no such heading (a dashed node keeps the number of its own diagram, an outside node keeps ``outside``).
 
-Print layout and PDF (stage 1)
-------------------------------
+Print layout and PDF
+--------------------
 
 * ``apps/desktop/src/renderer/print.html`` is its own renderer entry (``src/renderer/src/print/main.ts``): a window that is **sandboxed, has no Node** and whose session
   **blocks every network request** (``main/documentPrint.ts``). Its preload (``preload/print.ts``) gives it the job and takes the result, nothing else. Fonts (Noto Sans and Noto Serif,
@@ -64,12 +64,12 @@ Print layout and PDF (stage 1)
   shares sheets, builds the pages (``print/layout.ts``, ``print/print.css``; one ``@page`` per sheet size) and reports when Chromium can print.
 * ``renderDocument`` (``documentPrint.ts``) prints with ``printToPDF`` (CSS page sizes, tagged PDF, outline), reads the named destinations of the PDF with ``pdfjs-dist`` and prints again with the page
   numbers (at most three passes; ``page_numbers_unstable`` otherwise). A layout blocker (``diagram_broken``) gives the watermark in another pass. Its ``RenderControl`` (progress, stopped) is what
-  ``DocumentExporter`` (``documentExport.ts``) passes in; **stage 2** adds the buttons, the HTML writer, ``by_size`` and the preview on top of it.
+  ``DocumentExporter`` (``documentExport.ts``) passes in; ``main/documents.ts`` puts the preview and the export of the app on top of it (below). One HTML file and one PDF per page size (``files: by_size``) are PRODUCTCREATOR-69: ``checkDocument`` gives the warning ``files_by_size`` and the PDF is one.
 * The smoke checks (``scripts/smoke-document.mjs``) run the built app with ``PC_SMOKE_DOCUMENT``, read the PDFs with ``scripts/pdfInspect.mjs`` (page sizes, text with positions, links, destinations, images) and each of them
   can fail. ``pdfInspect.mjs`` also reads the exact lines of boxes and tables from the PDF (thin rectangles in the border colour) and ``borderFindings`` checks them (a line must be there once, on
   all four sides, also at a break: a missing line, a double line and a cut side are found; images are skipped by their place; ``pdfInspect.test.mjs`` tests it with made-up lines). Modes: ``scope``, ``settings``, ``watermark`` (a matrix of ru and en contracts with real blockers, every kind of sheet, checked in the PDF text and in rendered pixels, plus a small
   fully translated ru contract in a project of its own whose real check has no blocker), ``flow`` (a stress document in 1 and 2 columns, A4 and Letter; headings, labels, status lines, table groups, signatures at every place of a page),
-  ``real`` (this repository in ru, three profiles, fictional parties), ``diagrams``, ``sheets``, ``media``, ``pages``. The print window reports its own findings (``LayoutFindings`` in
+  ``real`` (this repository in ru, three profiles, fictional parties), ``diagrams``, ``sheets``, ``media``, ``pages``, and the checks of the app: ``pdf`` (the three profiles: page sizes, selectable text, links, outline, tags; ``files: by_size``), ``failures``, ``print-settings`` and ``preview`` (below). The print window reports its own findings (``LayoutFindings`` in
   ``shared/print.ts``: what must stay together, tables with their place and words per line, broken words, borders, marks) next to the PDF; a smoke run always ends by itself, also on an error.
 * Pipes of Markdown tables are marked in the blocks with a noncharacter (``spec/document/escape.ts``): the Markdown renderer turns the mark into the backslash, the print blocks drop it, so the
   Markdown stays byte-identical and an author's backslash stays. Names that are put into links or bold text carry a second mark before characters that Markdown reads
@@ -88,3 +88,21 @@ Print layout and PDF (stage 1)
   so they need no box (tried on a minimal page: the header is repeated at every room). The ``flow`` check has tables of 16 rows after a wide table at many heights of a page, with a header of
   one line and one of several lines.
 * ``print/diagrams.ts`` is tested at its limits (``documentDiagrams``); ``main/documentExport.ts`` has the file names and the atomic, cancellable, one-at-a-time export (``documentExport`` tests).
+
+The Documents page and the export (PRODUCTCREATOR-19, documents-ui)
+-------------------------------------------------------------------
+
+* One menu entry: ``/doc`` (``nav.doc``, *Documents* / «Документы»); the old ``/documents`` only redirects to ``/doc?tab=settings``. ``pages/doc.tsx`` has the tabs (``?tab=spec|d:<id>|settings``,
+  the default is the spec, and the tab is not part of the saved screen state, so ``/doc`` always opens the spec): the spec (``SpecTab``), a ``DocumentPreview`` per document
+  (``components/DocumentPreview.tsx``) and the settings (``pages/documents.tsx``, now a component of the tab). The documents of the tabs come from ``GET /api/documents``.
+* ``main/documents.ts`` has the IPC of the page (``window.pc.documents.preview|last|export|cancel`` and ``onDocumentProgress``, types in ``shared/documents.ts``). Both the preview and the export read a
+  **snapshot** when they start (``readProject``, a clone of the catalog model, the settings of the document) and call ``renderDocument``; each runs in its own ``DocumentExporter``, so one preview
+  and one export run at a time, each can be cancelled, and each stops after two minutes without progress. The export asks for the file with the save dialog (the name from ``exportFileName``) and
+  writes it with ``writeFilesAtomically``. The print window polls ``control.stopped``, so a cancel or a timeout closes it at once.
+* The page shows the PDF with ``pdfjs-dist`` in the page itself (the content security policy of the app loads no worker file: the worker module is imported and set as ``globalThis.pdfjsWorker``);
+  a page is drawn when it comes near the screen. The main process keeps the last good preview of every document and counts the successful writes of the app (``noteDocumentsChanged``: every
+  non-GET call of ``handleApi`` and every ``notifyWorkspaceChanged``); the window reloads itself when the projects change, so a tab asks ``documents.last`` when it opens and shows it
+  as out of date when the count has moved. A failed rebuild returns an error and leaves the kept preview alone.
+* Smoke runs (only with ``PC_SMOKE_TEST``): ``PC_SMOKE_EXPORT_PATH`` is the chosen file (a dialog cannot be driven), ``PC_SMOKE_EXPORT_TIMEOUT_MS`` shortens the two minutes, and
+  ``PC_SMOKE_EXPORT_FAULT`` is ``slow`` (wait ``PC_SMOKE_EXPORT_SLOW_MS`` before the print), ``hang`` (no progress until stopped) or ``crash`` (the print window crashes). The smoke report of the app
+  also has ``windows``, the number of windows left at the end (one: no print window stays).

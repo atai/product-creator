@@ -2,13 +2,17 @@
 /**
  * Smoke checks of navigation and saved screen state (PRODUCTCREATOR-50) in the built desktop app:
  *
- *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|restore|reset|stale|change-diff|limits
+ *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits
  *
  * - navigation: crumbs of the features list and of a feature; Back / Forward by the buttons, Cmd/Ctrl+[ ],
  *   the mouse buttons; after a reload of the window Back still works (app.page.navigate A2)
  * - diagram: a feature opened from the diagram (a tap on its node) is a step of the history: Back returns to the
  *   diagram in the same mode, Forward to the feature (app.page.navigate A2)
  * - doc: a link of the spec to one of its headings (#anchor) scrolls to the heading and leaves the route alone
+ * - documents: the menu has one entry Documents (ru «Документы») and no other for documents; /doc opens the spec tab; a project without
+ *   the documents file has a tab for each of the three built-in documents; a document tab shows its pages (the sizes of the pages of the
+ *   exported PDF), readiness, issues, sheets and Export PDF, and Export PDF writes the PDF to the chosen file (spec.document.preview A3,
+ *   PRODUCTCREATOR-19); the chosen file is given by PC_SMOKE_EXPORT_PATH, as a dialog cannot be driven
  * - restore: filters of Features and the mode of the diagram survive a restart; a link with ?mode= opens that
  *   mode and keeps it (app.screen_state.restore A2)
  * - reset: Reset view returns the Features filters to the defaults; Settings → Reset all screens (A3)
@@ -31,18 +35,19 @@
  * PC_SMOKE_APP_DIR=<folder with package.json and out/> runs another build. Exit code 0: every check passed.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { inspectPdf } from './pdfInspect.mjs';
 
 const require = createRequire(import.meta.url);
 const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoDir = resolve(desktopDir, '../..');
 const appDir = resolve(process.env.PC_SMOKE_APP_DIR || desktopDir);
 const check = process.argv[2];
-const CHECKS = ['navigation', 'diagram', 'doc', 'restore', 'reset', 'stale', 'change-diff', 'limits'];
+const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits'];
 if (!CHECKS.includes(check)) {
   console.error(`usage: smoke-screens.mjs ${CHECKS.join('|')}`);
   process.exit(2);
@@ -73,12 +78,13 @@ const tab = () => $$('[role=tab]').find((b) => b.getAttribute('aria-selected') =
 `;
 const script = (body) => `(async () => { ${HELPERS} ${body} })()`;
 
-function run(name, env) {
+function run(name, env, timeout = 120_000) {
   const electron = require(join(appDir, 'node_modules/electron'));
   const result = spawnSync(electron, [appDir, '--project', project], {
     env: { ...process.env, PC_SMOKE_TEST: '1', PC_USER_DATA_DIR: userData, PC_SMOKE_EVAL_WAIT: '800', ...env },
     encoding: 'utf-8',
-    timeout: 120_000,
+    timeout,
+    killSignal: 'SIGKILL',
   });
   const out = `${result.stdout}\n${result.stderr}`;
   const at = out.indexOf('PC_SMOKE_RESULT ');
@@ -173,6 +179,101 @@ try {
     expect('Back is enabled on the feature', e.feature.back, true);
     expect('Back returns to the diagram', [e.back.hash.split('?')[0], e.back.canvas, e.back.forward], [e.diagram.hash.split('?')[0], true, true]);
     expect('Forward returns to the feature', e.forward.hash.split('?')[0], '#/features/' + feature);
+  }
+
+  if (check === 'documents') {
+    const exportPath = join(work, 'export', 'overview.pdf');
+    mkdirSync(dirname(exportPath), { recursive: true });
+    expect('the project has no documents file', existsSync(join(project, 'product-creator.documents.yml')), false);
+    // a window that reloads itself while a script runs (the project was just cloned) loses that run: it is run again once
+    const attempt = (name, env, timeout) => {
+      try {
+        return run(name, env, timeout);
+      } catch (error) {
+        if (!String(error).includes('no PC_SMOKE_RESULT')) throw error;
+        console.log(`again: ${name}`);
+        return run(name, env, timeout);
+      }
+    };
+    // the menu: Documents is the one entry for documents, in en and in ru
+    const menuScript = script(`
+      const main = $$('header nav a').map((a) => a.innerText.trim());
+      $$('header nav button')[0].click(); await sleep(300);
+      const entries = $$('.app-nav-menu button').map((b) => b.innerText.trim());
+      const out = { main, presentation: entries };
+      location.hash = '#/doc'; await sleep(2500);
+      out.hash = decodeURIComponent(location.hash);
+      out.tab = tab();
+      out.tabs = $$('[role=tab]').map((b) => b.innerText.trim());
+      out.spec = Boolean($('article'));
+      location.hash = '#/documents'; await sleep(2500);
+      out.redirected = { hash: decodeURIComponent(location.hash), tab: tab() };
+      return out;`);
+    const en = attempt('documents-menu-en', { PC_SMOKE_ROUTE: '/', PC_SMOKE_EVAL: menuScript }).eval;
+    expect('en: the menu has Documents once and no other entry for documents', [...en.main, ...en.presentation].filter((x) => /doc/i.test(x)), ['Documents']);
+    expect('en: /doc opens the spec tab', [en.hash, en.tab, en.spec], ['#/doc', 'Spec', true]);
+    expect('en: tabs: the spec, the three built-in documents, Settings', en.tabs, ['Spec', 'Review', 'Contract', 'Overview', 'Settings']);
+    expect('en: the old /documents opens the Settings tab', en.redirected, { hash: '#/doc?tab=settings', tab: 'Settings' });
+    uiLanguage('ru');
+    const ru = attempt('documents-menu-ru', { PC_SMOKE_ROUTE: '/', PC_SMOKE_EVAL: menuScript }).eval;
+    expect('ru: the menu has «Документы» once and no other entry for documents', [...ru.main, ...ru.presentation].filter((x) => /документ/i.test(x)), ['Документы']);
+    expect('ru: /doc opens the spec tab (ТЗ)', [ru.hash, ru.tab, ru.spec], ['#/doc', 'ТЗ', true]);
+    expect('ru: the Settings tab is Настройки', ru.tabs[ru.tabs.length - 1], 'Настройки');
+    uiLanguage('en');
+
+    // a document tab: pages, readiness, issues, sheets, Export PDF; Export PDF writes the file that was chosen
+    const r = attempt(
+      'documents-tab',
+      {
+        PC_SMOKE_ROUTE: '/doc',
+        PC_SMOKE_EXPORT_PATH: exportPath,
+        PC_SMOKE_EVAL: script(`
+          await sleep(1500);
+          $$('[role=tab]').find((b) => b.innerText.trim() === 'Overview').click(); await sleep(500);
+          const out = { tab: tab() };
+          // the preview is built by the print window: wait for its pages (at most two minutes)
+          for (let i = 0; i < 240 && !$('[data-testid=doc-pages]'); i++) await sleep(500);
+          out.error = $('[data-testid=doc-error]')?.innerText ?? null;
+          for (let i = 0; i < 40 && $('[data-testid=doc-page]')?.dataset.drawn !== '1'; i++) await sleep(500);
+          const pages = $$('[data-testid=doc-page]');
+          out.count = Number($('[data-testid=doc-pages]')?.dataset.count ?? 0);
+          out.pages = pages.length;
+          out.sizes = [...new Set(pages.map((p) => p.dataset.size))];
+          out.firstDrawn = pages[0]?.dataset.drawn === '1';
+          const canvas = pages[0]?.querySelector('canvas');
+          const data = canvas ? canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data : [];
+          let dark = 0; for (let i = 0; i < data.length; i += 4) if (data[i] < 200 || data[i + 1] < 200 || data[i + 2] < 200) dark++;
+          out.firstHasInk = dark > 100;
+          out.readiness = $('[data-testid=doc-readiness]')?.dataset.ready ?? null;
+          out.issues = $$('[data-testid=doc-issues] li').length;
+          out.issuesHeading = $('[data-testid=doc-issues] h2')?.innerText ?? null;
+          out.sheets = $$('[data-testid=doc-sheets] li').map((l) => l.innerText.trim());
+          out.sheetsHeading = $('[data-testid=doc-sheets] h2')?.innerText ?? null;
+          out.exportButton = $('[data-testid=doc-export]')?.innerText ?? null;
+          $('[data-testid=doc-export]').click();
+          for (let i = 0; i < 240 && !$('[data-testid=doc-note]'); i++) await sleep(500);
+          out.note = $('[data-testid=doc-note]')?.innerText ?? null;
+          out.stale = Boolean($('[data-testid=doc-stale]'));
+          return out;`),
+      },
+      400_000
+    );
+    const d = r.eval;
+    expect('a click on the tab of a document selects it', d.tab, 'Overview');
+    expect('no error while the preview was built', d.error, null);
+    expect('the tab shows the pages of the PDF', [d.count > 0, d.pages === d.count], [true, true]);
+    expect('the pages have a page size', d.sizes.every((x) => /^(A4|A3|A2|A1|Letter) (landscape|portrait)$/.test(x)), true);
+    expect('a page is drawn, with ink on it', [d.firstDrawn, d.firstHasInk], [true, true]);
+    expect('the tab shows its readiness, issues and sheets', [d.readiness !== null, d.issuesHeading, d.sheetsHeading], [true, 'Issues', 'Sheets of diagrams']);
+    expect('the tab has the button Export PDF', d.exportButton, 'Export PDF');
+    expect('Export PDF says where the file was written', d.note, `Saved to ${exportPath}`);
+    expect('the preview is not out of date', d.stale, false);
+    const bytes = existsSync(exportPath) ? readFileSync(exportPath) : Buffer.alloc(0);
+    expect('the chosen file is a PDF', bytes.subarray(0, 5).toString(), '%PDF-');
+    const pdf = await inspectPdf(exportPath);
+    expect('the exported PDF has the pages of the preview', pdf.pageCount, d.count);
+    expect('no temporary file is left next to it', readdirSync(dirname(exportPath)), ['overview.pdf']);
+    expect("no window is left but the app's own", r.windows, 1);
   }
 
   if (check === 'doc') {

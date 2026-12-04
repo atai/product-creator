@@ -26,7 +26,7 @@ export interface PrintReady {
   sheets: { sheet: string; count: number }[];
   anchors: string[];
   /** Parts after every split, with the sheet each is on */
-  parts: { number: number; key: string; title: string; sheet?: string; orientation?: string; textPt?: number; inline?: boolean }[];
+  parts: { number: number; key: string; title: string; sheet?: string; orientation?: string; textPt?: number; inline?: boolean; part?: { index: number; total: number } }[];
   accent: { color: string; darkened: boolean };
   /** What the layout found in its own pages (absent when the layout failed) */
   findings?: LayoutFindings;

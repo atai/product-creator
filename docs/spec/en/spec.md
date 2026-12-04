@@ -1489,7 +1489,7 @@ Documents, parties and brands of a project are kept in product-creator.documents
 
 #### Export a document to PDF and HTML (`spec.document.export`)
 
-*approved* · Component: Desktop app (Electron) · added 2026-11-30 12:16 UTC · changed 2026-11-30 18:17 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+*approved* · Component: Desktop app (Electron) · added 2026-11-30 12:16 UTC · changed 2026-12-04 11:55 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-69](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-69), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
 
 A person exports a document as PDF or as one HTML file that works offline.
 
@@ -1500,19 +1500,16 @@ A person exports a document as PDF or as one HTML file that works offline.
 **Requirements**
 
 - **R1** The PDF has the page sizes of the layout, selectable text, working links, an outline of its headings and tags for screen readers
-- **R2** The HTML is one file with styles, fonts, images and drawn diagrams inside, without scripts or outside resources; printing it gives the same layout, but its contents has links without page numbers
 - **R3** An export works on a snapshot of the catalog and settings taken at its start; later edits do not mix into it
 - **R4** The person chooses the file. It is written to a temporary file next to it and then renamed, so a failed or cancelled export leaves the earlier file as it was and no temporary file. A file that cannot be written (open, read-only, no space) is reported with its reason
 - **R5** One export runs at a time, with its progress shown; it can be cancelled and stops with a message after two minutes without progress. Its window is closed in every case, also when it crashes
-- **R6** With files: by_size the export gives one PDF per page size (A4, A2, …), with the size in the file name. Pages keep their numbers in the whole document; a link to a page of another file becomes its number as text. The files replace the earlier ones only when all are ready; a failed replacement restores the earlier files
 - **R7** The suggested file name is made of the document, number, version and language, without characters forbidden on macOS, Windows or Linux; a document that is not ready has "draft" in it
+- **R8** A document with files: by_size is exported as one PDF, with a warning in its issues
 
 **Acceptance criteria**
 
-- **A1** (covers R1): The PDFs of the three profiles have the expected page sizes, text, links, outline and tags
-- **A2** (covers R2): The HTML opens offline with no scripts and no outside resources and shows every diagram; printed, it has the page sizes of the PDF
+- **A1** (covers R1, R8): The PDFs of the three profiles have the expected page sizes, text, links, outline and tags; a document with files: by_size gives one PDF and the warning
 - **A3** (covers R3, R4, R5): An edit during an export is not in the file; after a cancel, a read-only target, a crash of the window or a timeout (shortened in the test) the earlier file is byte-identical, with no temporary file or window left; a second export is refused while one runs
-- **A4** (covers R6): In by_size each file has pages of one size and no dead links, and together they have every page once with its number; a failed second file leaves all earlier files byte-identical
 - **A5** (covers R7): File names are safe for Cyrillic, quotes, slashes and names reserved by Windows, and mark drafts
 
 **Constraints**
@@ -1523,6 +1520,7 @@ A person exports a document as PDF or as one HTML file that works offline.
 **Decisions**
 
 - **D1** PDF and HTML from the app only; no DOCX, command line or MCP export in this ticket — They cover the output required by the ticket. DOCX needs a second layout engine; the command line and agents keep the Markdown spec (2026-11-30)
+- **D2** The app exports one PDF; one HTML file and one PDF per page size are PRODUCTCREATOR-69 — Agreed with the owner on 2026-12-04 to finish the ticket: without the PDF export the documents are not usable without MCP; HTML and by_size are not needed for that (2026-12-01)
 
 **Business objects:** `document` (read), `document.block` (read), `document.issue` (read)
 
@@ -1574,7 +1572,7 @@ Blocks become pages: text in columns, wide blocks at full width, diagrams on app
 
 #### Preview a document (`spec.document.preview`)
 
-*approved* · Component: Desktop app (Electron) · added 2026-11-30 12:16 UTC · changed 2026-11-30 18:17 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 12:16 UTC · changed 2026-12-04 11:55 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
 
 On the Doc page a person picks a document and sees it as it will be printed, with its issues, before exporting it.
 
@@ -1584,14 +1582,15 @@ On the Doc page a person picks a document and sees it as it will be printed, wit
 
 **Requirements**
 
-- **R1** A person picks the spec or a document on the Doc page; a document is shown page by page with the layout of its PDF, its readiness and its issues, next to the export buttons
+- **R1** The menu has one entry for documents, Documents (route /doc). Its page has tabs: the spec (the Markdown spec, the default tab), one tab per document of the project, and Settings (documents, parties, brands and print settings). A document tab shows the pages of its PDF as they will be exported, its readiness, its issues, the list of its sheets and the button Export PDF
 - **R2** After a change of the catalog or the settings the preview says it is out of date and is rebuilt on request; a failed rebuild keeps the last preview, marked as old, with the error
-- **R3** The print settings of diagrams are edited next to the preview and saved with the document. Before export it lists the sheets per size and the diagrams that were split or are too small
+- **R3** The print settings of diagrams are edited on the Settings tab and saved with the document. A document tab lists its sheets per size and the diagrams that were split or are too small
 
 **Acceptance criteria**
 
 - **A1** (covers R3): Choosing A1 for overviews and A3 for details changes the sizes of the previewed sheets and their list, is saved with the document and is used by the PDF
 - **A2** (covers R1, R2): The preview of each profile has the same number and sizes of pages as its PDF and shows its issues; after an edit it is marked out of date, and a failed rebuild keeps it with the error
+- **A3** (covers R1, R3): The menu has the entry Documents (ru «Документы») and no other entry for documents; /doc opens the spec tab; a project without the documents file has a tab for each of the three built-in documents; a document tab shows pages, readiness, issues, the sheet list and Export PDF, and Export PDF writes the PDF to the chosen file
 
 **Business objects:** `document` (read), `document.block` (read), `document.issue` (read)
 

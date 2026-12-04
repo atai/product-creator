@@ -2,6 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 import { en, type MessageKey } from '@/i18n/en';
+import { ru } from '@/i18n/ru';
 import { buildCrumbs, matchPage, PAGES } from '@/routes';
 
 /** app.page.navigate A1: every page of the page table has crumbs; a feature page is Features › <context> › <name> */
@@ -66,5 +67,23 @@ describe('navigation goes through the router (PRODUCTCREATOR-50)', () => {
     const files = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? files(path.join(dir, d.name)) : /\.tsx?$/.test(d.name) && !d.name.includes('.test.') ? [path.join(dir, d.name)] : []));
     const direct = files(root).filter((f) => /location\.(hash|href)\s*=(?!=)|location\.(assign|replace)\(|history\.(pushState|replaceState|go|back|forward)\(|window\.open\(/.test(fs.readFileSync(f, 'utf8')));
     expect(direct.map((f) => path.relative(root, f))).toEqual([]);
+  });
+});
+
+describe('documents have one menu entry (spec.document.preview A3)', () => {
+  const menu = PAGES.filter((p) => p.menu);
+  it('the menu has Documents (ru Документы) at /doc and no other entry for documents', () => {
+    const docs = menu.filter((p) => /doc/i.test(p.path) || /doc/i.test(p.menu!.label));
+    expect(docs.map((p) => [p.path, p.menu!.label])).toEqual([['/doc', 'nav.doc']]);
+    expect(en['nav.doc']).toBe('Documents');
+    expect(ru['nav.doc']).toBe('Документы');
+    expect(Object.keys(en).filter((k) => /^nav\.doc/.test(k))).toEqual(['nav.doc']);
+  });
+  it('the old page of the settings only redirects to the Settings tab of /doc', () => {
+    const old = PAGES.find((p) => p.path === '/documents');
+    expect(old?.redirect).toBe(true);
+    expect(old?.menu).toBeUndefined();
+    expect(matchPage('/doc').page.path).toBe('/doc');
+    expect(buildCrumbs(matchPage('/doc').page, {}, undefined, translate).map((c) => c.text)).toEqual(['Documents']);
   });
 });

@@ -108,7 +108,7 @@ A part is chosen by filters; a value matches any item of its filter and all filt
 
 ``product-creator spec --tickets PRODUCTCREATOR-19`` writes the part to ``<output>/scopes/_<name>``; the
 name is readable and the same for the same filter in any order. A filter that is used often is saved as a
-**scope** in ``spec.scopes`` of ``product-creator.yml`` (on the Doc page: choose *A filter…*, fill it in and
+**scope** in ``spec.scopes`` of ``product-creator.yml`` (on the Spec tab of the Documents page: choose *A filter…*, fill it in and
 *Save as a scope*; or ``update_project``): ``product-creator spec --scope release-1`` writes it to
 ``<output>/scopes/release-1``. ``--scope`` together with a filter is a usage error. A scope that no
 document uses can be deleted; a scope that a document uses is named in the message.
@@ -119,7 +119,7 @@ the goals, actors and systems that are used. The section **Outside this scope** 
 features outside that the selected ones call or are called by; they are not described. The spec says on
 top that it is a part and not the whole product, and so does the manifest of the agent bundle. A scoped spec uses
 the screenshots there are and captures none. Writing a scope changes nothing else; writing the whole spec keeps
-the scopes. On the Doc page and in ``get_spec`` (``scope``, ``components``, ``tickets``, ``lifecycles``,
+the scopes. On the Spec tab of the Documents page and in ``get_spec`` (``scope``, ``components``, ``tickets``, ``lifecycles``,
 ``features``) the same choices work.
 
 .. _spec-check:

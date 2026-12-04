@@ -1,8 +1,11 @@
 import { Children, isValidElement, useCallback, useEffect, useState, type ReactNode } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { useSearchParams, useRouter } from 'next/navigation';
 import type { WorkspaceProjectInfo } from '../../../shared/ipc';
 import { t } from '@/i18n';
+import DocumentPreview, { markDocumentsChanged } from '@/components/DocumentPreview';
+import DocumentsSettings from '@/pages/documents';
 import MermaidDiagram from '@/components/MermaidDiagram';
 import FormHelpHint from '@/components/FormHelpHint';
 import { headingAnchor } from '@pc/core/spec/anchor';
@@ -129,9 +132,8 @@ const md: Components = {
   td: ({ children }) => <td className="border border-border px-2 py-1 align-top">{children}</td>,
 };
 
-export default function DocPage() {
-  const [projects, setProjects] = useState<WorkspaceProjectInfo[]>([]);
-  const [projectId, setProjectId] = useState('');
+/** The spec tab: the Markdown spec of the project, its scope, its screens and the files written to spec.output */
+function SpecTab({ projects, setProjects, projectId }: { projects: WorkspaceProjectInfo[]; setProjects: (p: WorkspaceProjectInfo[]) => void; projectId: string }) {
   const [spec, setSpec] = useState<SpecResponse | null>(null);
   const [error, setError] = useState('');
   const [written, setWritten] = useState('');
@@ -140,14 +142,6 @@ export default function DocPage() {
   const [choice, setChoice] = useState<ScopeChoice>(WHOLE);
   const [saveAs, setSaveAs] = useState({ id: '', name: '' });
   const saved = projects.find((p) => p.project?.id === projectId)?.project?.spec?.scopes ?? [];
-
-  useEffect(() => {
-    void window.pc.workspace.get().then((info) => {
-      const open = info.projects.filter((p) => p.project);
-      setProjects(open);
-      setProjectId((current) => current || open[0]?.project?.id || '');
-    });
-  }, []);
 
   const load = useCallback(async () => {
     if (!projectId) return;
@@ -222,22 +216,9 @@ export default function DocPage() {
   const input = 'px-2 py-1 border border-border-strong rounded bg-surface text-fg text-sm';
 
   return (
-    <div className="min-h-full bg-bg">
-      <div className="max-w-4xl mx-auto px-8 py-8">
-        <div className="mb-4 flex items-center">
-          <h1 className="text-2xl font-bold">{t('nav.doc')}</h1>
-          <FormHelpHint hintKey="doc" />
-        </div>
+    <div>
+      <div>
         <div className="mb-6 flex flex-wrap items-center gap-3">
-          {projects.length > 1 && (
-            <select value={projectId} onChange={(e) => setProjectId(e.target.value)} className="px-3 py-2 border border-border-strong rounded bg-surface text-fg">
-              {projects.map((p) => (
-                <option key={p.root} value={p.project?.id}>
-                  {p.project?.name}
-                </option>
-              ))}
-            </select>
-          )}
           {spec && spec.languages.length > 1 && (
             <select value={spec.language} onChange={(e) => setLanguage(e.target.value)} title={t('doc.language')} className="px-3 py-2 border border-border-strong rounded bg-surface text-fg">
               {spec.languages.map((l) => (
@@ -316,13 +297,110 @@ export default function DocPage() {
         )}
         {written && <div className="mb-4 rounded bg-success-muted px-4 py-2 text-sm text-success-fg">{written}</div>}
         {error && <div className="mb-4 rounded bg-danger-soft px-4 py-2 text-sm text-danger-fg-strong">{error}</div>}
-        {!projects.length && <p className="text-muted">{t('doc.openProject')}</p>}
         {spec && (
           <article className="rounded-lg bg-surface p-8 shadow">
             <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ ...md, img: ({ src, alt }) => <SpecImage projectId={projectId} src={typeof src === 'string' ? src : undefined} alt={alt} /> }}>
               {spec.markdown}
             </ReactMarkdown>
           </article>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** What the tabs need to know of a document of the project */
+interface DocumentTab {
+  id: string;
+  name: string;
+}
+
+/**
+ * Documents page (PRODUCTCREATOR-35, PRODUCTCREATOR-19): one menu entry for everything a person reads or hands over. Tabs: the spec
+ * (the human view of the spec generated from the catalog, the same Markdown that `product-creator spec` writes to spec.output; the
+ * default tab), one tab per document of the project (its pages as they will be exported, readiness, issues, sheets, Export PDF) and
+ * Settings (documents, parties, brands and print settings). Raw HTML in the catalog is not rendered (react-markdown default).
+ */
+export default function DocPage() {
+  const params = useSearchParams();
+  const router = useRouter();
+  const [projects, setProjects] = useState<WorkspaceProjectInfo[]>([]);
+  const [projectId, setProjectId] = useState('');
+  const [documents, setDocuments] = useState<DocumentTab[]>([]);
+
+  useEffect(() => {
+    void window.pc.workspace.get().then((info) => {
+      const open = info.projects.filter((p) => p.project);
+      setProjects(open);
+      setProjectId((current) => current || open[0]?.project?.id || '');
+    });
+  }, []);
+
+  // the documents of the project: the file, or the three built-in ones
+  const loadDocuments = useCallback(async () => {
+    if (!projectId) return;
+    const res = await fetch(`/api/documents?project=${encodeURIComponent(projectId)}`);
+    if (!res.ok) return;
+    const body = (await res.json()) as { settings: { documents: DocumentTab[] } };
+    setDocuments(body.settings.documents.map((d) => ({ id: d.id, name: d.name })));
+  }, [projectId]);
+  useEffect(() => {
+    void loadDocuments();
+  }, [loadDocuments]);
+
+  const root = projects.find((p) => p.project?.id === projectId)?.root ?? '';
+  const tab = params.get('tab') ?? 'spec';
+  const open = (next: string) => router.replace(next === 'spec' ? '/doc' : `/doc?tab=${encodeURIComponent(next)}`);
+  const current = tab.startsWith('d:') ? documents.find((d) => `d:${d.id}` === tab) : undefined;
+  const tabs: { id: string; label: string }[] = [{ id: 'spec', label: t('doc.tabSpec') }, ...documents.map((d) => ({ id: `d:${d.id}`, label: d.name })), { id: 'settings', label: t('doc.tabSettings') }];
+  const active = tab === 'settings' || current ? tab : 'spec';
+
+  return (
+    <div className="min-h-full bg-bg">
+      <div className="max-w-4xl mx-auto px-8 py-8">
+        <div className="mb-4 flex items-center gap-3">
+          <h1 className="text-2xl font-bold">{t('nav.doc')}</h1>
+          <FormHelpHint hintKey="doc" />
+          {projects.length > 1 && (
+            <select value={projectId} onChange={(e) => setProjectId(e.target.value)} className="px-3 py-2 border border-border-strong rounded bg-surface text-fg">
+              {projects.map((p) => (
+                <option key={p.root} value={p.project?.id}>
+                  {p.project?.name}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+        {!projects.length && <p className="text-muted">{t('doc.openProject')}</p>}
+        {projectId && (
+          <>
+            <div role="tablist" aria-label={t('doc.tabs')} data-testid="doc-tabs" className="mb-6 flex flex-wrap gap-1 border-b border-border">
+              {tabs.map((x) => (
+                <button
+                  key={x.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active === x.id}
+                  data-tab={x.id}
+                  onClick={() => open(x.id)}
+                  className={`px-3 py-2 text-sm -mb-px border-b-2 ${active === x.id ? 'border-accent text-fg font-medium' : 'border-transparent text-meta hover:text-fg'}`}
+                >
+                  {x.label}
+                </button>
+              ))}
+            </div>
+            {active === 'spec' && <SpecTab projects={projects} setProjects={setProjects} projectId={projectId} />}
+            {current && <DocumentPreview key={`${projectId}:${current.id}`} root={root} document={current} />}
+            {active === 'settings' && (
+              <DocumentsSettings
+                projectId={projectId}
+                onSaved={() => {
+                  markDocumentsChanged();
+                  void loadDocuments();
+                }}
+              />
+            )}
+          </>
         )}
       </div>
     </div>

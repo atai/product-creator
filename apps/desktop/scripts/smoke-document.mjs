@@ -7,7 +7,7 @@
  * - scope: on the Doc page a filter by a ticket is shown, saved as a scope and, after a restart, picked and written
  *   to <spec.output>/scopes/<id> (spec.scope.select A5)
  *
- * - settings: on the documents page two parties are added and given roles in a document, saved, and seen again after a restart
+ * - settings: on the Settings tab of the Documents page two parties are added and given roles in a document, saved, and seen again after a restart
  * - watermark: a document with a blocker has the watermark on every page of the PDF and the issue in the result; after the fix both are gone
  * - flow: a stress document (100-row table, a row taller than a page, long words and ids, headings near the end of a column) in
  *   1 and 2 columns, landscape and portrait, A4 and Letter: no overflow, no overlap, no heading left alone, table headers repeat
@@ -17,8 +17,18 @@
  * - media: tall, wide and missing screens and a text in a third script
  * - pages: contents numbers equal the pages of their links; headers and footers on every page but the cover; unstable numbering; contrast
  *
- * These render real PDFs with the print window of the built app and read them with pdfjs. The checks of the export (pdf, html, failures,
- * by-size) and of the preview (print-settings, preview) belong to stage 2: they exit with 1 and say so, they never pass.
+ * - pdf: the PDFs of the three profiles: page sizes, selectable text, links, outline and tags; files: by_size is one PDF with the warning
+ *   (spec.document.export A1)
+ * - failures: in the app, a cancel, a second export, a crash of the print window, a timeout (shortened), a read-only target and an edit
+ *   during an export leave the earlier file byte-identical, no temporary file and no window (spec.document.export A3)
+ * - print-settings: overviews on A1 and details on A3 in the settings change the previewed sheets and their list, are saved with the
+ *   document and are in the PDF (spec.document.preview A1)
+ * - preview: the preview of each profile has the pages of its PDF and its issues; after an edit it is out of date, is rebuilt on
+ *   request, and a failed rebuild keeps it with the error (spec.document.preview A2)
+ *
+ * These render real PDFs with the print window of the built app and read them with pdfjs. The app is driven through its window; the file
+ * a person would choose in the dialog is given by PC_SMOKE_EXPORT_PATH, and a fault of the print by PC_SMOKE_EXPORT_FAULT (slow, hang,
+ * crash), which the app reads only under PC_SMOKE_TEST. One HTML file and one PDF per page size are PRODUCTCREATOR-69.
  *
  * Like smoke-screens.mjs the app runs with PC_SMOKE_TEST on a copy of this repository (`git clone --local`) and a
  * temporary app data folder; nothing of the repository or of the real app data is touched. It needs a build
@@ -36,8 +46,9 @@ const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoDir = resolve(desktopDir, '../..');
 const appDir = resolve(process.env.PC_SMOKE_APP_DIR || desktopDir);
 const check = process.argv[2];
-const IMPLEMENTED = ['scope', 'settings', 'watermark', 'flow', 'real', 'diagrams', 'sheets', 'media', 'pages'];
-const NOT_IMPLEMENTED = ['pdf', 'html', 'failures', 'by-size', 'print-settings', 'preview'];
+const IMPLEMENTED = ['scope', 'settings', 'watermark', 'flow', 'real', 'diagrams', 'sheets', 'media', 'pages', 'pdf', 'failures', 'print-settings', 'preview'];
+// one HTML file and one PDF per page size are PRODUCTCREATOR-69
+const NOT_IMPLEMENTED = ['html', 'by-size'];
 if (NOT_IMPLEMENTED.includes(check)) {
   console.error(`FAIL smoke-document ${check}: not implemented: this build has no print layout and no export window`);
   process.exit(1);
@@ -426,12 +437,13 @@ const button = (label) => $$('button').find((b) => b.innerText.trim().startsWith
 `;
 const script = (body) => `(async () => { ${HELPERS} ${body} })()`;
 
-function run(env) {
+function run(env, projectDir = project, timeout = 120_000) {
   const electron = require(join(appDir, 'node_modules/electron'));
-  const result = spawnSync(electron, [appDir, '--project', project], {
-    env: { ...process.env, PC_SMOKE_TEST: '1', PC_USER_DATA_DIR: userData, PC_SMOKE_EVAL_WAIT: '800', ...env },
+  const result = spawnSync(electron, [appDir, '--project', projectDir], {
+    env: { ...process.env, PC_SMOKE_TEST: '1', PC_USER_DATA_DIR: projectDir === project ? userData : `${userData}-${projectDir.split('/').pop()}`, PC_SMOKE_EVAL_WAIT: '800', ...env },
     encoding: 'utf-8',
-    timeout: 120_000,
+    timeout,
+    killSignal: 'SIGKILL',
   });
   const out = `${result.stdout}\n${result.stderr}`;
   const at = out.indexOf('PC_SMOKE_RESULT ');
@@ -507,7 +519,7 @@ try {
     const first = run({
       PC_SMOKE_ROUTE: '/',
       PC_SMOKE_EVAL: script(`
-        location.hash = '#/documents'; await sleep(4000);
+        location.hash = '#/doc?tab=settings'; await sleep(4000);
         const out = { builtin: $$('[data-testid^=document-]').length };
         $('[data-testid=party-add]').click(); await sleep(300);
         $('[data-testid=party-add]').click(); await sleep(300);
@@ -529,7 +541,7 @@ try {
     const second = run({
       PC_SMOKE_ROUTE: '/',
       PC_SMOKE_EVAL: script(`
-        location.hash = '#/documents'; await sleep(4000);
+        location.hash = '#/doc?tab=settings'; await sleep(4000);
         return { names: $$('[data-testid^=party-name-]').map((i) => i.value), ids: $$('[data-testid^=party-id-]').map((i) => i.value), parties: [0, 1].map((j) => $('[data-testid=doc-1-party-' + j + ']')?.value), roles: [0, 1].map((j) => $('[data-testid=doc-1-role-' + j + ']')?.value) };`),
     });
     expect('after a restart the two parties are the same', [second.eval.ids, second.eval.names], [['acme', 'globex'], ['Acme Ltd', 'Globex GmbH']]);
@@ -538,7 +550,7 @@ try {
     const refused = run({
       PC_SMOKE_ROUTE: '/',
       PC_SMOKE_EVAL: script(`
-        location.hash = '#/documents'; await sleep(4000);
+        location.hash = '#/doc?tab=settings'; await sleep(4000);
         // two columns on A4 portrait with the binding of the contract are narrower than 80 mm after margins
         await select($('[data-testid=doc-1-columns]'), '2');
         const binding = $$('[data-testid=document-1] input[type=number]')[0]; await type(binding, '30');
@@ -783,6 +795,269 @@ try {
       if (j.kind === 'list') expect(`${j.name}: the list keeps its numbers`, Boolean(page?.items.some((i) => i.str === '130.')), true);
       if (j.kind === 'list') expect(`${j.name}: the anchors stay`, Object.keys(pdf.destinations).filter((d) => d === 'f#A130' || d === 'f#A129').length, 2);
     }
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // The export and the preview of the app (PRODUCTCREATOR-19, documents-ui). The app is driven through its window (the bridge
+  // `window.pc.documents` and the Documents page); the file the person would choose is given by PC_SMOKE_EXPORT_PATH.
+  const FLOW = `
+    const waitFor = async (f, n = 240) => { for (let i = 0; i < n; i++) { const v = f(); if (v) return v; await sleep(500); } return null; };
+    const tab = () => $$('[role=tab]').find((b) => b.getAttribute('aria-selected') === 'true')?.innerText;
+    const info = async () => { const w = (await window.pc.workspace.get()).projects[0]; return { root: w.root, id: w.project.id }; };
+  `;
+  const flowScript = (body) => script(`${FLOW} ${body}`);
+  const flatOutline = (items) => items.flatMap((i) => [i.title, ...flatOutline(i.items ?? [])]);
+  const exportDir = (name) => {
+    const dir = join(work, `export-${name}`);
+    fs.mkdirSync(dir, { recursive: true });
+    return dir;
+  };
+
+  if (check === 'pdf') {
+    // the three built-in documents of this repository's catalog (no documents file in the copy): review, contract, overview
+    const ids = ['review', 'contract', 'overview'];
+    const out = renderJobs(ids.map((id) => ({ name: id, document: id })), 'pdf');
+    const TEXT = { review: 'A4 landscape', contract: 'A4 portrait', overview: 'A4 landscape' };
+    const NAME = { review: 'Review', contract: 'Contract', overview: 'Overview' };
+    for (const id of ids) {
+      const pdf = await inspectPdf(out[id].pdf);
+      const names = pdf.pages.map((p) => sizeName(p.widthMm, p.heightMm));
+      console.log(`${id}: ${pdf.pageCount} pages, ${flatOutline(pdf.outline).length} outline entries, ${out[id].sheets.map((s) => `${s.count} x ${s.sheet}`).join(', ') || 'no sheets'}`);
+      expect(`${id}: the pages of the text have the page of the profile`, [...new Set(pdf.pages.filter((p) => !isSheet(p)).map((p) => sizeName(p.widthMm, p.heightMm)))], [TEXT[id]]);
+      expect(`${id}: every page has a standard size, none larger than A1`, names.filter((n) => !/^(A4|A3|A2|A1) (landscape|portrait)$/.test(n)), []);
+      expect(`${id}: the sheets of the result are the sheets of the PDF`, out[id].sheets.reduce((n, s) => n + s.count, 0), pdf.pages.filter(isSheet).length);
+      expect(`${id}: the text can be selected: every page has text`, pdf.pages.filter((p) => p.items.length === 0).map((p) => p.number), []);
+      expect(`${id}: the cover has the name of the document`, clean(pdf.pages[0].text).includes(NAME[id]), true);
+      const links = pdf.pages.flatMap((p) => p.links);
+      expect(`${id}: it has links, and every one leads to a page of the document or to an address`, [links.length >= 5, links.filter((l) => !l.target || !((l.target.page >= 1 && l.target.page <= pdf.pageCount) || l.target.url)).length], [true, 0]);
+      const outline = flatOutline(pdf.outline);
+      const allText = clean(pdf.pages.map((p) => p.text).join(' '));
+      expect(`${id}: it has an outline of its headings (every title is there in the text)`, [outline.length >= 5, outline.filter((t) => !t.trim() || !allText.includes(clean(t))).slice(0, 3)], [true, []]);
+      const roles = new Set(pdf.pages.flatMap((p) => p.roles));
+      const textPages = pdf.pages.filter((p) => !isSheet(p));
+      expect(`${id}: it is tagged for screen readers: paragraphs, links and headings`, [roles.has('P'), roles.has('Link'), [...roles].some((r) => /^H[1-6]?$/.test(r))], [true, true, true]);
+      expect(`${id}: its pages of text carry the tags`, textPages.filter((p) => p.roles.length === 0).length <= Math.floor(textPages.length * 0.1), true);
+    }
+    // files: by_size is one PDF with every sheet and a warning (PRODUCTCREATOR-69 will make one file per page size)
+    const mini = miniProject();
+    fs.writeFileSync(join(mini.dir, 'product-creator.documents.yml'), docYaml('  - { id: one, name: One file, profile: review, language: en }\n  - { id: by, name: By size, profile: review, language: en, diagrams: { files: by_size } }'));
+    const bs = renderJobs([{ name: 'one', document: 'one' }, { name: 'by', document: 'by' }], 'pdf-by-size', mini.dir);
+    const pages = async (r) => (await inspectPdf(r.pdf)).pages.map((p) => sizeName(p.widthMm, p.heightMm));
+    const warning = (r) => r.issues.filter((i) => i.code === 'files_by_size');
+    expect('files: one: no warning about by_size', warning(bs.one), []);
+    expect('files: by_size: one warning', warning(bs.by).map((i) => i.severity), ['warning']);
+    expect('files: by_size is one PDF with every page of the document (as files: one)', await pages(bs.by), await pages(bs.one));
+    expect('files: by_size adds no blocker', bs.by.issues.filter((i) => i.severity === 'blocker'), bs.one.issues.filter((i) => i.severity === 'blocker'));
+  }
+
+  /** A small project of its own with the documents file of the failure and preview checks: one document of each profile, in en */
+  const exportProject = () => {
+    const mini = miniProject();
+    fs.writeFileSync(
+      join(mini.dir, 'product-creator.documents.yml'),
+      docYaml(
+        [
+          '  - { id: fx, name: Failure Test Alpha, profile: review, language: en, diagrams: { overview: none, details: [] } }',
+          '  - { id: rv, name: Mini Review, profile: review, language: en }',
+          '  - { id: ct, name: Mini Contract, profile: contract, language: en, number: "1", version: "1.0", date: "2026-11-30", parties: [{ party: acme, role: customer }, { party: globex, role: contractor }] }',
+          '  - { id: ov, name: Mini Overview, profile: overview, language: en }',
+          // a contract without parties, number, version and date: blockers, so it is not ready
+          '  - { id: bk, name: Mini Blocked, profile: contract, language: en }',
+        ].join('\n')
+      )
+    );
+    return mini.dir;
+  };
+
+  if (check === 'failures') {
+    const dir = exportProject();
+    const EARLIER = Buffer.from('EARLIER FILE: a failed export leaves it as it is\n');
+    /** A folder with the earlier file in it, and the file's path */
+    const target = (name) => {
+      const folder = exportDir(name);
+      const file = join(folder, 'document.pdf');
+      fs.writeFileSync(file, EARLIER);
+      return { folder, file };
+    };
+    const unchanged = (t) => [Buffer.compare(fs.readFileSync(t.file), EARLIER), fs.readdirSync(t.folder)];
+    const launch = (t, env, body) => run({ PC_SMOKE_ROUTE: '/', PC_SMOKE_EXPORT_PATH: t.file, PC_SMOKE_EVAL: flowScript(body), ...env }, dir);
+    const exportCall = "const { root } = await info(); const exp = () => window.pc.documents.export(root, 'fx');";
+
+    // cancel, and a second export while one runs
+    const c = target('cancel');
+    const cancelled = launch(c, { PC_SMOKE_EXPORT_FAULT: 'slow', PC_SMOKE_EXPORT_SLOW_MS: '30000' }, `${exportCall}
+      const first = exp(); await sleep(1500);
+      const second = await exp();
+      await window.pc.documents.cancel('export');
+      const done = await first;
+      return { first: done.reason ?? 'ok', second: second.reason ?? 'ok' };`);
+    expect('a second export is refused while one runs', cancelled.eval.second, 'busy');
+    expect('a cancelled export says so', cancelled.eval.first, 'cancelled');
+    expect('after the cancel the earlier file is byte-identical and no temporary file is left', unchanged(c), [0, ['document.pdf']]);
+    expect('after the cancel no print window is left', cancelled.windows, 1);
+
+    // the window of the print crashes
+    const k = target('crash');
+    const crashed = launch(k, { PC_SMOKE_EXPORT_FAULT: 'crash' }, `${exportCall} const r = await exp(); return { reason: r.reason ?? 'ok', message: r.message ?? '' };`);
+    expect('a crash of the print window is reported', crashed.eval.reason, 'render_failed');
+    expect('after the crash the earlier file is byte-identical and no temporary file is left', unchanged(k), [0, ['document.pdf']]);
+    expect('after the crash no print window is left', crashed.windows, 1);
+
+    // no progress: the time is shortened for the test
+    const h = target('timeout');
+    const hung = launch(h, { PC_SMOKE_EXPORT_FAULT: 'hang', PC_SMOKE_EXPORT_TIMEOUT_MS: '1500' }, `${exportCall} const r = await exp(); return { reason: r.reason ?? 'ok', message: r.message ?? '' };`);
+    expect('an export without progress stops with the timeout', hung.eval.reason, 'timeout');
+    expect('the timeout says why', /made no progress/.test(hung.eval.message), true);
+    expect('after the timeout the earlier file is byte-identical and no temporary file is left', unchanged(h), [0, ['document.pdf']]);
+    expect('after the timeout no print window is left', hung.windows, 1);
+
+    // a target that cannot be written: a folder that is read-only
+    const ro = target('readonly');
+    fs.chmodSync(ro.folder, 0o555);
+    let writable = true;
+    try {
+      fs.writeFileSync(join(ro.folder, 'probe'), 'x');
+    } catch {
+      writable = false;
+    }
+    if (writable) {
+      console.log('NOT VERIFIED the read-only target: this account can write into a read-only folder (root?)');
+      fs.rmSync(join(ro.folder, 'probe'), { force: true });
+    } else {
+      const refused = launch(ro, {}, `${exportCall} const r = await exp(); return { reason: r.reason ?? 'ok', message: r.message ?? '' };`);
+      expect('a read-only target is reported with its reason', [refused.eval.reason, /cannot be written|read-only/.test(refused.eval.message)], ['write_failed', true]);
+      expect('the earlier file is byte-identical and no temporary file is left', unchanged(ro), [0, ['document.pdf']]);
+      expect('no print window is left', refused.windows, 1);
+    }
+    fs.chmodSync(ro.folder, 0o755);
+
+    // an edit during an export is not in the file
+    const e = exportDir('edit');
+    const edited = run(
+      {
+        PC_SMOKE_ROUTE: '/',
+        PC_SMOKE_EXPORT_PATH: join(e, 'first.pdf'),
+        PC_SMOKE_EXPORT_FAULT: 'slow',
+        PC_SMOKE_EXPORT_SLOW_MS: '5000',
+        PC_SMOKE_EVAL: flowScript(`${exportCall}
+          const { id } = await info();
+          const first = exp(); await sleep(1500);
+          const got = await (await fetch('/api/documents?project=' + id)).json();
+          const file = got.settings;
+          file.documents = file.documents.map((d) => (d.id === 'fx' ? { ...d, name: 'Failure Test Beta' } : d));
+          const put = await (await fetch('/api/documents', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ project: id, settings: file }) })).json();
+          const done = await first;
+          return { edited: put.ok, first: done.ok };`),
+      },
+      dir
+    );
+    expect('the edit was saved while the export ran, and the export finished', [edited.eval.edited, edited.eval.first], [true, true]);
+    const alpha = await inspectPdf(join(e, 'first.pdf'));
+    const textOf = (pdf) => clean(pdf.pages.map((p) => p.text).join(' '));
+    expect('the file has the name the document had when the export started', [textOf(alpha).includes('FailureTestAlpha'), textOf(alpha).includes('FailureTestBeta')], [true, false]);
+    // the edit is real: the next export has the new name
+    const after = run({ PC_SMOKE_ROUTE: '/', PC_SMOKE_EXPORT_PATH: join(e, 'second.pdf'), PC_SMOKE_EVAL: flowScript(`${exportCall} const r = await exp(); return { ok: r.ok };`) }, dir);
+    const beta = await inspectPdf(join(e, 'second.pdf'));
+    expect('the next export has the edit', [after.eval.ok, textOf(beta).includes('FailureTestBeta')], [true, true]);
+    expect('no temporary file is left in the folder of the exports', fs.readdirSync(e).sort(), ['first.pdf', 'second.pdf']);
+  }
+
+  if (check === 'preview') {
+    const dir = exportProject();
+    const waitPages = "await waitFor(() => $('[data-testid=doc-pages]')); await waitFor(() => $$('[data-testid=doc-page][data-drawn=\"1\"]').length); await sleep(500);";
+    const facts = "({ sizes: $$('[data-testid=doc-page]').map((p) => p.dataset.size), codes: $$('[data-testid=doc-issues] li').map((l) => l.dataset.code).sort(), ready: $('[data-testid=doc-readiness]')?.dataset.ready ?? null })";
+    // each profile: the preview has the pages of its PDF and its issues
+    for (const [id, name] of [['rv', 'review'], ['ct', 'contract'], ['ov', 'overview'], ['bk', 'blocked contract']]) {
+      const file = join(exportDir(id), `${id}.pdf`);
+      const r = run({ PC_SMOKE_ROUTE: `/doc?tab=d:${id}`, PC_SMOKE_EXPORT_PATH: file, PC_SMOKE_EVAL: flowScript(`${waitPages} const shown = ${facts}; $('[data-testid=doc-export]').click(); await waitFor(() => $('[data-testid=doc-note]')); return { ...shown, note: $('[data-testid=doc-note]').innerText };`) }, dir, 180_000);
+      const pdf = await inspectPdf(file);
+      const sizes = pdf.pages.map((p) => sizeName(p.widthMm, p.heightMm));
+      const direct = renderJobs([{ name: id, document: id }], `preview-${id}`, dir)[id];
+      expect(`${name}: the preview has the number and the sizes of the pages of its PDF`, r.eval.sizes, sizes);
+      expect(`${name}: the preview shows the issues of the check`, r.eval.codes, direct.issues.map((i) => i.code).sort());
+      if (id === 'bk') expect(`${name}: it has blockers, so the check found something to show`, direct.issues.some((i) => i.severity === 'blocker'), true);
+      expect(`${name}: it says whether the document is ready (not ready when it has a blocker)`, r.eval.ready, direct.issues.some((i) => i.severity === 'blocker') ? '0' : '1');
+      expect(`${name}: the PDF was written where the file was chosen`, r.eval.note, `Saved to ${file}`);
+    }
+    // an edit makes the preview out of date, it is rebuilt on request, and a rebuild that fails keeps it with the error
+    const first = run(
+      {
+        PC_SMOKE_ROUTE: '/doc?tab=d:rv',
+        PC_SMOKE_EVAL: flowScript(`${waitPages}
+          const before = { count: Number($('[data-testid=doc-pages]').dataset.count), stale: Boolean($('[data-testid=doc-stale]')) };
+          const { root } = await info();
+          // the window reloads itself when the project changes: the script does not wait for the answer
+          void window.pc.editor.updateProject(root, { description: 'Changed after the preview was built' });
+          return before;`),
+        PC_SMOKE_EVAL_AFTER_RELOAD: flowScript(`
+          await waitFor(() => $('[data-testid=doc-document]')?.dataset.asked === '1'); await waitFor(() => $('[data-testid=doc-pages]')); await sleep(500);
+          const out = { count: Number($('[data-testid=doc-pages]')?.dataset.count ?? 0), stale: Boolean($('[data-testid=doc-stale]')), staleText: $('[data-testid=doc-stale]')?.innerText ?? null };
+          // rebuilt on request
+          $('[data-testid=doc-rebuild]').click(); await sleep(800);
+          await waitFor(() => !$('[data-testid=doc-cancel]') && $('[data-testid=doc-pages]'), 240);
+          await sleep(500);
+          out.rebuilt = { stale: Boolean($('[data-testid=doc-stale]')), count: Number($('[data-testid=doc-pages]')?.dataset.count ?? 0), error: $('[data-testid=doc-error]')?.innerText ?? null };
+          // the document is gone: the rebuild fails and the last preview stays, with the error
+          const { id } = await info();
+          const got = await (await fetch('/api/documents?project=' + id)).json();
+          const file = got.settings; file.documents = file.documents.filter((d) => d.id !== 'rv');
+          out.put = (await (await fetch('/api/documents', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ project: id, settings: file }) })).json()).ok;
+          $('[data-testid=doc-rebuild]').click();
+          await waitFor(() => $('[data-testid=doc-error]'), 120);
+          out.failed = { count: Number($('[data-testid=doc-pages]')?.dataset.count ?? 0), error: $('[data-testid=doc-error]')?.innerText ?? null, drawn: $$('[data-testid=doc-page][data-drawn="1"]').length > 0 };
+          return out;`),
+      },
+      dir,
+      240_000
+    );
+    expect('a preview that was just built is not out of date', first.eval.stale, false);
+    const a = first.evalAfterReload;
+    expect('after an edit the same preview is shown, marked out of date', [a.count, a.stale], [first.eval.count, true]);
+    expect('the mark says the catalog or the settings changed', /out of date/.test(a.staleText ?? ''), true);
+    expect('it is rebuilt on request: the mark is gone and the pages are there', [a.rebuilt.stale, a.rebuilt.count > 0, a.rebuilt.error], [false, true, null]);
+    expect('the settings were changed to make the rebuild fail', a.put, true);
+    expect('a failed rebuild keeps the preview (pages, drawn) and shows the error', [a.failed.count, a.failed.drawn, /The rebuild failed, so this preview is old/.test(a.failed.error ?? ''), /There is no document/.test(a.failed.error ?? '')], [a.rebuilt.count, true, true, true]);
+  }
+
+  if (check === 'print-settings') {
+    // this repository's catalog, the built-in review: overviews on A1 and details on A3 in the settings of the document
+    const base = renderJobs([{ name: 'base', document: 'review' }], 'print-base').base;
+    const file = join(exportDir('print-settings'), 'review.pdf');
+    const r = run(
+      {
+        PC_SMOKE_ROUTE: '/doc?tab=settings',
+        PC_SMOKE_EXPORT_PATH: file,
+        PC_SMOKE_EVAL: flowScript(`
+          await waitFor(() => $('[data-testid=doc-0-overviewSheet]'));
+          await select($('[data-testid=doc-0-overviewSheet]'), 'A1');
+          await select($('[data-testid=doc-0-detailSheet]'), 'A3');
+          $('[data-testid=documents-save]').click(); await sleep(2500);
+          const errors = $('[data-testid=documents-errors]')?.innerText ?? null;
+          $$('[role=tab]').find((b) => b.innerText.trim() === 'Review').click();
+          await waitFor(() => $('[data-testid=doc-pages]'), 480); await waitFor(() => $$('[data-testid=doc-page][data-drawn="1"]').length); await sleep(500);
+          const shown = { errors, sheets: $$('[data-testid=doc-sheets] li').map((l) => l.dataset.sheet + ':' + l.innerText.trim()), sizes: $$('[data-testid=doc-page]').map((p) => p.dataset.size) };
+          $('[data-testid=doc-export]').click(); await waitFor(() => $('[data-testid=doc-note]'), 480);
+          return { ...shown, note: $('[data-testid=doc-note]').innerText };`),
+      },
+      project,
+      900_000
+    );
+    expect('the settings were saved without errors', r.eval.errors, null);
+    const saved = fs.readFileSync(join(project, 'product-creator.documents.yml'), 'utf8');
+    expect('they are saved with the document', [/overviewSheet: A1/.test(saved), /detailSheet: A3/.test(saved)], [true, true]);
+    const sheetsOf = (list) => list.map((s) => s.sheet);
+    const shown = r.eval.sheets.map((s) => s.split(':')[0]);
+    expect('the sheets of the preview are A1 and A3 now', [shown.includes('A1'), shown.includes('A3')], [true, true]);
+    expect('they differ from the sheets before the change', sheetsOf(base.sheets).join() !== shown.join(), true);
+    const pdf = await inspectPdf(file);
+    const sizes = pdf.pages.map((p) => sizeName(p.widthMm, p.heightMm));
+    expect('the previewed pages have the sizes of the PDF', r.eval.sizes, sizes);
+    expect('the PDF has sheets of A1 and of A3', [sizes.some((s) => s.startsWith('A1 ')), sizes.some((s) => s.startsWith('A3 '))], [true, true]);
+    for (const size of ['A1', 'A3']) {
+      const listed = Number((r.eval.sheets.find((s) => s.startsWith(`${size}:`)) ?? ':0').split(':')[1].match(/^(\d+)/)?.[1] ?? 0);
+      expect(`the list says how many ${size} sheets the PDF has`, listed, pdf.pages.filter((p) => isSheet(p) && sizeName(p.widthMm, p.heightMm).startsWith(`${size} `)).length);
+    }
+    expect('the PDF was written where the file was chosen', r.eval.note, `Saved to ${file}`);
   }
 
   if (check === 'real') {

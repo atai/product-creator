@@ -15,7 +15,7 @@ import type { RenderControl } from './documentExport';
  * no Node and has every network request blocked; it gets the job and nothing else. Chromium lays the pages out and prints
  * them (printToPDF with CSS page sizes). Page numbers of the contents come from the PDF of the previous pass (at most three
  * passes); when they do not settle they are left out, with the warning page_numbers_unstable. The window is closed in every
- * case. Stage 2 (writing files, HTML, by_size, progress and cancel in the app) uses `renderDocument`.
+ * case. The app (documents.ts) uses `renderDocument` for the preview and the export; HTML and one file per page size are PRODUCTCREATOR-69.
  */
 export interface RenderedDocument {
   pdf: Buffer;
@@ -76,8 +76,23 @@ function wire() {
   ipcMain.on('print:ready', (e, result: PrintReady) => readies.get(e.sender.id)?.(result));
 }
 
+/**
+ * Smoke checks of the failures of an export (smoke-document failures): PC_SMOKE_EXPORT_FAULT, read only when PC_SMOKE_TEST is set.
+ * slow: the print waits PC_SMOKE_EXPORT_SLOW_MS (4 s) before it starts, showing progress; hang: it waits without progress until it is
+ * stopped; crash: the print window crashes once its page is loaded.
+ */
+const smokeFault = () => (process.env.PC_SMOKE_TEST ? process.env.PC_SMOKE_EXPORT_FAULT : undefined);
+async function waitUnlessStopped(control: RenderControl, ms: number, progress: boolean) {
+  for (let waited = 0; waited < ms && !control.stopped; waited += 100) {
+    if (progress && waited % 1000 === 0) control.progress('layout');
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  if (control.stopped) throw new Error('stopped');
+}
+
 /** Prints one pass; the window is gone when this returns */
 async function printPass(job: WindowJob, control: RenderControl, options: { timeoutMs?: number } = {}): Promise<{ pdf: Buffer; ready: PrintReady }> {
+  if (control.stopped) throw new Error('stopped');
   wire();
   const ses = session.fromPartition(`pc-print-${Date.now()}-${Math.random().toString(36).slice(2)}`);
   const dev = process.env.ELECTRON_RENDERER_URL;
@@ -94,22 +109,33 @@ async function printPass(job: WindowJob, control: RenderControl, options: { time
   contents.setWindowOpenHandler(() => ({ action: 'deny' }));
   contents.on('will-navigate', (e) => e.preventDefault());
   jobs.set(id, job);
+  let poll: NodeJS.Timeout | undefined;
   try {
+    const fault = smokeFault();
+    if (fault === 'slow') await waitUnlessStopped(control, Number(process.env.PC_SMOKE_EXPORT_SLOW_MS || 4000), true);
+    if (fault === 'hang') await waitUnlessStopped(control, 600_000, false);
     const ready = new Promise<PrintReady>((resolve, reject) => {
       readies.set(id, resolve);
+      // a cancelled or timed out export does not wait for the page: the window is closed at once
+      poll = setInterval(() => {
+        if (control.stopped) reject(new Error('stopped'));
+      }, 200);
       contents.once('render-process-gone', (_e, details) => reject(new Error(`the print window crashed (${details.reason})`)));
       win.once('closed', () => reject(new Error('the print window was closed')));
       setTimeout(() => reject(new Error('the print window did not get ready')), options.timeoutMs ?? 110_000).unref?.();
     });
+    ready.catch(() => undefined);
     control.progress('layout');
     if (dev) await win.loadURL(`${dev}/print.html`);
     else await win.loadFile(path.join(app.getAppPath(), 'out/renderer/print.html'));
+    if (fault === 'crash') contents.forcefullyCrashRenderer();
     const result = await ready;
     if (control.stopped) throw new Error('stopped');
     control.progress('pdf');
     const pdf = await contents.printToPDF({ preferCSSPageSize: true, printBackground: true, generateTaggedPDF: true, generateDocumentOutline: true });
     return { pdf, ready: result };
   } finally {
+    clearInterval(poll);
     jobs.delete(id);
     readies.delete(id);
     if (!win.isDestroyed()) win.destroy();

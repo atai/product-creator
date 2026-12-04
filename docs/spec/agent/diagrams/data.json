@@ -178,7 +178,7 @@
       "kind": "feature",
       "ref": "spec.document.preview",
       "label": "Preview a document",
-      "lifecycle": "approved",
+      "lifecycle": "implemented",
       "bounded_context": "spec",
       "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
     },
