@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-04
+
+### Changed
+-  PRODUCTCREATOR-19 Documents in the app: one menu entry, preview and PDF export ([946e3d1](https://github.com/atai/product-creator/commit/946e3d1f330e81cea9583dd56b9045c59d12693f))
+- PRODUCTCREATOR-19 Print documents: links from detail diagrams to the text ([3b8cd71](https://github.com/atai/product-creator/commit/3b8cd71e8846e46ab4b8e96a422cd02372aab628))
+
 ## [0.6.1] - 2026-12-04
 
 ### Changed
