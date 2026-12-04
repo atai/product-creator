@@ -51,7 +51,7 @@ Documents
 ``project/documents.ts`` reads, checks and saves the documents file (atomic write; a broken file is never overwritten; messages name fields, never values).
 The route ``/api/documents`` is used by the app only and is not an MCP tool. ``resolveDocument`` builds the entry set of a profile: ``contract`` applies the approved
 changes (of the tickets of the scope, if it has any), keeps approved and implemented entries and the new entries of applied changes, and computes the subject of the work
-per item (``new``, ``changed``, ``in_place``, removed). Diagram parts (``diagram/parts.ts``) are numbered overviews, streams, workflows and scopes after all splits.
+per item (``new``, ``changed``, ``in_place``, removed). Diagram parts (``diagram/parts.ts``) are numbered overviews, streams, workflows and scopes after all splits. A feature node of a detail part has ``link: 'description'``: the print window links it to the feature's heading in the text and leaves it without a link when the document has no such heading (a dashed node keeps the number of its own diagram, an outside node keeps ``outside``).
 
 Print layout and PDF (stage 1)
 ------------------------------

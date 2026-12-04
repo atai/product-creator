@@ -124,7 +124,7 @@
       "kind": "feature",
       "ref": "spec.diagram.split",
       "label": "Split diagrams into an overview and details",
-      "lifecycle": "approved",
+      "lifecycle": "implemented",
       "bounded_context": "spec",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
     },
@@ -169,7 +169,7 @@
       "kind": "feature",
       "ref": "spec.document.layout",
       "label": "Lay out a document for print",
-      "lifecycle": "approved",
+      "lifecycle": "implemented",
       "bounded_context": "spec",
       "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
     },

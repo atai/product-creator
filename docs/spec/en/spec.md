@@ -1338,7 +1338,7 @@ The spec carries the diagrams: the human spec in every language gets the events-
 
 #### Split diagrams into an overview and details (`spec.diagram.split`)
 
-*approved* · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-11-30 18:17 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+*implemented* · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-12-04 10:24 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
 
 Instead of one diagram of everything, a document gets an overview of the product by scopes or goals and detail diagrams of its streams, workflows and scopes. Features on the overview lead to the diagrams they are on.
 
@@ -1356,6 +1356,7 @@ Instead of one diagram of everything, a document gets an overview of the product
 - **R6** A scope diagram with more than 30 nodes or 40 arrows is split at whole entities, and an entity that is still too large at its features; a stream is split between stages and a workflow between steps. Parts are numbered (1/2); every arrow is on a part, and one that crosses parts is shown on both with a link. One feature with its neighbours, one stage or one step is not split further; if it is still over the limit it gets a warning (diagram_dense)
 - **R7** When the layout asks to split a diagram that does not fit its sheet, it is split by the same rules. An overview that does not fit becomes a map of its blocks with the number of features in each, and one sheet per block
 - **R8** Diagrams are numbered after all splits: overviews first, then streams, workflows and scopes. The same model and settings give the same parts in the same order
+- **R9** A feature drawn on a detail diagram (stream, workflow, scope) links to its description in the text of the document; when the document has no description of it, the node has no link
 
 **Acceptance criteria**
 
@@ -1363,6 +1364,7 @@ Instead of one diagram of everything, a document gets an overview of the product
 - **A2** (covers R3, R4, R5): For every combination of detail kinds each link of an overview, a neighbour, a feature outside the scope and the way back has an existing target; with links diagrams on, every feature is on one
 - **A3** (covers R6, R7): Scopes, entities, streams and workflows at and over the limits split as required and keep every arrow; asked again, parts split down to the smallest; an overview becomes a map with a sheet per block
 - **A4** (covers R8): Two builds are equal; the numbers are consecutive, in the required order, and every reference uses the number after the splits
+- **A5** (covers R9): A feature node of a detail part has the link description; a dashed node keeps the number of its own diagram, an outside node keeps outside, and a node that is not a feature has no link
 
 **Decisions**
 
@@ -1526,7 +1528,7 @@ A person exports a document as PDF or as one HTML file that works offline.
 
 #### Lay out a document for print (`spec.document.layout`)
 
-*approved* · Component: Desktop app (Electron) · added 2026-11-30 12:16 UTC · changed 2026-12-01 15:54 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 12:16 UTC · changed 2026-12-04 10:24 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
 
 Blocks become pages: text in columns, wide blocks at full width, diagrams on appendix sheets from A4 to A1. Preview, HTML and PDF use one layout.
 
@@ -1556,7 +1558,7 @@ Blocks become pages: text in columns, wide blocks at full width, diagrams on app
 - **A2** (covers R1, R8, R9): A stress document (a 100-row table, a row taller than a page, long words and ids; near the end of a column and of a page: a heading, a label before a list, a label before a wide screen, and a heading with a status line and diagram links before a table) has no overflow, overlap, or heading, label or line under them left alone, and repeats table headers. Three narrow tables and a wide one with only headings between them are all wide; with a paragraph between them, or without a wide one, the narrow ones stay in the column. Checked in 1 and 2 columns, landscape and portrait, A4 and Letter; the cases of column width and table groups in 2 columns
 - **A3** (covers R2, R4, R6): In the PDF of this repository (ru, review, auto) the overview has all its features at 10 pt or more and every detail diagram is whole at 6 pt or more on a sheet up to A1; the sizes of the pages are the chosen ones, and every link between text, overview and details, both ways, leads to the page of its target
 - **A4** (covers R3, R5, R6): With details fixed to A4 portrait every detail sheet is A4 portrait and large diagrams are split, with diagram_small for what cannot be; place: inline puts only diagrams that can be read there into the text
-- **A5** (covers R10, R13): Tall, wide and missing screens and a text in a third script follow the rules and give the listed warnings
+- **A5** (covers R10, R13): Tall, wide and missing screens, placed auto as the documents place them, and a text in a third script follow the rules and give the listed warnings
 - **A6** (covers R11, R12): Every page number in the contents equals the page its link leads to; headers and footers are on every page but the cover; a forced unstable numbering leaves the numbers out with the warning; contrast is checked for a pale accent
 - **A7** (covers R1, R5, R8, R9): In the ru documents of this repository in all three profiles, made with fictional parties: no heading, label or line under them ends a column or a page (found by the real blocks of the document, not by a list of words); in review, participants, external systems, components and glossary are full-width tables in this order, one under another; in all of them no word of a table cell is broken where R8 gives room for it, and no border is cut; in overview no diagram is between a chapter heading and its value
 

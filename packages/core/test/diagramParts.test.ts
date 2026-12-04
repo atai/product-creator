@@ -71,6 +71,25 @@ describe('overviews (spec.diagram.split A1)', () => {
   });
 });
 
+describe('links to the description (spec.diagram.split A5)', () => {
+  it('a feature node of a detail part links to its description; dashed, outside and other nodes keep theirs', () => {
+    const m = small();
+    const set = buildParts(specOf(m), ALL);
+    const details = set.parts.filter((p) => ['stream', 'workflow', 'links', 'data'].includes(p.kind));
+    expect(details.length).toBeGreaterThan(0);
+    for (const p of details) {
+      for (const n of p.nodes) {
+        if (n.kind !== 'feature') expect(n.link, `${p.key} ${n.id}`).toBeUndefined();
+        else if (n.outside) expect(n.link).toBe('outside');
+        else if (n.dashed) expect(typeof n.link === 'number' || n.link === 'description', `${p.key} ${n.id}`).toBe(true);
+        else expect(n.link, `${p.key} ${n.id}`).toBe('description');
+      }
+    }
+    expect(details.some((p) => p.nodes.some((n) => n.link === 'description'))).toBe(true);
+    expect(details.some((p) => p.nodes.some((n) => n.dashed && typeof n.link === 'number'))).toBe(true);
+  });
+});
+
 describe('links (spec.diagram.split A2)', () => {
   const subsets = (all: ('stream' | 'workflow' | 'links' | 'data')[]): typeof all[] => all.reduce<typeof all[]>((acc, x) => [...acc, ...acc.map((s) => [...s, x])], [[]]);
   it.each(subsets(['stream', 'workflow', 'links', 'data']).map((d, i) => [i, d] as const))('every link has a target for the detail kinds #%i', (_i, details) => {

@@ -309,6 +309,8 @@ function number(parts: Omit<DiagramPart, 'number'>[], input: Input): DiagramSet 
       } else if (n.outside) out.link = 'outside';
       else if (n.dashed && n.feature) out.link = homeOf.get(n.feature) ?? 'description';
       else if (n.dashed) out.link = partOfNode.get(`${base}|${n.id}`) ?? undefined;
+      // a feature drawn on a detail diagram leads back to its description in the text (R9)
+      else if (n.feature && n.kind === 'feature') out.link = 'description';
       return out;
     });
     p.edges = p.edges.map((e) => {

@@ -278,7 +278,8 @@ async function run(): Promise<void> {
   document.querySelectorAll('a[data-feature]').forEach((a) => {
     const id = a.getAttribute('data-feature') as string;
     const target = ids.has(id) ? id : ids.has(`feature-${id}`) ? `feature-${id}` : '';
-    a.setAttribute('href', target ? `#${target}` : '#');
+    if (target) a.setAttribute('href', `#${target}`);
+    else a.replaceWith(...Array.from(a.childNodes)); // no description in this document: no link
   });
   await document.fonts.ready;
   await Promise.all(Array.from(document.images).map((i) => (i.complete ? Promise.resolve() : new Promise((r) => { i.onload = i.onerror = () => r(null); }))));

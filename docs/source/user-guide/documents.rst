@@ -102,4 +102,4 @@ Diagrams
 --------
 
 A document gets an overview by scopes or goals and detail diagrams of its streams, workflows and scopes, each split at 30 nodes or 40 arrows.
-Features on the overview show the numbers of the diagrams that cover them and link to the first.
+Features on the overview show the numbers of the diagrams that cover them and link to the first. Features on a detail diagram link to their description in the text of the document (a feature the document does not describe has no link).

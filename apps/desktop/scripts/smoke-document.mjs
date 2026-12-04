@@ -971,7 +971,7 @@ documents:
     fs.writeFileSync(join(project, 'docs/spec/screens/media/tall.png'), png(300, 1800));
     fs.writeFileSync(join(project, 'docs/spec/screens/media/wide.png'), png(1800, 300));
     writeDocuments(docYaml(['  - { id: m-review, name: Media, profile: review, language: en, page: { columns: 2 } }', '  - { id: m-contract, name: MediaC, profile: contract, language: en }'].join('\n')));
-    const shot = (file, exists) => block('screen', { screen: { id: file, title: file, file: `screens/media/${file}.png`, exists }, caption: file, missingText: 'no screenshot yet' });
+    const shot = (file, exists) => block('screen', { screen: { id: file, title: file, file: `screens/media/${file}.png`, exists }, caption: file, missingText: 'no screenshot yet' }, { placement: 'auto' });
     const blocks = [block('cover', { title: 'Media', profile: 'review', draft: false }, { placement: 'wide', anchor: 'cover' }), block('heading', { level: 2, text: 'Screens' }, { anchor: 's' }), block('text', { text: 'Latin and Кириллица are covered.' }), shot('tall', true), shot('wide', true), shot('gone', false), block('text', { text: 'Greek: Ελληνικά, and Japanese: 日本語.' })];
     const patch = (profile) => ({ document: { profile, language: 'en', title: 'Media', fingerprint: 'x', blocks }, diagrams: { overview: 'none', details: [], place: 'appendix', overviewSheet: 'auto', detailSheet: 'auto', orientation: 'auto', maxSheet: 'A1', files: 'one' }, parts: { parts: [], warnings: [] }, watermark: false, images: ['screens/media/tall.png', 'screens/media/wide.png'] });
     const latinOnly = { ...patch('review'), document: { profile: 'review', language: 'en', title: 'Media', fingerprint: 'x', blocks: blocks.filter((b) => !(b.type === 'text' && /Greek/.test(b.content.text))) } };
