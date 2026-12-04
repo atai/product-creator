@@ -117,7 +117,7 @@ describe('skill (PRODUCTCREATOR-61, mcp.skill.serve)', () => {
       expect(i, part).toBeGreaterThan(at);
       at = i;
     }
-    expect(REPORT_FORM).toMatch(/the `verify` command\s+that was run, PASS or FAIL, and an excerpt of its output/);
+    expect(REPORT_FORM).toMatch(/the `verify` command\s+that was run and PASS or FAIL; for a FAIL the last lines of its output/);
     expect(REPORT_FORM).toMatch(/what could not be verified, and why/);
     expect(REPORT_FORM).toMatch(/one line per file with what changed/);
     expect(skillText('write')).toContain(REPORT_FORM);

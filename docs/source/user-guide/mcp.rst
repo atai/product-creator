@@ -229,10 +229,11 @@ point there. A read-only session gets the read-only variant.
 The work has two roles (PRODUCTCREATOR-63):
 
 - The **planner** talks to the product owner: it plans in the catalog, gets the approval, hands the work over
-  with a brief, accepts the report by the checklist (and runs the checks it doubts itself) and implements the
-  change.
+  with a brief, accepts the report and makes the detailed checks itself (breaking each new check of a requirement
+  once, looking at visual work, rerunning the verifies it doubts) and implements the change.
 - The **implementer** is a fresh agent started with the brief. It works from the brief only, writes the code,
-  the tests and the docs, runs every ``verify`` and reports. It never changes the plan or the catalog
+  the tests and the docs, runs the automatic checks (every ``verify`` of the checklist and the project checks) and
+  reports their results. It never changes the plan or the catalog
   (no ``apply_plan``, ``update_catalog_entry``, ``set_change_lifecycle`` or ``implement_change``): a gap of the
   plan goes back to the planner, who changes the plan (the owner approves it again).
 
@@ -264,15 +265,15 @@ formatted as JSON).
 
 The report of the implementer has a fixed form: the proof line, then
 
-1. **Checklist**: per acceptance criterion the entry, the id, the ``verify`` command that was run, PASS or FAIL
-   and an excerpt of the output;
-2. **Project checks**: typecheck, lint, tests with counts, docs;
-3. **Broken checks**: for each new check of a requirement, what was undone, that the check failed and that the
-   code was restored;
-4. **Looked at**: what the implementer looked at itself (a document, a screen, a file) and with which data;
-5. **Not verified**: what could not be verified, and why;
-6. **Gaps of the plan**: what was unclear, contradictory, missing or not checkable as written;
-7. **Files changed**: one line per file.
+1. **Checklist**: per acceptance criterion the entry, the id, the ``verify`` command that was run and PASS or FAIL;
+   for a FAIL the last lines of its output;
+2. **Project checks**: the result of each (typecheck, lint, tests with counts per package, docs);
+3. **Not verified**: what could not be verified, and why;
+4. **Gaps of the plan**: what was unclear, contradictory, missing or not checkable as written;
+5. **Files changed**: one line per file.
+
+The report is short on purpose: it has no full outputs, no broken checks and no list of what was looked at. Those
+detailed checks are the planner's.
 
 The planner part of the skill has the rules learned in real work, each at its step:
 
@@ -284,12 +285,13 @@ The planner part of the skill has the rules learned in real work, each at its st
   in the menu. Before the approval the planner tries the plan on a copy of the project (every check the plan adds or
   tightens, the checks that read the catalog, also with the change implemented) and puts the findings into the plan.
 - *Approval*: the owner sees the findings, what could not be tried, the warnings and the user path of a new screen.
-- *Hand over*: large work goes in stages, each accepted before the next. Known defects go to a new implementer (after
+- *Hand over*: the message besides the brief is short (only what the package cannot know, such as how to reach the
+  server, and the files with their sizes) and repeats none of the rules of the brief or the plan. Large work goes in stages, each accepted before the next. Known defects go to a new implementer (after
   two rejected reports, or in a later change) as added criteria with the full packages of their features and the
   state report; a defect that an existing criterion already covers is only named in the state report (a writable
   session only; criteria added to an approved change need a new approval).
-- *Accept*: no report without the proof line, the result of each broken check and what was looked at; the planner
-  looks at visual work itself. A failed existing criterion goes back to the same implementer, with no change of the
+- *Accept*: no report without the proof line; the planner breaks each new check of a requirement once, looks at
+  visual work itself on real data of every variant and reruns the verifies it doubts. A failed existing criterion goes back to the same implementer, with no change of the
   plan; a missing or unsatisfiable requirement is a gap of the plan (the owner approves the changed plan). After two
   rejected reports of one implementer the planner stops it and asks it for a short state report, checks it (and
   writes it itself, saying so, if the implementer cannot answer) and continues with a new implementer.

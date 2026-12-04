@@ -633,7 +633,9 @@ describe('tools (read-write token)', () => {
     expect(brief).toContain('## The implementer'); // the role
     expect(brief).toMatch(/Never change the plan or the catalog/);
     expect(brief).toContain('## The report form');
-    for (const part of ['Checklist', 'Project checks', 'Broken checks', 'Looked at', 'Not verified', 'Gaps of the plan', 'Files changed']) expect(brief).toContain(`**${part}**`);
+    for (const part of ['Checklist', 'Project checks', 'Not verified', 'Gaps of the plan', 'Files changed']) expect(brief).toContain(`**${part}**`);
+    expect(brief).not.toContain('**Broken checks**');
+    expect(brief).not.toContain('**Looked at**');
     // PRODUCTCREATOR-19-skill (R11, R15, R16): the proof at both ends, the rules of the implementer, the report starts with the code and the counts
     const proof = checkBrief(brief);
     expect(proof).toMatchObject({ ok: true, differs: [] });
@@ -643,7 +645,7 @@ describe('tools (read-write token)', () => {
     expect(checkBrief(brief.slice(0, brief.length - 50)).ok).toBe(false); // the end of the brief lost
     expect(checkBrief(brief.slice(0, 200) + brief.slice(600)).ok).toBe(false); // a part of the middle lost
     expect(brief).toMatch(/Check that you have all of the brief, before any code/);
-    expect(brief).toMatch(/Break each new check of a requirement once/);
+    expect(brief).not.toMatch(/Break each new check|look at the result yourself/);
     expect(brief).toMatch(/Give every program you start a time limit/);
     expect(brief).toMatch(/starts with one line, made from your own check of the brief/);
     expect(brief).toContain('Stock never moves halfway'); // the description of the change

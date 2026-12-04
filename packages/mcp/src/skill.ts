@@ -64,12 +64,9 @@ and you do not talk to the product owner.
    only (${READ_TOOLS.map((t) => `\`${t}\``).join(', ')}).
 3. Write the code, the tests and the documentation the work needs (the docs folder of the project), and keep
    the translations of the texts you add or change in every language of the project.
-4. Run **every** \`verify\` of the checklist and the project checks. A \`verify\` must really check its
-   criterion; if it does not, say so in the report. Never claim a check you did not run.
-   - Break each new check of a requirement once: undo the code it guards, see the check fail, restore the code,
-     and report it.
-   - Check visual work (documents, screens) on real data of every variant of it, and look at the result yourself,
-     not only at the tests.
+4. Run **every** \`verify\` of the checklist and the project checks (the automatic checks) and report their
+   results. A \`verify\` must really check its criterion; if it does not, say so in the report. Never claim a
+   check you did not run.
    - Give every program you start a time limit, so that it ends also on an error. A script that uses MCP closes
      its session.
 5. Report in the report form (below) and stop. If the planner asks you for a short state report instead (what is done
@@ -92,19 +89,15 @@ The planner does not accept a report without this line, or with other values tha
 exactly these parts:
 
 1. **Checklist**: for every acceptance criterion of the checklist: the entry, the id, the \`verify\` command
-   that was run, PASS or FAIL, and an excerpt of its output (test names and counts).
-2. **Project checks**: the checks of the project (typecheck, lint, tests with counts per package, docs) with
-   their results.
-3. **Broken checks**: for each new check of a requirement: what you undid, that the check failed (an excerpt of
-   its output), and that you restored the code.
-4. **Looked at**: what you looked at yourself (a document, a screen, a file), with which data; or that the work has
-   nothing to look at.
-5. **Not verified**: what could not be verified, and why.
-6. **Gaps of the plan**: what in the plan was unclear, contradictory, missing or not checkable as written.
-7. **Files changed**: one line per file with what changed.`;
+   that was run and PASS or FAIL; for a FAIL the last lines of its output.
+2. **Project checks**: the result of each check of the project (typecheck, lint, tests with counts per package,
+   docs).
+3. **Not verified**: what could not be verified, and why.
+4. **Gaps of the plan**: what in the plan was unclear, contradictory, missing or not checkable as written.
+5. **Files changed**: one line per file with what changed.`;
 
 /** The parts of the report, in order (the tests and the planner check a report by them) */
-export const REPORT_PARTS = ['Checklist', 'Project checks', 'Broken checks', 'Looked at', 'Not verified', 'Gaps of the plan', 'Files changed'] as const;
+export const REPORT_PARTS = ['Checklist', 'Project checks', 'Not verified', 'Gaps of the plan', 'Files changed'] as const;
 
 const utf8 = (text: string): number => Buffer.byteLength(text, 'utf8');
 const flat = (text: string): string => text.replace(/\s+/g, ' ').trim();
@@ -201,10 +194,10 @@ approved plan. Work through the MCP tools, never by editing the catalog files.
 ## Two roles
 
 - The **planner** talks to the product owner: configures itself (1), plans in the catalog (2), gets the
-  approval (3), hands the work over with a brief (4), accepts the report by the checklist (7) and implements
+  approval (3), hands the work over with a brief (4), accepts the report and makes the detailed checks (7) and implements
   the change (8).
 - The **implementer** is a fresh agent that gets the brief: it works from the brief only, writes the code (5),
-  runs every verify and reports in the report form (6). It never changes the plan: a gap goes back to the
+  runs the automatic checks (every verify and the project checks) and reports their results in the report form (6). It never changes the plan: a gap goes back to the
   planner.
 
 Both roles in one agent are only for a client that cannot start sub-agents: that agent plays them in turn, and
@@ -286,6 +279,7 @@ ${write ? `- Known defects go to a **new** implementer (after two rejected repor
   the request to do so: do not ask again. Give it the brief whole, as the prompt returned it (best as a file:
   never retyped, shortened or summarised), and add only what the package cannot know (e.g. how to reach the MCP
   server) and the files this step and step 7 name (a state report${write ? ', full packages' : ''}), each with its size in bytes.
+  The message besides the brief is short and repeats none of the rules of the brief or the plan.
 - If your client lets you choose the model of a sub-agent, choose a cheaper model than your own that can still
   do the work; if it does not, use the default model.
 - Only when your client cannot start sub-agents, play both roles yourself: build from the brief (steps 5 and 6)
@@ -309,22 +303,22 @@ ${write ? `- Known defects go to a **new** implementer (after two rejected repor
 
 ## 6. Verify and report (implementer)
 
-- Run **every** \`verify\` of the checklist and the project checks. A criterion without \`verify\`, or whose
+- Run **every** \`verify\` of the checklist and the project checks (the automatic checks). A criterion without \`verify\`, or whose
   \`verify\` does not really check it (a criterion about a screen needs a UI or smoke check, not a unit test of
   the core), is not done: write the test it names, or report it as a gap.
 - Update the documentation the change affects (user and developer guides of the project) and the
   translations of the texts you changed.
-- Report what was verified and what was not, with the output, in the report form. Never claim a check you
-  did not run.
+- Report the results of the automatic checks and what was not verified in the report form, short: for a failed
+  check the last lines of its output. Never claim a check you did not run.
 
 ## 7. Accept the report (planner)
 
 - The report starts with the line \`${PROOF_PREFIX} size=… entries=… criteria=… code=…\`. Take the report only if that line
   is the first line of the brief: otherwise the implementer did not check the brief; send it back.
-- Check the report against the checklist of the package: every criterion is there, with its command, PASS and
-  an output excerpt; run the verifies you doubt yourself, each with a time limit.
-- The report names, for each new check of a requirement, the result of breaking it, and what the implementer looked
-  at. Without them, send it back.
+- Check the report against the checklist of the package: every criterion is there, with its command and PASS or
+  FAIL (the last lines of the output for a FAIL).
+- The detailed checks are yours, not the implementer's: break each new check of a requirement once (undo the code
+  it guards, see the check fail, restore the code); run the verifies you doubt yourself, each with a time limit.
 - Visual work (documents, screens): look at the result yourself, on real data of every variant, before you rely on
   the checks.
 - An existing criterion failed, or the work breaks a requirement that the plan already has: the report goes back to
@@ -369,4 +363,4 @@ ${skillText('write')}`;
 
 /** Short form for the server instructions: the flow in one paragraph and where the skill is */
 export const SKILL_SUMMARY =
-  `Work by the Product Creator flow: get_project (goals, languages, checks) → plan (validate_plan, apply_plan; a change for approved or implemented entries; read the size verdict: at no-go split the plan, never hand it over another way) → try the plan on a copy → wait for the owner's approval (never approve yourself) → hand the work over: prompt "${IMPLEMENT_PROMPT}" gives the brief of an implementer (role, work package, report form) → the implementer checks the proof at both ends of the brief before any code, codes and runs every verify of the checklist, reports, never changes the plan → accept the report → implement_change. Read the full skill first: prompt "${SKILL_NAME}" or resource ${SKILL_URI}.`;
+  `Work by the Product Creator flow: get_project (goals, languages, checks) → plan (validate_plan, apply_plan; a change for approved or implemented entries; read the size verdict: at no-go split the plan, never hand it over another way) → try the plan on a copy → wait for the owner's approval (never approve yourself) → hand the work over: prompt "${IMPLEMENT_PROMPT}" gives the brief of an implementer (role, work package, report form) → the implementer checks the proof at both ends of the brief before any code, codes, runs the automatic checks (every verify of the checklist, the project checks), reports their results, never changes the plan → accept the report → implement_change. Read the full skill first: prompt "${SKILL_NAME}" or resource ${SKILL_URI}.`;

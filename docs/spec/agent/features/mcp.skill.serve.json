@@ -48,7 +48,7 @@
       },
       {
         "id": "R6",
-        "text": "The skill has two roles: the planner (talks to the owner, plans, gets the approval, hands the work over with the brief, accepts the report by the checklist, implements the change) and the implementer (works from the brief only, writes the code, runs every verify, reports; never changes the plan: a gap goes back to the planner)",
+        "text": "The skill has two roles: the planner (talks to the owner, plans, gets the approval, hands the work over with the brief, accepts the report and makes the detailed checks, implements the change) and the implementer (works from the brief only, writes the code, runs the automatic checks: every verify of the checklist and the project checks; reports their results; never changes the plan: a gap goes back to the planner)",
         "priority": "must"
       },
       {
@@ -58,7 +58,7 @@
       },
       {
         "id": "R8",
-        "text": "The report of an implementer has a fixed form: per acceptance criterion the command, pass or fail and an output excerpt; what was not verified and why; gaps of the plan; the files changed",
+        "text": "The report of an implementer is short and has a fixed form: per acceptance criterion the command and pass or fail, for a fail the last lines of its output; the result of each project check; what was not verified and why; gaps of the plan; the files changed. It has no full outputs, no broken checks and no list of what was looked at",
         "priority": "must"
       },
       {
@@ -88,12 +88,12 @@
       },
       {
         "id": "R14",
-        "text": "Hand-over: large work goes in stages that are each accepted before the next. After two rejected reports of one implementer the planner stops it, takes a short state report and continues with a new one. Known defects are handed over as added criteria with the full packages of their features (a change holds only differences) and the state report",
+        "text": "Hand-over: the message of the planner besides the brief is short: only what the package cannot know (how to reach the server, the files with their sizes), no rule of the brief or the plan repeated. Large work goes in stages that are each accepted before the next. After two rejected reports of one implementer the planner stops it, takes a short state report and continues with a new one. Known defects are handed over as added criteria with the full packages of their features (a change holds only differences) and the state report",
         "priority": "must"
       },
       {
         "id": "R15",
-        "text": "Verifying: the implementer breaks each new check of a requirement once, confirms that it fails, restores the code and reports it. Visual work (documents, screens) is checked on real data of every variant, and both the implementer and the planner look at the result; the planner does so before it relies on the checks",
+        "text": "Verifying: the detailed checks are the planner's. It breaks each new check of a requirement once, confirms that it fails and restores the code; it looks at visual work (documents, screens) on real data of every variant before it relies on the checks; it reruns the verifies it doubts. The brief does not ask the implementer to break checks or to look at visual work",
         "priority": "must"
       },
       {
@@ -155,7 +155,7 @@
         "covers": [
           "R6"
         ],
-        "text": "The skill names both roles with their steps and the hand-off; the implementer part forbids changing the plan",
+        "text": "The skill names both roles with their steps and the hand-off; the implementer part runs the automatic checks and reports their results, and forbids changing the plan",
         "verify": "pnpm --filter @pc/mcp test skill"
       },
       {
@@ -171,7 +171,7 @@
         "covers": [
           "R8"
         ],
-        "text": "The brief describes the report form with every part",
+        "text": "The report form of the brief has exactly these parts: checklist (command, PASS or FAIL, the last lines of a failed output), project checks (results), not verified, gaps of the plan, files changed; it asks for no broken checks and nothing looked at",
         "verify": "pnpm --filter @pc/mcp test skill"
       },
       {
@@ -205,7 +205,7 @@
           "R13",
           "R14"
         ],
-        "text": "The planner part has these rules at their steps in both variants; hand-over rules that need write tools are only in the writable one; the implementer part has none of them",
+        "text": "The planner part has these rules at their steps in both variants, and the hand-over step says that the message besides the brief repeats none of its rules; hand-over rules that need write tools are only in the writable one; the implementer part has none of them",
         "verify": "pnpm --filter @pc/mcp test skill"
       },
       {
@@ -214,7 +214,7 @@
           "R15",
           "R16"
         ],
-        "text": "The planner part and the brief have the rules for checks, visual work, time limits and sessions; the report form asks for the result of each broken check and for what was looked at",
+        "text": "The planner part has the rules for breaking new checks, visual work, time limits and sessions; the brief has the rules for time limits and sessions, and does not ask the implementer to break a check or to look at visual work (no such words in the implementer role or the report form)",
         "verify": "pnpm --filter @pc/mcp test skill && pnpm --filter @pc/mcp test server"
       },
       {
@@ -233,6 +233,13 @@
         "reason": "Green checks hid one column instead of two and cut contracts; the narrowed rule passed its own tests; two menu entries came from the plan; a catalog with the change implemented was never tried",
         "date": "2026-11-30",
         "status": "accepted"
+      },
+      {
+        "id": "D2",
+        "decision": "The implementer builds and runs the automatic checks; the detailed checks are the planner's",
+        "reason": "The owner on PRODUCTCREATOR-19: the implementer used too many tokens; it needs only the result of a check (the last lines of its output), and the planner made the detailed checks again anyway",
+        "date": "2026-12-01",
+        "status": "accepted"
       }
     ],
     "code_refs": [
@@ -250,7 +257,7 @@
       "PRODUCTCREATOR-38"
     ],
     "created": "2026-11-30T06:05:17Z",
-    "updated": "2026-11-30T18:04:03Z"
+    "updated": "2026-12-04T08:20:53Z"
   },
   "goals": [
     {

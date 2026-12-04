@@ -640,7 +640,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.skill.serve.json",
-      "bytes": 9806,
+      "bytes": 11082,
       "issues": 0
     },
     {

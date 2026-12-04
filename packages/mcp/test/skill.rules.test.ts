@@ -56,8 +56,9 @@ const PLANNER_RULES: Rule[] = [
   R('R14', 'handover', /A new implementer that takes over after a stop \(step 7\) gets the state report as a file/),
   R('R14', 'handover', /Known defects go to a \*\*new\*\* implementer \(after two rejected reports, or in a later change\) as criteria added to\s+the plan with `apply_plan`, with the full package of each feature they concern/, true),
   R('R14', 'accept', /After two rejected reports of one implementer, stop the work and ask that implementer for a short state report/),
+  R('R15', 'accept', /The detailed checks are yours, not the implementer's: break each new check of a requirement once \(undo the code\s+it guards, see the check fail, restore the code\); run the verifies you doubt yourself, each with a time limit/),
+  R('R14', 'handover', /The message besides the brief is short and repeats none of the rules of the brief or the plan/),
   R('R15', 'accept', /Visual work \(documents, screens\): look at the result yourself, on real data of every variant, before you rely on\s+the checks/),
-  R('R15', 'accept', /The report names, for each new check of a requirement, the result of breaking it, and what the implementer looked\s+at/),
   R('R16', 'plan', /give every program you start a time limit, so that it ends also on an error \(here and in step 7\), and close the\s+session of a script that uses MCP/),
   R('R16', 'accept', /run the verifies you doubt yourself, each with a time limit/),
   R('R17', 'plan', /Compare each new requirement with the requirements of the other features for the same screen, document or file\s+\(`list_catalog`, `get_catalog_entry`\)\. Resolve each contradiction in the plan before the approval, and write into\s+the criteria what must \*\*not\*\* appear there/),
@@ -72,8 +73,6 @@ const ROLE_RULES: { req: string; re: RegExp }[] = [
   { req: 'R11', re: /\*\*stop\*\*: write no code, and\s+report what differs/ },
   { req: 'R11', re: /check it with `wc -c`\s+before\s+you use it/ },
   { req: 'R11', re: /The check proves that the file is complete, not that you read it:\s+read all of the file as well, in parts, to its last line, and make sure the tool did not cut long lines\. The\s+package is one very long line: read it in pieces/ },
-  { req: 'R15', re: /Break each new check of a requirement once: undo the code it guards, see the check fail, restore the code,\s+and report it/ },
-  { req: 'R15', re: /Check visual work \(documents, screens\) on real data of every variant of it, and look at the result yourself/ },
   { req: 'R16', re: /Give every program you start a time limit, so that it ends also on an error\. A script that uses MCP closes\s+its session/ },
 ];
 
@@ -143,7 +142,7 @@ describe('the rules of the skill are at their steps (PRODUCTCREATOR-19-skill, mc
     expect(secs.read[STEP.form]).toBe(secs.write[STEP.form]);
   });
 
-  it('A11, A13: the implementer part (the brief) has the rules to check the brief, to break checks, to look at visual work, for time limits and sessions', () => {
+  it('A11, A13: the implementer part (the brief) has the rules to check the brief, to run the automatic checks, for time limits and sessions', () => {
     const brief = implementBrief(makePackage({ entries: 1, criteria: 1 }), { slug: 'shop', name: 'Shop' });
     for (const { req, re } of ROLE_RULES) {
       expect(re.test(IMPLEMENTER_ROLE), `${req}: ${re.source.slice(0, 40)}`).toBe(true);
@@ -156,24 +155,31 @@ describe('the rules of the skill are at their steps (PRODUCTCREATOR-19-skill, mc
     const stepOf = (re: RegExp) => steps.findIndex((t) => re.test(t));
     expect(stepOf(ROLE_RULES[0]?.re ?? /x/)).toBe(1);
     expect(steps[1]).toMatch(/Brief proof:/);
-    for (const rule of ROLE_RULES.filter((r) => r.req === 'R15' || r.req === 'R16')) expect(stepOf(rule.re), rule.req).toBe(4);
+    for (const rule of ROLE_RULES.filter((r) => r.req === 'R16')) expect(stepOf(rule.re), rule.req).toBe(4);
     // the proof of the brief is the first thing: before the work and before any code
     expect(IMPLEMENTER_ROLE.indexOf('Check that you have all of the brief')).toBeLessThan(IMPLEMENTER_ROLE.indexOf('Work from the brief only'));
   });
 
-  it('the report form asks for the line with the code and the counts and for the seven parts', () => {
+  it('the report form asks for the line with the code and the counts and for the five parts', () => {
     expect(REPORT_FORM).toMatch(/starts with one line, made from your own check of the brief/);
     expect(REPORT_FORM).toContain('`Brief proof: size=<n> entries=<n> criteria=<n> code=<code>`');
     expect(REPORT_FORM).toMatch(/does not accept a report without this line, or with other values than the brief states/);
-    expect(REPORT_PARTS).toEqual(['Checklist', 'Project checks', 'Broken checks', 'Looked at', 'Not verified', 'Gaps of the plan', 'Files changed']);
+    expect(REPORT_PARTS).toEqual(['Checklist', 'Project checks', 'Not verified', 'Gaps of the plan', 'Files changed']);
     let at = REPORT_FORM.indexOf('Brief proof');
     REPORT_PARTS.forEach((part, i) => {
       const found = REPORT_FORM.indexOf(`${i + 1}. **${part}**`);
       expect(found, part).toBeGreaterThan(at);
       at = found;
     });
-    expect(REPORT_FORM).toMatch(/\*\*Broken checks\*\*: for each new check of a requirement: what you undid, that the check failed \(an excerpt of\s+its output\), and that you restored the code/);
-    expect(REPORT_FORM).toMatch(/\*\*Looked at\*\*: what you looked at yourself \(a document, a screen, a file\), with which data/);
+    expect(REPORT_FORM).toMatch(/\*\*Checklist\*\*: [^]*?PASS or FAIL; for a FAIL the last lines of its output/);
+    // A8, A13: no broken checks and nothing looked at; the implementer part has no such words
+    for (const text of [REPORT_FORM, IMPLEMENTER_ROLE]) {
+      expect(text).not.toMatch(/broken|break each|undo|undid|looked at|look at|visual/i);
+    }
+    expect(IMPLEMENTER_ROLE).toMatch(/the automatic checks\) and report\s+their\s+results/);
+    expect(IMPLEMENTER_ROLE).toMatch(/forbids|Never change the plan or the catalog/);
+    // A12: the hand-over step: the message besides the brief repeats none of its rules, in both variants
+    for (const v of ['write', 'read'] as const) expect(secs[v][STEP.handover]).toMatch(/The message besides the brief is short and repeats none of the rules/);
     expect(REPORT_FORM).not.toMatch(/\bmodel\b/i);
     expect(IMPLEMENTER_ROLE).not.toMatch(/\bmodel\b/i);
   });
