@@ -9,7 +9,13 @@
     "action": "build",
     "lifecycle": "implemented",
     "description": "One call gives an agent the work of a change (or of a feature): what is new or changed, the context it touches and the checklist of acceptance criteria with their verify commands.",
+    "calls": [
+      "catalog.change.plan",
+      "spec.size.check",
+      "validation.model.validate"
+    ],
     "source_file": "spec/work.ts",
+    "links_check": "auto",
     "objects": [
       {
         "id": "feature",
@@ -178,10 +184,11 @@
       "PRODUCTCREATOR-61",
       "PRODUCTCREATOR-63",
       "PRODUCTCREATOR-19",
-      "PRODUCTCREATOR-38"
+      "PRODUCTCREATOR-38",
+      "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T06:05:17Z",
-    "updated": "2026-11-30T18:14:43Z"
+    "updated": "2026-12-08T09:46:19Z"
   },
   "goals": [
     {
@@ -506,8 +513,12 @@
     }
   ],
   "calledBy": [
+    "catalog.change.apply",
+    "catalog.change.review",
+    "mcp.server.serve",
     "mcp.skill.serve",
-    "spec.size.check"
+    "spec.output.check",
+    "spec.profile.resolve"
   ],
   "workflows": [],
   "issues": []

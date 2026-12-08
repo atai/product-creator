@@ -30,6 +30,7 @@ tickets:
   - PRODUCTCREATOR-63
   - PRODUCTCREATOR-19
   - PRODUCTCREATOR-38
+  - PRODUCTCREATOR-66
 actors:
   - ai_agent
 code_refs:
@@ -115,8 +116,13 @@ decisions:
     reason: An agent that does not see a part of the plan builds something else. In change 19 five descriptions were cut without notice; nested properties and the order of lists could be lost without a sign
     date: '2026-11-30'
     status: accepted
+links_check: auto
+calls:
+  - catalog.change.plan
+  - spec.size.check
+  - validation.model.validate
 created: '2026-11-30T06:05:17Z'
-updated: '2026-11-30T18:14:43Z'
+updated: '2026-12-08T09:46:19Z'
 i18n:
   ru:
     name: Собрать рабочий пакет изменения или фичи

@@ -1,0 +1,88 @@
+change: PRODUCTCREATOR-66-dogfood2
+name: 'mcp.server.serve: the calls of its code through the core package'
+lifecycle: removed
+entries:
+  - kind: feature
+    id: mcp.server.serve
+    op: upsert
+    component: 5b6d1c0e-8d0f-4a52-9e0b-7d3c1b8f2a64
+    base: 10ea625f6c68
+    data:
+      id: mcp.server.serve
+      name: Serve MCP to local agents
+      bounded_context: mcp
+      entity: server
+      action: serve
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default.
+      source_file: server.ts
+      calls:
+        - catalog.change.apply
+        - catalog.change.plan
+        - catalog.diagram.build
+        - catalog.translation.edit
+        - mcp.actions.log
+        - mcp.links.review
+        - mcp.skill.serve
+        - project.component.edit
+        - spec.bundle.generate
+        - spec.change.render
+        - spec.scope.select
+        - spec.size.check
+        - spec.work_package.build
+        - validation.model.validate
+        - validation.plan.check
+      objects:
+        - id: mcp_settings
+          access: read
+      actors:
+        - ai_agent
+      requirements:
+        - id: R1
+          text: Only 127.0.0.1 is listened on
+        - id: R2
+          text: Requests without the token are rejected
+        - id: R3
+          text: Read scope cannot call write tools
+      acceptance:
+        - id: A1
+          covers:
+            - R2
+            - R3
+          text: Wrong token → 401; write tool with read token → error
+          verify: pnpm --filter @pc/mcp test server
+        - id: A2
+          covers:
+            - R1
+          text: The server is not reachable on other network interfaces
+          verify: pnpm --filter @pc/mcp test server
+      constraints:
+        - id: C1
+          kind: security
+          text: The token is stored only in the app data folder (mode 0600)
+      tickets:
+        - PRODUCTCREATOR-18
+        - PRODUCTCREATOR-66
+      goals:
+        - G4
+      links_check: auto
+      i18n:
+        ru:
+          _source: {}
+description: mcp.server.serve calls project.component.edit (update_component and the other component tools save through saveComponent) and catalog.translation.edit (the project save stamps translations), as the comparison with the code finds when the imports of the core package resolve.
+tickets:
+  - PRODUCTCREATOR-66
+created: '2026-12-08T09:47:13Z'
+updated: '2026-12-08T09:53:14Z'
+i18n:
+  ru:
+    name: 'mcp.server.serve: вызовы его кода через пакет core'
+    description: mcp.server.serve вызывает project.component.edit (update_component и другие инструменты компонентов сохраняют через saveComponent) и catalog.translation.edit (сохранение проекта штампует переводы) — так находит сверка с кодом, когда импорты пакета core разрешаются.
+    _source:
+      name: 643272b6
+      description: 4fe05d88

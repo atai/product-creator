@@ -416,7 +416,7 @@
       "type": "array",
       "x-audience": "agent",
       "default": [],
-      "description": "Other places that implement the feature (UI page, API route, CLI command), in this or another component of the project",
+      "description": "Other places that implement the feature (UI page, API route, CLI command), in this or another component of the project. An entry with a symbol is code the feature owns and lies in the component of the feature; an entry in another component names no symbol (design check code_owner_outside_component)",
       "items": {
         "type": "object",
         "required": [

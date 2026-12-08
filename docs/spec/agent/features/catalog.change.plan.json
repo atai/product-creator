@@ -13,9 +13,12 @@
     ],
     "description": "A change holds proposed versions of entries without touching them: an implemented feature stays implemented while its change is drafted and approved. Plans can write into a change instead of the entries.",
     "calls": [
-      "validation.change.check"
+      "catalog.entry.stamp",
+      "catalog.translation.edit",
+      "validation.model.validate"
     ],
     "source_file": "change/model.ts",
+    "links_check": "auto",
     "objects": [
       {
         "id": "change",
@@ -148,10 +151,11 @@
     ],
     "tickets": [
       "PRODUCTCREATOR-44",
-      "PRODUCTCREATOR-47"
+      "PRODUCTCREATOR-47",
+      "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T05:38:18Z",
-    "updated": "2026-11-30T06:03:04Z"
+    "updated": "2026-12-08T09:46:19Z"
   },
   "goals": [
     {
@@ -472,8 +476,28 @@
     }
   ],
   "calledBy": [
-    "mcp.change.manage"
+    "catalog.change.apply",
+    "catalog.change.review",
+    "mcp.change.manage",
+    "mcp.server.serve",
+    "spec.output.check",
+    "spec.profile.resolve",
+    "spec.scope.select",
+    "spec.work_package.build",
+    "validation.change.check"
   ],
   "workflows": [],
-  "issues": []
+  "issues": [
+    {
+      "severity": "info",
+      "intended": "warning",
+      "check": "design",
+      "code": "call_cycle",
+      "kind": "feature",
+      "id": "catalog.change.plan",
+      "field": "calls",
+      "message": "Features call each other in a cycle: catalog.change.plan → validation.change.check → validation.model.validate → validation.plan.check → catalog.change.plan. Check that the cycle is intended (e.g. recursion) or split a feature.",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    }
+  ]
 }

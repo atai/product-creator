@@ -97,11 +97,9 @@ screens:
 code_refs:
   - component: desktop
     file: renderer/src/pages/workspace.tsx
-    symbol: ProjectForm
     role: UI
   - component: mcp
     file: tools.ts
-    symbol: update_project
     role: MCP
   - component: core
     file: validation/design.ts
@@ -116,10 +114,11 @@ tickets:
   - PRODUCTCREATOR-43
   - PRODUCTCREATOR-45
   - PRODUCTCREATOR-46
+  - PRODUCTCREATOR-66
 goals:
   - G2
 created: '2026-11-30T05:37:23Z'
-updated: '2026-11-30T06:03:04Z'
+updated: '2026-12-08T10:09:35Z'
 i18n:
   ru:
     name: Изменение контекста продукта

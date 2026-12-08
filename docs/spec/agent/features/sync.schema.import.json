@@ -10,6 +10,7 @@
     "lifecycle": "implemented",
     "description": "Schema sync creates and updates business objects from a Prisma schema.",
     "source_file": "sync/syncService.ts",
+    "links_check": "auto",
     "objects": [
       {
         "id": "business_object",
@@ -57,10 +58,11 @@
     ],
     "tickets": [
       "PRODUCTCREATOR-3",
-      "PRODUCTCREATOR-34"
+      "PRODUCTCREATOR-34",
+      "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-11-30T06:03:04Z"
+    "updated": "2026-12-08T09:46:19Z"
   },
   "goals": [
     {

@@ -11,8 +11,7 @@ consumes: []
 apis: []
 description: 'The spec carries the diagrams: the human spec in every language gets the events-and-streams diagram of the product and one per stream, and the data diagram; the agent bundle gets the graph data of these modes.'
 source_file: spec/mermaid.ts
-calls:
-  - catalog.diagram.build
+calls: []
 objects:
   - id: feature
     access: read
@@ -68,6 +67,7 @@ acceptance:
     verify: 'PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/doc (development.rst): the Doc page draws the ```mermaid blocks as SVG'
 tickets:
   - PRODUCTCREATOR-51
+  - PRODUCTCREATOR-66
 decisions:
   - id: D1
     decision: Diagrams are Mermaid blocks inside the Markdown spec
@@ -89,8 +89,9 @@ code_refs:
     role: Doc page
 goals:
   - G2
+links_check: auto
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T06:03:04Z'
+updated: '2026-12-08T09:46:19Z'
 i18n:
   ru:
     name: Схемы в ТЗ

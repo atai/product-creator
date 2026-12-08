@@ -10,6 +10,7 @@
     "lifecycle": "implemented",
     "description": "Every catalog entry carries when it was added and when its content last changed. The storage sets both on save, the one place every write goes through, so the app, MCP, plans and implemented changes stamp them the same way.",
     "source_file": "repository/dates.ts",
+    "links_check": "auto",
     "objects": [
       {
         "id": "feature",
@@ -142,10 +143,11 @@
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-59"
+      "PRODUCTCREATOR-59",
+      "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-11-30T06:03:04Z"
+    "updated": "2026-12-08T09:46:19Z"
   },
   "goals": [
     {
@@ -465,7 +467,10 @@
       ]
     }
   ],
-  "calledBy": [],
+  "calledBy": [
+    "catalog.change.plan",
+    "validation.plan.check"
+  ],
   "workflows": [],
   "issues": []
 }

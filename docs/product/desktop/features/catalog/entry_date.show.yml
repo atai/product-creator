@@ -47,6 +47,7 @@ acceptance:
     verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/features/<id> and /features with the order Last changed first (development.rst)
 tickets:
   - PRODUCTCREATOR-59
+  - PRODUCTCREATOR-66
 code_refs:
   - component: desktop
     file: renderer/src/pages/features.tsx
@@ -56,8 +57,10 @@ code_refs:
     role: entry page
 goals:
   - G3
+links_check: auto
+calls: []
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T06:03:04Z'
+updated: '2026-12-08T09:46:19Z'
 i18n:
   ru:
     name: Показ дат добавления и изменения

@@ -36,7 +36,10 @@
       "label": "Plan a change of existing entries",
       "lifecycle": "implemented",
       "bounded_context": "catalog",
-      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
+      "issues": [
+        "call_cycle"
+      ]
     },
     {
       "id": "feature:catalog.change.review",

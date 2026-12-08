@@ -26,6 +26,7 @@ actors:
 tickets:
   - PRODUCTCREATOR-18
   - PRODUCTCREATOR-20
+  - PRODUCTCREATOR-66
 requirements:
   - id: R1
     text: The token is generated once and kept in the app data folder (mode 0600)
@@ -44,5 +45,7 @@ acceptance:
     verify: pnpm --filter @pc/mcp test server
 goals:
   - G5
+links_check: auto
+calls: []
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T06:03:04Z'
+updated: '2026-12-08T09:46:19Z'

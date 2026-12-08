@@ -1,6 +1,6 @@
 # Product Creator: Техническое задание
 
-В модели нет проблем валидации.
+Ошибок и предупреждений нет; 1 подсказ(ок) по проектированию в разделе «Проблемы».
 
 *Сгенерировано из каталога Product Creator. Не редактируйте этот файл: измените каталог и сгенерируйте заново.*
 
@@ -152,7 +152,7 @@ flowchart TB
 
 #### Отправка ошибок приложения в GlitchTip (`app.error.report`)
 
-*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-11-30 07:39 UTC · Задачи: [PRODUCTCREATOR-26](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-26](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-26), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Необработанные ошибки desktop-приложения (main-процесс, renderer, MCP-сервер) отправляются в self-hosted GlitchTip (протокол Sentry) ecooz с версией приложения и без содержимого проектов.
 
@@ -228,7 +228,7 @@ flowchart TB
 
 #### Восстанавливать состояние экранов (`app.screen_state.restore`)
 
-*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 05:41 UTC · изменено 2026-11-30 07:41 UTC · Задачи: [PRODUCTCREATOR-50](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-50)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 05:41 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-50](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-50), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Фильтры, сортировка, вкладки и настройки схемы каждого экрана хранятся в профиле приложения по проекту и восстанавливаются при повторном открытии экрана или перезапуске.
 
@@ -255,7 +255,7 @@ flowchart TB
 
 #### Edit the app settings [EN] (`app.settings.edit`)
 
-*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-20](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-20)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-20](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-20), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Settings: run the MCP server, its scope, port and token; remote access through the relay. [EN]
 
@@ -277,7 +277,7 @@ Settings: run the MCP server, its scope, port and token; remote access through t
 
 #### Update the app [EN] (`app.update.install`)
 
-*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-21](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-21)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-21](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-21), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Signed releases update automatically; a check can be started from the menu. [EN]
 
@@ -305,7 +305,7 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Реализация изменения (`catalog.change.apply`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-01 06:04 UTC · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Когда работа по изменению сделана, его реализация записывает предлагаемые версии в записи (или удаляет их) и переводит изменение в implemented.
 
@@ -339,7 +339,7 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Планирование изменения существующих записей (`catalog.change.plan`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 05:38 UTC · изменено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 05:38 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Изменение хранит предлагаемые версии записей, не трогая их: реализованная фича остаётся реализованной, пока её изменение готовится и согласуется. План может записывать в изменение вместо самих записей.
 
@@ -374,7 +374,7 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Просмотр и согласование изменения (`catalog.change.review`)
 
-*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 05:37 UTC · изменено 2026-12-01 06:04 UTC · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 05:37 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Страницы изменений: список со статусом и задачами, изменение с разницей с текущим состоянием по каждой записи, согласование и реализация; запись с ожидающим изменением показывает его.
 
@@ -439,7 +439,7 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Построение данных схемы (`catalog.diagram.build`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Строит узлы и связи режима схемы из модели: события и потоки, данные через объекты, вызовы и workflow. Один построитель для приложения, ТЗ и пакета для агентов.
 
@@ -500,7 +500,7 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Показ дат добавления и изменения (`catalog.entry_date.show`)
 
-*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Приложение показывает, когда запись добавили и изменили: на странице записи и сортируемой колонкой в списках.
 
@@ -523,7 +523,7 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Простановка дат добавления и изменения (`catalog.entry.stamp`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Каждая запись каталога хранит, когда её добавили и когда в последний раз изменили её содержимое. Обе даты ставит хранилище при сохранении — единственное место, через которое проходит любая запись, поэтому приложение, MCP, планы и реализованные изменения ставят их одинаково.
 
@@ -556,7 +556,7 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Создание и изменение фичи (`catalog.feature.edit`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 07:50 UTC · Задачи: [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Создаёт или меняет карточку фичи с её ТЗ; сохранение проверяется до записи.
 
@@ -649,7 +649,7 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Матрица «сущность × действие» (`catalog.matrix.show`)
 
-*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Покрытие «сущность × действие» по контекстам.
 
@@ -673,7 +673,7 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Create and edit a business object [EN] (`catalog.object.edit`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 07:50 UTC · Задачи: [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Creates or changes a business object with its fields; field types are scalars or other business objects. [EN]
 
@@ -695,7 +695,7 @@ Creates or changes a business object with its fields; field types are scalars or
 
 #### Проблемы каталога (`catalog.problems.show`)
 
-*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Страница «Проблемы» показывает ошибки и предупреждения проверки со ссылками на записи.
 
@@ -723,7 +723,7 @@ Creates or changes a business object with its fields; field types are scalars or
 
 #### Create and edit a stream [EN] (`catalog.stream.edit`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Creates or changes a stream: a business process with stages, KPIs and workflows per stage. [EN]
 
@@ -760,7 +760,7 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 
 #### Перевод содержимого каталога (`catalog.translation.edit`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Тексты фич, бизнес-объектов, процессов и контекста продукта на других языках проекта, в i18n.<язык> того же файла.
 
@@ -808,7 +808,7 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 
 #### Создание и изменение процесса (`catalog.workflow.edit`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Создаёт или меняет процесс: упорядоченные шаги (фичи) с компенсациями.
 
@@ -834,7 +834,7 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 
 #### Generate OpenAPI specs [EN] (`interfaces.openapi.generate`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-23](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-23)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-23](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-23), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Runs the OpenAPI generate command of a component and reloads its operations. [EN]
 
@@ -854,7 +854,7 @@ Runs the OpenAPI generate command of a component and reloads its operations. [EN
 
 #### List interface operations [EN] (`interfaces.operation.list`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Loads committed or generated OpenAPI specs and lists their operations (Interfaces page, MCP). [EN]
 
@@ -874,7 +874,7 @@ Loads committed or generated OpenAPI specs and lists their operations (Interface
 
 #### Log agent actions [EN] (`mcp.actions.log`)
 
-*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18)
+*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Every tool call is recorded with compacted arguments and shown in the app. [EN]
 
@@ -1040,7 +1040,7 @@ Remote agents reach the local MCP server through the Emperor relay; scope is the
 
 #### Serve MCP to local agents [EN] (`mcp.server.serve`)
 
-*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18)
+*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 10:09 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default. [EN]
 
@@ -1123,7 +1123,7 @@ Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write sc
 
 #### Move functions/ folders to features/ [EN] (`project.catalog.migrate`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-28](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-28)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 10:09 UTC · Задачи: [PRODUCTCREATOR-28](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-28), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Moves the old functions/ catalog folders to features/ without overwriting anything (app banner and `product-creator migrate`). [EN]
 
@@ -1142,7 +1142,7 @@ Moves the old functions/ catalog folders to features/ without overwriting anythi
 
 #### Изменение проектов, сервисов и библиотек (`project.component.edit`)
 
-*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 05:37 UTC · изменено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-12](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-12), [PRODUCTCREATOR-14](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-14), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 05:37 UTC · изменено 2026-12-08 10:09 UTC · Задачи: [PRODUCTCREATOR-12](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-12), [PRODUCTCREATOR-14](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-14), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Меняет проект и его компоненты в приложении; YAML-файлы — это база данных.
 
@@ -1172,7 +1172,7 @@ Moves the old functions/ catalog folders to features/ without overwriting anythi
 
 #### Изменение контекста продукта (`project.context.edit`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 05:37 UTC · изменено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 05:37 UTC · изменено 2026-12-08 10:09 UTC · Задачи: [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Видение, цели, участники, глоссарий и трекер проекта хранятся в product-creator.yml: это первая часть ТЗ.
 
@@ -1271,7 +1271,7 @@ Opens one or several project folders: from the command line, from the current fo
 
 #### Generate the agent spec bundle [EN] (`spec.bundle.generate`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-11-30 18:14 UTC · Задачи: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Manifest and small chunks per feature, component and interface group, with ids, contracts, objects, acceptance with verify and code anchors. [EN]
 
@@ -1314,7 +1314,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 #### Изменения в ТЗ (`spec.change.render`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-11-30 14:41 UTC · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 ТЗ показывает текущее состояние и запланированные изменения: людям — что каждое изменение добавляет, меняет и удаляет в каждой записи; агентам — предлагаемые записи.
 
@@ -1342,7 +1342,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 #### Схемы в ТЗ (`spec.diagram.render`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 ТЗ содержит схемы: ТЗ для людей на каждом языке получает схему событий и потоков продукта, по схеме на каждый поток и схему данных; пакет для агентов — данные графа этих режимов.
 
@@ -1373,7 +1373,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 #### Деление схем на обзор и подробные (`spec.diagram.split`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-04 10:24 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Вместо одной схемы всего продукта в документе есть обзор по скоупам или целям и подробные схемы потоков, процессов и скоупов. Фичи на обзоре ведут на схемы, где они показаны.
 
@@ -1443,7 +1443,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 #### Сборка документа из блоков (`spec.document.compose`)
 
-*согласовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-01 15:54 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+*согласовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Модель ТЗ и собранный профиль превращаются в список универсальных блоков. Markdown и печатный вид строятся из этих блоков.
 
@@ -1483,7 +1483,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 #### Настройка документов, сторон и брендов (`spec.document.configure`)
 
-*согласовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · изменено 2026-11-30 18:17 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+*согласовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Документы, стороны и бренды проекта хранятся в product-creator.documents.yml рядом с product-creator.yml и редактируются в приложении. Без этого файла работают встроенные документы.
 
@@ -1561,7 +1561,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 #### Вёрстка документа для печати (`spec.document.layout`)
 
-*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-04 10:24 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Блоки превращаются в страницы: текст в колонках, широкие блоки на всю ширину, схемы на листах приложения от A4 до A1. Просмотр, HTML и PDF используют одну вёрстку.
 
@@ -1672,7 +1672,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 #### Проверка актуальности записанного ТЗ (`spec.output.check`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · Задачи: [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 product-creator spec --check сравнивает ТЗ в репозитории с тем, что получается из каталога. CI запускает эту проверку для этого репозитория.
 
@@ -1706,7 +1706,7 @@ product-creator spec --check сравнивает ТЗ в репозитории
 
 #### Профили документов (`spec.profile.resolve`)
 
-*согласовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · изменено 2026-11-30 18:17 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+*согласовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Три встроенных профиля для трёх ситуаций: review (вместе проработать), contract (согласовать и подписать), overview (решить, делать ли). Они различаются составом, порядком и правилами, а не цветами.
 
@@ -1744,7 +1744,7 @@ product-creator spec --check сравнивает ТЗ в репозитории
 
 #### Выбор скоупа ТЗ (`spec.scope.select`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · Задачи: [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 ТЗ или документ может охватывать часть продукта: компоненты, задачи (релиз), статусы или выбранные фичи. Один и тот же отбор используют командная строка, страница Doc, MCP и документы.
 
@@ -1785,7 +1785,7 @@ product-creator spec --check сравнивает ТЗ в репозитории
 
 #### Проверка размеров и решение go или no-go (`spec.size.check`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 17:32 UTC · изменено 2026-11-30 17:32 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 17:32 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Измеряет рабочий пакет и его части. Решение — go, warn или no-go; при no-go передать работу нельзя.
 
@@ -1817,7 +1817,7 @@ product-creator spec --check сравнивает ТЗ в репозитории
 
 #### Собрать рабочий пакет изменения или фичи (`spec.work_package.build`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:05 UTC · изменено 2026-11-30 18:14 UTC · Задачи: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:05 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Один вызов отдаёт агенту работу по изменению (или фиче): что добавлено или изменено, затронутый контекст и чек-лист критериев приёмки с командами verify.
 
@@ -1858,7 +1858,7 @@ product-creator spec --check сравнивает ТЗ в репозитории
 
 #### Link code to features [EN] (`sync.code.link`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-11-30 09:33 UTC · Задачи: [PRODUCTCREATOR-4](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-4), [PRODUCTCREATOR-30](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-30), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-4](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-4), [PRODUCTCREATOR-30](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-30), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Code sync matches exported code functions to existing features: linked / proposed / candidate / stale. Creates a feature only on request. [EN]
 
@@ -1886,7 +1886,7 @@ Code sync matches exported code functions to existing features: linked / propose
 
 #### Import business objects from Prisma [EN] (`sync.schema.import`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-3](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-3), [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-3](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-3), [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Schema sync creates and updates business objects from a Prisma schema. [EN]
 
@@ -1933,7 +1933,7 @@ Schema sync creates and updates business objects from a Prisma schema. [EN]
 
 #### Проверка изменений (`validation.change.check`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-01 06:04 UTC · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Проверки изменений: планируемая модель должна быть так же корректна, как текущая, предложение должно соответствовать записи, которую меняет, а два изменения не должны предлагать разные версии одной записи.
 
@@ -1981,7 +1981,7 @@ For a business object or feature: the features that use or call it, their caller
 
 #### Сверка связей с кодом (`validation.code_links.compare`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-12-08 07:50 UTC · изменено 2026-12-08 09:43 UTC · Задачи: [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*реализовано* · Компонент: Core package · добавлено 2026-12-08 07:50 UTC · изменено 2026-12-08 10:09 UTC · Задачи: [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Для фичи или бизнес-объекта в режиме автоматической проверки связей сверяет их связи с кодом: вызовы фичи — с вызовами её кода, поля объекта — с его моделью Prisma. В режиме agent (по умолчанию) связи проверяет агент.
 
@@ -2000,6 +2000,7 @@ For a business object or feature: the features that use or call it, their caller
 - **R7** Сверка с кодом входит в проблемы GET /api/validation (страница Problems и MCP validate_catalog) и product-creator lint; сохранения, планы и спеки её не запускают. Файл разбирается заново, только если его содержимое изменилось
 - **R8** В этом репозитории, когда все фичи, которые могут быть в auto, переведены в auto, сверка добавляет к product-creator lint . не больше 3 с
 - **R9** HTTP-вызов API приложения прослеживается: литеральный путь /api/…, переданный аргументом любого вызова (fetch, вспомогательной функции api пакета MCP или локальной вспомогательной функции; строка, статическое начало шаблона до первой подстановки или каждая ветка условного выражения; query не учитывается), ведёт к маршруту, чей файл routes/<pattern>/route.ts совпадает с путём (сегменты [name] совпадают с любым сегментом). Метод — тот, что задаёт вызов (опция method у fetch, аргумент method у api); если вызов его не задаёт, у fetch это GET, а у другой вспомогательной функции — все обработчики, которые экспортирует маршрут. Дальше обработчик — символ, как любой другой. Путь, не совпавший ни с одним маршрутом, — не вызов
+- **R10** Запись code_refs с символом — код, которым фича владеет, и она лежит в компоненте фичи; запись в другом компоненте (UI-страница, маршрут, команда CLI) символа не называет. Запись, нарушающая это, — code_owner_outside_component с компонентом фичи и записи (проверка дизайна, намеченная серьёзность warning), в любом режиме проверки связей; схема говорит это в описании code_refs
 
 **Критерии приёмки**
 
@@ -2008,10 +2009,12 @@ For a business object or feature: the features that use or call it, their caller
 - **A3** (покрывает R6): Каждая причина links_check_unavailable показана со своим текстом; сохранение фичи без символов с links_check: auto отклоняется проверкой сохранения
 - **A4** (покрывает R7): GET /api/validation возвращает code_call_* тестового проекта; validateModel сам по себе — нет; второй запуск без изменений кода не разбирает ни одного файла
 - **A5** (покрывает R7): product-creator lint --warnings выводит code_call_missing тестового проекта
-- **A6** (покрывает R8): На копии этого репозитория: время lint . со всеми фичами, которые могут быть в auto, в auto и без них, рядом; разница не больше 3 с
+- **A6** (покрывает R8): На копии этого репозитория, где пакеты разрешают импорты друг друга внутри копии (@pc/core для packages/mcp и apps/desktop — пакет копии): время lint . со всеми фичами, которые могут быть в auto, в auto и без них, рядом; разница не больше 3 с; скрипт падает, если импорт @pc/core из packages/mcp разрешается вне копии
 - **A7** (покрывает R3): Тестовый маршрут вида export const POST = factory((x) => helper(x)): вызовы фабрики и helper найдены; символ-константа без вызова ничего не находит
 - **A8** (покрывает R9): Тестовый проект с маршрутом фичи: fetch('/api/orders') с POST, шаблон /api/orders/${id}, совпадающий с routes/orders/[id]/route.ts, api(host, 'GET', '/api/orders?x=1'), обе ветки cond ? `/api/orders?x=${x}` : '/api/orders' и локальная функция act('/api/orders', body) — вызовы этой фичи; маршрут без фичи прослеживается в его обработчик; путь без маршрута и метод, который маршрут не экспортирует, — не вызов
 - **A9** (покрывает R9): На копии этого репозитория, где все фичи, которые могут быть в auto, переведены в auto: нет code_call_extra для catalog.problems.show -> validation.model.validate, catalog.feature.edit -> validation.save.guard, catalog.change.review -> catalog.change.apply; ограничение времени R8 выполняется
+- **A10** (покрывает R10): Фича компонента a с символом в компоненте b получает code_owner_outside_component с a и b, и в agent тоже; та же запись без символа и символ в своём компоненте — ничего; описание code_refs в feature.schema.json называет правило
+- **A11** (покрывает R10): В этом репозитории нет code_owner_outside_component, call_outside_dependency и code_call_* в lint --warnings --info
 
 **Решения**
 
@@ -2105,7 +2108,7 @@ Finds entries with the same or a similar name or id. [EN]
 
 #### Validate the catalog [EN] (`validation.model.validate`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-11-30 18:14 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Checks the whole model: schemas, ids, references, field types, duplicates, spec items. One implementation for the UI, MCP and CLI. [EN]
 
@@ -2132,7 +2135,7 @@ Checks the whole model: schemas, ids, references, field types, duplicates, spec 
 
 #### Check a plan before writing [EN] (`validation.plan.check`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Applies proposed upserts and deletes to a copy of the model and reports only the errors the plan introduces. [EN]
 
@@ -2155,7 +2158,7 @@ Applies proposed upserts and deletes to a copy of the model and reports only the
 
 #### Reject saves that break the model [EN] (`validation.save.guard`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Every save (UI, MCP) is checked before and after the change; it is rejected only if it adds an error. [EN]
 
@@ -3206,4 +3209,6 @@ flowchart TB
 
 ## 6. Проблемы
 
-В модели нет проблем валидации.
+| Уровень | Запись | Поле | Сообщение |
+| --- | --- | --- | --- |
+| подсказка | `catalog.change.plan` | `calls` | Features call each other in a cycle: catalog.change.plan → validation.change.check → validation.model.validate → validation.plan.check → catalog.change.plan. Check that the cycle is intended (e.g. recursion) or split a feature. |

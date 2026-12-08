@@ -44,15 +44,15 @@
       {
         "component": "desktop",
         "file": "main/cli.ts",
-        "symbol": "runCli",
         "role": "CLI"
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-28"
+      "PRODUCTCREATOR-28",
+      "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-11-30T06:03:04Z"
+    "updated": "2026-12-08T10:09:35Z"
   },
   "goals": [
     {

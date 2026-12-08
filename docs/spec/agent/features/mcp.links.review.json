@@ -259,7 +259,9 @@
       ]
     }
   ],
-  "calledBy": [],
+  "calledBy": [
+    "mcp.server.serve"
+  ],
   "workflows": [],
   "issues": []
 }

@@ -10,6 +10,7 @@
     "lifecycle": "implemented",
     "description": "For a feature or business object in the automatic link check mode, compares its links with the code: the calls of a feature with the calls of its code, the fields of an object with its Prisma model. In the agent mode (the default) the links are checked by an agent review.",
     "source_file": "validation/codeLinks.ts",
+    "links_check": "auto",
     "objects": [
       {
         "id": "feature",
@@ -77,6 +78,11 @@
         "id": "R9",
         "text": "An HTTP call of the API of the app is followed: a literal path /api/… given as an argument of any call (fetch, the api helper of the MCP package, or a local helper; a string, the static start of a template up to its first placeholder, or each branch of a conditional; the query is ignored) leads to the route whose file routes/<pattern>/route.ts matches the path ([name] segments match any segment). The method is the one the call gives (the method option of fetch, the method argument of api); when the call gives none, fetch means GET and another helper means every handler the route exports. The handler is then a symbol like any other. A path that matches no route is not a call",
         "priority": "must"
+      },
+      {
+        "id": "R10",
+        "text": "A code_refs entry with a symbol is code the feature owns, and it lies in the component of the feature; an entry in another component (a UI page, a route, a CLI command) names no symbol. An entry that breaks this is code_owner_outside_component with the component of the feature and of the entry (a design check, intended severity warning), in every link check mode; the schema says so in the description of code_refs",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -128,7 +134,7 @@
         "covers": [
           "R8"
         ],
-        "text": "On a copy of this repository: the time of lint . with every feature that can be in auto set to auto, and without, printed side by side; the difference is at most 3 s",
+        "text": "On a copy of this repository whose packages resolve their imports of each other inside the copy (@pc/core of packages/mcp and apps/desktop is the package of the copy): the time of lint . with every feature that can be in auto set to auto, and without, printed side by side; the difference is at most 3 s; the script fails when an import of @pc/core from packages/mcp resolves outside the copy",
         "verify": "node apps/desktop/scripts/lint-timing.mjs"
       },
       {
@@ -154,6 +160,22 @@
         ],
         "text": "On a copy of this repository with every feature that can be in auto set to auto: no code_call_extra of catalog.problems.show -> validation.model.validate, catalog.feature.edit -> validation.save.guard, catalog.change.review -> catalog.change.apply; the timing limit of R8 holds",
         "verify": "node apps/desktop/scripts/lint-timing.mjs"
+      },
+      {
+        "id": "A10",
+        "covers": [
+          "R10"
+        ],
+        "text": "A feature of component a with a symbol in component b gets code_owner_outside_component naming a and b, also in agent; the same entry without the symbol, and a symbol in its own component, get none; the description of code_refs in feature.schema.json states the rule",
+        "verify": "pnpm --filter @pc/core test codeLinks"
+      },
+      {
+        "id": "A11",
+        "covers": [
+          "R10"
+        ],
+        "text": "This repository has no code_owner_outside_component, no call_outside_dependency and no code_call_* in lint --warnings --info",
+        "verify": "pnpm desktop:build && pnpm catalog:lint && node apps/desktop/bin/product-creator.mjs lint . --warnings"
       }
     ],
     "decisions": [
@@ -176,7 +198,7 @@
       "PRODUCTCREATOR-66"
     ],
     "created": "2026-12-08T07:50:55Z",
-    "updated": "2026-12-08T09:43:10Z"
+    "updated": "2026-12-08T10:09:35Z"
   },
   "goals": [
     {
@@ -407,7 +429,9 @@
     }
   ],
   "calledBy": [
-    "mcp.links.review"
+    "catalog.problems.show",
+    "mcp.links.review",
+    "validation.model.validate"
   ],
   "workflows": [],
   "issues": []

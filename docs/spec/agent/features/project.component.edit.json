@@ -1,6 +1,6 @@
 {
   "kind": "feature",
-  "component": "desktop",
+  "component": "core",
   "feature": {
     "id": "project.component.edit",
     "name": "Edit projects, services and libraries",
@@ -9,7 +9,8 @@
     "action": "edit",
     "lifecycle": "implemented",
     "description": "Edits the project and its components in the app; the YAML files are the database.",
-    "source_file": "renderer/src/pages/workspace.tsx",
+    "source_file": "project/model.ts",
+    "links_check": "auto",
     "objects": [
       {
         "id": "project",
@@ -83,12 +84,29 @@
         "file": "project/model.ts",
         "symbol": "saveComponent",
         "role": "storage"
+      },
+      {
+        "component": "core",
+        "file": "project/model.ts",
+        "symbol": "deleteComponent",
+        "role": "storage"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/pages/workspace.tsx",
+        "role": "UI"
+      },
+      {
+        "component": "mcp",
+        "file": "tools.ts",
+        "role": "MCP"
       }
     ],
     "tickets": [
       "PRODUCTCREATOR-12",
       "PRODUCTCREATOR-14",
-      "PRODUCTCREATOR-45"
+      "PRODUCTCREATOR-45",
+      "PRODUCTCREATOR-66"
     ],
     "screens": [
       {
@@ -98,7 +116,7 @@
       }
     ],
     "created": "2026-11-30T05:37:23Z",
-    "updated": "2026-11-30T06:03:04Z"
+    "updated": "2026-12-08T10:09:35Z"
   },
   "goals": [
     {
@@ -224,7 +242,9 @@
       ]
     }
   ],
-  "calledBy": [],
+  "calledBy": [
+    "mcp.server.serve"
+  ],
   "workflows": [],
   "screenshots": [
     {

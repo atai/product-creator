@@ -10,6 +10,7 @@
     "lifecycle": "implemented",
     "description": "Loads committed or generated OpenAPI specs and lists their operations (Interfaces page, MCP).",
     "source_file": "interfaces/openapi.ts",
+    "links_check": "auto",
     "objects": [
       {
         "id": "interface_operation",
@@ -36,10 +37,11 @@
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-9"
+      "PRODUCTCREATOR-9",
+      "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-11-30T06:03:04Z"
+    "updated": "2026-12-08T09:46:19Z"
   },
   "goals": [
     {
@@ -74,6 +76,7 @@
     }
   ],
   "calledBy": [
+    "interfaces.openapi.generate",
     "mcp.catalog.read"
   ],
   "workflows": [],

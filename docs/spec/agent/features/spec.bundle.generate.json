@@ -10,9 +10,10 @@
     "lifecycle": "implemented",
     "description": "Manifest and small chunks per feature, component and interface group, with ids, contracts, objects, acceptance with verify and code anchors.",
     "calls": [
-      "validation.model.validate"
+      "spec.size.check"
     ],
     "source_file": "spec/agent.ts",
+    "links_check": "auto",
     "objects": [
       {
         "id": "stream",
@@ -204,10 +205,11 @@
       "PRODUCTCREATOR-59",
       "PRODUCTCREATOR-62",
       "PRODUCTCREATOR-38",
-      "PRODUCTCREATOR-19"
+      "PRODUCTCREATOR-19",
+      "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-11-30T18:14:43Z"
+    "updated": "2026-12-08T09:46:19Z"
   },
   "goals": [
     {
@@ -547,6 +549,7 @@
     }
   ],
   "calledBy": [
+    "mcp.server.serve",
     "spec.output.check"
   ],
   "workflows": [

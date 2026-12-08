@@ -73,6 +73,7 @@ tickets:
   - PRODUCTCREATOR-62
   - PRODUCTCREATOR-19
   - PRODUCTCREATOR-38
+  - PRODUCTCREATOR-66
 code_refs:
   - component: core
     file: change/diff.ts
@@ -85,8 +86,12 @@ code_refs:
     role: changes/<id>.json
 goals:
   - G2
+links_check: auto
+calls:
+  - spec.diagram.render
+  - validation.model.validate
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T14:41:42Z'
+updated: '2026-12-08T09:46:19Z'
 i18n:
   ru:
     name: Изменения в ТЗ

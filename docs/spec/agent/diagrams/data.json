@@ -108,7 +108,7 @@
       "label": "Edit projects, services and libraries",
       "lifecycle": "implemented",
       "bounded_context": "project",
-      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
     },
     {
       "id": "feature:project.layout.import",

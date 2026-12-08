@@ -7,12 +7,15 @@
  * On a copy of this repository (`git clone --local`; nothing of the repository is touched) it runs
  * `product-creator lint .` of the build (apps/desktop/out, so `pnpm desktop:build` first) twice: with the features as they are, and with
  * every feature that can be in auto set to auto (a feature that links_check_unavailable reports is left in agent).
+ * The packages of the copy resolve their imports of each other inside the copy (node_modules/@pc of packages/mcp and
+ * apps/desktop link to the packages of the copy); the script fails when an import of @pc/core from packages/mcp resolves outside it.
  * The times are printed side by side; the difference must be at most 3 s. Each case runs RUNS times and its median counts.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const LIMIT_MS = 3000;
@@ -29,6 +32,22 @@ const work = mkdtempSync(join(tmpdir(), 'pc-lint-timing-'));
 const copy = join(work, 'repo');
 try {
   execFileSync('git', ['clone', '-q', '--local', repoDir, copy]);
+
+  // the workspace links of the copy point into the copy, never to the repository it was cloned from
+  const workspace = { core: 'packages/core', mcp: 'packages/mcp', 'design-system': 'design-system' };
+  for (const holder of ['packages/mcp', 'apps/desktop']) {
+    const scope = join(copy, holder, 'node_modules/@pc');
+    mkdirSync(scope, { recursive: true });
+    for (const [name, target] of Object.entries(workspace)) if (existsSync(join(copy, target)) && name !== (holder === 'packages/mcp' ? 'mcp' : '')) symlinkSync(relative(scope, join(copy, target)), join(scope, name));
+  }
+  const inside = (file) => !relative(realpathSync(copy), realpathSync(file)).startsWith('..');
+  const ts = createRequire(join(repoDir, 'packages/core/package.json'))('typescript');
+  const hit = ts.resolveModuleName('@pc/core/project/model', join(copy, 'packages/mcp/src/tools.ts'), { moduleResolution: ts.ModuleResolutionKind.Bundler, module: ts.ModuleKind.ESNext }, ts.sys).resolvedModule;
+  if (!hit || !inside(hit.resolvedFileName)) {
+    console.error(`FAIL @pc/core imported from packages/mcp (@pc/core/project/model) resolves ${hit ? `outside the copy (${hit.resolvedFileName})` : 'nowhere'}`);
+    process.exit(1);
+  }
+  console.log(`PASS @pc/core of packages/mcp resolves inside the copy (${relative(realpathSync(copy), realpathSync(hit.resolvedFileName))})`);
 
   const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
   const catalog = join(copy, 'docs/product');

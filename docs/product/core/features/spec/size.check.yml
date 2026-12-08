@@ -11,8 +11,7 @@ consumes: []
 apis: []
 description: Measures a work package and its parts. The verdict is go, warn or no-go; with no-go the work cannot be handed over.
 source_file: spec/limits.ts
-calls:
-  - spec.work_package.build
+calls: []
 objects:
   - id: size_report
     access: read
@@ -92,8 +91,10 @@ decisions:
 tickets:
   - PRODUCTCREATOR-19
   - PRODUCTCREATOR-38
+  - PRODUCTCREATOR-66
+links_check: auto
 created: '2026-11-30T17:32:29Z'
-updated: '2026-11-30T17:32:59Z'
+updated: '2026-12-08T09:46:19Z'
 i18n:
   ru:
     name: Проверка размеров и решение go или no-go

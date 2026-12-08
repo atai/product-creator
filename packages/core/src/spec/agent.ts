@@ -4,6 +4,7 @@ import businessObjectSchema from '../../schema/business-object.schema.json';
 import streamSchema from '../../schema/stream.schema.json';
 import { forAudience } from './audience';
 import type { SpecModel } from './build';
+import type { ValidationIssue } from '../validation/model';
 import { fileLevel, jsonBytes, limitsView, type LimitName, type ResolvedLimits, type SizeReport } from './limits';
 
 /**
@@ -55,6 +56,8 @@ export function overBudgetOf(findings: SizeFinding[]): OverBudget[] {
 }
 
 const json = (value: unknown) => JSON.stringify(value, null, 2) + '\n';
+/** An issue as the bundle writes it: no file path (an absolute path would differ between computers, spec.output.check A3) */
+const issueView = ({ file: _file, ...issue }: ValidationIssue) => issue;
 const fileName = (id: string) => id.replace(/[^A-Za-z0-9_.-]/g, '_') + '.json';
 
 export interface AgentEntry {
@@ -120,13 +123,13 @@ export function renderAgent(spec: SpecModel, meta: { labelsLanguage: string; lab
       const o = objects.get(ref.id);
       return { id: ref.id, access: ref.access, ...(o ? { name: o.name, fields: o.fields } : { missing: true }) };
     });
-    add('feature', f.data.id, f.data.name, f.data.lifecycle, f.component.slug, 'features', { kind: 'feature', component: f.component.slug, feature, goals: goalsOf(f.goals), objects: used, calledBy: f.calledBy, workflows: f.workflows, ...(f.screens.length ? { screenshots: f.screens.map((s) => ({ id: s.screen.id, title: s.screen.title, path: s.screen.path, file: s.file, exists: s.exists, ...(s.error ? { error: s.error } : {}) })) } : {}), issues: f.issues }, f.issues.length);
+    add('feature', f.data.id, f.data.name, f.data.lifecycle, f.component.slug, 'features', { kind: 'feature', component: f.component.slug, feature, goals: goalsOf(f.goals), objects: used, calledBy: f.calledBy, workflows: f.workflows, ...(f.screens.length ? { screenshots: f.screens.map((s) => ({ id: s.screen.id, title: s.screen.title, path: s.screen.path, file: s.file, exists: s.exists, ...(s.error ? { error: s.error } : {}) })) } : {}), issues: f.issues.map(issueView) }, f.issues.length);
   }
   for (const o of spec.objects) {
-    add('business_object', o.data.id, o.data.name, o.data.lifecycle, o.component.slug, 'objects', { kind: 'business_object', component: o.component.slug, object: primaryOnly(forAudience(o.data, businessObjectSchema, 'agent')), usedBy: o.usedBy, issues: o.issues }, o.issues.length);
+    add('business_object', o.data.id, o.data.name, o.data.lifecycle, o.component.slug, 'objects', { kind: 'business_object', component: o.component.slug, object: primaryOnly(forAudience(o.data, businessObjectSchema, 'agent')), usedBy: o.usedBy, issues: o.issues.map(issueView) }, o.issues.length);
   }
   for (const w of spec.workflows) {
-    add('workflow', w.data.workflow, w.data.name ?? w.data.workflow, w.data.lifecycle, w.component.slug, 'workflows', { kind: 'workflow', component: w.component.slug, workflow: primaryOnly(forAudience(w.data, workflowSchema, 'agent')), issues: w.issues }, w.issues.length);
+    add('workflow', w.data.workflow, w.data.name ?? w.data.workflow, w.data.lifecycle, w.component.slug, 'workflows', { kind: 'workflow', component: w.component.slug, workflow: primaryOnly(forAudience(w.data, workflowSchema, 'agent')), issues: w.issues.map(issueView) }, w.issues.length);
   }
 
   // streams (PRODUCTCREATOR-43): every stage with the features, workflows and performers it names, resolved
@@ -150,7 +153,7 @@ export function renderAgent(spec: SpecModel, meta: { labelsLanguage: string; lab
       performed_by: (stage.performed_by ?? []).map((id) => performers.get(id) ?? { id, missing: true }),
     }));
     const stream = { ...primaryOnly(forAudience(st.data, streamSchema, 'agent')), stages };
-    add('stream', st.data.stream, st.data.name ?? st.data.stream, st.data.lifecycle, st.component.slug, 'streams', { kind: 'stream', component: st.component.slug, stream, goals: goalsOf(st.data.goals), issues: st.issues }, st.issues.length);
+    add('stream', st.data.stream, st.data.name ?? st.data.stream, st.data.lifecycle, st.component.slug, 'streams', { kind: 'stream', component: st.component.slug, stream, goals: goalsOf(st.data.goals), issues: st.issues.map(issueView) }, st.issues.length);
   }
 
   // pending changes (spec.change.render R3, PRODUCTCREATOR-62): the work package of each change — only what it adds,
@@ -164,7 +167,7 @@ export function renderAgent(spec: SpecModel, meta: { labelsLanguage: string; lab
       continue;
     }
     const work = hand?.package ? { entries: hand.package.entries, context: hand.package.context, checklist: hand.package.checklist } : { entries: c.entries.map((e) => ({ kind: e.kind, id: e.id, op: e.op, new: e.isNew, stale: e.stale, diff: e.diff })) };
-    const rest = { stale: c.entries.filter((e) => e.stale).map((e) => `${e.kind}:${e.id}`), issues: c.issues };
+    const rest = { stale: c.entries.filter((e) => e.stale).map((e) => `${e.kind}:${e.id}`), issues: c.issues.map(issueView) };
     const measured = { kind: 'change', component: c.component.slug, change, ...work, ...rest };
     // above warn the file carries the report of its sizes
     add('change', c.data.change, c.data.name, c.data.lifecycle, c.component.slug, 'changes', hand?.package?.size ? { ...measured, size: hand.package.size } : measured, c.issues.length, hand?.size, measured);

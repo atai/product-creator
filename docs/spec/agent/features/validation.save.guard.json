@@ -13,6 +13,7 @@
       "validation.plan.check"
     ],
     "source_file": "validation/guard.ts",
+    "links_check": "auto",
     "goals": [
       "G1",
       "G4"
@@ -39,10 +40,11 @@
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-29"
+      "PRODUCTCREATOR-29",
+      "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-11-30T06:03:04Z"
+    "updated": "2026-12-08T09:46:19Z"
   },
   "goals": [
     {
@@ -58,6 +60,7 @@
   "calledBy": [
     "catalog.feature.edit",
     "catalog.object.edit",
+    "catalog.stream.edit",
     "catalog.workflow.edit"
   ],
   "workflows": [],

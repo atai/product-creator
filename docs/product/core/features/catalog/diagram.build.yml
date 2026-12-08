@@ -67,14 +67,18 @@ acceptance:
     verify: pnpm --filter @pc/core test diagram
 tickets:
   - PRODUCTCREATOR-51
+  - PRODUCTCREATOR-66
 code_refs:
   - component: core
     file: http/routes/diagram/route.ts
     role: GET /api/diagram
 goals:
   - G2
+links_check: auto
+calls:
+  - validation.model.validate
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T06:03:04Z'
+updated: '2026-12-08T09:46:19Z'
 i18n:
   ru:
     name: Построение данных схемы

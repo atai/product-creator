@@ -12,6 +12,7 @@ apis: []
 description: Creates or changes a business object with its fields; field types are scalars or other business objects.
 source_file: http/routes/save-business-object/route.ts
 calls:
+  - validation.model.validate
   - validation.save.guard
 objects:
   - id: business_object
@@ -51,8 +52,9 @@ code_refs:
     role: UI
 goals:
   - G2
+links_check: auto
 created: '2026-11-30T06:03:04Z'
-updated: '2026-12-08T07:50:55Z'
+updated: '2026-12-08T09:46:19Z'
 i18n:
   ru:
     requirements:

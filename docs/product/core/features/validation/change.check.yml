@@ -76,14 +76,19 @@ acceptance:
 tickets:
   - PRODUCTCREATOR-44
   - PRODUCTCREATOR-19
+  - PRODUCTCREATOR-66
 code_refs:
   - component: core
     file: validation/model.ts
     role: validateModel
 goals:
   - G1
+links_check: auto
+calls:
+  - catalog.change.plan
+  - validation.plan.check
 created: '2026-11-30T06:03:04Z'
-updated: '2026-12-01T06:04:51Z'
+updated: '2026-12-08T09:46:19Z'
 i18n:
   ru:
     name: Проверка изменений

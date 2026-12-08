@@ -12,6 +12,7 @@ apis: []
 description: Creates or changes a feature card with its spec; the save is validated before writing.
 source_file: http/routes/save/route.ts
 calls:
+  - validation.model.validate
   - validation.save.guard
 objects:
   - id: feature
@@ -89,8 +90,9 @@ screens:
 goals:
   - G2
   - G3
+links_check: auto
 created: '2026-11-30T06:03:04Z'
-updated: '2026-12-08T07:50:55Z'
+updated: '2026-12-08T09:46:19Z'
 i18n:
   ru:
     name: Создание и изменение фичи

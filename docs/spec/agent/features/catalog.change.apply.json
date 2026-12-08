@@ -13,9 +13,14 @@
     ],
     "description": "When the work of a change is done, implementing it writes the proposed versions into the entries (or removes them) and marks the change implemented.",
     "calls": [
-      "validation.change.check"
+      "catalog.change.plan",
+      "spec.work_package.build",
+      "validation.change.check",
+      "validation.model.validate",
+      "validation.plan.check"
     ],
     "source_file": "change/write.ts",
+    "links_check": "auto",
     "objects": [
       {
         "id": "change",
@@ -138,10 +143,11 @@
     "tickets": [
       "PRODUCTCREATOR-44",
       "PRODUCTCREATOR-47",
-      "PRODUCTCREATOR-19"
+      "PRODUCTCREATOR-19",
+      "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-12-01T06:04:51Z"
+    "updated": "2026-12-08T09:46:19Z"
   },
   "goals": [
     {
@@ -467,7 +473,8 @@
   ],
   "calledBy": [
     "catalog.change.review",
-    "mcp.change.manage"
+    "mcp.change.manage",
+    "mcp.server.serve"
   ],
   "workflows": [],
   "issues": []

@@ -16,6 +16,7 @@
     ],
     "description": "Signed releases update automatically; a check can be started from the menu.",
     "source_file": "main/updater.ts",
+    "links_check": "auto",
     "actors": [
       "product_owner"
     ],
@@ -46,10 +47,11 @@
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-21"
+      "PRODUCTCREATOR-21",
+      "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-11-30T06:03:04Z"
+    "updated": "2026-12-08T09:46:19Z"
   },
   "goals": [
     {

@@ -294,7 +294,7 @@
   "counts": {
     "errors": 0,
     "warnings": 0,
-    "infos": 0,
+    "infos": 1,
     "features": 67,
     "objects": 44,
     "workflows": 3,
@@ -324,7 +324,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/app.error.report.json",
-      "bytes": 5106,
+      "bytes": 5147,
       "issues": 0
     },
     {
@@ -344,7 +344,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/app.screen_state.restore.json",
-      "bytes": 4532,
+      "bytes": 4573,
       "issues": 0
     },
     {
@@ -354,7 +354,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/app.settings.edit.json",
-      "bytes": 1847,
+      "bytes": 1888,
       "issues": 0
     },
     {
@@ -364,7 +364,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/app.update.install.json",
-      "bytes": 1204,
+      "bytes": 1245,
       "issues": 0
     },
     {
@@ -374,7 +374,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.change.apply.json",
-      "bytes": 8723,
+      "bytes": 8883,
       "issues": 0
     },
     {
@@ -384,8 +384,8 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.change.plan.json",
-      "bytes": 7849,
-      "issues": 0
+      "bytes": 8558,
+      "issues": 1
     },
     {
       "kind": "feature",
@@ -394,7 +394,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.change.review.json",
-      "bytes": 8852,
+      "bytes": 8969,
       "issues": 0
     },
     {
@@ -414,7 +414,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.diagram.build.json",
-      "bytes": 7578,
+      "bytes": 7676,
       "issues": 0
     },
     {
@@ -434,7 +434,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.entry_date.show.json",
-      "bytes": 5473,
+      "bytes": 5514,
       "issues": 0
     },
     {
@@ -444,7 +444,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.entry.stamp.json",
-      "bytes": 7554,
+      "bytes": 7640,
       "issues": 0
     },
     {
@@ -454,7 +454,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.feature.edit.json",
-      "bytes": 4769,
+      "bytes": 4818,
       "issues": 0
     },
     {
@@ -484,7 +484,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.matrix.show.json",
-      "bytes": 2400,
+      "bytes": 2441,
       "issues": 0
     },
     {
@@ -494,7 +494,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.object.edit.json",
-      "bytes": 2992,
+      "bytes": 3041,
       "issues": 0
     },
     {
@@ -504,7 +504,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.problems.show.json",
-      "bytes": 2058,
+      "bytes": 2131,
       "issues": 0
     },
     {
@@ -514,7 +514,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.stream.edit.json",
-      "bytes": 6995,
+      "bytes": 7098,
       "issues": 0
     },
     {
@@ -524,7 +524,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.translation.edit.json",
-      "bytes": 6289,
+      "bytes": 6448,
       "issues": 0
     },
     {
@@ -544,7 +544,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.workflow.edit.json",
-      "bytes": 1963,
+      "bytes": 2032,
       "issues": 0
     },
     {
@@ -554,7 +554,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/interfaces.openapi.generate.json",
-      "bytes": 1663,
+      "bytes": 1742,
       "issues": 0
     },
     {
@@ -564,7 +564,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/interfaces.operation.list.json",
-      "bytes": 1178,
+      "bytes": 1249,
       "issues": 0
     },
     {
@@ -574,7 +574,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.actions.log.json",
-      "bytes": 1123,
+      "bytes": 1182,
       "issues": 0
     },
     {
@@ -614,7 +614,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.links.review.json",
-      "bytes": 5769,
+      "bytes": 5787,
       "issues": 0
     },
     {
@@ -644,7 +644,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.server.serve.json",
-      "bytes": 1536,
+      "bytes": 1923,
       "issues": 0
     },
     {
@@ -654,7 +654,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.skill.serve.json",
-      "bytes": 12237,
+      "bytes": 12255,
       "issues": 0
     },
     {
@@ -664,7 +664,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/project.catalog.migrate.json",
-      "bytes": 2444,
+      "bytes": 2446,
       "issues": 0
     },
     {
@@ -672,9 +672,9 @@
       "id": "project.component.edit",
       "name": "Edit projects, services and libraries",
       "lifecycle": "implemented",
-      "component": "desktop",
+      "component": "core",
       "file": "features/project.component.edit.json",
-      "bytes": 3849,
+      "bytes": 4109,
       "issues": 0
     },
     {
@@ -684,7 +684,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/project.context.edit.json",
-      "bytes": 5330,
+      "bytes": 5301,
       "issues": 0
     },
     {
@@ -714,7 +714,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.bundle.generate.json",
-      "bytes": 9845,
+      "bytes": 9895,
       "issues": 0
     },
     {
@@ -724,7 +724,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.change.render.json",
-      "bytes": 7221,
+      "bytes": 7384,
       "issues": 0
     },
     {
@@ -734,7 +734,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.diagram.render.json",
-      "bytes": 7287,
+      "bytes": 7314,
       "issues": 0
     },
     {
@@ -744,7 +744,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.diagram.split.json",
-      "bytes": 12489,
+      "bytes": 12450,
       "issues": 0
     },
     {
@@ -764,7 +764,7 @@
       "lifecycle": "approved",
       "component": "core",
       "file": "features/spec.document.compose.json",
-      "bytes": 14232,
+      "bytes": 14250,
       "issues": 0
     },
     {
@@ -774,7 +774,7 @@
       "lifecycle": "approved",
       "component": "core",
       "file": "features/spec.document.configure.json",
-      "bytes": 8719,
+      "bytes": 8819,
       "issues": 0
     },
     {
@@ -794,7 +794,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/spec.document.layout.json",
-      "bytes": 12796,
+      "bytes": 12806,
       "issues": 0
     },
     {
@@ -824,7 +824,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.output.check.json",
-      "bytes": 9854,
+      "bytes": 10034,
       "issues": 0
     },
     {
@@ -834,7 +834,7 @@
       "lifecycle": "approved",
       "component": "core",
       "file": "features/spec.profile.resolve.json",
-      "bytes": 8802,
+      "bytes": 8946,
       "issues": 0
     },
     {
@@ -844,7 +844,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.scope.select.json",
-      "bytes": 12376,
+      "bytes": 12458,
       "issues": 0
     },
     {
@@ -854,7 +854,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.size.check.json",
-      "bytes": 7237,
+      "bytes": 7329,
       "issues": 0
     },
     {
@@ -864,7 +864,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.work_package.build.json",
-      "bytes": 9823,
+      "bytes": 10033,
       "issues": 0
     },
     {
@@ -874,7 +874,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/sync.code.link.json",
-      "bytes": 4086,
+      "bytes": 4127,
       "issues": 0
     },
     {
@@ -884,7 +884,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/sync.schema.import.json",
-      "bytes": 2077,
+      "bytes": 2118,
       "issues": 0
     },
     {
@@ -904,7 +904,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.change.check.json",
-      "bytes": 7805,
+      "bytes": 7908,
       "issues": 0
     },
     {
@@ -924,7 +924,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.code_links.compare.json",
-      "bytes": 10638,
+      "bytes": 12028,
       "issues": 0
     },
     {
@@ -964,7 +964,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.model.validate.json",
-      "bytes": 5433,
+      "bytes": 5839,
       "issues": 0
     },
     {
@@ -974,7 +974,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.plan.check.json",
-      "bytes": 1437,
+      "bytes": 1680,
       "issues": 0
     },
     {
@@ -984,7 +984,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.save.guard.json",
-      "bytes": 1097,
+      "bytes": 1160,
       "issues": 0
     },
     {
@@ -1484,8 +1484,8 @@
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/events.json",
-      "bytes": 8954,
-      "issues": 0
+      "bytes": 8978,
+      "issues": 1
     },
     {
       "kind": "diagram",
@@ -1498,5 +1498,14 @@
       "issues": 0
     }
   ],
-  "issues": []
+  "issues": [
+    {
+      "severity": "info",
+      "code": "call_cycle",
+      "kind": "feature",
+      "id": "catalog.change.plan",
+      "field": "calls",
+      "message": "Features call each other in a cycle: catalog.change.plan → validation.change.check → validation.model.validate → validation.plan.check → catalog.change.plan. Check that the cycle is intended (e.g. recursion) or split a feature."
+    }
+  ]
 }

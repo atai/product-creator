@@ -9,7 +9,12 @@
     "action": "check",
     "lifecycle": "implemented",
     "description": "Checks of changes: the planned model must be as valid as the current one, a proposal must still fit the entry it changes, and two changes must not propose different versions of one entry.",
+    "calls": [
+      "catalog.change.plan",
+      "validation.plan.check"
+    ],
     "source_file": "change/check.ts",
+    "links_check": "auto",
     "objects": [
       {
         "id": "change",
@@ -125,10 +130,11 @@
     ],
     "tickets": [
       "PRODUCTCREATOR-44",
-      "PRODUCTCREATOR-19"
+      "PRODUCTCREATOR-19",
+      "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-12-01T06:04:51Z"
+    "updated": "2026-12-08T09:46:19Z"
   },
   "goals": [
     {
@@ -454,7 +460,7 @@
   ],
   "calledBy": [
     "catalog.change.apply",
-    "catalog.change.plan"
+    "validation.model.validate"
   ],
   "workflows": [],
   "issues": []

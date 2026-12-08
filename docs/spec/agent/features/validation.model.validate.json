@@ -9,7 +9,13 @@
     "action": "validate",
     "lifecycle": "implemented",
     "description": "Checks the whole model: schemas, ids, references, field types, duplicates, spec items. One implementation for the UI, MCP and CLI.",
+    "calls": [
+      "catalog.translation.edit",
+      "validation.change.check",
+      "validation.code_links.compare"
+    ],
     "source_file": "validation/model.ts",
+    "links_check": "auto",
     "objects": [
       {
         "id": "feature",
@@ -86,10 +92,11 @@
     ],
     "tickets": [
       "PRODUCTCREATOR-29",
-      "PRODUCTCREATOR-32"
+      "PRODUCTCREATOR-32",
+      "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-11-30T18:14:43Z"
+    "updated": "2026-12-08T09:46:19Z"
   },
   "goals": [
     {
@@ -360,12 +367,24 @@
     }
   ],
   "calledBy": [
+    "catalog.change.apply",
+    "catalog.change.plan",
+    "catalog.change.review",
+    "catalog.diagram.build",
+    "catalog.feature.edit",
+    "catalog.object.edit",
     "catalog.problems.show",
+    "catalog.stream.edit",
+    "catalog.workflow.edit",
     "mcp.plan.check",
-    "spec.bundle.generate",
+    "mcp.server.serve",
+    "spec.change.render",
     "spec.document.check",
     "spec.document.render",
+    "spec.output.check",
+    "spec.profile.resolve",
     "spec.scope.select",
+    "spec.work_package.build",
     "validation.catalog.lint",
     "validation.design.check",
     "validation.plan.check"

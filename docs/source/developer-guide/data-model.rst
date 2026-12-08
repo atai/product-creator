@@ -86,7 +86,7 @@ features and business objects (both schemas, not written when ``agent``). The co
 the code is ``validation/codeLinks.ts``: ``linkReasons`` (``links_check_unavailable`` reasons that need no parsing,
 run by ``designIssues``, so the save guard sees them) and ``codeLinkIssues`` (``code_call_missing`` /
 ``code_call_extra`` / ``code_field_missing`` / ``code_field_extra``, reported through ``designReporter`` so that
-``checks`` applies). ``validation/withCode.ts`` ``validateWithCode`` = ``validateModel`` + ``codeLinkIssues``: used by
+``checks`` applies). ``code_owner_outside_component`` (a ``code_refs`` entry with a symbol in another component than the feature) needs no parsing either: ``designIssues`` reports it in every link check mode. ``validation/withCode.ts`` ``validateWithCode`` = ``validateModel`` + ``codeLinkIssues``: used by
 ``GET /api/validation`` (and so ``validate_catalog``) and ``product-creator lint``; ``validateModel``, plans, saves
 and specs never parse code. Code is read with the TypeScript parser (calls of the top-level functions, classes and constants (the whole initializer) of a
 file, imports, re-exports, and the paths ``/api/...`` given to calls, which are matched to ``routes/<pattern>/route.ts`` files and followed into the handler of the method); modules are resolved with ``ts.resolveModuleName`` and the nearest ``tsconfig.json``; a

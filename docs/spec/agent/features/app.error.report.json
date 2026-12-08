@@ -13,6 +13,7 @@
     ],
     "description": "Unhandled errors of the desktop app (main process, renderer, MCP server) are sent to the self-hosted GlitchTip (Sentry protocol) of ecooz, with the app version, without project content.",
     "source_file": "shared/sentry.ts",
+    "links_check": "auto",
     "actors": [
       "developer"
     ],
@@ -181,10 +182,11 @@
     ],
     "tickets": [
       "PRODUCTCREATOR-26",
-      "PRODUCTCREATOR-62"
+      "PRODUCTCREATOR-62",
+      "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-11-30T07:39:35Z"
+    "updated": "2026-12-08T09:46:19Z"
   },
   "goals": [
     {

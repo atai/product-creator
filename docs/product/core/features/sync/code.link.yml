@@ -48,14 +48,17 @@ tickets:
   - PRODUCTCREATOR-4
   - PRODUCTCREATOR-30
   - PRODUCTCREATOR-52
+  - PRODUCTCREATOR-66
 decisions:
   - id: D1
     decision: calls are set when a code function is linked; later runs skip linked features and do not refresh calls
     reason: 'Current behaviour: hand-edited calls are never overwritten; to refresh, unlink and link again'
 goals:
   - G3
+links_check: auto
+calls: []
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T09:33:44Z'
+updated: '2026-12-08T09:46:19Z'
 i18n:
   ru:
     requirements:

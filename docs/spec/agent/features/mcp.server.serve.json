@@ -9,7 +9,25 @@
     "action": "serve",
     "lifecycle": "implemented",
     "description": "Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default.",
+    "calls": [
+      "catalog.change.apply",
+      "catalog.change.plan",
+      "catalog.diagram.build",
+      "catalog.translation.edit",
+      "mcp.actions.log",
+      "mcp.links.review",
+      "mcp.skill.serve",
+      "project.component.edit",
+      "spec.bundle.generate",
+      "spec.change.render",
+      "spec.scope.select",
+      "spec.size.check",
+      "spec.work_package.build",
+      "validation.model.validate",
+      "validation.plan.check"
+    ],
     "source_file": "server.ts",
+    "links_check": "auto",
     "objects": [
       {
         "id": "mcp_settings",
@@ -63,10 +81,11 @@
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-18"
+      "PRODUCTCREATOR-18",
+      "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-11-30T06:03:04Z"
+    "updated": "2026-12-08T10:09:35Z"
   },
   "goals": [
     {

@@ -9,7 +9,11 @@
     "action": "build",
     "lifecycle": "implemented",
     "description": "Builds the nodes and edges of a diagram mode from the model: events and streams, data through objects, calls and workflows. One builder for the app, the spec and the agent bundle.",
+    "calls": [
+      "validation.model.validate"
+    ],
     "source_file": "diagram/build.ts",
+    "links_check": "auto",
     "objects": [
       {
         "id": "feature",
@@ -113,10 +117,11 @@
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-51"
+      "PRODUCTCREATOR-51",
+      "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-11-30T06:03:04Z"
+    "updated": "2026-12-08T09:46:19Z"
   },
   "goals": [
     {
@@ -500,8 +505,9 @@
     "catalog.dataflow.show",
     "catalog.flow.show",
     "catalog.unlinked.show",
-    "spec.diagram.render",
-    "spec.diagram.split"
+    "mcp.server.serve",
+    "spec.output.check",
+    "spec.profile.resolve"
   ],
   "workflows": [],
   "issues": []

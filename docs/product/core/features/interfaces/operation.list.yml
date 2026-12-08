@@ -25,7 +25,10 @@ acceptance:
     verify: pnpm --filter @pc/core test openapi
 tickets:
   - PRODUCTCREATOR-9
+  - PRODUCTCREATOR-66
 goals:
   - G3
+links_check: auto
+calls: []
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T06:03:04Z'
+updated: '2026-12-08T09:46:19Z'

@@ -62,7 +62,7 @@ functions in code.
 
 ``source_file`` and ``calls`` are the link to the implementation; :doc:`sync` fills them in.
 ``source_file`` is the main file in the feature's own component; a feature that also lives elsewhere
-(a UI page in another component, a CLI command) lists those places in ``code_refs``.
+(a UI page in another component, a CLI command) lists those places in ``code_refs`` and names no symbol: a symbol is code the feature owns and lies in the component of the feature (``code_owner_outside_component``).
 Both are relative to the code base of their component (``codeBasePath``, or its folder when not set). A
 file outside the code base, such as a build script, a config or a CI workflow, is linked with ``../``:
 from the code base ``apps/desktop/src``, ``../scripts/sourcemaps.mjs`` is
@@ -558,6 +558,9 @@ warning from them.
    * - ``code_field_missing`` / ``code_field_extra``
      - warning
      - A business object in ``links_check: auto`` lacks a field of its Prisma model, or lists one the model does not have
+   * - ``code_owner_outside_component``
+     - warning
+     - A ``code_refs`` entry with a ``symbol`` lies in another component than the feature. A symbol is code the feature owns and lies in its component; an entry in another component (a UI page, a route, a CLI command) names no symbol. Reported in every link check mode
    * - ``links_check_unavailable``
      - error
      - ``links_check: auto`` cannot work for the entry (no symbols, not TypeScript, no table, no Prisma schema, no model)

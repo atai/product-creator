@@ -10,9 +10,12 @@
     "lifecycle": "implemented",
     "description": "Applies proposed upserts and deletes to a copy of the model and reports only the errors the plan introduces.",
     "calls": [
+      "catalog.entry.stamp",
+      "catalog.translation.edit",
       "validation.model.validate"
     ],
     "source_file": "validation/plan.ts",
+    "links_check": "auto",
     "actors": [
       "ai_agent"
     ],
@@ -56,13 +59,20 @@
         "component": "core",
         "file": "http/routes/validate-plan/route.ts",
         "role": "API"
+      },
+      {
+        "component": "core",
+        "file": "validation/plan.ts",
+        "symbol": "planIssues",
+        "role": "core"
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-29"
+      "PRODUCTCREATOR-29",
+      "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-11-30T06:03:04Z"
+    "updated": "2026-12-08T09:46:19Z"
   },
   "goals": [
     {
@@ -76,7 +86,10 @@
   ],
   "objects": [],
   "calledBy": [
+    "catalog.change.apply",
     "mcp.plan.check",
+    "mcp.server.serve",
+    "validation.change.check",
     "validation.save.guard"
   ],
   "workflows": [],

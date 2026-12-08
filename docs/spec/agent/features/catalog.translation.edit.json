@@ -10,6 +10,7 @@
     "lifecycle": "implemented",
     "description": "Texts of features, business objects, workflows and the product context in the other project languages, stored in i18n.<language> of the same file.",
     "source_file": "i18n/index.ts",
+    "links_check": "auto",
     "objects": [
       {
         "id": "feature",
@@ -86,10 +87,11 @@
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-37"
+      "PRODUCTCREATOR-37",
+      "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-11-30T06:03:04Z"
+    "updated": "2026-12-08T09:46:19Z"
   },
   "goals": [
     {
@@ -428,7 +430,13 @@
       ]
     }
   ],
-  "calledBy": [],
+  "calledBy": [
+    "catalog.change.plan",
+    "mcp.server.serve",
+    "spec.document.configure",
+    "validation.model.validate",
+    "validation.plan.check"
+  ],
   "workflows": [],
   "issues": []
 }

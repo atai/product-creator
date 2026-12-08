@@ -9,10 +9,8 @@
     "action": "check",
     "lifecycle": "implemented",
     "description": "Measures a work package and its parts. The verdict is go, warn or no-go; with no-go the work cannot be handed over.",
-    "calls": [
-      "spec.work_package.build"
-    ],
     "source_file": "spec/limits.ts",
+    "links_check": "auto",
     "objects": [
       {
         "id": "size_report",
@@ -140,10 +138,11 @@
     ],
     "tickets": [
       "PRODUCTCREATOR-19",
-      "PRODUCTCREATOR-38"
+      "PRODUCTCREATOR-38",
+      "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T17:32:29Z",
-    "updated": "2026-11-30T17:32:59Z"
+    "updated": "2026-12-08T09:46:19Z"
   },
   "goals": [
     {
@@ -335,7 +334,12 @@
       ]
     }
   ],
-  "calledBy": [],
+  "calledBy": [
+    "mcp.server.serve",
+    "spec.bundle.generate",
+    "spec.output.check",
+    "spec.work_package.build"
+  ],
   "workflows": [],
   "issues": []
 }

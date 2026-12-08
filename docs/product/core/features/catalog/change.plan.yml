@@ -13,7 +13,9 @@ apis: []
 description: 'A change holds proposed versions of entries without touching them: an implemented feature stays implemented while its change is drafted and approved. Plans can write into a change instead of the entries.'
 source_file: change/model.ts
 calls:
-  - validation.change.check
+  - catalog.entry.stamp
+  - catalog.translation.edit
+  - validation.model.validate
 objects:
   - id: change
     access: write
@@ -77,6 +79,7 @@ acceptance:
 tickets:
   - PRODUCTCREATOR-44
   - PRODUCTCREATOR-47
+  - PRODUCTCREATOR-66
 decisions:
   - id: D1
     decision: A change is a file of its own with full proposed versions of the entries, one change per task (decision of the product owner, 2026-11-29)
@@ -95,8 +98,9 @@ code_refs:
     role: changes/<id>.yml
 goals:
   - G4
+links_check: auto
 created: '2026-11-30T05:38:18Z'
-updated: '2026-11-30T06:03:04Z'
+updated: '2026-12-08T09:46:19Z'
 i18n:
   ru:
     name: Планирование изменения существующих записей

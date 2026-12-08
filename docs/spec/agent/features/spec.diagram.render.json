@@ -9,10 +9,8 @@
     "action": "render",
     "lifecycle": "implemented",
     "description": "The spec carries the diagrams: the human spec in every language gets the events-and-streams diagram of the product and one per stream, and the data diagram; the agent bundle gets the graph data of these modes.",
-    "calls": [
-      "catalog.diagram.build"
-    ],
     "source_file": "spec/mermaid.ts",
+    "links_check": "auto",
     "objects": [
       {
         "id": "feature",
@@ -137,10 +135,11 @@
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-51"
+      "PRODUCTCREATOR-51",
+      "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-11-30T06:03:04Z"
+    "updated": "2026-12-08T09:46:19Z"
   },
   "goals": [
     {
@@ -479,7 +478,9 @@
       ]
     }
   ],
-  "calledBy": [],
+  "calledBy": [
+    "spec.change.render"
+  ],
   "workflows": [],
   "issues": []
 }

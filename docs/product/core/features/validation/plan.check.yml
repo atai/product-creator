@@ -12,6 +12,8 @@ apis: []
 description: Applies proposed upserts and deletes to a copy of the model and reports only the errors the plan introduces.
 source_file: validation/plan.ts
 calls:
+  - catalog.entry.stamp
+  - catalog.translation.edit
   - validation.model.validate
 actors:
   - ai_agent
@@ -36,12 +38,18 @@ decisions:
     date: '2026-11-20'
 tickets:
   - PRODUCTCREATOR-29
+  - PRODUCTCREATOR-66
 code_refs:
   - component: core
     file: http/routes/validate-plan/route.ts
     role: API
+  - component: core
+    file: validation/plan.ts
+    symbol: planIssues
+    role: core
 goals:
   - G1
   - G4
+links_check: auto
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T06:03:04Z'
+updated: '2026-12-08T09:46:19Z'

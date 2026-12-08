@@ -10,6 +10,7 @@
     "lifecycle": "implemented",
     "description": "Filters, sorting, tabs and diagram settings of every screen are kept in the app profile per project and restored when the screen is opened again or the app restarts.",
     "source_file": "renderer/src/screenState.ts",
+    "links_check": "auto",
     "objects": [
       {
         "id": "screen_state",
@@ -113,10 +114,11 @@
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-50"
+      "PRODUCTCREATOR-50",
+      "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T05:41:55Z",
-    "updated": "2026-11-30T07:41:30Z"
+    "updated": "2026-12-08T09:46:19Z"
   },
   "goals": [
     {

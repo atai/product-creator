@@ -108,6 +108,7 @@ acceptance:
 tickets:
   - PRODUCTCREATOR-26
   - PRODUCTCREATOR-62
+  - PRODUCTCREATOR-66
 code_refs:
   - component: desktop
     file: main/sentry.ts
@@ -120,8 +121,10 @@ code_refs:
     role: tests
 goals:
   - G5
+links_check: auto
+calls: []
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T07:39:35Z'
+updated: '2026-12-08T09:46:19Z'
 i18n:
   ru:
     name: Отправка ошибок приложения в GlitchTip

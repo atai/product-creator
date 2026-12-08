@@ -10,7 +10,7 @@ emits: []
 consumes: []
 apis: []
 description: Edits the project and its components in the app; the YAML files are the database.
-source_file: renderer/src/pages/workspace.tsx
+source_file: project/model.ts
 objects:
   - id: project
     access: write
@@ -52,19 +52,32 @@ tickets:
   - PRODUCTCREATOR-12
   - PRODUCTCREATOR-14
   - PRODUCTCREATOR-45
+  - PRODUCTCREATOR-66
 code_refs:
   - component: core
     file: project/model.ts
     symbol: saveComponent
     role: storage
+  - component: core
+    file: project/model.ts
+    symbol: deleteComponent
+    role: storage
+  - component: desktop
+    file: renderer/src/pages/workspace.tsx
+    role: UI
+  - component: mcp
+    file: tools.ts
+    role: MCP
 screens:
   - id: S1
     title: Projects, services and libraries in the workspace
     path: /workspace
 goals:
   - G5
+links_check: auto
+calls: []
 created: '2026-11-30T05:37:23Z'
-updated: '2026-11-30T06:03:04Z'
+updated: '2026-12-08T10:09:35Z'
 i18n:
   ru:
     name: Изменение проектов, сервисов и библиотек

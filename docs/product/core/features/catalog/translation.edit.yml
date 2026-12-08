@@ -54,10 +54,13 @@ acceptance:
     verify: pnpm --filter @pc/mcp test server
 tickets:
   - PRODUCTCREATOR-37
+  - PRODUCTCREATOR-66
 goals:
   - G2
+links_check: auto
+calls: []
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T06:03:04Z'
+updated: '2026-12-08T09:46:19Z'
 i18n:
   ru:
     name: Перевод содержимого каталога

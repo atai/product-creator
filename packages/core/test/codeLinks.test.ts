@@ -341,3 +341,42 @@ describe('HTTP calls (A8)', () => {
     expect(of('nomethod')).toEqual([]);
   });
 });
+
+describe('code_owner_outside_component (A10)', () => {
+  const model = (mode: 'agent' | 'auto', refs: Feature['code_refs']): CatalogModel => {
+    const p: ProjectModel = {
+      id: 'p',
+      slug: 'p',
+      name: 'P',
+      catalogRoot: 'docs/product',
+      root,
+      components: [
+        { id: 'a-id', kind: 'service', slug: 'a', name: 'A', path: 'a', catalog: 'docs/product/a' },
+        { id: 'b-id', kind: 'service', slug: 'b', name: 'B', path: 'b', catalog: 'docs/product/b' },
+      ],
+    };
+    const data: Feature = { id: 'x.y.z', name: 'x', bounded_context: 'x', entity: 'y', action: 'z', owner: 'team', lifecycle: 'implemented', links_check: mode, code_refs: refs };
+    return { features: [{ data, component: 'a-id', file: '/c/x.yml' }], workflows: [], objects: [], context: { projects: [p] } };
+  };
+  const found = (m: CatalogModel) => validateModel(m).filter((i) => i.code === 'code_owner_outside_component');
+
+  it.each(['agent', 'auto'] as const)('a symbol in another component is reported in %s', (mode) => {
+    const issues = found(model(mode, [{ component: 'b', file: 'src/x.ts', symbol: 'run' }]));
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toMatchObject({ id: 'x.y.z', field: 'code_refs[0]', intended: 'warning' });
+    expect(issues[0].message).toContain('"a"');
+    expect(issues[0].message).toContain('"b"');
+  });
+
+  it('the same entry without the symbol, and a symbol in its own component, are not reported', () => {
+    expect(found(model('agent', [{ component: 'b', file: 'src/x.ts', role: 'UI' }]))).toEqual([]);
+    expect(found(model('agent', [{ component: 'a', file: 'src/x.ts', symbol: 'run' }]))).toEqual([]);
+    // the component may be named by its id
+    expect(found(model('agent', [{ component: 'a-id', file: 'src/x.ts', symbol: 'run' }]))).toEqual([]);
+  });
+
+  it('feature.schema.json states the rule in the description of code_refs', () => {
+    const schema = JSON.parse(fs.readFileSync(path.join(__dirname, '../schema/feature.schema.json'), 'utf-8'));
+    expect(schema.properties.code_refs.description).toContain('code_owner_outside_component');
+  });
+});

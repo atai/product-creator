@@ -12,7 +12,12 @@ apis: []
 description: 'Three built-in profiles for three situations: review (work it out together), contract (agree and sign), overview (decide whether to do it). They differ in content, order and rules, not in colours.'
 source_file: spec/document/profiles.ts
 calls:
+  - catalog.change.plan
+  - catalog.diagram.build
+  - spec.document.configure
   - spec.scope.select
+  - spec.work_package.build
+  - validation.model.validate
 objects:
   - id: document
     access: read
@@ -28,6 +33,7 @@ goals:
 tickets:
   - PRODUCTCREATOR-19
   - PRODUCTCREATOR-38
+  - PRODUCTCREATOR-66
 requirements:
   - id: R1
     text: 'review: A4 landscape, two columns, diagrams in the appendix (overview by scopes, all kinds of details), grouped by bounded context. Everything people discuss: statuses, tickets, decisions, open questions, drafts, pending changes, problems; parties in short, no signatures'
@@ -106,8 +112,9 @@ decisions:
     reason: The model has the current state and the planned changes, not the old texts of every entry; an issued document must not change with it
     date: '2026-11-30'
     status: accepted
+links_check: auto
 created: '2026-11-30T12:16:04Z'
-updated: '2026-11-30T18:17:12Z'
+updated: '2026-12-08T09:46:19Z'
 i18n:
   ru:
     name: Профили документов

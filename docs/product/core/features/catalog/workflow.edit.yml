@@ -12,6 +12,7 @@ apis: []
 description: 'Creates or changes a workflow: ordered steps (features) with compensations.'
 source_file: http/routes/save-workflow/route.ts
 calls:
+  - validation.model.validate
   - validation.save.guard
 objects:
   - id: workflow
@@ -28,6 +29,7 @@ acceptance:
 tickets:
   - PRODUCTCREATOR-7
   - PRODUCTCREATOR-33
+  - PRODUCTCREATOR-66
 code_refs:
   - component: desktop
     file: renderer/src/pages/workflows-id.tsx
@@ -39,8 +41,9 @@ screens:
     wait: form
 goals:
   - G2
+links_check: auto
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T06:03:04Z'
+updated: '2026-12-08T09:46:19Z'
 i18n:
   ru:
     name: Создание и изменение процесса

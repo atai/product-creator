@@ -65,6 +65,7 @@ export const DESIGN_CHECKS = {
   code_call_extra: { intended: 'warning', title: 'A feature in links_check: auto lists a call its code does not make' },
   code_field_missing: { intended: 'warning', title: 'The Prisma model of an object in links_check: auto has a field that fields does not list' },
   code_field_extra: { intended: 'warning', title: 'An object in links_check: auto lists a field its Prisma model does not have' },
+  code_owner_outside_component: { intended: 'warning', title: 'A feature owns a symbol that lies in another component' },
   links_check_unavailable: { intended: 'error', title: 'links_check: auto cannot work for the entry' },
   translation_unknown_language: { intended: 'warning', title: 'A translation into a language the project does not have' },
 } as const satisfies Record<string, { intended: Severity; title: string }>;
@@ -140,6 +141,16 @@ export function designIssues(model: CatalogModel, context: DesignContext): Valid
 
   // links_check: auto where it cannot work (PRODUCTCREATOR-66): found without parsing code, so a save that sets it adds an error
   for (const r of linkReasons(model, context)) add('links_check_unavailable', { kind: r.kind, id: r.id, component: r.component, file: r.file, lifecycle: r.lifecycle }, 'links_check', r.message);
+
+  // a symbol in code_refs is code the feature owns: it lies in the component of the feature (PRODUCTCREATOR-66)
+  for (const e of model.features.filter(live)) {
+    const owner = e.component ? owners.get(e.component) : undefined;
+    if (!owner) continue;
+    (e.data.code_refs ?? []).forEach((ref, i) => {
+      if (!ref.symbol || ref.component === owner.component.slug || ref.component === owner.component.id) return;
+      add('code_owner_outside_component', fEntry(e), `code_refs[${i}]`, `code_refs names the symbol ${ref.symbol} in component "${ref.component}", but the feature belongs to component "${owner.component.slug}". Move the feature to "${ref.component}", or name no symbol in this entry (a UI page, a route, a CLI command names only its file).`);
+    });
+  }
 
   // ------------------------------------------------------------------ architecture
   const closure = (componentId: string): Set<string> => {

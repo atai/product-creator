@@ -9,7 +9,11 @@
     "action": "generate",
     "lifecycle": "implemented",
     "description": "Runs the OpenAPI generate command of a component and reloads its operations.",
+    "calls": [
+      "interfaces.operation.list"
+    ],
     "source_file": "interfaces/generator.ts",
+    "links_check": "auto",
     "objects": [
       {
         "id": "component",
@@ -48,10 +52,11 @@
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-23"
+      "PRODUCTCREATOR-23",
+      "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-11-30T06:03:04Z"
+    "updated": "2026-12-08T09:46:19Z"
   },
   "goals": [
     {
