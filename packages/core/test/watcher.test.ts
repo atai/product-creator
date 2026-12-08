@@ -20,6 +20,15 @@ const card = (id: string, name = id) => {
   return `id: ${id}\nname: ${name}\nbounded_context: ${ctx}\nentity: ${entity}\naction: ${action}\nowner: team\nlifecycle: implemented\n`;
 };
 
+/**
+ * On macOS the file system events of a new watcher can start up to about a second after chokidar's 'ready' when the
+ * machine is busy: a file changed in that window gives no event at all. Wait before the first change.
+ */
+async function watching(storage: Awaited<ReturnType<typeof getStorage>>) {
+  await storage.whenWatching();
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+}
+
 async function load() {
   await resetStorage();
   configureStorage({ manifest: { ...toStorageEntities([project]), source: PROJECT_FILE } });
@@ -55,7 +64,7 @@ describe('file watcher', () => {
     expect(dup[0].message).toContain('2 files');
 
     const legacy = path.join(catalog, 'functions/orders/order.create.yml');
-    await storage.whenWatching();
+    await watching(storage);
     fs.unlinkSync(legacy);
     // the file watcher drops the removed file and re-reads the remaining one
     await vi.waitFor(() => expect(validateModel(storage.modelSnapshot()).filter((i) => i.code === 'duplicate_id')).toHaveLength(0), { timeout: 15000 });
@@ -65,7 +74,7 @@ describe('file watcher', () => {
   it('picks up files written outside the app, also in a features/ folder created later', async () => {
     write(path.join(project.components[0].catalog, 'functions/orders/order.create.yml'), card('orders.order.create'));
     const storage = await load();
-    await storage.whenWatching();
+    await watching(storage);
     write(path.join(project.components[0].catalog, 'features/orders/order.pay.yml'), card('orders.order.pay'));
     write(path.join(project.components[0].catalog, 'notes/readme.yml'), card('orders.order.noise'));
     await vi.waitFor(() => expect(storage.getFeatureById('orders.order.pay')).not.toBeNull(), { timeout: 15000 });

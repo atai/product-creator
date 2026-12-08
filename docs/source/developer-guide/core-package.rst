@@ -24,7 +24,9 @@ features, workflows, streams, business_objects, projects, apps, events, edges). 
 Every app (service) has a ``directory`` with the catalog; ``features/`` (and the legacy ``functions/``),
 ``workflows/``, ``streams/``, ``business-objects/`` are loaded and watched. chokidar 4 has no globs, so
 the watcher watches the app directories and filters catalog folders and ``*.yml`` files;
-``whenWatching()`` resolves when it is ready.
+``whenWatching()`` resolves when it is ready. On macOS the file system events can start up to about a second
+later when the machine is busy, and a file changed in that window gives no event; the watcher tests wait a
+second after ``whenWatching()``.
 
 Entry kinds, the save pipeline and the page table
 --------------------------------------------------
