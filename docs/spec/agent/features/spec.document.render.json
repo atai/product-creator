@@ -9,9 +9,6 @@
     "action": "render",
     "lifecycle": "implemented",
     "description": "The Doc page renders the human spec (ТЗ) from the model, per project language, and writes it as Markdown. Print documents, PDF and HTML are spec.document.preview and spec.document.export.",
-    "calls": [
-      "validation.model.validate"
-    ],
     "source_file": "renderer/src/pages/doc.tsx",
     "objects": [
       {
@@ -20,7 +17,7 @@
       },
       {
         "id": "project",
-        "access": "read"
+        "access": "write"
       },
       {
         "id": "feature",
@@ -146,7 +143,8 @@
       "PRODUCTCREATOR-37",
       "PRODUCTCREATOR-43",
       "PRODUCTCREATOR-46",
-      "PRODUCTCREATOR-59"
+      "PRODUCTCREATOR-59",
+      "PRODUCTCREATOR-66"
     ],
     "screens": [
       {
@@ -157,7 +155,7 @@
       }
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-11-30T18:14:43Z"
+    "updated": "2026-12-08T10:22:57Z"
   },
   "goals": [
     {
@@ -231,7 +229,7 @@
     },
     {
       "id": "project",
-      "access": "read",
+      "access": "write",
       "name": "Project",
       "fields": [
         {

@@ -51,10 +51,6 @@
       "access": "read"
     },
     {
-      "id": "spec.document.check",
-      "access": "read"
-    },
-    {
       "id": "spec.document.compose",
       "access": "read"
     },

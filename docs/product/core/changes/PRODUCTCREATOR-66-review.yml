@@ -1,0 +1,462 @@
+change: PRODUCTCREATOR-66-review
+name: Links confirmed by the agent review of five features
+lifecycle: implemented
+entries:
+  - kind: feature
+    id: spec.document.check
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: ac4d91a39334
+    data:
+      id: spec.document.check
+      name: Check that a document is ready
+      bounded_context: spec
+      entity: document
+      action: check
+      owner: atai
+      lifecycle: approved
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Says what keeps a document from being final. A document that is not ready can still be exported, but it says so itself.
+      source_file: spec/document/check.ts
+      calls: []
+      objects:
+        - id: document
+          access: read
+        - id: party
+          access: read
+        - id: document.issue
+          access: read
+        - id: validation_issue
+          access: read
+        - id: scope
+          access: read
+        - id: change
+          access: read
+      actors:
+        - product_owner
+      goals:
+        - G1
+        - G2
+      tickets:
+        - PRODUCTCREATOR-19
+        - PRODUCTCREATOR-38
+        - PRODUCTCREATOR-66
+      requirements:
+        - id: R1
+          text: 'In every profile blockers are: errors in the model the document is built from, broken settings, and a logo that is missing or cannot be read'
+          priority: must
+        - id: R2
+          text: 'In contract blockers are also: no customer or no contractor, a party without details or a signatory, no number, version or date, open questions of an included entry, an included feature without acceptance criteria, stale or conflicting approved changes, untranslated or stale texts, and labels missing in the language of the document'
+          priority: must
+        - id: R3
+          text: Draft entries and draft changes are never in contract; the check warns how many were left out
+          priority: must
+        - id: R4
+          text: 'While there are blockers, from the check or from the layout, every page, also the cover and the sheets of diagrams, shows the watermark "Draft" once in the language of the document: the whole word, in the middle of the page and scaled to its size, with text and diagrams still readable. It cannot be switched off'
+          priority: must
+        - id: R5
+          text: Every issue names its place and how to fix it; one list is shown before export and returned with its result
+          priority: must
+        - id: R6
+          text: 'For contract a blocker is also scope_incomplete: an included entry needs one that is not in the agreed model (only in a draft, or in an approved change that is not applied), the entry and the change are named. Warnings are other_change (an included entry has an approved change that is not applied) and nothing_to_build (the subject of the work is empty). In every profile a scope that selects nothing is a blocker, and a filter value without matches is a warning, in contract a blocker'
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R6
+          text: A dependency only in another approved change, an approved change that is not applied, an empty subject, an empty scope and a ticket without matches give the listed issues with their names
+          verify: pnpm --filter @pc/core test documentCheck
+        - id: A2
+          covers:
+            - R1
+            - R2
+            - R3
+          text: A table test triggers every listed blocker and warning one by one; the same valid document has none, and contract-only blockers do not appear in review and overview
+          verify: pnpm --filter @pc/core test documentCheck
+        - id: A3
+          covers:
+            - R4
+            - R5
+          text: 'A ru contract with one blocker and sheets from A4 to A1, and an en one with Letter and larger sheets, landscape and portrait: every page shows the watermark once, whole, with its middle at most 10% of the page width and height from the centre, and larger on larger sheets; the issue is in the result. A small, fully translated ru contract without blockers has neither'
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs watermark
+      decisions:
+        - id: D1
+          decision: Not ready means a watermark, not a refusal
+          reason: People need drafts to discuss; the danger is a draft that looks final. The same rule as "Not ready" in the spec
+          date: '2026-11-30'
+          status: accepted
+        - id: D2
+          decision: The watermark is not the background of @page
+          reason: In a trial print an SVG background in @page did not show at all on the pages looked at. A mark behind the text plus one on every sheet worked there; a hidden copy of the word may stay in the text of the PDF
+          date: '2026-12-01'
+          status: accepted
+      i18n:
+        ru:
+          name: Проверка готовности документа
+          description: Сообщает, что мешает считать документ готовым. Неготовый документ можно экспортировать, но это видно в нём самом.
+          requirements:
+            R1:
+              text: Во всех профилях готовность блокируют ошибки в модели, из которой собран документ, ошибки в настройках и логотип, которого нет или который не читается
+            R2:
+              text: 'В contract готовность также блокируют: нет заказчика или исполнителя, у стороны нет реквизитов или подписанта, нет номера, версии или даты, открытые вопросы включённой записи, включённая фича без критериев приёмки, устаревшие или конфликтующие утверждённые changes, непереведённые или устаревшие тексты, нет подписей интерфейса документа на его языке'
+            R3:
+              text: Черновые записи и черновые changes в contract не попадают; проверка предупреждает, сколько их пропущено
+            R4:
+              text: 'Пока есть блокирующие замечания (от проверки или вёрстки), на каждой странице, включая обложку и листы со схемами, один раз показан водяной знак «Черновик» на языке документа: слово целиком, в середине страницы и в масштабе её размера, а текст и схемы остаются читаемыми. Отключить его нельзя'
+            R5:
+              text: Каждое замечание указывает место и способ исправления; один и тот же список показан до экспорта и возвращается с его результатом
+            R6:
+              text: 'Для contract готовность также блокирует scope_incomplete: включённой записи нужна запись, которой нет в согласованной модели (она есть только в черновике или в неприменённом утверждённом change); названы и запись, и change. Предупреждения: other_change (у включённой записи есть неприменённый утверждённый change) и nothing_to_build (предмет работ пуст). В любом профиле скоуп, в который ничего не попало, блокирует готовность, а значение фильтра без совпадений даёт предупреждение, в contract — блокирует'
+          acceptance:
+            A1:
+              text: Зависимость, которая есть только в другом утверждённом change, неприменённый утверждённый change, пустой предмет работ, пустой скоуп и задача без совпадений дают указанные замечания с названиями
+            A2:
+              text: Табличный тест вызывает каждое блокирующее замечание и предупреждение по одному; у того же правильного документа их нет, а замечания только для contract не появляются в review и overview
+            A3:
+              text: 'Русский contract с одним блокирующим замечанием и листами от A4 до A1, а также английский с листами от Letter и больше, в альбомной и книжной ориентации: на каждой странице один раз виден водяной знак целиком, его середина отстоит от центра не больше чем на 10% ширины и высоты страницы, а на больших листах он крупнее; замечание есть в результате. В небольшом полностью переведённом русском contract без блокирующих замечаний нет ни водяного знака, ни замечания'
+          decisions:
+            D1:
+              decision: Неготовый документ получает водяной знак, но экспортируется
+              reason: Черновики нужны для обсуждения; опасен черновик, похожий на готовый документ. То же правило, что и «Не готово» в ТЗ
+            D2:
+              decision: Водяной знак — не фон @page
+              reason: В пробной печати SVG-фон в @page совсем не появился на просмотренных страницах. Метка под текстом и отдельная метка на каждом листе со схемами там сработали; скрытая копия слова может остаться в тексте PDF
+          _source:
+            name: e35aff9c
+            description: 3269b3db
+            requirements:
+              R1:
+                text: 4340ed41
+              R2:
+                text: 7f3ee7e7
+              R3:
+                text: 96209dac
+              R4:
+                text: ec40202d
+              R5:
+                text: 8a41c5a4
+              R6:
+                text: 3dcbc690
+            acceptance:
+              A1:
+                text: b5f1fa15
+              A2:
+                text: 6f10467e
+              A3:
+                text: 96723f3c
+            decisions:
+              D1:
+                decision: 0245a739
+                reason: 3b7a6d5a
+              D2:
+                decision: 87cba18b
+                reason: fcde664a
+  - kind: feature
+    id: spec.document.render
+    op: upsert
+    component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+    base: e4a29667c8c6
+    data:
+      id: spec.document.render
+      name: Render the spec for people
+      bounded_context: spec
+      entity: document
+      action: render
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: The Doc page renders the human spec (ТЗ) from the model, per project language, and writes it as Markdown. Print documents, PDF and HTML are spec.document.preview and spec.document.export.
+      source_file: renderer/src/pages/doc.tsx
+      calls: []
+      objects:
+        - id: stream
+          access: read
+        - id: project
+          access: write
+        - id: feature
+          access: read
+        - id: business_object
+          access: read
+        - id: workflow
+          access: read
+      actors:
+        - ai_agent
+        - client
+        - product_owner
+      requirements:
+        - id: R1
+          text: A spec with errors says so on top
+        - id: R2
+          text: Problems are shown next to the affected feature
+        - id: R3
+          text: 'Fields marked x-audience: agent are left out'
+        - id: R4
+          text: The spec is shown in every project language; untranslated text is marked with the primary language
+        - id: R5
+          text: 'The human spec has a Streams section: goal, KPIs and a stage table with events in and out, features, workflows and performers, and the problems of the stream'
+        - id: R6
+          text: Removed streams are left out; draft ones are marked
+        - id: R7
+          text: The meta line of every entry shows when it was added and changed
+          priority: must
+        - id: R8
+          text: The spec for people shows the goals next to each feature and stream, and in the product section each goal with its description and the features and streams that serve it (a feature in a stream counts)
+          priority: must
+      tickets:
+        - PRODUCTCREATOR-19
+        - PRODUCTCREATOR-35
+        - PRODUCTCREATOR-37
+        - PRODUCTCREATOR-43
+        - PRODUCTCREATOR-46
+        - PRODUCTCREATOR-59
+        - PRODUCTCREATOR-66
+      screens:
+        - id: S1
+          title: The generated spec on the Doc page
+          path: /doc
+          wait: article
+      decisions:
+        - id: D1
+          decision: One human spec per project language; one agent bundle in the primary language
+          reason: People read their language, agents need one stable source; translations are optional, so missing ones fall back to the primary text (PRODUCTCREATOR-37)
+          date: '2026-11-28'
+          status: accepted
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+            - R3
+          text: The human view says Not ready on top when the model has errors, shows problems next to the entry and leaves out agent fields
+          verify: pnpm --filter @pc/core test spec
+        - id: A2
+          covers:
+            - R4
+          text: A spec is written per project language with untranslated text marked
+          verify: pnpm --filter @pc/core test spec
+        - id: A3
+          covers:
+            - R5
+            - R6
+          text: The human spec renders a stream with its stages in en and ru
+          verify: pnpm --filter @pc/core test spec
+        - id: A4
+          covers:
+            - R7
+          text: The human spec shows Added and Changed of an entry with dates
+          verify: pnpm --filter @pc/core test spec
+        - id: A5
+          covers:
+            - R8
+          text: The human spec (en, ru) lists under G1 the feature and the stream that serve it and shows G1 on the feature
+          verify: pnpm --filter @pc/core test spec
+      code_refs:
+        - component: core
+          file: spec/human.ts
+          role: streams section
+      goals:
+        - G2
+      i18n:
+        ru:
+          name: ТЗ для людей
+          description: Страница Doc показывает ТЗ для людей, построенное по модели, на каждом языке проекта и записывает его в Markdown. Документы для печати, PDF и HTML — это spec.document.preview и spec.document.export.
+          requirements:
+            R1:
+              text: ТЗ с ошибками сообщает об этом в начале
+            R2:
+              text: Проблемы показаны рядом с фичей, к которой относятся
+            R3:
+              text: 'Поля с x-audience: agent не выводятся'
+            R4:
+              text: ТЗ показывается на каждом языке проекта; непереведённый текст помечен основным языком
+            R5:
+              text: 'В ТЗ для людей есть раздел «Потоки»: цель, KPI и таблица этапов с событиями входа и выхода, фичами, процессами и исполнителями, а также проблемы потока'
+            R6:
+              text: Удалённые потоки не выводятся; черновые помечены
+            R7:
+              text: Строка метаданных каждой записи показывает, когда её добавили и изменили
+            R8:
+              text: ТЗ для людей показывает цели у каждой фичи и потока, а в разделе о продукте — каждую цель с описанием и фичами и потоками, которые ей служат (фича в потоке учитывается)
+          screens:
+            S1:
+              title: Сгенерированное ТЗ на странице Doc
+          decisions:
+            D1:
+              decision: Отдельное ТЗ для людей на каждом языке проекта; один пакет для агентов на основном языке
+              reason: Люди читают на своём языке, агентам нужен один стабильный источник; переводы необязательны, поэтому вместо отсутствующих показывается основной текст (PRODUCTCREATOR-37)
+          _source:
+            name: d50fad81
+            description: 6c3c595b
+            requirements:
+              R1:
+                text: 71b913b9
+              R2:
+                text: bc5b0433
+              R3:
+                text: bae11980
+              R4:
+                text: bd43d03f
+              R5:
+                text: c4bfd460
+              R6:
+                text: 7dbf8a89
+              R7:
+                text: b08eb5c0
+              R8:
+                text: 442c0c0b
+            decisions:
+              D1:
+                decision: a0a2530b
+                reason: ec23f00d
+            screens:
+              S1:
+                title: d252d5bc
+            acceptance:
+              A1:
+                text: 7861e7b3
+              A2:
+                text: 1da76c74
+              A3:
+                text: 98c4d095
+              A4:
+                text: b5ec8497
+              A5:
+                text: 711e105f
+          acceptance:
+            A1:
+              text: ТЗ для людей сообщает «Не готово» в начале, если в модели есть ошибки, показывает проблемы рядом с записью и не выводит поля для агентов
+            A2:
+              text: ТЗ пишется на каждом языке проекта, непереведённый текст помечен
+            A3:
+              text: ТЗ для людей показывает поток с этапами на en и ru
+            A4:
+              text: ТЗ для людей показывает «Добавлено» и «Изменено» у записи с датами
+            A5:
+              text: ТЗ для людей (en, ru) перечисляет под G1 фичу и поток, которые ей служат, и показывает G1 у фичи
+  - kind: feature
+    id: project.workspace.open
+    op: upsert
+    component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+    base: f54df29a121b
+    data:
+      id: project.workspace.open
+      name: Open projects
+      bounded_context: project
+      entity: workspace
+      action: open
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Opens one or several project folders: from the command line, from the current folder or from the Workspace page.'
+      source_file: main/workspace.ts
+      calls:
+        - project.layout.import
+      objects:
+        - id: project
+          access: write
+      actors:
+        - developer
+        - product_owner
+      requirements:
+        - id: R1
+          text: '`product-creator` opens the current folder; folders given as arguments open together'
+        - id: R2
+          text: The Workspace page adds and removes projects
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: Folders from the command line open together, relative to where it was started
+          verify: pnpm --filter desktop test args
+        - id: A2
+          covers:
+            - R2
+          text: Projects are added and removed, and the next launch opens what was open
+          verify: pnpm --filter desktop test workspace
+      tickets:
+        - PRODUCTCREATOR-6
+        - PRODUCTCREATOR-9
+        - PRODUCTCREATOR-66
+      decisions:
+        - id: D1
+          decision: The workspace is remembered per OS user on each machine (workspace.json in the app data folder); dev and installed builds keep separate lists
+          reason: Current behaviour; projects are local folders, so a shared list would point to paths that do not exist elsewhere
+      goals:
+        - G5
+      i18n:
+        ru:
+          _source: {}
+  - kind: feature
+    id: validation.catalog.lint
+    op: upsert
+    component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+    base: 9353787870cd
+    data:
+      id: validation.catalog.lint
+      name: Lint the catalog from a terminal and CI
+      bounded_context: validation
+      entity: catalog
+      action: lint
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: '`product-creator lint` validates the catalogs of a project; exit code 1 on errors. CI runs it on this repo.'
+      source_file: main/cli.ts
+      calls:
+        - validation.code_links.compare
+        - validation.model.validate
+      actors:
+        - ci
+        - developer
+      requirements:
+        - id: R1
+          text: Exit code is 1 when there are errors
+        - id: R2
+          text: '--json prints the issues for tools'
+        - id: R3
+          text: CI fails when this repo's catalog has errors
+      acceptance:
+        - id: A1
+          covers:
+            - R3
+          text: pnpm catalog:lint is a CI step
+          verify: pnpm catalog:lint
+        - id: A2
+          covers:
+            - R1
+            - R2
+          text: lint exits with 1 on errors and --json prints the counts and issues
+          verify: pnpm --filter desktop test cli
+      tickets:
+        - PRODUCTCREATOR-29
+        - PRODUCTCREATOR-33
+        - PRODUCTCREATOR-66
+      goals:
+        - G1
+      i18n:
+        ru:
+          _source: {}
+description: 'The check_links review of the five features left in agent for review (confirmed against the code by the planner): spec.document.check does not call spec.document.compose or validation.model.validate and does not read document.block; spec.document.render does not call validation.model.validate and writes the project (a saved scope); project.workspace.open writes the project (migration, import); validation.catalog.lint calls validation.code_links.compare. All five stay in agent: their links go through code they do not own or through HTTP.'
+tickets:
+  - PRODUCTCREATOR-66
+created: '2026-12-08T10:18:16Z'
+updated: '2026-12-08T10:22:57Z'
+i18n:
+  ru:
+    name: Связи, подтверждённые проверкой агентом пяти фич
+    description: 'Проверка check_links пяти фич, оставленных в agent для проверки (подтверждена планировщиком по коду): spec.document.check не вызывает spec.document.compose и validation.model.validate и не читает document.block; spec.document.render не вызывает validation.model.validate и пишет проект (сохранённый скоуп); project.workspace.open пишет проект (миграция, импорт); validation.catalog.lint вызывает validation.code_links.compare. Все пять остаются в agent: их связи идут через код, которым они не владеют, или через HTTP.'
+    _source:
+      name: b2b47dd5
+      description: 0cfdf28f

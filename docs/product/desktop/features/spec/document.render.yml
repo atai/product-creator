@@ -11,13 +11,12 @@ consumes: []
 apis: []
 description: The Doc page renders the human spec (ТЗ) from the model, per project language, and writes it as Markdown. Print documents, PDF and HTML are spec.document.preview and spec.document.export.
 source_file: renderer/src/pages/doc.tsx
-calls:
-  - validation.model.validate
+calls: []
 objects:
   - id: stream
     access: read
   - id: project
-    access: read
+    access: write
   - id: feature
     access: read
   - id: business_object
@@ -54,6 +53,7 @@ tickets:
   - PRODUCTCREATOR-43
   - PRODUCTCREATOR-46
   - PRODUCTCREATOR-59
+  - PRODUCTCREATOR-66
 screens:
   - id: S1
     title: The generated spec on the Doc page
@@ -101,7 +101,7 @@ code_refs:
 goals:
   - G2
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T18:14:43Z'
+updated: '2026-12-08T10:22:57Z'
 i18n:
   ru:
     name: ТЗ для людей

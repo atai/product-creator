@@ -10,6 +10,7 @@
     "lifecycle": "implemented",
     "description": "`product-creator lint` validates the catalogs of a project; exit code 1 on errors. CI runs it on this repo.",
     "calls": [
+      "validation.code_links.compare",
       "validation.model.validate"
     ],
     "source_file": "main/cli.ts",
@@ -55,10 +56,11 @@
     ],
     "tickets": [
       "PRODUCTCREATOR-29",
-      "PRODUCTCREATOR-33"
+      "PRODUCTCREATOR-33",
+      "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-11-30T06:03:04Z"
+    "updated": "2026-12-08T10:22:57Z"
   },
   "goals": [
     {

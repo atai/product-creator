@@ -431,6 +431,7 @@
   "calledBy": [
     "catalog.problems.show",
     "mcp.links.review",
+    "validation.catalog.lint",
     "validation.model.validate"
   ],
   "workflows": [],

@@ -785,7 +785,6 @@
     }
   ],
   "calledBy": [
-    "spec.document.check",
     "spec.document.export",
     "spec.document.preview"
   ],

@@ -379,8 +379,6 @@
     "mcp.plan.check",
     "mcp.server.serve",
     "spec.change.render",
-    "spec.document.check",
-    "spec.document.render",
     "spec.output.check",
     "spec.profile.resolve",
     "spec.scope.select",

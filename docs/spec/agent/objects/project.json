@@ -118,7 +118,7 @@
     },
     {
       "id": "project.workspace.open",
-      "access": "read"
+      "access": "write"
     },
     {
       "id": "spec.bundle.generate",
@@ -142,7 +142,7 @@
     },
     {
       "id": "spec.document.render",
-      "access": "read"
+      "access": "write"
     },
     {
       "id": "spec.output.check",

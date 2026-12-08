@@ -12,6 +12,7 @@ apis: []
 description: '`product-creator lint` validates the catalogs of a project; exit code 1 on errors. CI runs it on this repo.'
 source_file: main/cli.ts
 calls:
+  - validation.code_links.compare
   - validation.model.validate
 actors:
   - ci
@@ -38,7 +39,11 @@ acceptance:
 tickets:
   - PRODUCTCREATOR-29
   - PRODUCTCREATOR-33
+  - PRODUCTCREATOR-66
 goals:
   - G1
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T06:03:04Z'
+updated: '2026-12-08T10:22:57Z'
+i18n:
+  ru:
+    _source: {}

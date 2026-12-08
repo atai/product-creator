@@ -1243,7 +1243,7 @@ When a repository is opened for the first time, services and libraries are found
 
 #### Open projects [EN] (`project.workspace.open`)
 
-*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-6](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-6), [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 10:22 UTC · Задачи: [PRODUCTCREATOR-6](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-6), [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Opens one or several project folders: from the command line, from the current folder or from the Workspace page. [EN]
 
@@ -1265,7 +1265,7 @@ Opens one or several project folders: from the command line, from the current fo
 
 - **D1** The workspace is remembered per OS user on each machine (workspace.json in the app data folder); dev and installed builds keep separate lists [EN] — Current behaviour; projects are local folders, so a shared list would point to paths that do not exist elsewhere [EN]
 
-**Бизнес-объекты:** `project` (чтение)
+**Бизнес-объекты:** `project` (запись)
 
 ### spec
 
@@ -1411,7 +1411,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 #### Проверка готовности документа (`spec.document.check`)
 
-*согласовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-01 15:54 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+*согласовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-08 10:22 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Сообщает, что мешает считать документ готовым. Неготовый документ можно экспортировать, но это видно в нём самом.
 
@@ -1439,7 +1439,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 - **D1** Неготовый документ получает водяной знак, но экспортируется — Черновики нужны для обсуждения; опасен черновик, похожий на готовый документ. То же правило, что и «Не готово» в ТЗ (2026-11-30)
 - **D2** Водяной знак — не фон @page — В пробной печати SVG-фон в @page совсем не появился на просмотренных страницах. Метка под текстом и отдельная метка на каждом листе со схемами там сработали; скрытая копия слова может остаться в тексте PDF (2026-12-01)
 
-**Бизнес-объекты:** `document` (чтение), `party` (чтение), `document.block` (чтение), `document.issue` (чтение), `validation_issue` (чтение), `scope` (чтение), `change` (чтение)
+**Бизнес-объекты:** `document` (чтение), `party` (чтение), `document.issue` (чтение), `validation_issue` (чтение), `scope` (чтение), `change` (чтение)
 
 #### Сборка документа из блоков (`spec.document.compose`)
 
@@ -1631,7 +1631,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 #### ТЗ для людей (`spec.document.render`)
 
-*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-11-30 18:14 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 10:22 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Страница Doc показывает ТЗ для людей, построенное по модели, на каждом языке проекта и записывает его в Markdown. Документы для печати, PDF и HTML — это spec.document.preview и spec.document.export.
 
@@ -1668,7 +1668,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 *S1 — Сгенерированное ТЗ на странице Doc*
 
-**Бизнес-объекты:** `stream` (чтение), `project` (чтение), `feature` (чтение), `business_object` (чтение), `workflow` (чтение)
+**Бизнес-объекты:** `stream` (чтение), `project` (запись), `feature` (чтение), `business_object` (чтение), `workflow` (чтение)
 
 #### Проверка актуальности записанного ТЗ (`spec.output.check`)
 
@@ -1912,7 +1912,7 @@ Schema sync creates and updates business objects from a Prisma schema. [EN]
 
 #### Lint the catalog from a terminal and CI [EN] (`validation.catalog.lint`)
 
-*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 10:22 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 `product-creator lint` validates the catalogs of a project; exit code 1 on errors. CI runs it on this repo. [EN]
 
@@ -2231,7 +2231,6 @@ flowchart TB
   n35 -.-> n25
   n36 -.-> n7
   n37 -.-> n14
-  n37 -.-> n15
   n37 -.-> n16
   n37 -.-> n18
   n37 -.-> n19
@@ -2461,7 +2460,7 @@ A service or library of a project; <catalog>/service.pc.yml or library.pc.yml [E
 | keep | `json?` | Не разрывать, не отрывать от следующего блока |
 | content | `json` | Данные блока, зависят от типа |
 
-**Используется в:** Деление схем на обзор и подробные (чтение), Проверка готовности документа (чтение), Сборка документа из блоков (чтение), Экспорт документа в PDF и HTML (чтение), Вёрстка документа для печати (чтение), Просмотр документа (чтение)
+**Используется в:** Деление схем на обзор и подробные (чтение), Сборка документа из блоков (чтение), Экспорт документа в PDF и HTML (чтение), Вёрстка документа для печати (чтение), Просмотр документа (чтение)
 
 ### Настройки печати схем (`document.diagrams`)
 
@@ -2775,7 +2774,7 @@ A repository opened in Product Creator; product-creator.yml at its root [EN]
 | i18n | `translation[]` — Перевод |  |
 | limits | `project.limits?` — Лимиты размера | Лимиты размера рабочих пакетов и их частей |
 
-**Используется в:** Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), События и потоки (чтение), Create and edit a stream [EN] (чтение), Перевод содержимого каталога (запись), Изменение проектов, сервисов и библиотек (запись), Изменение контекста продукта (запись), Import services and libraries on first open [EN] (запись), Open projects [EN] (чтение), Generate the agent spec bundle [EN] (чтение), Схемы в ТЗ (чтение), Деление схем на обзор и подробные (чтение), Сборка документа из блоков (чтение), Настройка документов, сторон и брендов (чтение), ТЗ для людей (чтение), Проверка актуальности записанного ТЗ (чтение), Выбор скоупа ТЗ (запись), Проверка размеров и решение go или no-go (запись), Сверка связей с кодом (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение)
+**Используется в:** Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), События и потоки (чтение), Create and edit a stream [EN] (чтение), Перевод содержимого каталога (запись), Изменение проектов, сервисов и библиотек (запись), Изменение контекста продукта (запись), Import services and libraries on first open [EN] (запись), Open projects [EN] (запись), Generate the agent spec bundle [EN] (чтение), Схемы в ТЗ (чтение), Деление схем на обзор и подробные (чтение), Сборка документа из блоков (чтение), Настройка документов, сторон и брендов (чтение), ТЗ для людей (запись), Проверка актуальности записанного ТЗ (чтение), Выбор скоупа ТЗ (запись), Проверка размеров и решение go или no-go (запись), Сверка связей с кодом (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение)
 
 ### Actor [EN] (`project.actor`)
 

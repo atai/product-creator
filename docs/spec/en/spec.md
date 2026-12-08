@@ -1241,7 +1241,7 @@ When a repository is opened for the first time, services and libraries are found
 
 #### Open projects (`project.workspace.open`)
 
-*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-6](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-6), [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-12-08 10:22 UTC · Tickets: [PRODUCTCREATOR-6](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-6), [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Opens one or several project folders: from the command line, from the current folder or from the Workspace page.
 
@@ -1263,7 +1263,7 @@ Opens one or several project folders: from the command line, from the current fo
 
 - **D1** The workspace is remembered per OS user on each machine (workspace.json in the app data folder); dev and installed builds keep separate lists — Current behaviour; projects are local folders, so a shared list would point to paths that do not exist elsewhere
 
-**Business objects:** `project` (read)
+**Business objects:** `project` (write)
 
 ### spec
 
@@ -1409,7 +1409,7 @@ Instead of one diagram of everything, a document gets an overview of the product
 
 #### Check that a document is ready (`spec.document.check`)
 
-*approved* · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-12-01 15:54 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+*approved* · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-12-08 10:22 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Says what keeps a document from being final. A document that is not ready can still be exported, but it says so itself.
 
@@ -1437,7 +1437,7 @@ Says what keeps a document from being final. A document that is not ready can st
 - **D1** Not ready means a watermark, not a refusal — People need drafts to discuss; the danger is a draft that looks final. The same rule as "Not ready" in the spec (2026-11-30)
 - **D2** The watermark is not the background of @page — In a trial print an SVG background in @page did not show at all on the pages looked at. A mark behind the text plus one on every sheet worked there; a hidden copy of the word may stay in the text of the PDF (2026-12-01)
 
-**Business objects:** `document` (read), `party` (read), `document.block` (read), `document.issue` (read), `validation_issue` (read), `scope` (read), `change` (read)
+**Business objects:** `document` (read), `party` (read), `document.issue` (read), `validation_issue` (read), `scope` (read), `change` (read)
 
 #### Compose a document from blocks (`spec.document.compose`)
 
@@ -1629,7 +1629,7 @@ On the Doc page a person picks a document and sees it as it will be printed, wit
 
 #### Render the spec for people (`spec.document.render`)
 
-*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-11-30 18:14 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-12-08 10:22 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-37](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-37), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 The Doc page renders the human spec (ТЗ) from the model, per project language, and writes it as Markdown. Print documents, PDF and HTML are spec.document.preview and spec.document.export.
 
@@ -1666,7 +1666,7 @@ The Doc page renders the human spec (ТЗ) from the model, per project language,
 
 *S1 — The generated spec on the Doc page*
 
-**Business objects:** `stream` (read), `project` (read), `feature` (read), `business_object` (read), `workflow` (read)
+**Business objects:** `stream` (read), `project` (write), `feature` (read), `business_object` (read), `workflow` (read)
 
 #### Check that the committed spec is up to date (`spec.output.check`)
 
@@ -1910,7 +1910,7 @@ Schema sync creates and updates business objects from a Prisma schema.
 
 #### Lint the catalog from a terminal and CI (`validation.catalog.lint`)
 
-*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-12-08 10:22 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 `product-creator lint` validates the catalogs of a project; exit code 1 on errors. CI runs it on this repo.
 
@@ -2229,7 +2229,6 @@ flowchart TB
   n35 -.-> n25
   n36 -.-> n7
   n37 -.-> n14
-  n37 -.-> n15
   n37 -.-> n16
   n37 -.-> n18
   n37 -.-> n19
@@ -2459,7 +2458,7 @@ One universal block of a document: what it says and how it may be placed, withou
 | keep | `json?` | Keep whole, keep with the next block |
 | content | `json` | Data of the block, by type |
 
-**Used by:** Split diagrams into an overview and details (read), Check that a document is ready (read), Compose a document from blocks (read), Export a document to PDF and HTML (read), Lay out a document for print (read), Preview a document (read)
+**Used by:** Split diagrams into an overview and details (read), Compose a document from blocks (read), Export a document to PDF and HTML (read), Lay out a document for print (read), Preview a document (read)
 
 ### Diagram print settings (`document.diagrams`)
 
@@ -2773,7 +2772,7 @@ A repository opened in Product Creator; product-creator.yml at its root
 | i18n | `translation[]` — Translation |  |
 | limits | `project.limits?` — Size limits | Size limits of work packages and their parts |
 
-**Used by:** Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Create and edit a stream (read), Translate the catalog content (write), Edit projects, services and libraries (write), Edit the product context (write), Import services and libraries on first open (write), Open projects (read), Generate the agent spec bundle (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Set up documents, parties and brands (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (write), Check sizes and decide go or no-go (write), Compare links with the code (read), Find unlinked features and unread objects (read)
+**Used by:** Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Create and edit a stream (read), Translate the catalog content (write), Edit projects, services and libraries (write), Edit the product context (write), Import services and libraries on first open (write), Open projects (write), Generate the agent spec bundle (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Set up documents, parties and brands (read), Render the spec for people (write), Check that the committed spec is up to date (read), Select the scope of a spec (write), Check sizes and decide go or no-go (write), Compare links with the code (read), Find unlinked features and unread objects (read)
 
 ### Actor (`project.actor`)
 

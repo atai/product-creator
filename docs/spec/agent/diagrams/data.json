@@ -445,12 +445,6 @@
     },
     {
       "source": "object:document.block",
-      "target": "feature:spec.document.check",
-      "kind": "read",
-      "label": ""
-    },
-    {
-      "source": "object:document.block",
       "target": "feature:spec.document.compose",
       "kind": "read",
       "label": ""
