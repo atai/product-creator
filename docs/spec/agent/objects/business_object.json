@@ -118,6 +118,10 @@
       "access": "read"
     },
     {
+      "id": "mcp.links.review",
+      "access": "read"
+    },
+    {
       "id": "spec.bundle.generate",
       "access": "read"
     },

@@ -663,6 +663,49 @@ describe('tools (read-write token)', () => {
     await client.close();
   });
 
+  it('check_links: the message of a feature and of an object; unknown id and kind are errors; auto and agent (PRODUCTCREATOR-66, mcp.links.review A1, A2)', async () => {
+    const { client } = await connect(bearer());
+    const call = async (name: string, args: Record<string, unknown>) => client.callTool({ name, arguments: { project: project.slug, ...args } });
+    write('svc/src/review.ts', 'export function reviewOrder(id: string) { return id; }\n');
+    write('svc/src/shared.ts', 'export function shared() { return 1; }\n');
+    const base = { bounded_context: 'rev', owner: 'team-a', lifecycle: 'draft' };
+    const target = { ...base, id: 'rev.target.run', name: 'Run target', entity: 'target', action: 'run' };
+    const own = { ...base, id: 'rev.own.run', name: 'Run own', entity: 'own', action: 'run', source_file: 'src/review.ts', calls: ['rev.target.run'], objects: [{ id: 'rev-box', access: 'write' }], code_refs: [{ component: 'svc', file: 'src/review.ts', symbol: 'reviewOrder', role: 'API' }] };
+    const none = { ...base, id: 'rev.none.run', name: 'Run none', entity: 'none', action: 'run' };
+    const autoOnes = { ...base, id: 'rev.auto.run', name: 'Run auto', entity: 'auto', action: 'run', source_file: 'src/review.ts', links_check: 'auto' };
+    const box = { id: 'rev-box', name: 'Review box', owner: 'team-a', lifecycle: 'draft', fields: [{ name: 'code', type: 'string' }], tables: [{ name: 'boxes' }], computedBy: ['rev.own.run'] };
+    const planned = await call('apply_plan', { changes: [target, own, none].map((data) => ({ kind: 'feature', data, component: 'svc' })).concat([{ kind: 'business_object', data: box, component: 'svc' }] as never) });
+    expect(planned.isError, text(planned)).toBeFalsy();
+    const msg = async (args: Record<string, string>) => ((await client.getPrompt({ name: 'check_links', arguments: { project: project.slug, ...args } })).messages);
+    expect((await client.listPrompts()).prompts.map((p) => p.name)).toContain('check_links');
+
+    // A1: one message with every link value, the code paths, the questions and the answer form
+    const feature = await msg({ id: 'rev.own.run' });
+    expect(feature).toHaveLength(1);
+    const f = (feature[0].content as { text: string }).text;
+    for (const part of ['rev.target.run', 'rev-box (write)', 'src/review.ts', 'reviewOrder', 'svc/src/review.ts', '## The questions', '## The answer form', 'confirmed | missing | extra | unknown', 'calls rev.target.run:']) expect(f, part).toContain(part);
+    const object = (await msg({ id: 'rev-box', kind: 'business_object' }))[0].content as { text: string };
+    for (const part of ['code: string', 'boxes', 'rev.own.run', 'fields code:', 'tables boxes:', 'computedBy rev.own.run:', '## The answer form']) expect(object.text, part).toContain(part);
+    await expect(client.getPrompt({ name: 'check_links', arguments: { id: 'nope.none.none' } })).rejects.toThrow(/not found/);
+    await expect(client.getPrompt({ name: 'check_links', arguments: { id: 'rev.own.run', kind: 'workflow' } })).rejects.toThrow(/Unknown kind/);
+    expect(audit.recent().some((e) => e.action === 'prompt:check_links' && e.outcome === 'error')).toBe(true);
+
+    // A2: auto, agent with a source_file of its own, agent without symbols
+    const created = await call('apply_plan', { changes: [{ kind: 'feature', data: autoOnes, component: 'svc' }] });
+    expect(created.isError, text(created)).toBeFalsy();
+    const auto = (await msg({ id: 'rev.auto.run' }))[0].content as { text: string };
+    expect(auto.text).toMatch(/calls are compared with the code by the application/);
+    expect(auto.text).toMatch(/calls: not asked/);
+    expect(auto.text).not.toMatch(/calls rev\.|calls \(missing\)/);
+    expect(auto.text).not.toContain('auto can be set');
+    const withSource = (await msg({ id: 'rev.own.run' }))[0].content as { text: string };
+    expect(withSource.text).toContain('auto can be set');
+    const without = (await msg({ id: 'rev.none.run' }))[0].content as { text: string };
+    expect(without.text).not.toContain('auto can be set');
+    expect(without.text).toContain('auto cannot work');
+    await client.close();
+  });
+
 });
 
 describe('size limits and the gate (PRODUCTCREATOR-19-gate, spec.size.check)', () => {

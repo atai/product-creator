@@ -1,0 +1,125 @@
+change: PRODUCTCREATOR-66-agent-api
+name: Link review reads through the HTTP API; the MCP package cannot import the storage
+lifecycle: implemented
+entries:
+  - kind: feature
+    id: mcp.links.review
+    op: upsert
+    component: 5b6d1c0e-8d0f-4a52-9e0b-7d3c1b8f2a64
+    base: c61ee8aac1c3
+    data:
+      id: mcp.links.review
+      name: Review the links of an entry by an agent
+      bounded_context: mcp
+      entity: links
+      action: review
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis:
+        - method: GET
+          path: /api/links/review
+      description: The MCP prompt check_links gives a review agent the links of a feature or business object, the paths of its code, one precise question per link kind and a fixed answer form.
+      source_file: linkReview.ts
+      calls:
+        - validation.code_links.compare
+      objects:
+        - id: feature
+          access: read
+        - id: business_object
+          access: read
+      actors:
+        - ai_agent
+      goals:
+        - G3
+        - G1
+      requirements:
+        - id: R1
+          priority: must
+          text: 'The MCP prompt check_links (id; kind feature or business_object, feature by default) returns one message for a review agent: the links of the entry (a feature: calls, objects, source_file, code_refs; an object: fields, tables, computedBy) with the paths of its code, one fixed question per link kind, and the answer form: one line per link value with confirmed, missing, extra or unknown and the file and line that prove it, plus what the code does that no link names. The review changes nothing in the catalog. An unknown id is an error'
+        - id: R2
+          priority: must
+          text: For an entry in auto check_links says that the comparison with the code covers its calls (a feature) or its fields (an object) and asks only about the other links; for an entry in agent where auto can work (no reason of links_check_unavailable) it says that auto can be set
+        - id: R3
+          priority: must
+          text: check_links reads the entry, its code paths and the reasons of links_check_unavailable only through the HTTP API of the app (GET /api/links/review?kind=&id=, read only), like the other MCP tools. The MCP package imports no module of the core that reads or writes the catalog storage (storage, catalog/save, catalog/migrate, change/write, repository, sync); pnpm lint fails on such an import
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: prompts/list has check_links; prompts/get for a feature and for an object returns one message with every link value of the entry, the code paths, the questions and the answer form; an unknown id and an unknown kind are errors
+          verify: pnpm --filter @pc/mcp test server
+        - id: A2
+          covers:
+            - R2
+          text: 'A feature in auto: the message says calls are compared with the code and has no question about calls; a feature in agent with its own source_file: the message says auto can be set; a feature in agent without symbols: it does not'
+          verify: pnpm --filter @pc/mcp test server
+        - id: A3
+          covers:
+            - R3
+          text: GET /api/links/review returns the links, the code paths and the reasons of a feature and of an object, 404 for an unknown id and 400 for an unknown kind; it writes nothing; check_links gives the same messages as before through it
+          verify: pnpm --filter @pc/core test links && pnpm --filter @pc/mcp test server
+        - id: A4
+          covers:
+            - R3
+          text: pnpm lint passes; the script copies a file of packages/mcp/src with an import of @pc/core/storage (and of @pc/core/catalog/save) into a temporary file of the package, runs eslint on it, expects the error no-restricted-imports for each, and removes the file
+          verify: pnpm lint && node scripts/check-mcp-imports.mjs
+      tickets:
+        - PRODUCTCREATOR-66
+      i18n:
+        ru:
+          name: Проверка связей записи агентом
+          description: MCP-промпт check_links даёт агенту-ревьюеру связи фичи или бизнес-объекта, пути к её коду, по одному точному вопросу на каждый вид связи и фиксированную форму ответа.
+          requirements:
+            R1:
+              text: 'MCP-промпт check_links (id; kind feature или business_object, по умолчанию feature) возвращает одно сообщение для агента-ревьюера: связи записи (у фичи — calls, objects, source_file, code_refs; у объекта — fields, tables, computedBy) с путями к её коду, по одному точному вопросу на каждый вид связи и форму ответа: по строке на каждое значение связи — confirmed, missing, extra или unknown с файлом и строкой, которые это доказывают, плюс то, что код делает, а ни одна связь не называет. Проверка ничего не меняет в каталоге. Неизвестный id — ошибка'
+            R2:
+              text: Для записи в auto check_links говорит, что сверка с кодом покрывает её calls (фича) или fields (объект), и спрашивает только об остальных связях; для записи в agent, где auto возможен (нет причины links_check_unavailable), говорит, что можно поставить auto
+            R3:
+              text: check_links читает запись, пути к её коду и причины links_check_unavailable только через HTTP API приложения (GET /api/links/review?kind=&id=, только чтение), как остальные инструменты MCP. Пакет MCP не импортирует ни один модуль ядра, который читает или пишет хранилище каталога (storage, catalog/save, catalog/migrate, change/write, repository, sync); pnpm lint падает на таком импорте
+          acceptance:
+            A1:
+              text: prompts/list содержит check_links; prompts/get для фичи и для объекта возвращает одно сообщение со всеми значениями связей записи, путями к коду, вопросами и формой ответа; неизвестный id и неизвестный kind — ошибки
+            A2:
+              text: 'Фича в auto: сообщение говорит, что calls сверяются с кодом, и вопроса о calls в нём нет; фича в agent со своим source_file: сообщение говорит, что можно поставить auto; фича в agent без символов — не говорит'
+            A3:
+              text: GET /api/links/review возвращает связи, пути к коду и причины для фичи и для объекта, 404 для неизвестного id и 400 для неизвестного kind; ничего не пишет; check_links через него даёт те же сообщения, что и раньше
+            A4:
+              text: pnpm lint проходит; скрипт кладёт во временный файл пакета packages/mcp/src импорт @pc/core/storage (и @pc/core/catalog/save), запускает на нём eslint, ожидает ошибку no-restricted-imports для каждого и удаляет файл
+          _source:
+            name: 6b615c13
+            description: '18165815'
+            requirements:
+              R1:
+                text: 770d1b35
+              R2:
+                text: 98a2b2fc
+              R3:
+                text: 3ec89fa9
+            acceptance:
+              A1:
+                text: d8bdb5b2
+              A2:
+                text: 773355cd
+              A3:
+                text: e8503b9c
+              A4:
+                text: c87935dd
+      code_refs:
+        - component: core
+          file: http/routes/links/route.ts
+          role: API
+description: check_links gets its data from a read-only route of the app instead of the catalog storage, and a lint rule forbids the MCP package to import the modules of the core that read or write the catalog storage.
+tickets:
+  - PRODUCTCREATOR-66
+created: '2026-12-08T08:38:18Z'
+updated: '2026-12-08T09:22:48Z'
+i18n:
+  ru:
+    name: Проверка связей читает через HTTP API; пакет MCP не может импортировать хранилище
+    description: check_links получает данные из маршрута приложения только для чтения, а не из хранилища каталога, а правило lint запрещает пакету MCP импортировать модули ядра, которые читают или пишут хранилище каталога.
+    _source:
+      name: '96932472'
+      description: ff511fef

@@ -1,0 +1,11 @@
+id: rev-box
+name: Box
+owner: t
+lifecycle: draft
+fields:
+  - name: code
+    type: string
+tables:
+  - name: boxes
+created: '2026-12-08T09:20:29Z'
+updated: '2026-12-08T09:20:29Z'

@@ -171,6 +171,8 @@ HTTP handlers
        before (a rename alone would get around the permission)
    * - ``GET /api/impact?kind=&id=`` / ``GET /api/duplicates?kind=&name=&id=``
      - impact of a change / similar entries
+   * - ``GET /api/links/review?kind=&id=&project=``
+     - the links, code paths, questions and reasons of a feature or business object for the MCP prompt ``check_links`` (read only; 404 unknown id, 400 unknown kind)
    * - ``GET|POST /api/projects``, ``/api/projects/[id]``, ``GET|POST /api/apps``, ``/api/apps/[id]``
      - projects/apps (config mode only for writes)
    * - ``POST /api/apps/[id]/sync-code/{start,actions,execute}``, ``GET …/status/[syncId]``

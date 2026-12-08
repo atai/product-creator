@@ -141,6 +141,7 @@
       "features": [
         "catalog.problems.show",
         "catalog.unlinked.show",
+        "mcp.links.review",
         "mcp.plan.check",
         "spec.document.check",
         "spec.output.check",
@@ -203,6 +204,7 @@
         "catalog.feature.edit",
         "interfaces.openapi.generate",
         "interfaces.operation.list",
+        "mcp.links.review",
         "sync.code.link",
         "sync.schema.import",
         "validation.change.impact",
@@ -293,7 +295,7 @@
     "errors": 0,
     "warnings": 0,
     "infos": 0,
-    "features": 66,
+    "features": 67,
     "objects": 44,
     "workflows": 3,
     "streams": 2,
@@ -607,6 +609,16 @@
     },
     {
       "kind": "feature",
+      "id": "mcp.links.review",
+      "name": "Review the links of an entry by an agent",
+      "lifecycle": "implemented",
+      "component": "mcp",
+      "file": "features/mcp.links.review.json",
+      "bytes": 5769,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
       "id": "mcp.plan.check",
       "name": "Check plans through MCP",
       "lifecycle": "implemented",
@@ -642,7 +654,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.skill.serve.json",
-      "bytes": 11082,
+      "bytes": 12021,
       "issues": 0
     },
     {
@@ -912,7 +924,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.code_links.compare.json",
-      "bytes": 8544,
+      "bytes": 8562,
       "issues": 0
     },
     {
@@ -1002,7 +1014,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/business_object.json",
-      "bytes": 2387,
+      "bytes": 2429,
       "issues": 0
     },
     {
@@ -1132,7 +1144,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/feature.json",
-      "bytes": 3147,
+      "bytes": 3189,
       "issues": 0
     },
     {

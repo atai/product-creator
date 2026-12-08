@@ -16,6 +16,23 @@ export default tseslint.config(
     },
   },
   {
+    // The MCP package reads the catalog only through the HTTP API of the app (PRODUCTCREATOR-66, mcp.links.review R3)
+    files: ['packages/mcp/src/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@pc/core/storage', '@pc/core/storage/*', '@pc/core/catalog/save', '@pc/core/catalog/migrate', '@pc/core/change/write', '@pc/core/repository', '@pc/core/repository/*', '@pc/core/sync', '@pc/core/sync/*', '**/core/src/storage', '**/core/src/catalog/save', '**/core/src/catalog/migrate', '**/core/src/change/write', '**/core/src/repository/**', '**/core/src/sync/**'],
+              message: 'The MCP package reads and writes the catalog only through the HTTP API of the app (host.api).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['apps/desktop/src/renderer/**/*.{ts,tsx}'],
     languageOptions: { globals: { ...globals.browser } },
     plugins: { 'react-hooks': reactHooks },

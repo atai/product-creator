@@ -1,0 +1,265 @@
+{
+  "kind": "feature",
+  "component": "mcp",
+  "feature": {
+    "id": "mcp.links.review",
+    "name": "Review the links of an entry by an agent",
+    "bounded_context": "mcp",
+    "entity": "links",
+    "action": "review",
+    "lifecycle": "implemented",
+    "apis": [
+      {
+        "method": "GET",
+        "path": "/api/links/review"
+      }
+    ],
+    "description": "The MCP prompt check_links gives a review agent the links of a feature or business object, the paths of its code, one precise question per link kind and a fixed answer form.",
+    "calls": [
+      "validation.code_links.compare"
+    ],
+    "source_file": "linkReview.ts",
+    "objects": [
+      {
+        "id": "feature",
+        "access": "read"
+      },
+      {
+        "id": "business_object",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "ai_agent"
+    ],
+    "goals": [
+      "G3",
+      "G1"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "The MCP prompt check_links (id; kind feature or business_object, feature by default) returns one message for a review agent: the links of the entry (a feature: calls, objects, source_file, code_refs; an object: fields, tables, computedBy) with the paths of its code, one fixed question per link kind, and the answer form: one line per link value with confirmed, missing, extra or unknown and the file and line that prove it, plus what the code does that no link names. The review changes nothing in the catalog. An unknown id is an error",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "For an entry in auto check_links says that the comparison with the code covers its calls (a feature) or its fields (an object) and asks only about the other links; for an entry in agent where auto can work (no reason of links_check_unavailable) it says that auto can be set",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "check_links reads the entry, its code paths and the reasons of links_check_unavailable only through the HTTP API of the app (GET /api/links/review?kind=&id=, read only), like the other MCP tools. The MCP package imports no module of the core that reads or writes the catalog storage (storage, catalog/save, catalog/migrate, change/write, repository, sync); pnpm lint fails on such an import",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1"
+        ],
+        "text": "prompts/list has check_links; prompts/get for a feature and for an object returns one message with every link value of the entry, the code paths, the questions and the answer form; an unknown id and an unknown kind are errors",
+        "verify": "pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R2"
+        ],
+        "text": "A feature in auto: the message says calls are compared with the code and has no question about calls; a feature in agent with its own source_file: the message says auto can be set; a feature in agent without symbols: it does not",
+        "verify": "pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R3"
+        ],
+        "text": "GET /api/links/review returns the links, the code paths and the reasons of a feature and of an object, 404 for an unknown id and 400 for an unknown kind; it writes nothing; check_links gives the same messages as before through it",
+        "verify": "pnpm --filter @pc/core test links && pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R3"
+        ],
+        "text": "pnpm lint passes; the script copies a file of packages/mcp/src with an import of @pc/core/storage (and of @pc/core/catalog/save) into a temporary file of the package, runs eslint on it, expects the error no-restricted-imports for each, and removes the file",
+        "verify": "pnpm lint && node scripts/check-mcp-imports.mjs"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "core",
+        "file": "http/routes/links/route.ts",
+        "role": "API"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-66"
+    ],
+    "created": "2026-12-08T08:12:13Z",
+    "updated": "2026-12-08T09:22:48Z"
+  },
+  "goals": [
+    {
+      "id": "G3",
+      "name": "Traceable features"
+    },
+    {
+      "id": "G1",
+      "name": "Errors visible early"
+    }
+  ],
+  "objects": [
+    {
+      "id": "feature",
+      "access": "read",
+      "name": "Feature",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "<bounded_context>.<entity>.<action>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "calls",
+          "type": "feature[]"
+        },
+        {
+          "name": "objects",
+          "type": "feature.object_ref[]",
+          "description": "With access read | write"
+        },
+        {
+          "name": "source_file",
+          "type": "string?"
+        },
+        {
+          "name": "actors",
+          "type": "string[]"
+        },
+        {
+          "name": "requirements",
+          "type": "feature.requirement[]"
+        },
+        {
+          "name": "acceptance",
+          "type": "feature.acceptance[]"
+        },
+        {
+          "name": "constraints",
+          "type": "feature.constraint[]"
+        },
+        {
+          "name": "decisions",
+          "type": "feature.decision[]"
+        },
+        {
+          "name": "open_questions",
+          "type": "feature.question[]"
+        },
+        {
+          "name": "code_refs",
+          "type": "feature.code_ref[]",
+          "description": "component, file, symbol, role"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "screens",
+          "type": "feature.screen[]",
+          "description": "screenshots for the spec"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    },
+    {
+      "id": "business_object",
+      "access": "read",
+      "name": "Business object",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "fields",
+          "type": "business_object.field[]",
+          "description": "name, type, description"
+        },
+        {
+          "name": "tables",
+          "type": "json?",
+          "description": "Physical tables (from Prisma)"
+        },
+        {
+          "name": "kind",
+          "type": "enum<entity|value|computed>?",
+          "description": "default entity"
+        },
+        {
+          "name": "computedBy",
+          "type": "feature[]",
+          "description": "features that produce a computed object"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    }
+  ],
+  "calledBy": [],
+  "workflows": [],
+  "issues": []
+}

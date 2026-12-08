@@ -27,7 +27,7 @@ Commands (from the repository root)
    * - ``pnpm typecheck``
      - TypeScript checks of all packages (core, desktop, mcp)
    * - ``pnpm lint``
-     - ESLint (``eslint.config.mjs``) for ``apps/desktop``, ``packages/core`` and ``packages/mcp``
+     - ESLint (``eslint.config.mjs``) for ``apps/desktop``, ``packages/core`` and ``packages/mcp``; the MCP package may not import the storage modules of the core
    * - ``pnpm catalog:lint``
      - ``product-creator lint`` on this repo's own catalog (``docs/product``), warnings shown; needs
        ``pnpm desktop:build`` first. CI fails on catalog errors.

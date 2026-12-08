@@ -21,6 +21,7 @@ tickets:
   - PRODUCTCREATOR-52
   - PRODUCTCREATOR-19
   - PRODUCTCREATOR-38
+  - PRODUCTCREATOR-66
 actors:
   - ai_agent
   - developer
@@ -80,6 +81,9 @@ requirements:
   - id: R17
     priority: must
     text: 'Planning: the planner compares each new requirement with the requirements of other features for the same screen, document or file, resolves contradictions before the approval, and writes into the criteria what must NOT appear there'
+  - id: R18
+    priority: must
+    text: 'The skill and the server instructions state the link check: the planner sets links_check: auto on every feature and object of a plan where it can work and keeps agent only where links_check_unavailable gives a reason; the implementer reports the code_call_* and code_field_* of the entries of its change (validate_catalog) under Gaps of the plan; at acceptance the planner has every entry of the change in agent reviewed with check_links (a sub-agent of a cheaper model where the client can start one) and puts the confirmed differences into the plan'
 acceptance:
   - id: A1
     covers:
@@ -156,6 +160,11 @@ acceptance:
       - R17
     text: The planning step of the planner part has this rule in both variants; the implementer part does not have it
     verify: pnpm --filter @pc/mcp test skill
+  - id: A15
+    covers:
+      - R18
+    text: The skill text has the three rules (planner, implementer, acceptance) and names check_links, links_check and links_check_unavailable; the server instructions name the link check; the implementer role of the brief has the rule of the implementer
+    verify: pnpm --filter @pc/mcp test skill
 decisions:
   - id: D1
     decision: The rules come from the work on PRODUCTCREATOR-19 and 38
@@ -168,7 +177,7 @@ decisions:
     date: '2026-12-01'
     status: accepted
 created: '2026-11-30T06:05:17Z'
-updated: '2026-12-04T08:20:53Z'
+updated: '2026-12-08T08:12:13Z'
 i18n:
   ru:
     name: Дать агентам метод работы с Product Creator
@@ -208,6 +217,8 @@ i18n:
         text: У каждого запуска программы, который делают планировщик или исполнитель, есть ограничение по времени, и он завершается даже при ошибке; скрипт, работающий с MCP, закрывает свою сессию
       R17:
         text: 'Планирование: планировщик сверяет каждое новое требование с требованиями других фич к тому же экрану, документу или файлу, устраняет противоречия до утверждения и записывает в критерии, чего там быть НЕ должно'
+      R18:
+        text: 'Скилл и инструкции сервера описывают проверку связей: планировщик ставит links_check: auto каждой фиче и объекту плана, где это возможно, и оставляет agent только там, где links_check_unavailable называет причину; исполнитель сообщает code_call_* и code_field_* записей своего change (validate_catalog) в разделе Gaps of the plan; при приёмке планировщик отдаёт каждую запись change в режиме agent на проверку check_links (суб-агенту более дешёвой модели, если клиент умеет его запускать) и вносит подтверждённые расхождения в план'
     acceptance:
       A1:
         text: Скилл называет каждый шаг flow с инструментами и правила (без самосогласования, цели, verify проверяет свой критерий)
@@ -237,6 +248,8 @@ i18n:
         text: В части планировщика есть правила о намеренной поломке новых проверок, визуальной работе, ограничении по времени и сессиях; в брифе есть правила об ограничении по времени и сессиях, и он не просит исполнителя ломать проверки или смотреть визуальную работу (таких слов нет ни в роли исполнителя, ни в форме отчёта)
       A14:
         text: На шаге планирования в части планировщика это правило есть в обоих вариантах; в части исполнителя его нет
+      A15:
+        text: Текст скилла содержит три правила (планировщик, исполнитель, приёмка) и называет check_links, links_check и links_check_unavailable; инструкции сервера называют проверку связей; роль исполнителя в брифе содержит правило исполнителя
     _source:
       name: ca19fcec
       description: 2f408dcd
@@ -275,6 +288,8 @@ i18n:
           text: 4de532d7
         R17:
           text: 653cfa25
+        R18:
+          text: 1ad22401
       acceptance:
         A1:
           text: 7583c768
@@ -304,6 +319,8 @@ i18n:
           text: 94b24caa
         A14:
           text: 90f7ff2a
+        A15:
+          text: bb943dfe
       decisions:
         D1:
           decision: 462497a1

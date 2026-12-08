@@ -131,4 +131,20 @@ describe('skill (PRODUCTCREATOR-61, mcp.skill.serve)', () => {
     expect(brief).toContain('verify: none (report it as a gap)');
     expect(JSON.parse(/```json\n([\s\S]+?)\n```/.exec(brief)?.[1] ?? '{}')).toEqual(pkg);
   });
+
+  it('A15 (PRODUCTCREATOR-66): the three rules of the link check (planner, implementer, acceptance); the instructions and the brief carry them', () => {
+    const text = skillText('write');
+    for (const name of ['check_links', 'links_check', 'links_check_unavailable']) expect(text).toContain(name);
+    expect(text).toMatch(/Set `links_check: auto` on every feature and business object of the plan where it can work/);
+    expect(text).toMatch(/Keep `agent` only where `links_check_unavailable`/);
+    expect(text).toMatch(/\*\*Review the links\*\* of every entry of the change that is in `links_check: agent`/);
+    expect(text).toMatch(/sub-agent of a cheaper model/);
+    // the implementer: in the role, so also in the brief
+    expect(IMPLEMENTER_ROLE).toMatch(/report the `code_call_\*` and `code_field_\*` problems of the entries of your change\s+\(the comparison of links with the code\) under "Gaps of the plan"/);
+    expect(text).toContain(IMPLEMENTER_ROLE.split('\n').slice(1).join('\n'));
+    expect(SKILL_SUMMARY).toContain('links_check: auto');
+    expect(SKILL_SUMMARY).toContain('check_links');
+    expect(SKILL_SUMMARY).toContain('links_check_unavailable');
+    expect(SKILL_SUMMARY).toContain('code_call_* and code_field_*');
+  });
 });

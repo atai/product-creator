@@ -247,6 +247,21 @@ If the client lets it choose the model, it takes a cheaper model than its own th
 otherwise the default model. One agent plays both roles only when its client cannot start sub-agents. The brief
 itself says nothing about the model.
 
+**The link check (PRODUCTCREATOR-66).** The planner sets ``links_check: auto`` on every feature and business
+object of a plan where it can work, and keeps ``agent`` only where ``links_check_unavailable`` gives a reason
+(:ref:`links-check`). The implementer runs ``validate_catalog`` and reports the ``code_call_*`` and
+``code_field_*`` problems of the entries of its change under *Gaps of the plan*. At acceptance the planner has
+every entry of the change that is in ``agent`` reviewed with the MCP prompt ``check_links`` (``id``; ``kind``
+``feature`` (default) or ``business_object``; ``project``). The prompt returns one message for a review agent: the
+links of the entry (a feature: calls, objects, ``source_file``, ``code_refs``; an object: fields, tables,
+``computedBy``) with the paths of its code, one question per link kind, and the answer form: one line per link
+value, ``confirmed``, ``missing``, ``extra`` or ``unknown`` with the file and line that prove it, and what the code
+does that no link names. For an entry in ``auto`` it says that the comparison covers the calls (or the fields) and
+asks only about the other links; for an entry in ``agent`` where ``auto`` can work it says that ``auto`` can be
+set. The review changes nothing in the catalog; the planner puts the confirmed differences into the plan. An
+unknown id or kind is an error. The planner uses a sub-agent of a cheaper model for the review where its client
+can start one.
+
 **The proof that the brief was read.** An agent that gets a cut text builds the wrong thing without noticing, so
 the brief proves its own size. Its first line states the size, the number of entries and criteria and a code
 (``Brief proof: size=13971 entries=1 criteria=5 code=6192aea560569dd3``); its last line is

@@ -234,7 +234,7 @@
       "label": "Business object",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 29
+      "count": 30
     },
     {
       "id": "hub:change",
@@ -261,7 +261,7 @@
       "label": "Feature",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 33
+      "count": 34
     },
     {
       "id": "hub:project",
@@ -655,5 +655,5 @@
     }
   ],
   "unlinked": [],
-  "notShown": 41
+  "notShown": 42
 }

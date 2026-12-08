@@ -47,6 +47,23 @@ Security model
   5 MB, recent entries in memory for the Settings screen). Arguments are shortened.
 * Responses use JSON (``enableJsonResponse``): one HTTP response per request, no long SSE streams.
 
+Prompts
+-------
+
+Besides the tools the server registers prompts (``server.ts``), for every session: ``product-creator`` (the skill,
+``skill.ts``), ``implement`` (the brief of an implementer, ``skill.ts``) and ``check_links`` (PRODUCTCREATOR-66,
+``linkReview.ts``). ``check_links`` takes ``id``, ``kind`` (``feature`` by default, or ``business_object``) and
+``project``; it calls the read-only route ``GET /api/links/review?kind=&id=&project=`` (``reviewLinks`` in
+``packages/core/src/validation/linkReview.ts``; 404 for an unknown id, 400 for an unknown kind) and builds one message
+for a review agent from its answer: the link values, the code paths (resolved with ``resolveCodeLink``), one question
+per link kind and the answer form. For an entry in
+``auto`` it leaves out the questions about calls (or fields), which the comparison with the code covers
+(``validation.code_links.compare``); for an entry in ``agent`` it asks ``linkReasons`` (the same function that gives
+``links_check_unavailable``) with the entry set to ``auto`` and says that ``auto`` can be set when there is no reason.
+It writes nothing. The MCP package imports no module of the core that reads or writes the catalog storage (``storage``,
+``catalog/save``, ``catalog/migrate``, ``change/write``, ``repository``, ``sync``): ``pnpm lint`` fails on such an import in
+``packages/mcp/src`` (``no-restricted-imports``; ``node scripts/check-mcp-imports.mjs`` checks the rule). The skill tells the planner to run it at acceptance for every entry in ``agent``.
+
 Tools
 -----
 

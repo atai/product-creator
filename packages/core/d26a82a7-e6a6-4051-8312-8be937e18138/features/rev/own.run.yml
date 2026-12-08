@@ -1,0 +1,13 @@
+bounded_context: rev
+owner: t
+lifecycle: draft
+id: rev.own.run
+name: Run own
+entity: own
+action: run
+source_file: src/a.ts
+objects:
+  - id: rev-box
+    access: write
+created: '2026-12-08T09:20:29Z'
+updated: '2026-12-08T09:20:29Z'

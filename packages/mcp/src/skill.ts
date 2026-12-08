@@ -69,6 +69,8 @@ and you do not talk to the product owner.
    check you did not run.
    - Give every program you start a time limit, so that it ends also on an error. A script that uses MCP closes
      its session.
+   - Run \`validate_catalog\` and report the \`code_call_*\` and \`code_field_*\` problems of the entries of your change
+     (the comparison of links with the code) under "Gaps of the plan"; never fix them in the catalog.
 5. Report in the report form (below) and stop. If the planner asks you for a short state report instead (what is done
    and verified, what fails and why, what you tried), give it.
 
@@ -242,6 +244,11 @@ ${write ? '- New entries and changes are written as a plan: `validate_plan`, the
 - To round-trip an entry, send \`get_catalog_entry\`'s \`entry\` back as \`data\` (an existing entry needs no
   \`component\`; \`created\` / \`updated\` may stay, the storage sets them).
 - Write the texts in the primary language and the translations of the other languages.
+- **Link check.** Set \`links_check: auto\` on every feature and business object of the plan where it can work
+  (a feature needs a symbol in \`code_refs\` or a \`source_file\` of its own, TypeScript; an object needs a table and a Prisma
+  model). Keep \`agent\` only where \`links_check_unavailable\` (\`validate_plan\`, \`validate_catalog\`) gives a reason, and
+  name that reason to the owner. In auto the application compares the links with the code and reports \`code_call_*\` and
+  \`code_field_*\`.
 - **Try the plan before the approval**, on a copy of the project, never on the real catalog:
   - run every check the plan adds or tightens (each new or changed \`verify\`); where the code it needs does not exist
     yet, run its nearest equivalent; run a check of output (a file, a document, a screen) also in another folder
@@ -319,6 +326,12 @@ ${write ? `- Known defects go to a **new** implementer (after two rejected repor
   FAIL (the last lines of the output for a FAIL).
 - The detailed checks are yours, not the implementer's: break each new check of a requirement once (undo the code
   it guards, see the check fail, restore the code); run the verifies you doubt yourself, each with a time limit.
+- **Review the links** of every entry of the change that is in \`links_check: agent\`: the prompt \`check_links\` (\`id\`, \`kind\`
+  feature or business_object) gives a review agent the links, the code paths, the questions and the answer form. Start a
+  sub-agent of a cheaper model than your own where your client can start one; otherwise review them yourself. The
+  review changes nothing. Put the confirmed differences (missing, extra) into the plan, and set \`auto\` where the message says
+  it can be set. Also run \`validate_catalog\`: the \`code_call_*\` and \`code_field_*\` problems of the entries in auto are
+  differences to settle too.
 - Visual work (documents, screens): look at the result yourself, on real data of every variant, before you rely on
   the checks.
 - An existing criterion failed, or the work breaks a requirement that the plan already has: the report goes back to
@@ -363,4 +376,4 @@ ${skillText('write')}`;
 
 /** Short form for the server instructions: the flow in one paragraph and where the skill is */
 export const SKILL_SUMMARY =
-  `Work by the Product Creator flow: get_project (goals, languages, checks) → plan (validate_plan, apply_plan; a change for approved or implemented entries; read the size verdict: at no-go split the plan, never hand it over another way) → try the plan on a copy → wait for the owner's approval (never approve yourself) → hand the work over: prompt "${IMPLEMENT_PROMPT}" gives the brief of an implementer (role, work package, report form) → the implementer checks the proof at both ends of the brief before any code, codes, runs the automatic checks (every verify of the checklist, the project checks), reports their results, never changes the plan → accept the report → implement_change. Read the full skill first: prompt "${SKILL_NAME}" or resource ${SKILL_URI}.`;
+  `Work by the Product Creator flow: get_project (goals, languages, checks) → plan (validate_plan, apply_plan; a change for approved or implemented entries; read the size verdict: at no-go split the plan, never hand it over another way) → try the plan on a copy → wait for the owner's approval (never approve yourself) → hand the work over: prompt "${IMPLEMENT_PROMPT}" gives the brief of an implementer (role, work package, report form) → the implementer checks the proof at both ends of the brief before any code, codes, runs the automatic checks (every verify of the checklist, the project checks), reports their results, never changes the plan → accept the report (review the entries in links_check: agent with the prompt check_links) → implement_change. Link check: set links_check: auto on every feature and object where it can work, keep agent only where links_check_unavailable gives a reason; the implementer reports the code_call_* and code_field_* problems under Gaps of the plan. Read the full skill first: prompt "${SKILL_NAME}" or resource ${SKILL_URI}.`;

@@ -8,6 +8,8 @@ import { ActionLog } from './audit.js';
 import type { McpHost, McpScope, Principal } from './host.js';
 import { z } from 'zod';
 import { IMPLEMENT_DESCRIPTION, IMPLEMENT_PROMPT, implementBrief, SKILL_DESCRIPTION, SKILL_NAME, SKILL_SUMMARY, SKILL_URI, skillText } from './skill.js';
+import { CHECK_LINKS_DESCRIPTION, CHECK_LINKS_PROMPT, linkReviewMessage } from './linkReview.js';
+import type { LinkReviewData } from '@pc/core/validation/linkReview';
 import { noGoMessage, registerTools, workPackage, WRITE_TOOLS } from './tools.js';
 
 export const MCP_PATH = '/mcp';
@@ -291,6 +293,48 @@ export class McpHttpServer {
           if (!handOver.package) throw new Error(noGoMessage(change ? `change ${change}` : `feature ${feature}`, handOver.size));
           this.audit.record({ ...entry, outcome: 'ok' });
           return { description: `Brief: ${handOver.package.name}`, messages: [{ role: 'user' as const, content: { type: 'text' as const, text: implementBrief(handOver.package, p) } }] };
+        } catch (error) {
+          this.audit.record({ ...entry, outcome: 'error', message: error instanceof Error ? error.message : String(error) });
+          throw error;
+        }
+      }
+    );
+    // the review of the links of an entry (PRODUCTCREATOR-66, mcp.links.review): read-only, for every session
+    server.registerPrompt(
+      CHECK_LINKS_PROMPT,
+      {
+        title: 'Review the links of an entry',
+        description: CHECK_LINKS_DESCRIPTION,
+        argsSchema: {
+          id: z.string().describe('Feature id or business object id'),
+          kind: z.string().optional().describe('feature (default) or business_object'),
+          project: z.string().optional().describe('Project id, slug or root; may be left out when one project is open'),
+        },
+      },
+      async ({ id, kind, project }) => {
+        const entry = { principal: principal.id, scope: principal.scope, userAgent: principal.userAgent, action: `prompt:${CHECK_LINKS_PROMPT}`, write: false, args: { id, kind, project } };
+        try {
+          const open = host.projects();
+          const projects = project ? open.filter((p) => p.id === project || p.slug === project || p.root === project) : open;
+          if (project && !projects.length) throw new Error(`Unknown project "${project}": open projects are ${open.map((o) => o.slug).join(', ') || 'none'}`);
+          // read only, through the HTTP API of the app like the tools; with no project given every open one is tried
+          let data: LinkReviewData | undefined;
+          let missing = '';
+          for (const p of projects) {
+            const res = await host.api({ method: 'GET', url: `/api/links/review?kind=${encodeURIComponent(kind ?? 'feature')}&id=${encodeURIComponent(id)}&project=${encodeURIComponent(p.id)}` });
+            const body = (res.body ? JSON.parse(res.body) : {}) as Partial<LinkReviewData> & { error?: string };
+            if (res.status === 404) {
+              missing ||= body.error ?? `HTTP ${res.status}`;
+              continue;
+            }
+            if (res.status >= 400) throw new Error(body.error ?? `HTTP ${res.status}`);
+            data = body as LinkReviewData;
+            break;
+          }
+          if (!data) throw new Error(missing || `${kind ?? 'feature'} "${id}" is not in ${project ? `project ${project}` : 'an open project'}`);
+          const text = linkReviewMessage(data);
+          this.audit.record({ ...entry, outcome: 'ok' });
+          return { description: `Links of ${id}`, messages: [{ role: 'user' as const, content: { type: 'text' as const, text } }] };
         } catch (error) {
           this.audit.record({ ...entry, outcome: 'error', message: error instanceof Error ? error.message : String(error) });
           throw error;

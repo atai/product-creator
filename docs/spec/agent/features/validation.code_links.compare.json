@@ -377,7 +377,9 @@
       ]
     }
   ],
-  "calledBy": [],
+  "calledBy": [
+    "mcp.links.review"
+  ],
   "workflows": [],
   "issues": []
 }

@@ -105,6 +105,11 @@
         "id": "R17",
         "text": "Planning: the planner compares each new requirement with the requirements of other features for the same screen, document or file, resolves contradictions before the approval, and writes into the criteria what must NOT appear there",
         "priority": "must"
+      },
+      {
+        "id": "R18",
+        "text": "The skill and the server instructions state the link check: the planner sets links_check: auto on every feature and object of a plan where it can work and keeps agent only where links_check_unavailable gives a reason; the implementer reports the code_call_* and code_field_* of the entries of its change (validate_catalog) under Gaps of the plan; at acceptance the planner has every entry of the change in agent reviewed with check_links (a sub-agent of a cheaper model where the client can start one) and puts the confirmed differences into the plan",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -224,6 +229,14 @@
         ],
         "text": "The planning step of the planner part has this rule in both variants; the implementer part does not have it",
         "verify": "pnpm --filter @pc/mcp test skill"
+      },
+      {
+        "id": "A15",
+        "covers": [
+          "R18"
+        ],
+        "text": "The skill text has the three rules (planner, implementer, acceptance) and names check_links, links_check and links_check_unavailable; the server instructions name the link check; the implementer role of the brief has the rule of the implementer",
+        "verify": "pnpm --filter @pc/mcp test skill"
       }
     ],
     "decisions": [
@@ -254,10 +267,11 @@
       "PRODUCTCREATOR-63",
       "PRODUCTCREATOR-52",
       "PRODUCTCREATOR-19",
-      "PRODUCTCREATOR-38"
+      "PRODUCTCREATOR-38",
+      "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T06:05:17Z",
-    "updated": "2026-12-04T08:20:53Z"
+    "updated": "2026-12-08T08:12:13Z"
   },
   "goals": [
     {
