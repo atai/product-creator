@@ -49,8 +49,20 @@ interface ParsedModule {
   /** local name → the module and the name it is imported by ('*' namespace, 'default') */
   imports: Map<string, { from: string; imported: string }>;
   /** functions and classes of the top level of the file with the calls of their bodies */
-  functions: Map<string, { line: number; calls: RawCall[] }>;
+  functions: Map<string, { line: number; calls: RawCall[]; http: RawHttpCall[] }>;
 }
+
+/** A call that gives a path of the API of the app (/api/…) */
+interface RawHttpCall {
+  /** The path without /api/ and the query; a placeholder of a template is \0 */
+  path: string;
+  /** The method the call gives; null when it gives none and the route's every handler counts */
+  method: string | null;
+  line: number;
+}
+
+const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'];
+const PLACEHOLDER = '\0';
 
 interface RawCall {
   /** `foo()` → name foo; `ns.foo()` → ns and name */
@@ -92,10 +104,46 @@ function parseModule(file: string, text: string): ParsedModule {
   const lineOf = (node: ts.Node) => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
   const hasModifier = (node: ts.Node, kind: ts.SyntaxKind) => ts.canHaveModifiers(node) && Boolean(ts.getModifiers(node)?.some((m) => m.kind === kind));
 
-  const callsIn = (node: ts.Node): RawCall[] => {
+  /** The paths /api/… a value can be: a string, a template up to its placeholders (each is \0), each branch of a conditional */
+  const pathsOf = (node: ts.Expression): string[] => {
+    if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isNonNullExpression(node)) return pathsOf(node.expression);
+    if (ts.isConditionalExpression(node)) return [...pathsOf(node.whenTrue), ...pathsOf(node.whenFalse)];
+    let text: string | null = null;
+    if (ts.isStringLiteralLike(node)) text = node.text;
+    else if (ts.isTemplateExpression(node)) text = node.head.text + node.templateSpans.map((s) => PLACEHOLDER + s.literal.text).join('');
+    if (text === null || !text.startsWith('/api/')) return [];
+    return [text.slice('/api/'.length).split(/[?#]/)[0]];
+  };
+  const stringOf = (node: ts.Expression | undefined): string | null => (node && ts.isStringLiteralLike(node) ? node.text : null);
+  const propertyOf = (obj: ts.ObjectLiteralExpression, key: string): ts.Expression | undefined => {
+    for (const p of obj.properties) if (ts.isPropertyAssignment(p) && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) && p.name.text === key) return p.initializer;
+    return undefined;
+  };
+  const httpOf = (call: ts.CallExpression): RawHttpCall[] => {
+    const paths: string[] = [];
+    let method: string | null = null;
+    for (const arg of call.arguments) {
+      if (ts.isObjectLiteralExpression(arg)) {
+        const url = propertyOf(arg, 'url');
+        if (url) paths.push(...pathsOf(url));
+        const given = stringOf(propertyOf(arg, 'method'))?.toUpperCase();
+        if (given && HTTP_METHODS.includes(given)) method = given;
+      } else {
+        paths.push(...pathsOf(arg));
+        const given = stringOf(arg)?.toUpperCase();
+        if (given && HTTP_METHODS.includes(given) && stringOf(arg) === stringOf(arg)?.toUpperCase()) method = given;
+      }
+    }
+    if (!paths.length) return [];
+    if (!method && ts.isIdentifier(call.expression) && call.expression.text === 'fetch') method = 'GET';
+    return paths.map((path) => ({ path, method, line: lineOf(call) }));
+  };
+
+  const callsIn = (node: ts.Node, http: RawHttpCall[] = []): RawCall[] => {
     const calls: RawCall[] = [];
     const visit = (n: ts.Node) => {
       if (ts.isCallExpression(n)) {
+        http.push(...httpOf(n));
         const callee = n.expression;
         if (ts.isIdentifier(callee)) calls.push({ name: callee.text, line: lineOf(n) });
         else if (ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression) && ts.isIdentifier(callee.name)) calls.push({ ns: callee.expression.text, name: callee.name.text, line: lineOf(n) });
@@ -138,7 +186,10 @@ function parseModule(file: string, text: string): ParsedModule {
     const isDefault = hasModifier(statement, ts.SyntaxKind.DefaultKeyword);
     if ((ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement)) && (statement.name || isDefault)) {
       const name = statement.name?.text ?? 'default';
-      if (!ts.isFunctionDeclaration(statement) || statement.body) mod.functions.set(name, { line: lineOf(statement), calls: callsIn(ts.isFunctionDeclaration(statement) ? (statement.body as ts.Node) : statement) });
+      if (!ts.isFunctionDeclaration(statement) || statement.body) {
+        const http: RawHttpCall[] = [];
+        mod.functions.set(name, { line: lineOf(statement), calls: callsIn(ts.isFunctionDeclaration(statement) ? (statement.body as ts.Node) : statement, http), http });
+      }
       if (exported) {
         if (isDefault) mod.exports.set('default', { local: name });
         if (!isDefault || statement.name) mod.exports.set(name, { local: name });
@@ -150,7 +201,11 @@ function parseModule(file: string, text: string): ParsedModule {
         if (!ts.isIdentifier(decl.name)) continue;
         const name = decl.name.text;
         const init = decl.initializer;
-        if (init && (ts.isArrowFunction(init) || ts.isFunctionExpression(init))) mod.functions.set(name, { line: lineOf(decl), calls: callsIn(init.body) });
+        // the body of a constant is its whole initializer: export const POST = factory((x) => helper(x))
+        if (init) {
+          const http: RawHttpCall[] = [];
+          mod.functions.set(name, { line: lineOf(decl), calls: callsIn(init, http), http });
+        }
         if (exported) mod.exports.set(name, { local: name });
       }
       continue;
@@ -255,6 +310,8 @@ function lookupExport(resolver: Resolver, file: string, name: string, seen = new
 
 // ------------------------------------------------------------------ the code of a feature
 
+const ROUTE_SKIP = new Set(['out', 'dist', 'build', 'coverage']);
+
 const SOURCE_EXTENSIONS_NOTE = '.ts, .tsx';
 
 interface CodeSymbol {
@@ -279,6 +336,7 @@ class Index {
   private resolvers = new Map<string, Resolver>();
   private sourceFiles = new Map<string, string[]>();
   private codes = new Map<string, FeatureCode>();
+  private routes = new Map<string, { file: string; segments: string[] }[]>();
 
   constructor(readonly model: CatalogModel, readonly context: DesignContext) {
     for (const project of context.projects) for (const component of project.components) this.owners.set(component.id, { project, component });
@@ -296,6 +354,30 @@ class Index {
       this.resolvers.set(project.root, resolver);
     }
     return resolver;
+  }
+
+  /** The route files of the project: routes/<pattern>/route.ts, found once per run */
+  routesOf(project: ProjectModel): { file: string; segments: string[] }[] {
+    let routes = this.routes.get(project.root);
+    if (routes) return routes;
+    routes = [];
+    const walk = (dir: string, inRoutes: string[] | null) => {
+      let entries: fs.Dirent[] = [];
+      try {
+        entries = fs.readdirSync(dir, { withFileTypes: true });
+      } catch {
+        return;
+      }
+      for (const e of entries) {
+        if (e.isDirectory()) {
+          if (e.name === 'node_modules' || e.name.startsWith('.') || ROUTE_SKIP.has(e.name)) continue;
+          walk(path.join(dir, e.name), inRoutes ? [...inRoutes, e.name] : e.name === 'routes' ? [] : null);
+        } else if (inRoutes && e.name === 'route.ts') routes?.push({ file: path.join(dir, e.name), segments: inRoutes });
+      }
+    };
+    walk(project.root, null);
+    this.routes.set(project.root, routes);
+    return routes;
   }
 
   rel(project: ProjectModel, file: string): string {
@@ -466,6 +548,26 @@ export function linkReasons(model: CatalogModel, context: DesignContext): LinkRe
 
 // ------------------------------------------------------------------ the comparison
 
+/** The routes whose pattern the path matches: [name] matches any segment (also a placeholder), a literal only itself; the most literal ones win */
+function matchRoutes(routes: { file: string; segments: string[] }[], path: string[]): { file: string; segments: string[] }[] {
+  const wanted = path.length === 1 && path[0] === '' ? [] : path;
+  const scored = routes
+    .filter((r) => r.segments.length === wanted.length || (r.segments.length === 1 && r.segments[0] === 'index' && wanted.length === 0))
+    .map((r) => {
+      let literal = 0;
+      for (let i = 0; i < wanted.length; i++) {
+        const own = r.segments[i];
+        if (/^\[.+\]$/.test(own)) continue;
+        if (own !== wanted[i]) return null;
+        literal++;
+      }
+      return { r, literal };
+    })
+    .filter((x): x is { r: { file: string; segments: string[] }; literal: number } => x !== null);
+  const best = Math.max(-1, ...scored.map((x) => x.literal));
+  return scored.filter((x) => x.literal === best).map((x) => x.r);
+}
+
 /** The calls of other features found in the code of a feature: feature id → the first call */
 function callsOfCode(index: Index, code: FeatureCode, report: (message: string) => void): Map<string, CodeSource> {
   const found = new Map<string, CodeSource>();
@@ -480,6 +582,14 @@ function callsOfCode(index: Index, code: FeatureCode, report: (message: string) 
     const mod = loadModule(file);
     const fn = mod?.functions.get(local);
     if (!mod || !fn) return;
+    const reach = (target: { file: string; local: string }, exportName: string, line: number) => {
+      const exported = [...(loadModule(target.file)?.exports.entries() ?? [])].filter(([, v]) => 'local' in v && v.local === target.local).map(([name]) => name);
+      const all = index.ownersOf(target.file, [target.local, exportName], exported);
+      const owners = all.filter((id) => id !== self);
+      if (owners.length) {
+        for (const id of owners) if (!found.has(id)) found.set(id, { file: index.rel(code.project, file), line });
+      } else if (!all.includes(self)) follow(target.file, target.local);
+    };
     for (const call of fn.calls) {
       let target: { file: string; local: string } | null = null;
       let exportName = call.name;
@@ -495,13 +605,19 @@ function callsOfCode(index: Index, code: FeatureCode, report: (message: string) 
       } else if (mod.functions.has(call.name)) {
         target = { file, local: call.name };
       }
-      if (!target) continue;
-      const exported = [...(loadModule(target.file)?.exports.entries() ?? [])].filter(([, v]) => 'local' in v && v.local === target?.local).map(([name]) => name);
-      const all = index.ownersOf(target.file, [target.local, exportName], exported);
-      const owners = all.filter((id) => id !== self);
-      if (owners.length) {
-        for (const id of owners) if (!found.has(id)) found.set(id, { file: index.rel(code.project, file), line: call.line });
-      } else if (!all.includes(self)) follow(target.file, target.local);
+      if (target) reach(target, exportName, call.line);
+    }
+    // HTTP calls of the API of the app lead to the handlers of the route they match
+    for (const http of fn.http) {
+      const segments = http.path.split('/').filter((s, i, all) => s || i < all.length - 1);
+      for (const route of matchRoutes(index.routesOf(code.project), segments)) {
+        const routeModule = loadModule(route.file);
+        const methods = http.method ? [http.method] : HTTP_METHODS.filter((m) => routeModule?.exports.has(m));
+        for (const method of methods) {
+          const handler = routeModule?.exports.has(method) ? lookupExport(resolver, route.file, method) : null;
+          if (handler) reach(handler, method, http.line);
+        }
+      }
     }
   };
 

@@ -108,7 +108,7 @@
       },
       {
         "id": "R18",
-        "text": "The skill and the server instructions state the link check: the planner sets links_check: auto on every feature and object of a plan where it can work and keeps agent only where links_check_unavailable gives a reason; the implementer reports the code_call_* and code_field_* of the entries of its change (validate_catalog) under Gaps of the plan; at acceptance the planner has every entry of the change in agent reviewed with check_links (a sub-agent of a cheaper model where the client can start one) and puts the confirmed differences into the plan",
+        "text": "The skill and the server instructions state the link check: the planner sets links_check: auto on every feature and object of a plan where it can work and keeps agent only where links_check_unavailable gives a reason or where the calls of the feature go through channels the comparison does not follow (IPC, MCP tool calls, events), and names the reason to the owner; the implementer reports the code_call_* and code_field_* of the entries of its change (validate_catalog) under Gaps of the plan; at acceptance the planner has every entry of the change in agent reviewed with check_links (a sub-agent of a cheaper model where the client can start one) and puts the confirmed differences into the plan",
         "priority": "must"
       }
     ],
@@ -235,7 +235,7 @@
         "covers": [
           "R18"
         ],
-        "text": "The skill text has the three rules (planner, implementer, acceptance) and names check_links, links_check and links_check_unavailable; the server instructions name the link check; the implementer role of the brief has the rule of the implementer",
+        "text": "The skill text has the three rules (planner, implementer, acceptance) and names check_links, links_check, links_check_unavailable and the channels that are not followed (IPC, MCP tool calls, events); the server instructions name the link check; the implementer role of the brief has the rule of the implementer",
         "verify": "pnpm --filter @pc/mcp test skill"
       }
     ],
@@ -271,7 +271,7 @@
       "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T06:05:17Z",
-    "updated": "2026-12-08T08:12:13Z"
+    "updated": "2026-12-08T09:43:10Z"
   },
   "goals": [
     {

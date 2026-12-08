@@ -89,8 +89,14 @@ exported functions of its ``source_file`` when no other feature has the same ``s
 code are the calls from the bodies of the symbols to functions imported from other files of the project, found
 by the import path and the name, never by the name alone (``tsconfig.json`` paths are followed). A call of a
 function that belongs to no feature is followed into that function, so a helper does not hide a call. A call of
-a symbol of another feature is a call of that feature. Calls over HTTP, MCP or events are not followed. Only
-TypeScript is read.
+a symbol of another feature is a call of that feature. The body of a symbol declared as a constant is its whole
+initializer, so ``export const POST = factory((x) => helper(x))`` has the calls of ``factory`` and of ``helper``.
+A path ``/api/...`` given as an argument of a call (``fetch``, the ``api`` helper, a local helper; a string, the
+static start of a template, each branch of a conditional; the query is ignored) leads to the route
+``routes/<pattern>/route.ts`` that matches it (``[name]`` segments match any segment) and to its handler for the
+method of the call (``fetch`` without a method means ``GET``; a call that gives no method reaches every handler
+the route exports). Calls through IPC, MCP tool calls of an agent and events are not followed: a feature that
+calls through them stays in ``agent``. Only TypeScript is read.
 
 * ``code_call_missing``: the code calls another feature, and ``calls`` does not list it. The problem names the
   file and the line of the call.

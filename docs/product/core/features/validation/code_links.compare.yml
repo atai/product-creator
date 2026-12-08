@@ -34,7 +34,7 @@ requirements:
     text: 'The code of a feature in auto is its symbols: the code_refs entries that name a symbol, and all exported functions of its source_file when no other feature has the same source_file. A named symbol that is not exported by its file is an error'
   - id: R3
     priority: must
-    text: The calls of the code are the calls from the bodies of its symbols to functions imported from other files of the project, resolved by the import path and the name, never by the name alone. A call of a function that belongs to no feature is followed into that function; a call of a symbol of another feature is a call of that feature. Calls through HTTP, MCP or events are not followed
+    text: 'The calls of the code are the calls from the bodies of its symbols to functions imported from other files of the project, resolved by the import path and the name, never by the name alone. The body of a symbol declared as a constant includes its whole initializer (export const POST = createSaveHandler(...): the calls of the factory and of the functions passed to it). A call of a function that belongs to no feature is followed into that function; a call of a symbol of another feature is a call of that feature. Calls through IPC, MCP tool calls of an agent and events are not followed'
   - id: R4
     priority: must
     text: A call of another feature found in the code and missing in calls is code_call_missing with the file and line of the call; a feature in calls that the code does not call is code_call_extra. Both are design checks with intended severity warning
@@ -50,6 +50,9 @@ requirements:
   - id: R8
     priority: must
     text: On this repository with every feature that can be in auto set to auto, the comparison adds at most 3 s to product-creator lint .
+  - id: R9
+    priority: must
+    text: 'An HTTP call of the API of the app is followed: a literal path /api/… given as an argument of any call (fetch, the api helper of the MCP package, or a local helper; a string, the static start of a template up to its first placeholder, or each branch of a conditional; the query is ignored) leads to the route whose file routes/<pattern>/route.ts matches the path ([name] segments match any segment). The method is the one the call gives (the method option of fetch, the method argument of api); when the call gives none, fetch means GET and another helper means every handler the route exports. The handler is then a symbol like any other. A path that matches no route is not a call'
 acceptance:
   - id: A1
     covers:
@@ -84,6 +87,21 @@ acceptance:
       - R8
     text: 'On a copy of this repository: the time of lint . with every feature that can be in auto set to auto, and without, printed side by side; the difference is at most 3 s'
     verify: node apps/desktop/scripts/lint-timing.mjs
+  - id: A7
+    covers:
+      - R3
+    text: 'A fixture route defined as export const POST = factory((x) => helper(x)): the calls of the factory and of helper are found; a symbol that is a constant without a call finds nothing'
+    verify: pnpm --filter @pc/core test codeLinks
+  - id: A8
+    covers:
+      - R9
+    text: 'A fixture with a route of a feature: fetch(''/api/orders'') with POST, a template /api/orders/${id} matching routes/orders/[id]/route.ts, api(host, ''GET'', ''/api/orders?x=1''), both branches of cond ? `/api/orders?x=${x}` : ''/api/orders'' and a local helper act(''/api/orders'', body) are calls of that feature; a route of no feature is followed into its handler; a path of no route and a method the route does not export are no call'
+    verify: pnpm --filter @pc/core test codeLinks
+  - id: A9
+    covers:
+      - R9
+    text: 'On a copy of this repository with every feature that can be in auto set to auto: no code_call_extra of catalog.problems.show -> validation.model.validate, catalog.feature.edit -> validation.save.guard, catalog.change.review -> catalog.change.apply; the timing limit of R8 holds'
+    verify: node apps/desktop/scripts/lint-timing.mjs
 decisions:
   - id: D1
     decision: 'Objects used by a feature and the texts of a feature are not compared with the code, also in auto: the code does not record which business object it reads or writes. They stay with the agent review'
@@ -98,7 +116,7 @@ decisions:
 tickets:
   - PRODUCTCREATOR-66
 created: '2026-12-08T07:50:55Z'
-updated: '2026-12-08T07:51:06Z'
+updated: '2026-12-08T09:43:10Z'
 i18n:
   ru:
     name: Сверка связей с кодом
@@ -109,7 +127,7 @@ i18n:
       R2:
         text: 'Код фичи в auto — её символы: записи code_refs с указанным symbol и все экспортируемые функции её source_file, если ни у одной другой фичи нет того же source_file. Указанный symbol, который файл не экспортирует, — ошибка'
       R3:
-        text: Вызовы кода — вызовы из тел его символов функций, импортированных из других файлов проекта, по пути импорта и имени, а не по одному имени. Вызов функции, которая не принадлежит ни одной фиче, прослеживается внутрь неё; вызов символа другой фичи — вызов этой фичи. Вызовы через HTTP, MCP или события не прослеживаются
+        text: 'Вызовы кода — вызовы из тел его символов функций, импортированных из других файлов проекта, по пути импорта и имени, а не по одному имени. Тело символа, объявленного константой, — весь его инициализатор (export const POST = createSaveHandler(...): вызовы фабрики и функций, переданных ей). Вызов функции, которая не принадлежит ни одной фиче, прослеживается внутрь неё; вызов символа другой фичи — вызов этой фичи. Вызовы через IPC, вызовы инструментов MCP агентом и события не прослеживаются'
       R4:
         text: Вызов другой фичи, найденный в коде и отсутствующий в calls, — code_call_missing с файлом и строкой вызова; фича в calls, которую код не вызывает, — code_call_extra. Обе — проверки дизайна с намеченной серьёзностью warning
       R5:
@@ -120,6 +138,8 @@ i18n:
         text: Сверка с кодом входит в проблемы GET /api/validation (страница Problems и MCP validate_catalog) и product-creator lint; сохранения, планы и спеки её не запускают. Файл разбирается заново, только если его содержимое изменилось
       R8:
         text: В этом репозитории, когда все фичи, которые могут быть в auto, переведены в auto, сверка добавляет к product-creator lint . не больше 3 с
+      R9:
+        text: 'HTTP-вызов API приложения прослеживается: литеральный путь /api/…, переданный аргументом любого вызова (fetch, вспомогательной функции api пакета MCP или локальной вспомогательной функции; строка, статическое начало шаблона до первой подстановки или каждая ветка условного выражения; query не учитывается), ведёт к маршруту, чей файл routes/<pattern>/route.ts совпадает с путём (сегменты [name] совпадают с любым сегментом). Метод — тот, что задаёт вызов (опция method у fetch, аргумент method у api); если вызов его не задаёт, у fetch это GET, а у другой вспомогательной функции — все обработчики, которые экспортирует маршрут. Дальше обработчик — символ, как любой другой. Путь, не совпавший ни с одним маршрутом, — не вызов'
     acceptance:
       A1:
         text: 'Тестовый проект: недостающий вызов найден с файлом и строкой; лишний вызов показан; две функции с одним именем в разных файлах не путаются; вызов через вспомогательную функцию без фичи найден; вызов через fetch HTTP-маршрута — нет; у фичи в agent нет ни одного code_call_*'
@@ -133,6 +153,12 @@ i18n:
         text: product-creator lint --warnings выводит code_call_missing тестового проекта
       A6:
         text: 'На копии этого репозитория: время lint . со всеми фичами, которые могут быть в auto, в auto и без них, рядом; разница не больше 3 с'
+      A7:
+        text: 'Тестовый маршрут вида export const POST = factory((x) => helper(x)): вызовы фабрики и helper найдены; символ-константа без вызова ничего не находит'
+      A8:
+        text: 'Тестовый проект с маршрутом фичи: fetch(''/api/orders'') с POST, шаблон /api/orders/${id}, совпадающий с routes/orders/[id]/route.ts, api(host, ''GET'', ''/api/orders?x=1''), обе ветки cond ? `/api/orders?x=${x}` : ''/api/orders'' и локальная функция act(''/api/orders'', body) — вызовы этой фичи; маршрут без фичи прослеживается в его обработчик; путь без маршрута и метод, который маршрут не экспортирует, — не вызов'
+      A9:
+        text: 'На копии этого репозитория, где все фичи, которые могут быть в auto, переведены в auto: нет code_call_extra для catalog.problems.show -> validation.model.validate, catalog.feature.edit -> validation.save.guard, catalog.change.review -> catalog.change.apply; ограничение времени R8 выполняется'
     decisions:
       D1:
         decision: 'Объекты, которые использует фича, и тексты фичи не сверяются с кодом и в auto: код не записывает, какой бизнес-объект он читает или пишет. Их проверяет агент'
@@ -149,7 +175,7 @@ i18n:
         R2:
           text: '29585366'
         R3:
-          text: c628a61c
+          text: e4648dcc
         R4:
           text: 34f74766
         R5:
@@ -160,6 +186,8 @@ i18n:
           text: 9fb7f553
         R8:
           text: 55452aff
+        R9:
+          text: 6dc31d66
       acceptance:
         A1:
           text: 27671f37
@@ -173,6 +201,12 @@ i18n:
           text: 39b4ba1b
         A6:
           text: 9bc54677
+        A7:
+          text: a7add7de
+        A8:
+          text: 0ac73d01
+        A9:
+          text: c9818b20
       decisions:
         D1:
           decision: 0ddbe4fb

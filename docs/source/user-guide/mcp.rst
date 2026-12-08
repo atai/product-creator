@@ -248,8 +248,9 @@ otherwise the default model. One agent plays both roles only when its client can
 itself says nothing about the model.
 
 **The link check (PRODUCTCREATOR-66).** The planner sets ``links_check: auto`` on every feature and business
-object of a plan where it can work, and keeps ``agent`` only where ``links_check_unavailable`` gives a reason
-(:ref:`links-check`). The implementer runs ``validate_catalog`` and reports the ``code_call_*`` and
+object of a plan where it can work, and keeps ``agent`` only where ``links_check_unavailable`` gives a reason or where the calls of the feature go
+through IPC, MCP tool calls or events (the comparison does not follow them); the planner names the reason to the
+owner (:ref:`links-check`). The implementer runs ``validate_catalog`` and reports the ``code_call_*`` and
 ``code_field_*`` problems of the entries of its change under *Gaps of the plan*. At acceptance the planner has
 every entry of the change that is in ``agent`` reviewed with the MCP prompt ``check_links`` (``id``; ``kind``
 ``feature`` (default) or ``business_object``; ``project``). The prompt returns one message for a review agent: the

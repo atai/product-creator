@@ -304,6 +304,7 @@ if (process.argv[1] && /cli\.(c?js|ts)$/.test(process.argv[1])) {
     version = undefined;
   }
   void runCli(process.argv.slice(2), { log: (l) => console.log(l), error: (l) => console.error(l), cwd: process.env.INIT_CWD || process.cwd(), version }).then(
-    (code) => process.exit(code)
+    // exit once stdout is flushed: a pipe cuts the output at 64 KB when the process exits at once (lint --json)
+    (code) => process.stdout.write('', () => process.exit(code))
   );
 }

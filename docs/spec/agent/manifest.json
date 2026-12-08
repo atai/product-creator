@@ -654,7 +654,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.skill.serve.json",
-      "bytes": 12021,
+      "bytes": 12237,
       "issues": 0
     },
     {
@@ -924,7 +924,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.code_links.compare.json",
-      "bytes": 8562,
+      "bytes": 10638,
       "issues": 0
     },
     {

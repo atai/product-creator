@@ -137,6 +137,8 @@ describe('skill (PRODUCTCREATOR-61, mcp.skill.serve)', () => {
     for (const name of ['check_links', 'links_check', 'links_check_unavailable']) expect(text).toContain(name);
     expect(text).toMatch(/Set `links_check: auto` on every feature and business object of the plan where it can work/);
     expect(text).toMatch(/Keep `agent` only where `links_check_unavailable`/);
+    expect(text).toMatch(/channels the comparison does not follow \(IPC, MCP tool calls of an agent,\s+events\)/);
+    expect(SKILL_SUMMARY).toMatch(/\(IPC, MCP tool calls, events\)/);
     expect(text).toMatch(/\*\*Review the links\*\* of every entry of the change that is in `links_check: agent`/);
     expect(text).toMatch(/sub-agent of a cheaper model/);
     // the implementer: in the role, so also in the brief

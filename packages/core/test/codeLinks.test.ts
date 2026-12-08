@@ -294,3 +294,50 @@ describe('where the comparison runs (A4)', () => {
     expect(codeLinkStats.parsed).toBe(first + 1);
   });
 });
+
+describe('factory handlers (A7)', () => {
+  it('finds the calls of a constant initializer: the factory and the functions passed to it; a constant without a call finds nothing', async () => {
+    write('src/factory.ts', 'export function factory(fn: (x: number) => number) { return notify2(fn); }\nimport { notify2 } from "./notify2";\n');
+    write('src/notify2.ts', 'export function notify2(fn: unknown) { return fn; }\n');
+    write('src/route.ts', ["import { factory } from './factory';", "import { price } from './pricing';", 'const label = 1;', 'export const POST = factory((x) => price() + x);', 'export const PLAIN = { label };', ''].join('\n'));
+    writeFeature('notify.queue.push', 'source_file: src/notify2.ts\n');
+    writeFeature('orders.route.post', sym('src/route.ts', 'POST') + 'calls:\n  - pricing.price.calc\n  - notify.queue.push\n' + AUTO);
+    writeFeature('orders.route.plain', sym('src/route.ts', 'PLAIN') + 'calls:\n  - pricing.price.calc\n' + AUTO);
+    const issues = codes(await found()).filter((c) => /orders\.route\./.test(c));
+    expect(issues).toEqual(['code_call_extra:orders.route.plain:calls[0]']);
+  });
+});
+
+describe('HTTP calls (A8)', () => {
+  const route = (dir: string, body: string) => write(`src/http/routes/${dir}/route.ts`, body);
+  it('follows fetch, templates, api(), conditionals and local helpers to the route; a route of no feature to its handler', async () => {
+    route('orders', 'export async function POST() { return 1; }\nexport async function GET() { return 2; }\n');
+    route('orders/[id]', 'export async function GET() { return 3; }\n');
+    route('plain', "import { price } from '../../../pricing';\nexport async function GET() { return price(); }\n");
+    write('src/ordering.ts', 'export function place() { return 1; }\n');
+    writeFeature('ordering.order.place', 'source_file: src/http/routes/orders/route.ts\n');
+    writeFeature('ordering.order.show', 'source_file: src/http/routes/orders/[id]/route.ts\n');
+    const caller = (name: string, body: string) => {
+      write(`src/call-${name}.ts`, `declare function api(h: string, m: string, u: string): void;\ndeclare const cond: boolean;\ndeclare const id: string;\nfunction act(u: string, b?: unknown) { return u; }\nexport function ${name}() {\n${body}\n}\n`);
+      writeFeature(`callers.${name}.run`, sym(`src/call-${name}.ts`, name) + AUTO);
+    };
+    caller('fetchPost', "  fetch('/api/orders', { method: 'POST' });");
+    caller('fetchGet', "  fetch('/api/orders');");
+    caller('tpl', '  fetch(`/api/orders/${id}`);');
+    caller('viaApi', "  api('host', 'GET', '/api/orders?x=1');");
+    caller('branches', "  fetch(cond ? `/api/orders/${id}` : '/api/orders');");
+    caller('helper', "  act('/api/orders', {});");
+    caller('plain', "  fetch('/api/plain');");
+    caller('nomethod', "  fetch('/api/orders/${id}'.replace('${id}', 'a'), { method: 'DELETE' });\n  fetch('/api/orders', { method: 'DELETE' });\n  fetch('/api/nothing');");
+    const messages = (await found()).filter((i) => i.code === 'code_call_missing');
+    const of = (name: string) => messages.filter((i) => i.id === `callers.${name}.run`).map((i) => i.message.match(/calls (\S+) \(/)?.[1]).sort();
+    expect(of('fetchPost')).toEqual(['ordering.order.place']);
+    expect(of('fetchGet')).toEqual(['ordering.order.place']);
+    expect(of('tpl')).toEqual(['ordering.order.show']);
+    expect(of('viaApi')).toEqual(['ordering.order.place']);
+    expect(of('branches')).toEqual(['ordering.order.place', 'ordering.order.show']);
+    expect(of('helper')).toEqual(['ordering.order.place']);
+    expect(of('plain')).toEqual(['pricing.price.calc']);
+    expect(of('nomethod')).toEqual([]);
+  });
+});

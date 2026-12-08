@@ -45,7 +45,7 @@
       },
       {
         "id": "R3",
-        "text": "The calls of the code are the calls from the bodies of its symbols to functions imported from other files of the project, resolved by the import path and the name, never by the name alone. A call of a function that belongs to no feature is followed into that function; a call of a symbol of another feature is a call of that feature. Calls through HTTP, MCP or events are not followed",
+        "text": "The calls of the code are the calls from the bodies of its symbols to functions imported from other files of the project, resolved by the import path and the name, never by the name alone. The body of a symbol declared as a constant includes its whole initializer (export const POST = createSaveHandler(...): the calls of the factory and of the functions passed to it). A call of a function that belongs to no feature is followed into that function; a call of a symbol of another feature is a call of that feature. Calls through IPC, MCP tool calls of an agent and events are not followed",
         "priority": "must"
       },
       {
@@ -71,6 +71,11 @@
       {
         "id": "R8",
         "text": "On this repository with every feature that can be in auto set to auto, the comparison adds at most 3 s to product-creator lint .",
+        "priority": "must"
+      },
+      {
+        "id": "R9",
+        "text": "An HTTP call of the API of the app is followed: a literal path /api/… given as an argument of any call (fetch, the api helper of the MCP package, or a local helper; a string, the static start of a template up to its first placeholder, or each branch of a conditional; the query is ignored) leads to the route whose file routes/<pattern>/route.ts matches the path ([name] segments match any segment). The method is the one the call gives (the method option of fetch, the method argument of api); when the call gives none, fetch means GET and another helper means every handler the route exports. The handler is then a symbol like any other. A path that matches no route is not a call",
         "priority": "must"
       }
     ],
@@ -125,6 +130,30 @@
         ],
         "text": "On a copy of this repository: the time of lint . with every feature that can be in auto set to auto, and without, printed side by side; the difference is at most 3 s",
         "verify": "node apps/desktop/scripts/lint-timing.mjs"
+      },
+      {
+        "id": "A7",
+        "covers": [
+          "R3"
+        ],
+        "text": "A fixture route defined as export const POST = factory((x) => helper(x)): the calls of the factory and of helper are found; a symbol that is a constant without a call finds nothing",
+        "verify": "pnpm --filter @pc/core test codeLinks"
+      },
+      {
+        "id": "A8",
+        "covers": [
+          "R9"
+        ],
+        "text": "A fixture with a route of a feature: fetch('/api/orders') with POST, a template /api/orders/${id} matching routes/orders/[id]/route.ts, api(host, 'GET', '/api/orders?x=1'), both branches of cond ? `/api/orders?x=${x}` : '/api/orders' and a local helper act('/api/orders', body) are calls of that feature; a route of no feature is followed into its handler; a path of no route and a method the route does not export are no call",
+        "verify": "pnpm --filter @pc/core test codeLinks"
+      },
+      {
+        "id": "A9",
+        "covers": [
+          "R9"
+        ],
+        "text": "On a copy of this repository with every feature that can be in auto set to auto: no code_call_extra of catalog.problems.show -> validation.model.validate, catalog.feature.edit -> validation.save.guard, catalog.change.review -> catalog.change.apply; the timing limit of R8 holds",
+        "verify": "node apps/desktop/scripts/lint-timing.mjs"
       }
     ],
     "decisions": [
@@ -147,7 +176,7 @@
       "PRODUCTCREATOR-66"
     ],
     "created": "2026-12-08T07:50:55Z",
-    "updated": "2026-12-08T07:51:06Z"
+    "updated": "2026-12-08T09:43:10Z"
   },
   "goals": [
     {

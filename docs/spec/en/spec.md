@@ -1065,7 +1065,7 @@ Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write sc
 
 #### Give agents the working method of Product Creator (`mcp.skill.serve`)
 
-*implemented* · Component: MCP server package · added 2026-11-30 06:05 UTC · changed 2026-12-08 08:12 UTC · Tickets: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*implemented* · Component: MCP server package · added 2026-11-30 06:05 UTC · changed 2026-12-08 09:43 UTC · Tickets: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 The skill an agent reads before working with Product Creator: the PC flow step by step, its rules and the tools of each step. Served by the MCP server and exported as SKILL.md.
 
@@ -1092,7 +1092,7 @@ The skill an agent reads before working with Product Creator: the PC flow step b
 - **R15** Verifying: the detailed checks are the planner's. It breaks each new check of a requirement once, confirms that it fails and restores the code; it looks at visual work (documents, screens) on real data of every variant before it relies on the checks; it reruns the verifies it doubts. The brief does not ask the implementer to break checks or to look at visual work
 - **R16** Every run of a program the planner or the implementer starts has a time limit and ends also on an error; a script that uses MCP closes its session
 - **R17** Planning: the planner compares each new requirement with the requirements of other features for the same screen, document or file, resolves contradictions before the approval, and writes into the criteria what must NOT appear there
-- **R18** The skill and the server instructions state the link check: the planner sets links_check: auto on every feature and object of a plan where it can work and keeps agent only where links_check_unavailable gives a reason; the implementer reports the code_call_* and code_field_* of the entries of its change (validate_catalog) under Gaps of the plan; at acceptance the planner has every entry of the change in agent reviewed with check_links (a sub-agent of a cheaper model where the client can start one) and puts the confirmed differences into the plan
+- **R18** The skill and the server instructions state the link check: the planner sets links_check: auto on every feature and object of a plan where it can work and keeps agent only where links_check_unavailable gives a reason or where the calls of the feature go through channels the comparison does not follow (IPC, MCP tool calls, events), and names the reason to the owner; the implementer reports the code_call_* and code_field_* of the entries of its change (validate_catalog) under Gaps of the plan; at acceptance the planner has every entry of the change in agent reviewed with check_links (a sub-agent of a cheaper model where the client can start one) and puts the confirmed differences into the plan
 
 **Acceptance criteria**
 
@@ -1110,7 +1110,7 @@ The skill an agent reads before working with Product Creator: the PC flow step b
 - **A12** (covers R13, R14): The planner part has these rules at their steps in both variants, and the hand-over step says that the message besides the brief repeats none of its rules; hand-over rules that need write tools are only in the writable one; the implementer part has none of them
 - **A13** (covers R15, R16): The planner part has the rules for breaking new checks, visual work, time limits and sessions; the brief has the rules for time limits and sessions, and does not ask the implementer to break a check or to look at visual work (no such words in the implementer role or the report form)
 - **A14** (covers R17): The planning step of the planner part has this rule in both variants; the implementer part does not have it
-- **A15** (covers R18): The skill text has the three rules (planner, implementer, acceptance) and names check_links, links_check and links_check_unavailable; the server instructions name the link check; the implementer role of the brief has the rule of the implementer
+- **A15** (covers R18): The skill text has the three rules (planner, implementer, acceptance) and names check_links, links_check, links_check_unavailable and the channels that are not followed (IPC, MCP tool calls, events); the server instructions name the link check; the implementer role of the brief has the rule of the implementer
 
 **Decisions**
 
@@ -1979,7 +1979,7 @@ For a business object or feature: the features that use or call it, their caller
 
 #### Compare links with the code (`validation.code_links.compare`)
 
-*implemented* · Component: Core package · added 2026-12-08 07:50 UTC · changed 2026-12-08 07:51 UTC · Tickets: [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*implemented* · Component: Core package · added 2026-12-08 07:50 UTC · changed 2026-12-08 09:43 UTC · Tickets: [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 For a feature or business object in the automatic link check mode, compares its links with the code: the calls of a feature with the calls of its code, the fields of an object with its Prisma model. In the agent mode (the default) the links are checked by an agent review.
 
@@ -1991,12 +1991,13 @@ For a feature or business object in the automatic link check mode, compares its 
 
 - **R1** A feature and a business object have a link check mode links_check: agent (also when the field is absent) or auto
 - **R2** The code of a feature in auto is its symbols: the code_refs entries that name a symbol, and all exported functions of its source_file when no other feature has the same source_file. A named symbol that is not exported by its file is an error
-- **R3** The calls of the code are the calls from the bodies of its symbols to functions imported from other files of the project, resolved by the import path and the name, never by the name alone. A call of a function that belongs to no feature is followed into that function; a call of a symbol of another feature is a call of that feature. Calls through HTTP, MCP or events are not followed
+- **R3** The calls of the code are the calls from the bodies of its symbols to functions imported from other files of the project, resolved by the import path and the name, never by the name alone. The body of a symbol declared as a constant includes its whole initializer (export const POST = createSaveHandler(...): the calls of the factory and of the functions passed to it). A call of a function that belongs to no feature is followed into that function; a call of a symbol of another feature is a call of that feature. Calls through IPC, MCP tool calls of an agent and events are not followed
 - **R4** A call of another feature found in the code and missing in calls is code_call_missing with the file and line of the call; a feature in calls that the code does not call is code_call_extra. Both are design checks with intended severity warning
 - **R5** A business object in auto is compared with the model of the Prisma schema of its component (prisma/schema.prisma or schema.prisma of the component path) whose name or @@map equals a name in its tables: a field of the model missing in fields is code_field_missing, a field in fields missing in the model is code_field_extra (warnings); @map names count as the model names
 - **R6** auto where it cannot work is links_check_unavailable (intended severity error) with the reason: a feature without symbols, a source file that is not TypeScript, an object of kind value or computed, an object without a table, a component without a Prisma schema, a model not found. It is checked with the other design checks, so a save that sets such an auto adds an error
 - **R7** The comparison with the code is part of the problems of GET /api/validation (the Problems page and MCP validate_catalog) and of product-creator lint; saves, plans and specs do not run it. A file is parsed again only when its content changed
 - **R8** On this repository with every feature that can be in auto set to auto, the comparison adds at most 3 s to product-creator lint .
+- **R9** An HTTP call of the API of the app is followed: a literal path /api/… given as an argument of any call (fetch, the api helper of the MCP package, or a local helper; a string, the static start of a template up to its first placeholder, or each branch of a conditional; the query is ignored) leads to the route whose file routes/<pattern>/route.ts matches the path ([name] segments match any segment). The method is the one the call gives (the method option of fetch, the method argument of api); when the call gives none, fetch means GET and another helper means every handler the route exports. The handler is then a symbol like any other. A path that matches no route is not a call
 
 **Acceptance criteria**
 
@@ -2006,6 +2007,9 @@ For a feature or business object in the automatic link check mode, compares its 
 - **A4** (covers R7): GET /api/validation returns the code_call_* of the fixture; validateModel alone does not; a second run without changes of the code parses no file
 - **A5** (covers R7): product-creator lint --warnings prints code_call_missing of a fixture project
 - **A6** (covers R8): On a copy of this repository: the time of lint . with every feature that can be in auto set to auto, and without, printed side by side; the difference is at most 3 s
+- **A7** (covers R3): A fixture route defined as export const POST = factory((x) => helper(x)): the calls of the factory and of helper are found; a symbol that is a constant without a call finds nothing
+- **A8** (covers R9): A fixture with a route of a feature: fetch('/api/orders') with POST, a template /api/orders/${id} matching routes/orders/[id]/route.ts, api(host, 'GET', '/api/orders?x=1'), both branches of cond ? `/api/orders?x=${x}` : '/api/orders' and a local helper act('/api/orders', body) are calls of that feature; a route of no feature is followed into its handler; a path of no route and a method the route does not export are no call
+- **A9** (covers R9): On a copy of this repository with every feature that can be in auto set to auto: no code_call_extra of catalog.problems.show -> validation.model.validate, catalog.feature.edit -> validation.save.guard, catalog.change.review -> catalog.change.apply; the timing limit of R8 holds
 
 **Decisions**
 

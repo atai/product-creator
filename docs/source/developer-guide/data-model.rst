@@ -88,8 +88,8 @@ run by ``designIssues``, so the save guard sees them) and ``codeLinkIssues`` (``
 ``code_call_extra`` / ``code_field_missing`` / ``code_field_extra``, reported through ``designReporter`` so that
 ``checks`` applies). ``validation/withCode.ts`` ``validateWithCode`` = ``validateModel`` + ``codeLinkIssues``: used by
 ``GET /api/validation`` (and so ``validate_catalog``) and ``product-creator lint``; ``validateModel``, plans, saves
-and specs never parse code. Code is read with the TypeScript parser (calls of the top-level functions and classes of a
-file, imports, re-exports); modules are resolved with ``ts.resolveModuleName`` and the nearest ``tsconfig.json``; a
+and specs never parse code. Code is read with the TypeScript parser (calls of the top-level functions, classes and constants (the whole initializer) of a
+file, imports, re-exports, and the paths ``/api/...`` given to calls, which are matched to ``routes/<pattern>/route.ts`` files and followed into the handler of the method); modules are resolved with ``ts.resolveModuleName`` and the nearest ``tsconfig.json``; a
 call resolves to the file and the exported name, then to the feature that owns it (a ``code_refs`` symbol, or the
 ``source_file`` no other feature has), else it is followed into the function. Parsed files are cached by the hash
 of their content (``codeLinkStats.parsed`` counts parses). Prisma models are read by a light reader of names

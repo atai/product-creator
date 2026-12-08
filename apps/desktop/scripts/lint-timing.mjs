@@ -55,6 +55,16 @@ try {
   const autoCount = [...original].filter(([file, text]) => /links_check: auto/.test(readFileSync(file, 'utf-8')) && !/links_check: auto/.test(text)).length;
   const compared = report.issues.filter((i) => /^code_(call|field)_/.test(i.code)).length;
 
+  // the three links the comparison once reported as extra must not be reported (A9)
+  const MUST_NOT_BE_EXTRA = [['catalog.problems.show', 'validation.model.validate'], ['catalog.feature.edit', 'validation.save.guard'], ['catalog.change.review', 'catalog.change.apply']];
+  for (const [from, to] of MUST_NOT_BE_EXTRA) {
+    const extra = report.issues.some((i) => i.code === 'code_call_extra' && i.id === from && i.message.includes(` ${to},`));
+    if (extra) {
+      console.error(`FAIL code_call_extra of ${from} -> ${to}`);
+      process.exitCode = 1;
+    } else console.log(`PASS no code_call_extra of ${from} -> ${to}`);
+  }
+
   const median = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
   const timeAll = (setup) => {
     setup();
