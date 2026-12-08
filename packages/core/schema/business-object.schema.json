@@ -61,6 +61,15 @@
       },
       "description": "Features that produce a computed object (feature ids). Validated like calls."
     },
+    "links_check": {
+      "type": "string",
+      "enum": [
+        "agent",
+        "auto"
+      ],
+      "x-audience": "agent",
+      "description": "Who checks the fields of the object with the code. agent (default, also when absent): an agent reviews them. auto: the fields are compared with the model of the Prisma schema of the component whose name or @@map is a name in tables; differences are warnings code_field_missing / code_field_extra"
+    },
     "active": {
       "type": "boolean",
       "description": "Whether the object is active. Inactive objects are not deleted but marked as inactive."

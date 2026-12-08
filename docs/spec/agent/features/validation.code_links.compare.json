@@ -1,0 +1,383 @@
+{
+  "kind": "feature",
+  "component": "core",
+  "feature": {
+    "id": "validation.code_links.compare",
+    "name": "Compare links with the code",
+    "bounded_context": "validation",
+    "entity": "code_links",
+    "action": "compare",
+    "lifecycle": "implemented",
+    "description": "For a feature or business object in the automatic link check mode, compares its links with the code: the calls of a feature with the calls of its code, the fields of an object with its Prisma model. In the agent mode (the default) the links are checked by an agent review.",
+    "source_file": "validation/codeLinks.ts",
+    "objects": [
+      {
+        "id": "feature",
+        "access": "read"
+      },
+      {
+        "id": "business_object",
+        "access": "read"
+      },
+      {
+        "id": "project",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "ai_agent",
+      "product_owner"
+    ],
+    "goals": [
+      "G3",
+      "G1"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "A feature and a business object have a link check mode links_check: agent (also when the field is absent) or auto",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "The code of a feature in auto is its symbols: the code_refs entries that name a symbol, and all exported functions of its source_file when no other feature has the same source_file. A named symbol that is not exported by its file is an error",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "The calls of the code are the calls from the bodies of its symbols to functions imported from other files of the project, resolved by the import path and the name, never by the name alone. A call of a function that belongs to no feature is followed into that function; a call of a symbol of another feature is a call of that feature. Calls through HTTP, MCP or events are not followed",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "A call of another feature found in the code and missing in calls is code_call_missing with the file and line of the call; a feature in calls that the code does not call is code_call_extra. Both are design checks with intended severity warning",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "A business object in auto is compared with the model of the Prisma schema of its component (prisma/schema.prisma or schema.prisma of the component path) whose name or @@map equals a name in its tables: a field of the model missing in fields is code_field_missing, a field in fields missing in the model is code_field_extra (warnings); @map names count as the model names",
+        "priority": "must"
+      },
+      {
+        "id": "R6",
+        "text": "auto where it cannot work is links_check_unavailable (intended severity error) with the reason: a feature without symbols, a source file that is not TypeScript, an object of kind value or computed, an object without a table, a component without a Prisma schema, a model not found. It is checked with the other design checks, so a save that sets such an auto adds an error",
+        "priority": "must"
+      },
+      {
+        "id": "R7",
+        "text": "The comparison with the code is part of the problems of GET /api/validation (the Problems page and MCP validate_catalog) and of product-creator lint; saves, plans and specs do not run it. A file is parsed again only when its content changed",
+        "priority": "must"
+      },
+      {
+        "id": "R8",
+        "text": "On this repository with every feature that can be in auto set to auto, the comparison adds at most 3 s to product-creator lint .",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2",
+          "R3",
+          "R4"
+        ],
+        "text": "A fixture project: a missing call is found with its file and line; an extra call is reported; two functions with the same name in different files are not mixed; a call through a helper of no feature is found; a call through fetch of an HTTP route is not; a feature in agent gets no code_call_* at all",
+        "verify": "pnpm --filter @pc/core test codeLinks"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R5"
+        ],
+        "text": "A fixture Prisma schema: a missing and an extra field are reported, @map and @@map names match, an object in agent gets no code_field_*",
+        "verify": "pnpm --filter @pc/core test codeLinks"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R6"
+        ],
+        "text": "Each reason of links_check_unavailable is reported with its reason; saving a feature without symbols with links_check: auto is rejected by the save guard",
+        "verify": "pnpm --filter @pc/core test codeLinks"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R7"
+        ],
+        "text": "GET /api/validation returns the code_call_* of the fixture; validateModel alone does not; a second run without changes of the code parses no file",
+        "verify": "pnpm --filter @pc/core test codeLinks && pnpm --filter @pc/core test validation"
+      },
+      {
+        "id": "A5",
+        "covers": [
+          "R7"
+        ],
+        "text": "product-creator lint --warnings prints code_call_missing of a fixture project",
+        "verify": "pnpm --filter desktop test cli"
+      },
+      {
+        "id": "A6",
+        "covers": [
+          "R8"
+        ],
+        "text": "On a copy of this repository: the time of lint . with every feature that can be in auto set to auto, and without, printed side by side; the difference is at most 3 s",
+        "verify": "node apps/desktop/scripts/lint-timing.mjs"
+      }
+    ],
+    "decisions": [
+      {
+        "id": "D1",
+        "decision": "Objects used by a feature and the texts of a feature are not compared with the code, also in auto: the code does not record which business object it reads or writes. They stay with the agent review",
+        "reason": "Nothing in the code to compare them with (PRODUCTCREATOR-66, option A5 is not built)",
+        "date": "2026-12-08",
+        "status": "accepted"
+      },
+      {
+        "id": "D2",
+        "decision": "Saves, plans and specs do not compare with the code",
+        "reason": "Parsing code on every save is too slow, and the code does not change through saves",
+        "date": "2026-12-08",
+        "status": "accepted"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-66"
+    ],
+    "created": "2026-12-08T07:50:55Z",
+    "updated": "2026-12-08T07:51:06Z"
+  },
+  "goals": [
+    {
+      "id": "G3",
+      "name": "Traceable features"
+    },
+    {
+      "id": "G1",
+      "name": "Errors visible early"
+    }
+  ],
+  "objects": [
+    {
+      "id": "feature",
+      "access": "read",
+      "name": "Feature",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "<bounded_context>.<entity>.<action>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "calls",
+          "type": "feature[]"
+        },
+        {
+          "name": "objects",
+          "type": "feature.object_ref[]",
+          "description": "With access read | write"
+        },
+        {
+          "name": "source_file",
+          "type": "string?"
+        },
+        {
+          "name": "actors",
+          "type": "string[]"
+        },
+        {
+          "name": "requirements",
+          "type": "feature.requirement[]"
+        },
+        {
+          "name": "acceptance",
+          "type": "feature.acceptance[]"
+        },
+        {
+          "name": "constraints",
+          "type": "feature.constraint[]"
+        },
+        {
+          "name": "decisions",
+          "type": "feature.decision[]"
+        },
+        {
+          "name": "open_questions",
+          "type": "feature.question[]"
+        },
+        {
+          "name": "code_refs",
+          "type": "feature.code_ref[]",
+          "description": "component, file, symbol, role"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "screens",
+          "type": "feature.screen[]",
+          "description": "screenshots for the spec"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    },
+    {
+      "id": "business_object",
+      "access": "read",
+      "name": "Business object",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "fields",
+          "type": "business_object.field[]",
+          "description": "name, type, description"
+        },
+        {
+          "name": "tables",
+          "type": "json?",
+          "description": "Physical tables (from Prisma)"
+        },
+        {
+          "name": "kind",
+          "type": "enum<entity|value|computed>?",
+          "description": "default entity"
+        },
+        {
+          "name": "computedBy",
+          "type": "feature[]",
+          "description": "features that produce a computed object"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    },
+    {
+      "id": "project",
+      "access": "read",
+      "name": "Project",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "description": "Stable id, never changes"
+        },
+        {
+          "name": "slug",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "catalogRoot",
+          "type": "string",
+          "description": "Folder of the component catalogs, e.g. docs/product"
+        },
+        {
+          "name": "components",
+          "type": "component[]"
+        },
+        {
+          "name": "vision",
+          "type": "text?"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "G1… with text"
+        },
+        {
+          "name": "actors",
+          "type": "project.actor[]",
+          "description": "id, name, description"
+        },
+        {
+          "name": "glossary",
+          "type": "project.glossary_term[]"
+        },
+        {
+          "name": "systems",
+          "type": "project.system[]"
+        },
+        {
+          "name": "tracker",
+          "type": "json?",
+          "description": "issueUrl with {id}"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "limits",
+          "type": "project.limits?",
+          "description": "Size limits of work packages and their parts"
+        }
+      ]
+    }
+  ],
+  "calledBy": [],
+  "workflows": [],
+  "issues": []
+}

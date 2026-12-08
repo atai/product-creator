@@ -6,7 +6,8 @@ import { checkSpec } from '@pc/core/spec/freshness';
 import { generateSpec, writeSpec, type ScopeFilter, type ScopeRef } from '@pc/core/spec/index';
 import { captureScreens } from '@pc/core/screens/index';
 import { configureStorage, getStorage, resetStorage } from '@pc/core/storage';
-import { countIssues, validateModel, type ValidationIssue } from '@pc/core/validation/model';
+import { countIssues, type ValidationIssue } from '@pc/core/validation/model';
+import { validateWithCode } from '@pc/core/validation/withCode';
 import type { AppEntity } from '@pc/core/types';
 import logger from '@pc/core/logger';
 import { skillFile } from '@pc/mcp/skill';
@@ -138,8 +139,9 @@ async function lint(args: string[], io: CliIo): Promise<number> {
   configureStorage({ manifest: { projects: [...entities.projects, ...(apps.length ? [{ id: 'catalogs', name: 'catalogs' }] : [])], apps: [...entities.apps, ...apps], source: PROJECT_FILE }, watch: false });
   const storage = await getStorage();
   const shown = (s: string) => s === 'error' || (s === 'warning' && (flags.has('--warnings') || flags.has('--info'))) || (s === 'info' && flags.has('--info'));
-  const issues = validateModel(storage.modelSnapshot()).filter((i) => shown(i.severity));
-  const all = validateModel(storage.modelSnapshot());
+  // with the comparison of the entries in links_check: auto with the code (PRODUCTCREATOR-66)
+  const all = validateWithCode(storage.modelSnapshot());
+  const issues = all.filter((i) => shown(i.severity));
   await resetStorage();
   const counts = countIssues(all);
   const names = new Map([...entities.apps, ...apps].map((a) => [a.id, a.name]));

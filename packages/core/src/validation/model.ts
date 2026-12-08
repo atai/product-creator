@@ -95,6 +95,8 @@ export interface ValidationIssue {
   check?: 'design';
   /** Severity of a design check in strict mode */
   intended?: Severity;
+  /** Where in the code the problem is (comparison with the code, PRODUCTCREATOR-66): file relative to the project root and line */
+  source?: { file: string; line: number };
 }
 
 /** Kind from user input; 'function' is the old name of 'feature' (PRODUCTCREATOR-28). null: not a kind */

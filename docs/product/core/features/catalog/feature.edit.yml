@@ -32,6 +32,9 @@ requirements:
   - id: R5
     priority: must
     text: 'Editing a feature keeps it in its component: the app chosen in the header is needed only for a new feature'
+  - id: R6
+    priority: must
+    text: 'The link check mode of a feature (links_check: agent or auto, agent when absent) is saved with it; the feature form chooses it, agent by default'
 acceptance:
   - id: A1
     covers:
@@ -60,10 +63,16 @@ acceptance:
       - R5
     text: Saving an existing feature without appId writes it where it is
     verify: pnpm --filter @pc/core test changes
+  - id: A6
+    covers:
+      - R6
+    text: 'en and ru: the feature form shows the mode, agent for an entry without the field; choosing auto and saving writes links_check: auto; choosing agent again removes the field'
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs links-check
 tickets:
   - PRODUCTCREATOR-32
   - PRODUCTCREATOR-46
   - PRODUCTCREATOR-7
+  - PRODUCTCREATOR-66
 code_refs:
   - component: desktop
     file: renderer/src/components/FeatureForm.tsx
@@ -81,7 +90,7 @@ goals:
   - G2
   - G3
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T06:24:41Z'
+updated: '2026-12-08T07:50:55Z'
 i18n:
   ru:
     name: Создание и изменение фичи
@@ -97,6 +106,8 @@ i18n:
         text: 'Фича перечисляет цели, которым служит (goals: [G1, …]); форма фичи выбирает их из целей продукта, страница фичи показывает их с названиями'
       R5:
         text: 'Правка фичи оставляет её в её компоненте: приложение, выбранное в шапке, нужно только для новой фичи'
+      R6:
+        text: 'Режим проверки связей фичи (links_check: agent или auto, agent если поля нет) сохраняется вместе с ней; форма фичи выбирает его, по умолчанию agent'
     acceptance:
       A2:
         given: фича, в calls которой указана несуществующая фича
@@ -110,6 +121,8 @@ i18n:
         text: Сохранение фичи сохраняет её цели; страница фичи показывает G1 с названием
       A5:
         text: Сохранение существующей фичи без appId записывает её туда, где она лежит
+      A6:
+        text: 'en и ru: форма фичи показывает режим, agent для записи без поля; выбор auto и сохранение записывают links_check: auto; повторный выбор agent убирает поле'
     screens:
       S1:
         title: 'Форма новой фичи: связи и ТЗ'
@@ -129,6 +142,8 @@ i18n:
           text: a91f7fe0
         R5:
           text: 4280cddd
+        R6:
+          text: 35dcd8e1
       acceptance:
         A2:
           given: 7fa42587
@@ -142,6 +157,8 @@ i18n:
           text: 1eb0acd2
         A5:
           text: 94a385f6
+        A6:
+          text: 2f8ee307
       screens:
         S1:
           title: 1cb0590d

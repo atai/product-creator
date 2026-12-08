@@ -147,6 +147,7 @@
         "spec.size.check",
         "validation.catalog.lint",
         "validation.change.check",
+        "validation.code_links.compare",
         "validation.design.check",
         "validation.duplicates.find",
         "validation.link.check",
@@ -204,7 +205,8 @@
         "interfaces.operation.list",
         "sync.code.link",
         "sync.schema.import",
-        "validation.change.impact"
+        "validation.change.impact",
+        "validation.code_links.compare"
       ],
       "streams": []
     },
@@ -291,7 +293,7 @@
     "errors": 0,
     "warnings": 0,
     "infos": 0,
-    "features": 65,
+    "features": 66,
     "objects": 44,
     "workflows": 3,
     "streams": 2,
@@ -450,7 +452,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.feature.edit.json",
-      "bytes": 4267,
+      "bytes": 4769,
       "issues": 0
     },
     {
@@ -490,7 +492,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.object.edit.json",
-      "bytes": 2466,
+      "bytes": 2992,
       "issues": 0
     },
     {
@@ -905,6 +907,16 @@
     },
     {
       "kind": "feature",
+      "id": "validation.code_links.compare",
+      "name": "Compare links with the code",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "features/validation.code_links.compare.json",
+      "bytes": 8544,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
       "id": "validation.design.check",
       "name": "Check the design, strictness by lifecycle",
       "lifecycle": "implemented",
@@ -990,7 +1002,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/business_object.json",
-      "bytes": 2332,
+      "bytes": 2387,
       "issues": 0
     },
     {
@@ -1120,7 +1132,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/feature.json",
-      "bytes": 3092,
+      "bytes": 3147,
       "issues": 0
     },
     {
@@ -1250,7 +1262,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/project.json",
-      "bytes": 2125,
+      "bytes": 2180,
       "issues": 0
     },
     {

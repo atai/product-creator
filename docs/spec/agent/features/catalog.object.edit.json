@@ -31,6 +31,11 @@
         "id": "R2",
         "text": "A field of a business object can be marked deprecated (deprecated: true) with the field that replaces it (replaced_by, a field of the same object); the object form shows the mark and the spec marks the field as deprecated",
         "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "The link check mode of a business object (links_check: agent or auto, agent when absent) is saved with it; the business object form chooses it, agent by default",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -49,6 +54,14 @@
         ],
         "text": "An object with a deprecated field is saved with deprecated and replaced_by; replaced_by naming a missing field is reported; the human spec shows the field as deprecated",
         "verify": "pnpm --filter @pc/core test validation design spec"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R3"
+        ],
+        "text": "en and ru: the business object form shows the mode, agent for an entry without the field; choosing auto and saving writes links_check: auto; choosing agent again removes the field",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs links-check"
       }
     ],
     "code_refs": [
@@ -60,10 +73,11 @@
     ],
     "tickets": [
       "PRODUCTCREATOR-46",
-      "PRODUCTCREATOR-7"
+      "PRODUCTCREATOR-7",
+      "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-11-30T06:03:04Z"
+    "updated": "2026-12-08T07:50:55Z"
   },
   "goals": [
     {

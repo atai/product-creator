@@ -7,6 +7,7 @@ import productSchema from '../../schema/product.schema.json';
 import { kindOf, type BusinessObject, type Feature, type Lifecycle, type Stream, type Workflow } from '../types';
 import { referencedType, typeKey, type CatalogModel, type DesignContext, type IssueKind, type ModelEntry, type Severity, type ValidationIssue } from './model';
 import { compareEn } from '../utils/sort';
+import { linkReasons, type CodeSource } from './codeLinks';
 
 /**
  * Design checks (PRODUCTCREATOR-34): what is consistent but badly planned — architecture, events, object usage,
@@ -60,6 +61,11 @@ export const DESIGN_CHECKS = {
   replaced_by_unknown: { intended: 'error', title: 'A deprecated field is replaced by a field the object does not have' },
   translation_stale: { intended: 'warning', title: 'The primary text changed after it was translated' },
   translation_orphan: { intended: 'warning', title: 'A translation of an item that no longer exists' },
+  code_call_missing: { intended: 'warning', title: 'The code of a feature in links_check: auto calls a feature that calls does not list' },
+  code_call_extra: { intended: 'warning', title: 'A feature in links_check: auto lists a call its code does not make' },
+  code_field_missing: { intended: 'warning', title: 'The Prisma model of an object in links_check: auto has a field that fields does not list' },
+  code_field_extra: { intended: 'warning', title: 'An object in links_check: auto lists a field its Prisma model does not have' },
+  links_check_unavailable: { intended: 'error', title: 'links_check: auto cannot work for the entry' },
   translation_unknown_language: { intended: 'warning', title: 'A translation into a language the project does not have' },
 } as const satisfies Record<string, { intended: Severity; title: string }>;
 
@@ -80,6 +86,32 @@ interface Owner {
   component: ComponentModel;
 }
 
+/**
+ * The reporter of design checks: it gives a problem the severity its project asks for (checks.mode, overrides);
+ * null lifecycle = not an entry with a lifecycle. The comparison with the code (codeLinks.ts) reports through it too.
+ */
+export function designReporter(context: DesignContext, issues: ValidationIssue[]) {
+  return (
+    code: DesignCode,
+    entry: { kind: IssueKind; id: string; component?: string; file?: string; lifecycle?: Lifecycle | null },
+    field: string | undefined,
+    message: string,
+    source?: CodeSource
+  ): void => {
+    let intended: Severity = DESIGN_CHECKS[code].intended;
+    if (entry.lifecycle === 'draft' && intended === 'error') intended = 'warning';
+    const project = entry.component
+      ? context.projects.find((p) => p.components.some((c) => c.id === entry.component))
+      : context.projects.length === 1
+        ? context.projects[0]
+        : undefined;
+    const override = project?.checks?.overrides?.[code];
+    if (override === 'off') return;
+    const severity: Severity = override ?? (project?.checks?.mode === 'strict' ? intended : shift[intended]);
+    issues.push({ severity, intended, check: 'design', code, kind: entry.kind, id: entry.id, ...(field ? { field } : {}), message, ...(entry.file ? { file: entry.file } : {}), ...(entry.component ? { component: entry.component } : {}), ...(source ? { source } : {}) });
+  };
+}
+
 export function designIssues(model: CatalogModel, context: DesignContext): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const exists = context.exists ?? ((p: string) => fs.existsSync(p));
@@ -98,27 +130,16 @@ export function designIssues(model: CatalogModel, context: DesignContext): Valid
     return ref ? objectByType.get(typeKey(ref)) : undefined;
   };
 
-  /** Reports a design issue with the severity its project asks for; null lifecycle = not an entry with a lifecycle */
-  const add = (
-    code: DesignCode,
-    entry: { kind: IssueKind; id: string; component?: string; file?: string; lifecycle?: Lifecycle | null },
-    field: string | undefined,
-    message: string
-  ) => {
-    let intended: Severity = DESIGN_CHECKS[code].intended;
-    if (entry.lifecycle === 'draft' && intended === 'error') intended = 'warning';
-    const project = entry.component ? owners.get(entry.component)?.project : context.projects.length === 1 ? context.projects[0] : undefined;
-    const override = project?.checks?.overrides?.[code];
-    if (override === 'off') return;
-    const severity: Severity = override ?? (project?.checks?.mode === 'strict' ? intended : shift[intended]);
-    issues.push({ severity, intended, check: 'design', code, kind: entry.kind, id: entry.id, ...(field ? { field } : {}), message, ...(entry.file ? { file: entry.file } : {}), ...(entry.component ? { component: entry.component } : {}) });
-  };
+  const add = designReporter(context, issues);
   const fEntry = (e: ModelEntry<Feature>) => ({ kind: 'feature' as const, id: e.data.id, component: e.component, file: e.file, lifecycle: e.data.lifecycle });
   const oEntry = (e: ModelEntry<BusinessObject>) => ({ kind: 'business_object' as const, id: e.data.id, component: e.component, file: e.file, lifecycle: e.data.lifecycle });
   const wEntry = (e: ModelEntry<Workflow>) => ({ kind: 'workflow' as const, id: e.data.workflow, component: e.component, file: e.file, lifecycle: e.data.lifecycle });
   const sEntry = (e: ModelEntry<Stream>) => ({ kind: 'stream' as const, id: e.data.stream, component: e.component, file: e.file, lifecycle: e.data.lifecycle });
   const streams = (model.streams ?? []).filter((e) => e.data.lifecycle !== 'removed');
   const live = <T extends { lifecycle?: Lifecycle }>(e: ModelEntry<T>) => e.data.lifecycle !== 'removed';
+
+  // links_check: auto where it cannot work (PRODUCTCREATOR-66): found without parsing code, so a save that sets it adds an error
+  for (const r of linkReasons(model, context)) add('links_check_unavailable', { kind: r.kind, id: r.id, component: r.component, file: r.file, lifecycle: r.lifecycle }, 'links_check', r.message);
 
   // ------------------------------------------------------------------ architecture
   const closure = (componentId: string): Set<string> => {

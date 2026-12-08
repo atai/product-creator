@@ -17,6 +17,10 @@ export interface Dated {
   updated?: string;
 }
 
+/** Link check mode of a feature or business object (PRODUCTCREATOR-66) */
+export const LINKS_CHECKS = ['agent', 'auto'] as const;
+export type LinksCheck = (typeof LINKS_CHECKS)[number];
+
 export interface Feature extends Dated {
   id: string;
   name: string;
@@ -35,6 +39,8 @@ export interface Feature extends Dated {
   description?: string;
   calls?: string[];
   source_file?: string;
+  /** Who checks the links with the code: agent (default, also when absent) or auto (PRODUCTCREATOR-66) */
+  links_check?: LinksCheck;
   /** Business objects the feature uses (PRODUCTCREATOR-29); each id must be a business object of the catalog */
   objects?: FeatureObjectRef[];
   // Spec fields (PRODUCTCREATOR-32): what the feature must do. Item ids are local to the feature (R1, A1, …)
@@ -280,6 +286,8 @@ export interface BusinessObject extends Dated {
   kind?: BusinessObjectKind;
   /** Features that produce a computed object */
   computedBy?: string[];
+  /** Who checks the fields with the Prisma model: agent (default) or auto (PRODUCTCREATOR-66) */
+  links_check?: LinksCheck;
   i18n?: Translations;
 }
 

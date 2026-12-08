@@ -24,11 +24,11 @@ Product Creator keeps the logic of a product (features, data, workflows) as YAML
 ### Goals
 
 - **G1 Errors visible early** — Planning and design errors are visible to people and agents as soon as they are written: in the editor, through MCP and in CI
-  *Served by:* Show the problems of the catalog (`catalog.problems.show`), Show unlinked features (`catalog.unlinked.show`), Check plans through MCP (`mcp.plan.check`), Check that a document is ready (`spec.document.check`), Check that the committed spec is up to date (`spec.output.check`), Check sizes and decide go or no-go (`spec.size.check`), Lint the catalog from a terminal and CI (`validation.catalog.lint`), Check changes (`validation.change.check`), Check the design, strictness by lifecycle (`validation.design.check`), Find duplicates before creating (`validation.duplicates.find`), Find unlinked features and unread objects (`validation.link.check`), Validate the catalog (`validation.model.validate`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`)
+  *Served by:* Show the problems of the catalog (`catalog.problems.show`), Show unlinked features (`catalog.unlinked.show`), Check plans through MCP (`mcp.plan.check`), Check that a document is ready (`spec.document.check`), Check that the committed spec is up to date (`spec.output.check`), Check sizes and decide go or no-go (`spec.size.check`), Lint the catalog from a terminal and CI (`validation.catalog.lint`), Check changes (`validation.change.check`), Compare links with the code (`validation.code_links.compare`), Check the design, strictness by lifecycle (`validation.design.check`), Find duplicates before creating (`validation.duplicates.find`), Find unlinked features and unread objects (`validation.link.check`), Validate the catalog (`validation.model.validate`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`)
 - **G2 One model, two specs** — Specs for people and for agents are generated from one model and never written twice
   *Served by:* Show data through objects (`catalog.dataflow.show`), Build the diagram data of a mode (`catalog.diagram.build`), Show the catalog diagram in modes (`catalog.diagram.show`), Create and edit a feature (`catalog.feature.edit`), Show events and streams (`catalog.flow.show`), Show calls and workflows (`catalog.graph.show`), Show the entity × action matrix (`catalog.matrix.show`), Create and edit a business object (`catalog.object.edit`), Create and edit a stream (`catalog.stream.edit`), Translate the catalog content (`catalog.translation.edit`), Create and edit a workflow (`catalog.workflow.edit`), Edit the product context (`project.context.edit`), Generate the agent spec bundle (`spec.bundle.generate`), Changes in the spec (`spec.change.render`), Diagrams in the spec (`spec.diagram.render`), Split diagrams into an overview and details (`spec.diagram.split`), Check that a document is ready (`spec.document.check`), Compose a document from blocks (`spec.document.compose`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Lay out a document for print (`spec.document.layout`), Preview a document (`spec.document.preview`), Render the spec for people (`spec.document.render`), Check that the committed spec is up to date (`spec.output.check`), Resolve a document profile (`spec.profile.resolve`), Select the scope of a spec (`spec.scope.select`), Build the work package of a change or a feature (`spec.work_package.build`)
 - **G3 Traceable features** — Every feature is traceable to its code, tickets and tests
-  *Served by:* Implement a change (`catalog.change.apply`), Show creation and change dates (`catalog.entry_date.show`), Stamp creation and change dates (`catalog.entry.stamp`), Create and edit a feature (`catalog.feature.edit`), Generate OpenAPI specs (`interfaces.openapi.generate`), List interface operations (`interfaces.operation.list`), Link code to features (`sync.code.link`), Import business objects from Prisma (`sync.schema.import`), Show what a change affects (`validation.change.impact`)
+  *Served by:* Implement a change (`catalog.change.apply`), Show creation and change dates (`catalog.entry_date.show`), Stamp creation and change dates (`catalog.entry.stamp`), Create and edit a feature (`catalog.feature.edit`), Generate OpenAPI specs (`interfaces.openapi.generate`), List interface operations (`interfaces.operation.list`), Link code to features (`sync.code.link`), Import business objects from Prisma (`sync.schema.import`), Show what a change affects (`validation.change.impact`), Compare links with the code (`validation.code_links.compare`)
 - **G4 Agents change the catalog safely** — Agents plan and change the catalog safely through MCP
   *Served by:* Implement a change (`catalog.change.apply`), Plan a change of existing entries (`catalog.change.plan`), Review and approve a change (`catalog.change.review`), Log agent actions (`mcp.actions.log`), Read the catalog through MCP (`mcp.catalog.read`), Write the catalog through MCP (`mcp.catalog.write`), Work with changes through MCP (`mcp.change.manage`), Reach the app remotely through the relay (`mcp.relay.connect`), Serve MCP to local agents (`mcp.server.serve`), Give agents the working method of Product Creator (`mcp.skill.serve`), Select the scope of a spec (`spec.scope.select`), Check sizes and decide go or no-go (`spec.size.check`), Build the work package of a change or a feature (`spec.work_package.build`), Link code to features (`sync.code.link`), Check changes (`validation.change.check`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`), streams: The life of a catalog change (`catalog.change_lifecycle`)
 - **G5 Convenient work in the app without an agent** — People plan, review and approve the catalog in the desktop app without an agent: navigation, forms, state of screens, changes
@@ -129,7 +129,7 @@ flowchart TB
 
 *Rounded: feature · hexagon: external system · parallelogram: service · flag: event nobody emits or consumes · arrow: event · dotted line: work of a stream stage · dashed: draft · red: has problems*
 
-*57 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
+*58 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
 
 ### Glossary
 
@@ -554,7 +554,7 @@ Every catalog entry carries when it was added and when its content last changed.
 
 #### Create and edit a feature (`catalog.feature.edit`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-11-30 06:24 UTC · Tickets: [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-08 07:50 UTC · Tickets: [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Creates or changes a feature card with its spec; the save is validated before writing.
 
@@ -569,6 +569,7 @@ Creates or changes a feature card with its spec; the save is validated before wr
 - **R3** A save that adds a model error is rejected with the issues
 - **R4** A feature lists the goals it serves (goals: [G1, …]); the feature form picks them from the goals of the product and the feature page shows them with their names
 - **R5** Editing a feature keeps it in its component: the app chosen in the header is needed only for a new feature
+- **R6** The link check mode of a feature (links_check: agent or auto, agent when absent) is saved with it; the feature form chooses it, agent by default
 
 **Acceptance criteria**
 
@@ -577,6 +578,7 @@ Creates or changes a feature card with its spec; the save is validated before wr
 - **A3** (covers R1): A saved card is written to features/<context>/<entity>.<action>.yml, also when it was read from functions/
 - **A4** (covers R4): Saving a feature keeps its goals; the feature page shows G1 with its name
 - **A5** (covers R5): Saving an existing feature without appId writes it where it is
+- **A6** (covers R6): en and ru: the feature form shows the mode, agent for an entry without the field; choosing auto and saving writes links_check: auto; choosing agent again removes the field
 
 **Screens**
 
@@ -669,7 +671,7 @@ Entity × action coverage per bounded context.
 
 #### Create and edit a business object (`catalog.object.edit`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-08 07:50 UTC · Tickets: [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Creates or changes a business object with its fields; field types are scalars or other business objects.
 
@@ -679,11 +681,13 @@ Creates or changes a business object with its fields; field types are scalars or
 
 - **R1** A field type is a scalar (string, int, uuid, enum<a\|b>, …) or an existing business object
 - **R2** A field of a business object can be marked deprecated (deprecated: true) with the field that replaces it (replaced_by, a field of the same object); the object form shows the mark and the spec marks the field as deprecated
+- **R3** The link check mode of a business object (links_check: agent or auto, agent when absent) is saved with it; the business object form chooses it, agent by default
 
 **Acceptance criteria**
 
 - **A1** (covers R1): A field of unknown type is rejected with unknown_type
 - **A2** (covers R2): An object with a deprecated field is saved with deprecated and replaced_by; replaced_by naming a missing field is reported; the human spec shows the field as deprecated
+- **A3** (covers R3): en and ru: the business object form shows the mode, agent for an entry without the field; choosing auto and saving writes links_check: auto; choosing agent again removes the field
 
 **Business objects:** `business_object` (write)
 
@@ -1944,6 +1948,43 @@ For a business object or feature: the features that use or call it, their caller
 
 **Business objects:** `feature` (read), `business_object` (read), `workflow` (read)
 
+#### Compare links with the code (`validation.code_links.compare`)
+
+*implemented* · Component: Core package · added 2026-12-08 07:50 UTC · changed 2026-12-08 07:51 UTC · Tickets: [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+
+For a feature or business object in the automatic link check mode, compares its links with the code: the calls of a feature with the calls of its code, the fields of an object with its Prisma model. In the agent mode (the default) the links are checked by an agent review.
+
+**Actors:** AI agent, Product owner
+
+**Serves goals:** G3 Traceable features, G1 Errors visible early
+
+**Requirements**
+
+- **R1** A feature and a business object have a link check mode links_check: agent (also when the field is absent) or auto
+- **R2** The code of a feature in auto is its symbols: the code_refs entries that name a symbol, and all exported functions of its source_file when no other feature has the same source_file. A named symbol that is not exported by its file is an error
+- **R3** The calls of the code are the calls from the bodies of its symbols to functions imported from other files of the project, resolved by the import path and the name, never by the name alone. A call of a function that belongs to no feature is followed into that function; a call of a symbol of another feature is a call of that feature. Calls through HTTP, MCP or events are not followed
+- **R4** A call of another feature found in the code and missing in calls is code_call_missing with the file and line of the call; a feature in calls that the code does not call is code_call_extra. Both are design checks with intended severity warning
+- **R5** A business object in auto is compared with the model of the Prisma schema of its component (prisma/schema.prisma or schema.prisma of the component path) whose name or @@map equals a name in its tables: a field of the model missing in fields is code_field_missing, a field in fields missing in the model is code_field_extra (warnings); @map names count as the model names
+- **R6** auto where it cannot work is links_check_unavailable (intended severity error) with the reason: a feature without symbols, a source file that is not TypeScript, an object of kind value or computed, an object without a table, a component without a Prisma schema, a model not found. It is checked with the other design checks, so a save that sets such an auto adds an error
+- **R7** The comparison with the code is part of the problems of GET /api/validation (the Problems page and MCP validate_catalog) and of product-creator lint; saves, plans and specs do not run it. A file is parsed again only when its content changed
+- **R8** On this repository with every feature that can be in auto set to auto, the comparison adds at most 3 s to product-creator lint .
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2, R3, R4): A fixture project: a missing call is found with its file and line; an extra call is reported; two functions with the same name in different files are not mixed; a call through a helper of no feature is found; a call through fetch of an HTTP route is not; a feature in agent gets no code_call_* at all
+- **A2** (covers R5): A fixture Prisma schema: a missing and an extra field are reported, @map and @@map names match, an object in agent gets no code_field_*
+- **A3** (covers R6): Each reason of links_check_unavailable is reported with its reason; saving a feature without symbols with links_check: auto is rejected by the save guard
+- **A4** (covers R7): GET /api/validation returns the code_call_* of the fixture; validateModel alone does not; a second run without changes of the code parses no file
+- **A5** (covers R7): product-creator lint --warnings prints code_call_missing of a fixture project
+- **A6** (covers R8): On a copy of this repository: the time of lint . with every feature that can be in auto set to auto, and without, printed side by side; the difference is at most 3 s
+
+**Decisions**
+
+- **D1** Objects used by a feature and the texts of a feature are not compared with the code, also in auto: the code does not record which business object it reads or writes. They stay with the agent review — Nothing in the code to compare them with (PRODUCTCREATOR-66, option A5 is not built) (2026-12-08)
+- **D2** Saves, plans and specs do not compare with the code — Parsing code on every save is too slow, and the code does not change through saves (2026-12-08)
+
+**Business objects:** `feature` (read), `business_object` (read), `project` (read)
+
 #### Check the design, strictness by lifecycle (`validation.design.check`)
 
 *implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-11-30 09:33 UTC · Tickets: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52)
@@ -2125,11 +2166,11 @@ flowchart TB
   n23("Select the scope of a spec")
   n24("Check sizes and decide go or no-go")
   n25("Link code to features")
-  n26[("Business object (28)")]
+  n26[("Business object (29)")]
   n27[("Change (14)")]
   n28[("Document (8)")]
-  n29[("Feature (32)")]
-  n30[("Project (20)")]
+  n29[("Feature (33)")]
+  n30[("Project (21)")]
   n31[("Stream (25)")]
   n32[("Workflow (27)")]
   n33[("Action log entry")]
@@ -2246,7 +2287,7 @@ A data entity of the product: business-objects/<id>.yml
 | created | `datetime?` | when the entry was added (set by the storage) |
 | updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Show events and streams (read), Create and edit a business object (write), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Build the work package of a change or a feature (read), Import business objects from Prisma (write), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Show events and streams (read), Create and edit a business object (write), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Build the work package of a change or a feature (read), Import business objects from Prisma (write), Check changes (read), Show what a change affects (read), Compare links with the code (read), Find unlinked features and unread objects (read), Validate the catalog (read)
 
 ### Field (`business_object.field`)
 
@@ -2497,7 +2538,7 @@ A business capability: features/<context>/<entity>.<action>.yml
 | created | `datetime?` | when the entry was added (set by the storage) |
 | updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Create and edit a feature (write), Show events and streams (read), Show calls and workflows (read), Show the entity × action matrix (read), Create and edit a stream (read), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Move functions/ folders to features/ (write), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Build the work package of a change or a feature (read), Link code to features (write), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Create and edit a feature (write), Show events and streams (read), Show calls and workflows (read), Show the entity × action matrix (read), Create and edit a stream (read), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Move functions/ folders to features/ (write), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Build the work package of a change or a feature (read), Link code to features (write), Check changes (read), Show what a change affects (read), Compare links with the code (read), Find unlinked features and unread objects (read), Validate the catalog (read)
 
 ### Acceptance criterion (`feature.acceptance`)
 
@@ -2696,7 +2737,7 @@ A repository opened in Product Creator; product-creator.yml at its root
 | i18n | `translation[]` — Translation |  |
 | limits | `project.limits?` — Size limits | Size limits of work packages and their parts |
 
-**Used by:** Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Create and edit a stream (read), Translate the catalog content (write), Edit projects, services and libraries (write), Edit the product context (write), Import services and libraries on first open (write), Open projects (read), Generate the agent spec bundle (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Set up documents, parties and brands (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (write), Check sizes and decide go or no-go (write), Find unlinked features and unread objects (read)
+**Used by:** Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Create and edit a stream (read), Translate the catalog content (write), Edit projects, services and libraries (write), Edit the product context (write), Import services and libraries on first open (write), Open projects (read), Generate the agent spec bundle (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Set up documents, parties and brands (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (write), Check sizes and decide go or no-go (write), Compare links with the code (read), Find unlinked features and unread objects (read)
 
 ### Actor (`project.actor`)
 

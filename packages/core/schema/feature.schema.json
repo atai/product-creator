@@ -138,6 +138,15 @@
       "description": "Main implementation file, relative to the codeBasePath of the feature's component; ../ may leave it, but never the project root. Set by code sync; other places go to code_refs.",
       "x-audience": "agent"
     },
+    "links_check": {
+      "type": "string",
+      "enum": [
+        "agent",
+        "auto"
+      ],
+      "x-audience": "agent",
+      "description": "Who checks the links of the feature with the code. agent (default, also when absent): an agent reviews them. auto: the calls are compared with the calls of the code of its symbols (the code_refs that name a symbol, and the exported functions of source_file when no other feature has it); differences are warnings code_call_missing / code_call_extra"
+    },
     "objects": {
       "type": "array",
       "description": "Business objects this feature reads or writes (ids of business objects). Validated: every id must exist.",

@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm, useFieldArray } from 'react-hook-form';
-import { LIFECYCLES, Feature } from '@pc/core/types';
+import { LIFECYCLES, LINKS_CHECKS, Feature } from '@pc/core/types';
 import * as yaml from 'js-yaml';
 import FormHelpHint from './FormHelpHint';
 import ValidationIssues, { type Issue } from './ValidationIssues';
@@ -21,6 +21,8 @@ const toForm = (card: Feature | null | undefined): FeatureFormData =>
   ({
     ...card,
     lifecycle: card?.lifecycle || 'draft',
+    // the link check mode: agent when the entry has no field (PRODUCTCREATOR-66)
+    links_check: card?.links_check ?? 'agent',
     tags: (card?.tags || []).map((t) => ({ value: t })),
     emits: (card?.emits || []).map((e) => ({ value: e })),
     consumes: (card?.consumes || []).map((c) => ({ value: c })),
@@ -42,6 +44,8 @@ function toPayload(data: FeatureFormData, id: string, i18n: Feature['i18n']): Fe
     ...specFromForm(data),
   };
   if (!payload.objects?.length) delete payload.objects;
+  // agent is the default: the field is not written
+  if (payload.links_check !== 'auto') delete payload.links_check;
   // translations are edited outside react-hook-form (TranslationEditor)
   if (i18n) payload.i18n = i18n;
   else delete payload.i18n;
@@ -317,6 +321,22 @@ export default function FeatureForm({ existingCard, mode }: FeatureFormProps) {
                   {LIFECYCLES.map((l) => (
                     <option key={l} value={l}>
                       {t(`lifecycle.${l}`)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="feature-links-check" className="block text-sm font-medium mb-1 text-fg-2">{t('ff.linksCheck')}</label>
+                <select
+                  id="feature-links-check"
+                  data-testid="links-check"
+                  {...register('links_check')}
+                  className="w-full px-3 py-2 border border-border-strong rounded bg-surface text-fg"
+                >
+                  {LINKS_CHECKS.map((mode) => (
+                    <option key={mode} value={mode}>
+                      {t(`ff.linksCheck.${mode}`)}
                     </option>
                   ))}
                 </select>

@@ -55,6 +55,7 @@ functions in code.
        role: UI
    tickets: [CRM-42]            # tracker issues; linked with tracker.issueUrl of product-creator.yml
    goals: [G1]                  # goals of the product it serves (product-creator.yml)
+   links_check: auto            # who checks the links with the code: agent (default) | auto
 
 ``goals`` answers why the feature exists: the ids of the product goals it serves (see
 :doc:`projects-and-services`). A feature in a stage of a stream also serves the goals of the stream.
@@ -70,6 +71,48 @@ the root of the repository. A path never leaves the project root: an absolute pa
 outside the root, is reported as ``code_path_outside_project``.
 ``objects`` drives impact analysis: a change of a business object shows the features and workflows it
 affects.
+
+.. _links-check:
+
+Link check mode
+~~~~~~~~~~~~~~~
+
+A feature and a business object say who checks their links with the code, with ``links_check``:
+
+* ``agent`` (the default, also when the field is absent): an agent reviews the links. The feature form and the
+  business object form show it as *Link check*; choosing ``agent`` removes the field from the file.
+* ``auto``: Product Creator compares the links with the code, and the differences are model problems.
+
+In ``auto`` the **calls** of a feature are compared with the calls of its code. The code of a feature is its
+symbols: the ``code_refs`` entries that name a ``symbol`` (the symbol must be exported by its file), and all
+exported functions of its ``source_file`` when no other feature has the same ``source_file``. The calls of the
+code are the calls from the bodies of the symbols to functions imported from other files of the project, found
+by the import path and the name, never by the name alone (``tsconfig.json`` paths are followed). A call of a
+function that belongs to no feature is followed into that function, so a helper does not hide a call. A call of
+a symbol of another feature is a call of that feature. Calls over HTTP, MCP or events are not followed. Only
+TypeScript is read.
+
+* ``code_call_missing``: the code calls another feature, and ``calls`` does not list it. The problem names the
+  file and the line of the call.
+* ``code_call_extra``: ``calls`` lists a feature that the code does not call.
+
+In ``auto`` the **fields** of a business object are compared with its model in the Prisma schema of its
+component (``dbSchemaPath``, else ``prisma/schema.prisma`` or ``schema.prisma`` in the component folder). The
+model is the one whose name or ``@@map`` is a name in the ``tables`` of the object; a ``@map`` name counts as
+the model's name of the field.
+
+* ``code_field_missing``: the model has a field that ``fields`` does not list.
+* ``code_field_extra``: ``fields`` lists a field the model does not have.
+
+``auto`` cannot work for a feature without symbols, a source file that is not TypeScript, an object of kind
+``value`` or ``computed``, an object without a table, a component without a Prisma schema, or a model that is
+not found. That is ``links_check_unavailable`` (intended error; a design check, so a save that sets such an
+``auto`` adds the error and the save guard rejects it in a strict project). The objects a feature uses and the
+texts of a feature are not compared with the code, also in ``auto``: they stay with the agent review.
+
+The comparison reads code, so it runs only where the problems of the catalog are shown: the **Problems** page,
+``validate_catalog`` and ``product-creator lint``. Saves, plans and specs do not run it. A file is parsed again
+only when its content changed.
 
 .. _lifecycle:
 
@@ -503,6 +546,15 @@ warning from them.
    * - ``replaced_by_unknown``
      - error
      - A deprecated field of a business object is replaced by a field the object does not have
+   * - ``code_call_missing`` / ``code_call_extra``
+     - warning
+     - A feature in ``links_check: auto`` calls a feature that ``calls`` does not list, or lists a call its code does not make (see :ref:`links-check`)
+   * - ``code_field_missing`` / ``code_field_extra``
+     - warning
+     - A business object in ``links_check: auto`` lacks a field of its Prisma model, or lists one the model does not have
+   * - ``links_check_unavailable``
+     - error
+     - ``links_check: auto`` cannot work for the entry (no symbols, not TypeScript, no table, no Prisma schema, no model)
 
 **Advisory by default.** While the checks are new they are *advisory*: every design check is reported one
 level below its intended severity — an intended error is a warning, an intended warning is ``info``. So

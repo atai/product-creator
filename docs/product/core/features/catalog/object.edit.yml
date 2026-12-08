@@ -22,6 +22,9 @@ requirements:
   - id: R2
     priority: must
     text: 'A field of a business object can be marked deprecated (deprecated: true) with the field that replaces it (replaced_by, a field of the same object); the object form shows the mark and the spec marks the field as deprecated'
+  - id: R3
+    priority: must
+    text: 'The link check mode of a business object (links_check: agent or auto, agent when absent) is saved with it; the business object form chooses it, agent by default'
 acceptance:
   - id: A1
     covers:
@@ -33,9 +36,15 @@ acceptance:
       - R2
     text: An object with a deprecated field is saved with deprecated and replaced_by; replaced_by naming a missing field is reported; the human spec shows the field as deprecated
     verify: pnpm --filter @pc/core test validation design spec
+  - id: A3
+    covers:
+      - R3
+    text: 'en and ru: the business object form shows the mode, agent for an entry without the field; choosing auto and saving writes links_check: auto; choosing agent again removes the field'
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs links-check
 tickets:
   - PRODUCTCREATOR-46
   - PRODUCTCREATOR-7
+  - PRODUCTCREATOR-66
 code_refs:
   - component: desktop
     file: renderer/src/pages/business-objects-new.tsx
@@ -43,19 +52,27 @@ code_refs:
 goals:
   - G2
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T06:03:04Z'
+updated: '2026-12-08T07:50:55Z'
 i18n:
   ru:
     requirements:
       R2:
         text: 'Поле бизнес-объекта можно пометить устаревшим (deprecated: true) с полем, которое его заменяет (replaced_by, поле того же объекта); форма объекта показывает отметку, ТЗ помечает поле как устаревшее'
+      R3:
+        text: 'Режим проверки связей бизнес-объекта (links_check: agent или auto, agent если поля нет) сохраняется вместе с ней; форма бизнес-объекта выбирает его, по умолчанию agent'
     acceptance:
       A2:
         text: Объект с устаревшим полем сохраняется с deprecated и replaced_by; replaced_by на несуществующее поле отмечается; ТЗ для людей показывает поле как устаревшее
+      A3:
+        text: 'en и ru: форма бизнес-объекта показывает режим, agent для записи без поля; выбор auto и сохранение записывают links_check: auto; повторный выбор agent убирает поле'
     _source:
       requirements:
         R2:
           text: b8215323
+        R3:
+          text: '41725869'
       acceptance:
         A2:
           text: bcbd096c
+        A3:
+          text: 8b09990c

@@ -2,7 +2,7 @@
 /**
  * Smoke checks of navigation and saved screen state (PRODUCTCREATOR-50) in the built desktop app:
  *
- *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits
+ *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits|links-check
  *
  * - navigation: crumbs of the features list and of a feature; Back / Forward by the buttons, Cmd/Ctrl+[ ],
  *   the mouse buttons; after a reload of the window Back still works (app.page.navigate A2)
@@ -29,6 +29,9 @@
  *   wrong in each case (unknown limit name, not a whole number, ...) in en and ru, and a person corrects them there;
  *   saving other settings keeps the limits exactly as they were (spec.size.check A3, A4);
  *   PC_SMOKE_SHOT_DIR=<folder> keeps the screenshots
+ * - links-check: the feature form and the business object form show the link check mode (agent for an entry without the
+ *   field); choosing auto and saving writes links_check: auto, choosing agent again removes the field; in en and ru
+ *   (catalog.feature.edit A6, catalog.object.edit A3, PRODUCTCREATOR-66)
  *
  * The app is run with PC_SMOKE_TEST on a copy of this repository (`git clone --local`) and a temporary app data
  * folder; nothing of the repository or of the real app data is touched. It needs a build (`pnpm desktop:build`);
@@ -47,7 +50,7 @@ const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoDir = resolve(desktopDir, '../..');
 const appDir = resolve(process.env.PC_SMOKE_APP_DIR || desktopDir);
 const check = process.argv[2];
-const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits'];
+const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check'];
 if (!CHECKS.includes(check)) {
   console.error(`usage: smoke-screens.mjs ${CHECKS.join('|')}`);
   process.exit(2);
@@ -694,6 +697,57 @@ try {
     });
     expect('corrected: the change page shows the report by the new limits, at once', [after.eval?.verdict, after.eval?.parts.some((p) => p.includes('limit package: warn 12345, block 60000'))], ['warn', true]);
     console.log(`screenshots: ${['change-warn', 'change-nogo', 'change-nogo-ru', 'change-nogo-de', 'form-saved', 'form-error', 'form-invalid', 'form-invalid-ru', 'change-invalid', 'change-invalid-ru', 'form-fixed'].map(shot).join(', ')}`);
+  }
+  if (check === 'links-check') {
+    const yaml = createRequire(join(repoDir, 'packages/core/package.json'))('js-yaml');
+    const read = (file) => yaml.load(readFileSync(join(project, file), 'utf-8'));
+    const featureFile = 'docs/product/core/features/validation/model.validate.yml';
+    const objectFile = 'docs/product/core/business-objects/links_check_probe.yml';
+    const coreId = read('docs/product/core/library.pc.yml').id;
+    const common = `
+      const set = async (el, value) => { const proto = el.tagName === 'SELECT' ? HTMLSelectElement : el.tagName === 'TEXTAREA' ? HTMLTextAreaElement : HTMLInputElement; Object.getOwnPropertyDescriptor(proto.prototype, 'value').set.call(el, value); el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); await sleep(300); };
+      const mode = () => { const s = $('[data-testid=links-check]'); return s ? { value: s.value, label: s.labels?.[0]?.innerText ?? null, options: [...s.options].map((o) => o.value + ': ' + o.text) } : null; };
+      const submit = async () => { $('form button[type=submit]').click(); await sleep(2500); };`;
+    const text = { en: { label: 'Link check', edit: 'Edit' }, ru: { label: 'Проверка связей', edit: 'Изменить' } };
+
+    for (const language of ['en', 'ru']) {
+      uiLanguage(language);
+      const lang = text[language];
+      // a feature: the form of its card
+      const featureId = read(featureFile).id;
+      expect(`${language} feature: the card has no links_check before`, read(featureFile).links_check, undefined);
+      const open = (name, body) =>
+        run(name, {
+          PC_SMOKE_ROUTE: `/features/${featureId}`,
+          PC_SMOKE_EVAL: script(`${common}
+        await sleep(2000); $$('button').find((b) => b.innerText.trim() === ${JSON.stringify(lang.edit)}).click(); await sleep(1500);
+        ${body}`),
+        });
+      const f1 = open(`links-check-feature-auto-${language}`, `const out = { first: mode() }; await set($('[data-testid=links-check]'), 'auto'); out.chosen = mode().value; await submit(); return out;`).eval;
+      expect(`${language} feature: the form shows the mode, agent for an entry without the field`, [f1.first?.label, f1.first?.value, f1.first?.options.map((o) => o.split(':')[0])], [lang.label, 'agent', ['agent', 'auto']]);
+      expect(`${language} feature: choosing auto and saving writes links_check: auto`, [f1.chosen, read(featureFile).links_check], ['auto', 'auto']);
+      const f2 = open(`links-check-feature-agent-${language}`, `const out = { first: mode() }; await set($('[data-testid=links-check]'), 'agent'); await submit(); return out;`).eval;
+      expect(`${language} feature: the saved auto is shown, and choosing agent again removes the field`, [f2.first?.value, 'links_check' in read(featureFile)], ['auto', false]);
+
+      // a business object: the form creates it; the same id saved again with agent has no links_check
+      const fill = `
+        await sleep(2000);
+        await set($('#object-id'), 'links_check_probe'); await set($('#object-name'), 'Links check probe'); await set($('#object-owner'), 'atai'); await set($('#field-name-0'), 'id');`;
+      const o1 = run(`links-check-object-auto-${language}`, {
+        PC_SMOKE_ROUTE: `/business-objects/new?app=${coreId}`,
+        PC_SMOKE_EVAL: script(`${common} ${fill}
+        const out = { first: mode() }; await set($('[data-testid=links-check]'), 'auto'); out.chosen = mode().value; await submit(); return out;`),
+      }).eval;
+      expect(`${language} object: the form shows the mode, agent for an entry without the field`, [o1.first?.label, o1.first?.value, o1.first?.options.map((o) => o.split(':')[0])], [lang.label, 'agent', ['agent', 'auto']]);
+      expect(`${language} object: choosing auto and saving writes links_check: auto`, [o1.chosen, read(objectFile).links_check], ['auto', 'auto']);
+      const o2 = run(`links-check-object-agent-${language}`, {
+        PC_SMOKE_ROUTE: `/business-objects/new?app=${coreId}`,
+        PC_SMOKE_EVAL: script(`${common} ${fill}
+        const out = { first: mode() }; await set($('[data-testid=links-check]'), 'auto'); await set($('[data-testid=links-check]'), 'agent'); out.chosen = mode().value; await submit(); return out;`),
+      }).eval;
+      expect(`${language} object: choosing agent again and saving removes the field`, [o2.chosen, 'links_check' in read(objectFile)], ['agent', false]);
+      rmSync(join(project, objectFile), { force: true });
+    }
   }
 } finally {
   rmSync(work, { recursive: true, force: true });

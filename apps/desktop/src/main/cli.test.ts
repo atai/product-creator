@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { openProject } from '@pc/core/project/model';
+import { openProject, updateProject } from '@pc/core/project/model';
 import { runCli } from './cli';
 import { skillFile, skillText } from '@pc/mcp/skill';
 
@@ -59,6 +59,39 @@ describe('product-creator migrate', () => {
 
     fs.unlinkSync(wf);
     expect(await runCli(['lint'], io().io)).toBe(0);
+  });
+
+  it('lint --warnings prints code_call_missing of a feature in links_check: auto (PRODUCTCREATOR-66, validation.code_links.compare A5)', async () => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-cli-'));
+    process.env.PC_LOG_DIR = path.join(root, '.logs-outside');
+    fs.writeFileSync(path.join(root, 'package.json'), '{"name":"demo"}');
+    const project = openProject(root).project;
+    // the checks are advisory by default (a warning is shown as info): strict shows the intended warning
+    updateProject(root, { checks: { mode: 'strict' } });
+    const card = (id: string, extra: string) => {
+      const [ctx, entity, action] = id.split('.');
+      const file = path.join(root, project.components[0].catalog, 'features', ctx, `${entity}.${action}.yml`);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, `id: ${id}\nname: ${id}\nbounded_context: ${ctx}\nentity: ${entity}\naction: ${action}\nowner: team\nlifecycle: draft\n${extra}`);
+    };
+    fs.mkdirSync(path.join(root, 'src'));
+    fs.writeFileSync(path.join(root, 'src/orders.ts'), "import { notify } from './notify';\nexport function createOrder() {\n  notify();\n}\n");
+    fs.writeFileSync(path.join(root, 'src/notify.ts'), 'export function notify() {}\n');
+    card('notify.mail.send', 'source_file: src/notify.ts\n');
+    card('orders.order.create', 'source_file: src/orders.ts\nlinks_check: auto\n');
+
+    const hidden = io();
+    expect(await runCli(['lint'], hidden.io)).toBe(0);
+    expect(hidden.out.join('\n')).not.toContain('code_call_missing');
+    const run = io();
+    expect(await runCli(['lint', '--warnings'], run.io)).toBe(0);
+    expect(run.out.join('\n')).toMatch(/warn\s+code_call_missing\s+calls: The code calls notify\.mail\.send \(src\/orders\.ts:3\)/);
+
+    // in agent (the default) nothing is compared
+    card('orders.order.create', 'source_file: src/orders.ts\n');
+    const agent = io();
+    expect(await runCli(['lint', '--warnings'], agent.io)).toBe(0);
+    expect(agent.out.join('\n')).not.toContain('code_call');
   });
 
   it('reports usage and missing projects', async () => {

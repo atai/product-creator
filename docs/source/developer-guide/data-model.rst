@@ -81,6 +81,20 @@ checks and code sync resolve them with ``resolveCodeLink`` (``packages/core/src/
 rejects POSIX and Windows absolute paths on every OS. Planned: ``interfaces.implements`` /
 ``interfaces.calls`` (operation references, see :doc:`openapi-sync-design`).
 
+PRODUCTCREATOR-66: ``links_check`` (``LinksCheck``: ``agent`` default | ``auto``, ``LINKS_CHECKS`` in ``types.ts``) is a field of
+features and business objects (both schemas, not written when ``agent``). The comparison of an entry in ``auto`` with
+the code is ``validation/codeLinks.ts``: ``linkReasons`` (``links_check_unavailable`` reasons that need no parsing,
+run by ``designIssues``, so the save guard sees them) and ``codeLinkIssues`` (``code_call_missing`` /
+``code_call_extra`` / ``code_field_missing`` / ``code_field_extra``, reported through ``designReporter`` so that
+``checks`` applies). ``validation/withCode.ts`` ``validateWithCode`` = ``validateModel`` + ``codeLinkIssues``: used by
+``GET /api/validation`` (and so ``validate_catalog``) and ``product-creator lint``; ``validateModel``, plans, saves
+and specs never parse code. Code is read with the TypeScript parser (calls of the top-level functions and classes of a
+file, imports, re-exports); modules are resolved with ``ts.resolveModuleName`` and the nearest ``tsconfig.json``; a
+call resolves to the file and the exported name, then to the feature that owns it (a ``code_refs`` symbol, or the
+``source_file`` no other feature has), else it is followed into the function. Parsed files are cached by the hash
+of their content (``codeLinkStats.parsed`` counts parses). Prisma models are read by a light reader of names
+(``prismaModels``). ``scripts/lint-timing.mjs`` measures the cost on a copy of the repository (limit 3 s).
+
 Types: ``Feature`` and ``FeatureObjectRef`` in ``packages/core/src/types.ts``; ``FunctionCard`` is a
 deprecated alias. Files live in ``features/`` of a catalog; ``functions/`` is still read (see
 ``packages/core/src/catalog/migrate.ts``).

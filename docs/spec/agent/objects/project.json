@@ -157,6 +157,10 @@
       "access": "write"
     },
     {
+      "id": "validation.code_links.compare",
+      "access": "read"
+    },
+    {
       "id": "validation.link.check",
       "access": "read"
     }

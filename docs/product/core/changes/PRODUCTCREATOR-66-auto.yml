@@ -1,0 +1,449 @@
+change: PRODUCTCREATOR-66-auto
+name: Link check mode and the automatic comparison with the code
+lifecycle: implemented
+entries:
+  - kind: feature
+    id: validation.code_links.compare
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    data:
+      bounded_context: validation
+      entity: code_links
+      action: compare
+      owner: atai
+      lifecycle: approved
+      id: validation.code_links.compare
+      name: Compare links with the code
+      description: 'For a feature or business object in the automatic link check mode, compares its links with the code: the calls of a feature with the calls of its code, the fields of an object with its Prisma model. In the agent mode (the default) the links are checked by an agent review.'
+      source_file: validation/codeLinks.ts
+      calls: []
+      objects:
+        - id: feature
+          access: read
+        - id: business_object
+          access: read
+        - id: project
+          access: read
+      actors:
+        - ai_agent
+        - product_owner
+      goals:
+        - G3
+        - G1
+      i18n:
+        ru:
+          name: Сверка связей с кодом
+          description: 'Для фичи или бизнес-объекта в режиме автоматической проверки связей сверяет их связи с кодом: вызовы фичи — с вызовами её кода, поля объекта — с его моделью Prisma. В режиме agent (по умолчанию) связи проверяет агент.'
+          requirements:
+            R1:
+              text: 'У фичи и бизнес-объекта есть режим проверки связей links_check: agent (и когда поля нет) или auto'
+            R2:
+              text: 'Код фичи в auto — её символы: записи code_refs с указанным symbol и все экспортируемые функции её source_file, если ни у одной другой фичи нет того же source_file. Указанный symbol, который файл не экспортирует, — ошибка'
+            R3:
+              text: Вызовы кода — вызовы из тел его символов функций, импортированных из других файлов проекта, по пути импорта и имени, а не по одному имени. Вызов функции, которая не принадлежит ни одной фиче, прослеживается внутрь неё; вызов символа другой фичи — вызов этой фичи. Вызовы через HTTP, MCP или события не прослеживаются
+            R4:
+              text: Вызов другой фичи, найденный в коде и отсутствующий в calls, — code_call_missing с файлом и строкой вызова; фича в calls, которую код не вызывает, — code_call_extra. Обе — проверки дизайна с намеченной серьёзностью warning
+            R5:
+              text: 'Бизнес-объект в auto сверяется с моделью схемы Prisma своего компонента (prisma/schema.prisma или schema.prisma в пути компонента), чьё имя или @@map совпадает с именем в его tables: поле модели, которого нет в fields, — code_field_missing, поле в fields, которого нет в модели, — code_field_extra (предупреждения); имена @map считаются именами модели'
+            R6:
+              text: 'auto там, где сверка невозможна, — links_check_unavailable (намеченная серьёзность error) с причиной: фича без символов, исходный файл не на TypeScript, объект вида value или computed, объект без таблицы, компонент без схемы Prisma, модель не найдена. Это проверяется вместе с другими проверками дизайна, поэтому сохранение, которое ставит такой auto, добавляет ошибку'
+            R7:
+              text: Сверка с кодом входит в проблемы GET /api/validation (страница Problems и MCP validate_catalog) и product-creator lint; сохранения, планы и спеки её не запускают. Файл разбирается заново, только если его содержимое изменилось
+            R8:
+              text: В этом репозитории, когда все фичи, которые могут быть в auto, переведены в auto, сверка добавляет к product-creator lint . не больше 3 с
+          acceptance:
+            A1:
+              text: 'Тестовый проект: недостающий вызов найден с файлом и строкой; лишний вызов показан; две функции с одним именем в разных файлах не путаются; вызов через вспомогательную функцию без фичи найден; вызов через fetch HTTP-маршрута — нет; у фичи в agent нет ни одного code_call_*'
+            A2:
+              text: 'Тестовая схема Prisma: недостающее и лишнее поле показаны, имена @map и @@map совпадают, у объекта в agent нет ни одного code_field_*'
+            A3:
+              text: 'Каждая причина links_check_unavailable показана со своим текстом; сохранение фичи без символов с links_check: auto отклоняется проверкой сохранения'
+            A4:
+              text: GET /api/validation возвращает code_call_* тестового проекта; validateModel сам по себе — нет; второй запуск без изменений кода не разбирает ни одного файла
+            A5:
+              text: product-creator lint --warnings выводит code_call_missing тестового проекта
+            A6:
+              text: 'На копии этого репозитория: время lint . со всеми фичами, которые могут быть в auto, в auto и без них, рядом; разница не больше 3 с'
+          decisions:
+            D1:
+              decision: 'Объекты, которые использует фича, и тексты фичи не сверяются с кодом и в auto: код не записывает, какой бизнес-объект он читает или пишет. Их проверяет агент'
+              reason: В коде не с чем сверять (PRODUCTCREATOR-66, вариант A5 не делается)
+            D2:
+              decision: Сохранения, планы и спеки не сверяют с кодом
+              reason: Разбирать код на каждом сохранении слишком медленно, а код через сохранения не меняется
+          _source:
+            name: aa4ea4b3
+            description: f370a61f
+            requirements:
+              R1:
+                text: 681c0d47
+              R2:
+                text: '29585366'
+              R3:
+                text: c628a61c
+              R4:
+                text: 34f74766
+              R5:
+                text: a8d74eb9
+              R6:
+                text: 34c55369
+              R7:
+                text: 9fb7f553
+              R8:
+                text: 55452aff
+            acceptance:
+              A1:
+                text: 27671f37
+              A2:
+                text: 1c93928e
+              A3:
+                text: 02d90de2
+              A4:
+                text: 5788b96e
+              A5:
+                text: 39b4ba1b
+              A6:
+                text: 9bc54677
+            decisions:
+              D1:
+                decision: 0ddbe4fb
+                reason: e3cb1d4d
+              D2:
+                decision: da6c883a
+                reason: 2d89c074
+      requirements:
+        - id: R1
+          priority: must
+          text: 'A feature and a business object have a link check mode links_check: agent (also when the field is absent) or auto'
+        - id: R2
+          priority: must
+          text: 'The code of a feature in auto is its symbols: the code_refs entries that name a symbol, and all exported functions of its source_file when no other feature has the same source_file. A named symbol that is not exported by its file is an error'
+        - id: R3
+          priority: must
+          text: The calls of the code are the calls from the bodies of its symbols to functions imported from other files of the project, resolved by the import path and the name, never by the name alone. A call of a function that belongs to no feature is followed into that function; a call of a symbol of another feature is a call of that feature. Calls through HTTP, MCP or events are not followed
+        - id: R4
+          priority: must
+          text: A call of another feature found in the code and missing in calls is code_call_missing with the file and line of the call; a feature in calls that the code does not call is code_call_extra. Both are design checks with intended severity warning
+        - id: R5
+          priority: must
+          text: 'A business object in auto is compared with the model of the Prisma schema of its component (prisma/schema.prisma or schema.prisma of the component path) whose name or @@map equals a name in its tables: a field of the model missing in fields is code_field_missing, a field in fields missing in the model is code_field_extra (warnings); @map names count as the model names'
+        - id: R6
+          priority: must
+          text: 'auto where it cannot work is links_check_unavailable (intended severity error) with the reason: a feature without symbols, a source file that is not TypeScript, an object of kind value or computed, an object without a table, a component without a Prisma schema, a model not found. It is checked with the other design checks, so a save that sets such an auto adds an error'
+        - id: R7
+          priority: must
+          text: The comparison with the code is part of the problems of GET /api/validation (the Problems page and MCP validate_catalog) and of product-creator lint; saves, plans and specs do not run it. A file is parsed again only when its content changed
+        - id: R8
+          priority: must
+          text: On this repository with every feature that can be in auto set to auto, the comparison adds at most 3 s to product-creator lint .
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+            - R3
+            - R4
+          text: 'A fixture project: a missing call is found with its file and line; an extra call is reported; two functions with the same name in different files are not mixed; a call through a helper of no feature is found; a call through fetch of an HTTP route is not; a feature in agent gets no code_call_* at all'
+          verify: pnpm --filter @pc/core test codeLinks
+        - id: A2
+          covers:
+            - R5
+          text: 'A fixture Prisma schema: a missing and an extra field are reported, @map and @@map names match, an object in agent gets no code_field_*'
+          verify: pnpm --filter @pc/core test codeLinks
+        - id: A3
+          covers:
+            - R6
+          text: 'Each reason of links_check_unavailable is reported with its reason; saving a feature without symbols with links_check: auto is rejected by the save guard'
+          verify: pnpm --filter @pc/core test codeLinks
+        - id: A4
+          covers:
+            - R7
+          text: GET /api/validation returns the code_call_* of the fixture; validateModel alone does not; a second run without changes of the code parses no file
+          verify: pnpm --filter @pc/core test codeLinks && pnpm --filter @pc/core test validation
+        - id: A5
+          covers:
+            - R7
+          text: product-creator lint --warnings prints code_call_missing of a fixture project
+          verify: pnpm --filter desktop test cli
+        - id: A6
+          covers:
+            - R8
+          text: 'On a copy of this repository: the time of lint . with every feature that can be in auto set to auto, and without, printed side by side; the difference is at most 3 s'
+          verify: node apps/desktop/scripts/lint-timing.mjs
+      decisions:
+        - id: D1
+          decision: 'Objects used by a feature and the texts of a feature are not compared with the code, also in auto: the code does not record which business object it reads or writes. They stay with the agent review'
+          reason: Nothing in the code to compare them with (PRODUCTCREATOR-66, option A5 is not built)
+          date: '2026-12-08'
+          status: accepted
+        - id: D2
+          decision: Saves, plans and specs do not compare with the code
+          reason: Parsing code on every save is too slow, and the code does not change through saves
+          date: '2026-12-08'
+          status: accepted
+      tickets:
+        - PRODUCTCREATOR-66
+  - kind: feature
+    id: catalog.feature.edit
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: 4e7cb98a0978
+    data:
+      id: catalog.feature.edit
+      name: Create and edit a feature
+      bounded_context: catalog
+      entity: feature
+      action: edit
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Creates or changes a feature card with its spec; the save is validated before writing.
+      source_file: http/routes/save/route.ts
+      calls:
+        - validation.save.guard
+      objects:
+        - id: feature
+          access: write
+      actors:
+        - ai_agent
+        - product_owner
+      requirements:
+        - id: R1
+          text: A feature is saved to features/<context>/<entity>.<action>.yml of its component
+        - id: R2
+          text: Spec fields (actors, requirements, acceptance, constraints, decisions, open questions) are saved with the card
+        - id: R3
+          text: A save that adds a model error is rejected with the issues
+        - id: R4
+          text: 'A feature lists the goals it serves (goals: [G1, …]); the feature form picks them from the goals of the product and the feature page shows them with their names'
+          priority: must
+        - id: R5
+          priority: must
+          text: 'Editing a feature keeps it in its component: the app chosen in the header is needed only for a new feature'
+        - id: R6
+          priority: must
+          text: 'The link check mode of a feature (links_check: agent or auto, agent when absent) is saved with it; the feature form chooses it, agent by default'
+      acceptance:
+        - id: A1
+          covers:
+            - R2
+          text: Reading a card and saving it back keeps every field
+          verify: pnpm --filter @pc/core test features
+        - id: A2
+          covers:
+            - R3
+          given: a feature whose calls name a missing feature
+          when: it is saved
+          then: the response is 400 with unknown_feature
+          verify: pnpm --filter @pc/core test features
+        - id: A3
+          covers:
+            - R1
+          text: A saved card is written to features/<context>/<entity>.<action>.yml, also when it was read from functions/
+          verify: pnpm --filter @pc/core test features
+        - id: A4
+          covers:
+            - R4
+          text: Saving a feature keeps its goals; the feature page shows G1 with its name
+          verify: pnpm --filter @pc/core test features
+        - id: A5
+          covers:
+            - R5
+          text: Saving an existing feature without appId writes it where it is
+          verify: pnpm --filter @pc/core test changes
+        - id: A6
+          covers:
+            - R6
+          text: 'en and ru: the feature form shows the mode, agent for an entry without the field; choosing auto and saving writes links_check: auto; choosing agent again removes the field'
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs links-check
+      tickets:
+        - PRODUCTCREATOR-32
+        - PRODUCTCREATOR-46
+        - PRODUCTCREATOR-7
+        - PRODUCTCREATOR-66
+      code_refs:
+        - component: desktop
+          file: renderer/src/components/FeatureForm.tsx
+          role: UI
+      screens:
+        - id: S1
+          title: 'New feature form: links and spec'
+          path: /features/new
+          wait: form
+        - id: S2
+          title: A feature page with its spec, tickets and impact
+          path: /features/catalog.feature.edit
+          wait: h3
+      goals:
+        - G2
+        - G3
+      i18n:
+        ru:
+          name: Создание и изменение фичи
+          description: Создаёт или меняет карточку фичи с её ТЗ; сохранение проверяется до записи.
+          requirements:
+            R1:
+              text: Фича сохраняется в features/<context>/<entity>.<action>.yml своего компонента
+            R2:
+              text: Поля ТЗ (участники, требования, приёмка, ограничения, решения, открытые вопросы) сохраняются вместе с карточкой
+            R3:
+              text: Сохранение, которое добавляет ошибку модели, отклоняется со списком проблем
+            R4:
+              text: 'Фича перечисляет цели, которым служит (goals: [G1, …]); форма фичи выбирает их из целей продукта, страница фичи показывает их с названиями'
+            R5:
+              text: 'Правка фичи оставляет её в её компоненте: приложение, выбранное в шапке, нужно только для новой фичи'
+            R6:
+              text: 'Режим проверки связей фичи (links_check: agent или auto, agent если поля нет) сохраняется вместе с ней; форма фичи выбирает его, по умолчанию agent'
+          acceptance:
+            A2:
+              given: фича, в calls которой указана несуществующая фича
+              when: её сохраняют
+              then: ответ — 400 с unknown_feature
+            A1:
+              text: Карточка, прочитанная и сохранённая обратно, сохраняет все поля
+            A3:
+              text: Сохранённая карточка пишется в features/<context>/<entity>.<action>.yml, даже если была прочитана из functions/
+            A4:
+              text: Сохранение фичи сохраняет её цели; страница фичи показывает G1 с названием
+            A5:
+              text: Сохранение существующей фичи без appId записывает её туда, где она лежит
+            A6:
+              text: 'en и ru: форма фичи показывает режим, agent для записи без поля; выбор auto и сохранение записывают links_check: auto; повторный выбор agent убирает поле'
+          screens:
+            S1:
+              title: 'Форма новой фичи: связи и ТЗ'
+            S2:
+              title: Страница фичи с ТЗ, задачами и влиянием изменений
+          _source:
+            name: 1f5caf71
+            description: 45759d16
+            requirements:
+              R1:
+                text: ace44987
+              R2:
+                text: 51fc39f4
+              R3:
+                text: 7b99b58a
+              R4:
+                text: a91f7fe0
+              R5:
+                text: 4280cddd
+              R6:
+                text: 35dcd8e1
+            acceptance:
+              A2:
+                given: 7fa42587
+                when: 1517dbfa
+                then: 8c8e2741
+              A1:
+                text: cf5937db
+              A3:
+                text: 22c944f1
+              A4:
+                text: 1eb0acd2
+              A5:
+                text: 94a385f6
+              A6:
+                text: 2f8ee307
+            screens:
+              S1:
+                title: 1cb0590d
+              S2:
+                title: 3f093cea
+  - kind: feature
+    id: catalog.object.edit
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: 098ed5f62e18
+    data:
+      id: catalog.object.edit
+      name: Create and edit a business object
+      bounded_context: catalog
+      entity: object
+      action: edit
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Creates or changes a business object with its fields; field types are scalars or other business objects.
+      source_file: http/routes/save-business-object/route.ts
+      calls:
+        - validation.save.guard
+      objects:
+        - id: business_object
+          access: write
+      requirements:
+        - id: R1
+          text: A field type is a scalar (string, int, uuid, enum<a|b>, …) or an existing business object
+        - id: R2
+          priority: must
+          text: 'A field of a business object can be marked deprecated (deprecated: true) with the field that replaces it (replaced_by, a field of the same object); the object form shows the mark and the spec marks the field as deprecated'
+        - id: R3
+          priority: must
+          text: 'The link check mode of a business object (links_check: agent or auto, agent when absent) is saved with it; the business object form chooses it, agent by default'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: A field of unknown type is rejected with unknown_type
+          verify: pnpm --filter @pc/core test validation
+        - id: A2
+          covers:
+            - R2
+          text: An object with a deprecated field is saved with deprecated and replaced_by; replaced_by naming a missing field is reported; the human spec shows the field as deprecated
+          verify: pnpm --filter @pc/core test validation design spec
+        - id: A3
+          covers:
+            - R3
+          text: 'en and ru: the business object form shows the mode, agent for an entry without the field; choosing auto and saving writes links_check: auto; choosing agent again removes the field'
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs links-check
+      tickets:
+        - PRODUCTCREATOR-46
+        - PRODUCTCREATOR-7
+        - PRODUCTCREATOR-66
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/business-objects-new.tsx
+          role: UI
+      goals:
+        - G2
+      i18n:
+        ru:
+          requirements:
+            R2:
+              text: 'Поле бизнес-объекта можно пометить устаревшим (deprecated: true) с полем, которое его заменяет (replaced_by, поле того же объекта); форма объекта показывает отметку, ТЗ помечает поле как устаревшее'
+            R3:
+              text: 'Режим проверки связей бизнес-объекта (links_check: agent или auto, agent если поля нет) сохраняется вместе с ней; форма бизнес-объекта выбирает его, по умолчанию agent'
+          acceptance:
+            A2:
+              text: Объект с устаревшим полем сохраняется с deprecated и replaced_by; replaced_by на несуществующее поле отмечается; ТЗ для людей показывает поле как устаревшее
+            A3:
+              text: 'en и ru: форма бизнес-объекта показывает режим, agent для записи без поля; выбор auto и сохранение записывают links_check: auto; повторный выбор agent убирает поле'
+          _source:
+            requirements:
+              R2:
+                text: b8215323
+              R3:
+                text: '41725869'
+            acceptance:
+              A2:
+                text: bcbd096c
+              A3:
+                text: 8b09990c
+description: 'Each feature and business object has a link check mode: agent (the default) or auto. In auto the calls of a feature are compared with its code and the fields of an object with its Prisma model; the results are model problems. The agent review and the rules for agents are the next change.'
+tickets:
+  - PRODUCTCREATOR-66
+created: '2026-12-08T06:03:05Z'
+updated: '2026-12-08T07:50:55Z'
+i18n:
+  ru:
+    name: Режим проверки связей и автоматическая сверка с кодом
+    description: 'У каждой фичи и бизнес-объекта есть режим проверки связей: agent (по умолчанию) или auto. В auto вызовы фичи сверяются с её кодом, а поля объекта — с его моделью Prisma; результаты — проблемы модели. Проверка агентом и правила для агентов — следующий change.'
+    _source:
+      name: 26c72f82
+      description: 9cda1d62

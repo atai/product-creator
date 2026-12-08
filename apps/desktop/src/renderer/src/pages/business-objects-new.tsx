@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { BUSINESS_OBJECT_KINDS, LIFECYCLES, type BusinessObject, type BusinessObjectField, type BusinessObjectKind, type BusinessObjectTable, type BusinessObjectTableColumn } from '@pc/core/types';
+import { BUSINESS_OBJECT_KINDS, LIFECYCLES, LINKS_CHECKS, type BusinessObject, type BusinessObjectField, type BusinessObjectKind, type BusinessObjectTable, type BusinessObjectTableColumn, type LinksCheck } from '@pc/core/types';
 import { BASE_FIELD_TYPES, buildTypeOptions } from '@pc/core/businessObjectTypeCatalog';
 import { t } from '@/i18n';
 import businessObjectSchema from '@pc/core/schema/business-object.schema.json';
@@ -15,6 +15,8 @@ type BusinessObjectFormState = {
   owner: string;
   lifecycle: BusinessObject['lifecycle'];
   kind: BusinessObjectKind;
+  /** PRODUCTCREATOR-66: who checks the fields with the Prisma model; agent is the default and is not written */
+  links_check: LinksCheck;
   /** comma-separated feature ids (computed objects) */
   computedBy: string;
   fields: BusinessObjectField[];
@@ -49,6 +51,7 @@ export default function NewBusinessObjectPage() {
     owner: '',
     lifecycle: 'draft',
     kind: 'entity',
+    links_check: 'agent',
     computedBy: '',
     fields: [defaultField()],
     tables: [],
@@ -218,6 +221,7 @@ export default function NewBusinessObjectPage() {
             i18n,
             // entity is the default: not written (PRODUCTCREATOR-39)
             kind: form.kind === 'entity' ? undefined : form.kind,
+            links_check: form.links_check === 'auto' ? 'auto' : undefined,
             computedBy: form.kind === 'computed' && form.computedBy.trim() ? form.computedBy.split(/[\s,]+/).filter(Boolean) : undefined,
             fields: form.fields.map((field) => ({
               ...field,
@@ -398,6 +402,18 @@ export default function NewBusinessObjectPage() {
                   {BUSINESS_OBJECT_KINDS.map((k) => (
                     <option key={k} value={k}>
                       {t(`bo.kindLabel.${k}`)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex flex-col gap-1">
+                <label htmlFor="object-links-check" className="text-sm font-medium text-fg-2">
+                  {t('bo.linksCheck')}
+                </label>
+                <select id="object-links-check" data-testid="links-check" value={form.links_check} onChange={(e) => updateForm('links_check', e.target.value as LinksCheck)} className="border border-border-strong rounded px-3 py-2">
+                  {LINKS_CHECKS.map((mode) => (
+                    <option key={mode} value={mode}>
+                      {t(`bo.linksCheck.${mode}`)}
                     </option>
                   ))}
                 </select>
