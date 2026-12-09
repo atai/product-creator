@@ -1,0 +1,92 @@
+{
+  "kind": "feature",
+  "component": "core",
+  "feature": {
+    "id": "validation.code_links.follow_http",
+    "name": "Follow HTTP calls in the comparison with the code",
+    "bounded_context": "validation",
+    "entity": "code_links",
+    "action": "follow_http",
+    "lifecycle": "implemented",
+    "description": "In the comparison of calls with the code, an HTTP call of the API of the app leads to the handler of its route, so a page or a tool that calls a route calls the feature of that route.",
+    "source_file": "validation/codeLinks.ts",
+    "links_check": "auto",
+    "actors": [
+      "developer"
+    ],
+    "goals": [
+      "G1"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "A literal path /api/… given as an argument of any call (fetch, the api helper of the MCP package, or a local helper) is followed: a string; the static start of a template up to its first placeholder, also when the placeholder follows the last segment directly (`/api/orders${query}` is /api/orders); each branch of a conditional; or the path a helper of no feature returns. The query is ignored",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "The path leads to the route whose file routes/<pattern>/route.ts matches it ([name] segments match any segment), and to the handler of the method the call gives (method of fetch, method argument of api); without one, fetch means GET and another helper every handler of the route. The handler is then a symbol like any other; a path of no route is no call",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2"
+        ],
+        "text": "A fixture with a route of a feature: fetch('/api/orders') with POST, a template /api/orders/${id} matching routes/orders/[id]/route.ts, api(host, 'GET', '/api/orders?x=1'), both branches of cond ? `/api/orders?x=${x}` : '/api/orders' a local helper act('/api/orders', body), a template `/api/orders${q}` and fetch(url()) where url() of no feature returns `/api/orders${q}` are calls of that feature; a route of no feature is followed into its handler; a path of no route and a method the route does not export are no call",
+        "verify": "pnpm --filter @pc/core test codeLinks"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R1",
+          "R2"
+        ],
+        "text": "On a copy of this repository with every feature that can be in auto set to auto: no code_call_extra of catalog.problems.show -> validation.model.validate, catalog.feature.edit -> validation.save.guard, catalog.change.review -> catalog.change.apply; the timing limit of R8 holds",
+        "verify": "node apps/desktop/scripts/lint-timing.mjs"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R1"
+        ],
+        "text": "This repository has no code_call_extra of catalog.matrix.show and mcp.server.serve for catalog.matrix.build in lint --info",
+        "verify": "pnpm desktop:build && pnpm catalog:lint && node apps/desktop/bin/product-creator.mjs lint . --warnings"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "core",
+        "file": "validation/codeLinks.ts",
+        "symbol": "httpCallsOf",
+        "role": "HTTP calls of a call expression (exported from the parser)"
+      },
+      {
+        "component": "core",
+        "file": "validation/codeLinks.ts",
+        "symbol": "matchRoutes",
+        "role": "route of a path (exported)"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-65"
+    ],
+    "created": "2026-12-09T11:08:09Z",
+    "updated": "2026-12-09T11:08:09Z"
+  },
+  "goals": [
+    {
+      "id": "G1",
+      "name": "Errors visible early"
+    }
+  ],
+  "objects": [],
+  "calledBy": [
+    "validation.code_links.compare"
+  ],
+  "workflows": [],
+  "issues": []
+}

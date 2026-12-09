@@ -92,7 +92,9 @@ function that belongs to no feature is followed into that function, so a helper 
 a symbol of another feature is a call of that feature. The body of a symbol declared as a constant is its whole
 initializer, so ``export const POST = factory((x) => helper(x))`` has the calls of ``factory`` and of ``helper``.
 A path ``/api/...`` given as an argument of a call (``fetch``, the ``api`` helper, a local helper; a string, the
-static start of a template, each branch of a conditional; the query is ignored) leads to the route
+static start of a template, also when its placeholder follows the last segment directly (``/api/orders${query}`` is
+``/api/orders``), each branch of a conditional, or the path a helper of no feature returns, as in ``fetch(url())``;
+the query is ignored) leads to the route
 ``routes/<pattern>/route.ts`` that matches it (``[name]`` segments match any segment) and to its handler for the
 method of the call (``fetch`` without a method means ``GET``; a call that gives no method reaches every handler
 the route exports). Calls through IPC, MCP tool calls of an agent and events are not followed: a feature that

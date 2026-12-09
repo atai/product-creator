@@ -328,6 +328,12 @@ describe('HTTP calls (A8)', () => {
     caller('branches', "  fetch(cond ? `/api/orders/${id}` : '/api/orders');");
     caller('helper', "  act('/api/orders', {});");
     caller('plain', "  fetch('/api/plain');");
+    caller('query', '  declare const q: string;\n  fetch(`/api/orders${q}`);');
+    caller('branchesQuery', '  declare const x: string;\n  fetch(cond ? `/api/orders?x=${x}` : \'/api/orders\');');
+    write('src/urlhelper.ts', 'declare const q: string;\nexport function url() { return `/api/orders${q}`; }\n');
+    write('src/call-viaHelper.ts', "import { url } from './urlhelper';\nexport function viaHelper() { fetch(url()); }\n");
+    writeFeature('callers.viaHelper.run', sym('src/call-viaHelper.ts', 'viaHelper') + AUTO);
+    caller('localHelper', "  const query = (t: string) => `/api/orders${t}`;\n  fetch(query('?a=1'));");
     caller('nomethod', "  fetch('/api/orders/${id}'.replace('${id}', 'a'), { method: 'DELETE' });\n  fetch('/api/orders', { method: 'DELETE' });\n  fetch('/api/nothing');");
     const messages = (await found()).filter((i) => i.code === 'code_call_missing');
     const of = (name: string) => messages.filter((i) => i.id === `callers.${name}.run`).map((i) => i.message.match(/calls (\S+) \(/)?.[1]).sort();
@@ -338,6 +344,10 @@ describe('HTTP calls (A8)', () => {
     expect(of('branches')).toEqual(['ordering.order.place', 'ordering.order.show']);
     expect(of('helper')).toEqual(['ordering.order.place']);
     expect(of('plain')).toEqual(['pricing.price.calc']);
+    expect(of('query')).toEqual(['ordering.order.place']);
+    expect(of('branchesQuery')).toEqual(['ordering.order.place']);
+    expect(of('viaHelper')).toEqual(['ordering.order.place']);
+    expect(of('localHelper')).toEqual(['ordering.order.place']);
     expect(of('nomethod')).toEqual([]);
   });
 });

@@ -24,7 +24,7 @@ Product Creator keeps the logic of a product (features, data, workflows) as YAML
 ### Goals
 
 - **G1 Errors visible early** — Planning and design errors are visible to people and agents as soon as they are written: in the editor, through MCP and in CI
-  *Served by:* Show the problems of the catalog (`catalog.problems.show`), Show unlinked features (`catalog.unlinked.show`), Review the links of an entry by an agent (`mcp.links.review`), Check plans through MCP (`mcp.plan.check`), Check that a document is ready (`spec.document.check`), Check that the committed spec is up to date (`spec.output.check`), Check sizes and decide go or no-go (`spec.size.check`), Lint the catalog from a terminal and CI (`validation.catalog.lint`), Check changes (`validation.change.check`), Compare links with the code (`validation.code_links.compare`), Check the design, strictness by lifecycle (`validation.design.check`), Find duplicates before creating (`validation.duplicates.find`), Find unlinked features and unread objects (`validation.link.check`), Validate the catalog (`validation.model.validate`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`)
+  *Served by:* Show the problems of the catalog (`catalog.problems.show`), Show unlinked features (`catalog.unlinked.show`), Review the links of an entry by an agent (`mcp.links.review`), Check plans through MCP (`mcp.plan.check`), Check that a document is ready (`spec.document.check`), Check that the committed spec is up to date (`spec.output.check`), Check sizes and decide go or no-go (`spec.size.check`), Lint the catalog from a terminal and CI (`validation.catalog.lint`), Check changes (`validation.change.check`), Compare links with the code (`validation.code_links.compare`), Follow HTTP calls in the comparison with the code (`validation.code_links.follow_http`), Check the design, strictness by lifecycle (`validation.design.check`), Find duplicates before creating (`validation.duplicates.find`), Find unlinked features and unread objects (`validation.link.check`), Validate the catalog (`validation.model.validate`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`)
 - **G2 One model, two specs** — Specs for people and for agents are generated from one model and never written twice
   *Served by:* Show data through objects (`catalog.dataflow.show`), Build the diagram data of a mode (`catalog.diagram.build`), Show the catalog diagram in modes (`catalog.diagram.show`), Create and edit a feature (`catalog.feature.edit`), Show events and streams (`catalog.flow.show`), Show calls and workflows (`catalog.graph.show`), Show the entity × action matrix (`catalog.matrix.show`), Create and edit a business object (`catalog.object.edit`), Create and edit a stream (`catalog.stream.edit`), Translate the catalog content (`catalog.translation.edit`), Create and edit a workflow (`catalog.workflow.edit`), Edit the product context (`project.context.edit`), Generate the agent spec bundle (`spec.bundle.generate`), Changes in the spec (`spec.change.render`), Diagrams in the spec (`spec.diagram.render`), Split diagrams into an overview and details (`spec.diagram.split`), Check that a document is ready (`spec.document.check`), Compose a document from blocks (`spec.document.compose`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Lay out a document for print (`spec.document.layout`), Preview a document (`spec.document.preview`), Render the spec for people (`spec.document.render`), Check that the committed spec is up to date (`spec.output.check`), Resolve a document profile (`spec.profile.resolve`), Select the scope of a spec (`spec.scope.select`), Build the work package of a change or a feature (`spec.work_package.build`)
 - **G3 Traceable features** — Every feature is traceable to its code, tickets and tests
@@ -131,7 +131,7 @@ flowchart TB
 
 *Rounded: feature · hexagon: external system · parallelogram: service · flag: event nobody emits or consumes · arrow: event · dotted line: work of a stream stage · dashed: draft · red: has problems*
 
-*65 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
+*66 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
 
 ### Glossary
 
@@ -1170,7 +1170,7 @@ Remote agents reach the local MCP server through the Emperor relay; scope is the
 
 #### Serve MCP to local agents (`mcp.server.serve`)
 
-*implemented* · Component: MCP server package · added 2026-11-30 06:03 UTC · changed 2026-12-09 10:57 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
+*implemented* · Component: MCP server package · added 2026-11-30 06:03 UTC · changed 2026-12-09 11:08 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
 
 Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default.
 
@@ -2127,7 +2127,7 @@ For a business object or feature: the features that use or call it, their caller
 
 #### Compare links with the code (`validation.code_links.compare`)
 
-*implemented* · Component: Core package · added 2026-12-08 07:50 UTC · changed 2026-12-08 10:09 UTC · Tickets: [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*implemented* · Component: Core package · added 2026-12-08 07:50 UTC · changed 2026-12-09 11:08 UTC · Tickets: [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
 
 For a feature or business object in the automatic link check mode, compares its links with the code: the calls of a feature with the calls of its code, the fields of an object with its Prisma model. In the agent mode (the default) the links are checked by an agent review.
 
@@ -2145,7 +2145,6 @@ For a feature or business object in the automatic link check mode, compares its 
 - **R6** auto where it cannot work is links_check_unavailable (intended severity error) with the reason: a feature without symbols, a source file that is not TypeScript, an object of kind value or computed, an object without a table, a component without a Prisma schema, a model not found. It is checked with the other design checks, so a save that sets such an auto adds an error
 - **R7** The comparison with the code is part of the problems of GET /api/validation (the Problems page and MCP validate_catalog) and of product-creator lint; saves, plans and specs do not run it. A file is parsed again only when its content changed
 - **R8** On this repository with every feature that can be in auto set to auto, the comparison adds at most 3 s to product-creator lint .
-- **R9** An HTTP call of the API of the app is followed: a literal path /api/… given as an argument of any call (fetch, the api helper of the MCP package, or a local helper; a string, the static start of a template up to its first placeholder, or each branch of a conditional; the query is ignored) leads to the route whose file routes/<pattern>/route.ts matches the path ([name] segments match any segment). The method is the one the call gives (the method option of fetch, the method argument of api); when the call gives none, fetch means GET and another helper means every handler the route exports. The handler is then a symbol like any other. A path that matches no route is not a call
 - **R10** A code_refs entry with a symbol is code the feature owns, and it lies in the component of the feature; an entry in another component (a UI page, a route, a CLI command) names no symbol. An entry that breaks this is code_owner_outside_component with the component of the feature and of the entry (a design check, intended severity warning), in every link check mode; the schema says so in the description of code_refs
 
 **Acceptance criteria**
@@ -2157,8 +2156,6 @@ For a feature or business object in the automatic link check mode, compares its 
 - **A5** (covers R7): product-creator lint --warnings prints code_call_missing of a fixture project
 - **A6** (covers R8): On a copy of this repository whose packages resolve their imports of each other inside the copy (@pc/core of packages/mcp and apps/desktop is the package of the copy): the time of lint . with every feature that can be in auto set to auto, and without, printed side by side; the difference is at most 3 s; the script fails when an import of @pc/core from packages/mcp resolves outside the copy
 - **A7** (covers R3): A fixture route defined as export const POST = factory((x) => helper(x)): the calls of the factory and of helper are found; a symbol that is a constant without a call finds nothing
-- **A8** (covers R9): A fixture with a route of a feature: fetch('/api/orders') with POST, a template /api/orders/${id} matching routes/orders/[id]/route.ts, api(host, 'GET', '/api/orders?x=1'), both branches of cond ? `/api/orders?x=${x}` : '/api/orders' and a local helper act('/api/orders', body) are calls of that feature; a route of no feature is followed into its handler; a path of no route and a method the route does not export are no call
-- **A9** (covers R9): On a copy of this repository with every feature that can be in auto set to auto: no code_call_extra of catalog.problems.show -> validation.model.validate, catalog.feature.edit -> validation.save.guard, catalog.change.review -> catalog.change.apply; the timing limit of R8 holds
 - **A10** (covers R10): A feature of component a with a symbol in component b gets code_owner_outside_component naming a and b, also in agent; the same entry without the symbol, and a symbol in its own component, get none; the description of code_refs in feature.schema.json states the rule
 - **A11** (covers R10): This repository has no code_owner_outside_component, no call_outside_dependency and no code_call_* in lint --warnings --info
 
@@ -2168,6 +2165,27 @@ For a feature or business object in the automatic link check mode, compares its 
 - **D2** Saves, plans and specs do not compare with the code — Parsing code on every save is too slow, and the code does not change through saves (2026-12-08)
 
 **Business objects:** `feature` (read), `business_object` (read), `project` (read)
+
+#### Follow HTTP calls in the comparison with the code (`validation.code_links.follow_http`)
+
+*implemented* · Component: Core package · added 2026-12-09 11:08 UTC · Tickets: [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
+
+In the comparison of calls with the code, an HTTP call of the API of the app leads to the handler of its route, so a page or a tool that calls a route calls the feature of that route.
+
+**Actors:** Developer
+
+**Serves goals:** G1 Errors visible early
+
+**Requirements**
+
+- **R1** A literal path /api/… given as an argument of any call (fetch, the api helper of the MCP package, or a local helper) is followed: a string; the static start of a template up to its first placeholder, also when the placeholder follows the last segment directly (`/api/orders${query}` is /api/orders); each branch of a conditional; or the path a helper of no feature returns. The query is ignored
+- **R2** The path leads to the route whose file routes/<pattern>/route.ts matches it ([name] segments match any segment), and to the handler of the method the call gives (method of fetch, method argument of api); without one, fetch means GET and another helper every handler of the route. The handler is then a symbol like any other; a path of no route is no call
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2): A fixture with a route of a feature: fetch('/api/orders') with POST, a template /api/orders/${id} matching routes/orders/[id]/route.ts, api(host, 'GET', '/api/orders?x=1'), both branches of cond ? `/api/orders?x=${x}` : '/api/orders' a local helper act('/api/orders', body), a template `/api/orders${q}` and fetch(url()) where url() of no feature returns `/api/orders${q}` are calls of that feature; a route of no feature is followed into its handler; a path of no route and a method the route does not export are no call
+- **A2** (covers R1, R2): On a copy of this repository with every feature that can be in auto set to auto: no code_call_extra of catalog.problems.show -> validation.model.validate, catalog.feature.edit -> validation.save.guard, catalog.change.review -> catalog.change.apply; the timing limit of R8 holds
+- **A3** (covers R1): This repository has no code_call_extra of catalog.matrix.show and mcp.server.serve for catalog.matrix.build in lint --info
 
 #### Check the design, strictness by lifecycle (`validation.design.check`)
 

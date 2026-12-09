@@ -49,7 +49,7 @@ interface ParsedModule {
   /** local name → the module and the name it is imported by ('*' namespace, 'default') */
   imports: Map<string, { from: string; imported: string }>;
   /** functions and classes of the top level of the file with the calls of their bodies */
-  functions: Map<string, { line: number; calls: RawCall[]; http: RawHttpCall[] }>;
+  functions: Map<string, { line: number; calls: RawCall[]; http: RawHttpCall[]; returns: string[]; locals: Map<string, string[]> }>;
 }
 
 /** A call that gives a path of the API of the app (/api/…) */
@@ -59,6 +59,8 @@ interface RawHttpCall {
   /** The method the call gives; null when it gives none and the route's every handler counts */
   method: string | null;
   line: number;
+  /** A call that gives the path: fetch(url()); the path is what the function returns (path is '' then) */
+  via?: { ns?: string; name: string };
 }
 
 const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'];
@@ -97,6 +99,98 @@ function readText(file: string): string | null {
 
 const hashOf = (text: string) => crypto.createHash('sha1').update(text).digest('hex');
 
+/** The paths /api/… a value can be: a string, a template up to its first placeholder, each branch of a conditional */
+function pathsOf(node: ts.Expression): string[] {
+  if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isNonNullExpression(node)) return pathsOf(node.expression);
+  if (ts.isConditionalExpression(node)) return [...pathsOf(node.whenTrue), ...pathsOf(node.whenFalse)];
+  let text: string | null = null;
+  if (ts.isStringLiteralLike(node)) text = node.text;
+  else if (ts.isTemplateExpression(node)) text = node.head.text + node.templateSpans.map((s) => PLACEHOLDER + s.literal.text).join('');
+  if (text === null || !text.startsWith('/api/')) return [];
+  let path = text.slice('/api/'.length).split(/[?#]/)[0];
+  // a placeholder that follows the last segment directly is the query or a suffix: /api/orders${q} is /api/orders
+  const glued = path.search(new RegExp(`[^/${PLACEHOLDER}]${PLACEHOLDER}`));
+  if (glued >= 0 && !path.slice(glued + 2).includes('/')) path = path.slice(0, glued + 1);
+  return [path];
+}
+
+const stringOf = (node: ts.Expression | undefined): string | null => (node && ts.isStringLiteralLike(node) ? node.text : null);
+
+function propertyOf(obj: ts.ObjectLiteralExpression, key: string): ts.Expression | undefined {
+  for (const p of obj.properties) if (ts.isPropertyAssignment(p) && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) && p.name.text === key) return p.initializer;
+  return undefined;
+}
+
+/** The function a call expression names: `f()` or `ns.f()` */
+function calleeOf(call: ts.CallExpression): { ns?: string; name: string } | null {
+  const callee = call.expression;
+  if (ts.isIdentifier(callee)) return { name: callee.text };
+  if (ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression) && ts.isIdentifier(callee.name)) return { ns: callee.expression.text, name: callee.name.text };
+  return null;
+}
+
+/** The HTTP calls of one call expression: its arguments that are paths of the API (also built by a function), with the method it gives */
+export function httpCallsOf(call: ts.CallExpression, source: ts.SourceFile): RawHttpCall[] {
+  const paths: string[] = [];
+  const vias: { ns?: string; name: string }[] = [];
+  let method: string | null = null;
+  const take = (value: ts.Expression) => {
+    paths.push(...pathsOf(value));
+    let inner = value;
+    while (ts.isParenthesizedExpression(inner) || ts.isAsExpression(inner) || ts.isNonNullExpression(inner)) inner = inner.expression;
+    const via = ts.isCallExpression(inner) ? calleeOf(inner) : null;
+    if (via) vias.push(via);
+  };
+  for (const arg of call.arguments) {
+    if (ts.isObjectLiteralExpression(arg)) {
+      const url = propertyOf(arg, 'url');
+      if (url) take(url);
+      const given = stringOf(propertyOf(arg, 'method'))?.toUpperCase();
+      if (given && HTTP_METHODS.includes(given)) method = given;
+    } else {
+      take(arg);
+      const given = stringOf(arg);
+      if (given && HTTP_METHODS.includes(given)) method = given;
+    }
+  }
+  if (!paths.length && !vias.length) return [];
+  if (!method && ts.isIdentifier(call.expression) && call.expression.text === 'fetch') method = 'GET';
+  const line = source.getLineAndCharacterOfPosition(call.getStart(source)).line + 1;
+  return [...paths.map((path) => ({ path, method, line })), ...vias.map((via) => ({ path: '', method, line, via }))];
+}
+
+/** The paths a function returns: its return statements, or the expression of an arrow function (nested functions are not looked into) */
+function returnsOf(node: ts.Node | undefined): string[] {
+  if (!node) return [];
+  const out: string[] = [];
+  const visit = (n: ts.Node) => {
+    if (ts.isReturnStatement(n) && n.expression) out.push(...pathsOf(n.expression));
+    if (ts.isFunctionLike(n) || ts.isClassLike(n)) return;
+    ts.forEachChild(n, visit);
+  };
+  let fn: ts.Node = node;
+  while (ts.isParenthesizedExpression(fn)) fn = fn.expression;
+  if (ts.isArrowFunction(fn) && !ts.isBlock(fn.body)) return pathsOf(fn.body);
+  if ((ts.isArrowFunction(fn) || ts.isFunctionExpression(fn) || ts.isFunctionDeclaration(fn)) && fn.body) ts.forEachChild(fn.body, visit);
+  return out;
+}
+
+/** The helpers declared inside a function (const f = () => …, function f() {…}) with the paths they return */
+function localsOf(node: ts.Node | undefined): Map<string, string[]> {
+  const locals = new Map<string, string[]>();
+  if (!node) return locals;
+  const visit = (n: ts.Node) => {
+    if (ts.isFunctionDeclaration(n) && n.name) locals.set(n.name.text, returnsOf(n));
+    else if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer) {
+      const returns = returnsOf(n.initializer);
+      if (returns.length) locals.set(n.name.text, returns);
+    }
+    ts.forEachChild(n, visit);
+  };
+  ts.forEachChild(node, visit);
+  return locals;
+}
+
 function parseModule(file: string, text: string): ParsedModule {
   codeLinkStats.parsed++;
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, false, file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
@@ -104,46 +198,11 @@ function parseModule(file: string, text: string): ParsedModule {
   const lineOf = (node: ts.Node) => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
   const hasModifier = (node: ts.Node, kind: ts.SyntaxKind) => ts.canHaveModifiers(node) && Boolean(ts.getModifiers(node)?.some((m) => m.kind === kind));
 
-  /** The paths /api/… a value can be: a string, a template up to its placeholders (each is \0), each branch of a conditional */
-  const pathsOf = (node: ts.Expression): string[] => {
-    if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isNonNullExpression(node)) return pathsOf(node.expression);
-    if (ts.isConditionalExpression(node)) return [...pathsOf(node.whenTrue), ...pathsOf(node.whenFalse)];
-    let text: string | null = null;
-    if (ts.isStringLiteralLike(node)) text = node.text;
-    else if (ts.isTemplateExpression(node)) text = node.head.text + node.templateSpans.map((s) => PLACEHOLDER + s.literal.text).join('');
-    if (text === null || !text.startsWith('/api/')) return [];
-    return [text.slice('/api/'.length).split(/[?#]/)[0]];
-  };
-  const stringOf = (node: ts.Expression | undefined): string | null => (node && ts.isStringLiteralLike(node) ? node.text : null);
-  const propertyOf = (obj: ts.ObjectLiteralExpression, key: string): ts.Expression | undefined => {
-    for (const p of obj.properties) if (ts.isPropertyAssignment(p) && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) && p.name.text === key) return p.initializer;
-    return undefined;
-  };
-  const httpOf = (call: ts.CallExpression): RawHttpCall[] => {
-    const paths: string[] = [];
-    let method: string | null = null;
-    for (const arg of call.arguments) {
-      if (ts.isObjectLiteralExpression(arg)) {
-        const url = propertyOf(arg, 'url');
-        if (url) paths.push(...pathsOf(url));
-        const given = stringOf(propertyOf(arg, 'method'))?.toUpperCase();
-        if (given && HTTP_METHODS.includes(given)) method = given;
-      } else {
-        paths.push(...pathsOf(arg));
-        const given = stringOf(arg)?.toUpperCase();
-        if (given && HTTP_METHODS.includes(given) && stringOf(arg) === stringOf(arg)?.toUpperCase()) method = given;
-      }
-    }
-    if (!paths.length) return [];
-    if (!method && ts.isIdentifier(call.expression) && call.expression.text === 'fetch') method = 'GET';
-    return paths.map((path) => ({ path, method, line: lineOf(call) }));
-  };
-
   const callsIn = (node: ts.Node, http: RawHttpCall[] = []): RawCall[] => {
     const calls: RawCall[] = [];
     const visit = (n: ts.Node) => {
       if (ts.isCallExpression(n)) {
-        http.push(...httpOf(n));
+        http.push(...httpCallsOf(n, source));
         const callee = n.expression;
         if (ts.isIdentifier(callee)) calls.push({ name: callee.text, line: lineOf(n) });
         else if (ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression) && ts.isIdentifier(callee.name)) calls.push({ ns: callee.expression.text, name: callee.name.text, line: lineOf(n) });
@@ -188,7 +247,7 @@ function parseModule(file: string, text: string): ParsedModule {
       const name = statement.name?.text ?? 'default';
       if (!ts.isFunctionDeclaration(statement) || statement.body) {
         const http: RawHttpCall[] = [];
-        mod.functions.set(name, { line: lineOf(statement), calls: callsIn(ts.isFunctionDeclaration(statement) ? (statement.body as ts.Node) : statement, http), http });
+        mod.functions.set(name, { line: lineOf(statement), calls: callsIn(ts.isFunctionDeclaration(statement) ? (statement.body as ts.Node) : statement, http), http, returns: returnsOf(statement), locals: localsOf(statement) });
       }
       if (exported) {
         if (isDefault) mod.exports.set('default', { local: name });
@@ -204,7 +263,7 @@ function parseModule(file: string, text: string): ParsedModule {
         // the body of a constant is its whole initializer: export const POST = factory((x) => helper(x))
         if (init) {
           const http: RawHttpCall[] = [];
-          mod.functions.set(name, { line: lineOf(decl), calls: callsIn(init, http), http });
+          mod.functions.set(name, { line: lineOf(decl), calls: callsIn(init, http), http, returns: returnsOf(init), locals: localsOf(init) });
         }
         if (exported) mod.exports.set(name, { local: name });
       }
@@ -549,7 +608,7 @@ export function linkReasons(model: CatalogModel, context: DesignContext): LinkRe
 // ------------------------------------------------------------------ the comparison
 
 /** The routes whose pattern the path matches: [name] matches any segment (also a placeholder), a literal only itself; the most literal ones win */
-function matchRoutes(routes: { file: string; segments: string[] }[], path: string[]): { file: string; segments: string[] }[] {
+export function matchRoutes(routes: { file: string; segments: string[] }[], path: string[]): { file: string; segments: string[] }[] {
   const wanted = path.length === 1 && path[0] === '' ? [] : path;
   const scored = routes
     .filter((r) => r.segments.length === wanted.length || (r.segments.length === 1 && r.segments[0] === 'index' && wanted.length === 0))
@@ -609,16 +668,40 @@ function callsOfCode(index: Index, code: FeatureCode, report: (message: string) 
     }
     // HTTP calls of the API of the app lead to the handlers of the route they match
     for (const http of fn.http) {
-      const segments = http.path.split('/').filter((s, i, all) => s || i < all.length - 1);
-      for (const route of matchRoutes(index.routesOf(code.project), segments)) {
-        const routeModule = loadModule(route.file);
-        const methods = http.method ? [http.method] : HTTP_METHODS.filter((m) => routeModule?.exports.has(m));
-        for (const method of methods) {
-          const handler = routeModule?.exports.has(method) ? lookupExport(resolver, route.file, method) : null;
-          if (handler) reach(handler, method, http.line);
+      const paths = http.via ? pathsOfHelper(file, mod, http.via, fn.locals) : [http.path];
+      for (const path of paths) {
+        const segments = path.split('/').filter((s, i, all) => s || i < all.length - 1);
+        for (const route of matchRoutes(index.routesOf(code.project), segments)) {
+          const routeModule = loadModule(route.file);
+          const methods = http.method ? [http.method] : HTTP_METHODS.filter((m) => routeModule?.exports.has(m));
+          for (const method of methods) {
+            const handler = routeModule?.exports.has(method) ? lookupExport(resolver, route.file, method) : null;
+            if (handler) reach(handler, method, http.line);
+          }
         }
       }
     }
+  };
+
+  /** The paths a function of no feature returns (fetch(url())) */
+  const pathsOfHelper = (file: string, mod: ParsedModule, via: { ns?: string; name: string }, locals: Map<string, string[]>): string[] => {
+    if (!via.ns && locals.has(via.name)) return locals.get(via.name) ?? [];
+    let target: { file: string; local: string } | null = null;
+    if (via.ns) {
+      const imp = mod.imports.get(via.ns);
+      const from = imp?.imported === '*' ? resolver.resolve(file, imp.from) : null;
+      target = from ? lookupExport(resolver, from, via.name) : null;
+    } else if (mod.imports.has(via.name)) {
+      const imp = mod.imports.get(via.name) as { from: string; imported: string };
+      const from = imp.imported === '*' ? null : resolver.resolve(file, imp.from);
+      target = from ? lookupExport(resolver, from, imp.imported) : null;
+    } else if (mod.functions.has(via.name)) {
+      target = { file, local: via.name };
+    }
+    if (!target) return [];
+    const exported = [...(loadModule(target.file)?.exports.entries() ?? [])].filter(([, v]) => 'local' in v && v.local === target?.local).map(([name]) => name);
+    if (index.ownersOf(target.file, [target.local, via.name], exported).length) return [];
+    return loadModule(target.file)?.functions.get(target.local)?.returns ?? [];
   };
 
   const starts: CodeSymbol[] = [...code.symbols];

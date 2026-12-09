@@ -29,6 +29,7 @@ calls:
   - spec.work_package.build
   - validation.model.validate
   - validation.plan.check
+  - validation.code_links.compare
 objects:
   - id: mcp_settings
     access: read
@@ -66,7 +67,7 @@ goals:
   - G4
 links_check: auto
 created: '2026-11-30T06:03:04Z'
-updated: '2026-12-09T10:57:37Z'
+updated: '2026-12-09T11:08:09Z'
 i18n:
   ru:
     _source: {}

@@ -9,6 +9,9 @@
     "action": "compare",
     "lifecycle": "implemented",
     "description": "For a feature or business object in the automatic link check mode, compares its links with the code: the calls of a feature with the calls of its code, the fields of an object with its Prisma model. In the agent mode (the default) the links are checked by an agent review.",
+    "calls": [
+      "validation.code_links.follow_http"
+    ],
     "source_file": "validation/codeLinks.ts",
     "links_check": "auto",
     "objects": [
@@ -72,11 +75,6 @@
       {
         "id": "R8",
         "text": "On this repository with every feature that can be in auto set to auto, the comparison adds at most 3 s to product-creator lint .",
-        "priority": "must"
-      },
-      {
-        "id": "R9",
-        "text": "An HTTP call of the API of the app is followed: a literal path /api/… given as an argument of any call (fetch, the api helper of the MCP package, or a local helper; a string, the static start of a template up to its first placeholder, or each branch of a conditional; the query is ignored) leads to the route whose file routes/<pattern>/route.ts matches the path ([name] segments match any segment). The method is the one the call gives (the method option of fetch, the method argument of api); when the call gives none, fetch means GET and another helper means every handler the route exports. The handler is then a symbol like any other. A path that matches no route is not a call",
         "priority": "must"
       },
       {
@@ -146,22 +144,6 @@
         "verify": "pnpm --filter @pc/core test codeLinks"
       },
       {
-        "id": "A8",
-        "covers": [
-          "R9"
-        ],
-        "text": "A fixture with a route of a feature: fetch('/api/orders') with POST, a template /api/orders/${id} matching routes/orders/[id]/route.ts, api(host, 'GET', '/api/orders?x=1'), both branches of cond ? `/api/orders?x=${x}` : '/api/orders' and a local helper act('/api/orders', body) are calls of that feature; a route of no feature is followed into its handler; a path of no route and a method the route does not export are no call",
-        "verify": "pnpm --filter @pc/core test codeLinks"
-      },
-      {
-        "id": "A9",
-        "covers": [
-          "R9"
-        ],
-        "text": "On a copy of this repository with every feature that can be in auto set to auto: no code_call_extra of catalog.problems.show -> validation.model.validate, catalog.feature.edit -> validation.save.guard, catalog.change.review -> catalog.change.apply; the timing limit of R8 holds",
-        "verify": "node apps/desktop/scripts/lint-timing.mjs"
-      },
-      {
         "id": "A10",
         "covers": [
           "R10"
@@ -194,11 +176,50 @@
         "status": "accepted"
       }
     ],
+    "code_refs": [
+      {
+        "component": "core",
+        "file": "validation/codeLinks.ts",
+        "symbol": "codeLinkIssues",
+        "role": "comparison"
+      },
+      {
+        "component": "core",
+        "file": "validation/codeLinks.ts",
+        "symbol": "linkReasons",
+        "role": "reasons"
+      },
+      {
+        "component": "core",
+        "file": "validation/codeLinks.ts",
+        "symbol": "prismaModels",
+        "role": "Prisma"
+      },
+      {
+        "component": "core",
+        "file": "validation/codeLinks.ts",
+        "symbol": "prismaSchemaOf",
+        "role": "Prisma"
+      },
+      {
+        "component": "core",
+        "file": "validation/codeLinks.ts",
+        "symbol": "resetCodeLinkCache",
+        "role": "cache"
+      },
+      {
+        "component": "core",
+        "file": "validation/codeLinks.ts",
+        "symbol": "codeLinkStats",
+        "role": "cache"
+      }
+    ],
     "tickets": [
-      "PRODUCTCREATOR-66"
+      "PRODUCTCREATOR-66",
+      "PRODUCTCREATOR-65"
     ],
     "created": "2026-12-08T07:50:55Z",
-    "updated": "2026-12-08T10:09:35Z"
+    "updated": "2026-12-09T11:08:09Z"
   },
   "goals": [
     {
@@ -431,6 +452,7 @@
   "calledBy": [
     "catalog.problems.show",
     "mcp.links.review",
+    "mcp.server.serve",
     "validation.catalog.lint",
     "validation.model.validate"
   ],

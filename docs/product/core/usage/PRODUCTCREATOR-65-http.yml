@@ -1,0 +1,11 @@
+change: PRODUCTCREATOR-65-http
+records:
+  - change: PRODUCTCREATOR-65-http
+    features: []
+    role: implementer
+    agent: claude-code
+    model: claude-sonnet-5-5
+    run: impl-65-http
+    total: 74252
+    source: notification
+    recorded: '2026-12-09T11:08:09Z'

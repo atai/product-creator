@@ -154,6 +154,7 @@
         "validation.catalog.lint",
         "validation.change.check",
         "validation.code_links.compare",
+        "validation.code_links.follow_http",
         "validation.design.check",
         "validation.duplicates.find",
         "validation.link.check",
@@ -315,7 +316,7 @@
     "errors": 0,
     "warnings": 0,
     "infos": 3,
-    "features": 73,
+    "features": 74,
     "objects": 45,
     "workflows": 3,
     "streams": 2,
@@ -714,7 +715,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.server.serve.json",
-      "bytes": 2009,
+      "bytes": 2041,
       "issues": 0
     },
     {
@@ -1004,7 +1005,17 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.code_links.compare.json",
-      "bytes": 12054,
+      "bytes": 11125,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "validation.code_links.follow_http",
+      "name": "Follow HTTP calls in the comparison with the code",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "features/validation.code_links.follow_http.json",
+      "bytes": 3179,
       "issues": 0
     },
     {

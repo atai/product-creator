@@ -18,7 +18,8 @@ objects:
     access: read
   - id: project
     access: read
-calls: []
+calls:
+  - validation.code_links.follow_http
 actors:
   - ai_agent
   - product_owner
@@ -50,9 +51,6 @@ requirements:
   - id: R8
     priority: must
     text: On this repository with every feature that can be in auto set to auto, the comparison adds at most 3 s to product-creator lint .
-  - id: R9
-    priority: must
-    text: 'An HTTP call of the API of the app is followed: a literal path /api/… given as an argument of any call (fetch, the api helper of the MCP package, or a local helper; a string, the static start of a template up to its first placeholder, or each branch of a conditional; the query is ignored) leads to the route whose file routes/<pattern>/route.ts matches the path ([name] segments match any segment). The method is the one the call gives (the method option of fetch, the method argument of api); when the call gives none, fetch means GET and another helper means every handler the route exports. The handler is then a symbol like any other. A path that matches no route is not a call'
   - id: R10
     priority: must
     text: A code_refs entry with a symbol is code the feature owns, and it lies in the component of the feature; an entry in another component (a UI page, a route, a CLI command) names no symbol. An entry that breaks this is code_owner_outside_component with the component of the feature and of the entry (a design check, intended severity warning), in every link check mode; the schema says so in the description of code_refs
@@ -95,16 +93,6 @@ acceptance:
       - R3
     text: 'A fixture route defined as export const POST = factory((x) => helper(x)): the calls of the factory and of helper are found; a symbol that is a constant without a call finds nothing'
     verify: pnpm --filter @pc/core test codeLinks
-  - id: A8
-    covers:
-      - R9
-    text: 'A fixture with a route of a feature: fetch(''/api/orders'') with POST, a template /api/orders/${id} matching routes/orders/[id]/route.ts, api(host, ''GET'', ''/api/orders?x=1''), both branches of cond ? `/api/orders?x=${x}` : ''/api/orders'' and a local helper act(''/api/orders'', body) are calls of that feature; a route of no feature is followed into its handler; a path of no route and a method the route does not export are no call'
-    verify: pnpm --filter @pc/core test codeLinks
-  - id: A9
-    covers:
-      - R9
-    text: 'On a copy of this repository with every feature that can be in auto set to auto: no code_call_extra of catalog.problems.show -> validation.model.validate, catalog.feature.edit -> validation.save.guard, catalog.change.review -> catalog.change.apply; the timing limit of R8 holds'
-    verify: node apps/desktop/scripts/lint-timing.mjs
   - id: A10
     covers:
       - R10
@@ -128,9 +116,35 @@ decisions:
     status: accepted
 tickets:
   - PRODUCTCREATOR-66
+  - PRODUCTCREATOR-65
 links_check: auto
+code_refs:
+  - component: core
+    file: validation/codeLinks.ts
+    symbol: codeLinkIssues
+    role: comparison
+  - component: core
+    file: validation/codeLinks.ts
+    symbol: linkReasons
+    role: reasons
+  - component: core
+    file: validation/codeLinks.ts
+    symbol: prismaModels
+    role: Prisma
+  - component: core
+    file: validation/codeLinks.ts
+    symbol: prismaSchemaOf
+    role: Prisma
+  - component: core
+    file: validation/codeLinks.ts
+    symbol: resetCodeLinkCache
+    role: cache
+  - component: core
+    file: validation/codeLinks.ts
+    symbol: codeLinkStats
+    role: cache
 created: '2026-12-08T07:50:55Z'
-updated: '2026-12-08T10:09:35Z'
+updated: '2026-12-09T11:08:09Z'
 i18n:
   ru:
     name: Сверка связей с кодом
@@ -152,8 +166,6 @@ i18n:
         text: Сверка с кодом входит в проблемы GET /api/validation (страница Problems и MCP validate_catalog) и product-creator lint; сохранения, планы и спеки её не запускают. Файл разбирается заново, только если его содержимое изменилось
       R8:
         text: В этом репозитории, когда все фичи, которые могут быть в auto, переведены в auto, сверка добавляет к product-creator lint . не больше 3 с
-      R9:
-        text: 'HTTP-вызов API приложения прослеживается: литеральный путь /api/…, переданный аргументом любого вызова (fetch, вспомогательной функции api пакета MCP или локальной вспомогательной функции; строка, статическое начало шаблона до первой подстановки или каждая ветка условного выражения; query не учитывается), ведёт к маршруту, чей файл routes/<pattern>/route.ts совпадает с путём (сегменты [name] совпадают с любым сегментом). Метод — тот, что задаёт вызов (опция method у fetch, аргумент method у api); если вызов его не задаёт, у fetch это GET, а у другой вспомогательной функции — все обработчики, которые экспортирует маршрут. Дальше обработчик — символ, как любой другой. Путь, не совпавший ни с одним маршрутом, — не вызов'
       R10:
         text: Запись code_refs с символом — код, которым фича владеет, и она лежит в компоненте фичи; запись в другом компоненте (UI-страница, маршрут, команда CLI) символа не называет. Запись, нарушающая это, — code_owner_outside_component с компонентом фичи и записи (проверка дизайна, намеченная серьёзность warning), в любом режиме проверки связей; схема говорит это в описании code_refs
     acceptance:
@@ -171,10 +183,6 @@ i18n:
         text: 'На копии этого репозитория, где пакеты разрешают импорты друг друга внутри копии (@pc/core для packages/mcp и apps/desktop — пакет копии): время lint . со всеми фичами, которые могут быть в auto, в auto и без них, рядом; разница не больше 3 с; скрипт падает, если импорт @pc/core из packages/mcp разрешается вне копии'
       A7:
         text: 'Тестовый маршрут вида export const POST = factory((x) => helper(x)): вызовы фабрики и helper найдены; символ-константа без вызова ничего не находит'
-      A8:
-        text: 'Тестовый проект с маршрутом фичи: fetch(''/api/orders'') с POST, шаблон /api/orders/${id}, совпадающий с routes/orders/[id]/route.ts, api(host, ''GET'', ''/api/orders?x=1''), обе ветки cond ? `/api/orders?x=${x}` : ''/api/orders'' и локальная функция act(''/api/orders'', body) — вызовы этой фичи; маршрут без фичи прослеживается в его обработчик; путь без маршрута и метод, который маршрут не экспортирует, — не вызов'
-      A9:
-        text: 'На копии этого репозитория, где все фичи, которые могут быть в auto, переведены в auto: нет code_call_extra для catalog.problems.show -> validation.model.validate, catalog.feature.edit -> validation.save.guard, catalog.change.review -> catalog.change.apply; ограничение времени R8 выполняется'
       A10:
         text: Фича компонента a с символом в компоненте b получает code_owner_outside_component с a и b, и в agent тоже; та же запись без символа и символ в своём компоненте — ничего; описание code_refs в feature.schema.json называет правило
       A11:

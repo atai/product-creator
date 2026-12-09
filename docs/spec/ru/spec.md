@@ -26,7 +26,7 @@ Product Creator хранит логику продукта (фичи, данны
 ### Цели
 
 - **G1 Ошибки видны сразу** — Ошибки планирования и проектирования видны людям и агентам сразу, как только они записаны: в редакторе, через MCP и в CI
-  *Служат:* Проблемы каталога (`catalog.problems.show`), Несвязанные фичи (`catalog.unlinked.show`), Проверка связей записи агентом (`mcp.links.review`), Check plans through MCP [EN] (`mcp.plan.check`), Проверка готовности документа (`spec.document.check`), Проверка актуальности записанного ТЗ (`spec.output.check`), Проверка размеров и решение go или no-go (`spec.size.check`), Lint the catalog from a terminal and CI [EN] (`validation.catalog.lint`), Проверка изменений (`validation.change.check`), Сверка связей с кодом (`validation.code_links.compare`), Check the design, strictness by lifecycle [EN] (`validation.design.check`), Find duplicates before creating [EN] (`validation.duplicates.find`), Поиск несвязанных фич и непрочитанных объектов (`validation.link.check`), Validate the catalog [EN] (`validation.model.validate`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`)
+  *Служат:* Проблемы каталога (`catalog.problems.show`), Несвязанные фичи (`catalog.unlinked.show`), Проверка связей записи агентом (`mcp.links.review`), Check plans through MCP [EN] (`mcp.plan.check`), Проверка готовности документа (`spec.document.check`), Проверка актуальности записанного ТЗ (`spec.output.check`), Проверка размеров и решение go или no-go (`spec.size.check`), Lint the catalog from a terminal and CI [EN] (`validation.catalog.lint`), Проверка изменений (`validation.change.check`), Сверка связей с кодом (`validation.code_links.compare`), Прослеживание HTTP-вызовов при сверке с кодом (`validation.code_links.follow_http`), Check the design, strictness by lifecycle [EN] (`validation.design.check`), Find duplicates before creating [EN] (`validation.duplicates.find`), Поиск несвязанных фич и непрочитанных объектов (`validation.link.check`), Validate the catalog [EN] (`validation.model.validate`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`)
 - **G2 Одна модель — два ТЗ** — ТЗ для людей и для агентов строятся из одной модели и никогда не пишутся дважды
   *Служат:* Данные через объекты (`catalog.dataflow.show`), Построение данных схемы (`catalog.diagram.build`), Схема каталога в режимах (`catalog.diagram.show`), Создание и изменение фичи (`catalog.feature.edit`), События и потоки (`catalog.flow.show`), Вызовы и workflow (`catalog.graph.show`), Матрица «сущность × действие» (`catalog.matrix.show`), Create and edit a business object [EN] (`catalog.object.edit`), Create and edit a stream [EN] (`catalog.stream.edit`), Перевод содержимого каталога (`catalog.translation.edit`), Создание и изменение процесса (`catalog.workflow.edit`), Изменение контекста продукта (`project.context.edit`), Generate the agent spec bundle [EN] (`spec.bundle.generate`), Изменения в ТЗ (`spec.change.render`), Схемы в ТЗ (`spec.diagram.render`), Деление схем на обзор и подробные (`spec.diagram.split`), Проверка готовности документа (`spec.document.check`), Сборка документа из блоков (`spec.document.compose`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Вёрстка документа для печати (`spec.document.layout`), Просмотр документа (`spec.document.preview`), ТЗ для людей (`spec.document.render`), Проверка актуальности записанного ТЗ (`spec.output.check`), Профили документов (`spec.profile.resolve`), Выбор скоупа ТЗ (`spec.scope.select`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`)
 - **G3 Фичи прослеживаются** — Каждая фича прослеживается до кода, задач и тестов
@@ -133,7 +133,7 @@ flowchart TB
 
 *Скруглённый: фича · шестиугольник: внешняя система · параллелограмм: сервис · флажок: событие, которое никто не отправляет или не получает · стрелка: событие · пунктирная линия: работа этапа потока · пунктирная рамка: черновик · красный: есть проблемы*
 
-*Фич не на схеме: 65 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
+*Фич не на схеме: 66 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
 
 ### Глоссарий
 
@@ -1172,7 +1172,7 @@ Remote agents reach the local MCP server through the Emperor relay; scope is the
 
 #### Serve MCP to local agents [EN] (`mcp.server.serve`)
 
-*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 10:57 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
+*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 11:08 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
 
 Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default. [EN]
 
@@ -2129,7 +2129,7 @@ For a business object or feature: the features that use or call it, their caller
 
 #### Сверка связей с кодом (`validation.code_links.compare`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-12-08 07:50 UTC · изменено 2026-12-08 10:09 UTC · Задачи: [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*реализовано* · Компонент: Core package · добавлено 2026-12-08 07:50 UTC · изменено 2026-12-09 11:08 UTC · Задачи: [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
 
 Для фичи или бизнес-объекта в режиме автоматической проверки связей сверяет их связи с кодом: вызовы фичи — с вызовами её кода, поля объекта — с его моделью Prisma. В режиме agent (по умолчанию) связи проверяет агент.
 
@@ -2147,7 +2147,6 @@ For a business object or feature: the features that use or call it, their caller
 - **R6** auto там, где сверка невозможна, — links_check_unavailable (намеченная серьёзность error) с причиной: фича без символов, исходный файл не на TypeScript, объект вида value или computed, объект без таблицы, компонент без схемы Prisma, модель не найдена. Это проверяется вместе с другими проверками дизайна, поэтому сохранение, которое ставит такой auto, добавляет ошибку
 - **R7** Сверка с кодом входит в проблемы GET /api/validation (страница Problems и MCP validate_catalog) и product-creator lint; сохранения, планы и спеки её не запускают. Файл разбирается заново, только если его содержимое изменилось
 - **R8** В этом репозитории, когда все фичи, которые могут быть в auto, переведены в auto, сверка добавляет к product-creator lint . не больше 3 с
-- **R9** HTTP-вызов API приложения прослеживается: литеральный путь /api/…, переданный аргументом любого вызова (fetch, вспомогательной функции api пакета MCP или локальной вспомогательной функции; строка, статическое начало шаблона до первой подстановки или каждая ветка условного выражения; query не учитывается), ведёт к маршруту, чей файл routes/<pattern>/route.ts совпадает с путём (сегменты [name] совпадают с любым сегментом). Метод — тот, что задаёт вызов (опция method у fetch, аргумент method у api); если вызов его не задаёт, у fetch это GET, а у другой вспомогательной функции — все обработчики, которые экспортирует маршрут. Дальше обработчик — символ, как любой другой. Путь, не совпавший ни с одним маршрутом, — не вызов
 - **R10** Запись code_refs с символом — код, которым фича владеет, и она лежит в компоненте фичи; запись в другом компоненте (UI-страница, маршрут, команда CLI) символа не называет. Запись, нарушающая это, — code_owner_outside_component с компонентом фичи и записи (проверка дизайна, намеченная серьёзность warning), в любом режиме проверки связей; схема говорит это в описании code_refs
 
 **Критерии приёмки**
@@ -2159,8 +2158,6 @@ For a business object or feature: the features that use or call it, their caller
 - **A5** (покрывает R7): product-creator lint --warnings выводит code_call_missing тестового проекта
 - **A6** (покрывает R8): На копии этого репозитория, где пакеты разрешают импорты друг друга внутри копии (@pc/core для packages/mcp и apps/desktop — пакет копии): время lint . со всеми фичами, которые могут быть в auto, в auto и без них, рядом; разница не больше 3 с; скрипт падает, если импорт @pc/core из packages/mcp разрешается вне копии
 - **A7** (покрывает R3): Тестовый маршрут вида export const POST = factory((x) => helper(x)): вызовы фабрики и helper найдены; символ-константа без вызова ничего не находит
-- **A8** (покрывает R9): Тестовый проект с маршрутом фичи: fetch('/api/orders') с POST, шаблон /api/orders/${id}, совпадающий с routes/orders/[id]/route.ts, api(host, 'GET', '/api/orders?x=1'), обе ветки cond ? `/api/orders?x=${x}` : '/api/orders' и локальная функция act('/api/orders', body) — вызовы этой фичи; маршрут без фичи прослеживается в его обработчик; путь без маршрута и метод, который маршрут не экспортирует, — не вызов
-- **A9** (покрывает R9): На копии этого репозитория, где все фичи, которые могут быть в auto, переведены в auto: нет code_call_extra для catalog.problems.show -> validation.model.validate, catalog.feature.edit -> validation.save.guard, catalog.change.review -> catalog.change.apply; ограничение времени R8 выполняется
 - **A10** (покрывает R10): Фича компонента a с символом в компоненте b получает code_owner_outside_component с a и b, и в agent тоже; та же запись без символа и символ в своём компоненте — ничего; описание code_refs в feature.schema.json называет правило
 - **A11** (покрывает R10): В этом репозитории нет code_owner_outside_component, call_outside_dependency и code_call_* в lint --warnings --info
 
@@ -2170,6 +2167,27 @@ For a business object or feature: the features that use or call it, their caller
 - **D2** Сохранения, планы и спеки не сверяют с кодом — Разбирать код на каждом сохранении слишком медленно, а код через сохранения не меняется (2026-12-08)
 
 **Бизнес-объекты:** `feature` (чтение), `business_object` (чтение), `project` (чтение)
+
+#### Прослеживание HTTP-вызовов при сверке с кодом (`validation.code_links.follow_http`)
+
+*реализовано* · Компонент: Core package · добавлено 2026-12-09 11:08 UTC · Задачи: [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
+
+При сверке вызовов с кодом HTTP-вызов API приложения ведёт к обработчику его маршрута, поэтому страница или инструмент, вызывающие маршрут, вызывают фичу этого маршрута.
+
+**Участники:** Разработчик
+
+**Служит целям:** G1 Ошибки видны сразу
+
+**Требования**
+
+- **R1** Литеральный путь /api/…, переданный аргументом любого вызова (fetch, вспомогательной функции api пакета MCP или локальной функции), прослеживается: строка; статическое начало шаблона до первой подстановки, в том числе когда подстановка идёт сразу за последним сегментом (`/api/orders${query}` — это /api/orders); каждая ветка условного выражения; или путь, который возвращает функция без фичи. Query не учитывается
+- **R2** Путь ведёт к маршруту, чей файл routes/<pattern>/route.ts с ним совпадает (сегменты [name] совпадают с любым), и к обработчику метода, который задаёт вызов (method у fetch, аргумент method у api); без него у fetch это GET, а у другой функции — все обработчики маршрута. Дальше обработчик — символ, как любой другой; путь без маршрута — не вызов
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R2): Тестовый проект с маршрутом фичи: fetch('/api/orders') с POST, шаблон /api/orders/${id}, совпадающий с routes/orders/[id]/route.ts, api(host, 'GET', '/api/orders?x=1'), обе ветки cond ? `/api/orders?x=${x}` : '/api/orders', локальная функция act('/api/orders', body), шаблон `/api/orders${q}` и fetch(url()), где url() без фичи возвращает `/api/orders${q}`, — вызовы этой фичи; маршрут без фичи прослеживается в его обработчик; путь без маршрута и метод, который маршрут не экспортирует, — не вызов
+- **A2** (покрывает R1, R2): На копии этого репозитория, где все фичи, которые могут быть в auto, переведены в auto: нет code_call_extra для catalog.problems.show -> validation.model.validate, catalog.feature.edit -> validation.save.guard, catalog.change.review -> catalog.change.apply; ограничение времени R8 выполняется
+- **A3** (покрывает R1): В этом репозитории нет code_call_extra у catalog.matrix.show и mcp.server.serve для catalog.matrix.build в lint --info
 
 #### Check the design, strictness by lifecycle [EN] (`validation.design.check`)
 

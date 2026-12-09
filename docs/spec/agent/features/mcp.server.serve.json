@@ -26,7 +26,8 @@
       "spec.size.check",
       "spec.work_package.build",
       "validation.model.validate",
-      "validation.plan.check"
+      "validation.plan.check",
+      "validation.code_links.compare"
     ],
     "source_file": "server.ts",
     "links_check": "auto",
@@ -89,7 +90,7 @@
       "PRODUCTCREATOR-65"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-12-09T10:57:37Z"
+    "updated": "2026-12-09T11:08:09Z"
   },
   "goals": [
     {
