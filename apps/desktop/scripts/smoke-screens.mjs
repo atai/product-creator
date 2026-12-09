@@ -48,6 +48,10 @@
  *   (catalog.problems.show A3, PRODUCTCREATOR-53)
  * - matrix: with a draft change in the copy that adds a feature, the Matrix page shows the cells of /api/matrix for the chosen context, and
  *   the planned feature is marked new with its change (catalog.matrix.show A2, PRODUCTCREATOR-65)
+ * - tracker: with a local fake YouTrack server (a child process) and a copy of this repository: Settings → Issue tracker saves the settings to
+ *   product-creator.yml, a typed token goes only to the token file of the app data folder (mode 0600, not to the repository), the source of the token is
+ *   named, and Check connection shows success and, with the server down, the reason; Check tickets on the Problems page shows unknown_ticket for a key
+ *   the fake tracker does not have (tracker.connection.edit A1, catalog.problems.show A4, PRODUCTCREATOR-40)
  * - spec-refs: with a requirement in the copy that refines a requirement of another feature (and a reference in its text), the page of the
  *   feature shows the references as links that open the other feature at the item, the target item lists the referring one, and
  *   refines saved through the feature form is in the file (catalog.spec_refs.show A1, PRODUCTCREATOR-41)
@@ -56,8 +60,8 @@
  * folder; nothing of the repository or of the real app data is touched. It needs a build (`pnpm desktop:build`);
  * PC_SMOKE_APP_DIR=<folder with package.json and out/> runs another build. Exit code 0: every check passed.
  */
-import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -69,7 +73,7 @@ const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoDir = resolve(desktopDir, '../..');
 const appDir = resolve(process.env.PC_SMOKE_APP_DIR || desktopDir);
 const check = process.argv[2];
-const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'usage-views', 'approval-gaps', 'matrix', 'spec-refs'];
+const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'usage-views', 'approval-gaps', 'matrix', 'spec-refs', 'tracker'];
 if (!CHECKS.includes(check)) {
   console.error(`usage: smoke-screens.mjs ${CHECKS.join('|')}`);
   process.exit(2);
@@ -766,6 +770,117 @@ try {
       }).eval;
       expect(`${language} object: choosing agent again and saving removes the field`, [o2.chosen, 'links_check' in read(objectFile)], ['agent', false]);
       rmSync(join(project, objectFile), { force: true });
+    }
+  }
+  if (check === 'tracker') {
+    const yaml = createRequire(join(repoDir, 'packages/core/package.json'))('js-yaml');
+    const TOKEN = 'smoke-tracker-token-9f3a';
+    // a fake YouTrack in a child process (the runs below block this one): it takes TOKEN and has every key but SMOKE-404
+    const fakeCode = `
+      const http = require('http');
+      const server = http.createServer((req, res) => {
+        const q = new URL(req.url, 'http://x').searchParams.get('query') || '';
+        if (req.headers.authorization !== 'Bearer ${TOKEN}') return res.writeHead(401).end('{}');
+        const keys = q.replace(/^issue ID:\\s*/, '').split(',').map((k) => k.trim()).filter(Boolean);
+        res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(keys.filter((k) => k !== 'SMOKE-404').map((k) => ({ idReadable: k, resolved: null }))));
+      });
+      server.listen(0, '127.0.0.1', () => console.log('PORT ' + server.address().port));`;
+    const fake = spawn(process.execPath, ['-e', fakeCode], { stdio: ['ignore', 'pipe', 'inherit'] });
+    try {
+      const port = await new Promise((resolvePort, reject) => {
+        const timer = setTimeout(() => reject(new Error('the fake tracker did not start')), 10_000);
+        fake.stdout.on('data', (d) => {
+          const m = /PORT (\d+)/.exec(String(d));
+          if (m) {
+            clearTimeout(timer);
+            resolvePort(Number(m[1]));
+          }
+        });
+      });
+      const url = `http://127.0.0.1:${port}`;
+      // an entry that names a key the tracker does not have
+      writeFileSync(
+        join(project, 'docs/product/core/features/validation/smoke.tracker.probe.yml'),
+        'id: smoke.tracker.probe\nname: Smoke tracker probe\nbounded_context: smoke\nentity: tracker\naction: probe\nowner: team\nlifecycle: implemented\ntickets:\n  - PRODUCTCREATOR-1\n  - SMOKE-404\n'
+      );
+      uiLanguage('en');
+      const common = `
+        const set = async (el, value) => { const proto = el.tagName === 'SELECT' ? HTMLSelectElement : HTMLInputElement; Object.getOwnPropertyDescriptor(proto.prototype, 'value').set.call(el, value); el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); await sleep(200); };
+        const tid = (id) => $('[data-testid=' + id + ']');
+        const wait = async (id, ms = 15000) => { for (let i = 0; i < ms / 250 && !tid(id); i++) await sleep(250); return tid(id); };`;
+
+      // saving the settings changes the project, so the app reloads its window: the script ends with the click, the next run reads the result
+      run('tracker-save', {
+        PC_SMOKE_ROUTE: '/settings',
+        PC_SMOKE_EVAL: script(`${common}
+          await wait('tracker-section'); await sleep(1500);
+          await set(tid('tracker-kind'), 'youtrack');
+          await set(tid('tracker-url'), ${JSON.stringify(url)});
+          await set(tid('tracker-issue-url'), ${JSON.stringify(`${url}/issue/{id}`)});
+          await set(tid('tracker-token-env'), 'SMOKE_TRACKER_TOKEN_UNSET');
+          tid('tracker-save').click();
+          return true;`),
+      });
+      const a = run('tracker-settings', {
+        PC_SMOKE_ROUTE: '/settings',
+        PC_SMOKE_EVAL: script(`${common}
+          await wait('tracker-section'); await sleep(1500);
+          const out = { sourceBefore: tid('tracker-source').dataset.source, shown: [tid('tracker-kind').value, tid('tracker-url').value, tid('tracker-issue-url').value, tid('tracker-token-env').value] };
+          await set(tid('tracker-token'), ${JSON.stringify(TOKEN)});
+          tid('tracker-token-save').click();
+          await sleep(2500);
+          out.tokenField = tid('tracker-token').value;
+          out.source = tid('tracker-source').dataset.source;
+          out.sourceText = tid('tracker-source').innerText;
+          tid('tracker-check').click();
+          await wait('tracker-connection');
+          out.connection = { ok: tid('tracker-connection').dataset.ok, text: tid('tracker-connection').innerText };
+          return out;`),
+      }).eval;
+      const saved = yaml.load(readFileSync(join(project, 'product-creator.yml'), 'utf-8'));
+      expect('the section saves the settings to product-creator.yml', saved.tracker, { issueUrl: `${url}/issue/{id}`, kind: 'youtrack', url, token_env: 'SMOKE_TRACKER_TOKEN_UNSET' });
+      expect('the section shows the saved settings after the reload', a.shown, ['youtrack', url, `${url}/issue/{id}`, 'SMOKE_TRACKER_TOKEN_UNSET']);
+      expect('before a token there is none and the source says so', a.sourceBefore, 'none');
+      expect('the token field is empty after saving the token (it is never shown again)', a.tokenField, '');
+      expect('the source of the token is named: the token file', [a.source, a.sourceText.includes('token file')], ['file', true]);
+      const tokenPath = join(userData, 'tracker', `${saved.id}.token`);
+      expect('a typed token goes to the token file of the app data folder', existsSync(tokenPath) && readFileSync(tokenPath, 'utf-8'), TOKEN);
+      expect('the token file has the mode 0600', (statSync(tokenPath).mode & 0o777).toString(8), '600');
+      const leaked = spawnSync('grep', ['-rlF', TOKEN, project], { encoding: 'utf-8' }).stdout.trim();
+      expect('the token is nowhere in the repository copy', leaked, '');
+      expect('Check connection shows success', a.connection.ok, '1');
+
+      // the Problems page: Check tickets shows unknown_ticket for the key the fake tracker does not have
+      const b = run('tracker-problems', {
+        PC_SMOKE_ROUTE: '/problems',
+        PC_SMOKE_EVAL: script(`${common}
+          await wait('check-tickets'); await sleep(1500);
+          const mine = () => $$('[data-testid=validation-issues] li').filter((li) => li.innerText.includes('SMOKE-404')).map((li) => li.innerText.replace(/\\s+/g, ' '));
+          const before = mine().length;
+          tid('check-tickets').click();
+          await wait('tickets-checked');
+          const rows = mine();
+          const api = await (await fetch('/api/tracker/check', { method: 'POST', body: JSON.stringify({}) })).json();
+          return { before, rows, summary: tid('tickets-checked').innerText, codes: api.issues.map((i) => [i.code, i.id]) };`),
+      }).eval;
+      expect('before the check no ticket issue is shown', b.before, 0);
+      expect('Check tickets shows unknown_ticket for the missing key and for it only', [b.rows.length, /SMOKE-404 is not in the tracker/.test(b.rows[0] ?? '')], [1, true]);
+      expect('the issues of the check are unknown_ticket of the probe entry only', b.codes, [['unknown_ticket', 'smoke.tracker.probe']]);
+
+      // with the server down the connection check gives the reason
+      fake.kill('SIGKILL');
+      await new Promise((r) => setTimeout(r, 300));
+      const c = run('tracker-down', {
+        PC_SMOKE_ROUTE: '/settings',
+        PC_SMOKE_EVAL: script(`${common}
+          await wait('tracker-section'); await sleep(1500);
+          tid('tracker-check').click();
+          await wait('tracker-connection');
+          return { ok: tid('tracker-connection').dataset.ok, text: tid('tracker-connection').innerText };`),
+      }).eval;
+      expect('with the server down Check connection shows the reason', [c.ok, c.text.includes('tracker unreachable'), c.text.includes(TOKEN)], ['0', true, false]);
+    } finally {
+      fake.kill('SIGKILL');
     }
   }
   if (check === 'spec-refs') {

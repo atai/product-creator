@@ -1,0 +1,68 @@
+{
+  "kind": "feature",
+  "component": "core",
+  "feature": {
+    "id": "tracker.youtrack.query",
+    "name": "YouTrack provider of the tracker check",
+    "bounded_context": "tracker",
+    "entity": "youtrack",
+    "action": "query",
+    "lifecycle": "implemented",
+    "description": "The provider of kind youtrack: asks a YouTrack server which issue keys exist and which are resolved.",
+    "source_file": "tracker/youtrack.ts",
+    "links_check": "agent",
+    "actors": [
+      "developer",
+      "ai_agent",
+      "ci"
+    ],
+    "goals": [
+      "G1",
+      "G3"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "The provider asks GET <url>/api/issues with the query of the keys and the fields idReadable and resolved, up to 50 keys in one request, with the token as a Bearer token; a key absent from the answer does not exist, and a key with resolved set is resolved",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "An answer 401 or 403 is the reason token refused, a network error or timeout (10 s) is the reason tracker unreachable, another status is the reason with its code; the token is never in a reason",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2"
+        ],
+        "text": "With a local fake YouTrack server: the request carries the keys, the fields and the Bearer token; existing, missing and resolved keys are told apart; 60 keys take two requests; 401, 403, a closed port, a slow answer and a 500 give their reasons without the token",
+        "verify": "pnpm --filter @pc/core test youtrack"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-40"
+    ],
+    "created": "2026-12-09T14:29:14Z",
+    "updated": "2026-12-09T14:29:15Z"
+  },
+  "goals": [
+    {
+      "id": "G1",
+      "name": "Errors visible early"
+    },
+    {
+      "id": "G3",
+      "name": "Traceable features"
+    }
+  ],
+  "objects": [],
+  "calledBy": [
+    "tracker.ticket.check"
+  ],
+  "workflows": [],
+  "issues": []
+}

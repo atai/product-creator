@@ -11,6 +11,7 @@ import { validateWithCode } from '@pc/core/validation/withCode';
 import type { AppEntity } from '@pc/core/types';
 import logger from '@pc/core/logger';
 import { skillFile } from '@pc/mcp/skill';
+import { checkTickets, isTrackerCode } from '@pc/core/tracker/check';
 
 /**
  * Command-line mode without Electron (bin/product-creator.mjs runs it with node):
@@ -30,6 +31,9 @@ import { skillFile } from '@pc/mcp/skill';
  *                                                     1 out of date or never written (PRODUCTCREATOR-38)
  *   product-creator skill [--out <file>]              the agent skill as SKILL.md (PRODUCTCREATOR-61): to stdout, or written
  *                                                     to <file> (e.g. .claude/skills/product-creator/SKILL.md)
+ *   product-creator lint --tracker                    adds the check of the ticket keys in the issue tracker of the project (PRODUCTCREATOR-40):
+ *                                                     unknown_ticket, ticket_resolved, or only tracker_unavailable with the reason; they are
+ *                                                     always shown. Without --tracker lint never reaches the network.
  * Exit code: 0 ok, 1 problems found (conflicts, model errors), 2 usage error.
  */
 export const CLI_COMMANDS = ['migrate', 'lint', 'spec', 'skill'] as const;
@@ -41,6 +45,12 @@ export interface CliIo {
   cwd: string;
   /** Version of the app (written into the generated skill) */
   version?: string;
+  /** Environment of the tracker check (the token variable, VAULT_TOKEN); default process.env */
+  env?: NodeJS.ProcessEnv;
+  /** App data folder of the tracker check (token file, kept answers); default: the folder of the app */
+  dataDir?: string;
+  /** Fetch of the tracker check (tests) */
+  fetch?: typeof fetch;
 }
 
 function projectsOf(folders: string[], io: CliIo) {
@@ -138,10 +148,16 @@ async function lint(args: string[], io: CliIo): Promise<number> {
   await resetStorage();
   configureStorage({ manifest: { projects: [...entities.projects, ...(apps.length ? [{ id: 'catalogs', name: 'catalogs' }] : [])], apps: [...entities.apps, ...apps], source: PROJECT_FILE }, watch: false });
   const storage = await getStorage();
+  const tracker = flags.has('--tracker');
   const shown = (s: string) => s === 'error' || (s === 'warning' && (flags.has('--warnings') || flags.has('--info'))) || (s === 'info' && flags.has('--info'));
   // with the comparison of the entries in links_check: auto with the code (PRODUCTCREATOR-66)
-  const all = validateWithCode(storage.modelSnapshot());
-  const issues = all.filter((i) => shown(i.severity));
+  const snapshot = storage.modelSnapshot();
+  const all = validateWithCode(snapshot);
+  // only on request (PRODUCTCREATOR-40): the tracker is asked for the keys of every project; its issues are shown at every level
+  if (tracker) {
+    for (const project of projects) all.push(...(await checkTickets(project, snapshot, { env: io.env, dataDir: io.dataDir, fetch: io.fetch })));
+  }
+  const issues = all.filter((i) => shown(i.severity) || (tracker && isTrackerCode(i.code)));
   await resetStorage();
   const counts = countIssues(all);
   const names = new Map([...entities.apps, ...apps].map((a) => [a.id, a.name]));

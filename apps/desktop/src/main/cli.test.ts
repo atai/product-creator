@@ -1,4 +1,6 @@
 import * as fs from 'fs';
+import * as http from 'http';
+import type { AddressInfo } from 'net';
 import * as os from 'os';
 import * as path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -230,6 +232,69 @@ describe('product-creator spec --check (PRODUCTCREATOR-38, spec.output.check A2)
     await runCli(['spec', '--check'], io().io);
     await runCli(['spec', '--check', '--no-screens'], io().io);
     expect(fs.existsSync(path.join(root, 'ran.txt'))).toBe(false);
+  });
+});
+
+describe('product-creator lint --tracker (PRODUCTCREATOR-40, validation.catalog.lint A3)', () => {
+  /** A local fake YouTrack: it has PC-1 only; `urls` counts the requests it got */
+  async function fakeTracker() {
+    const urls: string[] = [];
+    const server = http.createServer((req, res) => {
+      urls.push(req.url ?? '');
+      const keys = (new URL(req.url ?? '/', 'http://x').searchParams.get('query') ?? '').replace(/^issue ID:\s*/, '').split(',').map((k) => k.trim());
+      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(keys.filter((k) => k === 'PC-1').map((k) => ({ idReadable: k, resolved: null }))));
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    return { urls, url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, close: () => new Promise<void>((resolve) => { server.closeAllConnections(); server.close(() => resolve()); }) };
+  }
+
+  function demo(url: string) {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-cli-'));
+    process.env.PC_LOG_DIR = path.join(root, '.logs-outside');
+    fs.writeFileSync(path.join(root, 'package.json'), '{"name":"demo"}');
+    const project = openProject(root).project;
+    updateProject(root, { tracker: { issueUrl: `${url}/issue/{id}`, kind: 'youtrack', url, token_env: 'PC_TEST_TOKEN' } });
+    const file = path.join(root, project.components[0].catalog, 'features', 'orders', 'order.create.yml');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, 'id: orders.order.create\nname: Create order\nbounded_context: orders\nentity: order\naction: create\nowner: team\nlifecycle: implemented\ntickets:\n  - PC-1\n  - PC-2\n');
+  }
+  const withTracker = (extra: Record<string, string> = { PC_TEST_TOKEN: 'secret-for-the-test' }) => ({ env: extra as NodeJS.ProcessEnv, dataDir: path.join(root, 'appdata') });
+
+  it('without --tracker no request is made; with it a missing key is unknown_ticket', async () => {
+    const fake = await fakeTracker();
+    try {
+      demo(fake.url);
+      const plain = io();
+      let fetched = 0;
+      expect(await runCli(['lint', '--info'], { ...plain.io, ...withTracker(), fetch: (async () => { fetched++; throw new Error('network'); }) as unknown as typeof fetch })).toBe(0);
+      expect(fake.urls).toEqual([]);
+      expect(fetched).toBe(0);
+      expect(plain.out.join('\n')).not.toContain('unknown_ticket');
+
+      const run = io();
+      expect(await runCli(['lint', '--tracker'], { ...run.io, ...withTracker() })).toBe(0);
+      expect(fake.urls).toHaveLength(1);
+      const text = run.out.join('\n');
+      expect(text).toMatch(/warn\s+unknown_ticket\s+tickets\[1\]: The ticket PC-2 is not in the tracker/);
+      expect(text).not.toContain('PC-1 is not');
+      expect(text).not.toContain('secret-for-the-test');
+    } finally {
+      await fake.close();
+    }
+  });
+
+  it('with the tracker down the only tracker issue is tracker_unavailable with the reason', async () => {
+    const fake = await fakeTracker();
+    const url = fake.url;
+    await fake.close();
+    demo(url);
+    const run = io();
+    expect(await runCli(['lint', '--tracker', '--json'], { ...run.io, ...withTracker() })).toBe(0);
+    const report = JSON.parse(run.out.join('\n')) as { issues: { code: string; message: string }[] };
+    const tracker = report.issues.filter((i) => ['unknown_ticket', 'ticket_resolved', 'tracker_unavailable'].includes(i.code));
+    expect(tracker.map((i) => i.code)).toEqual(['tracker_unavailable']);
+    expect(tracker[0].message).toContain('tracker unreachable');
+    expect(run.out.join('\n')).not.toContain('secret-for-the-test');
   });
 });
 

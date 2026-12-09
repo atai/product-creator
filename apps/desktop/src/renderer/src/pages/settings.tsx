@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { McpActionEntry, McpStatus, RelayView, UiLanguageInfo } from '../../../shared/ipc';
 import { t } from '@/i18n';
 import { resetAllScreens } from '@/screenState';
+import TrackerSettings from '@/components/TrackerSettings';
 
 const LANGUAGE_NAMES: Record<UiLanguageInfo['language'], string> = { en: 'English', ru: 'Русский', de: 'Deutsch' };
 
@@ -150,6 +151,8 @@ export default function SettingsPage() {
       )}
 
       <ScreensSection />
+
+      <TrackerSettings />
 
       <section className="rounded border border-border bg-surface p-5 mb-6">
         <div className="flex items-start justify-between gap-4">

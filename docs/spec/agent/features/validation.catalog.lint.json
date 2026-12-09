@@ -11,7 +11,8 @@
     "description": "`product-creator lint` validates the catalogs of a project; exit code 1 on errors. CI runs it on this repo.",
     "calls": [
       "validation.code_links.compare",
-      "validation.model.validate"
+      "validation.model.validate",
+      "tracker.ticket.check"
     ],
     "source_file": "main/cli.ts",
     "actors": [
@@ -33,6 +34,11 @@
       {
         "id": "R3",
         "text": "CI fails when this repo's catalog has errors"
+      },
+      {
+        "id": "R4",
+        "text": "lint --tracker adds the tracker check; without it lint never reaches the network",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -52,15 +58,24 @@
         ],
         "text": "lint exits with 1 on errors and --json prints the counts and issues",
         "verify": "pnpm --filter desktop test cli"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R4"
+        ],
+        "text": "lint without --tracker makes no network request; with --tracker and a fake tracker it reports unknown_ticket and with the tracker down only tracker_unavailable",
+        "verify": "pnpm --filter desktop test cli"
       }
     ],
     "tickets": [
       "PRODUCTCREATOR-29",
       "PRODUCTCREATOR-33",
-      "PRODUCTCREATOR-66"
+      "PRODUCTCREATOR-66",
+      "PRODUCTCREATOR-40"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-12-08T10:22:57Z"
+    "updated": "2026-12-09T14:29:14Z"
   },
   "goals": [
     {

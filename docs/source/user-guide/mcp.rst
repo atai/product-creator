@@ -132,6 +132,10 @@ name from ``list_projects``) as an argument.
    * - ``validate_catalog``
      - read
      - All validation problems of a project or component (see :ref:`validation`)
+   * - ``check_tickets``
+     - read
+     - Check the ticket keys of a project in its issue tracker (:ref:`issue tracker settings <issue-tracker>`): ``unknown_ticket``, ``ticket_resolved``, or only
+       ``tracker_unavailable`` with the reason. The answers of the tracker are kept for an hour (``refresh`` asks again); the token never leaves the app
    * - ``sync_code_preview`` / ``sync_schema_preview``
      - read
      - Match code (or the Prisma schema) with the catalog and show what a sync would do; writes nothing

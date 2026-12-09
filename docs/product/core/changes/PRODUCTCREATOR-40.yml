@@ -1,6 +1,6 @@
 change: PRODUCTCREATOR-40
 name: Ticket keys are checked in the issue tracker
-lifecycle: approved
+lifecycle: implemented
 entries:
   - kind: feature
     id: tracker.ticket.check
@@ -11,7 +11,7 @@ entries:
       entity: ticket
       action: check
       owner: atai
-      lifecycle: draft
+      lifecycle: approved
       objects: []
       tags: []
       emits: []
@@ -120,7 +120,7 @@ entries:
       entity: connection
       action: edit
       owner: atai
-      lifecycle: draft
+      lifecycle: approved
       objects: []
       tags: []
       emits: []
@@ -486,7 +486,7 @@ entries:
       entity: youtrack
       action: query
       owner: atai
-      lifecycle: draft
+      lifecycle: approved
       objects: []
       tags: []
       emits: []
@@ -549,7 +549,7 @@ description: 'The tracker of a project (a check common to all trackers, YouTrack
 tickets:
   - PRODUCTCREATOR-40
 created: '2026-12-09T14:01:09Z'
-updated: '2026-12-09T14:05:04Z'
+updated: '2026-12-09T14:29:14Z'
 i18n:
   ru:
     name: Ключи тикетов проверяются в трекере задач

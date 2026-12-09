@@ -12,6 +12,7 @@ import productSchema from '../../schema/product.schema.json';
 import { compareEn } from '../utils/sort';
 import { assertScopeUnused } from './documentsFile';
 import { limitsProblem } from '../spec/limits';
+import { trackerProblem } from '../tracker/config';
 
 /**
  * Project model — YAML files laid out in the project folder are the database
@@ -109,9 +110,32 @@ export interface GlossaryTerm {
   definition: string;
 }
 
+/** Where HashiCorp Vault keeps the token of the tracker (PRODUCTCREATOR-40) */
+export interface TrackerVault {
+  /** Server, e.g. https://vault.example.com */
+  address: string;
+  /** Path of the secret, e.g. secret/data/youtrack */
+  path: string;
+  /** Field of the secret that holds the token (default token) */
+  field?: string;
+}
+
+/**
+ * The tracker of the project (PRODUCTCREATOR-33, -40). It never holds a token: the token comes from Vault, the token file of the
+ * project in the app data folder or the environment variable `token_env` (tracker.ticket.check).
+ */
 export interface TrackerConfig {
   /** Link of an issue, `{id}` is replaced by the key: https://example.youtrack.cloud/issue/{id} */
   issueUrl: string;
+  /** Kind of the tracker; there is a provider for youtrack */
+  kind?: string;
+  /** Server of the tracker, e.g. https://example.youtrack.cloud */
+  url?: string;
+  /** Only keys of this project (the part before the dash) are checked */
+  project?: string;
+  vault?: TrackerVault;
+  /** Name of the environment variable that holds the token */
+  token_env?: string;
 }
 
 /**
@@ -470,9 +494,27 @@ function readScopes(raw: unknown): SavedScope[] {
   return out;
 }
 
+/** `tracker` of product-creator.yml: the issue link is required, the rest is the connection of the check (PRODUCTCREATOR-40) */
+export function readTracker(raw: unknown): TrackerConfig | undefined {
+  if (typeof raw !== 'object' || raw === null) return undefined;
+  const r = raw as Record<string, unknown>;
+  const issueUrl = str(r.issueUrl);
+  if (!issueUrl) return undefined;
+  const v = typeof r.vault === 'object' && r.vault !== null ? (r.vault as Record<string, unknown>) : {};
+  const vault = str(v.address) && str(v.path) ? { address: str(v.address) as string, path: str(v.path) as string, ...(str(v.field) ? { field: str(v.field) } : {}) } : undefined;
+  return {
+    issueUrl,
+    ...(str(r.kind) ? { kind: str(r.kind) } : {}),
+    ...(str(r.url) ? { url: str(r.url) } : {}),
+    ...(str(r.project) ? { project: str(r.project) } : {}),
+    ...(vault ? { vault } : {}),
+    ...(str(r.token_env) ? { token_env: str(r.token_env) } : {}),
+  };
+}
+
 /** Product context from product-creator.yml; malformed items are dropped (the file stays editable by hand) */
 export function readProductContext(raw: { vision?: unknown; goals?: unknown; actors?: unknown; systems?: unknown; glossary?: unknown; tracker?: unknown; spec?: unknown }): ProductContext {
-  const tracker = typeof raw.tracker === 'object' && raw.tracker !== null ? str((raw.tracker as Record<string, unknown>).issueUrl) : undefined;
+  const tracker = readTracker(raw.tracker);
   const specRaw = typeof raw.spec === 'object' && raw.spec !== null ? (raw.spec as Record<string, unknown>) : {};
   const scopes = readScopes(specRaw.scopes);
   const spec: SpecSettings = { ...(str(specRaw.language) ? { language: str(specRaw.language) } : {}), ...(str(specRaw.output) ? { output: str(specRaw.output) } : {}), ...(scopes.length ? { scopes } : {}) };
@@ -480,7 +522,7 @@ export function readProductContext(raw: { vision?: unknown; goals?: unknown; act
     spec: Object.keys(spec).length ? spec : undefined,
     vision: str(raw.vision),
     ...(Object.fromEntries(LISTS.map((list) => [list.key, readList(list, raw[list.key])])) as Pick<ProductContext, ContextListKey>),
-    tracker: tracker ? { issueUrl: tracker } : undefined,
+    tracker,
   };
 }
 
@@ -890,6 +932,12 @@ export function updateProject(rootDir: string, patch: ProjectPatch): ProjectMode
     if (patch[key] !== undefined) (next as unknown as Record<string, unknown>)[key] = patch[key]?.trim() || undefined;
   }
   // product context (PRODUCTCREATOR-33): normalised like on read, then checked
+  // a token value or an unknown kind is refused here, before the settings are normalised and the value would be dropped
+  if (patch.tracker) {
+    const problem = trackerProblem(patch.tracker);
+    if (problem) throw new Error(problem);
+    if (!patch.tracker.issueUrl?.trim()) throw new Error('tracker.issueUrl is required: an http(s) URL with {id}, e.g. https://example.youtrack.cloud/issue/{id}');
+  }
   const product = readProductContext({ ...Object.fromEntries(LISTS.map((list) => [list.key, patch[list.key]])), tracker: patch.tracker, spec: patch.spec });
   if (patch.spec !== undefined) {
     // saved scopes survive an edit of the other spec settings: only a patch that names `scopes` changes them

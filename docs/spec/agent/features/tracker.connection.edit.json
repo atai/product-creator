@@ -1,0 +1,62 @@
+{
+  "kind": "feature",
+  "component": "desktop",
+  "feature": {
+    "id": "tracker.connection.edit",
+    "name": "Tracker connection in the settings",
+    "bounded_context": "tracker",
+    "entity": "connection",
+    "action": "edit",
+    "lifecycle": "implemented",
+    "description": "The Settings page edits the tracker of the open project (kind, server, issue link, project, Vault, environment variable), saves a token into the token file of the project in the app data folder, and checks the connection.",
+    "calls": [
+      "tracker.ticket.check"
+    ],
+    "source_file": "renderer/src/components/TrackerSettings.tsx",
+    "links_check": "agent",
+    "actors": [
+      "developer"
+    ],
+    "goals": [
+      "G5"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "The Settings page has a Tracker section for the open project: kind, server, issueUrl, project, Vault address, path and field, and the environment variable; it saves them to the tracker of product-creator.yml",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "A token typed in the section is saved only to the token file of the project in the app data folder (mode 0600) and is never shown again; the section says which source gives the token now, and Check connection shows the answer of the tracker or the reason it failed",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2"
+        ],
+        "text": "On a copy of this repository with a local fake YouTrack server: the section saves the settings to product-creator.yml, a typed token goes only to the token file (not to the repository), the source is named, and Check connection shows success and, with the server down, the reason",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs tracker"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-40"
+    ],
+    "created": "2026-12-09T14:29:14Z",
+    "updated": "2026-12-09T14:29:15Z"
+  },
+  "goals": [
+    {
+      "id": "G5",
+      "name": "Convenient work in the app without an agent"
+    }
+  ],
+  "objects": [],
+  "calledBy": [],
+  "workflows": [],
+  "issues": []
+}

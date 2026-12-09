@@ -151,6 +151,8 @@
         "spec.document.check",
         "spec.output.check",
         "spec.size.check",
+        "tracker.ticket.check",
+        "tracker.youtrack.query",
         "validation.catalog.lint",
         "validation.change.check",
         "validation.code_links.compare",
@@ -214,6 +216,8 @@
         "mcp.links.review",
         "sync.code.link",
         "sync.schema.import",
+        "tracker.ticket.check",
+        "tracker.youtrack.query",
         "validation.change.impact",
         "validation.code_links.compare",
         "validation.spec_refs.check"
@@ -269,7 +273,8 @@
         "project.workspace.open",
         "spec.document.configure",
         "spec.document.export",
-        "spec.document.preview"
+        "spec.document.preview",
+        "tracker.connection.edit"
       ],
       "streams": [
         "app.error_lifecycle"
@@ -318,11 +323,11 @@
     "errors": 0,
     "warnings": 0,
     "infos": 3,
-    "features": 76,
+    "features": 79,
     "objects": 45,
     "workflows": 3,
     "streams": 2,
-    "changes": 1
+    "changes": 0
   },
   "limits": {
     "chunk": {
@@ -537,7 +542,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.problems.show.json",
-      "bytes": 2821,
+      "bytes": 3270,
       "issues": 0
     },
     {
@@ -727,7 +732,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.server.serve.json",
-      "bytes": 2041,
+      "bytes": 2397,
       "issues": 0
     },
     {
@@ -982,12 +987,42 @@
     },
     {
       "kind": "feature",
+      "id": "tracker.connection.edit",
+      "name": "Tracker connection in the settings",
+      "lifecycle": "implemented",
+      "component": "desktop",
+      "file": "features/tracker.connection.edit.json",
+      "bytes": 1827,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "tracker.ticket.check",
+      "name": "Check ticket keys in the issue tracker",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "features/tracker.ticket.check.json",
+      "bytes": 3651,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "tracker.youtrack.query",
+      "name": "YouTrack provider of the tracker check",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "features/tracker.youtrack.query.json",
+      "bytes": 1630,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
       "id": "validation.catalog.lint",
       "name": "Lint the catalog from a terminal and CI",
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/validation.catalog.lint.json",
-      "bytes": 1194,
+      "bytes": 1596,
       "issues": 0
     },
     {
@@ -1097,7 +1132,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.spec_refs.check.json",
-      "bytes": 3936,
+      "bytes": 3955,
       "issues": 0
     },
     {
@@ -1598,16 +1633,6 @@
       "component": "core",
       "file": "streams/catalog.change_lifecycle.json",
       "bytes": 3403,
-      "issues": 0
-    },
-    {
-      "kind": "change",
-      "id": "PRODUCTCREATOR-40",
-      "name": "Ticket keys are checked in the issue tracker",
-      "lifecycle": "approved",
-      "component": "core",
-      "file": "changes/PRODUCTCREATOR-40.json",
-      "bytes": 17174,
       "issues": 0
     },
     {

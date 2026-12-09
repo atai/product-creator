@@ -1,0 +1,106 @@
+id: tracker.ticket.check
+name: Check ticket keys in the issue tracker
+bounded_context: tracker
+entity: ticket
+action: check
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: 'The ticket keys of features, workflows, business objects and changes are checked against the issue tracker of the project on demand: a key the tracker does not have is reported. The check is the same for every tracker; a tracker is reached through the provider of its kind (tracker.youtrack.query first). Its token is never stored in the repository.'
+source_file: tracker/check.ts
+calls:
+  - tracker.youtrack.query
+objects: []
+links_check: agent
+code_refs: []
+actors:
+  - developer
+  - ai_agent
+  - ci
+goals:
+  - G1
+  - G3
+requirements:
+  - id: R1
+    priority: must
+    text: 'The tracker of a project is set in product-creator.yml under tracker: kind (youtrack), url of the server, issueUrl with {id}, an optional project key, and where the token comes from: vault (address, path and field of the secret) and token_env (the name of an environment variable). It never holds a token; an unknown kind is an error that names the supported kinds'
+  - id: R2
+    priority: must
+    text: 'The check reaches the tracker through the provider of its kind: a provider answers, for a list of keys, whether each key exists and whether it is resolved, and names its batch size; the check splits the keys into batches and knows nothing else of the tracker. A kind without a provider is an error that names the supported kinds'
+  - id: R3
+    priority: must
+    text: 'The token is looked up in order: HashiCorp Vault (address and path from the settings, the Vault token from VAULT_TOKEN), the token file of the project in the app data folder, the environment variable token_env. It is never written to the repository, the cache, logs, issues or answers'
+  - id: R4
+    priority: must
+    text: A key of an entry or a change that the tracker does not have is the warning unknown_ticket; an agreed or draft entry whose keys are all resolved is the info ticket_resolved
+  - id: R5
+    priority: must
+    text: The check runs only on demand (POST /api/tracker/check, lint --tracker, the Problems page, the MCP tool check_tickets) and keeps the answers of the tracker for an hour in the app data folder; when the tracker cannot be reached, has no token or refuses it, the check gives one info tracker_unavailable with the reason and no ticket issues
+acceptance:
+  - id: A1
+    covers:
+      - R1
+      - R2
+      - R4
+    text: 'With a fake provider: existing, missing and resolved keys give no issue, unknown_ticket and ticket_resolved; with a batch size of 50, 120 keys take three calls; an unknown kind and a tracker setting with a token value are refused'
+    verify: pnpm --filter @pc/core test tracker
+  - id: A2
+    covers:
+      - R3
+    text: 'With a fake Vault server, a token file and an environment variable: the first available source is used in the order Vault, file, environment; the token is in no cache file, log line, issue or answer'
+    verify: pnpm --filter @pc/core test tracker
+  - id: A3
+    covers:
+      - R5
+    text: A second check within an hour asks the tracker nothing; with the server down, without a token and with a refused token the check gives only tracker_unavailable with the reason
+    verify: pnpm --filter @pc/core test tracker
+tickets:
+  - PRODUCTCREATOR-40
+created: '2026-12-09T14:29:14Z'
+updated: '2026-12-09T14:29:15Z'
+i18n:
+  ru:
+    name: Проверка ключей тикетов в трекере
+    description: 'Ключи тикетов у фич, workflow, бизнес-объектов и change по запросу проверяются в трекере задач проекта: ключ, которого в трекере нет, попадает в проблемы. Проверка одинакова для всех трекеров; трекер вызывается через провайдер своего вида (сначала tracker.youtrack.query). Его токен никогда не хранится в репозитории.'
+    requirements:
+      R1:
+        text: 'Трекер проекта задаётся в product-creator.yml в tracker: kind (youtrack), url сервера, issueUrl с {id}, необязательный ключ проекта и откуда брать токен: vault (адрес, путь и поле секрета) и token_env (имя переменной окружения). Токена там нет никогда; неизвестный kind — ошибка, называющая поддерживаемые виды'
+      R2:
+        text: 'Проверка обращается к трекеру через провайдер его вида: провайдер для списка ключей отвечает, существует ли каждый ключ и решён ли он, и называет размер пачки; проверка делит ключи на пачки и больше ничего о трекере не знает. Вид без провайдера — ошибка, называющая поддерживаемые виды'
+      R3:
+        text: 'Токен ищется по порядку: HashiCorp Vault (адрес и путь из настроек, токен Vault из VAULT_TOKEN), файл токена проекта в папке данных приложения, переменная окружения token_env. Он никогда не пишется в репозиторий, кэш, журналы, проблемы и ответы'
+      R4:
+        text: Ключ записи или change, которого нет в трекере, — предупреждение unknown_ticket; согласованная или черновая запись, у которой все ключи решены, — info ticket_resolved
+      R5:
+        text: Проверка идёт только по запросу (POST /api/tracker/check, lint --tracker, страница «Проблемы», MCP-инструмент check_tickets) и хранит ответы трекера час в папке данных приложения; если трекер недоступен, токена нет или он отклонён, проверка даёт одно info tracker_unavailable с причиной и никаких проблем по тикетам
+    acceptance:
+      A1:
+        text: 'С поддельным провайдером: существующий, отсутствующий и решённый ключи дают отсутствие проблемы, unknown_ticket и ticket_resolved; при пачке 50 120 ключей — три вызова; неизвестный kind и настройка трекера со значением токена отклоняются'
+      A2:
+        text: 'С поддельным сервером Vault, файлом токена и переменной окружения: используется первый доступный источник в порядке Vault, файл, окружение; токена нет ни в файле кэша, ни в строке журнала, ни в проблеме, ни в ответе'
+      A3:
+        text: Повторная проверка в течение часа ничего не спрашивает у трекера; при выключенном сервере, без токена и с отклонённым токеном проверка даёт только tracker_unavailable с причиной
+    _source:
+      name: 2f38c114
+      description: f7d2dc01
+      requirements:
+        R1:
+          text: b9dce724
+        R2:
+          text: 361353a4
+        R3:
+          text: fc302710
+        R4:
+          text: bd29a961
+        R5:
+          text: 4127a272
+      acceptance:
+        A1:
+          text: bfd91cc6
+        A2:
+          text: 995a7d4d
+        A3:
+          text: 8dcdacb6

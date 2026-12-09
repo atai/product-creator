@@ -5,7 +5,8 @@ import * as path from 'path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { openProject, readProject, toStorageEntities, PROJECT_FILE, type ProjectModel } from '@pc/core/project/model';
+import { openProject, readProject, toStorageEntities, updateProject, PROJECT_FILE, type ProjectModel } from '@pc/core/project/model';
+import { setTrackerDataDir } from '@pc/core/tracker/dataDir';
 import { configureStorage, resetStorage } from '@pc/core/storage';
 import { OpenApiGenerationManager } from '@pc/core/interfaces/generator';
 import { ActionLog } from '../src/audit';
@@ -1022,6 +1023,61 @@ describe('feature matrix (PRODUCTCREATOR-65, catalog.matrix.build A2)', () => {
     expect((await read.client.listTools()).tools.map((t) => t.name)).toContain('get_feature_matrix');
     expect(json(await read.client.callTool({ name: 'get_feature_matrix', arguments: { project: project.slug } }))).toEqual(await viaApi());
     await read.client.close();
+  });
+});
+
+describe('check_tickets (PRODUCTCREATOR-40, mcp.server.serve A3)', () => {
+  it('returns the issues of POST /api/tracker/check, also with the read scope; the token is not in the answer', async () => {
+    const asked: string[] = [];
+    // a local fake YouTrack that has MCP-1 only
+    const tracker = http.createServer((req, res) => {
+      asked.push(String(req.headers.authorization));
+      const keys = (new URL(req.url ?? '/', 'http://x').searchParams.get('query') ?? '').replace(/^issue ID:\s*/, '').split(',').map((k) => k.trim());
+      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(keys.filter((k) => k === 'MCP-1').map((k) => ({ idReadable: k, resolved: null }))));
+    });
+    await new Promise<void>((resolve) => tracker.listen(0, '127.0.0.1', resolve));
+    const url = `http://127.0.0.1:${(tracker.address() as { port: number }).port}`;
+    const data = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-mcp-data-'));
+    setTrackerDataDir(data);
+    process.env.PC_MCP_TEST_TOKEN = 'mcp-secret-token';
+    const before = readProject(root)?.tracker;
+    try {
+      updateProject(root, { tracker: { issueUrl: `${url}/issue/{id}`, kind: 'youtrack', url, token_env: 'PC_MCP_TEST_TOKEN' } });
+      const { client } = await connect(bearer());
+      const f = { id: 'tickets.probe.run', name: 'Tickets probe', bounded_context: 'tickets', entity: 'probe', action: 'run', owner: 'team-a', lifecycle: 'implemented', description: 'Probe', tickets: ['MCP-1', 'MCP-2'] };
+      expect((await client.callTool({ name: 'apply_plan', arguments: { project: project.slug, changes: [{ kind: 'feature', data: f, component: 'svc' }] } })).isError).toBeFalsy();
+      const { dispatch } = await import('@pc/core/http/router');
+      const viaApi = (await (await dispatch(new Request('http://pc.local/api/tracker/check', { method: 'POST', body: JSON.stringify({ project: project.id }) }))).json()) as { issues: unknown[] };
+      const answer = json(await client.callTool({ name: 'check_tickets', arguments: { project: project.slug } }));
+      // the tool shows the issues as the other tools do (paths relative to the project): same issues as the API
+      type Row = { code: string; id: string; field?: string; message: string };
+      const brief = (rows: unknown[]) => (rows as Row[]).map((i) => `${i.code} ${i.id} ${i.field} ${i.message}`).sort();
+      expect(brief(answer.issues)).toEqual(brief(viaApi.issues));
+      expect(answer.issues).toEqual(expect.arrayContaining([expect.objectContaining({ code: 'unknown_ticket', severity: 'warning', id: 'tickets.probe.run', field: 'tickets[1]' })]));
+      expect((answer.issues as Row[]).some((i) => i.id === 'tickets.probe.run' && i.field === 'tickets[0]')).toBe(false);
+      expect(answer.warnings).toBe(answer.issues.filter((i: { severity: string }) => i.severity === 'warning').length);
+      expect(JSON.stringify(answer)).not.toContain('mcp-secret-token');
+      expect(asked).toEqual(['Bearer mcp-secret-token']);
+      await client.close();
+
+      const relay = { authorization: `Bearer ${RELAY_KEY}`, [RELAY_HEADERS.token]: 'bot-tickets', [RELAY_HEADERS.scope]: 'READ' };
+      const read = await connect(relay);
+      expect((await read.client.listTools()).tools.map((t) => t.name)).toContain('check_tickets');
+      expect(brief(json(await read.client.callTool({ name: 'check_tickets', arguments: { project: project.slug } })).issues)).toEqual(brief(viaApi.issues));
+      await read.client.close();
+      // the second call used the answers kept for an hour
+      expect(asked).toHaveLength(1);
+      expect(audit.recent().some((e) => e.action === 'check_tickets' && e.outcome === 'ok' && !e.write)).toBe(true);
+    } finally {
+      updateProject(root, { tracker: before ?? null });
+      setTrackerDataDir(undefined);
+      delete process.env.PC_MCP_TEST_TOKEN;
+      fs.rmSync(data, { recursive: true, force: true });
+      await new Promise<void>((resolve) => {
+        tracker.closeAllConnections();
+        tracker.close(() => resolve());
+      });
+    }
   });
 });
 

@@ -38,6 +38,10 @@ import * as r_save_stream from './routes/save-stream/route';
 import * as r_save_workflow from './routes/save-workflow/route';
 import * as r_stream from './routes/stream/route';
 import * as r_streams from './routes/streams/route';
+import * as r_tracker from './routes/tracker/route';
+import * as r_tracker_check from './routes/tracker/check/route';
+import * as r_tracker_connection from './routes/tracker/connection/route';
+import * as r_tracker_token from './routes/tracker/token/route';
 import * as r_validate from './routes/validate/route';
 import * as r_validate_plan from './routes/validate-plan/route';
 import * as r_validation from './routes/validation/route';
@@ -115,6 +119,11 @@ export const routes: RouteEntry[] = [
   compile('documents', r_documents as RouteModule),
   compile('screens', r_screens as RouteModule),
   compile('validation', r_validation as RouteModule),
+  // tickets in the issue tracker (PRODUCTCREATOR-40)
+  compile('tracker', r_tracker as RouteModule),
+  compile('tracker/check', r_tracker_check as RouteModule),
+  compile('tracker/connection', r_tracker_connection as RouteModule),
+  compile('tracker/token', r_tracker_token as RouteModule),
   compile('impact', r_impact as RouteModule),
   compile('spec-refs', r_spec_refs as RouteModule),
   compile('links/review', r_links_review as RouteModule),

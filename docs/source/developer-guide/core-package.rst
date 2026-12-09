@@ -104,6 +104,37 @@ The desktop main process exposes the editor operations over IPC (``pc:editor:*``
 renderer reloads. Generation uses ``pc:openapi:info|generate|generate-all|cancel`` and pushes
 ``pc:openapi:event`` (log chunks and status changes) to the renderer.
 
+Issue tracker check
+-------------------
+
+``tracker/`` (PRODUCTCREATOR-40) checks the ticket keys of the catalog in the issue tracker of a project, on demand only
+(``POST /api/tracker/check``, ``lint --tracker``, the Problems page, the MCP tool ``check_tickets``). Nothing else reaches the network.
+
+* ``config.ts``: the supported kinds (``TRACKER_KINDS``, ``youtrack``), the codes (``unknown_ticket``, ``ticket_resolved``,
+  ``tracker_unavailable``) and ``trackerProblem``, which refuses an unknown kind and any key that would hold a secret (``token``, ``password``, ...)
+  before ``updateProject`` normalises the settings. ``TrackerConfig`` (``project/model.ts``) has ``issueUrl``, ``kind``, ``url``, ``project``,
+  ``vault`` (``address``, ``path``, ``field``) and ``token_env``; it never has a token.
+* ``types.ts`` and ``provider.ts``: a provider answers, for a list of keys, which exist and which are resolved, names its ``batchSize`` and
+  looks nothing else up; ``providerFor(kind)`` is the registry (an unknown kind names the supported ones). A failure is a ``TrackerError``
+  whose ``reason`` is told to the user and never holds the token.
+* ``youtrack.ts``: ``GET <url>/api/issues?query=issue ID: <keys>&fields=idReadable,resolved`` with ``Authorization: Bearer <token>``, 50 keys
+  per request, 10 s timeout; 401 and 403 are ``token refused``, a network error or timeout ``tracker unreachable``, another status
+  ``tracker answered with status <code>``.
+* ``token.ts``: ``resolveToken`` tries Vault (``VAULT_TOKEN`` from the environment, ``GET <address>/v1/<path>``, KV 1 and 2), the token file
+  and the environment variable ``token_env`` in this order; ``saveToken`` writes the token file with mode 0600.
+* ``dataDir.ts``: the app data folder. The desktop main process calls ``setTrackerDataDir(userData)`` at start; the command line uses
+  ``PC_USER_DATA_DIR`` or the folder of the app. Files: ``tracker/<project id>.token`` and ``tracker/<project id>.cache.json``.
+* ``check.ts``: ``checkTickets(project, model, options)`` collects the keys of the entries and changes of the project, asks only the keys that are not
+  in the cache (kept for an hour, keys and their state only), splits them into batches and builds the issues; any failure gives the one issue
+  ``tracker_unavailable`` and no ticket issue, and is not cached. ``checkConnection`` backs Check connection. Options inject the fetch,
+  the clock, the environment, the data folder and the providers (the tests use a fake provider and local fake YouTrack and Vault servers;
+  no test reaches a real tracker).
+
+Routes: ``GET /api/tracker?project=`` (settings, kinds, the source of the token), ``POST /api/tracker/check``, ``POST /api/tracker/connection``,
+``POST`` / ``DELETE /api/tracker/token`` (the token file). No answer holds a token. The settings are saved with ``updateProject`` (IPC
+``pc:editor:updateProject``); **Settings → Issue tracker** is ``TrackerSettings.tsx``, the **Check tickets** button is on ``pages/problems.tsx``.
+The smoke check ``node apps/desktop/scripts/smoke-screens.mjs tracker`` drives both against a fake YouTrack server.
+
 HTTP handlers
 -------------
 
@@ -118,6 +149,8 @@ HTTP handlers
      - Description
    * - ``GET /api/workspace``
      - mode (web/desktop), projects, apps
+   * - ``GET /api/tracker`` / ``POST /api/tracker/check|connection|token``
+     - tracker settings and token source; check of the ticket keys; Check connection; the token file
    * - ``GET /api/index?app=`` / ``GET /api/card?id=`` / ``POST /api/save``
        (aliases ``/api/features``, ``/api/feature``, ``/api/save-feature``)
      - features

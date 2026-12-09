@@ -17,6 +17,7 @@ import { Workspace } from './workspace';
 import { projectKey, ScreenStateStore } from './screenState';
 import { checkForUpdatesInteractive, startAutoUpdates } from './updater';
 import { resolveUserDataDir } from './userData';
+import { setTrackerDataDir } from '@pc/core/tracker/dataDir';
 import { DEFAULT_MCP_PORT, DEFAULT_MCP_PORT_DEV, SettingsStore } from './settings';
 import { McpController } from './mcp';
 import { RelayController } from './relay';
@@ -35,6 +36,8 @@ const userDataDir = resolveUserDataDir({
 });
 if (userDataDir) app.setPath('userData', userDataDir);
 mkdirSync(app.getPath('userData'), { recursive: true });
+// the token file and the kept answers of the issue tracker (PRODUCTCREATOR-40) live in the app data folder
+setTrackerDataDir(app.getPath('userData'));
 
 // Error reporting to GlitchTip (PRODUCTCREATOR-26): release builds with a DSN only, before app.ready
 initErrorReporting();

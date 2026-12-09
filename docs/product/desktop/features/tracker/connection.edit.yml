@@ -1,0 +1,63 @@
+id: tracker.connection.edit
+name: Tracker connection in the settings
+bounded_context: tracker
+entity: connection
+action: edit
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: The Settings page edits the tracker of the open project (kind, server, issue link, project, Vault, environment variable), saves a token into the token file of the project in the app data folder, and checks the connection.
+source_file: renderer/src/components/TrackerSettings.tsx
+calls:
+  - tracker.ticket.check
+objects: []
+links_check: agent
+code_refs: []
+actors:
+  - developer
+goals:
+  - G5
+requirements:
+  - id: R1
+    priority: must
+    text: 'The Settings page has a Tracker section for the open project: kind, server, issueUrl, project, Vault address, path and field, and the environment variable; it saves them to the tracker of product-creator.yml'
+  - id: R2
+    priority: must
+    text: A token typed in the section is saved only to the token file of the project in the app data folder (mode 0600) and is never shown again; the section says which source gives the token now, and Check connection shows the answer of the tracker or the reason it failed
+acceptance:
+  - id: A1
+    covers:
+      - R1
+      - R2
+    text: 'On a copy of this repository with a local fake YouTrack server: the section saves the settings to product-creator.yml, a typed token goes only to the token file (not to the repository), the source is named, and Check connection shows success and, with the server down, the reason'
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs tracker
+tickets:
+  - PRODUCTCREATOR-40
+created: '2026-12-09T14:29:14Z'
+updated: '2026-12-09T14:29:15Z'
+i18n:
+  ru:
+    name: Подключение трекера в настройках
+    description: Страница настроек редактирует трекер открытого проекта (вид, сервер, ссылка на задачу, проект, Vault, переменная окружения), сохраняет токен в файл токена проекта в папке данных приложения и проверяет подключение.
+    requirements:
+      R1:
+        text: 'На странице настроек есть раздел «Трекер» для открытого проекта: вид, сервер, issueUrl, проект, адрес, путь и поле Vault и переменная окружения; он сохраняет их в tracker файла product-creator.yml'
+      R2:
+        text: Введённый в разделе токен сохраняется только в файл токена проекта в папке данных приложения (режим 0600) и больше не показывается; раздел говорит, из какого источника сейчас берётся токен, а «Проверить подключение» показывает ответ трекера или причину неудачи
+    acceptance:
+      A1:
+        text: 'На копии этого репозитория с локальным поддельным сервером YouTrack: раздел сохраняет настройки в product-creator.yml, введённый токен попадает только в файл токена (не в репозиторий), источник назван, «Проверить подключение» показывает успех, а при выключенном сервере — причину'
+    _source:
+      name: 3705cd70
+      description: 16cb42d8
+      requirements:
+        R1:
+          text: 937b6a8a
+        R2:
+          text: 110fbe76
+      acceptance:
+        A1:
+          text: 44c8812d

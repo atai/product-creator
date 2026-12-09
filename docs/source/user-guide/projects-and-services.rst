@@ -119,6 +119,11 @@ File format
        definition: A business capability of the product
    tracker:
      issueUrl: https://example.youtrack.cloud/issue/{id}   # tickets of entries link here
+     kind: youtrack                        # the check of the ticket keys: see Issue tracker below
+     url: https://example.youtrack.cloud
+     project: PRODUCTCREATOR               # optional: only the keys of this project are checked
+     vault: { address: https://vault.example.com, path: secret/data/youtrack, field: token }
+     token_env: YOUTRACK_TOKEN
 
 A **goal** has an id, a short ``name`` and an optional ``description`` (both translatable). Features and
 streams name the goals they serve in ``goals`` (see :doc:`catalog`); the checks report entries without a goal
@@ -141,6 +146,36 @@ The product context is the first part of a generated spec: why the product exist
 who uses it and the words it uses. Goal ids, actor ids, system ids and glossary terms must be unique (a
 system and an actor cannot share an id); system events are dotted names; the tracker URL must contain
 ``{id}``.
+
+.. _issue-tracker:
+
+**Issue tracker.** The ``tracker`` of the project links the tickets of entries and changes to the tracker (``issueUrl``)
+and, with ``kind`` and ``url``, lets Product Creator check the ticket keys in it. ``youtrack`` is the only kind for now; another
+kind is refused with the list of the supported ones. ``project`` limits the check to the keys of one tracker project
+(``PRODUCTCREATOR-40``, not ``OTHER-5``); a key the tracker does not look up (GitHub ``#12``) is never checked. The settings
+**never hold a token**; a token in them is refused when the project is saved. The token comes from the first source that has it:
+
+1. **HashiCorp Vault**: ``vault.address`` and ``vault.path`` (and ``vault.field``, default ``token``) say where the secret is; the
+   Vault token comes from the environment variable ``VAULT_TOKEN`` of the app. KV version 1 and 2 are read.
+2. **The token file** of the project in the app data folder (``tracker/<project id>.token``, mode 0600), written by **Settings → Issue
+   tracker → Save token**.
+3. **The environment variable** named in ``token_env``.
+
+**Settings → Issue tracker** edits these settings for the open project (they are saved to ``product-creator.yml``; the window
+reloads like after any change of the project), takes a typed token (it goes only to the token file, never into the project, and is not
+shown again; *Forget the saved token* removes it), says which source gives the token now, and **Check connection** shows that the
+tracker answers and takes the token, or why it does not (``token refused``, ``tracker unreachable``, ``tracker answered with status 500``,
+no token).
+
+The ticket keys are checked **on demand only**: the **Check tickets** button of the **Problems** page, ``product-creator lint --tracker``
+and the MCP tool ``check_tickets``. Nothing else reaches the tracker. The results are:
+
+* ``unknown_ticket`` (warning): a key of an entry or a change that the tracker does not have;
+* ``ticket_resolved`` (info): an approved or draft entry whose keys are all resolved (is it implemented?);
+* ``tracker_unavailable`` (info): the tracker cannot be reached, there is no token, or it is refused. This is then the only issue, with the reason.
+
+The answers of the tracker are kept for an hour in the app data folder (keys and their state, never a token), so a second check within the
+hour asks the tracker nothing.
 
 **External systems** are services outside the product that take part in its processes: an error
 tracker, an issue tracker, the release host. The events a system emits count as emitted and those it

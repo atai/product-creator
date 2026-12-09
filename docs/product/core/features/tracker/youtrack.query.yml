@@ -1,0 +1,65 @@
+id: tracker.youtrack.query
+name: YouTrack provider of the tracker check
+bounded_context: tracker
+entity: youtrack
+action: query
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: 'The provider of kind youtrack: asks a YouTrack server which issue keys exist and which are resolved.'
+source_file: tracker/youtrack.ts
+objects: []
+links_check: agent
+code_refs: []
+calls: []
+actors:
+  - developer
+  - ai_agent
+  - ci
+goals:
+  - G1
+  - G3
+requirements:
+  - id: R1
+    priority: must
+    text: The provider asks GET <url>/api/issues with the query of the keys and the fields idReadable and resolved, up to 50 keys in one request, with the token as a Bearer token; a key absent from the answer does not exist, and a key with resolved set is resolved
+  - id: R2
+    priority: must
+    text: An answer 401 or 403 is the reason token refused, a network error or timeout (10 s) is the reason tracker unreachable, another status is the reason with its code; the token is never in a reason
+acceptance:
+  - id: A1
+    covers:
+      - R1
+      - R2
+    text: 'With a local fake YouTrack server: the request carries the keys, the fields and the Bearer token; existing, missing and resolved keys are told apart; 60 keys take two requests; 401, 403, a closed port, a slow answer and a 500 give their reasons without the token'
+    verify: pnpm --filter @pc/core test youtrack
+tickets:
+  - PRODUCTCREATOR-40
+created: '2026-12-09T14:29:14Z'
+updated: '2026-12-09T14:29:15Z'
+i18n:
+  ru:
+    name: Провайдер YouTrack для проверки в трекере
+    description: 'Провайдер вида youtrack: спрашивает у сервера YouTrack, какие ключи задач существуют и какие решены.'
+    requirements:
+      R1:
+        text: Провайдер запрашивает GET <url>/api/issues с запросом по ключам и полями idReadable и resolved, до 50 ключей за запрос, с токеном как Bearer; ключ, которого нет в ответе, не существует, а ключ с заполненным resolved решён
+      R2:
+        text: Ответ 401 или 403 — причина «токен отклонён», сетевая ошибка или тайм-аут (10 с) — причина «трекер недоступен», другой статус — причина с его кодом; токена в причине нет никогда
+    acceptance:
+      A1:
+        text: 'С локальным поддельным сервером YouTrack: запрос несёт ключи, поля и токен Bearer; существующие, отсутствующие и решённые ключи различаются; 60 ключей — два запроса; 401, 403, закрытый порт, медленный ответ и 500 дают свои причины без токена'
+    _source:
+      name: 78dc61df
+      description: ab1f9f26
+      requirements:
+        R1:
+          text: 9ee025f8
+        R2:
+          text: 6728f730
+      acceptance:
+        A1:
+          text: 2ef2c69e

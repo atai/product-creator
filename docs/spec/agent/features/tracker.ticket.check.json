@@ -1,0 +1,106 @@
+{
+  "kind": "feature",
+  "component": "core",
+  "feature": {
+    "id": "tracker.ticket.check",
+    "name": "Check ticket keys in the issue tracker",
+    "bounded_context": "tracker",
+    "entity": "ticket",
+    "action": "check",
+    "lifecycle": "implemented",
+    "description": "The ticket keys of features, workflows, business objects and changes are checked against the issue tracker of the project on demand: a key the tracker does not have is reported. The check is the same for every tracker; a tracker is reached through the provider of its kind (tracker.youtrack.query first). Its token is never stored in the repository.",
+    "calls": [
+      "tracker.youtrack.query"
+    ],
+    "source_file": "tracker/check.ts",
+    "links_check": "agent",
+    "actors": [
+      "developer",
+      "ai_agent",
+      "ci"
+    ],
+    "goals": [
+      "G1",
+      "G3"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "The tracker of a project is set in product-creator.yml under tracker: kind (youtrack), url of the server, issueUrl with {id}, an optional project key, and where the token comes from: vault (address, path and field of the secret) and token_env (the name of an environment variable). It never holds a token; an unknown kind is an error that names the supported kinds",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "The check reaches the tracker through the provider of its kind: a provider answers, for a list of keys, whether each key exists and whether it is resolved, and names its batch size; the check splits the keys into batches and knows nothing else of the tracker. A kind without a provider is an error that names the supported kinds",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "The token is looked up in order: HashiCorp Vault (address and path from the settings, the Vault token from VAULT_TOKEN), the token file of the project in the app data folder, the environment variable token_env. It is never written to the repository, the cache, logs, issues or answers",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "A key of an entry or a change that the tracker does not have is the warning unknown_ticket; an agreed or draft entry whose keys are all resolved is the info ticket_resolved",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "The check runs only on demand (POST /api/tracker/check, lint --tracker, the Problems page, the MCP tool check_tickets) and keeps the answers of the tracker for an hour in the app data folder; when the tracker cannot be reached, has no token or refuses it, the check gives one info tracker_unavailable with the reason and no ticket issues",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2",
+          "R4"
+        ],
+        "text": "With a fake provider: existing, missing and resolved keys give no issue, unknown_ticket and ticket_resolved; with a batch size of 50, 120 keys take three calls; an unknown kind and a tracker setting with a token value are refused",
+        "verify": "pnpm --filter @pc/core test tracker"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R3"
+        ],
+        "text": "With a fake Vault server, a token file and an environment variable: the first available source is used in the order Vault, file, environment; the token is in no cache file, log line, issue or answer",
+        "verify": "pnpm --filter @pc/core test tracker"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R5"
+        ],
+        "text": "A second check within an hour asks the tracker nothing; with the server down, without a token and with a refused token the check gives only tracker_unavailable with the reason",
+        "verify": "pnpm --filter @pc/core test tracker"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-40"
+    ],
+    "created": "2026-12-09T14:29:14Z",
+    "updated": "2026-12-09T14:29:15Z"
+  },
+  "goals": [
+    {
+      "id": "G1",
+      "name": "Errors visible early"
+    },
+    {
+      "id": "G3",
+      "name": "Traceable features"
+    }
+  ],
+  "objects": [],
+  "calledBy": [
+    "catalog.problems.show",
+    "mcp.server.serve",
+    "tracker.connection.edit",
+    "validation.catalog.lint"
+  ],
+  "workflows": [],
+  "issues": []
+}

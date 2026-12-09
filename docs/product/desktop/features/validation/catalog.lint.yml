@@ -14,6 +14,7 @@ source_file: main/cli.ts
 calls:
   - validation.code_links.compare
   - validation.model.validate
+  - tracker.ticket.check
 actors:
   - ci
   - developer
@@ -24,6 +25,9 @@ requirements:
     text: '--json prints the issues for tools'
   - id: R3
     text: CI fails when this repo's catalog has errors
+  - id: R4
+    priority: must
+    text: lint --tracker adds the tracker check; without it lint never reaches the network
 acceptance:
   - id: A1
     covers:
@@ -36,14 +40,32 @@ acceptance:
       - R2
     text: lint exits with 1 on errors and --json prints the counts and issues
     verify: pnpm --filter desktop test cli
+  - id: A3
+    covers:
+      - R4
+    text: lint without --tracker makes no network request; with --tracker and a fake tracker it reports unknown_ticket and with the tracker down only tracker_unavailable
+    verify: pnpm --filter desktop test cli
 tickets:
   - PRODUCTCREATOR-29
   - PRODUCTCREATOR-33
   - PRODUCTCREATOR-66
+  - PRODUCTCREATOR-40
 goals:
   - G1
 created: '2026-11-30T06:03:04Z'
-updated: '2026-12-08T10:22:57Z'
+updated: '2026-12-09T14:29:14Z'
 i18n:
   ru:
-    _source: {}
+    _source:
+      requirements:
+        R4:
+          text: c40d1730
+      acceptance:
+        A3:
+          text: 2d8df422
+    requirements:
+      R4:
+        text: lint --tracker добавляет проверку в трекере; без него lint никогда не обращается к сети
+    acceptance:
+      A3:
+        text: lint без --tracker не делает сетевых запросов; с --tracker и поддельным трекером он сообщает unknown_ticket, а при недоступном трекере — только tracker_unavailable

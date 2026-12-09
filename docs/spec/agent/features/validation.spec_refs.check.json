@@ -101,6 +101,7 @@
   "objects": [],
   "calledBy": [
     "catalog.spec_refs.show",
+    "mcp.server.serve",
     "spec.change.render",
     "spec.output.check",
     "spec.profile.resolve",

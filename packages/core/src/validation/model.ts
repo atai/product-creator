@@ -4,6 +4,7 @@ import { changeIssues, type ChangeCode } from '../change/check';
 import { FEATURE_SPEC_LISTS, type BusinessObject, type Change, type Feature, type Stream, type Workflow } from '../types';
 import type { ProjectModel } from '../project/model';
 import { designIssues, type DesignCode } from './design';
+import type { TrackerCode } from '../tracker/config';
 import { collectRefs, specRefIssues } from './specRefs';
 
 /**
@@ -79,7 +80,9 @@ export type IssueCode =
   | 'unknown_workflow'
   /** changes (PRODUCTCREATOR-44) */
   | ChangeCode
-  | DesignCode;
+  | DesignCode
+  /** the check in the issue tracker (PRODUCTCREATOR-40), on demand only */
+  | TrackerCode;
 
 export type Severity = 'error' | 'warning' | 'info';
 export type IssueKind = EntityKind | 'component' | 'project' | 'change';

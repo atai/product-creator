@@ -664,6 +664,26 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
   );
 
   define(
+    'check_tickets',
+    {
+      title: 'Check the ticket keys in the issue tracker',
+      description:
+        'Checks the ticket keys of the entries and changes of a project in its issue tracker (Settings → Tracker): `unknown_ticket` (warning) for a key the tracker does not have, `ticket_resolved` (info) for an approved or draft entry whose keys are all resolved. When the tracker cannot be reached, has no token or refuses it, the only issue is `tracker_unavailable` (info) with the reason. Answers of the tracker are kept for an hour (`refresh` asks again). The token never leaves the app. Writes nothing.',
+      input: { project: projectArg, refresh: z.boolean().optional().describe('Ask the tracker again instead of using the answers kept for an hour'), limit: z.number().int().min(1).max(MAX_LIST).optional() },
+    },
+    async ({ project, refresh, limit }) => {
+      const p = resolveProject(host, project);
+      const res = (await api(host, 'POST', '/api/tracker/check', { project: p.id, ...(refresh ? { refresh: true } : {}) })) as { issues: Issue[] };
+      const all = projectView(p, res.issues);
+      return {
+        warnings: all.filter((i) => i.severity === 'warning').length,
+        infos: all.filter((i) => i.severity === 'info').length,
+        issues: all.slice(0, limit ?? DEFAULT_LIST),
+      };
+    }
+  );
+
+  define(
     'validate_plan',
     {
       title: 'Check a plan before writing',

@@ -4,7 +4,7 @@
 
 *Сгенерировано из каталога Product Creator. Не редактируйте этот файл: измените каталог и сгенерируйте заново.*
 
-*322 текст(ов) ещё не переведены и показаны на основном языке (en), с пометкой EN.*
+*292 текст(ов) ещё не переведены и показаны на основном языке (en), с пометкой EN.*
 
 ## Содержание
 
@@ -13,8 +13,7 @@
 3. Данные
 4. Процессы
 5. Потоки
-6. Изменения
-7. Проблемы
+6. Проблемы
 
 ## 1. Продукт
 
@@ -27,15 +26,15 @@ Product Creator хранит логику продукта (фичи, данны
 ### Цели
 
 - **G1 Ошибки видны сразу** — Ошибки планирования и проектирования видны людям и агентам сразу, как только они записаны: в редакторе, через MCP и в CI
-  *Служат:* Проблемы каталога (`catalog.problems.show`), Несвязанные фичи (`catalog.unlinked.show`), Проверка связей записи агентом (`mcp.links.review`), Check plans through MCP [EN] (`mcp.plan.check`), Проверка готовности документа (`spec.document.check`), Проверка актуальности записанного ТЗ (`spec.output.check`), Проверка размеров и решение go или no-go (`spec.size.check`), Lint the catalog from a terminal and CI [EN] (`validation.catalog.lint`), Проверка изменений (`validation.change.check`), Сверка связей с кодом (`validation.code_links.compare`), Прослеживание HTTP-вызовов при сверке с кодом (`validation.code_links.follow_http`), Check the design, strictness by lifecycle [EN] (`validation.design.check`), Find duplicates before creating [EN] (`validation.duplicates.find`), Поиск несвязанных фич и непрочитанных объектов (`validation.link.check`), Validate the catalog [EN] (`validation.model.validate`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`)
+  *Служат:* Проблемы каталога (`catalog.problems.show`), Несвязанные фичи (`catalog.unlinked.show`), Проверка связей записи агентом (`mcp.links.review`), Check plans through MCP [EN] (`mcp.plan.check`), Проверка готовности документа (`spec.document.check`), Проверка актуальности записанного ТЗ (`spec.output.check`), Проверка размеров и решение go или no-go (`spec.size.check`), Проверка ключей тикетов в трекере (`tracker.ticket.check`), Провайдер YouTrack для проверки в трекере (`tracker.youtrack.query`), Lint the catalog from a terminal and CI [EN] (`validation.catalog.lint`), Проверка изменений (`validation.change.check`), Сверка связей с кодом (`validation.code_links.compare`), Прослеживание HTTP-вызовов при сверке с кодом (`validation.code_links.follow_http`), Check the design, strictness by lifecycle [EN] (`validation.design.check`), Find duplicates before creating [EN] (`validation.duplicates.find`), Поиск несвязанных фич и непрочитанных объектов (`validation.link.check`), Validate the catalog [EN] (`validation.model.validate`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`)
 - **G2 Одна модель — два ТЗ** — ТЗ для людей и для агентов строятся из одной модели и никогда не пишутся дважды
   *Служат:* Данные через объекты (`catalog.dataflow.show`), Построение данных схемы (`catalog.diagram.build`), Схема каталога в режимах (`catalog.diagram.show`), Создание и изменение фичи (`catalog.feature.edit`), События и потоки (`catalog.flow.show`), Вызовы и workflow (`catalog.graph.show`), Матрица «сущность × действие» (`catalog.matrix.show`), Create and edit a business object [EN] (`catalog.object.edit`), Create and edit a stream [EN] (`catalog.stream.edit`), Перевод содержимого каталога (`catalog.translation.edit`), Создание и изменение процесса (`catalog.workflow.edit`), Изменение контекста продукта (`project.context.edit`), Generate the agent spec bundle [EN] (`spec.bundle.generate`), Изменения в ТЗ (`spec.change.render`), Схемы в ТЗ (`spec.diagram.render`), Деление схем на обзор и подробные (`spec.diagram.split`), Проверка готовности документа (`spec.document.check`), Сборка документа из блоков (`spec.document.compose`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Вёрстка документа для печати (`spec.document.layout`), Просмотр документа (`spec.document.preview`), ТЗ для людей (`spec.document.render`), Проверка актуальности записанного ТЗ (`spec.output.check`), Профили документов (`spec.profile.resolve`), Выбор скоупа ТЗ (`spec.scope.select`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`)
 - **G3 Фичи прослеживаются** — Каждая фича прослеживается до кода, задач и тестов
-  *Служат:* Реализация изменения (`catalog.change.apply`), Показ дат добавления и изменения (`catalog.entry_date.show`), Простановка дат добавления и изменения (`catalog.entry.stamp`), Создание и изменение фичи (`catalog.feature.edit`), Ссылки на пункты спеки на странице фичи (`catalog.spec_refs.show`), Generate OpenAPI specs [EN] (`interfaces.openapi.generate`), List interface operations [EN] (`interfaces.operation.list`), Проверка связей записи агентом (`mcp.links.review`), Link code to features [EN] (`sync.code.link`), Import business objects from Prisma [EN] (`sync.schema.import`), Show what a change affects [EN] (`validation.change.impact`), Сверка связей с кодом (`validation.code_links.compare`), Ссылки на пункты спеки других фич (`validation.spec_refs.check`)
+  *Служат:* Реализация изменения (`catalog.change.apply`), Показ дат добавления и изменения (`catalog.entry_date.show`), Простановка дат добавления и изменения (`catalog.entry.stamp`), Создание и изменение фичи (`catalog.feature.edit`), Ссылки на пункты спеки на странице фичи (`catalog.spec_refs.show`), Generate OpenAPI specs [EN] (`interfaces.openapi.generate`), List interface operations [EN] (`interfaces.operation.list`), Проверка связей записи агентом (`mcp.links.review`), Link code to features [EN] (`sync.code.link`), Import business objects from Prisma [EN] (`sync.schema.import`), Проверка ключей тикетов в трекере (`tracker.ticket.check`), Провайдер YouTrack для проверки в трекере (`tracker.youtrack.query`), Show what a change affects [EN] (`validation.change.impact`), Сверка связей с кодом (`validation.code_links.compare`), Ссылки на пункты спеки других фич (`validation.spec_refs.check`)
 - **G4 Агенты меняют каталог безопасно** — Агенты безопасно планируют и меняют каталог через MCP
   *Служат:* Реализация изменения (`catalog.change.apply`), Планирование изменения существующих записей (`catalog.change.plan`), Просмотр и согласование изменения (`catalog.change.review`), Построение матрицы фич (`catalog.matrix.build`), Log agent actions [EN] (`mcp.actions.log`), Read the catalog through MCP [EN] (`mcp.catalog.read`), Write the catalog through MCP [EN] (`mcp.catalog.write`), Работа с изменениями через MCP (`mcp.change.manage`), Правила передачи и приёмки в потоке PC (`mcp.flow.accept`), Правила планировщика в потоке PC (`mcp.flow.plan`), Reach the app remotely through the relay [EN] (`mcp.relay.connect`), Serve MCP to local agents [EN] (`mcp.server.serve`), Дать агентам метод работы с Product Creator (`mcp.skill.serve`), Open projects [EN] (`project.workspace.open`), Выбор скоупа ТЗ (`spec.scope.select`), Проверка размеров и решение go или no-go (`spec.size.check`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`), Link code to features [EN] (`sync.code.link`), Проверка изменений (`validation.change.check`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`), потоки: Жизнь изменения каталога (`catalog.change_lifecycle`)
 - **G5 С каталогом удобно работать в приложении без агента** — Люди планируют, просматривают и согласуют каталог в приложении без агента: навигация, формы, состояние экранов, изменения
-  *Служат:* Отправка ошибок приложения в GlitchTip (`app.error.report`), Переходить между страницами (`app.page.navigate`), Восстанавливать состояние экранов (`app.screen_state.restore`), Edit the app settings [EN] (`app.settings.edit`), Update the app [EN] (`app.update.install`), Просмотр и согласование изменения (`catalog.change.review`), Move functions/ folders to features/ [EN] (`project.catalog.migrate`), Изменение проектов, сервисов и библиотек (`project.component.edit`), Цели продукта (`project.goals.edit`), Import services and libraries on first open [EN] (`project.layout.import`), Open projects [EN] (`project.workspace.open`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Просмотр документа (`spec.document.preview`), потоки: От ошибки до исправленного релиза (`app.error_lifecycle`)
+  *Служат:* Отправка ошибок приложения в GlitchTip (`app.error.report`), Переходить между страницами (`app.page.navigate`), Восстанавливать состояние экранов (`app.screen_state.restore`), Edit the app settings [EN] (`app.settings.edit`), Update the app [EN] (`app.update.install`), Просмотр и согласование изменения (`catalog.change.review`), Move functions/ folders to features/ [EN] (`project.catalog.migrate`), Изменение проектов, сервисов и библиотек (`project.component.edit`), Цели продукта (`project.goals.edit`), Import services and libraries on first open [EN] (`project.layout.import`), Open projects [EN] (`project.workspace.open`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Просмотр документа (`spec.document.preview`), Подключение трекера в настройках (`tracker.connection.edit`), потоки: От ошибки до исправленного релиза (`app.error_lifecycle`)
 - **G6 Контроль расхода токенов** — Токены, которые агенты тратят на change и фичи, записываются, когда агент их сообщает, и суммируются по фиче, change, тикету, роли и модели. Отчёт «Расход токенов» в разделе «Презентация» показывает, куда они ушли; существующие отчёты могут отмечать объём каждой записи.
   *Служат:* Запись и суммы расхода токенов (`catalog.usage.record`), Отчёт о расходе токенов (`catalog.usage.show`)
 
@@ -134,7 +133,7 @@ flowchart TB
 
 *Скруглённый: фича · шестиугольник: внешняя система · параллелограмм: сервис · флажок: событие, которое никто не отправляет или не получает · стрелка: событие · пунктирная линия: работа этапа потока · пунктирная рамка: черновик · красный: есть проблемы*
 
-*Фич не на схеме: 68 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
+*Фич не на схеме: 71 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
 
 ### Глоссарий
 
@@ -723,9 +722,7 @@ Creates or changes a business object with its fields; field types are scalars or
 
 #### Проблемы каталога (`catalog.problems.show`)
 
-*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 10:53 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53)
-
-*Ожидающее изменение: [PRODUCTCREATOR-40](#productcreator-40-ключи-тикетов-проверяются-в-трекере-задач)*
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 14:29 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53), [PRODUCTCREATOR-40](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-40)
 
 Страница «Проблемы» показывает ошибки и предупреждения проверки со ссылками на записи.
 
@@ -738,12 +735,14 @@ Creates or changes a business object with its fields; field types are scalars or
 - **R1** У каждой проблемы видны уровень, запись (ссылка) и поле; у проверки проектирования — её уровень в strict-режиме
 - **R2** Проблемы фильтруются по уровню (ошибки, предупреждения, подсказки) и отдельно по проверкам проектирования
 - **R3** Страница «Проблемы» отмечает пробелы согласования и может показывать только их; страница черновика фичи перечисляет его пробелы согласования со ссылками на поля
+- **R4** На странице «Проблемы» есть кнопка «Проверить тикеты»: она запускает проверку в трекере и показывает её проблемы вместе с остальными до следующей проверки
 
 **Критерии приёмки**
 
 - **A1** (покрывает R1): /api/validation возвращает каждую проблему с записью, полем, уровнем, проверкой и уровнем в strict, а также счётчики
 - **A2** (покрывает R2): На странице «Проблемы» есть фильтр уровня и переключатель «только проверки проектирования» (скриншот catalog.problems.show S1)
 - **A3** (покрывает R3): На копии этого репозитория с черновиком фичи, у которого непокрытое требование и открытый вопрос: страница «Проблемы» отмечает оба как пробелы согласования, и её фильтр показывает только их; страница фичи перечисляет оба, а ссылка открывает поле
+- **A4** (покрывает R4): На той же копии «Проверить тикеты» на странице «Проблемы» показывает unknown_ticket для ключа, которого нет в поддельном трекере
 
 **Экраны**
 
@@ -1203,9 +1202,7 @@ Remote agents reach the local MCP server through the Emperor relay; scope is the
 
 #### Serve MCP to local agents [EN] (`mcp.server.serve`)
 
-*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 11:08 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
-
-*Ожидающее изменение: [PRODUCTCREATOR-40](#productcreator-40-ключи-тикетов-проверяются-в-трекере-задач)*
+*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 14:29 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65), [PRODUCTCREATOR-40](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-40)
 
 Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default. [EN]
 
@@ -1218,11 +1215,13 @@ Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write sc
 - **R1** Only 127.0.0.1 is listened on [EN]
 - **R2** Requests without the token are rejected [EN]
 - **R3** Read scope cannot call write tools [EN]
+- **R4** Инструмент чтения check_tickets запускает проверку в трекере через POST /api/tracker/check
 
 **Критерии приёмки**
 
 - **A1** (покрывает R2, R3): Wrong token → 401; write tool with read token → error [EN]
 - **A2** (покрывает R1): The server is not reachable on other network interfaces [EN]
+- **A3** (покрывает R4): check_tickets возвращает проблемы POST /api/tracker/check в области чтения
 
 **Ограничения**
 
@@ -2089,13 +2088,75 @@ Schema sync creates and updates business objects from a Prisma schema. [EN]
 
 **Бизнес-объекты:** `business_object` (запись)
 
+### tracker
+
+#### Подключение трекера в настройках (`tracker.connection.edit`)
+
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-12-09 14:29 UTC · изменено 2026-12-09 14:29 UTC · Задачи: [PRODUCTCREATOR-40](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-40)
+
+Страница настроек редактирует трекер открытого проекта (вид, сервер, ссылка на задачу, проект, Vault, переменная окружения), сохраняет токен в файл токена проекта в папке данных приложения и проверяет подключение.
+
+**Участники:** Разработчик
+
+**Служит целям:** G5 С каталогом удобно работать в приложении без агента
+
+**Требования**
+
+- **R1** На странице настроек есть раздел «Трекер» для открытого проекта: вид, сервер, issueUrl, проект, адрес, путь и поле Vault и переменная окружения; он сохраняет их в tracker файла product-creator.yml
+- **R2** Введённый в разделе токен сохраняется только в файл токена проекта в папке данных приложения (режим 0600) и больше не показывается; раздел говорит, из какого источника сейчас берётся токен, а «Проверить подключение» показывает ответ трекера или причину неудачи
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R2): На копии этого репозитория с локальным поддельным сервером YouTrack: раздел сохраняет настройки в product-creator.yml, введённый токен попадает только в файл токена (не в репозиторий), источник назван, «Проверить подключение» показывает успех, а при выключенном сервере — причину
+
+#### Проверка ключей тикетов в трекере (`tracker.ticket.check`)
+
+*реализовано* · Компонент: Core package · добавлено 2026-12-09 14:29 UTC · изменено 2026-12-09 14:29 UTC · Задачи: [PRODUCTCREATOR-40](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-40)
+
+Ключи тикетов у фич, workflow, бизнес-объектов и change по запросу проверяются в трекере задач проекта: ключ, которого в трекере нет, попадает в проблемы. Проверка одинакова для всех трекеров; трекер вызывается через провайдер своего вида (сначала tracker.youtrack.query). Его токен никогда не хранится в репозитории.
+
+**Участники:** Разработчик, ИИ-агент, CI
+
+**Служит целям:** G1 Ошибки видны сразу, G3 Фичи прослеживаются
+
+**Требования**
+
+- **R1** Трекер проекта задаётся в product-creator.yml в tracker: kind (youtrack), url сервера, issueUrl с {id}, необязательный ключ проекта и откуда брать токен: vault (адрес, путь и поле секрета) и token_env (имя переменной окружения). Токена там нет никогда; неизвестный kind — ошибка, называющая поддерживаемые виды
+- **R2** Проверка обращается к трекеру через провайдер его вида: провайдер для списка ключей отвечает, существует ли каждый ключ и решён ли он, и называет размер пачки; проверка делит ключи на пачки и больше ничего о трекере не знает. Вид без провайдера — ошибка, называющая поддерживаемые виды
+- **R3** Токен ищется по порядку: HashiCorp Vault (адрес и путь из настроек, токен Vault из VAULT_TOKEN), файл токена проекта в папке данных приложения, переменная окружения token_env. Он никогда не пишется в репозиторий, кэш, журналы, проблемы и ответы
+- **R4** Ключ записи или change, которого нет в трекере, — предупреждение unknown_ticket; согласованная или черновая запись, у которой все ключи решены, — info ticket_resolved
+- **R5** Проверка идёт только по запросу (POST /api/tracker/check, lint --tracker, страница «Проблемы», MCP-инструмент check_tickets) и хранит ответы трекера час в папке данных приложения; если трекер недоступен, токена нет или он отклонён, проверка даёт одно info tracker_unavailable с причиной и никаких проблем по тикетам
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R2, R4): С поддельным провайдером: существующий, отсутствующий и решённый ключи дают отсутствие проблемы, unknown_ticket и ticket_resolved; при пачке 50 120 ключей — три вызова; неизвестный kind и настройка трекера со значением токена отклоняются
+- **A2** (покрывает R3): С поддельным сервером Vault, файлом токена и переменной окружения: используется первый доступный источник в порядке Vault, файл, окружение; токена нет ни в файле кэша, ни в строке журнала, ни в проблеме, ни в ответе
+- **A3** (покрывает R5): Повторная проверка в течение часа ничего не спрашивает у трекера; при выключенном сервере, без токена и с отклонённым токеном проверка даёт только tracker_unavailable с причиной
+
+#### Провайдер YouTrack для проверки в трекере (`tracker.youtrack.query`)
+
+*реализовано* · Компонент: Core package · добавлено 2026-12-09 14:29 UTC · изменено 2026-12-09 14:29 UTC · Задачи: [PRODUCTCREATOR-40](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-40)
+
+Провайдер вида youtrack: спрашивает у сервера YouTrack, какие ключи задач существуют и какие решены.
+
+**Участники:** Разработчик, ИИ-агент, CI
+
+**Служит целям:** G1 Ошибки видны сразу, G3 Фичи прослеживаются
+
+**Требования**
+
+- **R1** Провайдер запрашивает GET <url>/api/issues с запросом по ключам и полями idReadable и resolved, до 50 ключей за запрос, с токеном как Bearer; ключ, которого нет в ответе, не существует, а ключ с заполненным resolved решён
+- **R2** Ответ 401 или 403 — причина «токен отклонён», сетевая ошибка или тайм-аут (10 с) — причина «трекер недоступен», другой статус — причина с его кодом; токена в причине нет никогда
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R2): С локальным поддельным сервером YouTrack: запрос несёт ключи, поля и токен Bearer; существующие, отсутствующие и решённые ключи различаются; 60 ключей — два запроса; 401, 403, закрытый порт, медленный ответ и 500 дают свои причины без токена
+
 ### validation
 
 #### Lint the catalog from a terminal and CI [EN] (`validation.catalog.lint`)
 
-*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 10:22 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
-
-*Ожидающее изменение: [PRODUCTCREATOR-40](#productcreator-40-ключи-тикетов-проверяются-в-трекере-задач)*
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 14:29 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-40](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-40)
 
 `product-creator lint` validates the catalogs of a project; exit code 1 on errors. CI runs it on this repo. [EN]
 
@@ -2108,11 +2169,13 @@ Schema sync creates and updates business objects from a Prisma schema. [EN]
 - **R1** Exit code is 1 when there are errors [EN]
 - **R2** --json prints the issues for tools [EN]
 - **R3** CI fails when this repo's catalog has errors [EN]
+- **R4** lint --tracker добавляет проверку в трекере; без него lint никогда не обращается к сети
 
 **Критерии приёмки**
 
 - **A1** (покрывает R3): pnpm catalog:lint is a CI step [EN]
 - **A2** (покрывает R1, R2): lint exits with 1 on errors and --json prints the counts and issues [EN]
+- **A3** (покрывает R4): lint без --tracker не делает сетевых запросов; с --tracker и поддельным трекером он сообщает unknown_ticket, а при недоступном трекере — только tracker_unavailable
 
 #### Проверка изменений (`validation.change.check`)
 
@@ -3467,108 +3530,7 @@ flowchart TB
   n10 -.- n14
 ```
 
-## 6. Изменения
-
-*Запланированные изменения существующих и новых записей: разделы выше показывают текущее состояние, пока изменение не реализовано.*
-
-### PRODUCTCREATOR-40: Ключи тикетов проверяются в трекере задач
-
-*согласовано* · Компонент: Core package · добавлено 2026-12-09 14:01 UTC · изменено 2026-12-09 14:05 UTC · Задачи: [PRODUCTCREATOR-40](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-40)
-
-Трекер проекта (проверка, общая для всех трекеров, YouTrack — первый провайдер) задаётся в настройках; токен берётся из HashiCorp Vault, файла токена в папке данных приложения или переменной окружения, никогда из репозитория. По запросу (lint --tracker, страница «Проблемы», MCP check_tickets) ключи тикетов каталога проверяются: unknown_ticket, ticket_resolved, tracker_unavailable.
-
-**Фича Проверка ключей тикетов в трекере** (`tracker.ticket.check`) — новая запись
-
-Ключи тикетов у фич, workflow, бизнес-объектов и change по запросу проверяются в трекере задач проекта: ключ, которого в трекере нет, попадает в проблемы. Проверка одинакова для всех трекеров; трекер вызывается через провайдер своего вида (сначала tracker.youtrack.query). Его токен никогда не хранится в репозитории.
-
-- `bounded_context` tracker
-- `entity` ticket
-- `action` check
-- `owner` atai
-- `lifecycle` draft
-- `actors` developer, ai_agent, ci
-- `goals` G1, G3
-- `requirements` **R1** Трекер проекта задаётся в product-creator.yml в tracker: kind (youtrack), url сервера, issueUrl с {id}, необязательный ключ проекта и откуда брать токен: vault (адрес, путь и поле секрета) и token_env (имя переменной окружения). Токена там нет никогда; неизвестный kind — ошибка, называющая поддерживаемые виды
-  priority: must
-- `requirements` **R2** Проверка обращается к трекеру через провайдер его вида: провайдер для списка ключей отвечает, существует ли каждый ключ и решён ли он, и называет размер пачки; проверка делит ключи на пачки и больше ничего о трекере не знает. Вид без провайдера — ошибка, называющая поддерживаемые виды
-  priority: must
-- `requirements` **R3** Токен ищется по порядку: HashiCorp Vault (адрес и путь из настроек, токен Vault из VAULT_TOKEN), файл токена проекта в папке данных приложения, переменная окружения token_env. Он никогда не пишется в репозиторий, кэш, журналы, проблемы и ответы
-  priority: must
-- `requirements` **R4** Ключ записи или change, которого нет в трекере, — предупреждение unknown_ticket; согласованная или черновая запись, у которой все ключи решены, — info ticket_resolved
-  priority: must
-- `requirements` **R5** Проверка идёт только по запросу (POST /api/tracker/check, lint --tracker, страница «Проблемы», MCP-инструмент check_tickets) и хранит ответы трекера час в папке данных приложения; если трекер недоступен, токена нет или он отклонён, проверка даёт одно info tracker_unavailable с причиной и никаких проблем по тикетам
-  priority: must
-- `acceptance` **A1** С поддельным провайдером: существующий, отсутствующий и решённый ключи дают отсутствие проблемы, unknown_ticket и ticket_resolved; при пачке 50 120 ключей — три вызова; неизвестный kind и настройка трекера со значением токена отклоняются
-  covers: R1, R2, R4
-- `acceptance` **A2** С поддельным сервером Vault, файлом токена и переменной окружения: используется первый доступный источник в порядке Vault, файл, окружение; токена нет ни в файле кэша, ни в строке журнала, ни в проблеме, ни в ответе
-  covers: R3
-- `acceptance` **A3** Повторная проверка в течение часа ничего не спрашивает у трекера; при выключенном сервере, без токена и с отклонённым токеном проверка даёт только tracker_unavailable с причиной
-  covers: R5
-- `tickets` PRODUCTCREATOR-40
-
-**Фича Подключение трекера в настройках** (`tracker.connection.edit`) — новая запись
-
-Страница настроек редактирует трекер открытого проекта (вид, сервер, ссылка на задачу, проект, Vault, переменная окружения), сохраняет токен в файл токена проекта в папке данных приложения и проверяет подключение.
-
-- `bounded_context` tracker
-- `entity` connection
-- `action` edit
-- `owner` atai
-- `lifecycle` draft
-- `actors` developer
-- `goals` G5
-- `requirements` **R1** На странице настроек есть раздел «Трекер» для открытого проекта: вид, сервер, issueUrl, проект, адрес, путь и поле Vault и переменная окружения; он сохраняет их в tracker файла product-creator.yml
-  priority: must
-- `requirements` **R2** Введённый в разделе токен сохраняется только в файл токена проекта в папке данных приложения (режим 0600) и больше не показывается; раздел говорит, из какого источника сейчас берётся токен, а «Проверить подключение» показывает ответ трекера или причину неудачи
-  priority: must
-- `acceptance` **A1** На копии этого репозитория с локальным поддельным сервером YouTrack: раздел сохраняет настройки в product-creator.yml, введённый токен попадает только в файл токена (не в репозиторий), источник назван, «Проверить подключение» показывает успех, а при выключенном сервере — причину
-  covers: R1, R2
-- `tickets` PRODUCTCREATOR-40
-
-**Фича Проблемы каталога** (`catalog.problems.show`) — изменяется
-
-- Добавлено: `requirements` **R4** На странице «Проблемы» есть кнопка «Проверить тикеты»: она запускает проверку в трекере и показывает её проблемы вместе с остальными до следующей проверки
-  priority: must
-- Добавлено: `acceptance` **A4** На той же копии «Проверить тикеты» на странице «Проблемы» показывает unknown_ticket для ключа, которого нет в поддельном трекере
-  covers: R4
-- Добавлено: `tickets` **PRODUCTCREATOR-40** PRODUCTCREATOR-40
-
-**Фича Lint the catalog from a terminal and CI [EN]** (`validation.catalog.lint`) — изменяется
-
-- Добавлено: `requirements` **R4** lint --tracker добавляет проверку в трекере; без него lint никогда не обращается к сети
-  priority: must
-- Добавлено: `acceptance` **A3** lint без --tracker не делает сетевых запросов; с --tracker и поддельным трекером он сообщает unknown_ticket, а при недоступном трекере — только tracker_unavailable
-  covers: R4
-- Добавлено: `tickets` **PRODUCTCREATOR-40** PRODUCTCREATOR-40
-
-**Фича Serve MCP to local agents [EN]** (`mcp.server.serve`) — изменяется
-
-- Добавлено: `requirements` **R4** Инструмент чтения check_tickets запускает проверку в трекере через POST /api/tracker/check
-  priority: must
-- Добавлено: `acceptance` **A3** check_tickets возвращает проблемы POST /api/tracker/check в области чтения
-  covers: R4
-- Добавлено: `tickets` **PRODUCTCREATOR-40** PRODUCTCREATOR-40
-
-**Фича Провайдер YouTrack для проверки в трекере** (`tracker.youtrack.query`) — новая запись
-
-Провайдер вида youtrack: спрашивает у сервера YouTrack, какие ключи задач существуют и какие решены.
-
-- `bounded_context` tracker
-- `entity` youtrack
-- `action` query
-- `owner` atai
-- `lifecycle` draft
-- `actors` developer, ai_agent, ci
-- `goals` G1, G3
-- `requirements` **R1** Провайдер запрашивает GET <url>/api/issues с запросом по ключам и полями idReadable и resolved, до 50 ключей за запрос, с токеном как Bearer; ключ, которого нет в ответе, не существует, а ключ с заполненным resolved решён
-  priority: must
-- `requirements` **R2** Ответ 401 или 403 — причина «токен отклонён», сетевая ошибка или тайм-аут (10 с) — причина «трекер недоступен», другой статус — причина с его кодом; токена в причине нет никогда
-  priority: must
-- `acceptance` **A1** С локальным поддельным сервером YouTrack: запрос несёт ключи, поля и токен Bearer; существующие, отсутствующие и решённые ключи различаются; 60 ключей — два запроса; 401, 403, закрытый порт, медленный ответ и 500 дают свои причины без токена
-  covers: R1, R2
-- `tickets` PRODUCTCREATOR-40
-
-## 7. Проблемы
+## 6. Проблемы
 
 | Уровень | Запись | Поле | Сообщение |
 | --- | --- | --- | --- |

@@ -632,7 +632,8 @@ function ProjectForm({ project, onSave, onCancel }: { project: ProjectModel; onS
             ...(events(x.emits).length ? { emits: events(x.emits) } : {}),
             ...(events(x.consumes).length ? { consumes: events(x.consumes) } : {}),
           })),
-          tracker: issueUrl.trim() ? { issueUrl: issueUrl.trim() } : null,
+          // the other settings of the tracker (kind, server, Vault, ...) are kept: Settings → Tracker edits them
+          tracker: issueUrl.trim() ? { ...project.tracker, issueUrl: issueUrl.trim() } : null,
           spec: specOutput.trim() ? { output: specOutput.trim() } : null,
           languages: languageList,
           i18n: i18n ?? null,

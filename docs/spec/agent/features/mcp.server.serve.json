@@ -27,7 +27,9 @@
       "spec.work_package.build",
       "validation.model.validate",
       "validation.plan.check",
-      "validation.code_links.compare"
+      "validation.code_links.compare",
+      "tracker.ticket.check",
+      "validation.spec_refs.check"
     ],
     "source_file": "server.ts",
     "links_check": "auto",
@@ -55,6 +57,11 @@
       {
         "id": "R3",
         "text": "Read scope cannot call write tools"
+      },
+      {
+        "id": "R4",
+        "text": "The read tool check_tickets runs the tracker check through POST /api/tracker/check",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -74,6 +81,14 @@
         ],
         "text": "The server is not reachable on other network interfaces",
         "verify": "pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R4"
+        ],
+        "text": "check_tickets returns the issues of POST /api/tracker/check with the read scope",
+        "verify": "pnpm --filter @pc/mcp test server"
       }
     ],
     "constraints": [
@@ -87,10 +102,11 @@
       "PRODUCTCREATOR-18",
       "PRODUCTCREATOR-66",
       "PRODUCTCREATOR-64",
-      "PRODUCTCREATOR-65"
+      "PRODUCTCREATOR-65",
+      "PRODUCTCREATOR-40"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-12-09T11:08:09Z"
+    "updated": "2026-12-09T14:29:15Z"
   },
   "goals": [
     {

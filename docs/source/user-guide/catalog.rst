@@ -679,3 +679,9 @@ form runs the check without saving.
 
 ``lint`` exits with code 1 if there are errors (usable in CI). ``--catalog`` checks one catalog folder
 without a project file.
+
+``lint`` never reaches the network. ``lint --tracker`` adds the check of the ticket keys in the issue tracker of the project
+(:ref:`issue tracker settings <issue-tracker>`): ``unknown_ticket`` and ``ticket_resolved``, or only ``tracker_unavailable`` with the reason when the tracker
+cannot be reached, has no token or refuses it; they are shown at every level. The token comes from Vault, the token file of the
+app or the environment variable of the settings (in CI usually the variable). They are warnings and info, so the exit code stays 0.
+The **Problems** page has a **Check tickets** button that runs the same check and shows its issues with the others until the next check.
