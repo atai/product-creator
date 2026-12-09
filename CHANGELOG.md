@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-09
+
+### Changed
+- PRODUCTCREATOR-40 Ticket keys are checked in the issue tracker ([79a8f55](https://github.com/atai/product-creator/commit/79a8f55f1b4089750a74188910f7e41063c1e219))
+- PRODUCTCREATOR-41 References to spec items of other features ([4a43162](https://github.com/atai/product-creator/commit/4a43162b395ef15b31253f71f719864969cdc321))
+- PRODUCTCREATOR-72 A test timeout of 30 s for the long-texts test of workComplete ([e1f2ab2](https://github.com/atai/product-creator/commit/e1f2ab24cf84f0b4a2ce67dd4f9a71aff626e516))
+
 ## [0.8.0] - 2026-12-09
 
 ### Changed
