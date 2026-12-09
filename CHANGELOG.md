@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-09
+
+### Changed
+- PRODUCTCREATOR-71 Goals page and a goal filter for features and business objects ([8acf16a](https://github.com/atai/product-creator/commit/8acf16a8f80b7ea89f06c889a2d7b6e445035352))
+- PRODUCTCREATOR-70 An agent opens and closes projects of the workspace with the owner's confirmation ([3a72e6c](https://github.com/atai/product-creator/commit/3a72e6c1fbc02541d9ac9ba03c4aa93c0e29d201))
+- PRODUCTCREATOR-66 Links confirmed by the agent review of five features ([545c0f9](https://github.com/atai/product-creator/commit/545c0f9072d30c436d4308045a6ad2c4ae114248))
+- PRODUCTCREATOR-66 This catalog in the automatic link check; owned code lies in the feature's component ([e2dae36](https://github.com/atai/product-creator/commit/e2dae366141152c1f3b402345961685e7b4142e1))
+- PRODUCTCREATOR-66 Comparison with the code follows HTTP calls and factory handlers ([bb06040](https://github.com/atai/product-creator/commit/bb06040ffe8f5a036ff0f4d0276efa14d0e3de4a))
+- PRODUCTCREATOR-66 Link review by an agent and the link check rules for agents ([17a4625](https://github.com/atai/product-creator/commit/17a4625a2180eb9e8808a4442406f804583c3bb4))
+- PRODUCTCREATOR-66 Link check mode and the automatic comparison with the code ([f05e423](https://github.com/atai/product-creator/commit/f05e423beb6417cd07ee36f65ce9bff5bc5f4da0))
+- PRODUCTCREATOR-66 Watcher tests wait for the file system events to start ([8a8c337](https://github.com/atai/product-creator/commit/8a8c337c8a8ee5f1d26a51490fb79fed201771bf))
+
 ## [0.6.2] - 2026-12-04
 
 ### Changed

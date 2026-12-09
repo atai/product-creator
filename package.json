@@ -1,6 +1,6 @@
 {
   "name": "product-creator-monorepo",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "private": true,
   "scripts": {
     "dev": "pnpm --filter desktop dev",
