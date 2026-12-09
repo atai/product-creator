@@ -9,7 +9,7 @@ tags: []
 emits: []
 consumes: []
 apis: []
-description: 'Opens one or several project folders: from the command line, from the current folder or from the Workspace page.'
+description: 'Opens one or several project folders, and closes them: from the command line, from the current folder, from the Workspace page, or by a request of an agent that the owner confirms.'
 source_file: main/workspace.ts
 calls:
   - project.layout.import
@@ -24,6 +24,18 @@ requirements:
     text: '`product-creator` opens the current folder; folders given as arguments open together'
   - id: R2
     text: The Workspace page adds and removes projects
+  - id: R3
+    priority: must
+    text: An agent asks through MCP to open a folder as a project of the workspace (open_project) or to close a project of the workspace (close_project). The app asks the owner in its own dialog, and the workspace changes only after the owner agrees; a refusal, or no answer in time, closes the dialog, leaves the workspace as it was and is returned to the agent as such
+  - id: R4
+    priority: must
+    text: The open dialog names the folder and says whether product-creator.yml and *.pc.yml will be written into it (a folder without product-creator.yml); the close dialog names the project and says that its files stay on disk
+  - id: R5
+    priority: must
+    text: open_project and close_project need the write scope; list_projects returns the opened project and no longer returns a closed one
+  - id: R6
+    priority: must
+    text: 'The agent sets how long to wait for the answer with timeout_seconds of open_project and close_project: 10 to 600 s, 30 s when it is not given; a value outside the range is refused before any dialog'
 acceptance:
   - id: A1
     covers:
@@ -35,18 +47,76 @@ acceptance:
       - R2
     text: Projects are added and removed, and the next launch opens what was open
     verify: pnpm --filter desktop test workspace
+  - id: A3
+    covers:
+      - R3
+      - R4
+    text: 'With a stubbed dialog: agreement opens or closes the project, a refusal and a timeout change nothing and return the outcome; the dialog is closed after the given timeout and not before it; the open dialog of a folder without product-creator.yml says the files will be written, the close dialog says the files stay'
+    verify: pnpm --filter desktop test workspaceRequest
+  - id: A4
+    covers:
+      - R3
+      - R5
+    text: open_project and close_project pass the request to the host and return its outcome; with the read scope they are refused; list_projects after an agreed open lists the project and after an agreed close does not
+    verify: pnpm --filter @pc/mcp test server
+  - id: A5
+    covers:
+      - R6
+    text: open_project and close_project pass timeout_seconds to the host (30 when not given); 5 and 601 are refused without a call of the host
+    verify: pnpm --filter @pc/mcp test server
 tickets:
   - PRODUCTCREATOR-6
   - PRODUCTCREATOR-9
   - PRODUCTCREATOR-66
+  - PRODUCTCREATOR-70
 decisions:
   - id: D1
     decision: The workspace is remembered per OS user on each machine (workspace.json in the app data folder); dev and installed builds keep separate lists
     reason: Current behaviour; projects are local folders, so a shared list would point to paths that do not exist elsewhere
 goals:
+  - G4
   - G5
+code_refs:
+  - component: mcp
+    file: tools.ts
+    role: MCP
+  - component: mcp
+    file: host.ts
+    role: host interface
 created: '2026-11-30T06:03:04Z'
-updated: '2026-12-08T10:22:57Z'
+updated: '2026-12-08T10:46:23Z'
 i18n:
   ru:
-    _source: {}
+    _source:
+      requirements:
+        R3:
+          text: c84c9440
+        R4:
+          text: 13896c3d
+        R5:
+          text: 8b02b8e7
+        R6:
+          text: eac57017
+      acceptance:
+        A3:
+          text: 9aa2aa92
+        A4:
+          text: ce7667a1
+        A5:
+          text: f5d28296
+    requirements:
+      R3:
+        text: Агент просит через MCP открыть папку как проект рабочего пространства (open_project) или закрыть проект рабочего пространства (close_project). Приложение спрашивает владельца в своём диалоге, и рабочее пространство меняется только после согласия владельца; отказ или отсутствие ответа вовремя закрывают диалог, оставляют рабочее пространство как было и возвращаются агенту как есть
+      R4:
+        text: Диалог открытия называет папку и говорит, будут ли в неё записаны product-creator.yml и *.pc.yml (папка без product-creator.yml); диалог закрытия называет проект и говорит, что его файлы остаются на диске
+      R5:
+        text: open_project и close_project требуют права записи; list_projects возвращает открытый проект и больше не возвращает закрытый
+      R6:
+        text: 'Агент задаёт, сколько ждать ответа, параметром timeout_seconds у open_project и close_project: от 10 до 600 с, 30 с, если не задан; значение вне диапазона отклоняется до показа диалога'
+    acceptance:
+      A3:
+        text: 'С подменённым диалогом: согласие открывает или закрывает проект, отказ и тайм-аут ничего не меняют и возвращают итог; диалог закрывается после заданного тайм-аута и не раньше; диалог открытия папки без product-creator.yml говорит, что файлы будут записаны, диалог закрытия — что файлы остаются'
+      A4:
+        text: open_project и close_project передают запрос хосту и возвращают его итог; с правом чтения они отклоняются; list_projects после согласованного открытия показывает проект, после согласованного закрытия — нет
+      A5:
+        text: open_project и close_project передают timeout_seconds хосту (30, если не задан); 5 и 601 отклоняются без вызова хоста

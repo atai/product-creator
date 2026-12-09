@@ -34,6 +34,16 @@ const en = {
   updateAvailableDetail: 'It is downloading in the background and will be installed when you quit the app.',
   updateCheckFailed: 'Could not check for updates',
   stoppingScreenshots: 'Stopping the screenshot run: services and teardown commands are finishing.',
+  agentOpenTitle: 'An agent asks to open a project',
+  agentOpenMessage: 'Open the folder {folder} as a project?',
+  agentOpenWrites: 'The folder has no {file}: {file} and *.pc.yml files will be written into it.',
+  agentOpenNoWrites: 'The folder already has {file}; nothing is written into it now.',
+  agentOpenConfirm: 'Open',
+  agentCloseTitle: 'An agent asks to close a project',
+  agentCloseMessage: 'Close the project {name} ({folder})?',
+  agentCloseDetail: 'The files of the project stay on disk; only the project leaves the workspace.',
+  agentCloseConfirm: 'Close project',
+  agentCancel: 'Refuse',
 };
 type MainMessages = Record<keyof typeof en, string>;
 
@@ -50,6 +60,16 @@ const ru: MainMessages = {
   updateAvailableDetail: 'Обновление загружается в фоне и установится, когда вы закроете приложение.',
   updateCheckFailed: 'Не удалось проверить обновления',
   stoppingScreenshots: 'Останавливаем съёмку скриншотов: сервисы и команды teardown завершаются.',
+  agentOpenTitle: 'Агент просит открыть проект',
+  agentOpenMessage: 'Открыть папку {folder} как проект?',
+  agentOpenWrites: 'В папке нет {file}: в неё будут записаны {file} и файлы *.pc.yml.',
+  agentOpenNoWrites: 'В папке уже есть {file}; сейчас в неё ничего не записывается.',
+  agentOpenConfirm: 'Открыть',
+  agentCloseTitle: 'Агент просит закрыть проект',
+  agentCloseMessage: 'Закрыть проект {name} ({folder})?',
+  agentCloseDetail: 'Файлы проекта остаются на диске; из рабочего пространства уходит только проект.',
+  agentCloseConfirm: 'Закрыть проект',
+  agentCancel: 'Отказать',
 };
 
 const de: MainMessages = {
@@ -65,6 +85,16 @@ const de: MainMessages = {
   updateAvailableDetail: 'Das Update wird im Hintergrund geladen und beim Beenden der App installiert.',
   updateCheckFailed: 'Nach Updates suchen fehlgeschlagen',
   stoppingScreenshots: 'Screenshot-Lauf wird beendet: Dienste und Teardown-Befehle laufen noch.',
+  agentOpenTitle: 'Ein Agent bittet, ein Projekt zu öffnen',
+  agentOpenMessage: 'Den Ordner {folder} als Projekt öffnen?',
+  agentOpenWrites: 'Der Ordner hat kein {file}: {file} und *.pc.yml-Dateien werden hineingeschrieben.',
+  agentOpenNoWrites: 'Der Ordner hat bereits {file}; jetzt wird nichts hineingeschrieben.',
+  agentOpenConfirm: 'Öffnen',
+  agentCloseTitle: 'Ein Agent bittet, ein Projekt zu schließen',
+  agentCloseMessage: 'Das Projekt {name} ({folder}) schließen?',
+  agentCloseDetail: 'Die Dateien des Projekts bleiben auf der Festplatte; nur das Projekt verlässt den Arbeitsbereich.',
+  agentCloseConfirm: 'Projekt schließen',
+  agentCancel: 'Ablehnen',
 };
 
 const CATALOGS: Record<UiLanguage, MainMessages> = { en, ru, de };

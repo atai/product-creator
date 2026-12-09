@@ -12,6 +12,13 @@ export interface HostApiResponse {
  * Workspace; tests use an in-memory fake. Only projects returned by `projects()` (= folders open
  * in the workspace) are reachable for agents.
  */
+export interface WorkspaceOutcome {
+  /** opened/closed: the owner agreed and the workspace changed; declined/timeout: it did not; unchanged: nothing to do; error: the request is invalid */
+  outcome: 'opened' | 'closed' | 'declined' | 'timeout' | 'unchanged' | 'error';
+  root?: string;
+  message?: string;
+}
+
 export interface McpHost {
   /** Projects open in the workspace (fresh read of the YAML model) */
   projects(): ProjectModel[];
@@ -21,6 +28,14 @@ export interface McpHost {
     info(project: ProjectModel): ComponentGenerateInfo[];
     generate(project: ProjectModel, component: ProjectModel['components'][number]): Promise<GenerateStatus>;
     generateAll(project: ProjectModel): Promise<GenerateStatus[]>;
+  };
+  /**
+   * An agent asks to open a folder as a project or to close one (PRODUCTCREATOR-70). The app asks the owner;
+   * only an agreement changes the workspace; the dialog closes with `timeout` after `timeoutSeconds`. Absent: the host cannot ask.
+   */
+  workspace?: {
+    open(folder: string, timeoutSeconds: number): Promise<WorkspaceOutcome>;
+    close(project: ProjectModel, timeoutSeconds: number): Promise<WorkspaceOutcome>;
   };
   /** A tool changed project data on disk: the UI should refresh */
   changed?(): void | Promise<void>;

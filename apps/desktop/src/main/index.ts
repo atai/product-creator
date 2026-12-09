@@ -12,6 +12,7 @@ import { migrateProject, summarizeMigration } from '@pc/core/catalog/migrate';
 import { linkPolicy } from './linkPolicy';
 import { IPC, type ApiRequest, type ApiResponse, type ComponentInput, type EditResult, type ProjectPatch, type ScreenStateValue, type UiLanguageInfo } from '../shared/ipc';
 import { parseProjectArgs, defaultProjectFolder } from './args';
+import { requestClose, requestOpen, type WorkspaceRequestDeps } from './workspaceRequest';
 import { Workspace } from './workspace';
 import { projectKey, ScreenStateStore } from './screenState';
 import { checkForUpdatesInteractive, startAutoUpdates } from './updater';
@@ -74,6 +75,16 @@ const settings = new SettingsStore(
     decrypt: (encrypted) => safeStorage.decryptString(Buffer.from(encrypted, 'base64')),
   }
 );
+const workspaceRequestDeps = (): WorkspaceRequestDeps => ({
+  workspace,
+  changed: () => notifyWorkspaceChanged(),
+  confirm: async (d, signal) => {
+    const options: Electron.MessageBoxOptions = { type: 'question', title: d.title, message: d.message, detail: d.detail, buttons: [d.confirm, d.cancel], defaultId: 1, cancelId: 1, signal };
+    const win = liveWindow();
+    const result = win ? await dialog.showMessageBox(win, options) : await dialog.showMessageBox(options);
+    return result.response === 0;
+  },
+});
 let workspaceChangedTimer: NodeJS.Timeout | undefined;
 const mcp = new McpController(
   settings,
@@ -90,6 +101,11 @@ const mcp = new McpController(
       }),
     api: (request) => handleApi({ method: request.method, url: request.url, body: request.body, headers: { 'content-type': 'application/json' } }),
     generation,
+    // an agent asks to open or close a project: the owner answers in the app's own dialog (PRODUCTCREATOR-70)
+    workspace: {
+      open: (folder, seconds) => requestOpen(workspaceRequestDeps(), folder, seconds),
+      close: (project, seconds) => requestClose(workspaceRequestDeps(), project.root, project.name, seconds),
+    },
     // data was written by an agent: let the UI re-read (debounced, a sync may report several writes)
     changed: () => {
       clearTimeout(workspaceChangedTimer);

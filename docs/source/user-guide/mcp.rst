@@ -78,6 +78,17 @@ name from ``list_projects``) as an argument.
    * - ``list_projects``
      - read
      - Open projects with component counts
+   * - ``open_project``
+     - write
+     - Asks the owner to open a folder as a project. The app shows its own dialog; the workspace changes
+       only after the owner agrees. ``timeout_seconds`` (10 to 600, default 30) is how long the dialog
+       waits; then it closes. A refusal, or no answer in time, leaves the workspace as it was and is
+       returned as ``declined`` or ``timeout``. The dialog says when ``product-creator.yml`` and
+       ``*.pc.yml`` will be written into the folder
+   * - ``close_project``
+     - write
+     - Asks the owner to close a project of the workspace, with the same dialog and answers. The files of
+       the project stay on disk
    * - ``list_components``
      - read
      - Services and libraries of a project: paths, code base, DB schema, OpenAPI settings

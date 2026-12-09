@@ -25,7 +25,12 @@ Architecture
   because electron-vite keeps them external.
 * The package does not know Electron. It talks to the app through ``McpHost``: ``projects()`` (only
   the projects open in the workspace), ``api()`` (the same dispatcher the UI uses, so validation and
-  storage code are shared), ``generation`` and ``changed()`` (the UI re-reads after writes).
+  storage code are shared), ``generation``, ``workspace`` (``open_project`` / ``close_project``) and ``changed()`` (the UI re-reads
+  after writes). ``workspace.open`` and ``workspace.close`` ask the owner: the desktop host
+  (``apps/desktop/src/main/workspaceRequest.ts``) shows its own dialog and changes the workspace only
+  after an agreement; ``timeout_seconds`` (10 to 600, default 30, checked by the tool schema) is passed to the host; the
+  dialog closes through an ``AbortSignal`` when it runs out. A refusal or no answer in time returns
+  ``declined`` or ``timeout``.
 * ``apps/desktop/src/main/mcp.ts`` (``McpController``) owns the lifecycle: ``apply()`` starts, stops or
   reconfigures the server from the settings; nothing is bound while the setting is off.
 * ``apps/desktop/src/main/settings.ts`` (``SettingsStore``) persists ``settings.json`` in the user data

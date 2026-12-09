@@ -36,6 +36,16 @@ const componentArg = z.string().describe('Component (service/library) id or slug
 class ToolError extends Error {}
 
 const MAX_LIST = 500;
+const TIMEOUT_MIN_S = 10;
+const TIMEOUT_MAX_S = 600;
+const TIMEOUT_DEFAULT_S = 30;
+const timeoutArg = z
+  .number()
+  .int()
+  .min(TIMEOUT_MIN_S)
+  .max(TIMEOUT_MAX_S)
+  .optional()
+  .describe(`How long the dialog waits for the owner, in seconds (${TIMEOUT_MIN_S} to ${TIMEOUT_MAX_S}, default ${TIMEOUT_DEFAULT_S}); then it closes and the answer is \`timeout\``);
 const DEFAULT_LIST = 100;
 const SYNC_TIMEOUT_MS = 180_000;
 
@@ -460,6 +470,35 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
 
   define('list_projects', { title: 'List projects', description: 'Projects open in Product Creator (the only ones agents can access) with their component counts.', input: {} }, async () =>
     host.projects().map((p) => ({ id: p.id, slug: p.slug, name: p.name, description: p.description, root: p.root, catalogRoot: p.catalogRoot, docs: p.docs, components: p.components.length }))
+  );
+
+  define(
+    'open_project',
+    {
+      title: 'Open a project',
+      description: 'Ask the owner to open a folder as a project of the workspace. The app shows its own dialog (a folder without product-creator.yml gets the files written) and the workspace changes only after the owner agrees; the answer is `opened`, `declined`, `timeout` (no answer in time) or `unchanged`.',
+      write: true,
+      input: { folder: z.string().describe('Absolute path of the project folder'), timeout_seconds: timeoutArg },
+    },
+    async ({ folder, timeout_seconds }) => {
+      if (!host.workspace) throw new ToolError('This host cannot open projects');
+      if (!path.isAbsolute(folder)) throw new ToolError('folder must be an absolute path');
+      return host.workspace.open(path.resolve(folder), timeout_seconds ?? TIMEOUT_DEFAULT_S);
+    }
+  );
+
+  define(
+    'close_project',
+    {
+      title: 'Close a project',
+      description: 'Ask the owner to close a project of the workspace. The app shows its own dialog (the files stay on disk) and the project leaves the workspace only after the owner agrees; the answer is `closed`, `declined`, `timeout` (no answer in time) or `unchanged`.',
+      write: true,
+      input: { project: projectArg, timeout_seconds: timeoutArg },
+    },
+    async ({ project, timeout_seconds }) => {
+      if (!host.workspace) throw new ToolError('This host cannot close projects');
+      return host.workspace.close(resolveProject(host, project), timeout_seconds ?? TIMEOUT_DEFAULT_S);
+    }
   );
 
   define(

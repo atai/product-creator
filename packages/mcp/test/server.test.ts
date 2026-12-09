@@ -21,6 +21,11 @@ let project: ProjectModel;
 let server: McpHttpServer;
 let audit: ActionLog;
 let scope: 'read' | 'write' = 'write';
+/** Projects the fake host has opened on an agent's request (PRODUCTCREATOR-70) */
+const opened: ProjectModel[] = [];
+let ownerAgrees = true;
+const asked: string[] = [];
+const askedTimeouts: number[] = [];
 
 function write(rel: string, content: string | object) {
   const file = path.join(root, rel);
@@ -41,7 +46,23 @@ beforeAll(async () => {
   const generation = new OpenApiGenerationManager();
   const host: McpHost = {
     // like the desktop host: a fresh read of the YAML model
-    projects: () => [readProject(root) ?? project],
+    projects: () => [readProject(root) ?? project, ...opened],
+    workspace: {
+      open: async (folder, seconds) => {
+        asked.push(`open ${folder}`);
+        askedTimeouts.push(seconds);
+        if (!ownerAgrees) return { outcome: 'declined', root: folder };
+        opened.push(openProject(folder).project);
+        return { outcome: 'opened', root: folder };
+      },
+      close: async (p, seconds) => {
+        asked.push(`close ${p.root}`);
+        askedTimeouts.push(seconds);
+        if (!ownerAgrees) return { outcome: 'declined', root: p.root };
+        opened.splice(0, opened.length, ...opened.filter((o) => o.id !== p.id));
+        return { outcome: 'closed', root: p.root };
+      },
+    },
     api: async (req) => {
       const { dispatch } = await import('@pc/core/http/router');
       const res = await dispatch(new Request(new URL(req.url, 'http://pc.local'), { method: req.method, body: req.body, headers: { 'content-type': 'application/json' } }));
@@ -864,6 +885,74 @@ describe('size limits and the gate (PRODUCTCREATOR-19-gate, spec.size.check)', (
       // the plan stays readable
       expect(JSON.stringify(json(await call('get_change', { id: 'GATE-2' })))).toContain('y'.repeat(700));
     });
+    await client.close();
+  });
+});
+
+describe('open_project and close_project (PRODUCTCREATOR-70, project.workspace.open A4)', () => {
+  it('pass the request to the host and return its outcome; list_projects follows an agreed open and close', async () => {
+    const other = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-mcp-other-'));
+    fs.writeFileSync(path.join(other, 'package.json'), JSON.stringify({ name: 'other', private: true }));
+    const { client } = await connect(bearer());
+    const roots = async () => json(await client.callTool({ name: 'list_projects', arguments: {} })).map((p: { root: string }) => p.root);
+    try {
+      ownerAgrees = false;
+      expect(json(await client.callTool({ name: 'open_project', arguments: { folder: other } })).outcome).toBe('declined');
+      expect(await roots()).not.toContain(other);
+      ownerAgrees = true;
+      expect(json(await client.callTool({ name: 'open_project', arguments: { folder: other } })).outcome).toBe('opened');
+      expect(await roots()).toContain(other);
+      ownerAgrees = false;
+      expect(json(await client.callTool({ name: 'close_project', arguments: { project: other } })).outcome).toBe('declined');
+      expect(await roots()).toContain(other);
+      ownerAgrees = true;
+      expect(json(await client.callTool({ name: 'close_project', arguments: { project: other } })).outcome).toBe('closed');
+      expect(await roots()).not.toContain(other);
+      expect(asked).toEqual([`open ${other}`, `open ${other}`, `close ${other}`, `close ${other}`]);
+      const relative = await client.callTool({ name: 'open_project', arguments: { folder: 'relative/dir' } });
+      expect(relative.isError).toBe(true);
+    } finally {
+      ownerAgrees = true;
+      await client.close();
+      fs.rmSync(other, { recursive: true, force: true });
+    }
+  });
+
+  it('pass timeout_seconds to the host (30 by default); values outside 10 to 600 are refused without a call (A5)', async () => {
+    const other = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-mcp-timeout-'));
+    fs.writeFileSync(path.join(other, 'package.json'), JSON.stringify({ name: 'other2', private: true }));
+    const { client } = await connect(bearer());
+    try {
+      askedTimeouts.length = 0;
+      const before = asked.length;
+      await client.callTool({ name: 'open_project', arguments: { folder: other } });
+      await client.callTool({ name: 'close_project', arguments: { project: other, timeout_seconds: 90 } });
+      await client.callTool({ name: 'open_project', arguments: { folder: other, timeout_seconds: 10 } });
+      await client.callTool({ name: 'close_project', arguments: { project: other, timeout_seconds: 600 } });
+      expect(askedTimeouts).toEqual([30, 90, 10, 600]);
+      const calls = asked.length;
+      expect(calls - before).toBe(4);
+      for (const seconds of [5, 601]) {
+        expect((await client.callTool({ name: 'open_project', arguments: { folder: other, timeout_seconds: seconds } })).isError).toBe(true);
+        expect((await client.callTool({ name: 'close_project', arguments: { project: other, timeout_seconds: seconds } })).isError).toBe(true);
+      }
+      expect(asked.length).toBe(calls);
+    } finally {
+      await client.close();
+      fs.rmSync(other, { recursive: true, force: true });
+    }
+  });
+
+  it('are refused with the read scope', async () => {
+    const relay = { authorization: `Bearer ${RELAY_KEY}`, [RELAY_HEADERS.token]: 'bot-2', [RELAY_HEADERS.scope]: 'READ' };
+    const { client } = await connect(relay);
+    const names = (await client.listTools()).tools.map((t) => t.name);
+    expect(names).not.toContain('open_project');
+    expect(names).not.toContain('close_project');
+    const before = asked.length;
+    const denied = await client.callTool({ name: 'open_project', arguments: { folder: os.tmpdir() } });
+    expect(denied.isError).toBe(true);
+    expect(asked.length).toBe(before);
     await client.close();
   });
 });
