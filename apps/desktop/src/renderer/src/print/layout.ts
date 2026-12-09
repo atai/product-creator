@@ -558,6 +558,8 @@ export function buildLayout(input: LayoutInput): LayoutResult {
       sheetList.set(s.sheet, (sheetList.get(s.sheet) ?? 0) + 1);
       const sec = el('section', 'sheet');
       sec.dataset.sheet = s.sheet;
+      // the page size of the sheet: the pages of one size are one file when the document is exported as one PDF per page size
+      sec.dataset.file = `${s.sheet}|${s.orientation}`;
       sec.style.setProperty('page', `sheet-${s.sheet.replace(/\s/g, '')}-${s.orientation}`);
       // as high as the page area (10 mm margins), so that the mark of the sheet is in the middle of the page
       const size = SHEETS[s.sheet];
@@ -578,6 +580,41 @@ export function buildLayout(input: LayoutInput): LayoutResult {
   // what must stay with what follows: the smoke checks look for each of them in the printed pages
   const keeps = [...root.querySelectorAll('.keep-next')].map((e) => ({ role: /^H[1-6]$/.test(e.tagName) || e.classList.contains('headwrap') ? ('heading' as const) : ('lead' as const), text: (e.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 2000) }));
   return { root, issues, sheetList: [...sheetList.entries()].sort((a, b) => SHEETS[a[0]].w - SHEETS[b[0]].w).map(([sheet, count]) => ({ sheet, count })), anchors, keeps, keepsWanted: blocks.filter((b) => b.type !== 'cover' && b.keep?.withNext).length };
+}
+
+/**
+ * files: by_size (PRODUCTCREATOR-69, spec.document.export R8): the pages of one size are one file. A link whose target is on a page of another
+ * size leads nowhere in its file: it stops being a link and shows the number of the page of the whole document as text (a contents line, a
+ * list of diagrams and the references under a heading already have the number; the others get ` (p. N)` after them). Chromium makes the
+ * named destinations of the links that are in the document, so every target of such a link stays the target of a link without a box, and
+ * the page numbers of the next pass can still be read. Returns the number of links that were taken apart.
+ */
+export function unlinkOtherFiles(root: HTMLElement, job: Pick<PrintJob, 'page' | 'doc'>, pageNumbers: Record<string, number> | undefined): number {
+  const textFile = `${job.page.size}|${job.page.orientation}`;
+  const fileOf = (e: Element) => e.closest<HTMLElement>('section.sheet')?.dataset.file ?? textFile;
+  const kept = new Set<string>();
+  let count = 0;
+  for (const a of [...root.querySelectorAll('a[href^="#"]')]) {
+    const id = decodeURIComponent((a.getAttribute('href') as string).slice(1));
+    const target = id ? document.getElementById(id) : null;
+    if (!target || fileOf(target) === fileOf(a)) continue;
+    count++;
+    kept.add(id);
+    a.removeAttribute('href');
+    const page = pageNumbers?.[id];
+    if (page && a instanceof HTMLAnchorElement && !a.closest('nav.contents, .diagram-refs, .diagram-list')) a.append(` (${job.doc.pageShort} ${page})`);
+  }
+  if (kept.size) {
+    const holder = el('div', 'dest-keepers');
+    holder.setAttribute('aria-hidden', 'true');
+    for (const id of kept) {
+      const a = el('a');
+      a.setAttribute('href', `#${id}`);
+      holder.append(a);
+    }
+    document.body.prepend(holder);
+  }
+  return count;
 }
 
 /**

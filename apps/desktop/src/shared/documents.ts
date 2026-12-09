@@ -33,7 +33,11 @@ export type DocumentFailure = 'busy' | 'cancelled' | 'timeout' | 'render_failed'
 /** `stale`: the catalog or the settings changed after the snapshot the preview was built from */
 export type DocumentPreviewResult = ({ ok: true; pdf: Uint8Array; stale: boolean } & DocumentFacts) | { ok: false; reason: DocumentFailure; message: string };
 
-export type DocumentExportResult = ({ ok: true; file: string } & DocumentFacts) | { ok: false; reason: DocumentFailure; message: string };
+/** The outputs of a document: PDF (one file, or one per page size) and one HTML file */
+export type DocumentFormat = 'pdf' | 'html';
+
+/** `file`: the first of `files`; files: by_size writes one file per page size */
+export type DocumentExportResult = ({ ok: true; file: string; files: string[] } & DocumentFacts) | { ok: false; reason: DocumentFailure; message: string };
 
 /** Progress of a running preview or export */
 export interface DocumentProgress {

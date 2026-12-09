@@ -3,7 +3,7 @@ import * as path from 'path';
 import { randomBytes } from 'crypto';
 
 /**
- * Export of a document to PDF and HTML (PRODUCTCREATOR-19, spec.document.export): the file name, the atomic write of one
+ * Export of a document to PDF, one PDF per page size and HTML (PRODUCTCREATOR-19, -69, spec.document.export): the file name, the atomic write of one
  * or several files and the rules of one export at a time. Free of Electron: the rendering is a function given to the
  * exporter, so every failure is tested without a window.
  */
@@ -67,7 +67,7 @@ export class ExportWriteError extends Error {
  * cannot be written (open, read-only, no space) is reported with its reason and every earlier file stays as it was: the
  * files that were already replaced are restored. No temporary file is left.
  */
-export function writeFilesAtomically(files: OutFile[]): void {
+export function writeFilesAtomically(files: OutFile[], writeFile: (path: string, data: Buffer | string) => void = (p, d) => fs.writeFileSync(p, d)): void {
   const temps: string[] = [];
   const backups: { target: string; backup: string }[] = [];
   const done: string[] = [];
@@ -80,7 +80,7 @@ export function writeFilesAtomically(files: OutFile[]): void {
       const tmp = tempOf(f.path);
       temps.push(tmp);
       try {
-        fs.writeFileSync(tmp, f.data);
+        writeFile(tmp, f.data);
       } catch (error) {
         throw new ExportWriteError(f.path, reasonOf(error));
       }
@@ -133,6 +133,8 @@ export interface ExporterOptions<S> {
   /** Milliseconds without progress after which the export stops (two minutes; shortened in the tests) */
   timeoutMs?: number;
   onProgress?: (message: string) => void;
+  /** Puts the files in place (all or none); the tests of the failures give their own */
+  write?: (files: OutFile[]) => void;
 }
 
 /**
@@ -188,7 +190,7 @@ export class DocumentExporter<S> {
         (files): ExportOutcome => {
           if (stopped) return { ok: false, reason: stopped, message: stopped === 'cancelled' ? 'The export was cancelled' : 'The export timed out' };
           try {
-            writeFilesAtomically(files);
+            (this.options.write ?? writeFilesAtomically)(files);
             return { ok: true, files: files.map((f) => f.path) };
           } catch (error) {
             return { ok: false, reason: 'write_failed', message: error instanceof Error ? error.message : String(error) };

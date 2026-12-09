@@ -157,13 +157,13 @@ export default function DocumentPreview({ root, document }: { root: string; docu
     });
   }, [root, document.id, build]);
 
-  const exportPdf = async () => {
+  const exportFile = async (format: 'pdf' | 'html') => {
     setExporting(true);
     setNote(null);
     setStep('layout');
-    const result = await window.pc.documents.export(root, document.id);
+    const result = await window.pc.documents.export(root, document.id, format);
     setExporting(false);
-    if (result.ok) setNote({ ok: true, text: t('docPreview.exported', { file: result.file }) });
+    if (result.ok) setNote({ ok: true, text: t('docPreview.exported', { file: result.files.join(', ') }) });
     else if (result.reason !== 'no_file' && result.reason !== 'cancelled') setNote({ ok: false, text: t('docPreview.exportFailed', { message: result.message }) });
   };
 
@@ -174,8 +174,11 @@ export default function DocumentPreview({ root, document }: { root: string; docu
   return (
     <div data-testid="doc-document" data-document={document.id} data-asked={asked ? '1' : '0'}>
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <button type="button" data-testid="doc-export" onClick={() => void exportPdf()} disabled={exporting} className={`${btn} bg-accent text-on hover:bg-accent-hover disabled:bg-surface-disabled`}>
+        <button type="button" data-testid="doc-export" onClick={() => void exportFile('pdf')} disabled={exporting} className={`${btn} bg-accent text-on hover:bg-accent-hover disabled:bg-surface-disabled`}>
           {t('docPreview.exportPdf')}
+        </button>
+        <button type="button" data-testid="doc-export-html" onClick={() => void exportFile('html')} disabled={exporting} className={`${btn} bg-surface-strong text-fg-2 hover:bg-surface-stronger disabled:bg-surface-disabled`}>
+          {t('docPreview.exportHtml')}
         </button>
         <button type="button" data-testid="doc-rebuild" onClick={() => void build()} disabled={building} className={`${btn} bg-surface-strong text-fg-2 hover:bg-surface-stronger disabled:bg-surface-disabled`}>
           {built ? t('docPreview.rebuild') : t('docPreview.build')}
@@ -183,7 +186,7 @@ export default function DocumentPreview({ root, document }: { root: string; docu
         {(building || exporting) && (
           <>
             <span className="text-sm text-meta" data-testid="doc-progress">
-              {step === 'pdf' ? t('docPreview.step.pdf') : t('docPreview.step.layout')}
+              {step === 'pdf' ? t('docPreview.step.pdf') : step === 'html' ? t('docPreview.step.html') : t('docPreview.step.layout')}
             </span>
             <button type="button" data-testid="doc-cancel" onClick={() => void window.pc.documents.cancel(exporting ? 'export' : 'preview')} className={`${btn} bg-surface-strong text-fg-2 hover:bg-surface-stronger`}>
               {t('docPreview.cancel')}

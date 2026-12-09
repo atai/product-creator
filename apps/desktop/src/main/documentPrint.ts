@@ -9,16 +9,33 @@ import { hasBlockers, type DocumentIssue } from '@pc/core/spec/document/check';
 import type { CatalogModel } from '@pc/core/validation/model';
 import type { LayoutFindings, PrintReady } from '../shared/print';
 import type { RenderControl } from './documentExport';
+import { groupPages, rangesOf, sizeLabels } from './pageGroups';
 
 /**
  * The print window and the PDF (PRODUCTCREATOR-19, spec.document.export R1, R5, C1): a hidden window that is sandboxed, has
  * no Node and has every network request blocked; it gets the job and nothing else. Chromium lays the pages out and prints
  * them (printToPDF with CSS page sizes). Page numbers of the contents come from the PDF of the previous pass (at most three
  * passes); when they do not settle they are left out, with the warning page_numbers_unstable. The window is closed in every
- * case. The app (documents.ts) uses `renderDocument` for the preview and the export; HTML and one file per page size are PRODUCTCREATOR-69.
+ * case. The app (documents.ts) uses `renderDocument` for the preview and the export. files: by_size (PRODUCTCREATOR-69): the pages of the
+ * last pass are printed again by ranges, one file per page size, each page keeping its number of the whole document; one HTML file is the
+ * page of the window after its layout (`format: 'html'`), without page numbers.
  */
-export interface RenderedDocument {
+/** One file of files: by_size */
+export interface PdfFile {
+  /** What the file name carries: A2, or A2-landscape when the size is on landscape and portrait pages */
+  size: string;
   pdf: Buffer;
+  /** Its pages, numbered as in the whole document */
+  pages: number[];
+}
+
+export interface RenderedDocument {
+  /** The whole document as one PDF: the preview shows it, files: one writes it */
+  pdf: Buffer;
+  /** files: by_size: one PDF per page size, in the order the sizes first appear (the whole document keeps its numbers in each) */
+  files?: PdfFile[];
+  /** format: html: the file */
+  html?: string;
   /** Check issues and layout issues: one list */
   issues: DocumentIssue[];
   /** Sheets per size */
@@ -91,7 +108,7 @@ async function waitUnlessStopped(control: RenderControl, ms: number, progress: b
 }
 
 /** Prints one pass; the window is gone when this returns */
-async function printPass(job: WindowJob, control: RenderControl, options: { timeoutMs?: number } = {}): Promise<{ pdf: Buffer; ready: PrintReady }> {
+async function printPass(job: WindowJob, control: RenderControl, options: { timeoutMs?: number; html?: boolean; split?: boolean } = {}): Promise<{ pdf: Buffer; ready: PrintReady; files?: PdfFile[]; html?: string }> {
   if (control.stopped) throw new Error('stopped');
   wire();
   const ses = session.fromPartition(`pc-print-${Date.now()}-${Math.random().toString(36).slice(2)}`);
@@ -131,9 +148,25 @@ async function printPass(job: WindowJob, control: RenderControl, options: { time
     if (fault === 'crash') contents.forcefullyCrashRenderer();
     const result = await ready;
     if (control.stopped) throw new Error('stopped');
+    if (options.html) {
+      control.progress('html');
+      const html = (await contents.executeJavaScript('window.pcHtml ? window.pcHtml() : ""')) as string;
+      if (!html) throw new Error('the page could not be made into an HTML file');
+      return { pdf: Buffer.alloc(0), ready: result, html };
+    }
     control.progress('pdf');
-    const pdf = await contents.printToPDF({ preferCSSPageSize: true, printBackground: true, generateTaggedPDF: true, generateDocumentOutline: true });
-    return { pdf, ready: result };
+    const print = (pageRanges?: string) => contents.printToPDF({ preferCSSPageSize: true, printBackground: true, generateTaggedPDF: true, generateDocumentOutline: true, ...(pageRanges ? { pageRanges } : {}) });
+    const pdf = await print();
+    if (job.diagrams.files !== 'by_size' || !options.split) return { pdf, ready: result };
+    // one file per page size: the pages that are of one size, by ranges; Chromium numbers them as the whole document
+    const groups = groupPages((await readPageNumbers(pdf)).sizes);
+    const labels = sizeLabels(groups);
+    const files: PdfFile[] = [];
+    for (const [i, g] of groups.entries()) {
+      if (control.stopped) throw new Error('stopped');
+      files.push({ size: labels[i], pdf: groups.length === 1 ? pdf : await print(rangesOf(g.pages)), pages: g.pages });
+    }
+    return { pdf, ready: result, files };
   } finally {
     clearInterval(poll);
     jobs.delete(id);
@@ -143,7 +176,7 @@ async function printPass(job: WindowJob, control: RenderControl, options: { time
 }
 
 /** Anchor → page number of a PDF: the named destinations of its links */
-export async function readPageNumbers(pdf: Buffer): Promise<{ pages: number; numbers: Record<string, number> }> {
+export async function readPageNumbers(pdf: Buffer): Promise<{ pages: number; numbers: Record<string, number>; sizes: { widthMm: number; heightMm: number }[] }> {
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
   const task = pdfjs.getDocument({ data: new Uint8Array(pdf), useSystemFonts: true });
   const doc = await task.promise;
@@ -155,7 +188,12 @@ export async function readPageNumbers(pdf: Buffer): Promise<{ pages: number; num
       const ref = dest?.[0];
       if (ref && typeof ref === 'object') numbers[name] = (await doc.getPageIndex(ref as never)) + 1;
     }
-    return { pages: doc.numPages, numbers };
+    const sizes: { widthMm: number; heightMm: number }[] = [];
+    for (let n = 1; n <= doc.numPages; n++) {
+      const [x0, y0, x1, y1] = (await doc.getPage(n)).view;
+      sizes.push({ widthMm: ((x1 - x0) / 72) * 25.4, heightMm: ((y1 - y0) / 72) * 25.4 });
+    }
+    return { pages: doc.numPages, numbers, sizes };
   } finally {
     await task.destroy();
   }
@@ -169,6 +207,10 @@ export interface RenderRequest {
   patch?: (job: PrintJob) => PrintJob;
   /** Smoke checks: pretend the numbering never settles */
   forceUnstable?: boolean;
+  /** pdf (default; one file per page size when the document says files: by_size) or html: one file that works offline, with no page numbers */
+  format?: 'pdf' | 'html';
+  /** The export wants one file per page size where the document says files: by_size (the preview shows the whole document and does not) */
+  split?: boolean;
 }
 
 /**
@@ -179,15 +221,16 @@ export async function renderDocument(request: RenderRequest, control: RenderCont
   let job = buildPrintJob(request.project, request.model, request.document);
   if (request.patch) job = request.patch(job);
   const images = imagesOf(request.project, job);
+  if (request.format === 'html') return renderHtml(job, images, control);
   let numbers: Record<string, number> | undefined;
   let watermark = job.watermark;
-  let last: { pdf: Buffer; ready: PrintReady } | undefined;
+  let last: { pdf: Buffer; ready: PrintReady; files?: PdfFile[] } | undefined;
   let passes = 0;
   let unstable = false;
   let pages = 0;
   for (let pass = 1; pass <= 4; pass++) {
     passes = pass;
-    last = await printPass({ ...job, watermark, images, ...(numbers && !unstable ? { pageNumbers: numbers } : {}) }, control);
+    last = await printPass({ ...job, watermark, images, ...(numbers && !unstable ? { pageNumbers: numbers } : {}) }, control, { split: request.split });
     const layoutBlocker = last.ready.issues.some((i) => i.severity === 'blocker');
     const read = await readPageNumbers(last.pdf);
     pages = read.pages;
@@ -200,7 +243,7 @@ export async function renderDocument(request: RenderRequest, control: RenderCont
       // the numbers never settle: a number that changes with every pass
       if (pass >= 3) {
         unstable = true;
-        last = await printPass({ ...job, watermark, images }, control);
+        last = await printPass({ ...job, watermark, images }, control, { split: request.split });
         pages = (await readPageNumbers(last.pdf)).pages;
         break;
       }
@@ -211,7 +254,7 @@ export async function renderDocument(request: RenderRequest, control: RenderCont
     numbers = read.numbers;
     if (pass === 4) {
       unstable = true;
-      last = await printPass({ ...job, watermark, images }, control);
+      last = await printPass({ ...job, watermark, images }, control, { split: request.split });
       pages = (await readPageNumbers(last.pdf)).pages;
     }
   }
@@ -220,5 +263,22 @@ export async function renderDocument(request: RenderRequest, control: RenderCont
   const layoutIssues: DocumentIssue[] = last.ready.issues.map((i) => ({ code: i.code, severity: i.severity, ...(i.target ? { target: i.target } : {}), message: i.message }));
   const issues = [...job.issues, ...layoutIssues];
   if (unstable) issues.push({ code: 'page_numbers_unstable', severity: 'warning', message: 'The page numbers did not settle in three passes: they are left out of the contents' });
-  return { pdf: last.pdf, issues, sheets: last.ready.sheets, parts: last.ready.parts, pageNumbers: final.numbers, passes, pages, watermark: watermark || hasBlockers(issues), accent: last.ready.accent, ...(last.ready.findings ? { findings: last.ready.findings } : {}) };
+  return { pdf: last.pdf, ...(last.files ? { files: last.files } : {}), issues, sheets: last.ready.sheets, parts: last.ready.parts, pageNumbers: final.numbers, passes, pages, watermark: watermark || hasBlockers(issues), accent: last.ready.accent, ...(last.ready.findings ? { findings: last.ready.findings } : {}) };
+}
+
+/**
+ * The HTML file: the page of the window after its layout. It has no page numbers (the contents lines and the references have none) and
+ * one file whatever files says; the window is laid out once, and once more with the watermark when the layout finds a blocker.
+ */
+async function renderHtml(source: PrintJob, images: Record<string, string>, control: RenderControl): Promise<RenderedDocument> {
+  const job: PrintJob = { ...source, diagrams: { ...source.diagrams, files: 'one' } };
+  let watermark = job.watermark;
+  let last = await printPass({ ...job, watermark, images }, control, { html: true });
+  if (last.ready.issues.some((i) => i.severity === 'blocker') && !watermark) {
+    watermark = true;
+    last = await printPass({ ...job, watermark, images }, control, { html: true });
+  }
+  const layoutIssues: DocumentIssue[] = last.ready.issues.map((i) => ({ code: i.code, severity: i.severity, ...(i.target ? { target: i.target } : {}), message: i.message }));
+  const issues = [...job.issues, ...layoutIssues];
+  return { pdf: last.pdf, html: last.html, issues, sheets: last.ready.sheets, parts: last.ready.parts, pageNumbers: {}, passes: watermark === source.watermark ? 1 : 2, pages: 0, watermark: watermark || hasBlockers(issues), accent: last.ready.accent, ...(last.ready.findings ? { findings: last.ready.findings } : {}) };
 }

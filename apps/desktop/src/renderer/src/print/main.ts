@@ -1,7 +1,8 @@
 import mermaid from 'mermaid';
 import type { PrintJob } from '@pc/core/spec/document/job';
 import { splitFurther, type DiagramPart, type DiagramSet } from '@pc/core/diagram/parts';
-import { buildLayout, finishLayout, keepTableHeaders, pageWidths, textAccent, type PlacedSheet } from './layout';
+import { buildLayout, finishLayout, keepTableHeaders, pageWidths, textAccent, unlinkOtherFiles, type PlacedSheet } from './layout';
+import { serializeHtml } from './htmlExport';
 import { fitsInline, placeDiagram, shareSheets, SHEETS, textOn, type DiagramToPlace, type Measured, type Outcome, type PlaceOptions, type SheetName } from './diagrams';
 import { mermaidOf } from './mermaidSource';
 import noto_sans_400_latin from '../../../../resources/fonts/noto-sans-latin-400-normal.woff2?inline';
@@ -17,7 +18,7 @@ import noto_serif_700_latin from '../../../../resources/fonts/noto-serif-latin-7
 import noto_serif_700_latin_ext from '../../../../resources/fonts/noto-serif-latin-ext-700-normal.woff2?inline';
 import noto_serif_700_cyrillic from '../../../../resources/fonts/noto-serif-cyrillic-700-normal.woff2?inline';
 import type { LayoutFindings, PrintReady } from '../../../shared/print';
-import './print.css';
+import printCss from './print.css?inline';
 
 /** Fonts shipped with the app: Latin and Cyrillic, SIL Open Font License (apps/desktop/resources/fonts) */
 const FONTS: [string, string, string, string][] = [
@@ -48,6 +49,8 @@ export type { PrintReady };
 declare global {
   interface Window {
     printBridge: PrintBridge;
+    /** The page as one HTML file (spec.document.export R9); the host asks for it once the page is ready */
+    pcHtml?: () => string;
   }
 }
 
@@ -72,6 +75,10 @@ const SIZE_FONT = (size: string) => `${size}`;
 
 async function run(): Promise<void> {
   const job = await window.printBridge.job();
+  // the print styles are in the page as text, not as a file: the HTML file carries them as they are
+  const base = document.createElement('style');
+  base.textContent = printCss;
+  document.head.append(base);
   const accent = textAccent(job.brand?.accent ?? '#1d4ed8');
   document.documentElement.style.setProperty('--accent', accent.color);
   document.documentElement.style.setProperty('--cols', String(job.page.columns));
@@ -281,9 +288,12 @@ async function run(): Promise<void> {
     if (target) a.setAttribute('href', `#${target}`);
     else a.replaceWith(...Array.from(a.childNodes)); // no description in this document: no link
   });
+  // files: by_size: a link to a page of another file is its number as text
+  if (job.diagrams.files === 'by_size') unlinkOtherFiles(layout.root, job, job.pageNumbers);
   await document.fonts.ready;
   await Promise.all(Array.from(document.images).map((i) => (i.complete ? Promise.resolve() : new Promise((r) => { i.onload = i.onerror = () => r(null); }))));
   keepTableHeaders(layout.root, job);
+  window.pcHtml = () => serializeHtml(document, { title: job.name, language: job.language });
   window.printBridge.ready({ issues, sheets: layout.sheetList, anchors: layout.anchors, parts: partsInfo, accent, findings });
 }
 

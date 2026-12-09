@@ -22,6 +22,7 @@ import { McpController } from './mcp';
 import { RelayController } from './relay';
 import { attachMacMultiDisplayResizeGuard } from './resizeGuard';
 import { noteDocumentsChanged, registerDocumentIpc } from './documents';
+import type { PrintJob } from '@pc/core/spec/document/job';
 import { errorReportingArguments, initErrorReporting } from './sentry';
 
 // Settings and data folder. Must run before anything reads userData and before the single-instance lock:
@@ -382,10 +383,12 @@ function createWindow() {
  */
 /**
  * PC_SMOKE_DOCUMENT=<request.json>: renders a document to PDF with the print window and writes the result (PDF, issues, parts) next to
- * the PDF. The request: { jobs: [{ name, document: id or settings, out: path of the PDF, patch?: replacements of the job, forceUnstable? }] }.
+ * the PDF. The request: { jobs: [{ name, document: id or settings, out: path of the PDF, patch?: replacements of the job, forceUnstable?,
+ * format?: html (the file is `out`, opened in a window that records its requests, and printed to `out`.pdf), split?: one PDF per page size
+ * (files: by_size) as `out` without its extension, `-<size>.pdf`, appendBlocks and appendImages: blocks and images added to the job }] }.
  */
 async function runSmokeDocument(requestFile: string) {
-  type Job = { name: string; document: string | Record<string, unknown>; out: string; patch?: Record<string, unknown>; forceUnstable?: boolean };
+  type Job = { name: string; document: string | Record<string, unknown>; out: string; patch?: Record<string, unknown>; forceUnstable?: boolean; format?: 'pdf' | 'html'; split?: boolean; appendBlocks?: unknown[]; appendImages?: string[] };
   const results: Record<string, unknown> = {};
   // the run always ends by itself: after a time limit, and after an error, which is reported in the result
   const limit = setTimeout(() => {
@@ -404,10 +407,24 @@ async function runSmokeDocument(requestFile: string) {
       const settings = typeof j.document === 'string' ? documentOf(project, j.document) : (j.document as never);
       if (!settings) throw new Error(`no document ${String(j.document)}`);
       const started = Date.now();
-      const rendered = await renderDocument({ project, model, document: settings, forceUnstable: j.forceUnstable, patch: j.patch ? (job) => ({ ...job, ...(j.patch as object) }) : undefined }, { progress: () => undefined, stopped: false });
-      fs.writeFileSync(j.out, rendered.pdf);
-      const { pdf: _pdf, ...rest } = rendered;
-      results[j.name] = { ...rest, ms: Date.now() - started };
+      const patch = j.patch || j.appendBlocks || j.appendImages ? (job: PrintJob): PrintJob => ({ ...job, ...(j.patch as object), ...(j.appendBlocks ? { document: { ...job.document, blocks: [...job.document.blocks, ...(j.appendBlocks as PrintJob['document']['blocks'])] } } : {}), ...(j.appendImages ? { images: [...job.images, ...j.appendImages] } : {}) }) : undefined;
+      const rendered = await renderDocument({ project, model, document: settings, forceUnstable: j.forceUnstable, patch, format: j.format, split: j.split }, { progress: () => undefined, stopped: false });
+      const { pdf, files, html, ...rest } = rendered;
+      const extra: Record<string, unknown> = {};
+      if (html !== undefined) {
+        fs.writeFileSync(j.out, html);
+        const { pdf: printed, ...opened } = await (await import('./smokeHtml')).openExportedHtml(j.out);
+        fs.writeFileSync(`${j.out}.pdf`, printed);
+        extra.opened = opened;
+      } else fs.writeFileSync(j.out, pdf);
+      if (files) {
+        extra.files = files.map((f) => {
+          const file = `${j.out.replace(/\.pdf$/, '')}-${f.size}.pdf`;
+          fs.writeFileSync(file, f.pdf);
+          return { size: f.size, pages: f.pages, file };
+        });
+      }
+      results[j.name] = { ...rest, ...extra, ms: Date.now() - started };
     }
     console.log('PC_SMOKE_RESULT ' + JSON.stringify(results, null, 2));
     clearTimeout(limit);

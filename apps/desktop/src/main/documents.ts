@@ -1,3 +1,4 @@
+import * as fs from 'fs';
 import * as path from 'path';
 import { app, BrowserWindow, dialog, ipcMain } from 'electron';
 import { readProject, type ProjectModel } from '@pc/core/project/model';
@@ -7,15 +8,15 @@ import { hasBlockers } from '@pc/core/spec/document/check';
 import { getStorage } from '@pc/core/storage';
 import type { CatalogModel } from '@pc/core/validation/model';
 import { IPC } from '../shared/ipc';
-import type { DocumentExportResult, DocumentFacts, DocumentPreviewResult, DocumentProgress } from '../shared/documents';
-import { DocumentExporter, exportFileName } from './documentExport';
+import type { DocumentExportResult, DocumentFacts, DocumentFormat, DocumentPreviewResult, DocumentProgress } from '../shared/documents';
+import { DocumentExporter, ExportWriteError, exportFileName, writeFilesAtomically, type OutFile } from './documentExport';
+import { sizedPath } from './pageGroups';
 import { renderDocument, type RenderedDocument } from './documentPrint';
 
 /**
  * Documents in the app (PRODUCTCREATOR-19, spec.document.preview and spec.document.export): the preview of a document and its export
- * to one PDF. Both work on a snapshot of the catalog and the settings taken when they start; later edits are not mixed in. One preview
- * and one export run at a time, each can be cancelled and stops after two minutes without progress. HTML and one file per page size
- * are PRODUCTCREATOR-69.
+ * to PDF (one file, or one file per page size where the document says files: by_size) or to one HTML file. Both work on a snapshot of the catalog and the settings taken when they start; later edits are not mixed in. One preview
+ * and one export run at a time, each can be cancelled and stops after two minutes without progress.
  */
 interface Snapshot {
   project: ProjectModel;
@@ -29,7 +30,31 @@ interface Slot {
 
 /** The run of the smoke checks may shorten the time without progress (PC_SMOKE_EXPORT_TIMEOUT_MS) and name the file (PC_SMOKE_EXPORT_PATH) */
 const smoke = () => Boolean(process.env.PC_SMOKE_TEST);
+/**
+ * PC_SMOKE_EXPORT_FAULT=write-second: the second file of an export cannot be written (no space left), the smoke check of the all-or-nothing
+ * replacement of the files of files: by_size (spec.document.export A6)
+ */
+const failingSecondWrite = () => {
+  let writes = 0;
+  return (file: string, data: Buffer | string) => {
+    if (++writes === 2) throw Object.assign(new Error('no space left on the device'), { code: 'ENOSPC' });
+    fs.writeFileSync(file, data);
+  };
+};
 const smokeTimeout = () => (smoke() && process.env.PC_SMOKE_EXPORT_TIMEOUT_MS ? Number(process.env.PC_SMOKE_EXPORT_TIMEOUT_MS) : undefined);
+
+/**
+ * The files of an export. A PDF is one file; where the document says files: by_size and has pages of more than one size it is one file per
+ * size, the size in the name (`Doc-en.pdf` gives `Doc-en-A4.pdf` and `Doc-en-A2.pdf`). The HTML is one file.
+ */
+function filesOf(target: string, format: DocumentFormat, rendered: RenderedDocument): OutFile[] {
+  if (format === 'html') {
+    if (rendered.html === undefined) throw new ExportWriteError(target, 'the HTML file was not made');
+    return [{ path: target, data: rendered.html }];
+  }
+  if (rendered.files && rendered.files.length > 1) return rendered.files.map((f) => ({ path: sizedPath(target, f.size), data: f.pdf }));
+  return [{ path: target, data: rendered.pdf }];
+}
 
 const factsOf = (r: RenderedDocument): DocumentFacts => ({
   issues: r.issues,
@@ -73,14 +98,15 @@ export function registerDocumentIpc(host: { requireRoot(root: string): string; w
     onProgress: progress('preview'),
   });
 
-    const exporter = new DocumentExporter<Snapshot & { target: string; slot: Slot }>({
+    const exporter = new DocumentExporter<Snapshot & { target: string; format: DocumentFormat; slot: Slot }>({
     render: async (snap, control) => {
-      const rendered = await renderDocument(snap, control);
+      const rendered = await renderDocument({ ...snap, format: snap.format, split: true }, control);
       snap.slot.rendered = rendered;
-      return [{ path: snap.target, data: rendered.pdf }];
+      return filesOf(snap.target, snap.format, rendered);
     },
     timeoutMs: smokeTimeout(),
     onProgress: progress('export'),
+    write: smoke() && process.env.PC_SMOKE_EXPORT_FAULT === 'write-second' ? (files) => writeFilesAtomically(files, failingSecondWrite()) : undefined,
   });
   // between the click and the start of the run the person chooses the file: a second click is refused
   let choosing = false;
@@ -103,7 +129,8 @@ export function registerDocumentIpc(host: { requireRoot(root: string): string; w
     return entry ? { ok: true, pdf: entry.pdf, ...entry.facts, stale: entry.changes !== changes } : null;
   });
 
-  ipcMain.handle(IPC.documentsExport, async (_e, root: string, id: string): Promise<DocumentExportResult> => {
+  ipcMain.handle(IPC.documentsExport, async (_e, root: string, id: string, requested?: DocumentFormat): Promise<DocumentExportResult> => {
+    const format: DocumentFormat = requested === 'html' ? 'html' : 'pdf';
     if (exporter.busy || choosing) return { ok: false, reason: 'busy', message: 'Another export is running: wait for it or cancel it' };
     choosing = true;
     let target: string | undefined;
@@ -113,10 +140,10 @@ export function registerDocumentIpc(host: { requireRoot(root: string): string; w
       if (!snap) return { ok: false, reason: 'no_document', message: `There is no document "${id}"` };
       // the name says "draft" when the check finds a blocker; the layout may find one more, the pages then have the watermark all the same
       const job = buildPrintJob(snap.project, snap.model, snap.document);
-      const name = exportFileName({ name: job.name, number: job.number, version: job.version, language: job.language, draft: hasBlockers(job.issues), ext: 'pdf' });
+      const name = exportFileName({ name: job.name, number: job.number, version: job.version, language: job.language, draft: hasBlockers(job.issues), ext: format });
       if (smoke() && process.env.PC_SMOKE_EXPORT_PATH) target = process.env.PC_SMOKE_EXPORT_PATH;
       else {
-        const options: Electron.SaveDialogOptions = { defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: 'PDF', extensions: ['pdf'] }] };
+        const options: Electron.SaveDialogOptions = { defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: format === 'html' ? 'HTML' : 'PDF', extensions: [format] }] };
         const win = host.window();
         const chosen = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options);
         if (chosen.canceled || !chosen.filePath) return { ok: false, reason: 'no_file', message: 'No file was chosen' };
@@ -127,10 +154,10 @@ export function registerDocumentIpc(host: { requireRoot(root: string): string; w
     }
     const slot: Slot = {};
     // the run starts at once: `busy` is true from here to its end
-    const running = exporter.run({ ...snap, target, slot });
+    const running = exporter.run({ ...snap, target, format, slot });
     const outcome = await running;
     if (!outcome.ok || !slot.rendered) return { ok: false, reason: outcome.ok ? 'render_failed' : outcome.reason, message: outcome.ok ? 'Nothing was rendered' : outcome.message };
-    return { ok: true, file: target, ...factsOf(slot.rendered) };
+    return { ok: true, file: outcome.files[0] ?? target, files: outcome.files, ...factsOf(slot.rendered) };
   });
 
   ipcMain.handle(IPC.documentsCancel, (_e, kind: DocumentProgress['kind']) => (kind === 'preview' ? previewer : exporter).cancel());

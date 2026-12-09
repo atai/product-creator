@@ -17,8 +17,13 @@
  * - media: tall, wide and missing screens and a text in a third script
  * - pages: contents numbers equal the pages of their links; headers and footers on every page but the cover; unstable numbering; contrast
  *
- * - pdf: the PDFs of the three profiles: page sizes, selectable text, links, outline and tags; files: by_size is one PDF with the warning
- *   (spec.document.export A1)
+ * - pdf: the PDFs of the three profiles: page sizes, selectable text, links, outline and tags; files: one is one PDF and no document gets a
+ *   warning about files: by_size (spec.document.export A1)
+ * - by-size: files: by_size gives one PDF per page size with the size in its name, the numbers of the whole document in every file, a link to a
+ *   page of another file as the number in text; a second file that cannot be written leaves the earlier files of every size byte-identical and
+ *   no temporary file (spec.document.export A6)
+ * - html: the HTML file of a document with images and diagrams opens with no request but its own file and data URLs and has no script, its
+ *   contents has links and no page numbers, and printed it has the page sizes of the PDF export (spec.document.export A7)
  * - failures: in the app, a cancel, a second export, a crash of the print window, a timeout (shortened), a read-only target and an edit
  *   during an export leave the earlier file byte-identical, no temporary file and no window (spec.document.export A3)
  * - print-settings: overviews on A1 and details on A3 in the settings change the previewed sheets and their list, are saved with the
@@ -28,7 +33,7 @@
  *
  * These render real PDFs with the print window of the built app and read them with pdfjs. The app is driven through its window; the file
  * a person would choose in the dialog is given by PC_SMOKE_EXPORT_PATH, and a fault of the print by PC_SMOKE_EXPORT_FAULT (slow, hang,
- * crash), which the app reads only under PC_SMOKE_TEST. One HTML file and one PDF per page size are PRODUCTCREATOR-69.
+ * crash, write-second), which the app reads only under PC_SMOKE_TEST.
  *
  * Like smoke-screens.mjs the app runs with PC_SMOKE_TEST on a copy of this repository (`git clone --local`) and a
  * temporary app data folder; nothing of the repository or of the real app data is touched. It needs a build
@@ -46,15 +51,9 @@ const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoDir = resolve(desktopDir, '../..');
 const appDir = resolve(process.env.PC_SMOKE_APP_DIR || desktopDir);
 const check = process.argv[2];
-const IMPLEMENTED = ['scope', 'settings', 'watermark', 'flow', 'real', 'diagrams', 'sheets', 'media', 'pages', 'pdf', 'failures', 'print-settings', 'preview'];
-// one HTML file and one PDF per page size are PRODUCTCREATOR-69
-const NOT_IMPLEMENTED = ['html', 'by-size'];
-if (NOT_IMPLEMENTED.includes(check)) {
-  console.error(`FAIL smoke-document ${check}: not implemented: this build has no print layout and no export window`);
-  process.exit(1);
-}
+const IMPLEMENTED = ['scope', 'settings', 'watermark', 'flow', 'real', 'diagrams', 'sheets', 'media', 'pages', 'pdf', 'by-size', 'html', 'failures', 'print-settings', 'preview'];
 if (!IMPLEMENTED.includes(check)) {
-  console.error(`usage: smoke-document.mjs ${[...IMPLEMENTED, ...NOT_IMPLEMENTED].join('|')}`);
+  console.error(`usage: smoke-document.mjs ${IMPLEMENTED.join('|')}`);
   process.exit(2);
 }
 if (!fs.existsSync(join(appDir, 'out/main/index.js'))) {
@@ -81,7 +80,7 @@ import { createHash } from 'node:crypto';
 /** Renders documents with the print window of the built app (PC_SMOKE_DOCUMENT): the PDFs and the layout result of each job */
 function renderJobs(jobs, label = 'render', projectDir = project) {
   const dir = fs.mkdtempSync(join(work, `${label}-`));
-  const request = { jobs: jobs.map((j, i) => ({ ...j, out: join(dir, `${i}-${j.name}.pdf`) })) };
+  const request = { jobs: jobs.map((j, i) => ({ ...j, out: join(dir, `${i}-${j.name}.${j.format === 'html' ? 'html' : 'pdf'}`) })) };
   fs.writeFileSync(join(dir, 'request.json'), JSON.stringify(request));
   const electron = require(join(appDir, 'node_modules/electron'));
   const result = spawnSync(electron, [appDir, '--project', projectDir], { env: { ...process.env, PC_SMOKE_TEST: '1', PC_USER_DATA_DIR: projectDir === project ? userData : `${userData}-${projectDir.split('/').pop()}`, PC_SMOKE_DOCUMENT: join(dir, 'request.json') }, encoding: 'utf-8', timeout: 600_000, killSignal: 'SIGKILL', maxBuffer: 256 * 1024 * 1024 });
@@ -100,7 +99,7 @@ function renderJobs(jobs, label = 'render', projectDir = project) {
   }
   const results = JSON.parse(text.slice(0, end));
   if (typeof results.error === 'string') throw new Error(`${label}: the render failed: ${results.error.slice(0, 1500)}`);
-  return Object.fromEntries(request.jobs.map((j) => [j.name, { ...results[j.name], pdf: j.out }]));
+  return Object.fromEntries(request.jobs.map((j) => [j.name, { ...results[j.name], pdf: j.out, file: j.out }]));
 }
 
 const writeDocuments = (yamlText) => fs.writeFileSync(join(project, 'product-creator.documents.yml'), yamlText);
@@ -838,16 +837,126 @@ try {
       expect(`${id}: it is tagged for screen readers: paragraphs, links and headings`, [roles.has('P'), roles.has('Link'), [...roles].some((r) => /^H[1-6]?$/.test(r))], [true, true, true]);
       expect(`${id}: its pages of text carry the tags`, textPages.filter((p) => p.roles.length === 0).length <= Math.floor(textPages.length * 0.1), true);
     }
-    // files: by_size is one PDF with every sheet and a warning (PRODUCTCREATOR-69 will make one file per page size)
+    // files: one is one PDF; no document gets a warning about files: by_size (the preview shows the whole document, so by_size has every page here)
     const mini = miniProject();
     fs.writeFileSync(join(mini.dir, 'product-creator.documents.yml'), docYaml('  - { id: one, name: One file, profile: review, language: en }\n  - { id: by, name: By size, profile: review, language: en, diagrams: { files: by_size } }'));
     const bs = renderJobs([{ name: 'one', document: 'one' }, { name: 'by', document: 'by' }], 'pdf-by-size', mini.dir);
     const pages = async (r) => (await inspectPdf(r.pdf)).pages.map((p) => sizeName(p.widthMm, p.heightMm));
     const warning = (r) => r.issues.filter((i) => i.code === 'files_by_size');
     expect('files: one: no warning about by_size', warning(bs.one), []);
-    expect('files: by_size: one warning', warning(bs.by).map((i) => i.severity), ['warning']);
-    expect('files: by_size is one PDF with every page of the document (as files: one)', await pages(bs.by), await pages(bs.one));
-    expect('files: by_size adds no blocker', bs.by.issues.filter((i) => i.severity === 'blocker'), bs.one.issues.filter((i) => i.severity === 'blocker'));
+    expect('files: by_size: no warning about by_size', warning(bs.by), []);
+    expect('the three profiles of this repository: no warning about by_size', ids.flatMap((id) => warning(out[id])), []);
+    expect('files: one is one PDF', [bs.one.files, (await pages(bs.one)).length > 0], [undefined, true]);
+    expect('files: by_size adds no issue (as files: one)', bs.by.issues.map((i) => i.code).sort(), bs.one.issues.map((i) => i.code).sort());
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // One PDF per page size and one HTML file (PRODUCTCREATOR-69). The overview of this repository with its overviews on A3 sheets and its
+  // streams on A2 sheets: the text is A4, so there are three page sizes.
+  const SIZE_DOC = '  - { id: bs, name: By size, profile: overview, language: en, diagrams: { overview: goals, details: [stream], place: appendix, overviewSheet: A3, detailSheet: A2, orientation: landscape, files: by_size } }';
+  /** `Page 4 of 12` in the footer of a page: the number of the page in the whole document and the pages of the whole document */
+  const footer = (page) => {
+    const m = /Page (\d+) of (\d+)/.exec(page.text);
+    return m ? { n: Number(m[1]), m: Number(m[2]) } : null;
+  };
+
+  if (check === 'by-size') {
+    writeDocuments(docYaml(SIZE_DOC));
+    const exportInto = (folder, env = {}) =>
+      run(
+        {
+          PC_SMOKE_ROUTE: '/',
+          PC_SMOKE_EXPORT_PATH: join(folder, 'Doc.pdf'),
+          PC_SMOKE_EVAL: flowScript(`const { root } = await info(); const r = await window.pc.documents.export(root, 'bs'); return { ok: r.ok, reason: r.reason ?? null, message: r.message ?? '', files: r.files ?? [], pages: r.pages ?? 0, issues: (r.issues ?? []).map((i) => i.code) };`),
+          ...env,
+        },
+        project,
+        900_000
+      );
+    const hashes = (folder) => Object.fromEntries(fs.readdirSync(folder).sort().map((n) => [n, fs.statSync(join(folder, n)).isDirectory() ? 'folder' : createHash('sha256').update(fs.readFileSync(join(folder, n))).digest('hex')]));
+    const earlier = Buffer.from('EARLIER FILE: a failed export leaves it as it is\n');
+
+    // the export replaces the earlier files of every size
+    const folder = exportDir('by-size');
+    for (const n of ['A4', 'A3', 'A2']) fs.writeFileSync(join(folder, `Doc-${n}.pdf`), earlier);
+    const done = exportInto(folder);
+    const names = done.eval.files.map((f) => f.split('/').pop());
+    expect('the export is done and gives one file per size, the size in its name', [done.eval.ok, [...names].sort()], [true, ['Doc-A2.pdf', 'Doc-A3.pdf', 'Doc-A4.pdf']]);
+    expect('the files replaced the earlier ones and nothing else is in the folder', [fs.readdirSync(folder).sort(), names.every((n) => fs.readFileSync(join(folder, n)).subarray(0, 5).toString() === '%PDF-')], [['Doc-A2.pdf', 'Doc-A3.pdf', 'Doc-A4.pdf'], true]);
+    expect('no issue says that by_size is not available', done.eval.issues.includes('files_by_size'), false);
+    const pdfs = {};
+    for (const f of done.eval.files) pdfs[f.split('/').pop()] = await inspectPdf(f);
+    for (const [name, pdf] of Object.entries(pdfs)) {
+      const sizes = [...new Set(pdf.pages.map((p) => sizeName(p.widthMm, p.heightMm)))];
+      expect(`${name}: every page has the size that is in its name`, sizes.map((x) => `Doc-${x.split(' ')[0]}.pdf`), [name]);
+    }
+    expect('the sizes are the text (A4) and the sheets of the document (A3, A2)', Object.values(pdfs).map((p) => sizeName(p.pages[0].widthMm, p.pages[0].heightMm)).sort(), ['A2 landscape', 'A3 landscape', 'A4 landscape']);
+    // the page numbers continue across the files
+    const marks = Object.entries(pdfs).flatMap(([name, pdf]) => pdf.pages.map((p) => ({ name, page: p.number, ...footer(p) })));
+    const total = Object.values(pdfs).reduce((n, p) => n + p.pageCount, 0);
+    const numbers = marks.filter((m) => m.n).map((m) => m.n).sort((a, b) => a - b);
+    expect('every file says that the document has the pages of all the files', [...new Set(marks.filter((m) => m.m).map((m) => m.m))], [total]);
+    expect('the numbers of the pages of all the files are 2 to the last, once each (the cover is page 1 and has none)', numbers, Array.from({ length: total - 1 }, (_, i) => i + 2));
+    expect('the numbers go up in every file', Object.entries(pdfs).filter(([, pdf]) => pdf.pages.map((p) => footer(p)?.n).filter(Boolean).some((n, i, all) => i && n <= all[i - 1])).map(([n]) => n), []);
+    expect('the files have the pages of the preview of the whole document', [total, done.eval.pages], [total, total]);
+    // links: none leads out of its file; a link to a page of another file is its number as text
+    const text = pdfs['Doc-A4.pdf'];
+    const dangling = Object.entries(pdfs).flatMap(([name, pdf]) => pdf.pages.flatMap((p) => p.links.filter((l) => l.target?.name && !(l.target.page >= 1 && l.target.page <= pdf.pageCount)).map((l) => `${name}:${p.number}:${l.target.name}`)));
+    expect('no link of any file leads to a page that is not in the file', dangling, []);
+    expect('the text has links to its own pages and none to the diagrams on the sheets', [text.pages.flatMap((p) => p.links).filter((l) => l.target?.name).length > 3, text.pages.flatMap((p) => p.links).filter((l) => l.target?.name?.startsWith('diagram-')).length], [true, 0]);
+    const truth = {};
+    for (const [name, pdf] of Object.entries(pdfs)) if (name !== 'Doc-A4.pdf') for (const p of pdf.pages) for (const m of p.text.matchAll(/Diagram (\d+):/g)) truth[m[1]] = footer(p)?.n;
+    const listed = [...text.pages.map((p) => p.text).join(' ').matchAll(/Diagram (\d+): (?:(?!Diagram \d+:).)*? p\. (\d+)/g)].map((m) => [m[1], Number(m[2])]);
+    expect('the text names the page of every diagram that is in another file, and it is the page of the whole document', [listed.length >= 2, listed.filter(([n, page]) => truth[n] !== page).map(([n, page]) => `${n}: ${page} is not ${truth[n]}`)], [true, []]);
+
+    // a second file that cannot be written: the earlier files of every size are as they were, no temporary file
+    const failed = exportDir('by-size-fault');
+    for (const n of names) fs.writeFileSync(join(failed, n), earlier);
+    const before = hashes(failed);
+    const faulty = exportInto(failed, { PC_SMOKE_EXPORT_FAULT: 'write-second' });
+    expect('the second file could not be written, and the export says so', [faulty.eval.ok, faulty.eval.reason, /no space left/.test(faulty.eval.message)], [false, 'write_failed', true]);
+    expect('the earlier files of every size are byte-identical and no temporary file is left', hashes(failed), before);
+    // the last file cannot be put in place (a folder is in its way) after the others were: they come back
+    const blocked = exportDir('by-size-blocked');
+    const last = names[names.length - 1];
+    for (const n of names.slice(0, -1)) fs.writeFileSync(join(blocked, n), earlier);
+    fs.mkdirSync(join(blocked, last));
+    fs.writeFileSync(join(blocked, last, 'keep.txt'), 'x');
+    const kept = hashes(blocked);
+    const refused = exportInto(blocked);
+    expect('a file that cannot be put in place is reported', [refused.eval.ok, refused.eval.reason, new RegExp(last).test(refused.eval.message)], [false, 'write_failed', true]);
+    expect('the files that were put in place before it are restored, byte-identical, and no temporary file is left', [hashes(blocked), fs.readdirSync(join(blocked, last))], [kept, ['keep.txt']]);
+  }
+
+  if (check === 'html') {
+    fs.mkdirSync(join(project, 'docs/spec/screens/media'), { recursive: true });
+    fs.writeFileSync(join(project, 'docs/spec/screens/media/tall.png'), png(300, 1800));
+    fs.writeFileSync(join(project, 'docs/spec/screens/media/wide.png'), png(1800, 300));
+    writeDocuments(docYaml(SIZE_DOC));
+    const shot = (file) => block('screen', { screen: { id: file, title: file, file: `screens/media/${file}.png`, exists: true }, caption: file, missingText: 'none' }, { placement: 'auto' });
+    const more = { appendBlocks: [block('heading', { level: 2, text: 'Screens' }, { anchor: 'html-screens' }), shot('tall'), shot('wide')], appendImages: ['screens/media/tall.png', 'screens/media/wide.png'] };
+    const out = renderJobs([{ name: 'html', document: 'bs', format: 'html', ...more }, { name: 'pdf', document: 'bs', ...more }], 'html');
+    const html = fs.readFileSync(out.html.file, 'utf8');
+    const opened = out.html.opened;
+    console.log(`html: ${(html.length / 1024).toFixed(0)} KiB, ${opened.svgs} drawings, ${opened.images.total} images`);
+    expect('the file is HTML with its own page policy', [html.startsWith('<!DOCTYPE html>'), /Content-Security-Policy/.test(html)], [true, true]);
+    expect('it has no script, no handler, no link to another file or address, no import', [/<script/i.test(html), /<[a-z][^>]*\son[a-z]+\s*=/i.test(html), /<link\b/i.test(html), /(?:src|href)\s*=\s*["']\s*(?!#|data:)/i.test(html), /url\(\s*["']?(?!data:|#)/i.test(html), /@import/i.test(html)], [false, false, false, false, false, false]);
+    expect('fonts, images and drawn diagrams are in it', [(html.match(/@font-face/g) ?? []).length >= 12, (html.match(/<img [^>]*src="data:image\/png/g) ?? []).length >= 2, (html.match(/<svg\b/g) ?? []).length > 0], [true, true, true]);
+    expect('opened offline it asks for nothing but its file and data URLs', [opened.blocked, opened.requests.filter((r) => !/^(file|data):/.test(r))], [[], []]);
+    expect('it has no script in its page, every image and drawing is shown, and every link to a section has its target', [opened.scripts, opened.images.loaded === opened.images.total && opened.images.total >= 2, opened.svgs > 0, opened.anchors.found === opened.anchors.links], [0, true, true, true]);
+    const contents = /<nav class="contents"[^>]*>[\s\S]*?<\/nav>/.exec(html)?.[0] ?? '';
+    const numbers = [...contents.matchAll(/<span class="pn">([^<]*)<\/span>/g)].map((m) => m[1]);
+    expect('its contents has links to the sections and no page numbers', [(contents.match(/<a href="#[^"]+"/g) ?? []).length >= 3, numbers.length >= 3, numbers.filter(Boolean)], [true, true, []]);
+    expect('it has no page numbers in the references to diagrams either', /\(p\. \d+\)/.test(html), false);
+    const printed = await inspectPdf(`${out.html.file}.pdf`);
+    const whole = await inspectPdf(out.pdf.pdf);
+    const sizes = (pdf) => pdf.pages.map((p) => sizeName(p.widthMm, p.heightMm));
+    console.log(`html printed: ${printed.pageCount} pages, PDF export: ${whole.pageCount} pages`);
+    expect('printed to PDF it has the page sizes of the PDF export', sizes(printed), sizes(whole));
+    // the file of the app: the button writes the same kind of file where it was chosen
+    const file = join(exportDir('html'), 'Doc.html');
+    const app = run({ PC_SMOKE_ROUTE: '/', PC_SMOKE_EXPORT_PATH: file, PC_SMOKE_EVAL: flowScript("const { root } = await info(); const r = await window.pc.documents.export(root, 'bs', 'html'); return { ok: r.ok, files: r.files ?? [], reason: r.reason ?? null };") }, project, 600_000);
+    expect('the app writes the HTML file where it was chosen, and only that file', [app.eval.ok, app.eval.files, fs.readdirSync(dirname(file)), fs.readFileSync(file, 'utf8').startsWith('<!DOCTYPE html>')], [true, [file], ['Doc.html'], true]);
   }
 
   /** A small project of its own with the documents file of the failure and preview checks: one document of each profile, in en */

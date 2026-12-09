@@ -69,7 +69,7 @@ const bridge: PcBridge = {
   documents: {
     preview: (root, id) => ipcRenderer.invoke(IPC.documentsPreview, root, id),
     last: (root, id) => ipcRenderer.invoke(IPC.documentsLast, root, id),
-    export: (root, id) => ipcRenderer.invoke(IPC.documentsExport, root, id),
+    export: (root, id, format) => ipcRenderer.invoke(IPC.documentsExport, root, id, format),
     cancel: (kind) => ipcRenderer.invoke(IPC.documentsCancel, kind),
   },
   onDocumentProgress: (callback) => {

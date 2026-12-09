@@ -61,6 +61,20 @@ describe('atomic write (spec.document.export R4, R6)', () => {
     expect(fs.existsSync(fresh)).toBe(false);
     expect(names()).toEqual(['a.pdf', 'b.pdf', 'c.pdf']);
   });
+  it('a second file that cannot be written leaves the earlier files of both sizes as they were and no temporary file', () => {
+    const a = path.join(dir, 'Doc-A4.pdf');
+    const b = path.join(dir, 'Doc-A2.pdf');
+    fs.writeFileSync(a, 'old a');
+    fs.writeFileSync(b, 'old b');
+    let writes = 0;
+    const failing = (file: string, data: Buffer | string) => {
+      if (++writes === 2) throw Object.assign(new Error('full'), { code: 'ENOSPC' });
+      fs.writeFileSync(file, data);
+    };
+    expect(() => writeFilesAtomically([{ path: a, data: 'new a' }, { path: b, data: 'new b' }], failing)).toThrow(/Doc-A2\.pdf: no space left/);
+    expect([fs.readFileSync(a, 'utf8'), fs.readFileSync(b, 'utf8')]).toEqual(['old a', 'old b']);
+    expect(names()).toEqual(['Doc-A2.pdf', 'Doc-A4.pdf']);
+  });
   it('a read-only folder is reported with its reason and nothing is left', () => {
     const target = path.join(dir, 'doc.pdf');
     fs.writeFileSync(target, 'old');

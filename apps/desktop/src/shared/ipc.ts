@@ -1,5 +1,5 @@
 import type { ErrorReportingMode } from './sentry';
-import type { DocumentExportResult, DocumentPreviewResult, DocumentProgress } from './documents';
+import type { DocumentExportResult, DocumentFormat, DocumentPreviewResult, DocumentProgress } from './documents';
 /** IPC contract between main, preload and renderer */
 import type { ComponentInput, ComponentModel, OpenApiGenerate, ProjectModel, ProjectPatch } from '@pc/core/project/model';
 import type { ComponentGenerateInfo, GenerateEvent, GenerateStatus } from '@pc/core/interfaces/generator';
@@ -165,7 +165,8 @@ export interface PcBridge {
     preview(root: string, id: string): Promise<DocumentPreviewResult>;
     /** The last preview that was built (kept in the main process, so it survives a reload of the window), or null */
     last(root: string, id: string): Promise<DocumentPreviewResult | null>;
-    export(root: string, id: string): Promise<DocumentExportResult>;
+    /** `format`: pdf (default; one file per page size when the document says files: by_size) or html */
+    export(root: string, id: string, format?: DocumentFormat): Promise<DocumentExportResult>;
     /** Cancels the running preview or export */
     cancel(kind: DocumentProgress['kind']): Promise<void>;
   };

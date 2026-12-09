@@ -4,9 +4,9 @@ Documents: profiles, parties and brands
 .. note::
 
    The menu has one entry, **Presentation → Documents** (in Russian «Документы»). Its page has tabs: **Spec** (the Markdown spec, the default
-   tab), a tab for each document of the project and **Settings**. A document tab shows its pages as they will be printed and has the button
-   **Export PDF**. The app exports **one PDF** per document. One HTML file and one PDF per page size are not there yet
-   (PRODUCTCREATOR-69): a document with ``files: by_size`` is exported as one PDF, and its issues have the warning ``files_by_size``.
+   tab), a tab for each document of the project and **Settings**. A document tab shows its pages as they will be printed and has the buttons
+   **Export PDF** and **Export HTML**. The app exports a document as **one PDF**, as **one PDF per page size** (``files: by_size``) or as
+   **one HTML file**.
 
 A document is made from the same model as the spec: a **profile** (what it says), the **parties** and a
 **brand** (how it looks), optionally a **scope** (a part of the product) and own texts.
@@ -95,6 +95,13 @@ print window as the export and shows:
 * its **sheets** of diagrams per size, and the diagrams that were split or are too small;
 * the button **Export PDF**: you choose the file (its suggested name is made of the document, number, version and language, with ``draft`` when the document is not ready),
   the app shows the progress, and the PDF is written to a temporary file next to it and then renamed, so a failed or cancelled export leaves the earlier file as it was.
+  A document with ``files: by_size`` and pages of more than one size (the text and the sheets of diagrams) gives one PDF per page size: you choose one name,
+  say ``Contract-en.pdf``, and the app writes ``Contract-en-A4.pdf``, ``Contract-en-A2.pdf`` and so on (``-draft`` stays last). Every file keeps the page numbers of the
+  whole document (the footer says ``Page 18 of 23`` in each), and a link to a page that is in another file is not a link there: it shows the number of that page as text
+  (the contents, the list of diagrams and the references under a heading already do). The files replace the earlier ones only when all of them are ready: if one cannot be
+  written, the earlier files are as they were and no temporary file is left.
+* the button **Export HTML**: one file that works offline. Styles, fonts, images and drawn diagrams are in it, it has no scripts and loads nothing from outside, and
+  its contents has links to the sections and no page numbers. Printed from a browser it has the page sizes of the PDF.
   One export runs at a time; **Cancel** stops it, and an export without progress for two minutes stops with a message. The export works on the catalog and the settings
   as they were when it started: later edits are not in the file.
 

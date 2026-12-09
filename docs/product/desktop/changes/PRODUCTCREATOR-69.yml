@@ -1,6 +1,6 @@
 change: PRODUCTCREATOR-69
 name: Export documents as one HTML file and as one PDF per page size
-lifecycle: draft
+lifecycle: implemented
 entries:
   - kind: feature
     id: spec.document.export
@@ -222,7 +222,7 @@ description: 'spec.document.export gets the two outputs moved out of PRODUCTCREA
 tickets:
   - PRODUCTCREATOR-69
 created: '2026-12-09T10:18:33Z'
-updated: '2026-12-09T10:18:33Z'
+updated: '2026-12-09T10:52:05Z'
 i18n:
   ru:
     name: Экспорт документов одним HTML и PDF по форматам страниц

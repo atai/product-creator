@@ -73,7 +73,6 @@ describe('every listed blocker and warning, one by one (spec.document.check A2)'
     ['settings_broken', 'blocker', () => checkDocument(project, filesOk(), resolveDocument(project, modelOk(), filesOk(), docOk()), { settingsErrors: [{ field: 'documents[0].profile', message: 'unknown profile' }] })],
     ['drafts_left_out', 'warning', () => check(docOk('contract', { scope: undefined }))],
     ['other_change', 'warning', () => check(docOk(), (() => { const m = modelOk(); m.changes!.push({ data: { ...m.changes![0].data, change: 'SHOP-13', tickets: ['SHOP-13'] }, component: 'c1' }); return m; })())],
-    ['files_by_size', 'warning', () => check(docOk('review', { diagrams: { files: 'by_size' } }))],
     ['nothing_to_build', 'warning', () => check(docOk('contract', { scope: 'sc-11' }), (() => { const m = modelOk(); m.changes = []; m.features[0].data.tickets = ['SHOP-11']; for (const w of m.workflows) w.data.lifecycle = 'implemented'; for (const st of m.streams ?? []) st.data.lifecycle = 'implemented'; return m; })())],
   ];
   it.each(cases)('%s (%s)', (code, severity, run) => {
@@ -83,6 +82,14 @@ describe('every listed blocker and warning, one by one (spec.document.check A2)'
     expect(hit?.message.length).toBeGreaterThan(10);
     expect(hit?.target ?? hit?.message).toBeTruthy();
     expect(hasBlockers(issues)).toBe(issues.some((i) => i.severity === 'blocker'));
+  });
+  it('files: by_size is not an issue: the app exports one PDF per page size', () => {
+    for (const profile of ['review', 'contract', 'overview'] as const) {
+      const issues = check(docOk(profile, { diagrams: { files: 'by_size' } }));
+      const plain = check(docOk(profile));
+      expect(issues.map((i) => i.code).sort()).toEqual(plain.map((i) => i.code).sort());
+      expect(issues.some((i) => i.code === 'files_by_size')).toBe(false);
+    }
   });
   it('contract-only blockers do not appear in review and overview', () => {
     const broken = filesOk();

@@ -82,3 +82,5 @@ figure.diagram { margin: 0; }
 .watermark { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10; pointer-events: none; overflow: hidden; }
 .watermark.on-sheet { position: absolute; z-index: 5; }
 .watermark span { line-height: 1; font-weight: 700; color: rgba(185, 28, 28, 0.14); transform: rotate(-30deg); white-space: nowrap; }
+/* the targets of links that were taken apart (unlinkOtherFiles): empty links that have no box, so that the page numbers can still be read */
+.dest-keepers { position: absolute; top: 0; left: 0; width: 0; height: 0; overflow: hidden; }
