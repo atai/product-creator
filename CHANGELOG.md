@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-09
+
+### Changed
+- PRODUCTCREATOR-64 Bytes of the PRODUCTCREATOR-64-bytes implementer run ([3a5e766](https://github.com/atai/product-creator/commit/3a5e766543734ada0068863bac27908f98cc6567))
+- PRODUCTCREATOR-64 Token spent: bytes sent to the agent and received from it ([7e21e85](https://github.com/atai/product-creator/commit/7e21e85f68ac69dce229bec596d327070b4d6279))
+- PRODUCTCREATOR-64 Token spent: share bars, sorting, bubbles; exact tokens of a change with one feature ([4cc3e14](https://github.com/atai/product-creator/commit/4cc3e143e5b742200848e93f4b106207fbc7503a))
+- PRODUCTCREATOR-65 The comparison with the code follows HTTP calls built by a helper or with a query right after the path ([f3a95ff](https://github.com/atai/product-creator/commit/f3a95ff885a785bc0abcf5519001a2075a48a7d9))
+- PRODUCTCREATOR-65 Feature matrix for agents and the matrix rule of the planner ([67ef9d6](https://github.com/atai/product-creator/commit/67ef9d6578ee31c86e720fa988568e905f6e6f0d))
+- PRODUCTCREATOR-53 Approval gaps are visible at plan time ([ddedec6](https://github.com/atai/product-creator/commit/ddedec61ea1c637446961fe6a3c908c58fee07b2))
+- PRODUCTCREATOR-69 Export documents as one HTML file and as one PDF per page size ([822e99c](https://github.com/atai/product-creator/commit/822e99cdb543aa1593c21251f4b24b0655bebafb))
+- PRODUCTCREATOR-64 Token usage: records reported by agents, sums and the Token spent report ([89e1ecf](https://github.com/atai/product-creator/commit/89e1ecfed7ba4aebf69d6036c82aeee385a1643b))
+- PRODUCTCREATOR-64 Goal G6 Token spending control; the skill card is split into serving, planner rules, hand-over and acceptance rules ([9cf1fc8](https://github.com/atai/product-creator/commit/9cf1fc866e370b806b2e44e28468caae99f2a6f4))
+
 ## [0.7.0] - 2026-12-09
 
 ### Changed
