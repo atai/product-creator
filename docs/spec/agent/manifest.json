@@ -31,6 +31,11 @@
         "id": "G5",
         "name": "Convenient work in the app without an agent",
         "description": "People plan, review and approve the catalog in the desktop app without an agent: navigation, forms, state of screens, changes"
+      },
+      {
+        "id": "G6",
+        "name": "Token spending control",
+        "description": "The tokens agents spend on changes and features are recorded when the agent reports them and summed by feature, change, ticket, role and model. A Token spent report under Presentation shows where they went; existing reports can mark the volume of each entry."
       }
     ],
     "actors": [
@@ -224,6 +229,8 @@
         "mcp.catalog.read",
         "mcp.catalog.write",
         "mcp.change.manage",
+        "mcp.flow.accept",
+        "mcp.flow.plan",
         "mcp.relay.connect",
         "mcp.server.serve",
         "mcp.skill.serve",
@@ -263,6 +270,13 @@
       "streams": [
         "app.error_lifecycle"
       ]
+    },
+    {
+      "id": "G6",
+      "name": "Token spending control",
+      "description": "The tokens agents spend on changes and features are recorded when the agent reports them and summed by feature, change, ticket, role and model. A Token spent report under Presentation shows where they went; existing reports can mark the volume of each entry.",
+      "features": [],
+      "streams": []
     }
   ],
   "language": "en",
@@ -296,8 +310,8 @@
   "counts": {
     "errors": 0,
     "warnings": 0,
-    "infos": 1,
-    "features": 68,
+    "infos": 3,
+    "features": 70,
     "objects": 44,
     "workflows": 3,
     "streams": 2,
@@ -611,6 +625,26 @@
     },
     {
       "kind": "feature",
+      "id": "mcp.flow.accept",
+      "name": "Hand-over and acceptance rules of the PC flow",
+      "lifecycle": "implemented",
+      "component": "mcp",
+      "file": "features/mcp.flow.accept.json",
+      "bytes": 5263,
+      "issues": 1
+    },
+    {
+      "kind": "feature",
+      "id": "mcp.flow.plan",
+      "name": "Planner rules of the PC flow",
+      "lifecycle": "implemented",
+      "component": "mcp",
+      "file": "features/mcp.flow.plan.json",
+      "bytes": 4009,
+      "issues": 1
+    },
+    {
+      "kind": "feature",
       "id": "mcp.links.review",
       "name": "Review the links of an entry by an agent",
       "lifecycle": "implemented",
@@ -656,7 +690,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.skill.serve.json",
-      "bytes": 12255,
+      "bytes": 5545,
       "issues": 0
     },
     {
@@ -1496,7 +1530,7 @@
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/events.json",
-      "bytes": 8978,
+      "bytes": 9111,
       "issues": 1
     },
     {
@@ -1506,7 +1540,7 @@
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/data.json",
-      "bytes": 13048,
+      "bytes": 13181,
       "issues": 0
     }
   ],
@@ -1518,6 +1552,20 @@
       "id": "catalog.change.plan",
       "field": "calls",
       "message": "Features call each other in a cycle: catalog.change.plan → validation.change.check → validation.model.validate → validation.plan.check → catalog.change.plan. Check that the cycle is intended (e.g. recursion) or split a feature."
+    },
+    {
+      "severity": "info",
+      "code": "feature_unlinked",
+      "kind": "feature",
+      "id": "mcp.flow.accept",
+      "message": "Nothing links this feature to the rest of the product: no call, workflow step, stream stage, event shared with someone else or object shared with another feature. Add the link that is missing (objects, events, calls), or check that the feature belongs here."
+    },
+    {
+      "severity": "info",
+      "code": "feature_unlinked",
+      "kind": "feature",
+      "id": "mcp.flow.plan",
+      "message": "Nothing links this feature to the rest of the product: no call, workflow step, stream stage, event shared with someone else or object shared with another feature. Add the link that is missing (objects, events, calls), or check that the feature belongs here."
     }
   ]
 }

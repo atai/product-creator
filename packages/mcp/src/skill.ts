@@ -33,7 +33,7 @@ export const PROOF_PREFIX = 'Brief proof:';
 /** The last line of the brief: its code is the code of the first line */
 export const END_PREFIX = 'End of the brief:';
 
-/** What the implementer does and must not do (PRODUCTCREATOR-63, mcp.skill.serve R6, R11, R15, R16) */
+/** What the implementer does and must not do (PRODUCTCREATOR-63, mcp.flow.plan R1, mcp.skill.serve R11, mcp.flow.accept R4, R5) */
 export const IMPLEMENTER_ROLE = `## The implementer
 
 You build an approved change. Everything you need is in the brief; the plan was made and approved without you,
@@ -79,7 +79,7 @@ or \`implement_change\`, and no edits of the catalog files by hand. When the pla
 cannot satisfy as written, a missing criterion, a \`verify\` that does not really check its criterion), do not
 fix the plan: report it as a gap. The planner decides. Do not commit, push or change versions.`;
 
-/** The fixed form of the report of an implementer (PRODUCTCREATOR-63, mcp.skill.serve R8, R11, R15) */
+/** The fixed form of the report of an implementer (PRODUCTCREATOR-63, mcp.flow.accept R1, mcp.skill.serve R11, mcp.flow.accept R4) */
 export const REPORT_FORM = `## The report form
 
 The report of the implementer starts with one line, made from your own check of the brief (step 1 of your role),

@@ -31,6 +31,12 @@ goals:
     description: >-
       People plan, review and approve the catalog in the desktop app without an agent: navigation, forms, state of
       screens, changes
+  - id: G6
+    name: Token spending control
+    description: >-
+      The tokens agents spend on changes and features are recorded when the agent reports them and summed by feature,
+      change, ticket, role and model. A Token spent report under Presentation shows where they went; existing reports
+      can mark the volume of each entry.
 actors:
   - id: product_owner
     name: Product owner
@@ -125,6 +131,12 @@ i18n:
         description: >-
           Люди планируют, просматривают и согласуют каталог в приложении без агента: навигация, формы, состояние
           экранов, изменения
+      G6:
+        name: Контроль расхода токенов
+        description: >-
+          Токены, которые агенты тратят на change и фичи, записываются, когда агент их сообщает, и суммируются по фиче,
+          change, тикету, роли и модели. Отчёт «Расход токенов» в разделе «Презентация» показывает, куда они ушли;
+          существующие отчёты могут отмечать объём каждой записи.
     actors:
       product_owner:
         name: Владелец продукта
@@ -177,6 +189,9 @@ i18n:
         G5:
           name: 005dd8bb
           description: 6a3605b5
+        G6:
+          name: a20b8e20
+          description: c1387edd
       actors:
         product_owner:
           name: 59d2cb7e

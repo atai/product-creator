@@ -1,0 +1,109 @@
+{
+  "kind": "feature",
+  "component": "mcp",
+  "feature": {
+    "id": "mcp.flow.plan",
+    "name": "Planner rules of the PC flow",
+    "bounded_context": "mcp",
+    "entity": "flow",
+    "action": "plan",
+    "lifecycle": "implemented",
+    "description": "The rules the skill gives the planner: the two roles, the sub-agent, the reading of the plan report, the trial before the approval and the comparison of new requirements.",
+    "source_file": "skill.ts",
+    "actors": [
+      "ai_agent",
+      "developer"
+    ],
+    "goals": [
+      "G4"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "The skill has two roles: the planner (talks to the owner, plans, gets the approval, hands the work over with the brief, accepts the report and makes the detailed checks, implements the change) and the implementer (works from the brief only, writes the code, runs the automatic checks: every verify of the checklist and the project checks; reports their results; never changes the plan: a gap goes back to the planner)",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "The planner starts the implementer as a sub-agent whenever its client can start one; working by the flow is the request of the owner to start it. If the client lets it choose the model, it uses a cheaper model than its own that can still do the work, otherwise the default model. One agent plays both roles only when its client cannot start sub-agents",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "The planner reads the report of validate_plan and apply_plan. warn: split the work, or tell the owner before the approval. no-go: split it, never hand it over another way (own brief, get_change, files) and never edit limits; only the owner changes them",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "Before the approval the planner tries the plan on a copy of the project: every check the plan adds or tightens (or its nearest equivalent; output checks also in another folder and locale) and the checks that read the catalog, with the change in it. Findings go into the plan; what cannot be tried is named to the owner",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "Planning: the planner compares each new requirement with the requirements of other features for the same screen, document or file, resolves contradictions before the approval, and writes into the criteria what must NOT appear there",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1"
+        ],
+        "text": "The skill names both roles with their steps and the hand-off; the implementer part runs the automatic checks and reports their results, and forbids changing the plan",
+        "verify": "pnpm --filter @pc/mcp test skill"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R2"
+        ],
+        "text": "The hand-off step tells the planner to start a sub-agent when the client can, says that working by the flow is the request to do so, and to choose a cheaper model that can still do the work if the client allows it (else the default model); both roles in one agent are only for clients without sub-agents; the brief says nothing about choosing a model",
+        "verify": "pnpm --filter @pc/mcp test skill"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R3",
+          "R4"
+        ],
+        "text": "The planner part has the verdicts, what is forbidden at no-go, and the trial before the approval, in both variants (read-only without apply_plan)",
+        "verify": "pnpm --filter @pc/mcp test skill"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R5"
+        ],
+        "text": "The planning step of the planner part has this rule in both variants; the implementer part does not have it",
+        "verify": "pnpm --filter @pc/mcp test skill"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-64"
+    ],
+    "created": "2026-12-09T10:06:31Z",
+    "updated": "2026-12-09T10:06:31Z"
+  },
+  "goals": [
+    {
+      "id": "G4",
+      "name": "Agents change the catalog safely"
+    }
+  ],
+  "objects": [],
+  "calledBy": [],
+  "workflows": [],
+  "issues": [
+    {
+      "severity": "info",
+      "intended": "warning",
+      "check": "design",
+      "code": "feature_unlinked",
+      "kind": "feature",
+      "id": "mcp.flow.plan",
+      "message": "Nothing links this feature to the rest of the product: no call, workflow step, stream stage, event shared with someone else or object shared with another feature. Add the link that is missing (objects, events, calls), or check that the feature belongs here.",
+      "component": "5b6d1c0e-8d0f-4a52-9e0b-7d3c1b8f2a64"
+    }
+  ]
+}

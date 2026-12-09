@@ -1,0 +1,118 @@
+id: mcp.flow.accept
+name: Hand-over and acceptance rules of the PC flow
+bounded_context: mcp
+entity: flow
+action: accept
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: 'The rules the skill gives for handing work over and accepting it: the report of the implementer, the hand-over message, the detailed checks of the planner, time limits of runs and the link check.'
+source_file: skill.ts
+calls: []
+objects: []
+actors:
+  - ai_agent
+  - developer
+goals:
+  - G4
+code_refs: []
+requirements:
+  - id: R1
+    priority: must
+    text: 'The report of an implementer is short and has a fixed form: per acceptance criterion the command and pass or fail, for a fail the last lines of its output; the result of each project check; what was not verified and why; gaps of the plan; the files changed. It has no full outputs, no broken checks and no list of what was looked at'
+  - id: R2
+    priority: must
+    text: 'Planning: the trial also checks a copy where the change is implemented, not only written. Criteria name boundary examples, also where a rule must NOT apply. For a new screen the plan has the user path and the place of each step in the menu, and the owner sees them before the approval'
+  - id: R3
+    priority: must
+    text: 'Hand-over: the message of the planner besides the brief is short: only what the package cannot know (how to reach the server, the files with their sizes), no rule of the brief or the plan repeated. Large work goes in stages that are each accepted before the next. After two rejected reports of one implementer the planner stops it, takes a short state report and continues with a new one. Known defects are handed over as added criteria with the full packages of their features (a change holds only differences) and the state report'
+  - id: R4
+    priority: must
+    text: 'Verifying: the detailed checks are the planner''s. It breaks each new check of a requirement once, confirms that it fails and restores the code; it looks at visual work (documents, screens) on real data of every variant before it relies on the checks; it reruns the verifies it doubts. The brief does not ask the implementer to break checks or to look at visual work'
+  - id: R5
+    priority: must
+    text: Every run of a program the planner or the implementer starts has a time limit and ends also on an error; a script that uses MCP closes its session
+  - id: R6
+    priority: must
+    text: 'The skill and the server instructions state the link check: the planner sets links_check: auto on every feature and object of a plan where it can work and keeps agent only where links_check_unavailable gives a reason or where the calls of the feature go through channels the comparison does not follow (IPC, MCP tool calls, events), and names the reason to the owner; the implementer reports the code_call_* and code_field_* of the entries of its change (validate_catalog) under Gaps of the plan; at acceptance the planner has every entry of the change in agent reviewed with check_links (a sub-agent of a cheaper model where the client can start one) and puts the confirmed differences into the plan'
+acceptance:
+  - id: A1
+    covers:
+      - R1
+    text: 'The report form of the brief has exactly these parts: checklist (command, PASS or FAIL, the last lines of a failed output), project checks (results), not verified, gaps of the plan, files changed; it asks for no broken checks and nothing looked at'
+    verify: pnpm --filter @pc/mcp test skill
+  - id: A2
+    covers:
+      - R2
+      - R3
+    text: The planner part has these rules at their steps in both variants, and the hand-over step says that the message besides the brief repeats none of its rules; hand-over rules that need write tools are only in the writable one; the implementer part has none of them
+    verify: pnpm --filter @pc/mcp test skill
+  - id: A3
+    covers:
+      - R4
+      - R5
+    text: The planner part has the rules for breaking new checks, visual work, time limits and sessions; the brief has the rules for time limits and sessions, and does not ask the implementer to break a check or to look at visual work (no such words in the implementer role or the report form)
+    verify: pnpm --filter @pc/mcp test skill && pnpm --filter @pc/mcp test server
+  - id: A4
+    covers:
+      - R6
+    text: The skill text has the three rules (planner, implementer, acceptance) and names check_links, links_check, links_check_unavailable and the channels that are not followed (IPC, MCP tool calls, events); the server instructions name the link check; the implementer role of the brief has the rule of the implementer
+    verify: pnpm --filter @pc/mcp test skill
+tickets:
+  - PRODUCTCREATOR-64
+created: '2026-12-09T10:06:31Z'
+updated: '2026-12-09T10:06:31Z'
+i18n:
+  ru:
+    name: Правила передачи и приёмки в потоке PC
+    description: 'Правила, которые скил даёт для передачи и приёмки работы: отчёт исполнителя, сообщение при передаче, подробные проверки планировщика, ограничение времени прогонов и проверка связей.'
+    requirements:
+      R1:
+        text: 'Отчёт исполнителя краткий и имеет постоянную форму: по каждому критерию приёмки команда и прошёл или нет, при провале последние строки вывода; итог каждой проверки проекта; что не проверено и почему; дыры плана; изменённые файлы. Полного вывода, намеренных поломок и списка просмотренного в нём нет'
+      R2:
+        text: 'Планирование: проба проверяет и копию, где change реализован, а не только записан. В критериях есть граничные примеры, в том числе когда правило НЕ должно сработать. Для нового экрана в плане описаны путь пользователя и место каждого шага в меню, и владелец видит их до утверждения'
+      R3:
+        text: 'Передача: сообщение планировщика к брифу краткое: только то, чего нет в пакете (как подключиться к серверу, файлы с их размером), без повторения правил брифа и плана. Большая работа идёт этапами, и каждый принимается до начала следующего. После двух отклонённых отчётов планировщик останавливает исполнителя, получает краткое описание состояния и продолжает с новым. Известные дефекты передаются как новые критерии вместе с полными пакетами их фич (change содержит только различия) и описанием состояния'
+      R4:
+        text: 'Проверка: детальные проверки делает планировщик. Он один раз намеренно ломает каждую новую проверку требования, убеждается, что она падает, и восстанавливает код; смотрит визуальную работу (документы, экраны) на настоящих данных в каждом варианте, прежде чем полагаться на проверки; сам перезапускает verify, в которых сомневается. Бриф не просит исполнителя ломать проверки или смотреть визуальную работу'
+      R5:
+        text: У каждого запуска программы, который делают планировщик или исполнитель, есть ограничение по времени, и он завершается даже при ошибке; скрипт, работающий с MCP, закрывает свою сессию
+      R6:
+        text: 'Скилл и инструкции сервера описывают проверку связей: планировщик ставит links_check: auto каждой фиче и объекту плана, где это возможно, и оставляет agent только там, где links_check_unavailable называет причину или где вызовы фичи идут по каналам, которые сверка не прослеживает (IPC, вызовы инструментов MCP, события), и называет причину владельцу; исполнитель сообщает code_call_* и code_field_* записей своего change (validate_catalog) в разделе Gaps of the plan; при приёмке планировщик отдаёт каждую запись change в режиме agent на проверку check_links (суб-агенту более дешёвой модели, если клиент умеет его запускать) и вносит подтверждённые расхождения в план'
+    acceptance:
+      A1:
+        text: 'Форма отчёта в брифе состоит ровно из частей: чек-лист (команда, PASS или FAIL, последние строки вывода при провале), проверки проекта (итог), не проверено, дыры плана, изменённые файлы; намеренных поломок и просмотренного она не требует'
+      A2:
+        text: В части планировщика эти правила стоят на своих шагах в обоих вариантах, а шаг передачи говорит, что сообщение к брифу не повторяет его правил; правила передачи, для которых нужны инструменты записи, есть только в варианте с записью; в части исполнителя их нет
+      A3:
+        text: В части планировщика есть правила о намеренной поломке новых проверок, визуальной работе, ограничении по времени и сессиях; в брифе есть правила об ограничении по времени и сессиях, и он не просит исполнителя ломать проверки или смотреть визуальную работу (таких слов нет ни в роли исполнителя, ни в форме отчёта)
+      A4:
+        text: Текст скилла содержит три правила (планировщик, исполнитель, приёмка) и называет check_links, links_check, links_check_unavailable и каналы, которые не прослеживаются (IPC, вызовы инструментов MCP, события); инструкции сервера называют проверку связей; роль исполнителя в брифе содержит правило исполнителя
+    _source:
+      name: d7605960
+      description: 88bdd033
+      requirements:
+        R1:
+          text: 723866df
+        R2:
+          text: 71a7b77b
+        R3:
+          text: 6c7c16a8
+        R4:
+          text: 563117d7
+        R5:
+          text: 4de532d7
+        R6:
+          text: 7b58dc3a
+      acceptance:
+        A1:
+          text: bb22a46a
+        A2:
+          text: 2c9a9f0c
+        A3:
+          text: 94b24caa
+        A4:
+          text: d7958f7c

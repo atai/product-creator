@@ -36,51 +36,51 @@ interface Rule {
 }
 const R = (req: string, step: Step, re: RegExp, writeOnly = false): Rule => ({ req, step, re, writeOnly });
 
-/** The rules of the planner part, each at its step (PRODUCTCREATOR-19-skill R10 to R14, R17; R11, R15, R16 for the planner) */
+/** The rules of the planner part, each at its step (PRODUCTCREATOR-19-skill; mcp.flow.plan R3 to R5, mcp.flow.accept R2 to R5, mcp.skill.serve R11 for the planner) */
 const PLANNER_RULES: Rule[] = [
-  R('R10', 'plan', /returns? `size`: its `verdict` is go, warn or\s+no-go, and `parts` lists each part over a limit/),
-  R('R10', 'plan', /\*\*warn\*\*: split the work into smaller changes, or tell the owner about it before the approval/),
-  R('R10', 'plan', /\*\*no-go\*\*: the work cannot be handed over: the prompt `implement` and `get_work_package` return only the\s+report\. Split the plan into smaller changes or entries/),
-  R('R10', 'plan', /Never hand the work over another way \(a brief of your\s+own, `get_change`, files\), and never edit the limits: only the owner changes them/),
-  R('R12', 'plan', /\*\*Try the plan before the approval\*\*, on a copy of the project, never on the real catalog/),
-  R('R12', 'plan', /run every check the plan adds or tightens \(each new or changed `verify`\); where the code it needs does not exist\s+yet, run its nearest equivalent/),
-  R('R12', 'plan', /a check of output \(a file, a document, a screen\) also in another folder\s+and in another language and sort order than your own/),
-  R('R12', 'plan', /run the checks that read the catalog \(lint, spec, generated documents\) with the change in it/),
-  R('R12', 'plan', /put what you find into the plan, and keep a list of what you could not try/),
-  R('R12', 'approval', /the findings of the trial, what you could not\s+try/),
-  R('R13', 'plan', /and again on a\s+second copy where the change is \*\*implemented\*\* \(the proposed versions written into the entries, the drafts as\s+approved\), not\s+only written/),
-  R('R13', 'plan', /Criteria name boundary examples: a case at the edge where the rule applies, and one where it must \*\*not\*\* apply/),
-  R('R13', 'plan', /A new screen: the plan has the user path \(each step a person takes\) and the place of each step in the menu/),
-  R('R13', 'approval', /for a new screen, the user path with the place of each step in the menu/),
-  R('R14', 'handover', /Large work goes in stages: hand over one stage, accept its report \(step 7\), then the next/),
-  R('R14', 'handover', /A new implementer that takes over after a stop \(step 7\) gets the state report as a file/),
-  R('R14', 'handover', /Known defects go to a \*\*new\*\* implementer \(after two rejected reports, or in a later change\) as criteria added to\s+the plan with `apply_plan`, with the full package of each feature they concern/, true),
-  R('R14', 'accept', /After two rejected reports of one implementer, stop the work and ask that implementer for a short state report/),
-  R('R15', 'accept', /The detailed checks are yours, not the implementer's: break each new check of a requirement once \(undo the code\s+it guards, see the check fail, restore the code\); run the verifies you doubt yourself, each with a time limit/),
-  R('R14', 'handover', /The message besides the brief is short and repeats none of the rules of the brief or the plan/),
-  R('R15', 'accept', /Visual work \(documents, screens\): look at the result yourself, on real data of every variant, before you rely on\s+the checks/),
-  R('R16', 'plan', /give every program you start a time limit, so that it ends also on an error \(here and in step 7\), and close the\s+session of a script that uses MCP/),
-  R('R16', 'accept', /run the verifies you doubt yourself, each with a time limit/),
-  R('R17', 'plan', /Compare each new requirement with the requirements of the other features for the same screen, document or file\s+\(`list_catalog`, `get_catalog_entry`\)\. Resolve each contradiction in the plan before the approval, and write into\s+the criteria what must \*\*not\*\* appear there/),
-  R('R11', 'handover', /starts with its size, its number of entries and criteria and a code, and ends with a line with the same code: the\s+implementer checks them before any code/),
-  R('R11', 'handover', /Give it the brief whole, as the prompt returned it \(best as a file:\s+never retyped, shortened or summarised\)/),
-  R('R11', 'accept', /The report starts with the line `Brief proof: size=… entries=… criteria=… code=…`\. Take the report only if that line\s+is the first line of the brief/),
+  R('plan R3', 'plan', /returns? `size`: its `verdict` is go, warn or\s+no-go, and `parts` lists each part over a limit/),
+  R('plan R3', 'plan', /\*\*warn\*\*: split the work into smaller changes, or tell the owner about it before the approval/),
+  R('plan R3', 'plan', /\*\*no-go\*\*: the work cannot be handed over: the prompt `implement` and `get_work_package` return only the\s+report\. Split the plan into smaller changes or entries/),
+  R('plan R3', 'plan', /Never hand the work over another way \(a brief of your\s+own, `get_change`, files\), and never edit the limits: only the owner changes them/),
+  R('plan R4', 'plan', /\*\*Try the plan before the approval\*\*, on a copy of the project, never on the real catalog/),
+  R('plan R4', 'plan', /run every check the plan adds or tightens \(each new or changed `verify`\); where the code it needs does not exist\s+yet, run its nearest equivalent/),
+  R('plan R4', 'plan', /a check of output \(a file, a document, a screen\) also in another folder\s+and in another language and sort order than your own/),
+  R('plan R4', 'plan', /run the checks that read the catalog \(lint, spec, generated documents\) with the change in it/),
+  R('plan R4', 'plan', /put what you find into the plan, and keep a list of what you could not try/),
+  R('plan R4', 'approval', /the findings of the trial, what you could not\s+try/),
+  R('accept R2', 'plan', /and again on a\s+second copy where the change is \*\*implemented\*\* \(the proposed versions written into the entries, the drafts as\s+approved\), not\s+only written/),
+  R('accept R2', 'plan', /Criteria name boundary examples: a case at the edge where the rule applies, and one where it must \*\*not\*\* apply/),
+  R('accept R2', 'plan', /A new screen: the plan has the user path \(each step a person takes\) and the place of each step in the menu/),
+  R('accept R2', 'approval', /for a new screen, the user path with the place of each step in the menu/),
+  R('accept R3', 'handover', /Large work goes in stages: hand over one stage, accept its report \(step 7\), then the next/),
+  R('accept R3', 'handover', /A new implementer that takes over after a stop \(step 7\) gets the state report as a file/),
+  R('accept R3', 'handover', /Known defects go to a \*\*new\*\* implementer \(after two rejected reports, or in a later change\) as criteria added to\s+the plan with `apply_plan`, with the full package of each feature they concern/, true),
+  R('accept R3', 'accept', /After two rejected reports of one implementer, stop the work and ask that implementer for a short state report/),
+  R('accept R4', 'accept', /The detailed checks are yours, not the implementer's: break each new check of a requirement once \(undo the code\s+it guards, see the check fail, restore the code\); run the verifies you doubt yourself, each with a time limit/),
+  R('accept R3', 'handover', /The message besides the brief is short and repeats none of the rules of the brief or the plan/),
+  R('accept R4', 'accept', /Visual work \(documents, screens\): look at the result yourself, on real data of every variant, before you rely on\s+the checks/),
+  R('accept R5', 'plan', /give every program you start a time limit, so that it ends also on an error \(here and in step 7\), and close the\s+session of a script that uses MCP/),
+  R('accept R5', 'accept', /run the verifies you doubt yourself, each with a time limit/),
+  R('plan R5', 'plan', /Compare each new requirement with the requirements of the other features for the same screen, document or file\s+\(`list_catalog`, `get_catalog_entry`\)\. Resolve each contradiction in the plan before the approval, and write into\s+the criteria what must \*\*not\*\* appear there/),
+  R('serve R11', 'handover', /starts with its size, its number of entries and criteria and a code, and ends with a line with the same code: the\s+implementer checks them before any code/),
+  R('serve R11', 'handover', /Give it the brief whole, as the prompt returned it \(best as a file:\s+never retyped, shortened or summarised\)/),
+  R('serve R11', 'accept', /The report starts with the line `Brief proof: size=… entries=… criteria=… code=…`\. Take the report only if that line\s+is the first line of the brief/),
 ];
 
 /** The rules of the implementer (the brief): the role and the report form */
 const ROLE_RULES: { req: string; re: RegExp }[] = [
-  { req: 'R11', re: /\*\*Check that you have all of the brief, before any code\.\*\*/ },
-  { req: 'R11', re: /\*\*stop\*\*: write no code, and\s+report what differs/ },
-  { req: 'R11', re: /check it with `wc -c`\s+before\s+you use it/ },
-  { req: 'R11', re: /The check proves that the file is complete, not that you read it:\s+read all of the file as well, in parts, to its last line, and make sure the tool did not cut long lines\. The\s+package is one very long line: read it in pieces/ },
-  { req: 'R16', re: /Give every program you start a time limit, so that it ends also on an error\. A script that uses MCP closes\s+its session/ },
+  { req: 'serve R11', re: /\*\*Check that you have all of the brief, before any code\.\*\*/ },
+  { req: 'serve R11', re: /\*\*stop\*\*: write no code, and\s+report what differs/ },
+  { req: 'serve R11', re: /check it with `wc -c`\s+before\s+you use it/ },
+  { req: 'serve R11', re: /The check proves that the file is complete, not that you read it:\s+read all of the file as well, in parts, to its last line, and make sure the tool did not cut long lines\. The\s+package is one very long line: read it in pieces/ },
+  { req: 'accept R5', re: /Give every program you start a time limit, so that it ends also on an error\. A script that uses MCP closes\s+its session/ },
 ];
 
 const write = skillText('write');
 const read = skillText('read');
 const secs = { write: sections(write), read: sections(read) };
 
-describe('the rules of the skill are at their steps (PRODUCTCREATOR-19-skill, mcp.skill.serve R10 to R17)', () => {
+describe('the rules of the skill are at their steps (PRODUCTCREATOR-19-skill, mcp.flow.plan R3 to R5, mcp.flow.accept R2 to R5)', () => {
   for (const variant of ['write', 'read'] as const) {
     describe(`the ${variant === 'write' ? 'writable' : 'read-only'} variant`, () => {
       const s = secs[variant];
@@ -98,14 +98,14 @@ describe('the rules of the skill are at their steps (PRODUCTCREATOR-19-skill, mc
         }
       });
 
-      it('A12, A14: the implementer part (steps 5 and 6, the role, the report form) has none of the planner rules', () => {
+      it('mcp.flow.plan A3, A4; mcp.flow.accept A2: the implementer part (steps 5 and 6, the role, the report form) has none of the planner rules', () => {
         const implementerPart = IMPLEMENTER_STEPS.map((st) => s[STEP[st]]).join('\n');
-        for (const rule of PLANNER_RULES.filter((r) => r.req === 'R10' || r.req === 'R12' || r.req === 'R13' || r.req === 'R14' || r.req === 'R17')) expect(rule.re.test(implementerPart), `${rule.req}: ${rule.re.source.slice(0, 40)}`).toBe(false);
+        for (const rule of PLANNER_RULES.filter((r) => r.req === 'plan R3' || r.req === 'plan R4' || r.req === 'accept R2' || r.req === 'accept R3' || r.req === 'plan R5')) expect(rule.re.test(implementerPart), `${rule.req}: ${rule.re.source.slice(0, 40)}`).toBe(false);
         // and not the words of those rules
         for (const word of [/no-go/, /boundary example/, /stages/, /user path/, /nearest equivalent/, /another language and sort order/, /Compare each new requirement/, /two rejected reports/i, /added to\s+the plan/, /size report/, /the limits/]) expect(word.test(implementerPart), String(word)).toBe(false);
       });
 
-      it('A10: the verdicts, what is forbidden at no-go and the trial before the approval are in the planning step', () => {
+      it('mcp.flow.plan A3: the verdicts, what is forbidden at no-go and the trial before the approval are in the planning step', () => {
         const plan = s[STEP.plan] ?? '';
         for (const word of ['go, warn or', '**warn**', '**no-go**', 'never edit the limits', 'a brief of your', '`get_change`', 'Try the plan before the approval']) expect(plan).toContain(word);
         // the report is the one the tools return
@@ -120,7 +120,7 @@ describe('the rules of the skill are at their steps (PRODUCTCREATOR-19-skill, mc
         }
       });
 
-      it('has the two rules of the planner that the brief also has (R15, R16), and the rest of the old rules still', () => {
+      it('has the two rules of the planner that the brief also has (mcp.flow.accept R4, R5), and the rest of the old rules still', () => {
         expect(s[STEP.accept]).toContain('each with a time limit');
         for (const old of [/Start the implementer as a sub-agent whenever your client can start one/, /Both roles in one agent are only for a client that cannot start sub-agents/, /serves a goal/]) expect(old.test(variant === 'write' ? write : read)).toBe(true);
       });
@@ -142,7 +142,7 @@ describe('the rules of the skill are at their steps (PRODUCTCREATOR-19-skill, mc
     expect(secs.read[STEP.form]).toBe(secs.write[STEP.form]);
   });
 
-  it('A11, A13: the implementer part (the brief) has the rules to check the brief, to run the automatic checks, for time limits and sessions', () => {
+  it('mcp.skill.serve A11, mcp.flow.accept A3: the implementer part (the brief) has the rules to check the brief, to run the automatic checks, for time limits and sessions', () => {
     const brief = implementBrief(makePackage({ entries: 1, criteria: 1 }), { slug: 'shop', name: 'Shop' });
     for (const { req, re } of ROLE_RULES) {
       expect(re.test(IMPLEMENTER_ROLE), `${req}: ${re.source.slice(0, 40)}`).toBe(true);
@@ -155,7 +155,7 @@ describe('the rules of the skill are at their steps (PRODUCTCREATOR-19-skill, mc
     const stepOf = (re: RegExp) => steps.findIndex((t) => re.test(t));
     expect(stepOf(ROLE_RULES[0]?.re ?? /x/)).toBe(1);
     expect(steps[1]).toMatch(/Brief proof:/);
-    for (const rule of ROLE_RULES.filter((r) => r.req === 'R16')) expect(stepOf(rule.re), rule.req).toBe(4);
+    for (const rule of ROLE_RULES.filter((r) => r.req === 'accept R5')) expect(stepOf(rule.re), rule.req).toBe(4);
     // the proof of the brief is the first thing: before the work and before any code
     expect(IMPLEMENTER_ROLE.indexOf('Check that you have all of the brief')).toBeLessThan(IMPLEMENTER_ROLE.indexOf('Work from the brief only'));
   });
@@ -172,13 +172,13 @@ describe('the rules of the skill are at their steps (PRODUCTCREATOR-19-skill, mc
       at = found;
     });
     expect(REPORT_FORM).toMatch(/\*\*Checklist\*\*: [^]*?PASS or FAIL; for a FAIL the last lines of its output/);
-    // A8, A13: no broken checks and nothing looked at; the implementer part has no such words
+    // mcp.flow.accept A1, A3: no broken checks and nothing looked at; the implementer part has no such words
     for (const text of [REPORT_FORM, IMPLEMENTER_ROLE]) {
       expect(text).not.toMatch(/broken|break each|undo|undid|looked at|look at|visual/i);
     }
     expect(IMPLEMENTER_ROLE).toMatch(/the automatic checks\) and report\s+their\s+results/);
     expect(IMPLEMENTER_ROLE).toMatch(/forbids|Never change the plan or the catalog/);
-    // A12: the hand-over step: the message besides the brief repeats none of its rules, in both variants
+    // mcp.flow.accept A2: the hand-over step: the message besides the brief repeats none of its rules, in both variants
     for (const v of ['write', 'read'] as const) expect(secs[v][STEP.handover]).toMatch(/The message besides the brief is short and repeats none of the rules/);
     expect(REPORT_FORM).not.toMatch(/\bmodel\b/i);
     expect(IMPLEMENTER_ROLE).not.toMatch(/\bmodel\b/i);

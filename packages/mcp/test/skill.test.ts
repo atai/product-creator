@@ -3,7 +3,7 @@ import type { WorkPackage } from '@pc/core/spec/work';
 import { IMPLEMENT_PROMPT, IMPLEMENTER_ROLE, implementBrief, REPORT_FORM, REPORT_PARTS, SKILL_NAME, SKILL_SUMMARY, SKILL_URI, skillFile, skillText } from '../src/skill';
 
 describe('skill (PRODUCTCREATOR-61, mcp.skill.serve)', () => {
-  it('A1: names every step of the flow with its tools and the rules', () => {
+  it('mcp.skill.serve A1: names every step of the flow with its tools and the rules', () => {
     const text = skillText('write');
     const steps = ['Configure yourself', 'Plan in the catalog', 'Wait for the approval', 'Build from the work package', 'Verify', 'Implement'];
     let at = -1;
@@ -28,7 +28,7 @@ describe('skill (PRODUCTCREATOR-61, mcp.skill.serve)', () => {
     expect(text).toMatch(/Update the documentation/);
   });
 
-  it('A2: starts with get_project; a read-only session gets the read-only variant', () => {
+  it('mcp.skill.serve A2: starts with get_project; a read-only session gets the read-only variant', () => {
     const write = skillText('write');
     expect(write.indexOf('get_project')).toBeLessThan(write.indexOf('validate_plan'));
     expect(write).not.toContain('This session is read-only');
@@ -51,7 +51,7 @@ describe('skill (PRODUCTCREATOR-61, mcp.skill.serve)', () => {
     expect(SKILL_SUMMARY).toContain(SKILL_URI);
   });
 
-  it('A6 (PRODUCTCREATOR-63): names both roles with their steps and the hand-off; the implementer part forbids changing the plan', () => {
+  it('mcp.flow.plan A1 (PRODUCTCREATOR-63): names both roles with their steps and the hand-off; the implementer part forbids changing the plan', () => {
     const text = skillText('write');
     expect(text).toContain('## Two roles');
     expect(text).toMatch(/The \*\*planner\*\* talks to the product owner/);
@@ -76,7 +76,7 @@ describe('skill (PRODUCTCREATOR-61, mcp.skill.serve)', () => {
     expect(text).not.toMatch(/change the plan first/);
   });
 
-  it('A9 (PRODUCTCREATOR-52): the hand-off starts a sub-agent on a cheaper model when the client allows; one agent for both roles only without sub-agents', () => {
+  it('mcp.flow.plan A2 (PRODUCTCREATOR-52): the hand-off starts a sub-agent on a cheaper model when the client allows; one agent for both roles only without sub-agents', () => {
     const text = skillText('write');
     const handoff = text.slice(text.indexOf('## 4. Hand the work over'), text.indexOf('## 5.'));
     expect(handoff).toMatch(/Start the implementer as a sub-agent whenever your client can start one/);
@@ -91,7 +91,7 @@ describe('skill (PRODUCTCREATOR-61, mcp.skill.serve)', () => {
     expect(IMPLEMENTER_ROLE).not.toMatch(/\bmodel\b/i);
   });
 
-  it('A8 (PRODUCTCREATOR-63): the brief describes the report form with every part', () => {
+  it('mcp.flow.accept A1 (PRODUCTCREATOR-63): the brief describes the report form with every part', () => {
     const pkg: WorkPackage = {
       target: { change: 'SHOP-7' },
       name: 'Discounts',
@@ -132,7 +132,7 @@ describe('skill (PRODUCTCREATOR-61, mcp.skill.serve)', () => {
     expect(JSON.parse(/```json\n([\s\S]+?)\n```/.exec(brief)?.[1] ?? '{}')).toEqual(pkg);
   });
 
-  it('A15 (PRODUCTCREATOR-66): the three rules of the link check (planner, implementer, acceptance); the instructions and the brief carry them', () => {
+  it('mcp.flow.accept A4 (PRODUCTCREATOR-66): the three rules of the link check (planner, implementer, acceptance); the instructions and the brief carry them', () => {
     const text = skillText('write');
     for (const name of ['check_links', 'links_check', 'links_check_unavailable']) expect(text).toContain(name);
     expect(text).toMatch(/Set `links_check: auto` on every feature and business object of the plan where it can work/);
