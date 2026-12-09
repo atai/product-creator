@@ -998,6 +998,33 @@ describe('token usage (PRODUCTCREATOR-64, catalog.usage.record A3)', () => {
   });
 });
 
+describe('feature matrix (PRODUCTCREATOR-65, catalog.matrix.build A2)', () => {
+  it('get_feature_matrix returns what GET /api/matrix returns, for all contexts and for one, also with the read scope', async () => {
+    const { dispatch } = await import('@pc/core/http/router');
+    const viaApi = async (q = '') => (await (await dispatch(new Request(`http://pc.local/api/matrix${q}`))).json()) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const { client } = await connect(bearer());
+    const f = { id: 'matrix.probe.run', name: 'Matrix probe', bounded_context: 'matrix', entity: 'probe', action: 'run', owner: 'team-a', lifecycle: 'approved', description: 'Probe' };
+    expect((await client.callTool({ name: 'apply_plan', arguments: { project: project.slug, change: { id: 'MTX-1', name: 'Matrix probe' }, changes: [{ kind: 'feature', data: f, component: 'svc' }] } })).isError).toBeFalsy();
+    expect((await client.listTools()).tools.map((t) => t.name)).toContain('get_feature_matrix');
+
+    const all = json(await client.callTool({ name: 'get_feature_matrix', arguments: { project: project.slug } }));
+    expect(all).toEqual(await viaApi());
+    const planned = all.contexts.find((c: { context: string }) => c.context === 'matrix');
+    expect(planned.entities[0].actions[0].features).toEqual([expect.objectContaining({ id: 'matrix.probe.run', planned: 'new', change: 'MTX-1' })]);
+    const one = json(await client.callTool({ name: 'get_feature_matrix', arguments: { project: project.slug, context: 'matrix' } }));
+    expect(one).toEqual(await viaApi('?context=matrix'));
+    expect(one.contexts).toHaveLength(1);
+    expect((await client.callTool({ name: 'get_feature_matrix', arguments: { project: project.slug, context: 'no-such' } })).isError).toBe(true);
+    await client.close();
+
+    const relay = { authorization: `Bearer ${RELAY_KEY}`, [RELAY_HEADERS.token]: 'bot-matrix', [RELAY_HEADERS.scope]: 'READ' };
+    const read = await connect(relay);
+    expect((await read.client.listTools()).tools.map((t) => t.name)).toContain('get_feature_matrix');
+    expect(json(await read.client.callTool({ name: 'get_feature_matrix', arguments: { project: project.slug } }))).toEqual(await viaApi());
+    await read.client.close();
+  });
+});
+
 describe('scope and callers', () => {
   it('read-only relay token: no write tools, session bound to the caller', async () => {
     const relay = { authorization: `Bearer ${RELAY_KEY}`, [RELAY_HEADERS.token]: 'bot-1', [RELAY_HEADERS.scope]: 'READ', [RELAY_HEADERS.userAgent]: 'ChatGPT-User' };

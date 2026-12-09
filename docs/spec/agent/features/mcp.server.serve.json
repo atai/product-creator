@@ -13,6 +13,7 @@
       "catalog.change.apply",
       "catalog.change.plan",
       "catalog.diagram.build",
+      "catalog.matrix.build",
       "catalog.translation.edit",
       "catalog.usage.record",
       "mcp.actions.log",
@@ -84,10 +85,11 @@
     "tickets": [
       "PRODUCTCREATOR-18",
       "PRODUCTCREATOR-66",
-      "PRODUCTCREATOR-64"
+      "PRODUCTCREATOR-64",
+      "PRODUCTCREATOR-65"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-12-09T10:26:25Z"
+    "updated": "2026-12-09T10:57:37Z"
   },
   "goals": [
     {

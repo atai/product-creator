@@ -239,6 +239,9 @@ ${write ? '- New entries and changes are written as a plan: `validate_plan`, the
 - Compare each new requirement with the requirements of the other features for the same screen, document or file
   (\`list_catalog\`, \`get_catalog_entry\`). Resolve each contradiction in the plan before the approval, and write into
   the criteria what must **not** appear there.
+- **Compare with the feature matrix.** Before adding or renaming a feature, compare its action and its split with the
+  similar entities in \`get_feature_matrix\`. A difference is a question: explain it to the owner or correct the plan
+  before the approval. Never add a feature only to fill an empty cell.
 - A new screen: the plan has the user path (each step a person takes) and the place of each step in the menu.
 - **A \`verify\` is a command that runs now** or will run once the code exists: a test filter
   (\`pnpm --filter <pkg> test <name>\`), a script, a smoke run; it may build the app first. A placeholder or a

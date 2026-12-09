@@ -1,0 +1,11 @@
+change: PRODUCTCREATOR-65-rule
+records:
+  - change: PRODUCTCREATOR-65-rule
+    features: []
+    role: implementer
+    agent: claude-code
+    model: claude-sonnet-5-5
+    run: impl-65-rule
+    total: 47720
+    source: notification
+    recorded: '2026-12-09T10:58:40Z'

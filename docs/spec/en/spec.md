@@ -11,8 +11,7 @@ No errors or warnings; 3 design hint(s) in “Problems”.
 3. Data
 4. Workflows
 5. Streams
-6. Changes
-7. Problems
+6. Problems
 
 ## 1. Product
 
@@ -31,7 +30,7 @@ Product Creator keeps the logic of a product (features, data, workflows) as YAML
 - **G3 Traceable features** — Every feature is traceable to its code, tickets and tests
   *Served by:* Implement a change (`catalog.change.apply`), Show creation and change dates (`catalog.entry_date.show`), Stamp creation and change dates (`catalog.entry.stamp`), Create and edit a feature (`catalog.feature.edit`), Generate OpenAPI specs (`interfaces.openapi.generate`), List interface operations (`interfaces.operation.list`), Review the links of an entry by an agent (`mcp.links.review`), Link code to features (`sync.code.link`), Import business objects from Prisma (`sync.schema.import`), Show what a change affects (`validation.change.impact`), Compare links with the code (`validation.code_links.compare`)
 - **G4 Agents change the catalog safely** — Agents plan and change the catalog safely through MCP
-  *Served by:* Implement a change (`catalog.change.apply`), Plan a change of existing entries (`catalog.change.plan`), Review and approve a change (`catalog.change.review`), Log agent actions (`mcp.actions.log`), Read the catalog through MCP (`mcp.catalog.read`), Write the catalog through MCP (`mcp.catalog.write`), Work with changes through MCP (`mcp.change.manage`), Hand-over and acceptance rules of the PC flow (`mcp.flow.accept`), Planner rules of the PC flow (`mcp.flow.plan`), Reach the app remotely through the relay (`mcp.relay.connect`), Serve MCP to local agents (`mcp.server.serve`), Give agents the working method of Product Creator (`mcp.skill.serve`), Open projects (`project.workspace.open`), Select the scope of a spec (`spec.scope.select`), Check sizes and decide go or no-go (`spec.size.check`), Build the work package of a change or a feature (`spec.work_package.build`), Link code to features (`sync.code.link`), Check changes (`validation.change.check`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`), streams: The life of a catalog change (`catalog.change_lifecycle`)
+  *Served by:* Implement a change (`catalog.change.apply`), Plan a change of existing entries (`catalog.change.plan`), Review and approve a change (`catalog.change.review`), Build the feature matrix (`catalog.matrix.build`), Log agent actions (`mcp.actions.log`), Read the catalog through MCP (`mcp.catalog.read`), Write the catalog through MCP (`mcp.catalog.write`), Work with changes through MCP (`mcp.change.manage`), Hand-over and acceptance rules of the PC flow (`mcp.flow.accept`), Planner rules of the PC flow (`mcp.flow.plan`), Reach the app remotely through the relay (`mcp.relay.connect`), Serve MCP to local agents (`mcp.server.serve`), Give agents the working method of Product Creator (`mcp.skill.serve`), Open projects (`project.workspace.open`), Select the scope of a spec (`spec.scope.select`), Check sizes and decide go or no-go (`spec.size.check`), Build the work package of a change or a feature (`spec.work_package.build`), Link code to features (`sync.code.link`), Check changes (`validation.change.check`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`), streams: The life of a catalog change (`catalog.change_lifecycle`)
 - **G5 Convenient work in the app without an agent** — People plan, review and approve the catalog in the desktop app without an agent: navigation, forms, state of screens, changes
   *Served by:* Report app errors to GlitchTip (`app.error.report`), Navigate between pages (`app.page.navigate`), Restore the state of screens (`app.screen_state.restore`), Edit the app settings (`app.settings.edit`), Update the app (`app.update.install`), Review and approve a change (`catalog.change.review`), Move functions/ folders to features/ (`project.catalog.migrate`), Edit projects, services and libraries (`project.component.edit`), Goals of the product (`project.goals.edit`), Import services and libraries on first open (`project.layout.import`), Open projects (`project.workspace.open`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Preview a document (`spec.document.preview`), streams: From an error to the fixed release (`app.error_lifecycle`)
 - **G6 Token spending control** — The tokens agents spend on changes and features are recorded when the agent reports them and summed by feature, change, ticket, role and model. A Token spent report under Presentation shows where they went; existing reports can mark the volume of each entry.
@@ -132,7 +131,7 @@ flowchart TB
 
 *Rounded: feature · hexagon: external system · parallelogram: service · flag: event nobody emits or consumes · arrow: event · dotted line: work of a stream stage · dashed: draft · red: has problems*
 
-*64 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
+*65 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
 
 ### Glossary
 
@@ -648,11 +647,32 @@ Mode Calls and workflows of the catalog diagram: calls between features and cons
 
 **Business objects:** `feature` (read)
 
+#### Build the feature matrix (`catalog.matrix.build`)
+
+*implemented* · Component: Core package · added 2026-12-09 10:57 UTC · Tickets: [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
+
+Builds the feature matrix from the model: bounded context → entity → actions with their features, and a summary of the actions and entities. One builder for the Matrix page and for agents.
+
+**Actors:** Developer, Product owner
+
+**Serves goals:** G4 Agents change the catalog safely
+
+**Requirements**
+
+- **R1** The matrix lists bounded context → entity → actions, each action with its features, for all contexts or one, without empty cells. Features that are only planned in a live change are included, marked new or removed with the id of their change
+- **R2** A summary gives how many features use each action and which entities are in several contexts; neither the matrix nor the summary calls anything an error or missing
+- **R3** GET /api/matrix (with an optional context) returns the matrix and the summary; the MCP read tool get_feature_matrix returns them through it
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2): For a model with two contexts sharing an entity and a live change that adds one feature and removes another: the matrix has the expected cells and no empty ones, the planned features are marked with their change, one context gives only its cells, and the summary counts the actions and names the shared entity
+- **A2** (covers R3): get_feature_matrix returns what GET /api/matrix returns, for all contexts and for one, also with the read scope
+
+**Business objects:** `feature` (read), `change` (read)
+
 #### Show the entity × action matrix (`catalog.matrix.show`)
 
-*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-12-08 09:46 UTC · Tickets: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
-
-*Pending change: [PRODUCTCREATOR-65-matrix](#productcreator-65-matrix-feature-matrix-for-agents)*
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-12-09 10:57 UTC · Tickets: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
 
 Entity × action coverage per bounded context.
 
@@ -661,10 +681,12 @@ Entity × action coverage per bounded context.
 **Requirements**
 
 - **R1** For a bounded context, entities × actions show which features exist
+- **R2** The page takes its grid from GET /api/matrix, the builder agents use too, and marks features that are only planned as new or removed with their change
 
 **Acceptance criteria**
 
 - **A1** (covers R1): Choosing a context shows its entity × action grid with the features in the cells (screenshot catalog.matrix.show S1)
+- **A2** (covers R2): On a copy of this repository with a draft change that adds a feature: the Matrix page shows the cells of /api/matrix for the chosen context, and the planned feature is marked new with its change
 
 **Screens**
 
@@ -1053,7 +1075,7 @@ The rules the skill gives for handing work over and accepting it: the report of 
 
 #### Planner rules of the PC flow (`mcp.flow.plan`)
 
-*implemented* · Component: MCP server package · added 2026-12-09 10:06 UTC · changed 2026-12-09 10:53 UTC · Tickets: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53)
+*implemented* · Component: MCP server package · added 2026-12-09 10:06 UTC · changed 2026-12-09 10:58 UTC · Tickets: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
 
 The rules the skill gives the planner: the two roles, the sub-agent, the reading of the plan report, the trial before the approval and the comparison of new requirements.
 
@@ -1069,6 +1091,7 @@ The rules the skill gives the planner: the two roles, the sub-agent, the reading
 - **R4** Before the approval the planner tries the plan on a copy of the project: every check the plan adds or tightens (or its nearest equivalent; output checks also in another folder and locale) and the checks that read the catalog, with the change in it. Findings go into the plan; what cannot be tried is named to the owner
 - **R5** Planning: the planner compares each new requirement with the requirements of other features for the same screen, document or file, resolves contradictions before the approval, and writes into the criteria what must NOT appear there
 - **R6** The planner closes the approval gaps that validate_plan and apply_plan return before it shows the change to the owner, or names each gap it leaves and why
+- **R7** Before adding or renaming a feature the planner compares its action and its split with similar entities in get_feature_matrix. A difference is a question: the planner explains it or corrects the plan before the approval, and never adds a feature only to fill an empty cell
 
 **Acceptance criteria**
 
@@ -1077,6 +1100,7 @@ The rules the skill gives the planner: the two roles, the sub-agent, the reading
 - **A3** (covers R3, R4): The planner part has the verdicts, what is forbidden at no-go, and the trial before the approval, in both variants (read-only without apply_plan)
 - **A4** (covers R5): The planning step of the planner part has this rule in both variants; the implementer part does not have it
 - **A5** (covers R6): The planner rules of the skill name approval_gaps of validate_plan and apply_plan and say to close them, or name them, before the change is shown to the owner
+- **A6** (covers R7): The planner rules of the skill name get_feature_matrix at adding or renaming a feature, say that a difference is a question, and forbid adding a feature only to fill an empty cell
 
 #### Review the links of an entry by an agent (`mcp.links.review`)
 
@@ -1146,9 +1170,7 @@ Remote agents reach the local MCP server through the Emperor relay; scope is the
 
 #### Serve MCP to local agents (`mcp.server.serve`)
 
-*implemented* · Component: MCP server package · added 2026-11-30 06:03 UTC · changed 2026-12-09 10:26 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
-
-*Pending change: [PRODUCTCREATOR-65-matrix](#productcreator-65-matrix-feature-matrix-for-agents)*
+*implemented* · Component: MCP server package · added 2026-11-30 06:03 UTC · changed 2026-12-09 10:57 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
 
 Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default.
 
@@ -2335,9 +2357,9 @@ flowchart TB
   n26("Check sizes and decide go or no-go")
   n27("Link code to features")
   n28[("Business object (30)")]
-  n29[("Change (15)")]
+  n29[("Change (16)")]
   n30[("Document (8)")]
-  n31[("Feature (34)")]
+  n31[("Feature (35)")]
   n32[("Project (22)")]
   n33[("Stream (25)")]
   n34[("Workflow (27)")]
@@ -2492,7 +2514,7 @@ A planned change of the catalog: proposed versions of entries that go draft → 
 | created | `datetime?` | when the entry was added (set by the storage) |
 | updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (write), Review and approve a change (write), Stamp creation and change dates (write), Record and sum token usage (read), Work with changes through MCP (write), Changes in the spec (read), Check that a document is ready (read), Compose a document from blocks (read), Check that the committed spec is up to date (read), Resolve a document profile (read), Select the scope of a spec (read), Check sizes and decide go or no-go (read), Build the work package of a change or a feature (read), Check changes (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (write), Review and approve a change (write), Stamp creation and change dates (write), Build the feature matrix (read), Record and sum token usage (read), Work with changes through MCP (write), Changes in the spec (read), Check that a document is ready (read), Compose a document from blocks (read), Check that the committed spec is up to date (read), Resolve a document profile (read), Select the scope of a spec (read), Check sizes and decide go or no-go (read), Build the work package of a change or a feature (read), Check changes (read)
 
 ### Changed entry (`change.entry`)
 
@@ -2708,7 +2730,7 @@ A business capability: features/<context>/<entity>.<action>.yml
 | created | `datetime?` | when the entry was added (set by the storage) |
 | updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Create and edit a feature (write), Show events and streams (read), Show calls and workflows (read), Show the entity × action matrix (read), Create and edit a stream (read), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Review the links of an entry by an agent (read), Move functions/ folders to features/ (write), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Build the work package of a change or a feature (read), Link code to features (write), Check changes (read), Show what a change affects (read), Compare links with the code (read), Find unlinked features and unread objects (read), Validate the catalog (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Create and edit a feature (write), Show events and streams (read), Show calls and workflows (read), Build the feature matrix (read), Show the entity × action matrix (read), Create and edit a stream (read), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Review the links of an entry by an agent (read), Move functions/ folders to features/ (write), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Build the work package of a change or a feature (read), Link code to features (write), Check changes (read), Show what a change affects (read), Compare links with the code (read), Find unlinked features and unread objects (read), Validate the catalog (read)
 
 ### Acceptance criterion (`feature.acceptance`)
 
@@ -3365,54 +3387,7 @@ flowchart TB
   n10 -.- n14
 ```
 
-## 6. Changes
-
-*Planned changes of entries that exist or are new: the entries above show the current state until a change is implemented.*
-
-### PRODUCTCREATOR-65-matrix: Feature matrix for agents
-
-*approved* · Component: Core package · added 2026-12-09 10:46 UTC · changed 2026-12-09 10:47 UTC · Tickets: [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
-
-The feature matrix is built in core (catalog.matrix.build) with planned features marked and a summary of actions and shared entities; the Matrix page and the new MCP tool get_feature_matrix use the same builder through GET /api/matrix. The rule of the planner follows in PRODUCTCREATOR-65-rule, after PRODUCTCREATOR-53 (both change mcp.flow.plan).
-
-**Feature Build the feature matrix** (`catalog.matrix.build`) — new
-
-Builds the feature matrix from the model: bounded context → entity → actions with their features, and a summary of the actions and entities. One builder for the Matrix page and for agents.
-
-- `bounded_context` catalog
-- `entity` matrix
-- `action` build
-- `owner` atai
-- `lifecycle` draft
-- `objects` **feature** access: read
-- `objects` **change** access: read
-- `actors` developer, product_owner
-- `goals` G4
-- `requirements` **R1** The matrix lists bounded context → entity → actions, each action with its features, for all contexts or one, without empty cells. Features that are only planned in a live change are included, marked new or removed with the id of their change
-  priority: must
-- `requirements` **R2** A summary gives how many features use each action and which entities are in several contexts; neither the matrix nor the summary calls anything an error or missing
-  priority: must
-- `requirements` **R3** GET /api/matrix (with an optional context) returns the matrix and the summary; the MCP read tool get_feature_matrix returns them through it
-  priority: must
-- `acceptance` **A1** For a model with two contexts sharing an entity and a live change that adds one feature and removes another: the matrix has the expected cells and no empty ones, the planned features are marked with their change, one context gives only its cells, and the summary counts the actions and names the shared entity
-  covers: R1, R2
-- `acceptance` **A2** get_feature_matrix returns what GET /api/matrix returns, for all contexts and for one, also with the read scope
-  covers: R3
-- `tickets` PRODUCTCREATOR-65
-
-**Feature Show the entity × action matrix** (`catalog.matrix.show`) — changed
-
-- Added: `requirements` **R2** The page takes its grid from GET /api/matrix, the builder agents use too, and marks features that are only planned as new or removed with their change
-  priority: must
-- Added: `acceptance` **A2** On a copy of this repository with a draft change that adds a feature: the Matrix page shows the cells of /api/matrix for the chosen context, and the planned feature is marked new with its change
-  covers: R2
-- Added: `tickets` **PRODUCTCREATOR-65** PRODUCTCREATOR-65
-
-**Feature Serve MCP to local agents** (`mcp.server.serve`) — changed
-
-- Added: `tickets` **PRODUCTCREATOR-65** PRODUCTCREATOR-65
-
-## 7. Problems
+## 6. Problems
 
 | Severity | Entry | Field | Message |
 | --- | --- | --- | --- |

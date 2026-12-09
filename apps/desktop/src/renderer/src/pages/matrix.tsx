@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Feature } from '@pc/core/types';
 import FormHelpHint from '@/components/FormHelpHint';
 import { t } from '@/i18n';
 import { useScreenParams } from '@/screenState';
@@ -10,83 +9,85 @@ import { useScreenParams } from '@/screenState';
 // the chosen context is the saved view of the screen (PRODUCTCREATOR-50)
 const VIEW = { context: '' };
 
-interface MatrixCell {
-  exists: boolean;
-  functionIds: string[];
+interface MatrixFeature {
+  id: string;
+  name: string;
+  planned?: 'new' | 'removed';
+  change?: string;
 }
 
-type Matrix = Record<string, Record<string, MatrixCell>>;
+interface MatrixResponse {
+  contexts: { context: string; entities: { entity: string; actions: { action: string; features: MatrixFeature[] }[] }[] }[];
+}
 
 export default function MatrixPage() {
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(true);
-  const [functions, setFunctions] = useState<Feature[]>([]);
+  const [contexts, setContexts] = useState<string[]>([]);
   const { values: view, set: setView } = useScreenParams(VIEW);
-  const [matrix, setMatrix] = useState<Matrix>({});
+  const [cells, setCells] = useState<Record<string, Record<string, MatrixFeature[]>>>({});
   const [entities, setEntities] = useState<string[]>([]);
   const [actions, setActions] = useState<string[]>([]);
 
   // the saved context while it exists, else the first one
-  const contexts = Array.from(new Set(functions.map((f) => f.bounded_context)));
   const selectedContext = contexts.includes(view.context) ? view.context : (contexts[0] ?? '');
   const appParam = searchParams.get('app');
+  const query = (extra: Record<string, string>) => {
+    const params = new URLSearchParams(extra);
+    if (appParam) params.set('app', appParam);
+    const text = params.toString();
+    return `/api/matrix${text ? `?${text}` : ''}`;
+  };
 
+  // the contexts come from the same matrix agents read (PRODUCTCREATOR-65)
   useEffect(() => {
-    // Load functions with app filter from URL
-    const url = appParam ? `/api/features?app=${encodeURIComponent(appParam)}` : '/api/features';
-
-    fetch(url)
-      .then((res) => res.json())
+    fetch(query({}))
+      .then((res) => res.json() as Promise<MatrixResponse>)
       .then((data) => {
-        setFunctions(data);
+        setContexts(data.contexts.map((c) => c.context));
         setLoading(false);
-
       })
       .catch((err) => {
         console.error(t('features.loadFailed'), err);
         setLoading(false);
       });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [appParam]);
 
   useEffect(() => {
     if (!selectedContext) {
-      setMatrix({});
+      setCells({});
       setEntities([]);
       setActions([]);
       return;
     }
-
-    // Filter functions by selected context
-    const contextFunctions = functions.filter((f) => f.bounded_context === selectedContext);
-
-    // Build matrix
-    const entitiesSet = new Set<string>();
-    const actionsSet = new Set<string>();
-    const newMatrix: Matrix = {};
-
-    contextFunctions.forEach((func) => {
-      entitiesSet.add(func.entity);
-      actionsSet.add(func.action);
-
-      if (!newMatrix[func.action]) {
-        newMatrix[func.action] = {};
-      }
-      if (!newMatrix[func.action][func.entity]) {
-        newMatrix[func.action][func.entity] = { exists: false, functionIds: [] };
-      }
-
-      newMatrix[func.action][func.entity] = {
-        exists: true,
-        functionIds: [...newMatrix[func.action][func.entity].functionIds, func.id],
-      };
-    });
-
-    setEntities(Array.from(entitiesSet).sort());
-    setActions(Array.from(actionsSet).sort());
-    setMatrix(newMatrix);
-  }, [functions, selectedContext]);
-
-  const uniqueContexts = Array.from(new Set(functions.map((f) => f.bounded_context)));
+    let current = true;
+    fetch(query({ context: selectedContext }))
+      .then((res) => res.json() as Promise<MatrixResponse>)
+      .then((data) => {
+        if (!current) return;
+        const grid: Record<string, Record<string, MatrixFeature[]>> = {};
+        const entitySet = new Set<string>();
+        const actionSet = new Set<string>();
+        for (const c of data.contexts) {
+          for (const e of c.entities) {
+            entitySet.add(e.entity);
+            for (const a of e.actions) {
+              actionSet.add(a.action);
+              (grid[a.action] ??= {})[e.entity] = a.features;
+            }
+          }
+        }
+        setEntities(Array.from(entitySet));
+        setActions(Array.from(actionSet).sort());
+        setCells(grid);
+      })
+      .catch((err) => console.error(t('features.loadFailed'), err));
+    return () => {
+      current = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedContext, appParam]);
 
   if (loading) {
     return (
@@ -116,7 +117,7 @@ export default function MatrixPage() {
               className="px-4 py-2 border border-border-strong rounded bg-surface text-fg"
             >
               <option value="">{t('matrix.selectContext')}</option>
-              {uniqueContexts.map((c) => (
+              {contexts.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>
@@ -158,24 +159,33 @@ export default function MatrixPage() {
                       {action}
                     </td>
                     {entities.map((entity) => {
-                      const cell = matrix[action]?.[entity];
+                      const list = cells[action]?.[entity];
                       return (
                         <td
                           key={`${action}-${entity}`}
-                          className={`border border-border-strong px-4 py-3 text-center ${
-                            cell?.exists ? 'bg-success-muted' : 'bg-bg'
-                          }`}
+                          data-testid="matrix-cell"
+                          data-cell={`${action}|${entity}`}
+                          className={`border border-border-strong px-4 py-3 text-center ${list ? 'bg-success-muted' : 'bg-bg'}`}
                         >
-                          {cell?.exists ? (
+                          {list ? (
                             <div className="flex flex-col gap-1">
-                              {cell.functionIds.map((id) => (
+                              {list.map((f) => (
                                 <a
-                                  key={id}
-                                  href={`/features/${id}`}
-                                  className="text-success hover:text-success-strong text-xs hover:underline"
-                                  title={id}
+                                  key={f.id}
+                                  data-testid="matrix-feature"
+                                  data-feature={f.id}
+                                  data-planned={f.planned ?? ''}
+                                  data-change={f.change ?? ''}
+                                  href={`#/features/${f.id}`}
+                                  className={`text-xs hover:underline ${f.planned === 'removed' ? 'text-danger-fg line-through' : 'text-success hover:text-success-strong'}`}
+                                  title={f.id}
                                 >
                                   ✓
+                                  {f.planned && (
+                                    <span className="ml-1 no-underline">
+                                      {t(f.planned === 'new' ? 'matrix.planned.new' : 'matrix.planned.removed')} · {f.change}
+                                    </span>
+                                  )}
                                 </a>
                               ))}
                             </div>
@@ -198,12 +208,13 @@ export default function MatrixPage() {
             <div className="text-sm text-accent-fg space-y-1">
               <p>
                 <span className="inline-block w-4 h-4 bg-success-muted border border-border-strong mr-2"></span>
-                ✓ = Feature exists (click to view)
+                {t('matrix.legend.exists')}
               </p>
               <p>
                 <span className="inline-block w-4 h-4 bg-bg border border-border-strong mr-2"></span>
-                — = Feature not defined
+                {t('matrix.legend.none')}
               </p>
+              <p>{t('matrix.legend.planned')}</p>
             </div>
           </div>
         )}

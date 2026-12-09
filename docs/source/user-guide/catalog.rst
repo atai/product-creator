@@ -405,7 +405,9 @@ Views
 
   Filters: bounded context, lifecycle (drafts are dashed). Click opens an entry, right click focuses it with
   its neighbours, hovering lists its problems (red border). **Export PNG / SVG** saves the current view.
-* **Presentation → Matrix** — entity × action coverage per bounded context.
+* **Presentation → Matrix** — entity × action coverage per bounded context. A feature that is only planned in a live
+  change (draft or approved) is in the grid too, marked *new* or *removed* with the id of its change. Agents read
+  the same matrix with the MCP tool ``get_feature_matrix`` (see :doc:`mcp`).
 * **Presentation → Doc** — the specification (ТЗ) generated from the catalog, see :doc:`spec`.
 
 .. _validation:

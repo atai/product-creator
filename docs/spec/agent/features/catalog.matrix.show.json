@@ -9,6 +9,9 @@
     "action": "show",
     "lifecycle": "implemented",
     "description": "Entity × action coverage per bounded context.",
+    "calls": [
+      "catalog.matrix.build"
+    ],
     "source_file": "renderer/src/pages/matrix.tsx",
     "links_check": "auto",
     "objects": [
@@ -24,6 +27,11 @@
       {
         "id": "R1",
         "text": "For a bounded context, entities × actions show which features exist"
+      },
+      {
+        "id": "R2",
+        "text": "The page takes its grid from GET /api/matrix, the builder agents use too, and marks features that are only planned as new or removed with their change",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -34,11 +42,20 @@
         ],
         "text": "Choosing a context shows its entity × action grid with the features in the cells (screenshot catalog.matrix.show S1)",
         "verify": "pnpm catalog:spec"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R2"
+        ],
+        "text": "On a copy of this repository with a draft change that adds a feature: the Matrix page shows the cells of /api/matrix for the chosen context, and the planned feature is marked new with its change",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs matrix"
       }
     ],
     "tickets": [
       "PRODUCTCREATOR-7",
-      "PRODUCTCREATOR-66"
+      "PRODUCTCREATOR-66",
+      "PRODUCTCREATOR-65"
     ],
     "screens": [
       {
@@ -48,7 +65,7 @@
       }
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-12-08T09:46:19Z"
+    "updated": "2026-12-09T10:57:37Z"
   },
   "goals": [
     {

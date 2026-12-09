@@ -150,6 +150,10 @@
       "access": "read"
     },
     {
+      "id": "catalog.matrix.build",
+      "access": "read"
+    },
+    {
       "id": "catalog.matrix.show",
       "access": "read"
     },

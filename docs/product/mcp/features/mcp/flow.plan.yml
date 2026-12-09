@@ -38,6 +38,9 @@ requirements:
   - id: R6
     priority: must
     text: The planner closes the approval gaps that validate_plan and apply_plan return before it shows the change to the owner, or names each gap it leaves and why
+  - id: R7
+    priority: must
+    text: 'Before adding or renaming a feature the planner compares its action and its split with similar entities in get_feature_matrix. A difference is a question: the planner explains it or corrects the plan before the approval, and never adds a feature only to fill an empty cell'
 acceptance:
   - id: A1
     covers:
@@ -65,11 +68,17 @@ acceptance:
       - R6
     text: The planner rules of the skill name approval_gaps of validate_plan and apply_plan and say to close them, or name them, before the change is shown to the owner
     verify: pnpm --filter @pc/mcp test skill
+  - id: A6
+    covers:
+      - R7
+    text: The planner rules of the skill name get_feature_matrix at adding or renaming a feature, say that a difference is a question, and forbid adding a feature only to fill an empty cell
+    verify: pnpm --filter @pc/mcp test skill
 tickets:
   - PRODUCTCREATOR-64
   - PRODUCTCREATOR-53
+  - PRODUCTCREATOR-65
 created: '2026-12-09T10:06:31Z'
-updated: '2026-12-09T10:53:15Z'
+updated: '2026-12-09T10:58:40Z'
 i18n:
   ru:
     name: Правила планировщика в потоке PC
@@ -87,6 +96,8 @@ i18n:
         text: 'Планирование: планировщик сверяет каждое новое требование с требованиями других фич к тому же экрану, документу или файлу, устраняет противоречия до утверждения и записывает в критерии, чего там быть НЕ должно'
       R6:
         text: Планировщик закрывает пробелы согласования, которые возвращают validate_plan и apply_plan, прежде чем показать change владельцу, или называет каждый оставленный пробел и причину
+      R7:
+        text: 'Прежде чем добавить или переименовать фичу, планировщик сравнивает её действие и разбиение с похожими сущностями в get_feature_matrix. Различие — это вопрос: планировщик объясняет его или исправляет план до утверждения и никогда не добавляет фичу только ради пустой ячейки'
     acceptance:
       A1:
         text: Скилл называет обе роли с их шагами и передачей работы; исполнитель запускает автоматические проверки и сообщает их итог, менять план ему запрещено
@@ -98,6 +109,8 @@ i18n:
         text: На шаге планирования в части планировщика это правило есть в обоих вариантах; в части исполнителя его нет
       A5:
         text: Правила планировщика в скиле называют approval_gaps у validate_plan и apply_plan и требуют закрыть их или назвать, прежде чем показать change владельцу
+      A6:
+        text: Правила планировщика в скиле называют get_feature_matrix при добавлении или переименовании фичи, говорят, что различие — вопрос, и запрещают добавлять фичу только ради пустой ячейки
     _source:
       name: fe73ab98
       description: '97226285'
@@ -114,6 +127,8 @@ i18n:
           text: 653cfa25
         R6:
           text: 676b8896
+        R7:
+          text: 7ebd108b
       acceptance:
         A1:
           text: b8353a37
@@ -125,3 +140,5 @@ i18n:
           text: 90f7ff2a
         A5:
           text: 96ee8319
+        A6:
+          text: 2ab8ffa3

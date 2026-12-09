@@ -191,6 +191,11 @@ name from ``list_projects``) as an argument.
      - read
      - The reported tokens summed by change (``usage: null`` is no data), ticket, role, model and feature
        (``exact`` and ``shared``); see :ref:`mcp-usage`
+   * - ``get_feature_matrix``
+     - read
+     - The feature matrix (the Matrix page): bounded context, entity, actions with their features, and a summary
+       (features per action, entities in several contexts). Features planned by a live change are included, marked
+       ``new`` or ``removed`` with their change; ``context`` limits it to one bounded context
    * - ``capture_screens``
      - read-write
      - Run the screenshot commands of the project (``screenshots``) for the screens features declare, wait
@@ -335,6 +340,9 @@ The planner part of the skill has the rules learned in real work, each at its st
 
 - *Plan*: ``validate_plan`` and ``apply_plan`` return ``approval_gaps`` apart from ``introduced``; the planner closes them
   before it shows the change to the owner, or names each gap it leaves and why.
+- *Plan*: before adding or renaming a feature the planner compares its action and its split with similar entities in
+  ``get_feature_matrix``. A difference is a question: the planner explains it to the owner or corrects the plan before
+  the approval, and never adds a feature only to fill an empty cell.
 - *Plan*: ``validate_plan`` and ``apply_plan`` with a ``change`` return the report ``size`` (:ref:`size-limits`).
   At *warn* the planner splits the work or tells the owner before the approval; at *no-go* it splits the plan, never
   hands the work over another way (a brief of its own, ``get_change``, files) and never edits the limits. Criteria

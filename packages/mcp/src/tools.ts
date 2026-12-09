@@ -941,6 +941,20 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
   );
 
   define(
+    'get_feature_matrix',
+    {
+      title: 'Feature matrix',
+      description:
+        'The feature matrix of the catalog (the Matrix page of the app, GET /api/matrix): bounded context → entity → actions, each action with its features, and a summary (features per action; entities that are in several contexts). A cell exists only when it has a feature. Features that are only planned in a live change (draft or approved) are included with `planned: new` or `removed` and the id of their `change`. Use it before planning to see which entity × action cells exist and which names to reuse. It lists and counts; it judges nothing. `context` limits the matrix to one bounded context.',
+      input: { project: projectArg, context: z.string().optional().describe('A bounded context; omitted: all of them') },
+    },
+    async ({ project, context }) => {
+      resolveProject(host, project);
+      return api(host, 'GET', `/api/matrix${context ? `?context=${encodeURIComponent(context)}` : ''}`);
+    }
+  );
+
+  define(
     'update_project',
     {
       title: 'Update the product context',

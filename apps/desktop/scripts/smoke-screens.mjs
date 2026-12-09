@@ -2,7 +2,7 @@
 /**
  * Smoke checks of navigation and saved screen state (PRODUCTCREATOR-50) in the built desktop app:
  *
- *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits|links-check|goals|usage|approval-gaps
+ *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits|links-check|goals|usage|approval-gaps|matrix
  *
  * - navigation: crumbs of the features list and of a feature; Back / Forward by the buttons, Cmd/Ctrl+[ ],
  *   the mouse buttons; after a reload of the window Back still works (app.page.navigate A2)
@@ -42,6 +42,8 @@
  * - approval-gaps: with a draft feature in the copy that has an uncovered requirement and an open question, the Problems page marks both
  *   as approval gaps and its filter shows only them; the page of the feature lists both, and a link opens the form at the field
  *   (catalog.problems.show A3, PRODUCTCREATOR-53)
+ * - matrix: with a draft change in the copy that adds a feature, the Matrix page shows the cells of /api/matrix for the chosen context, and
+ *   the planned feature is marked new with its change (catalog.matrix.show A2, PRODUCTCREATOR-65)
  *
  * The app is run with PC_SMOKE_TEST on a copy of this repository (`git clone --local`) and a temporary app data
  * folder; nothing of the repository or of the real app data is touched. It needs a build (`pnpm desktop:build`);
@@ -60,7 +62,7 @@ const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoDir = resolve(desktopDir, '../..');
 const appDir = resolve(process.env.PC_SMOKE_APP_DIR || desktopDir);
 const check = process.argv[2];
-const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'approval-gaps'];
+const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'approval-gaps', 'matrix'];
 if (!CHECKS.includes(check)) {
   console.error(`usage: smoke-screens.mjs ${CHECKS.join('|')}`);
   process.exit(2);
@@ -977,6 +979,34 @@ try {
     }).eval;
     expect('feature page: lists both gaps with links', page.gaps, ['requirements[0]', 'open_questions']);
     expect('feature page: a link opens the form with the field focused', [page.form, page.hash.includes('field=open_questions'), page.focusInField], [true, true, true]);
+  }
+
+  if (check === 'matrix') {
+    writeFileSync(
+      join(project, 'docs/product/core/changes/SMOKE-65.yml'),
+      [
+        'change: SMOKE-65', 'name: Smoke matrix', 'lifecycle: draft', 'entries:', '  - kind: feature', '    id: app.probe.planned', '    op: upsert', '    component: desktop',
+        '    data:', '      id: app.probe.planned', '      name: Planned probe', '      bounded_context: app', '      entity: probe', '      action: planned', '      owner: atai', '      lifecycle: draft', '',
+      ].join('\n')
+    );
+    const r = run('matrix', {
+      PC_SMOKE_ROUTE: '/matrix',
+      PC_SMOKE_EVAL: script(`
+        await sleep(3000);
+        const out = { api: await (await fetch('/api/matrix?context=app')).json() };
+        const sel = $('main select');
+        await select(sel, 'app'); await sleep(1500);
+        out.context = sel.value;
+        out.cells = $$('[data-testid=matrix-feature]').map((a) => a.dataset.feature).sort();
+        const planned = $('[data-testid=matrix-feature][data-feature="app.probe.planned"]');
+        out.planned = planned ? { planned: planned.dataset.planned, change: planned.dataset.change, text: planned.innerText.replace(/\\s+/g, ' ').trim() } : null;
+        out.grid = $$('[data-testid=matrix-cell]').filter((td) => td.querySelector('a')).length;
+        return out;`),
+    }).eval;
+    const apiFeatures = r.api.contexts.flatMap((c) => c.entities.flatMap((e) => e.actions.flatMap((a) => a.features.map((f) => f.id)))).sort();
+    expect('the page shows the features of /api/matrix for the chosen context', [r.context, r.cells], ['app', apiFeatures]);
+    expect('the grid has a cell for each action × entity of the API', r.grid, r.api.contexts.flatMap((c) => c.entities.flatMap((e) => e.actions)).length);
+    expect('the planned feature is marked new with its change', r.planned && [r.planned.planned, r.planned.change, r.planned.text.includes('SMOKE-65')], ['new', 'SMOKE-65', true]);
   }
 } finally {
   rmSync(work, { recursive: true, force: true });

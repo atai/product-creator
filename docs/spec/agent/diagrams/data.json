@@ -261,7 +261,7 @@
       "label": "Change",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 15
+      "count": 16
     },
     {
       "id": "hub:document",
@@ -279,7 +279,7 @@
       "label": "Feature",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 34
+      "count": 35
     },
     {
       "id": "hub:project",
@@ -698,5 +698,5 @@
       "code": "feature_unlinked"
     }
   ],
-  "notShown": 45
+  "notShown": 46
 }

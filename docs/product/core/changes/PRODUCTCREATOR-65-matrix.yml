@@ -1,6 +1,6 @@
 change: PRODUCTCREATOR-65-matrix
 name: Feature matrix for agents
-lifecycle: approved
+lifecycle: implemented
 entries:
   - kind: feature
     id: catalog.matrix.build
@@ -11,7 +11,7 @@ entries:
       entity: matrix
       action: build
       owner: atai
-      lifecycle: draft
+      lifecycle: approved
       id: catalog.matrix.build
       name: Build the feature matrix
       description: 'Builds the feature matrix from the model: bounded context → entity → actions with their features, and a summary of the actions and entities. One builder for the Matrix page and for agents.'
@@ -258,7 +258,7 @@ description: The feature matrix is built in core (catalog.matrix.build) with pla
 tickets:
   - PRODUCTCREATOR-65
 created: '2026-12-09T10:46:33Z'
-updated: '2026-12-09T10:47:47Z'
+updated: '2026-12-09T10:57:37Z'
 i18n:
   ru:
     name: Матрица фич для агентов

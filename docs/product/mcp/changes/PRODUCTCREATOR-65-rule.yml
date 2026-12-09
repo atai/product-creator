@@ -1,0 +1,164 @@
+change: PRODUCTCREATOR-65-rule
+name: The planner compares new features with the feature matrix
+lifecycle: implemented
+entries:
+  - kind: feature
+    id: mcp.flow.plan
+    op: upsert
+    component: 5b6d1c0e-8d0f-4a52-9e0b-7d3c1b8f2a64
+    base: cecb0eadbd5f
+    data:
+      id: mcp.flow.plan
+      name: Planner rules of the PC flow
+      bounded_context: mcp
+      entity: flow
+      action: plan
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'The rules the skill gives the planner: the two roles, the sub-agent, the reading of the plan report, the trial before the approval and the comparison of new requirements.'
+      source_file: skill.ts
+      calls: []
+      objects: []
+      actors:
+        - ai_agent
+        - developer
+      goals:
+        - G4
+      code_refs: []
+      requirements:
+        - id: R1
+          priority: must
+          text: 'The skill has two roles: the planner (talks to the owner, plans, gets the approval, hands the work over with the brief, accepts the report and makes the detailed checks, implements the change) and the implementer (works from the brief only, writes the code, runs the automatic checks: every verify of the checklist and the project checks; reports their results; never changes the plan: a gap goes back to the planner)'
+        - id: R2
+          priority: must
+          text: The planner starts the implementer as a sub-agent whenever its client can start one; working by the flow is the request of the owner to start it. If the client lets it choose the model, it uses a cheaper model than its own that can still do the work, otherwise the default model. One agent plays both roles only when its client cannot start sub-agents
+        - id: R3
+          priority: must
+          text: 'The planner reads the report of validate_plan and apply_plan. warn: split the work, or tell the owner before the approval. no-go: split it, never hand it over another way (own brief, get_change, files) and never edit limits; only the owner changes them'
+        - id: R4
+          priority: must
+          text: 'Before the approval the planner tries the plan on a copy of the project: every check the plan adds or tightens (or its nearest equivalent; output checks also in another folder and locale) and the checks that read the catalog, with the change in it. Findings go into the plan; what cannot be tried is named to the owner'
+        - id: R5
+          priority: must
+          text: 'Planning: the planner compares each new requirement with the requirements of other features for the same screen, document or file, resolves contradictions before the approval, and writes into the criteria what must NOT appear there'
+        - id: R6
+          priority: must
+          text: The planner closes the approval gaps that validate_plan and apply_plan return before it shows the change to the owner, or names each gap it leaves and why
+        - id: R7
+          priority: must
+          text: 'Before adding or renaming a feature the planner compares its action and its split with similar entities in get_feature_matrix. A difference is a question: the planner explains it or corrects the plan before the approval, and never adds a feature only to fill an empty cell'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: The skill names both roles with their steps and the hand-off; the implementer part runs the automatic checks and reports their results, and forbids changing the plan
+          verify: pnpm --filter @pc/mcp test skill
+        - id: A2
+          covers:
+            - R2
+          text: The hand-off step tells the planner to start a sub-agent when the client can, says that working by the flow is the request to do so, and to choose a cheaper model that can still do the work if the client allows it (else the default model); both roles in one agent are only for clients without sub-agents; the brief says nothing about choosing a model
+          verify: pnpm --filter @pc/mcp test skill
+        - id: A3
+          covers:
+            - R3
+            - R4
+          text: The planner part has the verdicts, what is forbidden at no-go, and the trial before the approval, in both variants (read-only without apply_plan)
+          verify: pnpm --filter @pc/mcp test skill
+        - id: A4
+          covers:
+            - R5
+          text: The planning step of the planner part has this rule in both variants; the implementer part does not have it
+          verify: pnpm --filter @pc/mcp test skill
+        - id: A5
+          covers:
+            - R6
+          text: The planner rules of the skill name approval_gaps of validate_plan and apply_plan and say to close them, or name them, before the change is shown to the owner
+          verify: pnpm --filter @pc/mcp test skill
+        - id: A6
+          covers:
+            - R7
+          text: The planner rules of the skill name get_feature_matrix at adding or renaming a feature, say that a difference is a question, and forbid adding a feature only to fill an empty cell
+          verify: pnpm --filter @pc/mcp test skill
+      tickets:
+        - PRODUCTCREATOR-64
+        - PRODUCTCREATOR-53
+        - PRODUCTCREATOR-65
+      i18n:
+        ru:
+          name: Правила планировщика в потоке PC
+          description: 'Правила, которые скил даёт планировщику: две роли, суб-агент, чтение отчёта плана, проба до утверждения и сравнение новых требований.'
+          requirements:
+            R1:
+              text: 'В скилле две роли: планировщик (говорит с владельцем, планирует, получает согласование, передаёт работу брифом, принимает отчёт и делает детальные проверки, реализует изменение) и исполнитель (работает только по брифу, пишет код, запускает автоматические проверки: все verify чек-листа и проверки проекта; сообщает их итог; план не меняет: дыру возвращает планировщику)'
+            R2:
+              text: Планировщик запускает исполнителя сабагентом всегда, когда его клиент это умеет; работа по flow и есть просьба владельца его запустить. Если клиент позволяет выбрать модель, он берёт модель дешевле своей, но способную выполнить работу, иначе модель по умолчанию. Один агент играет обе роли, только если клиент не умеет запускать сабагентов
+            R3:
+              text: 'Планировщик читает отчёт validate_plan и apply_plan. При warn он делит работу или сообщает владельцу до утверждения. При no-go делит её, не передаёт другим способом (свой бриф, get_change, файлы) и не правит limits: их меняет только владелец'
+            R4:
+              text: 'До утверждения планировщик пробует план на копии проекта: каждую проверку, которую план добавляет или ужесточает (или ближайший аналог; сравнение вывода — ещё в другой папке и с другой локалью), и проверки, читающие каталог, вместе с change. Найденное попадает в план; о том, что проверить нельзя, узнаёт владелец'
+            R5:
+              text: 'Планирование: планировщик сверяет каждое новое требование с требованиями других фич к тому же экрану, документу или файлу, устраняет противоречия до утверждения и записывает в критерии, чего там быть НЕ должно'
+            R6:
+              text: Планировщик закрывает пробелы согласования, которые возвращают validate_plan и apply_plan, прежде чем показать change владельцу, или называет каждый оставленный пробел и причину
+            R7:
+              text: 'Прежде чем добавить или переименовать фичу, планировщик сравнивает её действие и разбиение с похожими сущностями в get_feature_matrix. Различие — это вопрос: планировщик объясняет его или исправляет план до утверждения и никогда не добавляет фичу только ради пустой ячейки'
+          acceptance:
+            A1:
+              text: Скилл называет обе роли с их шагами и передачей работы; исполнитель запускает автоматические проверки и сообщает их итог, менять план ему запрещено
+            A2:
+              text: Шаг передачи работы велит планировщику запустить сабагента, если клиент это умеет, говорит, что работа по flow и есть просьба об этом, и велит выбрать более дешёвую модель, способную выполнить работу, если клиент это позволяет (иначе модель по умолчанию); обе роли в одном агенте — только для клиентов без сабагентов; в брифинге нет указаний о выборе модели
+            A3:
+              text: В части планировщика есть решения, запреты при no-go и проба до утверждения, в обоих вариантах (для чтения — без apply_plan)
+            A4:
+              text: На шаге планирования в части планировщика это правило есть в обоих вариантах; в части исполнителя его нет
+            A5:
+              text: Правила планировщика в скиле называют approval_gaps у validate_plan и apply_plan и требуют закрыть их или назвать, прежде чем показать change владельцу
+            A6:
+              text: Правила планировщика в скиле называют get_feature_matrix при добавлении или переименовании фичи, говорят, что различие — вопрос, и запрещают добавлять фичу только ради пустой ячейки
+          _source:
+            name: fe73ab98
+            description: '97226285'
+            requirements:
+              R1:
+                text: 42285cb3
+              R2:
+                text: b6112719
+              R3:
+                text: f5176d4b
+              R4:
+                text: a8b9c6e3
+              R5:
+                text: 653cfa25
+              R6:
+                text: 676b8896
+              R7:
+                text: 7ebd108b
+            acceptance:
+              A1:
+                text: b8353a37
+              A2:
+                text: 80cb4bfe
+              A3:
+                text: d1ef846b
+              A4:
+                text: 90f7ff2a
+              A5:
+                text: 96ee8319
+              A6:
+                text: 2ab8ffa3
+description: 'Planner rule of the skill: before adding or renaming a feature, compare its action and split with similar entities in get_feature_matrix (PRODUCTCREATOR-65-matrix); a difference is a question, and no feature is added only to fill an empty cell.'
+tickets:
+  - PRODUCTCREATOR-65
+created: '2026-12-09T10:54:24Z'
+updated: '2026-12-09T10:58:40Z'
+i18n:
+  ru:
+    name: Планировщик сравнивает новые фичи с матрицей фич
+    description: 'Правило планировщика в скиле: прежде чем добавить или переименовать фичу, сравнить её действие и разбиение с похожими сущностями в get_feature_matrix (PRODUCTCREATOR-65-matrix); различие — вопрос, и фича не добавляется только ради пустой ячейки.'
+    _source:
+      name: b9492763
+      description: ef0fd19a

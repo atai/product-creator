@@ -47,6 +47,11 @@
         "id": "R6",
         "text": "The planner closes the approval gaps that validate_plan and apply_plan return before it shows the change to the owner, or names each gap it leaves and why",
         "priority": "must"
+      },
+      {
+        "id": "R7",
+        "text": "Before adding or renaming a feature the planner compares its action and its split with similar entities in get_feature_matrix. A difference is a question: the planner explains it or corrects the plan before the approval, and never adds a feature only to fill an empty cell",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -90,14 +95,23 @@
         ],
         "text": "The planner rules of the skill name approval_gaps of validate_plan and apply_plan and say to close them, or name them, before the change is shown to the owner",
         "verify": "pnpm --filter @pc/mcp test skill"
+      },
+      {
+        "id": "A6",
+        "covers": [
+          "R7"
+        ],
+        "text": "The planner rules of the skill name get_feature_matrix at adding or renaming a feature, say that a difference is a question, and forbid adding a feature only to fill an empty cell",
+        "verify": "pnpm --filter @pc/mcp test skill"
       }
     ],
     "tickets": [
       "PRODUCTCREATOR-64",
-      "PRODUCTCREATOR-53"
+      "PRODUCTCREATOR-53",
+      "PRODUCTCREATOR-65"
     ],
     "created": "2026-12-09T10:06:31Z",
-    "updated": "2026-12-09T10:53:15Z"
+    "updated": "2026-12-09T10:58:40Z"
   },
   "goals": [
     {

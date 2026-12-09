@@ -60,6 +60,7 @@ const PLANNER_RULES: Rule[] = [
   R('accept R4', 'accept', /The detailed checks are yours, not the implementer's: break each new check of a requirement once \(undo the code\s+it guards, see the check fail, restore the code\); run the verifies you doubt yourself, each with a time limit/),
   R('accept R3', 'handover', /The message besides the brief is short and repeats none of the rules of the brief or the plan/),
   R('accept R4', 'accept', /Visual work \(documents, screens\): look at the result yourself, on real data of every variant, before you rely on\s+the checks/),
+  R('plan R7', 'plan', /Before adding or renaming a feature, compare its action and its split with the\s+similar entities in `get_feature_matrix`\. A difference is a question: explain it to the owner or correct the plan\s+before the approval\. Never add a feature only to fill an empty cell/),
   R('accept R5', 'plan', /give every program you start a time limit, so that it ends also on an error \(here and in step 7\), and close the\s+session of a script that uses MCP/),
   R('accept R5', 'accept', /run the verifies you doubt yourself, each with a time limit/),
   R('plan R5', 'plan', /Compare each new requirement with the requirements of the other features for the same screen, document or file\s+\(`list_catalog`, `get_catalog_entry`\)\. Resolve each contradiction in the plan before the approval, and write into\s+the criteria what must \*\*not\*\* appear there/),

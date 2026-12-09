@@ -76,6 +76,10 @@
       "access": "write"
     },
     {
+      "id": "catalog.matrix.build",
+      "access": "read"
+    },
+    {
       "id": "catalog.usage.record",
       "access": "read"
     },

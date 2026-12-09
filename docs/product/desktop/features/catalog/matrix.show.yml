@@ -17,6 +17,7 @@ objects:
 tickets:
   - PRODUCTCREATOR-7
   - PRODUCTCREATOR-66
+  - PRODUCTCREATOR-65
 screens:
   - id: S1
     title: Entity × action matrix
@@ -24,18 +25,27 @@ screens:
 requirements:
   - id: R1
     text: For a bounded context, entities × actions show which features exist
+  - id: R2
+    priority: must
+    text: The page takes its grid from GET /api/matrix, the builder agents use too, and marks features that are only planned as new or removed with their change
 acceptance:
   - id: A1
     covers:
       - R1
     text: Choosing a context shows its entity × action grid with the features in the cells (screenshot catalog.matrix.show S1)
     verify: pnpm catalog:spec
+  - id: A2
+    covers:
+      - R2
+    text: 'On a copy of this repository with a draft change that adds a feature: the Matrix page shows the cells of /api/matrix for the chosen context, and the planned feature is marked new with its change'
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs matrix
 goals:
   - G2
 links_check: auto
-calls: []
+calls:
+  - catalog.matrix.build
 created: '2026-11-30T06:03:04Z'
-updated: '2026-12-08T09:46:19Z'
+updated: '2026-12-09T10:57:37Z'
 i18n:
   ru:
     name: Матрица «сущность × действие»
@@ -43,9 +53,13 @@ i18n:
     requirements:
       R1:
         text: Для контекста видно, какие фичи есть для каждой пары «сущность × действие»
+      R2:
+        text: Страница берёт сетку из GET /api/matrix — того же построителя, что и у агентов, — и помечает только запланированные фичи как новые или удаляемые с их change
     acceptance:
       A1:
         text: Выбор контекста показывает сетку «сущность × действие» с фичами в ячейках (скриншот catalog.matrix.show S1)
+      A2:
+        text: 'На копии этого репозитория с черновиком change, который добавляет фичу: страница «Матрица» показывает ячейки /api/matrix для выбранного контекста, а запланированная фича помечена как новая с её change'
     screens:
       S1:
         title: Матрица «сущность × действие»
@@ -55,9 +69,13 @@ i18n:
       requirements:
         R1:
           text: 31e6496b
+        R2:
+          text: b9d4c94e
       acceptance:
         A1:
           text: a313e0fd
+        A2:
+          text: 2a6ed9b2
       screens:
         S1:
           title: 032cf5bd

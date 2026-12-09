@@ -225,6 +225,7 @@
         "catalog.change.apply",
         "catalog.change.plan",
         "catalog.change.review",
+        "catalog.matrix.build",
         "mcp.actions.log",
         "mcp.catalog.read",
         "mcp.catalog.write",
@@ -314,11 +315,11 @@
     "errors": 0,
     "warnings": 0,
     "infos": 3,
-    "features": 72,
+    "features": 73,
     "objects": 45,
     "workflows": 3,
     "streams": 2,
-    "changes": 1
+    "changes": 0
   },
   "limits": {
     "chunk": {
@@ -498,12 +499,22 @@
     },
     {
       "kind": "feature",
+      "id": "catalog.matrix.build",
+      "name": "Build the feature matrix",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "features/catalog.matrix.build.json",
+      "bytes": 4192,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
       "id": "catalog.matrix.show",
       "name": "Show the entity × action matrix",
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.matrix.show.json",
-      "bytes": 2441,
+      "bytes": 3000,
       "issues": 0
     },
     {
@@ -663,7 +674,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.flow.plan.json",
-      "bytes": 4463,
+      "bytes": 5056,
       "issues": 1
     },
     {
@@ -703,7 +714,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.server.serve.json",
-      "bytes": 1966,
+      "bytes": 2009,
       "issues": 0
     },
     {
@@ -1103,7 +1114,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/change.json",
-      "bytes": 1656,
+      "bytes": 1702,
       "issues": 0
     },
     {
@@ -1213,7 +1224,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/feature.json",
-      "bytes": 3189,
+      "bytes": 3235,
       "issues": 0
     },
     {
@@ -1554,16 +1565,6 @@
       "component": "core",
       "file": "streams/catalog.change_lifecycle.json",
       "bytes": 3403,
-      "issues": 0
-    },
-    {
-      "kind": "change",
-      "id": "PRODUCTCREATOR-65-matrix",
-      "name": "Feature matrix for agents",
-      "lifecycle": "approved",
-      "component": "core",
-      "file": "changes/PRODUCTCREATOR-65-matrix.json",
-      "bytes": 10478,
       "issues": 0
     },
     {

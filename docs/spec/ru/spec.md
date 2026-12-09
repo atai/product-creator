@@ -4,7 +4,7 @@
 
 *Сгенерировано из каталога Product Creator. Не редактируйте этот файл: измените каталог и сгенерируйте заново.*
 
-*308 текст(ов) ещё не переведены и показаны на основном языке (en), с пометкой EN.*
+*292 текст(ов) ещё не переведены и показаны на основном языке (en), с пометкой EN.*
 
 ## Содержание
 
@@ -13,8 +13,7 @@
 3. Данные
 4. Процессы
 5. Потоки
-6. Изменения
-7. Проблемы
+6. Проблемы
 
 ## 1. Продукт
 
@@ -33,7 +32,7 @@ Product Creator хранит логику продукта (фичи, данны
 - **G3 Фичи прослеживаются** — Каждая фича прослеживается до кода, задач и тестов
   *Служат:* Реализация изменения (`catalog.change.apply`), Показ дат добавления и изменения (`catalog.entry_date.show`), Простановка дат добавления и изменения (`catalog.entry.stamp`), Создание и изменение фичи (`catalog.feature.edit`), Generate OpenAPI specs [EN] (`interfaces.openapi.generate`), List interface operations [EN] (`interfaces.operation.list`), Проверка связей записи агентом (`mcp.links.review`), Link code to features [EN] (`sync.code.link`), Import business objects from Prisma [EN] (`sync.schema.import`), Show what a change affects [EN] (`validation.change.impact`), Сверка связей с кодом (`validation.code_links.compare`)
 - **G4 Агенты меняют каталог безопасно** — Агенты безопасно планируют и меняют каталог через MCP
-  *Служат:* Реализация изменения (`catalog.change.apply`), Планирование изменения существующих записей (`catalog.change.plan`), Просмотр и согласование изменения (`catalog.change.review`), Log agent actions [EN] (`mcp.actions.log`), Read the catalog through MCP [EN] (`mcp.catalog.read`), Write the catalog through MCP [EN] (`mcp.catalog.write`), Работа с изменениями через MCP (`mcp.change.manage`), Правила передачи и приёмки в потоке PC (`mcp.flow.accept`), Правила планировщика в потоке PC (`mcp.flow.plan`), Reach the app remotely through the relay [EN] (`mcp.relay.connect`), Serve MCP to local agents [EN] (`mcp.server.serve`), Дать агентам метод работы с Product Creator (`mcp.skill.serve`), Open projects [EN] (`project.workspace.open`), Выбор скоупа ТЗ (`spec.scope.select`), Проверка размеров и решение go или no-go (`spec.size.check`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`), Link code to features [EN] (`sync.code.link`), Проверка изменений (`validation.change.check`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`), потоки: Жизнь изменения каталога (`catalog.change_lifecycle`)
+  *Служат:* Реализация изменения (`catalog.change.apply`), Планирование изменения существующих записей (`catalog.change.plan`), Просмотр и согласование изменения (`catalog.change.review`), Построение матрицы фич (`catalog.matrix.build`), Log agent actions [EN] (`mcp.actions.log`), Read the catalog through MCP [EN] (`mcp.catalog.read`), Write the catalog through MCP [EN] (`mcp.catalog.write`), Работа с изменениями через MCP (`mcp.change.manage`), Правила передачи и приёмки в потоке PC (`mcp.flow.accept`), Правила планировщика в потоке PC (`mcp.flow.plan`), Reach the app remotely through the relay [EN] (`mcp.relay.connect`), Serve MCP to local agents [EN] (`mcp.server.serve`), Дать агентам метод работы с Product Creator (`mcp.skill.serve`), Open projects [EN] (`project.workspace.open`), Выбор скоупа ТЗ (`spec.scope.select`), Проверка размеров и решение go или no-go (`spec.size.check`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`), Link code to features [EN] (`sync.code.link`), Проверка изменений (`validation.change.check`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`), потоки: Жизнь изменения каталога (`catalog.change_lifecycle`)
 - **G5 С каталогом удобно работать в приложении без агента** — Люди планируют, просматривают и согласуют каталог в приложении без агента: навигация, формы, состояние экранов, изменения
   *Служат:* Отправка ошибок приложения в GlitchTip (`app.error.report`), Переходить между страницами (`app.page.navigate`), Восстанавливать состояние экранов (`app.screen_state.restore`), Edit the app settings [EN] (`app.settings.edit`), Update the app [EN] (`app.update.install`), Просмотр и согласование изменения (`catalog.change.review`), Move functions/ folders to features/ [EN] (`project.catalog.migrate`), Изменение проектов, сервисов и библиотек (`project.component.edit`), Цели продукта (`project.goals.edit`), Import services and libraries on first open [EN] (`project.layout.import`), Open projects [EN] (`project.workspace.open`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Просмотр документа (`spec.document.preview`), потоки: От ошибки до исправленного релиза (`app.error_lifecycle`)
 - **G6 Контроль расхода токенов** — Токены, которые агенты тратят на change и фичи, записываются, когда агент их сообщает, и суммируются по фиче, change, тикету, роли и модели. Отчёт «Расход токенов» в разделе «Презентация» показывает, куда они ушли; существующие отчёты могут отмечать объём каждой записи.
@@ -134,7 +133,7 @@ flowchart TB
 
 *Скруглённый: фича · шестиугольник: внешняя система · параллелограмм: сервис · флажок: событие, которое никто не отправляет или не получает · стрелка: событие · пунктирная линия: работа этапа потока · пунктирная рамка: черновик · красный: есть проблемы*
 
-*Фич не на схеме: 64 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
+*Фич не на схеме: 65 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
 
 ### Глоссарий
 
@@ -650,11 +649,32 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 **Бизнес-объекты:** `feature` (чтение)
 
+#### Построение матрицы фич (`catalog.matrix.build`)
+
+*реализовано* · Компонент: Core package · добавлено 2026-12-09 10:57 UTC · Задачи: [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
+
+Строит матрицу фич из модели: контекст → сущность → действия с их фичами и сводку действий и сущностей. Один построитель для страницы «Матрица» и для агентов.
+
+**Участники:** Разработчик, Владелец продукта
+
+**Служит целям:** G4 Агенты меняют каталог безопасно
+
+**Требования**
+
+- **R1** Матрица перечисляет контекст → сущность → действия, у каждого действия его фичи, для всех контекстов или одного, без пустых ячеек. Фичи, которые только запланированы в живом change, включены с пометкой «новая» или «удаляемая» и id их change
+- **R2** Сводка показывает, сколько фич использует каждое действие и какие сущности есть в нескольких контекстах; ни матрица, ни сводка ничего не называют ошибкой или пропуском
+- **R3** GET /api/matrix (с необязательным контекстом) возвращает матрицу и сводку; инструмент MCP get_feature_matrix (чтение) возвращает их через него
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R2): Для модели с двумя контекстами с общей сущностью и живым change, который добавляет одну фичу и удаляет другую: в матрице ожидаемые ячейки и нет пустых, запланированные фичи помечены своим change, один контекст даёт только свои ячейки, а сводка считает действия и называет общую сущность
+- **A2** (покрывает R3): get_feature_matrix возвращает то же, что GET /api/matrix, для всех контекстов и для одного, в том числе с правом чтения
+
+**Бизнес-объекты:** `feature` (чтение), `change` (чтение)
+
 #### Матрица «сущность × действие» (`catalog.matrix.show`)
 
-*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
-
-*Ожидающее изменение: [PRODUCTCREATOR-65-matrix](#productcreator-65-matrix-матрица-фич-для-агентов)*
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 10:57 UTC · Задачи: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
 
 Покрытие «сущность × действие» по контекстам.
 
@@ -663,10 +683,12 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 **Требования**
 
 - **R1** Для контекста видно, какие фичи есть для каждой пары «сущность × действие»
+- **R2** Страница берёт сетку из GET /api/matrix — того же построителя, что и у агентов, — и помечает только запланированные фичи как новые или удаляемые с их change
 
 **Критерии приёмки**
 
 - **A1** (покрывает R1): Выбор контекста показывает сетку «сущность × действие» с фичами в ячейках (скриншот catalog.matrix.show S1)
+- **A2** (покрывает R2): На копии этого репозитория с черновиком change, который добавляет фичу: страница «Матрица» показывает ячейки /api/matrix для выбранного контекста, а запланированная фича помечена как новая с её change
 
 **Экраны**
 
@@ -1055,7 +1077,7 @@ apply_plan, create_catalog_entry, update_catalog_entry, update_project; writes a
 
 #### Правила планировщика в потоке PC (`mcp.flow.plan`)
 
-*реализовано* · Компонент: MCP server package · добавлено 2026-12-09 10:06 UTC · изменено 2026-12-09 10:53 UTC · Задачи: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53)
+*реализовано* · Компонент: MCP server package · добавлено 2026-12-09 10:06 UTC · изменено 2026-12-09 10:58 UTC · Задачи: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
 
 Правила, которые скил даёт планировщику: две роли, суб-агент, чтение отчёта плана, проба до утверждения и сравнение новых требований.
 
@@ -1071,6 +1093,7 @@ apply_plan, create_catalog_entry, update_catalog_entry, update_project; writes a
 - **R4** До утверждения планировщик пробует план на копии проекта: каждую проверку, которую план добавляет или ужесточает (или ближайший аналог; сравнение вывода — ещё в другой папке и с другой локалью), и проверки, читающие каталог, вместе с change. Найденное попадает в план; о том, что проверить нельзя, узнаёт владелец
 - **R5** Планирование: планировщик сверяет каждое новое требование с требованиями других фич к тому же экрану, документу или файлу, устраняет противоречия до утверждения и записывает в критерии, чего там быть НЕ должно
 - **R6** Планировщик закрывает пробелы согласования, которые возвращают validate_plan и apply_plan, прежде чем показать change владельцу, или называет каждый оставленный пробел и причину
+- **R7** Прежде чем добавить или переименовать фичу, планировщик сравнивает её действие и разбиение с похожими сущностями в get_feature_matrix. Различие — это вопрос: планировщик объясняет его или исправляет план до утверждения и никогда не добавляет фичу только ради пустой ячейки
 
 **Критерии приёмки**
 
@@ -1079,6 +1102,7 @@ apply_plan, create_catalog_entry, update_catalog_entry, update_project; writes a
 - **A3** (покрывает R3, R4): В части планировщика есть решения, запреты при no-go и проба до утверждения, в обоих вариантах (для чтения — без apply_plan)
 - **A4** (покрывает R5): На шаге планирования в части планировщика это правило есть в обоих вариантах; в части исполнителя его нет
 - **A5** (покрывает R6): Правила планировщика в скиле называют approval_gaps у validate_plan и apply_plan и требуют закрыть их или назвать, прежде чем показать change владельцу
+- **A6** (покрывает R7): Правила планировщика в скиле называют get_feature_matrix при добавлении или переименовании фичи, говорят, что различие — вопрос, и запрещают добавлять фичу только ради пустой ячейки
 
 #### Проверка связей записи агентом (`mcp.links.review`)
 
@@ -1148,9 +1172,7 @@ Remote agents reach the local MCP server through the Emperor relay; scope is the
 
 #### Serve MCP to local agents [EN] (`mcp.server.serve`)
 
-*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 10:26 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
-
-*Ожидающее изменение: [PRODUCTCREATOR-65-matrix](#productcreator-65-matrix-матрица-фич-для-агентов)*
+*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 10:57 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
 
 Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default. [EN]
 
@@ -2337,9 +2359,9 @@ flowchart TB
   n26("Проверка размеров и решение go или no-go")
   n27("Link code to features [EN]")
   n28[("Business object [EN] (30)")]
-  n29[("Изменение (15)")]
+  n29[("Изменение (16)")]
   n30[("Документ (8)")]
-  n31[("Feature [EN] (34)")]
+  n31[("Feature [EN] (35)")]
   n32[("Project [EN] (22)")]
   n33[("Поток (25)")]
   n34[("Workflow [EN] (27)")]
@@ -2494,7 +2516,7 @@ A field of a business object [EN]
 | created | `datetime?` | when the entry was added (set by the storage) [EN] |
 | updated | `datetime?` | when its content last changed (set by the storage) [EN] |
 
-**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (запись), Просмотр и согласование изменения (запись), Простановка дат добавления и изменения (запись), Запись и суммы расхода токенов (чтение), Работа с изменениями через MCP (запись), Изменения в ТЗ (чтение), Проверка готовности документа (чтение), Сборка документа из блоков (чтение), Проверка актуальности записанного ТЗ (чтение), Профили документов (чтение), Выбор скоупа ТЗ (чтение), Проверка размеров и решение go или no-go (чтение), Собрать рабочий пакет изменения или фичи (чтение), Проверка изменений (чтение)
+**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (запись), Просмотр и согласование изменения (запись), Простановка дат добавления и изменения (запись), Построение матрицы фич (чтение), Запись и суммы расхода токенов (чтение), Работа с изменениями через MCP (запись), Изменения в ТЗ (чтение), Проверка готовности документа (чтение), Сборка документа из блоков (чтение), Проверка актуальности записанного ТЗ (чтение), Профили документов (чтение), Выбор скоупа ТЗ (чтение), Проверка размеров и решение go или no-go (чтение), Собрать рабочий пакет изменения или фичи (чтение), Проверка изменений (чтение)
 
 ### Изменяемая запись (`change.entry`)
 
@@ -2710,7 +2732,7 @@ A business capability: features/<context>/<entity>.<action>.yml [EN]
 | created | `datetime?` | when the entry was added (set by the storage) [EN] |
 | updated | `datetime?` | when its content last changed (set by the storage) [EN] |
 
-**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), Показ дат добавления и изменения (чтение), Простановка дат добавления и изменения (запись), Создание и изменение фичи (запись), События и потоки (чтение), Вызовы и workflow (чтение), Матрица «сущность × действие» (чтение), Create and edit a stream [EN] (чтение), Перевод содержимого каталога (запись), Несвязанные фичи (чтение), Read the catalog through MCP [EN] (чтение), Работа с изменениями через MCP (чтение), Проверка связей записи агентом (чтение), Move functions/ folders to features/ [EN] (запись), Generate the agent spec bundle [EN] (чтение), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), Деление схем на обзор и подробные (чтение), Сборка документа из блоков (чтение), ТЗ для людей (чтение), Проверка актуальности записанного ТЗ (чтение), Выбор скоупа ТЗ (чтение), Собрать рабочий пакет изменения или фичи (чтение), Link code to features [EN] (запись), Проверка изменений (чтение), Show what a change affects [EN] (чтение), Сверка связей с кодом (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Validate the catalog [EN] (чтение)
+**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), Показ дат добавления и изменения (чтение), Простановка дат добавления и изменения (запись), Создание и изменение фичи (запись), События и потоки (чтение), Вызовы и workflow (чтение), Построение матрицы фич (чтение), Матрица «сущность × действие» (чтение), Create and edit a stream [EN] (чтение), Перевод содержимого каталога (запись), Несвязанные фичи (чтение), Read the catalog through MCP [EN] (чтение), Работа с изменениями через MCP (чтение), Проверка связей записи агентом (чтение), Move functions/ folders to features/ [EN] (запись), Generate the agent spec bundle [EN] (чтение), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), Деление схем на обзор и подробные (чтение), Сборка документа из блоков (чтение), ТЗ для людей (чтение), Проверка актуальности записанного ТЗ (чтение), Выбор скоупа ТЗ (чтение), Собрать рабочий пакет изменения или фичи (чтение), Link code to features [EN] (запись), Проверка изменений (чтение), Show what a change affects [EN] (чтение), Сверка связей с кодом (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Validate the catalog [EN] (чтение)
 
 ### Acceptance criterion [EN] (`feature.acceptance`)
 
@@ -3367,54 +3389,7 @@ flowchart TB
   n10 -.- n14
 ```
 
-## 6. Изменения
-
-*Запланированные изменения существующих и новых записей: разделы выше показывают текущее состояние, пока изменение не реализовано.*
-
-### PRODUCTCREATOR-65-matrix: Матрица фич для агентов
-
-*согласовано* · Компонент: Core package · добавлено 2026-12-09 10:46 UTC · изменено 2026-12-09 10:47 UTC · Задачи: [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
-
-Матрица фич строится в core (catalog.matrix.build) с пометками запланированных фич и сводкой действий и общих сущностей; страница «Матрица» и новый инструмент MCP get_feature_matrix используют один построитель через GET /api/matrix. Правило планировщика — в PRODUCTCREATOR-65-rule, после PRODUCTCREATOR-53 (оба меняют mcp.flow.plan).
-
-**Фича Построение матрицы фич** (`catalog.matrix.build`) — новая запись
-
-Строит матрицу фич из модели: контекст → сущность → действия с их фичами и сводку действий и сущностей. Один построитель для страницы «Матрица» и для агентов.
-
-- `bounded_context` catalog
-- `entity` matrix
-- `action` build
-- `owner` atai
-- `lifecycle` draft
-- `objects` **feature** access: read
-- `objects` **change** access: read
-- `actors` developer, product_owner
-- `goals` G4
-- `requirements` **R1** Матрица перечисляет контекст → сущность → действия, у каждого действия его фичи, для всех контекстов или одного, без пустых ячеек. Фичи, которые только запланированы в живом change, включены с пометкой «новая» или «удаляемая» и id их change
-  priority: must
-- `requirements` **R2** Сводка показывает, сколько фич использует каждое действие и какие сущности есть в нескольких контекстах; ни матрица, ни сводка ничего не называют ошибкой или пропуском
-  priority: must
-- `requirements` **R3** GET /api/matrix (с необязательным контекстом) возвращает матрицу и сводку; инструмент MCP get_feature_matrix (чтение) возвращает их через него
-  priority: must
-- `acceptance` **A1** Для модели с двумя контекстами с общей сущностью и живым change, который добавляет одну фичу и удаляет другую: в матрице ожидаемые ячейки и нет пустых, запланированные фичи помечены своим change, один контекст даёт только свои ячейки, а сводка считает действия и называет общую сущность
-  covers: R1, R2
-- `acceptance` **A2** get_feature_matrix возвращает то же, что GET /api/matrix, для всех контекстов и для одного, в том числе с правом чтения
-  covers: R3
-- `tickets` PRODUCTCREATOR-65
-
-**Фича Матрица «сущность × действие»** (`catalog.matrix.show`) — изменяется
-
-- Добавлено: `requirements` **R2** Страница берёт сетку из GET /api/matrix — того же построителя, что и у агентов, — и помечает только запланированные фичи как новые или удаляемые с их change
-  priority: must
-- Добавлено: `acceptance` **A2** На копии этого репозитория с черновиком change, который добавляет фичу: страница «Матрица» показывает ячейки /api/matrix для выбранного контекста, а запланированная фича помечена как новая с её change
-  covers: R2
-- Добавлено: `tickets` **PRODUCTCREATOR-65** PRODUCTCREATOR-65
-
-**Фича Serve MCP to local agents [EN]** (`mcp.server.serve`) — изменяется
-
-- Добавлено: `tickets` **PRODUCTCREATOR-65** PRODUCTCREATOR-65
-
-## 7. Проблемы
+## 6. Проблемы
 
 | Уровень | Запись | Поле | Сообщение |
 | --- | --- | --- | --- |

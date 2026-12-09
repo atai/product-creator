@@ -1,0 +1,88 @@
+id: catalog.matrix.build
+name: Build the feature matrix
+bounded_context: catalog
+entity: matrix
+action: build
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: 'Builds the feature matrix from the model: bounded context → entity → actions with their features, and a summary of the actions and entities. One builder for the Matrix page and for agents.'
+source_file: catalog/matrix.ts
+objects:
+  - id: feature
+    access: read
+  - id: change
+    access: read
+calls: []
+actors:
+  - developer
+  - product_owner
+goals:
+  - G4
+code_refs:
+  - component: core
+    file: http/routes/matrix/route.ts
+    role: route
+  - component: mcp
+    file: tools.ts
+    role: MCP
+requirements:
+  - id: R1
+    priority: must
+    text: The matrix lists bounded context → entity → actions, each action with its features, for all contexts or one, without empty cells. Features that are only planned in a live change are included, marked new or removed with the id of their change
+  - id: R2
+    priority: must
+    text: A summary gives how many features use each action and which entities are in several contexts; neither the matrix nor the summary calls anything an error or missing
+  - id: R3
+    priority: must
+    text: GET /api/matrix (with an optional context) returns the matrix and the summary; the MCP read tool get_feature_matrix returns them through it
+acceptance:
+  - id: A1
+    covers:
+      - R1
+      - R2
+    text: 'For a model with two contexts sharing an entity and a live change that adds one feature and removes another: the matrix has the expected cells and no empty ones, the planned features are marked with their change, one context gives only its cells, and the summary counts the actions and names the shared entity'
+    verify: pnpm --filter @pc/core test matrix
+  - id: A2
+    covers:
+      - R3
+    text: get_feature_matrix returns what GET /api/matrix returns, for all contexts and for one, also with the read scope
+    verify: pnpm --filter @pc/mcp test server
+tickets:
+  - PRODUCTCREATOR-65
+created: '2026-12-09T10:57:37Z'
+updated: '2026-12-09T10:57:37Z'
+i18n:
+  ru:
+    name: Построение матрицы фич
+    description: 'Строит матрицу фич из модели: контекст → сущность → действия с их фичами и сводку действий и сущностей. Один построитель для страницы «Матрица» и для агентов.'
+    requirements:
+      R1:
+        text: Матрица перечисляет контекст → сущность → действия, у каждого действия его фичи, для всех контекстов или одного, без пустых ячеек. Фичи, которые только запланированы в живом change, включены с пометкой «новая» или «удаляемая» и id их change
+      R2:
+        text: Сводка показывает, сколько фич использует каждое действие и какие сущности есть в нескольких контекстах; ни матрица, ни сводка ничего не называют ошибкой или пропуском
+      R3:
+        text: GET /api/matrix (с необязательным контекстом) возвращает матрицу и сводку; инструмент MCP get_feature_matrix (чтение) возвращает их через него
+    acceptance:
+      A1:
+        text: 'Для модели с двумя контекстами с общей сущностью и живым change, который добавляет одну фичу и удаляет другую: в матрице ожидаемые ячейки и нет пустых, запланированные фичи помечены своим change, один контекст даёт только свои ячейки, а сводка считает действия и называет общую сущность'
+      A2:
+        text: get_feature_matrix возвращает то же, что GET /api/matrix, для всех контекстов и для одного, в том числе с правом чтения
+    _source:
+      name: d79a0c23
+      description: 8d2cf02b
+      requirements:
+        R1:
+          text: 16a369c2
+        R2:
+          text: e8c40fa0
+        R3:
+          text: 5294fc2a
+      acceptance:
+        A1:
+          text: 96d0cf1c
+        A2:
+          text: 5b2b1990

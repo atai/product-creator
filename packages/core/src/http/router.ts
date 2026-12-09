@@ -48,6 +48,7 @@ import * as r_workflow from './routes/workflow/route';
 import * as r_workflows from './routes/workflows/route';
 import * as r_workspace from './routes/workspace/route';
 import * as r_usage from './routes/usage/route';
+import * as r_matrix from './routes/matrix/route';
 
 export type RouteHandler = (request: Request, context: { params: Promise<Record<string, string>> }) => Promise<Response> | Response;
 type RouteModule = Partial<Record<'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH', RouteHandler>>;
@@ -121,6 +122,8 @@ export const routes: RouteEntry[] = [
   compile('workspace', r_workspace as RouteModule),
   // token usage (PRODUCTCREATOR-64)
   compile('usage', r_usage as RouteModule),
+  // feature matrix (PRODUCTCREATOR-65)
+  compile('matrix', r_matrix as RouteModule),
   compile('apps/[id]', r_apps__id_ as RouteModule),
   compile('apps/[id]/sync-code/actions', r_apps__id__sync_code_actions as RouteModule),
   compile('apps/[id]/sync-code/execute', r_apps__id__sync_code_execute as RouteModule),

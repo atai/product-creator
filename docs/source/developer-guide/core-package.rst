@@ -153,6 +153,12 @@ HTTP handlers
        naming only the feature, ``shared``: records of a change with the feature that name several features or none).
        MCP ``record_usage`` / ``get_usage`` and the Token spent mode of the Graph page (``UsageReport.tsx``) use
        these routes only
+   * - ``GET /api/matrix[?context=&app=]``
+     - the feature matrix and its summary (``src/catalog/matrix.ts``, ``buildMatrix``): bounded context → entity →
+       action → features, no empty cells; features of live changes (draft, approved) that are not in the catalog are
+       ``planned: new``, those a live change deletes ``planned: removed``, with ``change``. The summary has the
+       features per action and the entities that are in several contexts. The Matrix page and MCP
+       ``get_feature_matrix`` use this route only
    * - ``POST /api/change-lifecycle`` / ``POST /api/implement-change``
      - approve, back to draft or drop a change / write an approved change into its entries; the lifecycle an
        entry gets is one pure rule (``src/change/resulting.ts``, no Node modules, also used by the page of a

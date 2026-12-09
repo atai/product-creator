@@ -1,0 +1,242 @@
+{
+  "kind": "feature",
+  "component": "core",
+  "feature": {
+    "id": "catalog.matrix.build",
+    "name": "Build the feature matrix",
+    "bounded_context": "catalog",
+    "entity": "matrix",
+    "action": "build",
+    "lifecycle": "implemented",
+    "description": "Builds the feature matrix from the model: bounded context → entity → actions with their features, and a summary of the actions and entities. One builder for the Matrix page and for agents.",
+    "source_file": "catalog/matrix.ts",
+    "objects": [
+      {
+        "id": "feature",
+        "access": "read"
+      },
+      {
+        "id": "change",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "developer",
+      "product_owner"
+    ],
+    "goals": [
+      "G4"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "The matrix lists bounded context → entity → actions, each action with its features, for all contexts or one, without empty cells. Features that are only planned in a live change are included, marked new or removed with the id of their change",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "A summary gives how many features use each action and which entities are in several contexts; neither the matrix nor the summary calls anything an error or missing",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "GET /api/matrix (with an optional context) returns the matrix and the summary; the MCP read tool get_feature_matrix returns them through it",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2"
+        ],
+        "text": "For a model with two contexts sharing an entity and a live change that adds one feature and removes another: the matrix has the expected cells and no empty ones, the planned features are marked with their change, one context gives only its cells, and the summary counts the actions and names the shared entity",
+        "verify": "pnpm --filter @pc/core test matrix"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R3"
+        ],
+        "text": "get_feature_matrix returns what GET /api/matrix returns, for all contexts and for one, also with the read scope",
+        "verify": "pnpm --filter @pc/mcp test server"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "core",
+        "file": "http/routes/matrix/route.ts",
+        "role": "route"
+      },
+      {
+        "component": "mcp",
+        "file": "tools.ts",
+        "role": "MCP"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-65"
+    ],
+    "created": "2026-12-09T10:57:37Z",
+    "updated": "2026-12-09T10:57:37Z"
+  },
+  "goals": [
+    {
+      "id": "G4",
+      "name": "Agents change the catalog safely"
+    }
+  ],
+  "objects": [
+    {
+      "id": "feature",
+      "access": "read",
+      "name": "Feature",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "<bounded_context>.<entity>.<action>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "calls",
+          "type": "feature[]"
+        },
+        {
+          "name": "objects",
+          "type": "feature.object_ref[]",
+          "description": "With access read | write"
+        },
+        {
+          "name": "source_file",
+          "type": "string?"
+        },
+        {
+          "name": "actors",
+          "type": "string[]"
+        },
+        {
+          "name": "requirements",
+          "type": "feature.requirement[]"
+        },
+        {
+          "name": "acceptance",
+          "type": "feature.acceptance[]"
+        },
+        {
+          "name": "constraints",
+          "type": "feature.constraint[]"
+        },
+        {
+          "name": "decisions",
+          "type": "feature.decision[]"
+        },
+        {
+          "name": "open_questions",
+          "type": "feature.question[]"
+        },
+        {
+          "name": "code_refs",
+          "type": "feature.code_ref[]",
+          "description": "component, file, symbol, role"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "screens",
+          "type": "feature.screen[]",
+          "description": "screenshots for the spec"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "access": "read",
+      "name": "Change",
+      "fields": [
+        {
+          "name": "change",
+          "type": "string",
+          "description": "id, e.g. the ticket key"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|removed>"
+        },
+        {
+          "name": "owner",
+          "type": "string?"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "entries",
+          "type": "change.entry[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    }
+  ],
+  "calledBy": [
+    "catalog.matrix.show",
+    "mcp.server.serve"
+  ],
+  "workflows": [],
+  "issues": []
+}
