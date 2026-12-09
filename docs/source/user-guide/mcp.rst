@@ -247,7 +247,8 @@ Token usage
 Agents record the tokens of their runs with ``record_usage`` when their client reports them (PRODUCTCREATOR-64):
 the change, the role (``planner``, ``implementer``, ``reviewer``, ``other``), the client (``agent``), the
 ``model``, the id of the ``run``, the ``total`` and, when reported, ``input``, ``output``, ``cache_read`` and
-``cache_write``, and where the numbers come from (``source``: ``notification``, ``transcript``, ``hook``, ``api``
+``cache_write``, the bytes sent to the agent (``sent_bytes``: the task and the files handed to it) and received
+from it (``received_bytes``: its report), both whole numbers, 0 or more, and where the numbers come from (``source``: ``notification``, ``transcript``, ``hook``, ``api``
 or ``manual``). A new record of the same change and run replaces the old one. A record with an unknown change, a
 feature outside the change, a bad run id or a negative or fractional number is refused and names the field.
 The records are kept next to the change, in ``usage/<change id>.yml`` of the catalog folder of its component; the
@@ -274,7 +275,8 @@ The work has two roles (PRODUCTCREATOR-63):
   with a brief, accepts the report and makes the detailed checks itself (breaking each new check of a requirement
   once, looking at visual work, rerunning the verifies it doubts) and implements the change.
   After each run of a sub-agent the planner records the tokens its client reported for it with ``record_usage``
-  (role ``implementer`` or ``reviewer``, source ``notification`` when they come from the completion notification);
+  (role ``implementer`` or ``reviewer``, source ``notification`` when they come from the completion notification;
+  ``sent_bytes`` the bytes of the cover letter and the brief, ``received_bytes`` the bytes of the report);
   when the client reports nothing, nothing is recorded (:ref:`mcp-usage`).
 - The **implementer** is a fresh agent started with the brief. It works from the brief only, writes the code,
   the tests and the docs, runs the automatic checks (every ``verify`` of the checklist and the project checks) and

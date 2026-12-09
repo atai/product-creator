@@ -334,7 +334,8 @@ ${write ? `- Known defects go to a **new** implementer (after two rejected repor
   FAIL (the last lines of the output for a FAIL).
 ${write ? `- **Record the usage.** After each run of a sub-agent, record the tokens your client reported for it with \`record_usage\`
   (\`change\`, \`role\` implementer or reviewer, \`agent\`, \`model\`, a \`run\` id, \`total\` and the parts it reports; \`source\`
-  notification when they come from the completion notification; \`features\` when the run worked on some features of the
+  notification when they come from the completion notification; \`sent_bytes\` the bytes you handed over (the cover letter
+  and the brief), \`received_bytes\` the bytes of the report you got back; \`features\` when the run worked on some features of the
   change only). When your client reports nothing, nothing is recorded: never estimate or invent numbers, usage that is not
   reported is shown as no data (\`get_usage\`, the Token spent mode of the Graph page).
 ` : ''}- The detailed checks are yours, not the implementer's: break each new check of a requirement once (undo the code

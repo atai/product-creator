@@ -405,7 +405,8 @@ Views
     feature: several features named, or none in a change with several) apart. Changes without records are listed as
     *no data*, never as 0: usage the client did not report is not recorded. A feature, change or ticket links to
     its page (a ticket to the changes of the ticket). The table has a column with a bar and its percent of the
-    largest total of the grouping (the largest row is 100%); a click on a column header sorts by it, a second
+    largest total of the grouping (the largest row is 100%), and the columns *Sent* and *Received* with the bytes
+    sent to the agents and received from them (a readable size, a dash for a row without them). A click on a column header sorts by it, a second
     click reverses (the default is the largest first). A switch shows the same grouping as *bubbles*: one bubble
     per row with data, its area in proportion to the total tokens of the row (for a feature exact and shared
     together), with the name and the total; a bubble opens the page of its entry. The view, the grouping and

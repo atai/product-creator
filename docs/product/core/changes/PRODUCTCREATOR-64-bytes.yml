@@ -1,0 +1,402 @@
+change: PRODUCTCREATOR-64-bytes
+name: 'Token spent: bytes sent to the agent and received from it'
+lifecycle: implemented
+entries:
+  - kind: feature
+    id: catalog.usage.record
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: 0c5434a94176
+    data:
+      id: catalog.usage.record
+      name: Record and sum token usage
+      bounded_context: catalog
+      entity: usage
+      action: record
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Stores the token usage an agent reports for a run on a change, in the repository next to the change, and sums it by feature, change, ticket, role and model.
+      source_file: usage/store.ts
+      objects:
+        - id: token_usage
+          access: write
+        - id: change
+          access: read
+      calls: []
+      actors:
+        - developer
+      goals:
+        - G6
+      code_refs:
+        - component: core
+          file: http/routes/usage/route.ts
+          role: route
+        - component: mcp
+          file: tools.ts
+          role: MCP
+      requirements:
+        - id: R1
+          priority: must
+          text: A record names an existing change, optionally features that are entries of that change, the role (planner, implementer, reviewer, other), agent, model, run id and the total tokens; input, output, cache_read and cache_write are optional, the source is one of notification, transcript, hook, api, manual. A record with an unknown change, a feature outside the change, a bad run id or a negative or fractional number is refused and names the field
+        - id: R2
+          priority: must
+          text: 'Records are stored in the repository in <catalog root>/<component of the change>/usage/<change id>.yml, ordered by recorded time and run; a record of the same change and run replaces the earlier one. The file is not part of the change: saving a record does not change the lifecycle, approval or staleness of the change, and records are not in the brief, the spec or the agent bundle'
+        - id: R3
+          priority: must
+          text: 'GET /api/usage returns the totals by change, by ticket of the change, by role and by model, and by feature: exact (records naming only this feature, and records naming no feature of a change whose only feature entry is this feature) and shared (the other records of a change with this feature: naming several features, or none in a change with several), each split into total and the reported parts. Changes without records are listed as without data, never as 0'
+        - id: R4
+          priority: must
+          text: An agent records usage with the MCP tool record_usage (write scope) and reads the totals with get_usage; both go through the HTTP API (POST and GET /api/usage)
+        - id: R5
+          priority: must
+          text: 'A record may carry the bytes sent to the agent (sent_bytes: the task and the files handed to it) and the bytes received from it (received_bytes: its report), both non-negative integers; the totals sum them like the token parts, and a total of records without them has none, never 0'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: Valid records are saved to the usage file of the change in order, a second record of the same run replaces the first; each kind of bad record is refused with its field; the change file, its lifecycle and staleness, the brief and the spec stay byte-identical
+          verify: pnpm --filter @pc/core test usage
+        - id: A2
+          covers:
+            - R3
+          text: For records of two changes (one naming a single feature, one naming two, one naming none) and a record naming none of a change with one feature entry the totals by change, ticket, role, model and the exact and shared totals by feature are the expected ones; a change without records is listed as without data; the record naming none of the change with one feature entry is in the exact total of that feature
+          verify: pnpm --filter @pc/core test usage
+        - id: A3
+          covers:
+            - R4
+          text: record_usage saves through POST /api/usage and get_usage returns its totals; with the read scope record_usage is refused; packages/mcp imports no core storage (lint rule)
+          verify: pnpm --filter @pc/mcp test server
+        - id: A4
+          covers:
+            - R5
+          text: Records with sent_bytes and received_bytes are saved and summed in every grouping; a negative or fractional value is refused and names the field; a total of records without them has no sent or received value
+          verify: pnpm --filter @pc/core test usage
+      tickets:
+        - PRODUCTCREATOR-64
+      i18n:
+        ru:
+          name: Запись и суммы расхода токенов
+          description: Хранит расход токенов, который агент сообщил за прогон по change, в репозитории рядом с change, и суммирует его по фиче, change, тикету, роли и модели.
+          requirements:
+            R1:
+              text: Запись называет существующий change, при необходимости фичи — записи этого change, роль (planner, implementer, reviewer, other), агента, модель, id прогона и всего токенов; input, output, cache_read и cache_write необязательны, source — одно из notification, transcript, hook, api, manual. Запись с неизвестным change, фичей вне change, плохим id прогона или отрицательным либо дробным числом отклоняется с указанием поля
+            R2:
+              text: 'Записи хранятся в репозитории в <корень каталога>/<компонент change>/usage/<id change>.yml по времени записи и прогону; запись того же change и прогона заменяет прежнюю. Файл не входит в change: сохранение записи не меняет жизненный цикл, утверждение и устаревание change, а записей нет в брифе, спеке и пакете для агентов'
+            R3:
+              text: 'GET /api/usage возвращает суммы по change, по тикету change, по роли и по модели, и по фиче: точные (записи, называющие только эту фичу, и записи без фич у change, где эта фича — единственная запись-фича) и общие (остальные записи change с этой фичей: с несколькими фичами или без фич у change с несколькими), каждая — всего и сообщённые части. Change без записей перечислены как без данных, никогда как 0'
+            R4:
+              text: Агент записывает расход инструментом MCP record_usage (право записи) и читает суммы через get_usage; оба идут через HTTP API (POST и GET /api/usage)
+            R5:
+              text: 'Запись может нести байты, переданные агенту (sent_bytes: задача и переданные ему файлы), и полученные от него (received_bytes: его отчёт), оба — неотрицательные целые; итоги суммируют их, как части токенов, а итог записей без них их не имеет, никогда не 0'
+          acceptance:
+            A1:
+              text: Правильные записи сохраняются в файл расхода change по порядку, вторая запись того же прогона заменяет первую; каждый вид плохой записи отклоняется с указанием поля; файл change, его жизненный цикл и устаревание, бриф и спека остаются байт в байт
+            A2:
+              text: Для записей двух change (одна называет одну фичу, другая две, третья ни одной) суммы по change, тикету, роли, модели и точные и общие суммы по фиче — ожидаемые; change без записей перечислен как без данных; запись без фич у change с одной фичей входит в точные суммы этой фичи
+            A3:
+              text: record_usage сохраняет через POST /api/usage, а get_usage возвращает его суммы; с правом чтения record_usage отклоняется; packages/mcp не импортирует хранилище core (правило lint)
+            A4:
+              text: Записи с sent_bytes и received_bytes сохраняются и суммируются в каждой группировке; отрицательное или дробное значение отклоняется с именем поля; у итога записей без них нет значений sent и received
+          _source:
+            name: 662254f7
+            description: e42d6c22
+            requirements:
+              R1:
+                text: d8c20777
+              R2:
+                text: c77fcce6
+              R3:
+                text: 1f2cc6cc
+              R4:
+                text: 54ece44e
+              R5:
+                text: 167e194c
+            acceptance:
+              A1:
+                text: 18cfca38
+              A2:
+                text: b1241c21
+              A3:
+                text: d251a635
+              A4:
+                text: 4e13d38b
+  - kind: feature
+    id: catalog.usage.show
+    op: upsert
+    component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+    base: e219431cf721
+    data:
+      id: catalog.usage.show
+      name: Token spent report
+      bounded_context: catalog
+      entity: usage
+      action: show
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'The Token spent mode of the Graph page (Presentation): the tokens agents reported, by feature, change, ticket, role or model.'
+      source_file: renderer/src/pages/graph.tsx
+      calls:
+        - catalog.usage.record
+      objects:
+        - id: token_usage
+          access: read
+      actors:
+        - product_owner
+        - developer
+      goals:
+        - G6
+      code_refs: []
+      requirements:
+        - id: R1
+          priority: must
+          text: 'The Graph page has the mode Token spent: the reported tokens grouped by feature, change, ticket, role or model (the grouping is chosen on the page and kept in the saved view), largest first, with the total and the reported parts; a feature shows its exact and shared tokens apart; changes without data are listed as such'
+        - id: R2
+          priority: must
+          text: A feature, change or ticket of the report links to its page
+        - id: R3
+          priority: must
+          text: The table of Token spent has a column with a bar and its percent of the largest total of the grouping (the largest row is 100%); every column sorts on a click, again in the other direction; the default is the largest first, and the sort is kept in the saved view
+        - id: R4
+          priority: must
+          text: 'A switch shows Token spent as the table or as bubbles: one bubble per row with data, its area in proportion to the total tokens of the row (a feature: exact and shared together), with the name and the total; the grouping applies to both; a bubble opens the page of its entry as the row does; the chosen view is kept in the saved view'
+        - id: R5
+          priority: must
+          text: The table of Token spent shows the bytes sent to the agents and received from them per row, sortable like the other columns; a row without them shows a dash
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: 'On a copy of this repository with usage records of two changes: the mode shows the totals of each grouping, exact and shared tokens of a feature, a change without data; the grouping survives a reload; an entry opens its page'
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs usage
+        - id: A2
+          covers:
+            - R3
+            - R4
+          text: 'On a copy of this repository with usage records of three changes: the largest row has a 100% bar and another row its share; a click on a column header sorts by it, a second click reverses; the bubbles show one bubble per row with data with areas in the ratio of the totals, follow the grouping switch, and a bubble opens its page; view, grouping and sort survive a reload'
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs usage-views
+        - id: A3
+          covers:
+            - R5
+          text: 'With records of which some carry sent_bytes and received_bytes: the columns show their sums in a readable size, a row without them a dash, and a click on the column sorts by it'
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs usage-views
+      tickets:
+        - PRODUCTCREATOR-64
+      i18n:
+        ru:
+          name: Отчёт о расходе токенов
+          description: 'Режим «Расход токенов» страницы «Граф» (Презентация): токены, которые сообщили агенты, по фиче, change, тикету, роли или модели.'
+          requirements:
+            R1:
+              text: 'На странице «Граф» есть режим «Расход токенов»: сообщённые токены по фиче, change, тикету, роли или модели (группировка выбирается на странице и хранится в сохранённом виде экрана), по убыванию, со всего и сообщёнными частями; у фичи точные и общие токены показаны отдельно; change без данных перечислены как таковые'
+            R2:
+              text: Фича, change или тикет отчёта ссылаются на свою страницу
+            R3:
+              text: В таблице Token spent есть колонка с полосой и процентом от наибольшего итога группировки (наибольшая строка — 100%); каждая колонка сортируется по щелчку, повторный щелчок — в обратном порядке; по умолчанию — наибольшие сверху, сортировка сохраняется в виде
+            R4:
+              text: 'Переключатель показывает Token spent таблицей или пузырями: по пузырю на строку с данными, площадь пропорциональна итогу токенов строки (у фичи — exact и shared вместе), с именем и итогом; группировка действует на оба вида; пузырь открывает страницу своей записи, как строка; выбранный вид сохраняется в виде'
+            R5:
+              text: Таблица Token spent показывает байты, переданные агентам и полученные от них, по каждой строке, с сортировкой как у других колонок; строка без них показывает прочерк
+          acceptance:
+            A1:
+              text: 'На копии этого репозитория с записями расхода двух change: режим показывает суммы каждой группировки, точные и общие токены фичи, change без данных; группировка переживает перезагрузку; запись открывает свою страницу'
+            A2:
+              text: 'На копии этого репозитория с записями расхода трёх change: у наибольшей строки полоса 100%, у другой — её доля; щелчок по заголовку колонки сортирует по ней, второй — в обратном порядке; пузыри — по одному на строку с данными, площади в отношении итогов, следуют переключателю группировки, пузырь открывает свою страницу; вид, группировка и сортировка переживают перезагрузку'
+            A3:
+              text: 'С записями, часть которых несёт sent_bytes и received_bytes: колонки показывают их суммы в читаемом размере, строка без них — прочерк, щелчок по колонке сортирует по ней'
+          _source:
+            name: ee3723e9
+            description: ad2ff687
+            requirements:
+              R1:
+                text: 122275aa
+              R2:
+                text: 3bc5de07
+              R3:
+                text: 67062d52
+              R4:
+                text: ba859dbe
+              R5:
+                text: 2d76f88f
+            acceptance:
+              A1:
+                text: c5458332
+              A2:
+                text: c5e47c7b
+              A3:
+                text: 85ab01ac
+  - kind: feature
+    id: mcp.flow.accept
+    op: upsert
+    component: 5b6d1c0e-8d0f-4a52-9e0b-7d3c1b8f2a64
+    base: 336af702a6d4
+    data:
+      id: mcp.flow.accept
+      name: Hand-over and acceptance rules of the PC flow
+      bounded_context: mcp
+      entity: flow
+      action: accept
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'The rules the skill gives for handing work over and accepting it: the report of the implementer, the hand-over message, the detailed checks of the planner, time limits of runs and the link check.'
+      source_file: skill.ts
+      calls: []
+      objects: []
+      actors:
+        - ai_agent
+        - developer
+      goals:
+        - G4
+      code_refs: []
+      requirements:
+        - id: R1
+          priority: must
+          text: 'The report of an implementer is short and has a fixed form: per acceptance criterion the command and pass or fail, for a fail the last lines of its output; the result of each project check; what was not verified and why; gaps of the plan; the files changed. It has no full outputs, no broken checks and no list of what was looked at'
+        - id: R2
+          priority: must
+          text: 'Planning: the trial also checks a copy where the change is implemented, not only written. Criteria name boundary examples, also where a rule must NOT apply. For a new screen the plan has the user path and the place of each step in the menu, and the owner sees them before the approval'
+        - id: R3
+          priority: must
+          text: 'Hand-over: the message of the planner besides the brief is short: only what the package cannot know (how to reach the server, the files with their sizes), no rule of the brief or the plan repeated. Large work goes in stages that are each accepted before the next. After two rejected reports of one implementer the planner stops it, takes a short state report and continues with a new one. Known defects are handed over as added criteria with the full packages of their features (a change holds only differences) and the state report'
+        - id: R4
+          priority: must
+          text: 'Verifying: the detailed checks are the planner''s. It breaks each new check of a requirement once, confirms that it fails and restores the code; it looks at visual work (documents, screens) on real data of every variant before it relies on the checks; it reruns the verifies it doubts. The brief does not ask the implementer to break checks or to look at visual work'
+        - id: R5
+          priority: must
+          text: Every run of a program the planner or the implementer starts has a time limit and ends also on an error; a script that uses MCP closes its session
+        - id: R6
+          priority: must
+          text: 'The skill and the server instructions state the link check: the planner sets links_check: auto on every feature and object of a plan where it can work and keeps agent only where links_check_unavailable gives a reason or where the calls of the feature go through channels the comparison does not follow (IPC, MCP tool calls, events), and names the reason to the owner; the implementer reports the code_call_* and code_field_* of the entries of its change (validate_catalog) under Gaps of the plan; at acceptance the planner has every entry of the change in agent reviewed with check_links (a sub-agent of a cheaper model where the client can start one) and puts the confirmed differences into the plan'
+        - id: R7
+          priority: must
+          text: 'Planner rule "Record the usage": after each run of a sub-agent the planner records the tokens the client reported for it with record_usage (role implementer or reviewer, source notification when they come from the completion notification); when the client reports nothing, nothing is recorded'
+        - id: R8
+          priority: must
+          text: With the usage of a run of a sub-agent the planner records sent_bytes (the cover letter and the brief) and received_bytes (the report of the sub-agent)
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: 'The report form of the brief has exactly these parts: checklist (command, PASS or FAIL, the last lines of a failed output), project checks (results), not verified, gaps of the plan, files changed; it asks for no broken checks and nothing looked at'
+          verify: pnpm --filter @pc/mcp test skill
+        - id: A2
+          covers:
+            - R2
+            - R3
+          text: The planner part has these rules at their steps in both variants, and the hand-over step says that the message besides the brief repeats none of its rules; hand-over rules that need write tools are only in the writable one; the implementer part has none of them
+          verify: pnpm --filter @pc/mcp test skill
+        - id: A3
+          covers:
+            - R4
+            - R5
+          text: The planner part has the rules for breaking new checks, visual work, time limits and sessions; the brief has the rules for time limits and sessions, and does not ask the implementer to break a check or to look at visual work (no such words in the implementer role or the report form)
+          verify: pnpm --filter @pc/mcp test skill && pnpm --filter @pc/mcp test server
+        - id: A4
+          covers:
+            - R6
+          text: The skill text has the three rules (planner, implementer, acceptance) and names check_links, links_check, links_check_unavailable and the channels that are not followed (IPC, MCP tool calls, events); the server instructions name the link check; the implementer role of the brief has the rule of the implementer
+          verify: pnpm --filter @pc/mcp test skill
+        - id: A5
+          covers:
+            - R7
+          text: The hand-over and acceptance rules of the skill contain "Record the usage" naming record_usage and saying that nothing is recorded when the client reports nothing
+          verify: pnpm --filter @pc/mcp test skill
+        - id: A6
+          covers:
+            - R8
+          text: The acceptance rules of the skill name sent_bytes and received_bytes at record_usage with what each counts
+          verify: pnpm --filter @pc/mcp test skill
+      tickets:
+        - PRODUCTCREATOR-64
+      i18n:
+        ru:
+          name: Правила передачи и приёмки в потоке PC
+          description: 'Правила, которые скил даёт для передачи и приёмки работы: отчёт исполнителя, сообщение при передаче, подробные проверки планировщика, ограничение времени прогонов и проверка связей.'
+          requirements:
+            R1:
+              text: 'Отчёт исполнителя краткий и имеет постоянную форму: по каждому критерию приёмки команда и прошёл или нет, при провале последние строки вывода; итог каждой проверки проекта; что не проверено и почему; дыры плана; изменённые файлы. Полного вывода, намеренных поломок и списка просмотренного в нём нет'
+            R2:
+              text: 'Планирование: проба проверяет и копию, где change реализован, а не только записан. В критериях есть граничные примеры, в том числе когда правило НЕ должно сработать. Для нового экрана в плане описаны путь пользователя и место каждого шага в меню, и владелец видит их до утверждения'
+            R3:
+              text: 'Передача: сообщение планировщика к брифу краткое: только то, чего нет в пакете (как подключиться к серверу, файлы с их размером), без повторения правил брифа и плана. Большая работа идёт этапами, и каждый принимается до начала следующего. После двух отклонённых отчётов планировщик останавливает исполнителя, получает краткое описание состояния и продолжает с новым. Известные дефекты передаются как новые критерии вместе с полными пакетами их фич (change содержит только различия) и описанием состояния'
+            R4:
+              text: 'Проверка: детальные проверки делает планировщик. Он один раз намеренно ломает каждую новую проверку требования, убеждается, что она падает, и восстанавливает код; смотрит визуальную работу (документы, экраны) на настоящих данных в каждом варианте, прежде чем полагаться на проверки; сам перезапускает verify, в которых сомневается. Бриф не просит исполнителя ломать проверки или смотреть визуальную работу'
+            R5:
+              text: У каждого запуска программы, который делают планировщик или исполнитель, есть ограничение по времени, и он завершается даже при ошибке; скрипт, работающий с MCP, закрывает свою сессию
+            R6:
+              text: 'Скилл и инструкции сервера описывают проверку связей: планировщик ставит links_check: auto каждой фиче и объекту плана, где это возможно, и оставляет agent только там, где links_check_unavailable называет причину или где вызовы фичи идут по каналам, которые сверка не прослеживает (IPC, вызовы инструментов MCP, события), и называет причину владельцу; исполнитель сообщает code_call_* и code_field_* записей своего change (validate_catalog) в разделе Gaps of the plan; при приёмке планировщик отдаёт каждую запись change в режиме agent на проверку check_links (суб-агенту более дешёвой модели, если клиент умеет его запускать) и вносит подтверждённые расхождения в план'
+            R7:
+              text: 'Правило планировщика «Запиши расход»: после каждого прогона суб-агента планировщик записывает токены, которые сообщил клиент, через record_usage (роль implementer или reviewer, source notification, если они из уведомления о завершении); если клиент ничего не сообщил, ничего не записывается'
+            R8:
+              text: Вместе с расходом запуска субагента планировщик записывает sent_bytes (сопроводительное письмо и бриф) и received_bytes (отчёт субагента)
+          acceptance:
+            A1:
+              text: 'Форма отчёта в брифе состоит ровно из частей: чек-лист (команда, PASS или FAIL, последние строки вывода при провале), проверки проекта (итог), не проверено, дыры плана, изменённые файлы; намеренных поломок и просмотренного она не требует'
+            A2:
+              text: В части планировщика эти правила стоят на своих шагах в обоих вариантах, а шаг передачи говорит, что сообщение к брифу не повторяет его правил; правила передачи, для которых нужны инструменты записи, есть только в варианте с записью; в части исполнителя их нет
+            A3:
+              text: В части планировщика есть правила о намеренной поломке новых проверок, визуальной работе, ограничении по времени и сессиях; в брифе есть правила об ограничении по времени и сессиях, и он не просит исполнителя ломать проверки или смотреть визуальную работу (таких слов нет ни в роли исполнителя, ни в форме отчёта)
+            A4:
+              text: Текст скилла содержит три правила (планировщик, исполнитель, приёмка) и называет check_links, links_check, links_check_unavailable и каналы, которые не прослеживаются (IPC, вызовы инструментов MCP, события); инструкции сервера называют проверку связей; роль исполнителя в брифе содержит правило исполнителя
+            A5:
+              text: Правила передачи и приёмки в скиле содержат «Запиши расход» с record_usage и тем, что без данных клиента ничего не записывается
+            A6:
+              text: Правила приёмки в скиле называют sent_bytes и received_bytes при record_usage и что каждый считает
+          _source:
+            name: d7605960
+            description: 88bdd033
+            requirements:
+              R1:
+                text: 723866df
+              R2:
+                text: 71a7b77b
+              R3:
+                text: 6c7c16a8
+              R4:
+                text: 563117d7
+              R5:
+                text: 4de532d7
+              R6:
+                text: 7b58dc3a
+              R7:
+                text: 1f993b5e
+              R8:
+                text: '95838359'
+            acceptance:
+              A1:
+                text: bb22a46a
+              A2:
+                text: 2c9a9f0c
+              A3:
+                text: 94b24caa
+              A4:
+                text: d7958f7c
+              A5:
+                text: 2851f444
+              A6:
+                text: f1473478
+description: A usage record may carry the bytes sent to the agent and received from it; they are summed like the tokens, shown and sorted in the Token spent table, recorded by the planner, and returned by get_usage.
+tickets:
+  - PRODUCTCREATOR-64
+created: '2026-12-09T11:21:06Z'
+updated: '2026-12-09T11:26:21Z'
+i18n:
+  ru:
+    name: 'Token spent: байты, переданные агенту и полученные от него'
+    description: Запись расхода может нести байты, переданные агенту и полученные от него; они суммируются как токены, показываются и сортируются в таблице Token spent, записываются планировщиком и возвращаются get_usage.
+    _source:
+      name: 9db91f2a
+      description: 5ea57c6d

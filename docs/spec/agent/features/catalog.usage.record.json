@@ -46,6 +46,11 @@
         "id": "R4",
         "text": "An agent records usage with the MCP tool record_usage (write scope) and reads the totals with get_usage; both go through the HTTP API (POST and GET /api/usage)",
         "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "A record may carry the bytes sent to the agent (sent_bytes: the task and the files handed to it) and the bytes received from it (received_bytes: its report), both non-negative integers; the totals sum them like the token parts, and a total of records without them has none, never 0",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -73,6 +78,14 @@
         ],
         "text": "record_usage saves through POST /api/usage and get_usage returns its totals; with the read scope record_usage is refused; packages/mcp imports no core storage (lint rule)",
         "verify": "pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R5"
+        ],
+        "text": "Records with sent_bytes and received_bytes are saved and summed in every grouping; a negative or fractional value is refused and names the field; a total of records without them has no sent or received value",
+        "verify": "pnpm --filter @pc/core test usage"
       }
     ],
     "code_refs": [
@@ -91,7 +104,7 @@
       "PRODUCTCREATOR-64"
     ],
     "created": "2026-12-09T10:26:25Z",
-    "updated": "2026-12-09T11:20:35Z"
+    "updated": "2026-12-09T11:26:21Z"
   },
   "goals": [
     {

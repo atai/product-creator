@@ -52,6 +52,11 @@
         "id": "R7",
         "text": "Planner rule \"Record the usage\": after each run of a sub-agent the planner records the tokens the client reported for it with record_usage (role implementer or reviewer, source notification when they come from the completion notification); when the client reports nothing, nothing is recorded",
         "priority": "must"
+      },
+      {
+        "id": "R8",
+        "text": "With the usage of a run of a sub-agent the planner records sent_bytes (the cover letter and the brief) and received_bytes (the report of the sub-agent)",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -96,13 +101,21 @@
         ],
         "text": "The hand-over and acceptance rules of the skill contain \"Record the usage\" naming record_usage and saying that nothing is recorded when the client reports nothing",
         "verify": "pnpm --filter @pc/mcp test skill"
+      },
+      {
+        "id": "A6",
+        "covers": [
+          "R8"
+        ],
+        "text": "The acceptance rules of the skill name sent_bytes and received_bytes at record_usage with what each counts",
+        "verify": "pnpm --filter @pc/mcp test skill"
       }
     ],
     "tickets": [
       "PRODUCTCREATOR-64"
     ],
     "created": "2026-12-09T10:06:31Z",
-    "updated": "2026-12-09T10:26:25Z"
+    "updated": "2026-12-09T11:26:21Z"
   },
   "goals": [
     {

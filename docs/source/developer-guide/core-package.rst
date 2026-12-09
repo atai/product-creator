@@ -151,7 +151,8 @@ HTTP handlers
        ``recorded`` and ``run``; the same run replaces its record; written atomically, no other file is touched);
        ``usageTotals`` sums by change (``usage: null`` is no data), ticket, role, model and feature (``exact``: records
        naming only the feature, or none in a change whose only feature entry it is; ``shared``: the other records of a
-       change with the feature). MCP ``record_usage`` / ``get_usage`` and the Token spent mode of the Graph page
+       change with the feature); a sum also has ``sent_bytes`` and ``received_bytes``, ``null`` when no record carries
+       them, never 0. MCP ``record_usage`` / ``get_usage`` and the Token spent mode of the Graph page
        (``UsageReport.tsx``: table with share bars and sorting on every column, or bubbles with areas in proportion
        to the totals; ``view``, ``sort`` and ``dir`` are address parameters kept in the saved view of ``/graph``)
        use these routes only

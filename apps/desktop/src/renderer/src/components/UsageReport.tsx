@@ -16,9 +16,9 @@ export const isUsageGroup = (value: string | null): value is UsageGroup => USAGE
 export const USAGE_VIEWS = ['table', 'bubbles'] as const;
 export type UsageView = (typeof USAGE_VIEWS)[number];
 export const isUsageView = (value: string | null): value is UsageView => USAGE_VIEWS.some((v) => v === value);
-/** The columns that sort: the name, the token columns (exact, shared, total), the bar (by the total of the row) and the runs */
-export type UsageSortKey = 'name' | 'exact' | 'shared' | 'total' | 'share' | 'runs';
-export const isUsageSortKey = (value: string | null): value is UsageSortKey => ['name', 'exact', 'shared', 'total', 'share', 'runs'].includes(value ?? '');
+/** The columns that sort: the name, the token columns (exact, shared, total), the bar (by the total of the row), the bytes sent and received, and the runs */
+export type UsageSortKey = 'name' | 'exact' | 'shared' | 'total' | 'share' | 'sent' | 'received' | 'runs';
+export const isUsageSortKey = (value: string | null): value is UsageSortKey => ['name', 'exact', 'shared', 'total', 'share', 'sent', 'received', 'runs'].includes(value ?? '');
 export type UsageDir = 'asc' | 'desc';
 export interface UsageSort {
   key: UsageSortKey;
@@ -44,6 +44,27 @@ const PARTS: { part: 'input' | 'output' | 'cache_read' | 'cache_write'; title: M
 /** Same digits in every language, so that a report reads the same on every computer */
 const count = (n: number) => n.toLocaleString('en-US');
 
+/** A size in bytes, readable: 512 B, 1.5 KB, 2.0 MB (1 KB = 1024 B); the same digits in every language */
+export function formatBytes(n: number): string {
+  if (n < 1024) return `${n} B`;
+  const units = ['KB', 'MB', 'GB', 'TB'];
+  let value = n / 1024;
+  let i = 0;
+  while (value >= 1024 && i < units.length - 1) {
+    value /= 1024;
+    i++;
+  }
+  return `${value.toFixed(1)} ${units[i]}`;
+}
+
+function Bytes({ value, kind }: { value: number | null; kind: string }) {
+  return (
+    <td className={`px-4 py-3 text-sm ${value === null ? 'text-meta' : ''}`} data-testid="usage-bytes" data-kind={kind} data-bytes={value ?? ''}>
+      {value === null ? '–' : formatBytes(value)}
+    </td>
+  );
+}
+
 function Sum({ usage, kind }: { usage: UsageSum | null; kind: string }) {
   if (!usage) {
     return (
@@ -67,7 +88,15 @@ interface Row {
   to?: string;
   cells: { kind: string; usage: UsageSum | null }[];
   runs: number;
+  /** Bytes sent to the agents and received from them, summed over the cells; null when no record carries them */
+  sent: number | null;
+  received: number | null;
 }
+
+/** Sum of a byte field over the cells; null when none of them has it (never 0) */
+const bytesOf = (cells: { usage: UsageSum | null }[], field: 'sent_bytes' | 'received_bytes'): number | null =>
+  cells.reduce<number | null>((n, c) => (c.usage?.[field] == null ? n : (n ?? 0) + c.usage[field]), null);
+const withBytes = (r: Omit<Row, 'sent' | 'received'>): Row => ({ ...r, sent: bytesOf(r.cells, 'sent_bytes'), received: bytesOf(r.cells, 'received_bytes') });
 
 const rowTotal = (r: Row) => r.cells.reduce((n, c) => n + (c.usage?.total ?? 0), 0);
 const cellTotal = (r: Row, kind: string) => r.cells.find((c) => c.kind === kind)?.usage?.total ?? null;
@@ -82,6 +111,10 @@ function sortRows(rows: Row[], sort: UsageSort): Row[] {
         return r.runs;
       case 'share':
         return rowTotal(r);
+      case 'sent':
+        return r.sent;
+      case 'received':
+        return r.received;
       default:
         return cellTotal(r, sort.key);
     }
@@ -105,20 +138,20 @@ function rowsOf(group: UsageGroup, totals: UsageTotals, app: string): { rows: Ro
     case 'feature':
       return {
         rows: totals.features
-          .map((f) => ({ key: f.feature, label: f.feature, to: `/features/${encodeURIComponent(f.feature)}${q}`, cells: [{ kind: 'exact', usage: f.exact }, { kind: 'shared', usage: f.shared }], runs: (f.exact?.runs ?? 0) + (f.shared?.runs ?? 0) }))
+          .map((f) => withBytes({ key: f.feature, label: f.feature, to: `/features/${encodeURIComponent(f.feature)}${q}`, cells: [{ kind: 'exact', usage: f.exact }, { kind: 'shared', usage: f.shared }], runs: (f.exact?.runs ?? 0) + (f.shared?.runs ?? 0) }))
           ,
         without: [],
       };
     case 'change': {
-      const all = totals.changes.map((c) => ({ key: c.change, label: `${c.change} ${c.name}`, to: `/changes/${encodeURIComponent(c.change)}`, cells: [{ kind: 'total', usage: c.usage }], runs: c.usage?.runs ?? 0 }));
+      const all = totals.changes.map((c) => withBytes({ key: c.change, label: `${c.change} ${c.name}`, to: `/changes/${encodeURIComponent(c.change)}`, cells: [{ kind: 'total', usage: c.usage }], runs: c.usage?.runs ?? 0 }));
       return { rows: all.filter((r) => r.cells[0].usage), without: all.filter((r) => !r.cells[0].usage) };
     }
     case 'ticket':
-      return { rows: totals.tickets.map((x) => ({ key: x.ticket, label: x.ticket, to: `/changes?q=${encodeURIComponent(x.ticket)}`, cells: [{ kind: 'total', usage: x.usage }], runs: x.usage.runs })), without: [] };
+      return { rows: totals.tickets.map((x) => withBytes({ key: x.ticket, label: x.ticket, to: `/changes?q=${encodeURIComponent(x.ticket)}`, cells: [{ kind: 'total', usage: x.usage }], runs: x.usage.runs })), without: [] };
     case 'role':
-      return { rows: totals.roles.map((x) => ({ key: x.role, label: x.role, cells: [{ kind: 'total', usage: x.usage }], runs: x.usage.runs })), without: [] };
+      return { rows: totals.roles.map((x) => withBytes({ key: x.role, label: x.role, cells: [{ kind: 'total', usage: x.usage }], runs: x.usage.runs })), without: [] };
     case 'model':
-      return { rows: totals.models.map((x) => ({ key: x.model, label: x.model, cells: [{ kind: 'total', usage: x.usage }], runs: x.usage.runs })), without: [] };
+      return { rows: totals.models.map((x) => withBytes({ key: x.model, label: x.model, cells: [{ kind: 'total', usage: x.usage }], runs: x.usage.runs })), without: [] };
   }
 }
 
@@ -251,6 +284,8 @@ export default function UsageReport({ group, view, sort, app, onGroup, onView, o
                   {head('name', t(GROUP_TITLE[group]))}
                   {kinds.map((k) => head(k, k === 'exact' ? t('usage.exact') : k === 'shared' ? t('usage.shared') : t('usage.total'), k === 'exact' ? t('usage.exactHint') : k === 'shared' ? t('usage.sharedHint') : undefined))}
                   {head('share', t('usage.share'), t('usage.shareHint'))}
+                  {head('sent', t('usage.sent'), t('usage.sentHint'))}
+                  {head('received', t('usage.received'), t('usage.receivedHint'))}
                   {head('runs', t('usage.runs'))}
                 </tr>
               </thead>
@@ -269,6 +304,8 @@ export default function UsageReport({ group, view, sort, app, onGroup, onView, o
                         <span className="w-14 text-right text-xs text-fg-2">{percent(r)}%</span>
                       </div>
                     </td>
+                    <Bytes value={r.sent} kind="sent" />
+                    <Bytes value={r.received} kind="received" />
                     <td className="px-4 py-3 text-sm">{r.runs}</td>
                   </tr>
                 ))}

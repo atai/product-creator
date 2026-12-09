@@ -96,6 +96,8 @@ describe('record usage (catalog.usage.record A1)', () => {
     ['a fractional output', run({ output: 0.5 }), 'output'],
     ['a bad cache_read', run({ cache_read: 'x' }), 'cache_read'],
     ['a bad cache_write', run({ cache_write: -1 }), 'cache_write'],
+    ['a negative sent_bytes', run({ sent_bytes: -1 }), 'sent_bytes'],
+    ['a fractional received_bytes', run({ received_bytes: 2.5 }), 'received_bytes'],
     ['an unknown source', run({ source: 'guess' }), 'source'],
   ];
   it.each(bad)('refuses %s and names the field', async (_name, body, field) => {
@@ -137,8 +139,8 @@ describe('sum usage (catalog.usage.record A2)', () => {
     await post('/api/usage', run({ change: 'PRJ-2', run: 'c', total: 30, cache_read: 10, role: 'planner', model: 'opus' }));
     const totals = await get('/api/usage');
     expect(totals.changes).toEqual([
-      expect.objectContaining({ change: 'PRJ-1', usage: { runs: 2, total: 150, input: 90, output: 40, cache_read: null, cache_write: null } }),
-      expect.objectContaining({ change: 'PRJ-2', usage: { runs: 1, total: 30, input: null, output: null, cache_read: 10, cache_write: null } }),
+      expect.objectContaining({ change: 'PRJ-1', usage: { runs: 2, total: 150, input: 90, output: 40, cache_read: null, cache_write: null, sent_bytes: null, received_bytes: null } }),
+      expect.objectContaining({ change: 'PRJ-2', usage: { runs: 1, total: 30, input: null, output: null, cache_read: 10, cache_write: null, sent_bytes: null, received_bytes: null } }),
       expect.objectContaining({ change: 'PRJ-3', usage: null }),
     ]);
     expect(totals.tickets).toEqual([
@@ -169,5 +171,25 @@ describe('sum usage (catalog.usage.record A2)', () => {
     const totals = await get('/api/usage');
     expect(totals.changes.map((c: { usage: unknown }) => c.usage)).toEqual([null, null, null]);
     expect([totals.tickets, totals.roles, totals.models, totals.features]).toEqual([[], [], [], []]);
+  });
+});
+
+describe('bytes of a run (catalog.usage.record A4)', () => {
+  it('saves sent_bytes and received_bytes and sums them in every grouping; a total without them has none, never 0', async () => {
+    await post('/api/usage', run({ run: 'a', features: ['orders.order.create'], total: 100, role: 'implementer', model: 'sonnet', sent_bytes: 1000, received_bytes: 200 }));
+    await post('/api/usage', run({ run: 'b', features: ['orders.order.create'], total: 50, role: 'reviewer', model: 'opus', sent_bytes: 500 }));
+    await post('/api/usage', run({ run: 'c', total: 10, role: 'implementer', model: 'sonnet' }));
+    await post('/api/usage', run({ change: 'PRJ-3', run: 'd', total: 5, role: 'planner', model: 'haiku' }));
+    expect(saved('PRJ-1').find((r) => r.run === 'a')).toEqual(expect.objectContaining({ sent_bytes: 1000, received_bytes: 200 }));
+    expect(saved('PRJ-1').find((r) => r.run === 'c')).not.toHaveProperty('sent_bytes');
+    const totals = await get('/api/usage');
+    const bytes = (u: Record<string, unknown> | null) => u && [u.sent_bytes, u.received_bytes];
+    expect(bytes(totals.changes[0].usage)).toEqual([1500, 200]);
+    expect(bytes(totals.changes[2].usage)).toEqual([null, null]);
+    expect(bytes(totals.tickets.find((t: { ticket: string }) => t.ticket === 'PRJ-1').usage)).toEqual([1500, 200]);
+    expect(totals.roles.map((r: { role: string; usage: Record<string, unknown> }) => [r.role, ...bytes(r.usage)!])).toEqual([['implementer', 1000, 200], ['reviewer', 500, null], ['planner', null, null]]);
+    expect(totals.models.map((m: { model: string; usage: Record<string, unknown> }) => [m.model, ...bytes(m.usage)!])).toEqual([['sonnet', 1000, 200], ['opus', 500, null], ['haiku', null, null]]);
+    const create = totals.features.find((f: { feature: string }) => f.feature === 'orders.order.create');
+    expect(bytes(create.exact)).toEqual([1500, 200]);
   });
 });

@@ -35,6 +35,9 @@ requirements:
   - id: R4
     priority: must
     text: 'A switch shows Token spent as the table or as bubbles: one bubble per row with data, its area in proportion to the total tokens of the row (a feature: exact and shared together), with the name and the total; the grouping applies to both; a bubble opens the page of its entry as the row does; the chosen view is kept in the saved view'
+  - id: R5
+    priority: must
+    text: The table of Token spent shows the bytes sent to the agents and received from them per row, sortable like the other columns; a row without them shows a dash
 acceptance:
   - id: A1
     covers:
@@ -48,10 +51,15 @@ acceptance:
       - R4
     text: 'On a copy of this repository with usage records of three changes: the largest row has a 100% bar and another row its share; a click on a column header sorts by it, a second click reverses; the bubbles show one bubble per row with data with areas in the ratio of the totals, follow the grouping switch, and a bubble opens its page; view, grouping and sort survive a reload'
     verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs usage-views
+  - id: A3
+    covers:
+      - R5
+    text: 'With records of which some carry sent_bytes and received_bytes: the columns show their sums in a readable size, a row without them a dash, and a click on the column sorts by it'
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs usage-views
 tickets:
   - PRODUCTCREATOR-64
 created: '2026-12-09T10:26:25Z'
-updated: '2026-12-09T11:20:35Z'
+updated: '2026-12-09T11:26:21Z'
 i18n:
   ru:
     name: Отчёт о расходе токенов
@@ -65,11 +73,15 @@ i18n:
         text: В таблице Token spent есть колонка с полосой и процентом от наибольшего итога группировки (наибольшая строка — 100%); каждая колонка сортируется по щелчку, повторный щелчок — в обратном порядке; по умолчанию — наибольшие сверху, сортировка сохраняется в виде
       R4:
         text: 'Переключатель показывает Token spent таблицей или пузырями: по пузырю на строку с данными, площадь пропорциональна итогу токенов строки (у фичи — exact и shared вместе), с именем и итогом; группировка действует на оба вида; пузырь открывает страницу своей записи, как строка; выбранный вид сохраняется в виде'
+      R5:
+        text: Таблица Token spent показывает байты, переданные агентам и полученные от них, по каждой строке, с сортировкой как у других колонок; строка без них показывает прочерк
     acceptance:
       A1:
         text: 'На копии этого репозитория с записями расхода двух change: режим показывает суммы каждой группировки, точные и общие токены фичи, change без данных; группировка переживает перезагрузку; запись открывает свою страницу'
       A2:
         text: 'На копии этого репозитория с записями расхода трёх change: у наибольшей строки полоса 100%, у другой — её доля; щелчок по заголовку колонки сортирует по ней, второй — в обратном порядке; пузыри — по одному на строку с данными, площади в отношении итогов, следуют переключателю группировки, пузырь открывает свою страницу; вид, группировка и сортировка переживают перезагрузку'
+      A3:
+        text: 'С записями, часть которых несёт sent_bytes и received_bytes: колонки показывают их суммы в читаемом размере, строка без них — прочерк, щелчок по колонке сортирует по ней'
     _source:
       name: ee3723e9
       description: ad2ff687
@@ -82,8 +94,12 @@ i18n:
           text: 67062d52
         R4:
           text: ba859dbe
+        R5:
+          text: 2d76f88f
       acceptance:
         A1:
           text: c5458332
         A2:
           text: c5e47c7b
+        A3:
+          text: 85ab01ac

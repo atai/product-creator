@@ -65,6 +65,7 @@ const PLANNER_RULES: Rule[] = [
   R('accept R5', 'accept', /run the verifies you doubt yourself, each with a time limit/),
   R('plan R5', 'plan', /Compare each new requirement with the requirements of the other features for the same screen, document or file\s+\(`list_catalog`, `get_catalog_entry`\)\. Resolve each contradiction in the plan before the approval, and write into\s+the criteria what must \*\*not\*\* appear there/),
   R('accept R7', 'accept', /\*\*Record the usage\.\*\* After each run of a sub-agent, record the tokens your client reported for it with `record_usage`[\s\S]+?`source`\s+notification when they come from the completion notification[\s\S]+?When your client reports nothing, nothing is recorded/, true),
+  R('accept R8', 'accept', /`record_usage`[\s\S]+?`sent_bytes` the bytes you handed over \(the cover letter\s+and the brief\), `received_bytes` the bytes of the report you got back/, true),
   R('serve R11', 'handover', /starts with its size, its number of entries and criteria and a code, and ends with a line with the same code: the\s+implementer checks them before any code/),
   R('serve R11', 'handover', /Give it the brief whole, as the prompt returned it \(best as a file:\s+never retyped, shortened or summarised\)/),
   R('serve R11', 'accept', /The report starts with the line `Brief proof: size=… entries=… criteria=… code=…`\. Take the report only if that line\s+is the first line of the brief/),

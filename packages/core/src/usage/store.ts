@@ -17,9 +17,12 @@ export const USAGE_DIR = 'usage';
 export const USAGE_ROLES = ['planner', 'implementer', 'reviewer', 'other'] as const;
 export const USAGE_SOURCES = ['notification', 'transcript', 'hook', 'api', 'manual'] as const;
 export const USAGE_PARTS = ['input', 'output', 'cache_read', 'cache_write'] as const;
+/** Bytes of the run (PRODUCTCREATOR-64): sent_bytes is what was handed to the agent (the task and the files), received_bytes its report */
+export const USAGE_BYTES = ['sent_bytes', 'received_bytes'] as const;
 export type UsageRole = (typeof USAGE_ROLES)[number];
 export type UsageSource = (typeof USAGE_SOURCES)[number];
 type Part = (typeof USAGE_PARTS)[number];
+type Bytes = (typeof USAGE_BYTES)[number];
 
 /** One run: the stored record (the object token_usage) */
 export interface UsageRecord {
@@ -34,6 +37,8 @@ export interface UsageRecord {
   output?: number;
   cache_read?: number;
   cache_write?: number;
+  sent_bytes?: number;
+  received_bytes?: number;
   source: UsageSource;
   recorded: string;
 }
@@ -79,9 +84,16 @@ export function parseUsage(body: unknown, change: Change | null): { record: Omit
     if (!isCount(v)) return fail(part, `${part} must be a whole number of tokens, 0 or more`);
     parts[part] = v;
   }
+  const bytes: Partial<Record<Bytes, number>> = {};
+  for (const field of USAGE_BYTES) {
+    const v = raw[field];
+    if (v === undefined || v === null) continue;
+    if (!isCount(v)) return fail(field, `${field} must be a whole number of bytes, 0 or more`);
+    bytes[field] = v;
+  }
   const source = raw.source ?? 'api';
   if (typeof source !== 'string' || !(USAGE_SOURCES as readonly string[]).includes(source)) return fail('source', `source must be one of ${USAGE_SOURCES.join(', ')}`);
-  return { record: { change: change.change, features, role: raw.role as UsageRole, agent: raw.agent.trim(), model: raw.model.trim(), run: raw.run, total: raw.total, ...parts, source: source as UsageSource } };
+  return { record: { change: change.change, features, role: raw.role as UsageRole, agent: raw.agent.trim(), model: raw.model.trim(), run: raw.run, total: raw.total, ...parts, ...bytes, source: source as UsageSource } };
 }
 
 /** The usage file of a change, in the catalog folder its change file is in */
@@ -122,14 +134,18 @@ export interface UsageSum {
   output: number | null;
   cache_read: number | null;
   cache_write: number | null;
+  /** Bytes sent to the agents and received from them; null when no record carries them, never 0 */
+  sent_bytes: number | null;
+  received_bytes: number | null;
 }
 
 export function sumUsage(records: UsageRecord[]): UsageSum | null {
   if (!records.length) return null;
-  const sum: UsageSum = { runs: records.length, total: 0, input: null, output: null, cache_read: null, cache_write: null };
+  const sum: UsageSum = { runs: records.length, total: 0, input: null, output: null, cache_read: null, cache_write: null, sent_bytes: null, received_bytes: null };
   for (const r of records) {
     sum.total += r.total;
     for (const part of USAGE_PARTS) if (r[part] !== undefined) sum[part] = (sum[part] ?? 0) + (r[part] as number);
+    for (const field of USAGE_BYTES) if (r[field] !== undefined) sum[field] = (sum[field] ?? 0) + (r[field] as number);
   }
   return sum;
 }

@@ -835,7 +835,7 @@ Mode Unlinked: features that nothing links to the rest of the product and entiti
 
 #### Record and sum token usage (`catalog.usage.record`)
 
-*implemented* · Component: Core package · added 2026-12-09 10:26 UTC · changed 2026-12-09 11:20 UTC · Tickets: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
+*implemented* · Component: Core package · added 2026-12-09 10:26 UTC · changed 2026-12-09 11:26 UTC · Tickets: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
 
 Stores the token usage an agent reports for a run on a change, in the repository next to the change, and sums it by feature, change, ticket, role and model.
 
@@ -849,18 +849,20 @@ Stores the token usage an agent reports for a run on a change, in the repository
 - **R2** Records are stored in the repository in <catalog root>/<component of the change>/usage/<change id>.yml, ordered by recorded time and run; a record of the same change and run replaces the earlier one. The file is not part of the change: saving a record does not change the lifecycle, approval or staleness of the change, and records are not in the brief, the spec or the agent bundle
 - **R3** GET /api/usage returns the totals by change, by ticket of the change, by role and by model, and by feature: exact (records naming only this feature, and records naming no feature of a change whose only feature entry is this feature) and shared (the other records of a change with this feature: naming several features, or none in a change with several), each split into total and the reported parts. Changes without records are listed as without data, never as 0
 - **R4** An agent records usage with the MCP tool record_usage (write scope) and reads the totals with get_usage; both go through the HTTP API (POST and GET /api/usage)
+- **R5** A record may carry the bytes sent to the agent (sent_bytes: the task and the files handed to it) and the bytes received from it (received_bytes: its report), both non-negative integers; the totals sum them like the token parts, and a total of records without them has none, never 0
 
 **Acceptance criteria**
 
 - **A1** (covers R1, R2): Valid records are saved to the usage file of the change in order, a second record of the same run replaces the first; each kind of bad record is refused with its field; the change file, its lifecycle and staleness, the brief and the spec stay byte-identical
 - **A2** (covers R3): For records of two changes (one naming a single feature, one naming two, one naming none) and a record naming none of a change with one feature entry the totals by change, ticket, role, model and the exact and shared totals by feature are the expected ones; a change without records is listed as without data; the record naming none of the change with one feature entry is in the exact total of that feature
 - **A3** (covers R4): record_usage saves through POST /api/usage and get_usage returns its totals; with the read scope record_usage is refused; packages/mcp imports no core storage (lint rule)
+- **A4** (covers R5): Records with sent_bytes and received_bytes are saved and summed in every grouping; a negative or fractional value is refused and names the field; a total of records without them has no sent or received value
 
 **Business objects:** `token_usage` (write), `change` (read)
 
 #### Token spent report (`catalog.usage.show`)
 
-*implemented* · Component: Desktop app (Electron) · added 2026-12-09 10:26 UTC · changed 2026-12-09 11:20 UTC · Tickets: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
+*implemented* · Component: Desktop app (Electron) · added 2026-12-09 10:26 UTC · changed 2026-12-09 11:26 UTC · Tickets: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
 
 The Token spent mode of the Graph page (Presentation): the tokens agents reported, by feature, change, ticket, role or model.
 
@@ -874,11 +876,13 @@ The Token spent mode of the Graph page (Presentation): the tokens agents reporte
 - **R2** A feature, change or ticket of the report links to its page
 - **R3** The table of Token spent has a column with a bar and its percent of the largest total of the grouping (the largest row is 100%); every column sorts on a click, again in the other direction; the default is the largest first, and the sort is kept in the saved view
 - **R4** A switch shows Token spent as the table or as bubbles: one bubble per row with data, its area in proportion to the total tokens of the row (a feature: exact and shared together), with the name and the total; the grouping applies to both; a bubble opens the page of its entry as the row does; the chosen view is kept in the saved view
+- **R5** The table of Token spent shows the bytes sent to the agents and received from them per row, sortable like the other columns; a row without them shows a dash
 
 **Acceptance criteria**
 
 - **A1** (covers R1, R2): On a copy of this repository with usage records of two changes: the mode shows the totals of each grouping, exact and shared tokens of a feature, a change without data; the grouping survives a reload; an entry opens its page
 - **A2** (covers R3, R4): On a copy of this repository with usage records of three changes: the largest row has a 100% bar and another row its share; a click on a column header sorts by it, a second click reverses; the bubbles show one bubble per row with data with areas in the ratio of the totals, follow the grouping switch, and a bubble opens its page; view, grouping and sort survive a reload
+- **A3** (covers R5): With records of which some carry sent_bytes and received_bytes: the columns show their sums in a readable size, a row without them a dash, and a click on the column sorts by it
 
 **Business objects:** `token_usage` (read)
 
@@ -1050,7 +1054,7 @@ Agents plan into a change, read changes and implement them through MCP, with the
 
 #### Hand-over and acceptance rules of the PC flow (`mcp.flow.accept`)
 
-*implemented* · Component: MCP server package · added 2026-12-09 10:06 UTC · changed 2026-12-09 10:26 UTC · Tickets: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
+*implemented* · Component: MCP server package · added 2026-12-09 10:06 UTC · changed 2026-12-09 11:26 UTC · Tickets: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
 
 The rules the skill gives for handing work over and accepting it: the report of the implementer, the hand-over message, the detailed checks of the planner, time limits of runs and the link check.
 
@@ -1067,6 +1071,7 @@ The rules the skill gives for handing work over and accepting it: the report of 
 - **R5** Every run of a program the planner or the implementer starts has a time limit and ends also on an error; a script that uses MCP closes its session
 - **R6** The skill and the server instructions state the link check: the planner sets links_check: auto on every feature and object of a plan where it can work and keeps agent only where links_check_unavailable gives a reason or where the calls of the feature go through channels the comparison does not follow (IPC, MCP tool calls, events), and names the reason to the owner; the implementer reports the code_call_* and code_field_* of the entries of its change (validate_catalog) under Gaps of the plan; at acceptance the planner has every entry of the change in agent reviewed with check_links (a sub-agent of a cheaper model where the client can start one) and puts the confirmed differences into the plan
 - **R7** Planner rule "Record the usage": after each run of a sub-agent the planner records the tokens the client reported for it with record_usage (role implementer or reviewer, source notification when they come from the completion notification); when the client reports nothing, nothing is recorded
+- **R8** With the usage of a run of a sub-agent the planner records sent_bytes (the cover letter and the brief) and received_bytes (the report of the sub-agent)
 
 **Acceptance criteria**
 
@@ -1075,6 +1080,7 @@ The rules the skill gives for handing work over and accepting it: the report of 
 - **A3** (covers R4, R5): The planner part has the rules for breaking new checks, visual work, time limits and sessions; the brief has the rules for time limits and sessions, and does not ask the implementer to break a check or to look at visual work (no such words in the implementer role or the report form)
 - **A4** (covers R6): The skill text has the three rules (planner, implementer, acceptance) and names check_links, links_check, links_check_unavailable and the channels that are not followed (IPC, MCP tool calls, events); the server instructions name the link check; the implementer role of the brief has the rule of the implementer
 - **A5** (covers R7): The hand-over and acceptance rules of the skill contain "Record the usage" naming record_usage and saying that nothing is recorded when the client reports nothing
+- **A6** (covers R8): The acceptance rules of the skill name sent_bytes and received_bytes at record_usage with what each counts
 
 #### Planner rules of the PC flow (`mcp.flow.plan`)
 

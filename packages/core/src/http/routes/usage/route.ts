@@ -15,7 +15,7 @@ export async function GET(request: Request) {
   }
 }
 
-/** POST /api/usage { change, features?, role, agent, model, run, total, input?, output?, cache_read?, cache_write?, source? }: saves the record of a run */
+/** POST /api/usage { change, features?, role, agent, model, run, total, input?, output?, cache_read?, cache_write?, sent_bytes?, received_bytes?, source? }: saves the record of a run */
 export async function POST(request: Request) {
   try {
     let body: unknown;

@@ -41,6 +41,9 @@ requirements:
   - id: R7
     priority: must
     text: 'Planner rule "Record the usage": after each run of a sub-agent the planner records the tokens the client reported for it with record_usage (role implementer or reviewer, source notification when they come from the completion notification); when the client reports nothing, nothing is recorded'
+  - id: R8
+    priority: must
+    text: With the usage of a run of a sub-agent the planner records sent_bytes (the cover letter and the brief) and received_bytes (the report of the sub-agent)
 acceptance:
   - id: A1
     covers:
@@ -69,10 +72,15 @@ acceptance:
       - R7
     text: The hand-over and acceptance rules of the skill contain "Record the usage" naming record_usage and saying that nothing is recorded when the client reports nothing
     verify: pnpm --filter @pc/mcp test skill
+  - id: A6
+    covers:
+      - R8
+    text: The acceptance rules of the skill name sent_bytes and received_bytes at record_usage with what each counts
+    verify: pnpm --filter @pc/mcp test skill
 tickets:
   - PRODUCTCREATOR-64
 created: '2026-12-09T10:06:31Z'
-updated: '2026-12-09T10:26:25Z'
+updated: '2026-12-09T11:26:21Z'
 i18n:
   ru:
     name: Правила передачи и приёмки в потоке PC
@@ -92,6 +100,8 @@ i18n:
         text: 'Скилл и инструкции сервера описывают проверку связей: планировщик ставит links_check: auto каждой фиче и объекту плана, где это возможно, и оставляет agent только там, где links_check_unavailable называет причину или где вызовы фичи идут по каналам, которые сверка не прослеживает (IPC, вызовы инструментов MCP, события), и называет причину владельцу; исполнитель сообщает code_call_* и code_field_* записей своего change (validate_catalog) в разделе Gaps of the plan; при приёмке планировщик отдаёт каждую запись change в режиме agent на проверку check_links (суб-агенту более дешёвой модели, если клиент умеет его запускать) и вносит подтверждённые расхождения в план'
       R7:
         text: 'Правило планировщика «Запиши расход»: после каждого прогона суб-агента планировщик записывает токены, которые сообщил клиент, через record_usage (роль implementer или reviewer, source notification, если они из уведомления о завершении); если клиент ничего не сообщил, ничего не записывается'
+      R8:
+        text: Вместе с расходом запуска субагента планировщик записывает sent_bytes (сопроводительное письмо и бриф) и received_bytes (отчёт субагента)
     acceptance:
       A1:
         text: 'Форма отчёта в брифе состоит ровно из частей: чек-лист (команда, PASS или FAIL, последние строки вывода при провале), проверки проекта (итог), не проверено, дыры плана, изменённые файлы; намеренных поломок и просмотренного она не требует'
@@ -103,6 +113,8 @@ i18n:
         text: Текст скилла содержит три правила (планировщик, исполнитель, приёмка) и называет check_links, links_check, links_check_unavailable и каналы, которые не прослеживаются (IPC, вызовы инструментов MCP, события); инструкции сервера называют проверку связей; роль исполнителя в брифе содержит правило исполнителя
       A5:
         text: Правила передачи и приёмки в скиле содержат «Запиши расход» с record_usage и тем, что без данных клиента ничего не записывается
+      A6:
+        text: Правила приёмки в скиле называют sent_bytes и received_bytes при record_usage и что каждый считает
     _source:
       name: d7605960
       description: 88bdd033
@@ -121,6 +133,8 @@ i18n:
           text: 7b58dc3a
         R7:
           text: 1f993b5e
+        R8:
+          text: '95838359'
       acceptance:
         A1:
           text: bb22a46a
@@ -132,3 +146,5 @@ i18n:
           text: d7958f7c
         A5:
           text: 2851f444
+        A6:
+          text: f1473478

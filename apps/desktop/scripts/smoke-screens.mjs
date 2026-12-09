@@ -882,7 +882,7 @@ try {
     for (const component of readdirSync(join(project, 'docs/product'))) rmSync(join(project, 'docs/product', component, 'usage'), { recursive: true, force: true });
     writeUsage('PRODUCTCREATOR-62', [
       record('PRODUCTCREATOR-62', 'r1', { features: ['spec.bundle.generate'], total: 1000, input: 600, output: 400 }),
-      record('PRODUCTCREATOR-62', 'r2', { features: ['spec.bundle.generate', 'spec.change.render'], total: 500, role: 'reviewer', model: 'opus' }),
+      record('PRODUCTCREATOR-62', 'r2', { features: ['spec.bundle.generate', 'spec.change.render'], total: 500, role: 'reviewer', model: 'opus', sent_bytes: 2097152 }),
     ]);
     writeUsage('PRODUCTCREATOR-63', [record('PRODUCTCREATOR-63', 'r3', { total: 300, role: 'planner', model: 'opus', cache_read: 100 })]);
     const common = `
@@ -956,8 +956,8 @@ try {
     // the records of the repository itself are not part of the check
     for (const component of readdirSync(join(project, 'docs/product'))) rmSync(join(project, 'docs/product', component, 'usage'), { recursive: true, force: true });
     writeUsage('PRODUCTCREATOR-62', [
-      record('PRODUCTCREATOR-62', 'r1', { features: ['spec.bundle.generate'], total: 1000 }),
-      record('PRODUCTCREATOR-62', 'r2', { features: ['spec.bundle.generate', 'spec.change.render'], total: 500, role: 'reviewer', model: 'opus' }),
+      record('PRODUCTCREATOR-62', 'r1', { features: ['spec.bundle.generate'], total: 1000, sent_bytes: 1536, received_bytes: 300 }),
+      record('PRODUCTCREATOR-62', 'r2', { features: ['spec.bundle.generate', 'spec.change.render'], total: 500, role: 'reviewer', model: 'opus', sent_bytes: 2097152 }),
     ]);
     writeUsage('PRODUCTCREATOR-63', [record('PRODUCTCREATOR-63', 'r3', { total: 300, role: 'planner', model: 'opus' })]);
     writeUsage('PRODUCTCREATOR-52', [record('PRODUCTCREATOR-52', 'r4', { features: ['validation.design.check'], total: 200 })]);
@@ -968,6 +968,7 @@ try {
       const shares = () => Object.fromEntries($$('[data-testid=usage-row]').map((r) => [r.dataset.key, Number(r.querySelector('[data-testid=usage-share]').dataset.percent)]));
       const widths = () => Object.fromEntries($$('[data-testid=usage-row]').map((r) => [r.dataset.key, r.querySelector('[data-testid=usage-bar]').style.width]));
       const sortBy = async (key) => click($$('[data-testid=usage-sort]').find((b) => b.dataset.sort === key));
+      const bytes = () => Object.fromEntries($$('[data-testid=usage-row]').map((r) => [r.dataset.key, [...r.querySelectorAll('[data-testid=usage-bytes]')].map((c) => c.innerText.trim())]));
       const bubbles = () => $$('[data-testid=usage-bubble]').map((b) => ({ key: b.dataset.key, total: Number(b.dataset.total), d: b.querySelector('[data-testid=usage-bubble-circle]').getBoundingClientRect().width }));
       const view = () => ({ group: $('[data-testid=usage-group]')?.value, view: $('[data-testid=usage-view]')?.dataset.view, sort: $$('[data-testid=usage-sort]').map((b) => b.dataset.sort + ':' + b.dataset.active).filter((x) => !x.endsWith(':')), hash: decodeURIComponent(location.hash) });`;
     const done = run('usage-views', {
@@ -977,6 +978,10 @@ try {
         const out = { start: view(), keys: keys(), shares: shares(), widths: widths() };
         await sortBy('name'); out.byNameAsc = { keys: keys(), view: view() };
         await sortBy('name'); out.byNameDesc = keys();
+        out.bytes = bytes();
+        await sortBy('sent'); out.bySentDesc = keys();
+        await sortBy('sent'); out.bySentAsc = keys();
+        await sortBy('received'); out.byReceived = keys();
         await sortBy('share'); out.byShare = { keys: keys(), view: view() };
         await sortBy('share'); out.byShareAgain = keys();
         await click($('[data-testid=usage-view-bubbles]'));
@@ -994,6 +999,8 @@ try {
     expect('the largest row has a 100% bar, the others their share of it', [e.shares, e.widths['PRODUCTCREATOR-62'], e.widths['PRODUCTCREATOR-63']], [{ 'PRODUCTCREATOR-62': 100, 'PRODUCTCREATOR-63': 20, 'PRODUCTCREATOR-52': 13.3 }, '100%', '20%']);
     expect('the default order is the largest first', [e.keys, e.start.sort], [['PRODUCTCREATOR-62', 'PRODUCTCREATOR-63', 'PRODUCTCREATOR-52'], ['share:desc']]);
     expect('a click on a column header sorts by it, a second click reverses', [e.byNameAsc.keys, e.byNameAsc.view.sort, e.byNameDesc], [['PRODUCTCREATOR-52', 'PRODUCTCREATOR-62', 'PRODUCTCREATOR-63'], ['name:asc'], ['PRODUCTCREATOR-63', 'PRODUCTCREATOR-62', 'PRODUCTCREATOR-52']]);
+    expect('bytes columns: readable sums, a dash for a row without them', e.bytes, { 'PRODUCTCREATOR-63': ['–', '–'], 'PRODUCTCREATOR-62': ['2.0 MB', '300 B'], 'PRODUCTCREATOR-52': ['–', '–'] });
+    expect('a click on the sent column sorts by it, rows without bytes last in both directions, the larger total first among them', [e.bySentDesc[0], e.bySentAsc[0], e.bySentDesc[2], e.bySentAsc[2], e.byReceived[0]], ['PRODUCTCREATOR-62', 'PRODUCTCREATOR-62', 'PRODUCTCREATOR-52', 'PRODUCTCREATOR-52', 'PRODUCTCREATOR-62']);
     expect('the bar column sorts by the total, the largest first and then the smallest first', [e.byShare.keys, e.byShareAgain], [['PRODUCTCREATOR-62', 'PRODUCTCREATOR-63', 'PRODUCTCREATOR-52'], ['PRODUCTCREATOR-52', 'PRODUCTCREATOR-63', 'PRODUCTCREATOR-62']]);
     // the area of a bubble (the square of its diameter) per token is the same for every bubble
     const perToken = (list) => list.map((b) => (b.d * b.d) / b.total);

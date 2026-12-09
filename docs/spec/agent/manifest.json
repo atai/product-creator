@@ -575,7 +575,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.usage.record.json",
-      "bytes": 5689,
+      "bytes": 6300,
       "issues": 0
     },
     {
@@ -585,7 +585,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.usage.show.json",
-      "bytes": 4162,
+      "bytes": 4661,
       "issues": 0
     },
     {
@@ -665,7 +665,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.flow.accept.json",
-      "bytes": 5843,
+      "bytes": 6222,
       "issues": 1
     },
     {

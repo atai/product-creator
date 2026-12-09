@@ -915,6 +915,8 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
         output: z.number().optional().describe('Output tokens, when reported'),
         cache_read: z.number().optional().describe('Tokens read from the cache, when reported'),
         cache_write: z.number().optional().describe('Tokens written to the cache, when reported'),
+        sent_bytes: z.number().optional().describe('Bytes sent to the agent: the task and the files handed to it (a whole number, 0 or more), when known'),
+        received_bytes: z.number().optional().describe('Bytes received from the agent: its report (a whole number, 0 or more), when known'),
         source: z.enum(['notification', 'transcript', 'hook', 'api', 'manual']).optional().describe('Where the numbers come from (default api)'),
       },
     },
@@ -931,7 +933,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Token usage totals',
       description:
-        'The tokens agents reported, summed by change (every change; `usage: null` is no data, never 0), by ticket, role and model, and by feature: `exact` (records naming only this feature, and records naming none in a change whose only feature entry is this feature) and `shared` (the other records of a change with this feature: several features named, or none in a change with several). Each sum has `runs`, `total` and the reported parts (input, output, cache_read, cache_write; null when none was reported). `change` limits the answer to one change.',
+        'The tokens agents reported, summed by change (every change; `usage: null` is no data, never 0), by ticket, role and model, and by feature: `exact` (records naming only this feature, and records naming none in a change whose only feature entry is this feature) and `shared` (the other records of a change with this feature: several features named, or none in a change with several). Each sum has `runs`, `total` and the reported parts (input, output, cache_read, cache_write, sent_bytes, received_bytes; null when none was reported). `change` limits the answer to one change.',
       input: { project: projectArg, change: z.string().optional() },
     },
     async ({ project, change }) => {
