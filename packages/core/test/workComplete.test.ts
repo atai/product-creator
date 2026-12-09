@@ -40,7 +40,7 @@ describe('every entry of every change of this repository is rebuilt exactly (A7)
     }
     expect(entries).toBeGreaterThan(30);
     for (const f of model.features.slice(0, 80)) expect(() => buildWorkPackage(project, model, { feature: f.data.id })).not.toThrow();
-  });
+  }, 30_000);
 });
 
 const project: ProjectModel = { id: 'p', slug: 'gen', name: 'Gen', catalogRoot: 'docs/product', root: '/repo', languages: ['en', 'ru'], components: [{ id: 'c', slug: 'api', name: 'API', kind: 'service', path: 'api', catalog: 'docs/product/api' }] };

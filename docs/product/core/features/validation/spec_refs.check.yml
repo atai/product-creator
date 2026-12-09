@@ -1,0 +1,114 @@
+id: validation.spec_refs.check
+name: References to spec items of other features
+bounded_context: validation
+entity: spec_refs
+action: check
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: 'An item of a feature spec (requirement, criterion, constraint, decision, question) refers to an item of another feature as <featureId>#R1: in its text and in the fields covers, refines and supersedes. The references are checked, count for coverage, show in the impact, are links in the spec and resolved in the agent bundle.'
+source_file: validation/specRefs.ts
+calls: []
+objects: []
+actors:
+  - developer
+  - ai_agent
+goals:
+  - G3
+links_check: agent
+code_refs:
+  - component: core
+    file: ../schema/feature.schema.json
+    role: refines, supersedes, covers with references
+requirements:
+  - id: R1
+    priority: must
+    text: 'A reference to an item of another feature is <featureId>#<kind><n> with the kind R, A, C, D or Q. It is recognised in the texts of requirements, criteria, constraints, decisions and questions as written, and is held by the fields: covers of a criterion (R<n> of its own feature or <featureId>#R<n>), refines of a requirement (<featureId>#R<n> it details) and supersedes of a decision (D<n> or <featureId>#D<n> it replaces)'
+  - id: R2
+    priority: must
+    text: 'A reference whose feature or item does not exist, or whose kind does not fit its field (covers and refines take R, supersedes takes D), is the issue unknown_spec_ref: an error in a field, a warning in a text. A decision replaced by an accepted decision that is not marked superseded is the warning superseded_not_marked'
+  - id: R3
+    priority: must
+    text: A requirement covered by a criterion of another feature counts as covered in the completeness checks
+  - id: R4
+    priority: must
+    text: The impact of a feature lists, for each of its items, the items of other features that refer to it (fields and texts); a change that edits or removes a referred item names them
+  - id: R5
+    priority: must
+    text: In the Markdown spec and the documents a reference is a link to the anchor of the item (a reference out of the scope of a document is text with the name of the feature); in the agent bundle an item carries its references resolved as feature and item, and the items that refer to it
+  - id: R6
+    priority: must
+    text: GET /api/spec-refs?feature=<id> returns the references of the items of the feature, resolved, and the items of other features that refer to them
+acceptance:
+  - id: A1
+    covers:
+      - R1
+      - R2
+      - R3
+    text: 'A fixture with references in texts and in covers, refines and supersedes: valid ones give no issue, a missing feature, a missing item and a wrong kind give unknown_spec_ref (error in a field, warning in a text), an unmarked superseded decision gives superseded_not_marked, and a requirement covered only from another feature has no requirement_not_covered'
+    verify: pnpm --filter @pc/core test specRefs
+  - id: A2
+    covers:
+      - R4
+      - R6
+    text: In the fixture the impact of a feature and GET /api/spec-refs list the referring items per item, and a change removing a referred requirement names them
+    verify: pnpm --filter @pc/core test specRefs
+  - id: A3
+    covers:
+      - R5
+    text: In the fixture the Markdown spec has a link to the anchor of each referred item, a document of a scope without the target shows the feature name as text, and the agent bundle item lists its resolved references and the items referring to it
+    verify: pnpm --filter @pc/core test specRefs
+tickets:
+  - PRODUCTCREATOR-41
+created: '2026-12-09T14:12:29Z'
+updated: '2026-12-09T14:12:29Z'
+i18n:
+  ru:
+    name: Ссылки на пункты спеки других фич
+    description: 'Пункт спеки фичи (требование, критерий, ограничение, решение, вопрос) ссылается на пункт другой фичи как <featureId>#R1: в тексте и в полях covers, refines и supersedes. Ссылки проверяются, учитываются в покрытии, видны в анализе влияния, становятся ссылками в спеке и разрешаются в агентском пакете.'
+    requirements:
+      R1:
+        text: 'Ссылка на пункт другой фичи — <featureId>#<вид><n> с видом R, A, C, D или Q. Она распознаётся в текстах требований, критериев, ограничений, решений и вопросов как написана и хранится в полях: covers критерия (R<n> своей фичи или <featureId>#R<n>), refines требования (<featureId>#R<n>, который оно уточняет) и supersedes решения (D<n> или <featureId>#D<n>, которое оно заменяет)'
+      R2:
+        text: 'Ссылка, у которой нет фичи или пункта или вид не подходит полю (covers и refines — R, supersedes — D), — проблема unknown_spec_ref: ошибка в поле, предупреждение в тексте. Решение, заменённое принятым решением, но не помеченное superseded, — предупреждение superseded_not_marked'
+      R3:
+        text: Требование, покрытое критерием другой фичи, считается покрытым в проверках полноты
+      R4:
+        text: Анализ влияния фичи перечисляет для каждого её пункта пункты других фич, которые на него ссылаются (поля и тексты); change, который правит или удаляет пункт со ссылками, называет их
+      R5:
+        text: В Markdown-спеке и документах ссылка — это ссылка на якорь пункта (ссылка вне охвата документа — текст с названием фичи); в агентском пакете пункт несёт свои ссылки, разрешённые в фичу и пункт, и пункты, которые ссылаются на него
+      R6:
+        text: GET /api/spec-refs?feature=<id> возвращает ссылки пунктов фичи, разрешённые, и пункты других фич, которые ссылаются на них
+    acceptance:
+      A1:
+        text: 'Тестовый проект со ссылками в текстах и в covers, refines и supersedes: правильные не дают проблем, отсутствующая фича, отсутствующий пункт и неверный вид дают unknown_spec_ref (ошибка в поле, предупреждение в тексте), непомеченное заменённое решение даёт superseded_not_marked, требование, покрытое только из другой фичи, не даёт requirement_not_covered'
+      A2:
+        text: В тестовом проекте анализ влияния фичи и GET /api/spec-refs перечисляют ссылающиеся пункты по каждому пункту, а change, удаляющий требование со ссылками, называет их
+      A3:
+        text: В тестовом проекте Markdown-спека содержит ссылку на якорь каждого пункта, на который ссылаются, документ охвата без цели показывает название фичи текстом, а пункт в агентском пакете перечисляет свои разрешённые ссылки и ссылающиеся на него пункты
+    _source:
+      name: 61d75f03
+      description: 0c2e496e
+      requirements:
+        R1:
+          text: 71e71c5b
+        R2:
+          text: 4ba0ed5d
+        R3:
+          text: 14b11e93
+        R4:
+          text: 9ff4d289
+        R5:
+          text: 4ad48b00
+        R6:
+          text: 4e995e59
+      acceptance:
+        A1:
+          text: 23e7f29c
+        A2:
+          text: 8e966b3f
+        A3:
+          text: 26bf6025

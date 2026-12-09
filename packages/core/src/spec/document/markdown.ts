@@ -19,7 +19,12 @@ function unitOf(block: Block): string[] {
     case 'meta':
       return [block.content.parts.join(' · ')];
     case 'items':
-      return block.content.items.map((item, i) => (block.content.ordered ? `${i + 1}. ${item}` : `- ${item}`));
+      return block.content.items.map((item, i) => {
+        // an item that something refers to carries its anchor (PRODUCTCREATOR-41)
+        const anchor = block.content.anchorsInMarkdown ? block.content.anchors?.[i] : undefined;
+        const text = anchor ? `<a id="${anchor.replace(/"/g, '&quot;')}"></a>${item}` : item;
+        return block.content.ordered ? `${i + 1}. ${text}` : `- ${text}`;
+      });
     case 'table':
       return [`| ${block.content.header.join(' | ')} |`, `| ${block.content.header.map(() => '---').join(' | ')} |`, ...block.content.rows.map((r) => `| ${r.join(' | ')} |`)];
     case 'callout':

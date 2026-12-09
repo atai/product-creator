@@ -4,7 +4,7 @@
 
 *Сгенерировано из каталога Product Creator. Не редактируйте этот файл: измените каталог и сгенерируйте заново.*
 
-*292 текст(ов) ещё не переведены и показаны на основном языке (en), с пометкой EN.*
+*322 текст(ов) ещё не переведены и показаны на основном языке (en), с пометкой EN.*
 
 ## Содержание
 
@@ -13,7 +13,8 @@
 3. Данные
 4. Процессы
 5. Потоки
-6. Проблемы
+6. Изменения
+7. Проблемы
 
 ## 1. Продукт
 
@@ -30,7 +31,7 @@ Product Creator хранит логику продукта (фичи, данны
 - **G2 Одна модель — два ТЗ** — ТЗ для людей и для агентов строятся из одной модели и никогда не пишутся дважды
   *Служат:* Данные через объекты (`catalog.dataflow.show`), Построение данных схемы (`catalog.diagram.build`), Схема каталога в режимах (`catalog.diagram.show`), Создание и изменение фичи (`catalog.feature.edit`), События и потоки (`catalog.flow.show`), Вызовы и workflow (`catalog.graph.show`), Матрица «сущность × действие» (`catalog.matrix.show`), Create and edit a business object [EN] (`catalog.object.edit`), Create and edit a stream [EN] (`catalog.stream.edit`), Перевод содержимого каталога (`catalog.translation.edit`), Создание и изменение процесса (`catalog.workflow.edit`), Изменение контекста продукта (`project.context.edit`), Generate the agent spec bundle [EN] (`spec.bundle.generate`), Изменения в ТЗ (`spec.change.render`), Схемы в ТЗ (`spec.diagram.render`), Деление схем на обзор и подробные (`spec.diagram.split`), Проверка готовности документа (`spec.document.check`), Сборка документа из блоков (`spec.document.compose`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Вёрстка документа для печати (`spec.document.layout`), Просмотр документа (`spec.document.preview`), ТЗ для людей (`spec.document.render`), Проверка актуальности записанного ТЗ (`spec.output.check`), Профили документов (`spec.profile.resolve`), Выбор скоупа ТЗ (`spec.scope.select`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`)
 - **G3 Фичи прослеживаются** — Каждая фича прослеживается до кода, задач и тестов
-  *Служат:* Реализация изменения (`catalog.change.apply`), Показ дат добавления и изменения (`catalog.entry_date.show`), Простановка дат добавления и изменения (`catalog.entry.stamp`), Создание и изменение фичи (`catalog.feature.edit`), Generate OpenAPI specs [EN] (`interfaces.openapi.generate`), List interface operations [EN] (`interfaces.operation.list`), Проверка связей записи агентом (`mcp.links.review`), Link code to features [EN] (`sync.code.link`), Import business objects from Prisma [EN] (`sync.schema.import`), Show what a change affects [EN] (`validation.change.impact`), Сверка связей с кодом (`validation.code_links.compare`)
+  *Служат:* Реализация изменения (`catalog.change.apply`), Показ дат добавления и изменения (`catalog.entry_date.show`), Простановка дат добавления и изменения (`catalog.entry.stamp`), Создание и изменение фичи (`catalog.feature.edit`), Ссылки на пункты спеки на странице фичи (`catalog.spec_refs.show`), Generate OpenAPI specs [EN] (`interfaces.openapi.generate`), List interface operations [EN] (`interfaces.operation.list`), Проверка связей записи агентом (`mcp.links.review`), Link code to features [EN] (`sync.code.link`), Import business objects from Prisma [EN] (`sync.schema.import`), Show what a change affects [EN] (`validation.change.impact`), Сверка связей с кодом (`validation.code_links.compare`), Ссылки на пункты спеки других фич (`validation.spec_refs.check`)
 - **G4 Агенты меняют каталог безопасно** — Агенты безопасно планируют и меняют каталог через MCP
   *Служат:* Реализация изменения (`catalog.change.apply`), Планирование изменения существующих записей (`catalog.change.plan`), Просмотр и согласование изменения (`catalog.change.review`), Построение матрицы фич (`catalog.matrix.build`), Log agent actions [EN] (`mcp.actions.log`), Read the catalog through MCP [EN] (`mcp.catalog.read`), Write the catalog through MCP [EN] (`mcp.catalog.write`), Работа с изменениями через MCP (`mcp.change.manage`), Правила передачи и приёмки в потоке PC (`mcp.flow.accept`), Правила планировщика в потоке PC (`mcp.flow.plan`), Reach the app remotely through the relay [EN] (`mcp.relay.connect`), Serve MCP to local agents [EN] (`mcp.server.serve`), Дать агентам метод работы с Product Creator (`mcp.skill.serve`), Open projects [EN] (`project.workspace.open`), Выбор скоупа ТЗ (`spec.scope.select`), Проверка размеров и решение go или no-go (`spec.size.check`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`), Link code to features [EN] (`sync.code.link`), Проверка изменений (`validation.change.check`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`), потоки: Жизнь изменения каталога (`catalog.change_lifecycle`)
 - **G5 С каталогом удобно работать в приложении без агента** — Люди планируют, просматривают и согласуют каталог в приложении без агента: навигация, формы, состояние экранов, изменения
@@ -133,7 +134,7 @@ flowchart TB
 
 *Скруглённый: фича · шестиугольник: внешняя система · параллелограмм: сервис · флажок: событие, которое никто не отправляет или не получает · стрелка: событие · пунктирная линия: работа этапа потока · пунктирная рамка: черновик · красный: есть проблемы*
 
-*Фич не на схеме: 66 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
+*Фич не на схеме: 68 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
 
 ### Глоссарий
 
@@ -724,6 +725,8 @@ Creates or changes a business object with its fields; field types are scalars or
 
 *реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 10:53 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53)
 
+*Ожидающее изменение: [PRODUCTCREATOR-40](#productcreator-40-ключи-тикетов-проверяются-в-трекере-задач)*
+
 Страница «Проблемы» показывает ошибки и предупреждения проверки со ссылками на записи.
 
 **Участники:** Владелец продукта
@@ -749,6 +752,25 @@ Creates or changes a business object with its fields; field types are scalars or
 *S1 — Проблемы каталога*
 
 **Бизнес-объекты:** `validation_issue` (чтение)
+
+#### Ссылки на пункты спеки на странице фичи (`catalog.spec_refs.show`)
+
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-12-09 14:12 UTC · Задачи: [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41)
+
+Страница фичи показывает ссылки на пункты других фич как ссылки и перечисляет для каждого пункта, что на него ссылается; форма фичи редактирует refines и supersedes так же, как covers.
+
+**Участники:** Разработчик, ИИ-агент
+
+**Служит целям:** G3 Фичи прослеживаются
+
+**Требования**
+
+- **R1** На странице фичи ссылка в тексте или поле — это ссылка, открывающая другую фичу на этом пункте; у каждого пункта перечислены ссылающиеся на него пункты других фич, тоже ссылками
+- **R2** Форма фичи редактирует refines требования и supersedes решения списками, как covers; covers принимает ссылки на другие фичи
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R2): На копии этого репозитория с требованием, уточняющим требование другой фичи: ссылка открывает другую фичу на пункте, целевой пункт перечисляет ссылающийся, а refines, сохранённый через форму, есть в файле
 
 #### Create and edit a stream [EN] (`catalog.stream.edit`)
 
@@ -1183,6 +1205,8 @@ Remote agents reach the local MCP server through the Emperor relay; scope is the
 
 *реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 11:08 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
 
+*Ожидающее изменение: [PRODUCTCREATOR-40](#productcreator-40-ключи-тикетов-проверяются-в-трекере-задач)*
+
 Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default. [EN]
 
 **Участники:** ИИ-агент
@@ -1424,7 +1448,7 @@ Opens one or several project folders, and closes them: from the command line, fr
 
 #### Generate the agent spec bundle [EN] (`spec.bundle.generate`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 14:12 UTC · Задачи: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41)
 
 Manifest and small chunks per feature, component and interface group, with ids, contracts, objects, acceptance with verify and code anchors. [EN]
 
@@ -1467,7 +1491,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 #### Изменения в ТЗ (`spec.change.render`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 14:12 UTC · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 ТЗ показывает текущее состояние и запланированные изменения: людям — что каждое изменение добавляет, меняет и удаляет в каждой записи; агентам — предлагаемые записи.
 
@@ -1596,7 +1620,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 #### Сборка документа из блоков (`spec.document.compose`)
 
-*согласовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*согласовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-09 14:12 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41)
 
 Модель ТЗ и собранный профиль превращаются в список универсальных блоков. Markdown и печатный вид строятся из этих блоков.
 
@@ -1829,7 +1853,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 #### Проверка актуальности записанного ТЗ (`spec.output.check`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-09 14:12 UTC · Задачи: [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 product-creator spec --check сравнивает ТЗ в репозитории с тем, что получается из каталога. CI запускает эту проверку для этого репозитория.
 
@@ -1863,7 +1887,7 @@ product-creator spec --check сравнивает ТЗ в репозитории
 
 #### Профили документов (`spec.profile.resolve`)
 
-*согласовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*согласовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-09 14:12 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Три встроенных профиля для трёх ситуаций: review (вместе проработать), contract (согласовать и подписать), overview (решить, делать ли). Они различаются составом, порядком и правилами, а не цветами.
 
@@ -2071,6 +2095,8 @@ Schema sync creates and updates business objects from a Prisma schema. [EN]
 
 *реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 10:22 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
+*Ожидающее изменение: [PRODUCTCREATOR-40](#productcreator-40-ключи-тикетов-проверяются-в-трекере-задач)*
+
 `product-creator lint` validates the catalogs of a project; exit code 1 on errors. CI runs it on this repo. [EN]
 
 **Участники:** CI, Разработчик
@@ -2119,7 +2145,7 @@ Schema sync creates and updates business objects from a Prisma schema. [EN]
 
 #### Show what a change affects [EN] (`validation.change.impact`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 14:12 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41)
 
 For a business object or feature: the features that use or call it, their callers, workflows and objects with fields of its type. [EN]
 
@@ -2200,7 +2226,7 @@ For a business object or feature: the features that use or call it, their caller
 
 #### Check the design, strictness by lifecycle [EN] (`validation.design.check`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 10:53 UTC · Задачи: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 14:12 UTC · Задачи: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41)
 
 Design-level checks: architecture (calls vs dependsOn, cycles), events, object usage and kinds, lifecycle consistency, completeness of agreed features, code links, OpenAPI, actors, streams. Advisory by default. [EN]
 
@@ -2285,7 +2311,7 @@ Finds entries with the same or a similar name or id. [EN]
 
 #### Validate the catalog [EN] (`validation.model.validate`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 14:12 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41)
 
 Checks the whole model: schemas, ids, references, field types, duplicates, spec items. One implementation for the UI, MCP and CLI. [EN]
 
@@ -2312,7 +2338,7 @@ Checks the whole model: schemas, ids, references, field types, duplicates, spec 
 
 #### Check a plan before writing [EN] (`validation.plan.check`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 10:53 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 14:12 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53)
 
 Applies proposed upserts and deletes to a copy of the model and reports only the errors the plan introduces. [EN]
 
@@ -2351,6 +2377,31 @@ Every save (UI, MCP) is checked before and after the change; it is rejected only
 **Критерии приёмки**
 
 - **A1** (покрывает R1, R2): Writes that add errors are rejected, consistent ones accepted, existing problems stay editable [EN]
+
+#### Ссылки на пункты спеки других фич (`validation.spec_refs.check`)
+
+*реализовано* · Компонент: Core package · добавлено 2026-12-09 14:12 UTC · Задачи: [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41)
+
+Пункт спеки фичи (требование, критерий, ограничение, решение, вопрос) ссылается на пункт другой фичи как <featureId>#R1: в тексте и в полях covers, refines и supersedes. Ссылки проверяются, учитываются в покрытии, видны в анализе влияния, становятся ссылками в спеке и разрешаются в агентском пакете.
+
+**Участники:** Разработчик, ИИ-агент
+
+**Служит целям:** G3 Фичи прослеживаются
+
+**Требования**
+
+- **R1** Ссылка на пункт другой фичи — <featureId>#<вид><n> с видом R, A, C, D или Q. Она распознаётся в текстах требований, критериев, ограничений, решений и вопросов как написана и хранится в полях: covers критерия (R<n> своей фичи или <featureId>#R<n>), refines требования (<featureId>#R<n>, который оно уточняет) и supersedes решения (D<n> или <featureId>#D<n>, которое оно заменяет)
+- **R2** Ссылка, у которой нет фичи или пункта или вид не подходит полю (covers и refines — R, supersedes — D), — проблема unknown_spec_ref: ошибка в поле, предупреждение в тексте. Решение, заменённое принятым решением, но не помеченное superseded, — предупреждение superseded_not_marked
+- **R3** Требование, покрытое критерием другой фичи, считается покрытым в проверках полноты
+- **R4** Анализ влияния фичи перечисляет для каждого её пункта пункты других фич, которые на него ссылаются (поля и тексты); change, который правит или удаляет пункт со ссылками, называет их
+- **R5** В Markdown-спеке и документах ссылка — это ссылка на якорь пункта (ссылка вне охвата документа — текст с названием фичи); в агентском пакете пункт несёт свои ссылки, разрешённые в фичу и пункт, и пункты, которые ссылаются на него
+- **R6** GET /api/spec-refs?feature=<id> возвращает ссылки пунктов фичи, разрешённые, и пункты других фич, которые ссылаются на них
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R2, R3): Тестовый проект со ссылками в текстах и в covers, refines и supersedes: правильные не дают проблем, отсутствующая фича, отсутствующий пункт и неверный вид дают unknown_spec_ref (ошибка в поле, предупреждение в тексте), непомеченное заменённое решение даёт superseded_not_marked, требование, покрытое только из другой фичи, не даёт requirement_not_covered
+- **A2** (покрывает R4, R6): В тестовом проекте анализ влияния фичи и GET /api/spec-refs перечисляют ссылающиеся пункты по каждому пункту, а change, удаляющий требование со ссылками, называет их
+- **A3** (покрывает R5): В тестовом проекте Markdown-спека содержит ссылку на якорь каждого пункта, на который ссылаются, документ охвата без цели показывает название фичи текстом, а пункт в агентском пакете перечисляет свои разрешённые ссылки и ссылающиеся на него пункты
 
 ## 3. Данные
 
@@ -3416,7 +3467,108 @@ flowchart TB
   n10 -.- n14
 ```
 
-## 6. Проблемы
+## 6. Изменения
+
+*Запланированные изменения существующих и новых записей: разделы выше показывают текущее состояние, пока изменение не реализовано.*
+
+### PRODUCTCREATOR-40: Ключи тикетов проверяются в трекере задач
+
+*согласовано* · Компонент: Core package · добавлено 2026-12-09 14:01 UTC · изменено 2026-12-09 14:05 UTC · Задачи: [PRODUCTCREATOR-40](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-40)
+
+Трекер проекта (проверка, общая для всех трекеров, YouTrack — первый провайдер) задаётся в настройках; токен берётся из HashiCorp Vault, файла токена в папке данных приложения или переменной окружения, никогда из репозитория. По запросу (lint --tracker, страница «Проблемы», MCP check_tickets) ключи тикетов каталога проверяются: unknown_ticket, ticket_resolved, tracker_unavailable.
+
+**Фича Проверка ключей тикетов в трекере** (`tracker.ticket.check`) — новая запись
+
+Ключи тикетов у фич, workflow, бизнес-объектов и change по запросу проверяются в трекере задач проекта: ключ, которого в трекере нет, попадает в проблемы. Проверка одинакова для всех трекеров; трекер вызывается через провайдер своего вида (сначала tracker.youtrack.query). Его токен никогда не хранится в репозитории.
+
+- `bounded_context` tracker
+- `entity` ticket
+- `action` check
+- `owner` atai
+- `lifecycle` draft
+- `actors` developer, ai_agent, ci
+- `goals` G1, G3
+- `requirements` **R1** Трекер проекта задаётся в product-creator.yml в tracker: kind (youtrack), url сервера, issueUrl с {id}, необязательный ключ проекта и откуда брать токен: vault (адрес, путь и поле секрета) и token_env (имя переменной окружения). Токена там нет никогда; неизвестный kind — ошибка, называющая поддерживаемые виды
+  priority: must
+- `requirements` **R2** Проверка обращается к трекеру через провайдер его вида: провайдер для списка ключей отвечает, существует ли каждый ключ и решён ли он, и называет размер пачки; проверка делит ключи на пачки и больше ничего о трекере не знает. Вид без провайдера — ошибка, называющая поддерживаемые виды
+  priority: must
+- `requirements` **R3** Токен ищется по порядку: HashiCorp Vault (адрес и путь из настроек, токен Vault из VAULT_TOKEN), файл токена проекта в папке данных приложения, переменная окружения token_env. Он никогда не пишется в репозиторий, кэш, журналы, проблемы и ответы
+  priority: must
+- `requirements` **R4** Ключ записи или change, которого нет в трекере, — предупреждение unknown_ticket; согласованная или черновая запись, у которой все ключи решены, — info ticket_resolved
+  priority: must
+- `requirements` **R5** Проверка идёт только по запросу (POST /api/tracker/check, lint --tracker, страница «Проблемы», MCP-инструмент check_tickets) и хранит ответы трекера час в папке данных приложения; если трекер недоступен, токена нет или он отклонён, проверка даёт одно info tracker_unavailable с причиной и никаких проблем по тикетам
+  priority: must
+- `acceptance` **A1** С поддельным провайдером: существующий, отсутствующий и решённый ключи дают отсутствие проблемы, unknown_ticket и ticket_resolved; при пачке 50 120 ключей — три вызова; неизвестный kind и настройка трекера со значением токена отклоняются
+  covers: R1, R2, R4
+- `acceptance` **A2** С поддельным сервером Vault, файлом токена и переменной окружения: используется первый доступный источник в порядке Vault, файл, окружение; токена нет ни в файле кэша, ни в строке журнала, ни в проблеме, ни в ответе
+  covers: R3
+- `acceptance` **A3** Повторная проверка в течение часа ничего не спрашивает у трекера; при выключенном сервере, без токена и с отклонённым токеном проверка даёт только tracker_unavailable с причиной
+  covers: R5
+- `tickets` PRODUCTCREATOR-40
+
+**Фича Подключение трекера в настройках** (`tracker.connection.edit`) — новая запись
+
+Страница настроек редактирует трекер открытого проекта (вид, сервер, ссылка на задачу, проект, Vault, переменная окружения), сохраняет токен в файл токена проекта в папке данных приложения и проверяет подключение.
+
+- `bounded_context` tracker
+- `entity` connection
+- `action` edit
+- `owner` atai
+- `lifecycle` draft
+- `actors` developer
+- `goals` G5
+- `requirements` **R1** На странице настроек есть раздел «Трекер» для открытого проекта: вид, сервер, issueUrl, проект, адрес, путь и поле Vault и переменная окружения; он сохраняет их в tracker файла product-creator.yml
+  priority: must
+- `requirements` **R2** Введённый в разделе токен сохраняется только в файл токена проекта в папке данных приложения (режим 0600) и больше не показывается; раздел говорит, из какого источника сейчас берётся токен, а «Проверить подключение» показывает ответ трекера или причину неудачи
+  priority: must
+- `acceptance` **A1** На копии этого репозитория с локальным поддельным сервером YouTrack: раздел сохраняет настройки в product-creator.yml, введённый токен попадает только в файл токена (не в репозиторий), источник назван, «Проверить подключение» показывает успех, а при выключенном сервере — причину
+  covers: R1, R2
+- `tickets` PRODUCTCREATOR-40
+
+**Фича Проблемы каталога** (`catalog.problems.show`) — изменяется
+
+- Добавлено: `requirements` **R4** На странице «Проблемы» есть кнопка «Проверить тикеты»: она запускает проверку в трекере и показывает её проблемы вместе с остальными до следующей проверки
+  priority: must
+- Добавлено: `acceptance` **A4** На той же копии «Проверить тикеты» на странице «Проблемы» показывает unknown_ticket для ключа, которого нет в поддельном трекере
+  covers: R4
+- Добавлено: `tickets` **PRODUCTCREATOR-40** PRODUCTCREATOR-40
+
+**Фича Lint the catalog from a terminal and CI [EN]** (`validation.catalog.lint`) — изменяется
+
+- Добавлено: `requirements` **R4** lint --tracker добавляет проверку в трекере; без него lint никогда не обращается к сети
+  priority: must
+- Добавлено: `acceptance` **A3** lint без --tracker не делает сетевых запросов; с --tracker и поддельным трекером он сообщает unknown_ticket, а при недоступном трекере — только tracker_unavailable
+  covers: R4
+- Добавлено: `tickets` **PRODUCTCREATOR-40** PRODUCTCREATOR-40
+
+**Фича Serve MCP to local agents [EN]** (`mcp.server.serve`) — изменяется
+
+- Добавлено: `requirements` **R4** Инструмент чтения check_tickets запускает проверку в трекере через POST /api/tracker/check
+  priority: must
+- Добавлено: `acceptance` **A3** check_tickets возвращает проблемы POST /api/tracker/check в области чтения
+  covers: R4
+- Добавлено: `tickets` **PRODUCTCREATOR-40** PRODUCTCREATOR-40
+
+**Фича Провайдер YouTrack для проверки в трекере** (`tracker.youtrack.query`) — новая запись
+
+Провайдер вида youtrack: спрашивает у сервера YouTrack, какие ключи задач существуют и какие решены.
+
+- `bounded_context` tracker
+- `entity` youtrack
+- `action` query
+- `owner` atai
+- `lifecycle` draft
+- `actors` developer, ai_agent, ci
+- `goals` G1, G3
+- `requirements` **R1** Провайдер запрашивает GET <url>/api/issues с запросом по ключам и полями idReadable и resolved, до 50 ключей за запрос, с токеном как Bearer; ключ, которого нет в ответе, не существует, а ключ с заполненным resolved решён
+  priority: must
+- `requirements` **R2** Ответ 401 или 403 — причина «токен отклонён», сетевая ошибка или тайм-аут (10 с) — причина «трекер недоступен», другой статус — причина с его кодом; токена в причине нет никогда
+  priority: must
+- `acceptance` **A1** С локальным поддельным сервером YouTrack: запрос несёт ключи, поля и токен Bearer; существующие, отсутствующие и решённые ключи различаются; 60 ключей — два запроса; 401, 403, закрытый порт, медленный ответ и 500 дают свои причины без токена
+  covers: R1, R2
+- `tickets` PRODUCTCREATOR-40
+
+## 7. Проблемы
 
 | Уровень | Запись | Поле | Сообщение |
 | --- | --- | --- | --- |

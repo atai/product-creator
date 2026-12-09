@@ -11,6 +11,10 @@ consumes: []
 apis: []
 description: 'The spec shows the current state and the planned changes: people see what each change adds, changes and removes per entry; agents get the proposed entries.'
 source_file: spec/human.ts
+calls:
+  - spec.diagram.render
+  - validation.model.validate
+  - validation.spec_refs.check
 objects:
   - id: change
     access: read
@@ -87,11 +91,8 @@ code_refs:
 goals:
   - G2
 links_check: auto
-calls:
-  - spec.diagram.render
-  - validation.model.validate
 created: '2026-11-30T06:03:04Z'
-updated: '2026-12-08T09:46:19Z'
+updated: '2026-12-09T14:12:49Z'
 i18n:
   ru:
     name: Изменения в ТЗ

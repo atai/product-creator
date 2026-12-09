@@ -1,7 +1,7 @@
 import { createHash } from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
-import { composeSpecBlocks, block, featureBlocks } from '../human';
+import { composeSpecBlocks, block, featureBlocks, refLinks } from '../human';
 import { headingAnchor } from '../anchor';
 import type { Messages } from '../messages';
 import type { SpecFeature, SpecModel } from '../build';
@@ -166,6 +166,8 @@ function contractBlocks(r: ResolvedDocument): Block[] {
   };
   const subjectItems = (feature: SpecFeature) => subject.get(`feature:${feature.data.id}`);
   const featureName = new Map(spec.features.map((f) => [f.data.id, f.data.name]));
+  // references to items of other features are links where the item has an anchor in this document, else the name of the feature (PRODUCTCREATOR-41)
+  const links = refLinks(spec, (f, item) => item[0] === 'R' || (item[0] === 'C' && sections.has('constraints')) || (item[0] === 'A' && (subjectItems(f)?.items[`acceptance.${item}`] ?? 'in_place') !== 'in_place'));
 
   if (sections.has('product') && (spec.project.description || spec.project.vision)) {
     h2(m.product, 'product');
@@ -212,13 +214,14 @@ function contractBlocks(r: ResolvedDocument): Block[] {
     if (reqs.length) {
       out.push(
         block('items', {
-          items: reqs.map((q, i) => `**${chapter}.${clause}.${i + 1}** ${cell(q.text)} *(${stateLabel(m, s?.items[`requirements.${q.id}`] ?? 'in_place')})* \`${itemAnchor(f.data.id, q.id)}\``),
+          items: reqs.map((q, i) => `**${chapter}.${clause}.${i + 1}** ${links.text(cell(q.text))} *(${stateLabel(m, s?.items[`requirements.${q.id}`] ?? 'in_place')})* \`${itemAnchor(f.data.id, q.id)}\``),
           anchors: reqs.map((q) => itemAnchor(f.data.id, q.id)),
+          ...(reqs.some((q) => f.references[q.id]?.referredBy.length) ? { anchorsInMarkdown: true as const } : {}),
         })
       );
     }
     if (sections.has('constraints') && data.constraints?.length) {
-      out.push(block('items', { items: data.constraints.map((c) => `**${c.id}**${c.kind ? ` *${m.doc.constraintKind[c.kind] ?? c.kind}*` : ''} ${cell(c.text)}`), anchors: data.constraints.map((c) => itemAnchor(f.data.id, c.id)) }));
+      out.push(block('items', { items: data.constraints.map((c) => `**${c.id}**${c.kind ? ` *${m.doc.constraintKind[c.kind] ?? c.kind}*` : ''} ${links.text(cell(c.text))}`), anchors: data.constraints.map((c) => itemAnchor(f.data.id, c.id)), ...(data.constraints.some((c) => f.references[c.id]?.referredBy.length) ? { anchorsInMarkdown: true as const } : {}) }));
     }
     if (f.screens.length) for (const sc of f.screens) out.push(block('screen', { screen: { id: sc.screen.id, title: sc.screen.title, file: sc.file, exists: sc.exists }, caption: `${sc.screen.id} — ${cell(sc.screen.title)}`, missingText: m.screenNotCaptured }));
   }
@@ -258,12 +261,12 @@ function contractBlocks(r: ResolvedDocument): Block[] {
     for (const a of data.acceptance ?? []) {
       const st = s?.items[`acceptance.${a.id}`] ?? 'in_place';
       if (st === 'in_place') continue;
-      const parts = [a.given && `**${m.given}** ${cell(a.given)}`, a.when && `**${m.when}** ${cell(a.when)}`, a.then && `**${m.then}** ${cell(a.then)}`].filter(Boolean);
-      criteria.push({ text: `\`${itemAnchor(f.data.id, a.id)}\` *(${stateLabel(m, st)})* ${[...parts, a.text ? cell(a.text) : ''].filter(Boolean).join('; ')}`, anchor: itemAnchor(f.data.id, a.id) });
+      const parts = [a.given && `**${m.given}** ${links.text(cell(a.given))}`, a.when && `**${m.when}** ${links.text(cell(a.when))}`, a.then && `**${m.then}** ${links.text(cell(a.then))}`].filter(Boolean);
+      criteria.push({ text: `\`${itemAnchor(f.data.id, a.id)}\` *(${stateLabel(m, st)})* ${[...parts, a.text ? links.text(cell(a.text)) : ''].filter(Boolean).join('; ')}`, anchor: itemAnchor(f.data.id, a.id) });
     }
     if (!criteria.length) continue;
     any = true;
-    out.push(heading(3, `${named(data.name)} (\`${f.data.id}\`)`, `acceptance-${f.data.id}`), block('items', { items: criteria.map((c) => c.text), anchors: criteria.map((c) => c.anchor) }));
+    out.push(heading(3, `${named(data.name)} (\`${f.data.id}\`)`, `acceptance-${f.data.id}`), block('items', { items: criteria.map((c) => c.text), anchors: criteria.map((c) => c.anchor), ...(data.acceptance?.some((a) => f.references[a.id]?.referredBy.length) ? { anchorsInMarkdown: true as const } : {}) }));
   }
   if (!any) out.push(text(m.none));
 

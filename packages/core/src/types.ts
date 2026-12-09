@@ -101,13 +101,15 @@ export interface FeatureRequirement {
   text: string;
   /** MoSCoW; default must */
   priority?: 'must' | 'should' | 'could';
+  /** Requirements of other features it details: <featureId>#R1 (PRODUCTCREATOR-41) */
+  refines?: string[];
 }
 
 /** Acceptance criterion: given/when/then, or text */
 export interface FeatureAcceptance {
   /** A1, A2, … */
   id: string;
-  /** Requirement ids this criterion checks */
+  /** Requirement ids this criterion checks: R1 of its own feature or <featureId>#R1 (PRODUCTCREATOR-41) */
   covers?: string[];
   given?: string;
   when?: string;
@@ -133,6 +135,8 @@ export interface FeatureDecision {
   date?: string;
   /** default accepted */
   status?: 'accepted' | 'superseded';
+  /** Decisions it replaces: D1 or <featureId>#D1 (PRODUCTCREATOR-41) */
+  supersedes?: string[];
 }
 
 export interface FeatureQuestion {

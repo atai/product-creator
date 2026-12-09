@@ -16,7 +16,9 @@ What is in it
    every entry has its status, component, tickets and the dates it was added and changed), with
    the goals it serves (its own and those of its streams), requirements, acceptance criteria, constraints,
    decisions, open questions, business objects and tickets (linked to the tracker). A deprecated field of a
-   business object is marked with the field that replaces it.
+   business object is marked with the field that replaces it. A reference to an item of another feature
+   (``<feature id>#R1``, see :ref:`spec-refs`) is a link to that item; a reference to a feature outside the scope
+   of the spec is the name of the feature.
 #. *Data*: the diagram *Data flow*, then the business objects with their fields and the features that use
    them.
 #. *Workflows* with their steps.
@@ -39,7 +41,9 @@ per pending change (``changes/<id>.json``: the work package of the change — pe
 changes or removes, exactly, with nested properties and the order of lists; the context, the checklist and
 the issues; the full versions are read with ``get_catalog_entry`` / ``get_change``). A feature file holds
 the feature with its acceptance ``verify`` commands and code places, its goals with names, the business objects it uses with
-their fields, the features that call it and its workflows. An agent reads the manifest and loads only
+their fields, the features that call it and its workflows; when its items refer to items of other features
+(``<feature id>#R1``, see :ref:`spec-refs`) or are referred to, ``references`` lists per item what it refers to
+(resolved to a feature and an item) and what refers to it. An agent reads the manifest and loads only
 the entries a task needs.
 
 The bundle is in the primary language: translations (``i18n``) are not in it. Its files are measured as

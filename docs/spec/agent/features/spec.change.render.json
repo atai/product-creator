@@ -11,7 +11,8 @@
     "description": "The spec shows the current state and the planned changes: people see what each change adds, changes and removes per entry; agents get the proposed entries.",
     "calls": [
       "spec.diagram.render",
-      "validation.model.validate"
+      "validation.model.validate",
+      "validation.spec_refs.check"
     ],
     "source_file": "spec/human.ts",
     "links_check": "auto",
@@ -138,7 +139,7 @@
       "PRODUCTCREATOR-66"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-12-08T09:46:19Z"
+    "updated": "2026-12-09T14:12:49Z"
   },
   "goals": [
     {

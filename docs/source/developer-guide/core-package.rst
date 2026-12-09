@@ -188,6 +188,8 @@ HTTP handlers
        before (a rename alone would get around the permission)
    * - ``GET /api/impact?kind=&id=`` / ``GET /api/duplicates?kind=&name=&id=``
      - impact of a change / similar entries
+   * - ``GET /api/spec-refs?feature=<id>``
+     - the references of the spec items of a feature to items of other features, resolved (feature, name, item, ``exists``), and the items of other features that refer to them (``validation/specRefs.ts``; 400 without ``feature``)
    * - ``GET /api/links/review?kind=&id=&project=``
      - the links, code paths, questions and reasons of a feature or business object for the MCP prompt ``check_links`` (read only; 404 unknown id, 400 unknown kind)
    * - ``GET|POST /api/projects``, ``/api/projects/[id]``, ``GET|POST /api/apps``, ``/api/apps/[id]``

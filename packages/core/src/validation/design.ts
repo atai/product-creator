@@ -8,6 +8,7 @@ import { kindOf, type BusinessObject, type Feature, type Lifecycle, type Stream,
 import { referencedType, typeKey, type CatalogModel, type DesignContext, type IssueKind, type ModelEntry, type Severity, type ValidationIssue } from './model';
 import { compareEn } from '../utils/sort';
 import { linkReasons, type CodeSource } from './codeLinks';
+import { collectRefs, type FoundRef } from './specRefs';
 
 /**
  * Design checks (PRODUCTCREATOR-34): what is consistent but badly planned — architecture, events, object usage,
@@ -122,7 +123,7 @@ export function designReporter(context: DesignContext, issues: ValidationIssue[]
   };
 }
 
-export function designIssues(model: CatalogModel, context: DesignContext): ValidationIssue[] {
+export function designIssues(model: CatalogModel, context: DesignContext, found: FoundRef[] = collectRefs(model.features.map((x) => x.data))): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const exists = context.exists ?? ((p: string) => fs.existsSync(p));
   const owners = new Map<string, Owner>();
@@ -406,6 +407,11 @@ export function designIssues(model: CatalogModel, context: DesignContext): Valid
   }
 
   // ------------------------------------------------------------------ completeness and code links
+  // requirements that criteria of other features cover count as covered (validation.spec_refs.check R3, PRODUCTCREATOR-41)
+  const coveredElsewhere = new Map<string, Set<string>>();
+  for (const r of found) {
+    if (r.via === 'covers' && !r.wrongKind) coveredElsewhere.set(r.to.feature, (coveredElsewhere.get(r.to.feature) ?? new Set()).add(r.to.item));
+  }
   for (const e of model.features.filter(live)) {
     const f = e.data;
     const owner = e.component ? owners.get(e.component) : undefined;
@@ -413,7 +419,7 @@ export function designIssues(model: CatalogModel, context: DesignContext): Valid
     if (AGREED.has(f.lifecycle) || f.lifecycle === 'draft') {
       if (!f.description?.trim()) add('missing_description', fEntry(e), 'description', `${an(f.lifecycle).replace(/^a/, 'A')} feature needs a description: what it does and for whom.`);
       if (!f.requirements?.length) add('missing_requirements', fEntry(e), 'requirements', `${an(f.lifecycle).replace(/^a/, 'A')} feature needs requirements: what it must do, one testable statement each.`);
-      const covered = new Set((f.acceptance ?? []).flatMap((a) => a.covers ?? []));
+      const covered = new Set([...(f.acceptance ?? []).flatMap((a) => a.covers ?? []), ...(coveredElsewhere.get(f.id) ?? [])]);
       (f.requirements ?? []).forEach((r, i) => {
         if (!covered.has(r.id)) add('requirement_not_covered', fEntry(e), `requirements[${i}]`, `Requirement ${r.id} has no acceptance criterion. Add one with covers: [${r.id}].`);
       });

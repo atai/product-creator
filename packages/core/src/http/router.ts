@@ -42,6 +42,7 @@ import * as r_validate from './routes/validate/route';
 import * as r_validate_plan from './routes/validate-plan/route';
 import * as r_validation from './routes/validation/route';
 import * as r_impact from './routes/impact/route';
+import * as r_spec_refs from './routes/spec-refs/route';
 import * as r_links_review from './routes/links/route';
 import * as r_duplicates from './routes/duplicates/route';
 import * as r_workflow from './routes/workflow/route';
@@ -115,6 +116,7 @@ export const routes: RouteEntry[] = [
   compile('screens', r_screens as RouteModule),
   compile('validation', r_validation as RouteModule),
   compile('impact', r_impact as RouteModule),
+  compile('spec-refs', r_spec_refs as RouteModule),
   compile('links/review', r_links_review as RouteModule),
   compile('duplicates', r_duplicates as RouteModule),
   compile('workflow', r_workflow as RouteModule),

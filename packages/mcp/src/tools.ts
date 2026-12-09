@@ -685,7 +685,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Impact of changing a feature or object',
       description:
-        'What a change of a business object or a feature affects: features that use the object (read/write) or call the feature, their callers (one level), workflows that contain them, objects whose fields reference the object; for a feature also the features it calls and the objects it uses.',
+        'What a change of a business object or a feature affects: features that use the object (read/write) or call the feature, their callers (one level), workflows that contain them, objects whose fields reference the object; for a feature also the features it calls and the objects it uses, and per spec item (R1, A1, …) the items of other features that refer to it (spec_refs: <featureId>#R1 in texts, covers, refines, supersedes).',
       input: { project: projectArg, kind: z.enum(['business_object', 'feature', 'function']), id: z.string() },
     },
     async ({ project, kind, id }) => {

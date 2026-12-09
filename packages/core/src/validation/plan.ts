@@ -1,6 +1,7 @@
 import type { BusinessObject, Feature, Workflow } from '../types';
 import { ENTRY_KINDS, KIND_INFO } from '../catalog/kinds';
 import { asSaved } from '../catalog/save';
+import { itemReferrers, itemIds, KIND_LIST, type ItemReferrers } from './specRefs';
 import { entriesOf, idOf, normalizeKind, referencedType, typeKey, validateModel, type CatalogModel, type EntityKind, type ModelEntry, type ValidationIssue } from './model';
 
 /**
@@ -38,6 +39,42 @@ export interface PlanResult {
   existing: ValidationIssue[];
   /** Approval gaps of the changed draft entries: apart from introduced, they never make `ok` false */
   approval_gaps: ApprovalGap[];
+  /** Items of other features that refer to an item the plan removes or edits (PRODUCTCREATOR-41); absent when there are none */
+  spec_refs?: SpecRefImpact[];
+}
+
+/** An item that the plan removes or edits, with the items of other features that refer to it (validation.spec_refs.check R4) */
+export interface SpecRefImpact {
+  feature: string;
+  item: string;
+  change: 'removed' | 'edited';
+  referredBy: ItemReferrers['referredBy'];
+}
+
+/** The referred items of features that the plan removes or edits, with their referrers */
+export function specRefImpacts(model: CatalogModel, changes: PlanChange[]): SpecRefImpact[] {
+  const featureChanges = changes.filter((c) => c.kind === 'feature');
+  if (!featureChanges.length) return [];
+  const after = applyPlan(model, featureChanges).features;
+  const out: SpecRefImpact[] = [];
+  const ids = new Set(featureChanges.map((c) => (c.op === 'delete' ? String(c.id ?? '') : idOf('feature', c.data))));
+  for (const id of ids) {
+    const before = model.features.find((e) => e.data.id === id);
+    if (!before) continue;
+    const now = after.find((e) => e.data.id === id);
+    for (const { item, referredBy } of itemReferrers(model.features, id)) {
+      const find = (f: Feature | undefined) => {
+        const list = (f as unknown as Record<string, { id?: string }[] | undefined> | undefined)?.[KIND_LIST[item[0] as keyof typeof KIND_LIST]];
+        return Array.isArray(list) ? list.find((x) => x?.id === item) : undefined;
+      };
+      const was = find(before.data);
+      if (!was) continue;
+      const is = now ? find(now.data) : undefined;
+      if (!is || !itemIds(now?.data).has(item)) out.push({ feature: id, item, change: 'removed', referredBy });
+      else if (JSON.stringify(is) !== JSON.stringify(was)) out.push({ feature: id, item, change: 'edited', referredBy });
+    }
+  }
+  return out;
 }
 
 /** Request body `{ changes: [...] }` of /api/validate-plan and /api/apply-plan → changes, or the error to return (400) */
@@ -103,7 +140,8 @@ export function planIssues(model: CatalogModel, changes: PlanChange[]): PlanResu
   const rest = after.filter((i) => !i.approval_gap);
   const introduced = rest.filter((i) => !known.has(issueKey(i)));
   const existing = rest.filter((i) => known.has(issueKey(i)) && touchedOrDeleted.has(`${i.kind}|${i.id}`));
-  return { ok: !introduced.some((i) => i.severity === 'error'), introduced, existing, approval_gaps };
+  const spec_refs = specRefImpacts(model, changes);
+  return { ok: !introduced.some((i) => i.severity === 'error'), introduced, existing, approval_gaps, ...(spec_refs.length ? { spec_refs } : {}) };
 }
 
 export interface ImpactRef {
@@ -126,12 +164,14 @@ export interface Impact {
   objects: ImpactRef[];
   /** For a feature: the features it calls */
   calls: ImpactRef[];
+  /** For a feature: per item, the items of other features that refer to it (PRODUCTCREATOR-41) */
+  spec_refs: ItemReferrers[];
 }
 
 const ref = (e: ModelEntry<Feature | BusinessObject>, via: string): ImpactRef => ({ id: e.data.id, name: e.data.name, component: e.component, via });
 
 export function impactOf(model: CatalogModel, kind: 'feature' | 'business_object', id: string): Impact {
-  const impact: Impact = { kind, id, exists: false, features: [], workflows: [], objects: [], calls: [] };
+  const impact: Impact = { kind, id, exists: false, features: [], workflows: [], objects: [], calls: [], spec_refs: [] };
   const seen = new Set<string>();
   const addFeature = (e: ModelEntry<Feature>, via: string) => {
     if (seen.has(e.data.id)) return;
@@ -176,6 +216,7 @@ export function impactOf(model: CatalogModel, kind: 'feature' | 'business_object
       const target = model.objects.find((o) => o.data.id === use.id);
       impact.objects.push(target ? ref(target, `objects: ${use.access}`) : { id: use.id, via: `objects: ${use.access} (unknown object)` });
     }
+    impact.spec_refs = itemReferrers(model.features, id);
     // objects the feature computes (PRODUCTCREATOR-39)
     for (const o of model.objects) {
       if (Array.isArray(o.data.computedBy) && o.data.computedBy.includes(id) && !impact.objects.some((x) => x.id === o.data.id)) impact.objects.push(ref(o, 'computedBy'));

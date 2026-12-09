@@ -1,0 +1,901 @@
+change: PRODUCTCREATOR-41
+name: References to spec items of other features
+lifecycle: implemented
+entries:
+  - kind: feature
+    id: validation.spec_refs.check
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    data:
+      bounded_context: validation
+      entity: spec_refs
+      action: check
+      owner: atai
+      lifecycle: approved
+      calls: []
+      objects: []
+      actors:
+        - developer
+        - ai_agent
+      goals:
+        - G3
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      links_check: agent
+      id: validation.spec_refs.check
+      name: References to spec items of other features
+      description: 'An item of a feature spec (requirement, criterion, constraint, decision, question) refers to an item of another feature as <featureId>#R1: in its text and in the fields covers, refines and supersedes. The references are checked, count for coverage, show in the impact, are links in the spec and resolved in the agent bundle.'
+      source_file: validation/specRefs.ts
+      code_refs:
+        - component: core
+          file: ../schema/feature.schema.json
+          role: refines, supersedes, covers with references
+      i18n:
+        ru:
+          name: Ссылки на пункты спеки других фич
+          description: 'Пункт спеки фичи (требование, критерий, ограничение, решение, вопрос) ссылается на пункт другой фичи как <featureId>#R1: в тексте и в полях covers, refines и supersedes. Ссылки проверяются, учитываются в покрытии, видны в анализе влияния, становятся ссылками в спеке и разрешаются в агентском пакете.'
+          requirements:
+            R1:
+              text: 'Ссылка на пункт другой фичи — <featureId>#<вид><n> с видом R, A, C, D или Q. Она распознаётся в текстах требований, критериев, ограничений, решений и вопросов как написана и хранится в полях: covers критерия (R<n> своей фичи или <featureId>#R<n>), refines требования (<featureId>#R<n>, который оно уточняет) и supersedes решения (D<n> или <featureId>#D<n>, которое оно заменяет)'
+            R2:
+              text: 'Ссылка, у которой нет фичи или пункта или вид не подходит полю (covers и refines — R, supersedes — D), — проблема unknown_spec_ref: ошибка в поле, предупреждение в тексте. Решение, заменённое принятым решением, но не помеченное superseded, — предупреждение superseded_not_marked'
+            R3:
+              text: Требование, покрытое критерием другой фичи, считается покрытым в проверках полноты
+            R4:
+              text: Анализ влияния фичи перечисляет для каждого её пункта пункты других фич, которые на него ссылаются (поля и тексты); change, который правит или удаляет пункт со ссылками, называет их
+            R5:
+              text: В Markdown-спеке и документах ссылка — это ссылка на якорь пункта (ссылка вне охвата документа — текст с названием фичи); в агентском пакете пункт несёт свои ссылки, разрешённые в фичу и пункт, и пункты, которые ссылаются на него
+            R6:
+              text: GET /api/spec-refs?feature=<id> возвращает ссылки пунктов фичи, разрешённые, и пункты других фич, которые ссылаются на них
+          acceptance:
+            A1:
+              text: 'Тестовый проект со ссылками в текстах и в covers, refines и supersedes: правильные не дают проблем, отсутствующая фича, отсутствующий пункт и неверный вид дают unknown_spec_ref (ошибка в поле, предупреждение в тексте), непомеченное заменённое решение даёт superseded_not_marked, требование, покрытое только из другой фичи, не даёт requirement_not_covered'
+            A2:
+              text: В тестовом проекте анализ влияния фичи и GET /api/spec-refs перечисляют ссылающиеся пункты по каждому пункту, а change, удаляющий требование со ссылками, называет их
+            A3:
+              text: В тестовом проекте Markdown-спека содержит ссылку на якорь каждого пункта, на который ссылаются, документ охвата без цели показывает название фичи текстом, а пункт в агентском пакете перечисляет свои разрешённые ссылки и ссылающиеся на него пункты
+          _source:
+            name: 61d75f03
+            description: 0c2e496e
+            requirements:
+              R1:
+                text: 71e71c5b
+              R2:
+                text: 4ba0ed5d
+              R3:
+                text: 14b11e93
+              R4:
+                text: 9ff4d289
+              R5:
+                text: 4ad48b00
+              R6:
+                text: 4e995e59
+            acceptance:
+              A1:
+                text: 23e7f29c
+              A2:
+                text: 8e966b3f
+              A3:
+                text: 26bf6025
+      requirements:
+        - id: R1
+          priority: must
+          text: 'A reference to an item of another feature is <featureId>#<kind><n> with the kind R, A, C, D or Q. It is recognised in the texts of requirements, criteria, constraints, decisions and questions as written, and is held by the fields: covers of a criterion (R<n> of its own feature or <featureId>#R<n>), refines of a requirement (<featureId>#R<n> it details) and supersedes of a decision (D<n> or <featureId>#D<n> it replaces)'
+        - id: R2
+          priority: must
+          text: 'A reference whose feature or item does not exist, or whose kind does not fit its field (covers and refines take R, supersedes takes D), is the issue unknown_spec_ref: an error in a field, a warning in a text. A decision replaced by an accepted decision that is not marked superseded is the warning superseded_not_marked'
+        - id: R3
+          priority: must
+          text: A requirement covered by a criterion of another feature counts as covered in the completeness checks
+        - id: R4
+          priority: must
+          text: The impact of a feature lists, for each of its items, the items of other features that refer to it (fields and texts); a change that edits or removes a referred item names them
+        - id: R5
+          priority: must
+          text: In the Markdown spec and the documents a reference is a link to the anchor of the item (a reference out of the scope of a document is text with the name of the feature); in the agent bundle an item carries its references resolved as feature and item, and the items that refer to it
+        - id: R6
+          priority: must
+          text: GET /api/spec-refs?feature=<id> returns the references of the items of the feature, resolved, and the items of other features that refer to them
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+            - R3
+          text: 'A fixture with references in texts and in covers, refines and supersedes: valid ones give no issue, a missing feature, a missing item and a wrong kind give unknown_spec_ref (error in a field, warning in a text), an unmarked superseded decision gives superseded_not_marked, and a requirement covered only from another feature has no requirement_not_covered'
+          verify: pnpm --filter @pc/core test specRefs
+        - id: A2
+          covers:
+            - R4
+            - R6
+          text: In the fixture the impact of a feature and GET /api/spec-refs list the referring items per item, and a change removing a referred requirement names them
+          verify: pnpm --filter @pc/core test specRefs
+        - id: A3
+          covers:
+            - R5
+          text: In the fixture the Markdown spec has a link to the anchor of each referred item, a document of a scope without the target shows the feature name as text, and the agent bundle item lists its resolved references and the items referring to it
+          verify: pnpm --filter @pc/core test specRefs
+      tickets:
+        - PRODUCTCREATOR-41
+  - kind: feature
+    id: catalog.spec_refs.show
+    op: upsert
+    component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+    data:
+      bounded_context: catalog
+      entity: spec_refs
+      action: show
+      owner: atai
+      lifecycle: approved
+      calls:
+        - validation.spec_refs.check
+      objects: []
+      actors:
+        - developer
+        - ai_agent
+      goals:
+        - G3
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      links_check: agent
+      id: catalog.spec_refs.show
+      name: References to spec items on the feature page
+      description: The feature page shows references to items of other features as links and lists for each item what refers to it; the feature form edits refines and supersedes like covers.
+      source_file: renderer/src/components/SpecRefs.tsx
+      code_refs: []
+      i18n:
+        ru:
+          name: Ссылки на пункты спеки на странице фичи
+          description: Страница фичи показывает ссылки на пункты других фич как ссылки и перечисляет для каждого пункта, что на него ссылается; форма фичи редактирует refines и supersedes так же, как covers.
+          requirements:
+            R1:
+              text: На странице фичи ссылка в тексте или поле — это ссылка, открывающая другую фичу на этом пункте; у каждого пункта перечислены ссылающиеся на него пункты других фич, тоже ссылками
+            R2:
+              text: Форма фичи редактирует refines требования и supersedes решения списками, как covers; covers принимает ссылки на другие фичи
+          acceptance:
+            A1:
+              text: 'На копии этого репозитория с требованием, уточняющим требование другой фичи: ссылка открывает другую фичу на пункте, целевой пункт перечисляет ссылающийся, а refines, сохранённый через форму, есть в файле'
+          _source:
+            name: e57696df
+            description: 33cd6511
+            requirements:
+              R1:
+                text: 0d5d5563
+              R2:
+                text: 0c0fa253
+            acceptance:
+              A1:
+                text: '49792420'
+      requirements:
+        - id: R1
+          priority: must
+          text: On the feature page a reference in a text or a field is a link that opens the other feature at the item; each item lists the items of other features that refer to it, as links
+        - id: R2
+          priority: must
+          text: The feature form edits refines of a requirement and supersedes of a decision as lists, like covers; covers takes references to other features
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: 'On a copy of this repository with a requirement that refines another feature''s requirement: the reference is a link that opens the other feature at the item, the target item lists the referring one, and refines saved through the form is in the file'
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs spec-refs
+      tickets:
+        - PRODUCTCREATOR-41
+  - kind: feature
+    id: validation.model.validate
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: 6bf9ca36c22f
+    data:
+      id: validation.model.validate
+      name: Validate the catalog
+      bounded_context: validation
+      entity: model
+      action: validate
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Checks the whole model: schemas, ids, references, field types, duplicates, spec items. One implementation for the UI, MCP and CLI.'
+      source_file: validation/model.ts
+      calls:
+        - catalog.translation.edit
+        - validation.change.check
+        - validation.code_links.compare
+        - validation.spec_refs.check
+      objects:
+        - id: feature
+          access: read
+        - id: business_object
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+      actors:
+        - ai_agent
+        - ci
+        - product_owner
+      requirements:
+        - id: R1
+          text: References of calls, objects, steps and compensations resolve across all loaded projects
+        - id: R2
+          text: Every issue names the entry, the field and a message a person understands
+        - id: R3
+          text: Streams are validated too
+          priority: should
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: A catalog with unknown references, types and duplicates reports each with code and field
+          verify: pnpm --filter @pc/core test validation
+        - id: A2
+          covers:
+            - R3
+          text: A stream is checked against its schema and its stage workflows must exist
+          verify: pnpm --filter @pc/core test validation
+      constraints:
+        - id: C1
+          kind: performance
+          text: Validating a catalog of 1000 entries takes under 1 s
+      tickets:
+        - PRODUCTCREATOR-29
+        - PRODUCTCREATOR-32
+        - PRODUCTCREATOR-66
+        - PRODUCTCREATOR-41
+      code_refs:
+        - component: core
+          file: http/routes/validation/route.ts
+          role: API
+      goals:
+        - G1
+      links_check: auto
+      i18n:
+        ru:
+          _source: {}
+  - kind: feature
+    id: validation.design.check
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: 301c96b7b46f
+    data:
+      id: validation.design.check
+      name: Check the design, strictness by lifecycle
+      bounded_context: validation
+      entity: design
+      action: check
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Design-level checks: architecture (calls vs dependsOn, cycles), events, object usage and kinds, lifecycle consistency, completeness of agreed features, code links, OpenAPI, actors, streams. Advisory by default.'
+      source_file: validation/design.ts
+      calls:
+        - validation.model.validate
+        - validation.spec_refs.check
+      actors:
+        - ai_agent
+        - ci
+        - product_owner
+      requirements:
+        - id: R1
+          text: A feature calling a feature of a component its component does not depend on is reported
+        - id: R2
+          text: An agreed feature without requirements, with a requirement not covered by acceptance, or with open questions is reported
+        - id: R3
+          text: An agreed feature or workflow depending on a draft is reported
+        - id: R4
+          text: An implemented feature without an existing source_file is reported
+        - id: R5
+          text: References to removed entries and new references to deprecated ones are reported
+        - id: R6
+          text: A draft never gets more than a warning from a design check
+        - id: R7
+          text: In advisory mode (default) a check is reported one level below its intended severity and blocks nothing; strict and per-check overrides are set in product-creator.yml
+        - id: R8
+          priority: must
+          text: 'source_file and code_refs are relative to the code base of their component and may leave it with ../ (build scripts, configs, CI workflows of the repository), but never the project root: an absolute path or a path that leads outside the project root is reported (code_path_outside_project, error)'
+        - id: R9
+          priority: must
+          text: 'A draft feature gets the completeness gaps it will have when it is agreed: no description, no requirements, a requirement without acceptance, open questions, and an acceptance criterion without verify. Each such issue is marked approval_gap with the level it will have when agreed; its own level stays the level of a draft (at most a warning, one lower in advisory mode)'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: Architecture checks find calls outside dependsOn and cycles
+          verify: pnpm --filter @pc/core test design
+        - id: A2
+          covers:
+            - R2
+            - R4
+          text: Completeness and code-link checks report agreed / implemented gaps
+          verify: pnpm --filter @pc/core test design
+        - id: A3
+          covers:
+            - R3
+            - R5
+          text: Lifecycle checks report drafts, deprecated and removed references
+          verify: pnpm --filter @pc/core test design
+        - id: A4
+          covers:
+            - R6
+            - R7
+          given: the same model
+          when: checks run in advisory, strict, with an override and off
+          then: severities follow the mode, an advisory plan is not rejected, a strict one is
+          verify: pnpm --filter @pc/core test design
+        - id: A5
+          covers:
+            - R8
+          text: A code_ref ../scripts/x.mjs of an implemented feature is found; a source_file /etc/x, a code_ref ../../../../outside.ts and a Windows absolute path are reported as code_path_outside_project
+          verify: pnpm --filter @pc/core test design
+        - id: A6
+          covers:
+            - R9
+          text: A draft feature without description, with an uncovered requirement, an open question and a criterion without verify gets the five gaps marked approval_gap with their agreed level; the same feature approved gets them as before, without the mark; a complete draft gets none
+          verify: pnpm --filter @pc/core test design
+      decisions:
+        - id: D1
+          decision: Strictness depends on lifecycle
+          reason: Drafting is never blocked; agreed work must be complete
+          date: '2026-11-28'
+        - id: D2
+          decision: 'Design checks start advisory: one level below the intended severity'
+          reason: Nothing is blocked while the checks are new; strict is opt-in per project
+          date: '2026-11-28'
+      tickets:
+        - PRODUCTCREATOR-34
+        - PRODUCTCREATOR-52
+        - PRODUCTCREATOR-53
+        - PRODUCTCREATOR-41
+      goals:
+        - G1
+      i18n:
+        ru:
+          requirements:
+            R8:
+              text: 'source_file и code_refs отсчитываются от кодовой базы своего компонента и могут выходить из неё через ../ (скрипты сборки, конфиги, CI-воркфлоу репозитория), но никогда за корень проекта: абсолютный путь или путь, ведущий за корень проекта, отмечается (code_path_outside_project, ошибка)'
+            R9:
+              text: 'Черновик фичи получает пробелы полноты, которые у него будут после согласования: нет описания, нет требований, требование без критерия, открытые вопросы и критерий без verify. Каждое такое замечание помечено approval_gap с уровнем, который будет после согласования; его собственный уровень остаётся уровнем черновика (не выше предупреждения, в advisory на уровень ниже)'
+          acceptance:
+            A5:
+              text: code_ref ../scripts/x.mjs реализованной фичи находится; source_file /etc/x, code_ref ../../../../outside.ts и абсолютный путь Windows отмечаются как code_path_outside_project
+            A6:
+              text: Черновик фичи без описания, с непокрытым требованием, открытым вопросом и критерием без verify получает пять пробелов с пометкой approval_gap и уровнем после согласования; та же фича в approved получает их как раньше, без пометки; полный черновик — ни одного
+          _source:
+            requirements:
+              R8:
+                text: 2ed93c17
+              R9:
+                text: 5db90f68
+            acceptance:
+              A5:
+                text: df773cdb
+              A6:
+                text: 7be9fde2
+  - kind: feature
+    id: validation.change.impact
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: d16fc04e8bad
+    data:
+      id: validation.change.impact
+      name: Show what a change affects
+      bounded_context: validation
+      entity: change
+      action: impact
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'For a business object or feature: the features that use or call it, their callers, workflows and objects with fields of its type.'
+      source_file: validation/plan.ts
+      objects:
+        - id: feature
+          access: read
+        - id: business_object
+          access: read
+        - id: workflow
+          access: read
+      requirements:
+        - id: R1
+          text: Impact of an object lists features by access and the workflows that use them
+        - id: R2
+          text: Impact of a feature lists callers two levels up
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: impactOf returns features, workflows and objects with the reason (via)
+          verify: pnpm --filter @pc/core test validation
+      tickets:
+        - PRODUCTCREATOR-29
+        - PRODUCTCREATOR-41
+      goals:
+        - G3
+      i18n:
+        ru:
+          _source: {}
+      calls:
+        - validation.spec_refs.check
+  - kind: feature
+    id: spec.bundle.generate
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: e3565fe185ec
+    data:
+      id: spec.bundle.generate
+      name: Generate the agent spec bundle
+      bounded_context: spec
+      entity: bundle
+      action: generate
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Manifest and small chunks per feature, component and interface group, with ids, contracts, objects, acceptance with verify and code anchors.
+      source_file: spec/agent.ts
+      calls:
+        - spec.size.check
+        - validation.spec_refs.check
+      objects:
+        - id: stream
+          access: read
+        - id: project
+          access: read
+        - id: feature
+          access: read
+        - id: business_object
+          access: read
+        - id: workflow
+          access: read
+      actors:
+        - ai_agent
+      requirements:
+        - id: R1
+          text: Unresolved validation issues are part of the bundle next to the affected feature
+        - id: R2
+          text: 'Fields marked x-audience: human are left out'
+        - id: R3
+          text: The agent bundle has streams/<id>.json with the stages and the features, workflows and systems they name
+        - id: R4
+          text: Chunks of entries carry created and updated
+          priority: must
+        - id: R5
+          text: 'The agent bundle: feature and stream chunks carry their goals with names (a feature also the goals of its streams); the manifest lists the goals with what serves them'
+          priority: must
+        - id: R6
+          text: 'Agent chunks are in the primary language only: translations (i18n) are left out of every chunk and of the manifest'
+          priority: must
+        - id: R7
+          text: 'The files of the bundle are measured as compact JSON against the limits of spec.size.check: card and diagram files by chunk, change files by package and its parts, the manifest by manifest. The files stay indented. Above warn the manifest flags a file (overBudget); above block it is also reported to the host'
+          priority: must
+        - id: R8
+          text: 'The tests generate the agent bundle of this repository''s own catalog as it is and with all approved changes implemented: a file above its block limit fails the build, files above warn are listed'
+          priority: must
+        - id: R9
+          priority: must
+          text: The bundle of a scope has only the chunks of the selected entries and their context, and the scope in its manifest; the size budgets apply to it too
+      tickets:
+        - PRODUCTCREATOR-35
+        - PRODUCTCREATOR-43
+        - PRODUCTCREATOR-46
+        - PRODUCTCREATOR-59
+        - PRODUCTCREATOR-62
+        - PRODUCTCREATOR-38
+        - PRODUCTCREATOR-19
+        - PRODUCTCREATOR-66
+        - PRODUCTCREATOR-41
+      decisions:
+        - id: D1
+          decision: 'One bundle per project: every live feature, object and workflow'
+          reason: Answers Q1. Scoped bundles (component, release by tickets) are PRODUCTCREATOR-38
+          date: '2026-11-28'
+          status: superseded
+        - id: D2
+          decision: Chunk budget 16 KB; a larger chunk is flagged overBudget in the manifest
+          reason: Answers Q2. An agent loads one chunk per task; the flag shows entries to split
+          date: '2026-11-28'
+          status: superseded
+        - id: D3
+          decision: The bundle holds the whole project, or the scope that was asked for
+          reason: Replaces D1. Agents and releases need a part of a large product; without a scope the bundle stays as it was (PRODUCTCREATOR-38)
+          date: '2026-11-30'
+          status: accepted
+        - id: D4
+          decision: Bundle files are measured as compact JSON, with limits of their own and a wide block
+          reason: 'Replaces D2. Indentation and object fields made much of the size: after change 19 four files were over 16000 bytes; compact, the largest is 13.1 KB with all approved changes implemented'
+          date: '2026-11-30'
+          status: accepted
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: The manifest lists entries with their issues; chunks carry agent fields only, with resolved objects
+          verify: pnpm --filter @pc/core test spec
+        - id: A2
+          covers:
+            - R1
+          text: An agent reads the manifest and one chunk through MCP get_spec
+          verify: pnpm --filter @pc/mcp test server
+        - id: A3
+          covers:
+            - R3
+          text: The manifest lists stream chunks; get_spec returns one
+          verify: pnpm --filter @pc/mcp test server
+        - id: A4
+          covers:
+            - R4
+          text: A feature chunk has created and updated
+          verify: pnpm --filter @pc/core test spec
+        - id: A5
+          covers:
+            - R5
+          text: The chunk of a feature has goals [{id, name}] and the manifest has G1 with its features and streams
+          verify: pnpm --filter @pc/core test spec
+        - id: A6
+          covers:
+            - R6
+          text: A feature chunk of a translated feature has no i18n
+          verify: pnpm --filter @pc/core test spec
+        - id: A7
+          covers:
+            - R7
+          text: A file at warn is not flagged; one byte more flags it; one byte above block also reports it once with its kind, size and limit. This holds for chunk, package and manifest, for default and project limits, and does not depend on indentation
+          verify: pnpm --filter @pc/core test spec limits
+        - id: A8
+          covers:
+            - R8
+          text: For the catalog as it is and with all approved changes implemented, no file of the bundle is above block; a file put above block in a fixture fails the same check
+          verify: pnpm --filter @pc/core test budget
+        - id: A9
+          covers:
+            - R9
+          text: The bundle of one component has the chunks of its entries and their context and no others, its scope in the manifest, and flags a chunk over the budget
+          verify: pnpm --filter @pc/core test specScope
+      code_refs:
+        - component: core
+          file: spec/build.ts
+          role: model
+      goals:
+        - G2
+      links_check: auto
+      i18n:
+        ru:
+          requirements:
+            R3:
+              text: В пакете для агентов есть streams/<id>.json с этапами и фичами, процессами и системами, которые они называют
+            R4:
+              text: Фрагменты записей содержат created и updated
+            R5:
+              text: 'Пакет для агента: фрагменты фич и потоков содержат их цели с названиями (фича — и цели своих потоков); манифест перечисляет цели с тем, что им служит'
+            R6:
+              text: 'Фрагменты для агента — только на основном языке: переводы (i18n) не входят ни во фрагменты, ни в манифест'
+            R7:
+              text: 'Файлы пакета измеряются как JSON без отступов по лимитам spec.size.check: файлы карточек и схем — по chunk, файлы changes — по пакету и его частям, манифест — по manifest. Сами файлы остаются с отступами. Выше warn файл отмечен в манифесте (overBudget), выше block о нём ещё и сообщается приложению'
+            R8:
+              text: 'Тесты собирают пакет для агентов по каталогу этого репозитория в текущем виде и с реализованными утверждёнными changes: файл выше своего лимита block проваливает сборку, файлы выше warn перечисляются'
+            R9:
+              text: В пакете по скоупу есть только части отобранных записей и их контекста, а в манифесте указан скоуп; ограничения размера действуют и для него
+          acceptance:
+            A3:
+              text: Манифест перечисляет фрагменты потоков; get_spec возвращает один из них
+            A4:
+              text: Фрагмент фичи содержит created и updated
+            A5:
+              text: Фрагмент фичи содержит goals [{id, name}], а манифест — G1 с её фичами и потоками
+            A6:
+              text: Фрагмент переведённой фичи не содержит i18n
+            A7:
+              text: Файл ровно на warn не отмечен, на байт больше — отмечен; на байт выше block о нём ещё и один раз сообщается с видом, размером и лимитом. Это верно для chunk, пакета и манифеста, для лимитов по умолчанию и лимитов проекта и не зависит от отступов
+            A8:
+              text: Для каталога в текущем виде и с реализованными утверждёнными changes ни один файл пакета не выше block; файл, который в тестовых данных сделан больше block, эту проверку проваливает
+            A9:
+              text: В пакете одного компонента есть части его записей и их контекста и нет других, в манифесте указан скоуп, а часть больше допустимого размера отмечена
+          _source:
+            requirements:
+              R3:
+                text: 2c06e67d
+              R4:
+                text: 0b8ef36f
+              R5:
+                text: 947c13e0
+              R6:
+                text: cb06ddf4
+              R7:
+                text: 86fca38c
+              R8:
+                text: 519dd419
+              R9:
+                text: 64c51319
+            acceptance:
+              A3:
+                text: d7e04c2f
+              A4:
+                text: b9780c08
+              A5:
+                text: 571cef24
+              A6:
+                text: 98a11ad4
+              A7:
+                text: 9f780644
+              A8:
+                text: 35df1d64
+              A9:
+                text: ff33ea65
+            decisions:
+              D3:
+                decision: 02bc2af1
+                reason: 37bc69e7
+              D4:
+                decision: 1cd7dba0
+                reason: ad7ee400
+          decisions:
+            D3:
+              decision: Пакет содержит весь проект или запрошенный скоуп
+              reason: Заменяет D1. Агентам и релизам нужна часть большого продукта; без скоупа пакет остаётся прежним (PRODUCTCREATOR-38)
+            D4:
+              decision: Файлы пакета измеряются как JSON без отступов, у них свои лимиты и широкий block
+              reason: 'Заменяет D2. Заметную часть размера давали отступы и поля объектов: после change 19 четыре файла были больше 16000 байт, а без отступов самый большой занимает 13,1 КБ при всех реализованных утверждённых changes'
+  - kind: feature
+    id: spec.document.compose
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: da562c345ac4
+    data:
+      id: spec.document.compose
+      name: Compose a document from blocks
+      bounded_context: spec
+      entity: document
+      action: compose
+      owner: atai
+      lifecycle: approved
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: The spec model and a resolved profile become a list of universal blocks. Markdown and print are two renderers of these blocks.
+      source_file: spec/document/blocks.ts
+      calls:
+        - spec.change.render
+        - validation.spec_refs.check
+      objects:
+        - id: document
+          access: read
+        - id: party
+          access: read
+        - id: brand
+          access: read
+        - id: document.block
+          access: read
+        - id: feature
+          access: read
+        - id: business_object
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: change
+          access: read
+        - id: project
+          access: read
+      actors:
+        - product_owner
+        - client
+      goals:
+        - G2
+      tickets:
+        - PRODUCTCREATOR-19
+        - PRODUCTCREATOR-38
+        - PRODUCTCREATOR-66
+        - PRODUCTCREATOR-41
+      code_refs:
+        - component: core
+          file: spec/human.ts
+          role: Markdown renderer
+      requirements:
+        - id: R1
+          text: Every document is made only of the block types of document.block; a block holds data and placement rules, never HTML, colours or page coordinates
+          priority: must
+        - id: R2
+          text: The spec in Markdown is rendered from the same blocks and does not change
+          priority: must
+        - id: R3
+          text: The parties block shows one to four parties side by side or stacked, with role, name, details and logo. review and overview leave out missing parties; contract shows an empty marked place
+          priority: must
+        - id: R4
+          text: 'The signatures block has a place per party: position, name, basis, signature, date and stamp. It is never split, and at least the last paragraph, list item or table row before it stays with it; a longer block before it is split as usual'
+          priority: must
+        - id: R5
+          text: Own texts go to their places; HTML in them and in the catalog is shown as text
+          priority: must
+        - id: R6
+          text: Stable ids (featureId#R1) are the anchors. contract shows them next to the clause numbers, because numbers shift between versions
+          priority: must
+        - id: R7
+          text: 'A document has a content fingerprint: the same content and settings give the same one, and any change of text, party, brand, logo, page or diagram setting changes it. contract prints it in the footer of every page'
+          priority: must
+        - id: R8
+          text: An empty optional section is left out together with its heading and contents line
+          priority: must
+        - id: R9
+          text: A document of a scope names the scope on the cover and in the header and has the section "Outside this scope"; the document of the whole project has neither
+          priority: must
+        - id: R10
+          priority: must
+          text: 'contract groups the acceptance criteria by feature: the name and id of the feature, then its criteria with their ids and marks; a feature without criteria in the subject is left out'
+        - id: R11
+          priority: must
+          text: A number in the contents is the number of the heading it leads to, for every section, also signatures and diagrams; a heading without a number has none in the contents
+        - id: R12
+          priority: must
+          text: 'Print documents show text as people write it: no Markdown escapes (enum<draft|approved>, not draft\|approved), kinds of constraints in the language of the document, and a feature told elsewhere as one link with its name. The Markdown of the spec does not change (R2)'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R3
+            - R4
+            - R5
+          text: Blocks of the three profiles match the schema; parties work for 0, 1, 2 and 4 parties, the signatures block is marked to stay whole, and <script> in a text stays text
+          verify: pnpm --filter @pc/core test documentBlocks
+        - id: A2
+          covers:
+            - R2
+          text: The Markdown of a fixture with all kinds of entries, problems, drafts and changes is byte-identical to the stored output of the renderer before this change (made with the en sort order), in en and ru
+          verify: pnpm --filter @pc/core test documentMarkdown
+        - id: A3
+          covers:
+            - R9
+          text: A document of a scope has the name of the scope and the outside section, and the document of the whole project has neither
+          verify: pnpm --filter @pc/core test documentBlocks
+        - id: A4
+          covers:
+            - R6
+            - R7
+            - R8
+          text: Anchors stay when a feature is inserted before them, the fingerprint is the same for equal input and differs for each listed change, and empty optional sections are absent
+          verify: pnpm --filter @pc/core test documentBlocks
+        - id: A5
+          covers:
+            - R10
+            - R11
+            - R12
+          text: 'In en and ru: criteria of two features are under their names, a feature without any is absent, ids and marks stay; each contents number equals its heading number, also with own texts, without optional sections and with signatures and diagrams; a pipe, a backslash the author wrote, every kind of constraint and a feature told twice are shown as required, and the Markdown stays byte-identical'
+          verify: pnpm --filter @pc/core test documentBlocks && pnpm --filter @pc/core test documentMarkdown
+        - id: A6
+          covers:
+            - R4
+            - R10
+            - R11
+            - R12
+          text: In the ru contract of this repository the signatures are whole on one page with the last criterion before them, the page with the heading of acceptance also has criteria, and the numbers in the contents equal those of the headings; a short block, a list taller than a page and a table before the signatures give the same result. In all three documents no Markdown escape is shown, and no feature told elsewhere has its name twice in a row
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs real
+      decisions:
+        - id: D1
+          decision: One block list for Markdown and print
+          reason: Parsing the Markdown back would lose the structure (what is a party, a requirement, a diagram), and a second composer would write the spec twice, against G2
+          date: '2026-11-30'
+          status: accepted
+      links_check: auto
+      i18n:
+        ru:
+          name: Сборка документа из блоков
+          description: Модель ТЗ и собранный профиль превращаются в список универсальных блоков. Markdown и печатный вид строятся из этих блоков.
+          requirements:
+            R1:
+              text: Документ состоит только из типов блоков document.block; блок хранит данные и правила размещения, но не HTML, цвета или координаты на странице
+            R2:
+              text: ТЗ в Markdown строится из тех же блоков и не меняется
+            R3:
+              text: 'Блок сторон показывает от одной до четырёх сторон рядом или друг под другом: роль, название, реквизиты, логотип. В review и overview отсутствующие стороны не выводятся, в contract вместо них отмеченное пустое место'
+            R4:
+              text: 'В блоке подписей для каждой стороны есть место: должность, ФИО, основание, подпись, дата и печать. Блок никогда не разрывается, и вместе с ним остаётся хотя бы последний абзац, пункт списка или строка таблицы перед ним; более длинный блок перед ним делится как обычно'
+            R5:
+              text: Собственные тексты встают на свои места; HTML в них и в каталоге выводится как текст
+            R6:
+              text: Якорями служат стабильные id (featureId#R1). В contract они стоят рядом с номерами пунктов, потому что номера меняются от версии к версии
+            R7:
+              text: 'У документа есть отпечаток: при том же содержании и настройках он одинаковый, а любое изменение текста, стороны, бренда, логотипа, страницы или настроек схем его меняет. В contract он напечатан внизу каждой страницы'
+            R8:
+              text: Пустой необязательный раздел не выводится вместе с заголовком и строкой в оглавлении
+            R9:
+              text: Документ по скоупу называет скоуп на обложке и в колонтитуле, и в нём есть раздел «За пределами скоупа»; в документе по всему проекту ни того, ни другого нет
+            R10:
+              text: 'contract группирует критерии приёмки по фичам: название и id фичи, затем её критерии с id и отметками; фича без критериев в предмете работ не выводится'
+            R11:
+              text: Номер в содержании совпадает с номером заголовка, на который ведёт, для всех разделов, включая подписи и схемы; если у заголовка нет номера, его нет и в содержании
+            R12:
+              text: 'В печатных документах текст выглядит так, как его пишут люди: без экранирования Markdown (enum<draft|approved>, а не draft\|approved), виды ограничений — на языке документа, а фича, описанная в другом месте, — одна ссылка с её названием. Markdown в ТЗ не меняется (R2)'
+          acceptance:
+            A1:
+              text: Блоки трёх профилей соответствуют схеме; блок сторон работает для 0, 1, 2 и 4 сторон, блок подписей помечен как неразрывный, а <script> в тексте остаётся текстом
+            A2:
+              text: Markdown для тестовых данных со всеми видами записей, проблемами, черновиками и changes побайтно совпадает с сохранённым результатом прежнего рендерера (с порядком сортировки en) на en и ru
+            A3:
+              text: В документе по скоупу есть название скоупа и раздел о том, что за его пределами, а в документе по всему проекту их нет
+            A4:
+              text: Якоря сохраняются, если перед ними добавить фичу; отпечаток одинаков при тех же данных и меняется при каждом из перечисленных изменений; пустых необязательных разделов нет
+            A5:
+              text: 'На en и ru: критерии двух фич стоят под их названиями, фичи без критериев нет, id и отметки сохраняются; каждый номер в содержании совпадает с номером заголовка, в том числе с собственными текстами, без необязательных разделов, с подписями и схемами; вертикальная черта, обратная косая черта, которую написал автор, все виды ограничений и фича, упомянутая дважды, показаны по правилам, а Markdown побайтно тот же'
+            A6:
+              text: В русском contract этого репозитория подписи целиком на одной странице вместе с последним критерием перед ними, на странице с заголовком «Приёмка» есть и критерии, а номера в содержании совпадают с номерами заголовков; короткий блок, список выше страницы и таблица перед подписями дают тот же результат. Ни в одном из трёх документов не видно экранирования Markdown, а название фичи, описанной в другом месте, не стоит два раза подряд
+          decisions:
+            D1:
+              decision: Один список блоков для Markdown и печати
+              reason: При обратном разборе Markdown теряется структура (где сторона, требование, схема), а вторая сборка означала бы писать ТЗ дважды, что противоречит G2
+          _source:
+            name: e7678ef0
+            description: bad7840e
+            requirements:
+              R1:
+                text: 76aac7bc
+              R2:
+                text: 4287ddc5
+              R3:
+                text: b58276ac
+              R4:
+                text: 7a075002
+              R5:
+                text: 7c75bab8
+              R6:
+                text: 5329992a
+              R7:
+                text: add7ef27
+              R8:
+                text: f927aeab
+              R9:
+                text: 429589ab
+              R10:
+                text: b01006ac
+              R11:
+                text: de275eca
+              R12:
+                text: e128863d
+            acceptance:
+              A1:
+                text: 7a014226
+              A2:
+                text: 2a7ff7fb
+              A3:
+                text: 2f86a577
+              A4:
+                text: 94d84b39
+              A5:
+                text: 1eb00a66
+              A6:
+                text: c845a777
+            decisions:
+              D1:
+                decision: fb1f1039
+                reason: 834476d5
+description: Items of a feature spec refer to items of other features as <featureId>#R1, in texts and in covers, refines and supersedes; references are checked (unknown_spec_ref, superseded_not_marked), count for coverage, show in the impact, are links in the spec, the documents and the feature page, and are resolved in the agent bundle.
+tickets:
+  - PRODUCTCREATOR-41
+created: '2026-12-09T13:52:26Z'
+updated: '2026-12-09T14:12:29Z'
+i18n:
+  ru:
+    name: Ссылки на пункты спеки других фич
+    description: Пункты спеки фичи ссылаются на пункты других фич как <featureId>#R1, в текстах и в covers, refines и supersedes; ссылки проверяются (unknown_spec_ref, superseded_not_marked), учитываются в покрытии, видны в анализе влияния, становятся ссылками в спеке, документах и на странице фичи и разрешаются в агентском пакете.
+    _source:
+      name: 61d75f03
+      description: 442d60e3

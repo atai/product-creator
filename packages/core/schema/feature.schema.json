@@ -225,6 +225,14 @@
               "could"
             ],
             "description": "MoSCoW priority; default must"
+          },
+          "refines": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^([a-z0-9_]+\\.[a-z0-9_]+\\.[a-z0-9_]+#)?[RACDQ][1-9][0-9]*$"
+            },
+            "description": "Requirements of other features this one details: <featureId>#R1"
           }
         }
       }
@@ -249,9 +257,9 @@
             "type": "array",
             "items": {
               "type": "string",
-              "pattern": "^R[1-9][0-9]*$"
+              "pattern": "^([a-z0-9_]+\\.[a-z0-9_]+\\.[a-z0-9_]+#)?[RACDQ][1-9][0-9]*$"
             },
-            "description": "Requirement ids (R1, …) this criterion checks; each must exist in requirements"
+            "description": "Requirements this criterion checks: R1 of this feature (must exist in requirements) or <featureId>#R1 of another feature. A requirement covered only from another feature counts as covered"
           },
           "given": {
             "type": "string",
@@ -377,6 +385,14 @@
               "superseded"
             ],
             "description": "default accepted"
+          },
+          "supersedes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^([a-z0-9_]+\\.[a-z0-9_]+\\.[a-z0-9_]+#)?[RACDQ][1-9][0-9]*$"
+            },
+            "description": "Decisions this one replaces: D1 of this feature or <featureId>#D1. A replaced decision is marked status superseded"
           }
         }
       }

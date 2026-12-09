@@ -11,10 +11,11 @@ export interface SpecFormData {
   actors: { value: string }[];
   /** Goals the feature serves (PRODUCTCREATOR-46) */
   goals: string[];
-  requirements: FeatureRequirement[];
+  /** `refines` and `supersedes` are comma-separated like `covers` (PRODUCTCREATOR-41) */
+  requirements: (Omit<FeatureRequirement, 'refines'> & { refines: string })[];
   acceptance: (Omit<FeatureAcceptance, 'covers'> & { covers: string })[];
   constraints: FeatureConstraint[];
-  decisions: FeatureDecision[];
+  decisions: (Omit<FeatureDecision, 'supersedes'> & { supersedes: string })[];
   open_questions: FeatureQuestion[];
   /** comma-separated issue keys (PRODUCTCREATOR-33) */
   tickets: string;
@@ -37,10 +38,10 @@ export function specToForm(f: Partial<Feature> | null | undefined): SpecFormData
   return {
     actors: (f?.actors ?? []).map((value) => ({ value })),
     goals: f?.goals ?? [],
-    requirements: f?.requirements ?? [],
+    requirements: (f?.requirements ?? []).map((r) => ({ ...r, refines: (r.refines ?? []).join(', ') })),
     acceptance: (f?.acceptance ?? []).map((a) => ({ ...a, covers: (a.covers ?? []).join(', ') })),
     constraints: f?.constraints ?? [],
-    decisions: f?.decisions ?? [],
+    decisions: (f?.decisions ?? []).map((d) => ({ ...d, supersedes: (d.supersedes ?? []).join(', ') })),
     open_questions: f?.open_questions ?? [],
     tickets: (f?.tickets ?? []).join(', '),
     code_refs: f?.code_refs ?? [],
@@ -65,12 +66,12 @@ export function specFromForm(d: Partial<SpecFormData>): SpecFields {
   const spec: SpecFields = {
     actors: (d.actors ?? []).map((a) => a.value.trim()).filter(Boolean),
     goals: d.goals ?? [],
-    requirements: (d.requirements ?? []).map(compact).filter((r) => r.text),
+    requirements: (d.requirements ?? []).map(({ refines, ...r }) => compact({ ...r, refines: (refines ?? '').split(/[\s,]+/).filter(Boolean) })).filter((r) => r.text),
     acceptance: (d.acceptance ?? [])
       .map(({ covers, ...a }) => compact({ ...a, covers: covers.split(/[\s,]+/).filter(Boolean) }))
       .filter((a) => a.then || a.text || a.given || a.when),
     constraints: (d.constraints ?? []).map(compact).filter((c) => c.text),
-    decisions: (d.decisions ?? []).map(compact).filter((x) => x.decision),
+    decisions: (d.decisions ?? []).map(({ supersedes, ...x }) => compact({ ...x, supersedes: (supersedes ?? '').split(/[\s,]+/).filter(Boolean) })).filter((x) => x.decision),
     open_questions: (d.open_questions ?? []).map(compact).filter((q) => q.question),
     tickets: (d.tickets ?? '').split(/[\s,]+/).filter(Boolean),
     code_refs: (d.code_refs ?? []).map(compact).filter((c) => c.component && c.file),
@@ -94,10 +95,10 @@ type ListName = 'requirements' | 'acceptance' | 'constraints' | 'decisions' | 'o
 type Form = { control: Control<FeatureFormData>; register: UseFormRegister<FeatureFormData> };
 
 const EMPTY: { [K in ListName]: Omit<FeatureFormData[K][number], 'id'> } = {
-  requirements: { text: '', priority: 'must' },
+  requirements: { text: '', priority: 'must', refines: '' },
   acceptance: { covers: '', given: '', when: '', then: '', text: '', verify: '' },
   constraints: { text: '', kind: 'other' },
-  decisions: { decision: '', reason: '', date: '', status: 'accepted' },
+  decisions: { decision: '', reason: '', date: '', status: 'accepted', supersedes: '' },
   open_questions: { question: '', owner: '' },
   screens: { title: '', path: '', wait: '', element: '' },
 };
@@ -196,6 +197,7 @@ export default function FeatureSpecFields({ control, register }: Form) {
 
       <SpecList {...form} name="requirements" label={t('sf.requirements')} hint={t('sf.requirementsHint')} addLabel={t('sf.addRequirement')}>
         {(i) => (
+          <>
           <div className="flex gap-2">
             <textarea {...register(`requirements.${i}.text`)} className={input} rows={2} placeholder={t('sf.requirementPlaceholder')} />
             <select {...register(`requirements.${i}.priority`)} className={select}>
@@ -204,6 +206,11 @@ export default function FeatureSpecFields({ control, register }: Form) {
               <option value="could">{t('sf.priority.could')}</option>
             </select>
           </div>
+          <label className="flex gap-2 items-center">
+            <span className="w-14 shrink-0 text-xs text-meta">{t('sf.field.refines')}</span>
+            <input {...register(`requirements.${i}.refines`)} className={`${input} font-mono text-sm`} placeholder={t('sf.hint.refines')} />
+          </label>
+          </>
         )}
       </SpecList>
 
@@ -247,6 +254,10 @@ export default function FeatureSpecFields({ control, register }: Form) {
                 <option value="superseded">{t('sf.status.superseded')}</option>
               </select>
             </div>
+            <label className="flex gap-2 items-center">
+              <span className="w-20 shrink-0 text-xs text-meta">{t('sf.field.supersedes')}</span>
+              <input {...register(`decisions.${i}.supersedes`)} className={`${input} font-mono text-sm`} placeholder={t('sf.hint.supersedes')} />
+            </label>
           </>
         )}
       </SpecList>
@@ -278,7 +289,7 @@ export default function FeatureSpecFields({ control, register }: Form) {
 
 /** Placeholders, read at render time (the UI language is set before the first render) */
 const ACCEPTANCE_HINTS = {
-  covers: () => 'R1, R2',
+  covers: () => t('sf.hint.covers'),
   given: () => t('sf.hint.given'),
   when: () => t('sf.hint.when'),
   then: () => t('sf.hint.then'),

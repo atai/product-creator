@@ -1,0 +1,114 @@
+{
+  "kind": "feature",
+  "component": "core",
+  "feature": {
+    "id": "validation.spec_refs.check",
+    "name": "References to spec items of other features",
+    "bounded_context": "validation",
+    "entity": "spec_refs",
+    "action": "check",
+    "lifecycle": "implemented",
+    "description": "An item of a feature spec (requirement, criterion, constraint, decision, question) refers to an item of another feature as <featureId>#R1: in its text and in the fields covers, refines and supersedes. The references are checked, count for coverage, show in the impact, are links in the spec and resolved in the agent bundle.",
+    "source_file": "validation/specRefs.ts",
+    "links_check": "agent",
+    "actors": [
+      "developer",
+      "ai_agent"
+    ],
+    "goals": [
+      "G3"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "A reference to an item of another feature is <featureId>#<kind><n> with the kind R, A, C, D or Q. It is recognised in the texts of requirements, criteria, constraints, decisions and questions as written, and is held by the fields: covers of a criterion (R<n> of its own feature or <featureId>#R<n>), refines of a requirement (<featureId>#R<n> it details) and supersedes of a decision (D<n> or <featureId>#D<n> it replaces)",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "A reference whose feature or item does not exist, or whose kind does not fit its field (covers and refines take R, supersedes takes D), is the issue unknown_spec_ref: an error in a field, a warning in a text. A decision replaced by an accepted decision that is not marked superseded is the warning superseded_not_marked",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "A requirement covered by a criterion of another feature counts as covered in the completeness checks",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "The impact of a feature lists, for each of its items, the items of other features that refer to it (fields and texts); a change that edits or removes a referred item names them",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "In the Markdown spec and the documents a reference is a link to the anchor of the item (a reference out of the scope of a document is text with the name of the feature); in the agent bundle an item carries its references resolved as feature and item, and the items that refer to it",
+        "priority": "must"
+      },
+      {
+        "id": "R6",
+        "text": "GET /api/spec-refs?feature=<id> returns the references of the items of the feature, resolved, and the items of other features that refer to them",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2",
+          "R3"
+        ],
+        "text": "A fixture with references in texts and in covers, refines and supersedes: valid ones give no issue, a missing feature, a missing item and a wrong kind give unknown_spec_ref (error in a field, warning in a text), an unmarked superseded decision gives superseded_not_marked, and a requirement covered only from another feature has no requirement_not_covered",
+        "verify": "pnpm --filter @pc/core test specRefs"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R4",
+          "R6"
+        ],
+        "text": "In the fixture the impact of a feature and GET /api/spec-refs list the referring items per item, and a change removing a referred requirement names them",
+        "verify": "pnpm --filter @pc/core test specRefs"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R5"
+        ],
+        "text": "In the fixture the Markdown spec has a link to the anchor of each referred item, a document of a scope without the target shows the feature name as text, and the agent bundle item lists its resolved references and the items referring to it",
+        "verify": "pnpm --filter @pc/core test specRefs"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "core",
+        "file": "../schema/feature.schema.json",
+        "role": "refines, supersedes, covers with references"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-41"
+    ],
+    "created": "2026-12-09T14:12:29Z",
+    "updated": "2026-12-09T14:12:29Z"
+  },
+  "goals": [
+    {
+      "id": "G3",
+      "name": "Traceable features"
+    }
+  ],
+  "objects": [],
+  "calledBy": [
+    "catalog.spec_refs.show",
+    "spec.change.render",
+    "spec.output.check",
+    "spec.profile.resolve",
+    "validation.change.impact",
+    "validation.design.check",
+    "validation.model.validate",
+    "validation.plan.check"
+  ],
+  "workflows": [],
+  "issues": []
+}

@@ -263,7 +263,7 @@ agents. All spec fields are optional; fill them as the feature matures.
        text: A duplicate e-mail is rejected with a message naming the existing contact
    acceptance:                  # how to check that it is done
      - id: A1
-       covers: [R1]             # requirement ids this criterion checks
+       covers: [R1]             # requirements this criterion checks (R1, or other.feature.id#R1 of another feature)
        given: a manager on the contacts page
        when: they submit name and e-mail
        then: the contact is listed and contact.created is emitted
@@ -291,7 +291,55 @@ Item ids are local to the feature and use a fixed prefix per list: ``R``, ``A``,
 of a removed item. An acceptance criterion has ``then`` (with ``given`` / ``when``) or a one-sentence
 ``text``.
 
-The feature form has a **Spec** section for these lists, and the feature page shows them. In the JSON
+.. _spec-refs:
+
+References to items of other features
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+An item refers to an item of another feature as ``<feature id>#<kind><n>`` with the kind ``R``, ``A``,
+``C``, ``D`` or ``Q`` (for example ``validation.model.validate#R1``). A reference is found in the texts of
+requirements, criteria, constraints, decisions and questions as it is written (a reference inside
+```code``` is an example and is left alone), and three fields hold it:
+
+.. code-block:: yaml
+
+   requirements:
+     - id: R3
+       text: A contact list shows what contacts.import#R2 imports
+       refines: [contacts.import#R2]     # requirements of other features this one details
+   acceptance:
+     - id: A1
+       covers: [R1, contacts.import#R2]  # R<n> of this feature or <feature id>#R<n> of another
+       then: the imported contacts are listed
+   decisions:
+     - id: D2
+       decision: E-mail is unique per workspace
+       supersedes: [D1, contacts.import#D4]   # D<n> of this feature or <feature id>#D<n>
+       status: accepted
+
+``covers`` and ``refines`` take requirements (``R``), ``supersedes`` takes decisions (``D``). A requirement
+that a criterion of another feature covers counts as covered: it has no ``requirement_not_covered``.
+
+The checks (see :ref:`validation`):
+
+* ``unknown_spec_ref``: the feature or the item does not exist, or the kind does not fit the field. It is an
+  error in a field (``covers``, ``refines``, ``supersedes``) and a warning in a text.
+* ``superseded_not_marked`` (warning): a decision that an accepted decision replaces is not marked
+  ``status: superseded``.
+
+The impact of a feature (page of the feature, ``impact_of_change``, ``GET /api/impact``) lists for each of its
+items the items of other features that refer to it; a change that edits or removes a referred item names them
+(``spec_refs`` of the plan check). ``GET /api/spec-refs?feature=<id>`` returns the references of the items of
+the feature, resolved to a feature and an item, and the items of other features that refer to them.
+
+In the Markdown spec and the documents a reference is a link to the item; a reference to a feature that
+is not in the scope of the document is the name of the feature as text. In the agent bundle the chunk of a
+feature has ``references`` per item: what it refers to (resolved, with the name of the feature) and what refers to it.
+
+The feature form has a **Spec** section for these lists, and the feature page shows them. A reference on the
+page is a link that opens the other feature at the item, and each item lists the items of other features
+that refer to it. In the form ``refines`` of a requirement and ``supersedes`` of a decision are lists like
+``covers`` (comma-separated). In the JSON
 Schema every field is marked ``x-audience: human | agent | both``: the generated document for people
 leaves out agent-only fields such as ``verify`` and ``source_file``.
 
@@ -466,6 +514,13 @@ can plan something that cannot be built:
    * - ``unknown_requirement``
      - error
      - An acceptance criterion ``covers`` a requirement id that the feature does not have
+   * - ``unknown_spec_ref``
+     - error in a field, warning in a text
+     - A reference to an item of another feature (``<feature id>#R1``) names a feature or an item that does not exist, or its kind does
+       not fit the field (see :ref:`spec-refs`)
+   * - ``superseded_not_marked``
+     - warning
+     - A decision that an accepted decision replaces (``supersedes``) is not marked ``status: superseded``
 
 Streams are validated too: their schema; stage features and workflows must exist (``unknown_feature``,
 ``unknown_workflow``); stage and KPI ids are unique in the stream; stream ids are unique.

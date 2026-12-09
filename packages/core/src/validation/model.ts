@@ -4,6 +4,7 @@ import { changeIssues, type ChangeCode } from '../change/check';
 import { FEATURE_SPEC_LISTS, type BusinessObject, type Change, type Feature, type Stream, type Workflow } from '../types';
 import type { ProjectModel } from '../project/model';
 import { designIssues, type DesignCode } from './design';
+import { collectRefs, specRefIssues } from './specRefs';
 
 /**
  * Model validation (PRODUCTCREATOR-29): the catalog must not describe something that cannot be implemented.
@@ -69,6 +70,9 @@ export type IssueCode =
   | 'compensation_not_in_steps'
   | 'duplicate_item_id'
   | 'unknown_requirement'
+  /** PRODUCTCREATOR-41: a reference to a spec item of another feature (<featureId>#R1) that does not resolve; a decision replaced but not marked superseded */
+  | 'unknown_spec_ref'
+  | 'superseded_not_marked'
   /** spec only (PRODUCTCREATOR-36): a declared screenshot has no image, or its capture failed */
   | 'screen_missing'
   | 'screen_failed'
@@ -259,7 +263,8 @@ function specIssues(e: ModelEntry<Feature>): ValidationIssue[] {
   const requirementIds = new Set((Array.isArray(f.requirements) ? f.requirements : []).map((r) => r?.id));
   (Array.isArray(f.acceptance) ? f.acceptance : []).forEach((a, i) => {
     (Array.isArray(a?.covers) ? a.covers : []).forEach((req, j) => {
-      if (typeof req === 'string' && !requirementIds.has(req)) {
+      // <featureId>#R1 and items of another kind are references of other features: spec_refs checks them (PRODUCTCREATOR-41)
+      if (typeof req === 'string' && /^R[1-9][0-9]*$/.test(req) && !requirementIds.has(req)) {
         issues.push({ severity: 'error', code: 'unknown_requirement', field: `acceptance[${i}].covers[${j}]`, message: `Acceptance ${a.id} covers requirement "${req}", which is not in requirements`, ...at });
       }
     });
@@ -290,6 +295,9 @@ export function validateModel(model: CatalogModel): ValidationIssue[] {
       }
     });
   }
+
+  const refs = collectRefs(model.features.map((f) => f.data));
+  issues.push(...specRefIssues(model.features, refs));
 
   for (const e of model.workflows) {
     const w = e.data;
@@ -349,7 +357,7 @@ export function validateModel(model: CatalogModel): ValidationIssue[] {
 
   issues.push(...duplicateIds(model));
   for (const kind of ENTRY_KINDS.filter((k) => KIND_INFO[k].uniqueName)) issues.push(...duplicateNames(kind, entriesOf(model, kind) as ModelEntry<{ name?: string; id?: string }>[]));
-  if (model.context) issues.push(...designIssues(model, model.context));
+  if (model.context) issues.push(...designIssues(model, model.context, refs));
   // planned changes (PRODUCTCREATOR-44): checked on models without changes, so this does not recurse
   if (model.changes?.length) issues.push(...changeIssues(model));
   return issues;

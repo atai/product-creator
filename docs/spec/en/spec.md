@@ -11,7 +11,8 @@ No errors or warnings; 3 design hint(s) in “Problems”.
 3. Data
 4. Workflows
 5. Streams
-6. Problems
+6. Changes
+7. Problems
 
 ## 1. Product
 
@@ -28,7 +29,7 @@ Product Creator keeps the logic of a product (features, data, workflows) as YAML
 - **G2 One model, two specs** — Specs for people and for agents are generated from one model and never written twice
   *Served by:* Show data through objects (`catalog.dataflow.show`), Build the diagram data of a mode (`catalog.diagram.build`), Show the catalog diagram in modes (`catalog.diagram.show`), Create and edit a feature (`catalog.feature.edit`), Show events and streams (`catalog.flow.show`), Show calls and workflows (`catalog.graph.show`), Show the entity × action matrix (`catalog.matrix.show`), Create and edit a business object (`catalog.object.edit`), Create and edit a stream (`catalog.stream.edit`), Translate the catalog content (`catalog.translation.edit`), Create and edit a workflow (`catalog.workflow.edit`), Edit the product context (`project.context.edit`), Generate the agent spec bundle (`spec.bundle.generate`), Changes in the spec (`spec.change.render`), Diagrams in the spec (`spec.diagram.render`), Split diagrams into an overview and details (`spec.diagram.split`), Check that a document is ready (`spec.document.check`), Compose a document from blocks (`spec.document.compose`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Lay out a document for print (`spec.document.layout`), Preview a document (`spec.document.preview`), Render the spec for people (`spec.document.render`), Check that the committed spec is up to date (`spec.output.check`), Resolve a document profile (`spec.profile.resolve`), Select the scope of a spec (`spec.scope.select`), Build the work package of a change or a feature (`spec.work_package.build`)
 - **G3 Traceable features** — Every feature is traceable to its code, tickets and tests
-  *Served by:* Implement a change (`catalog.change.apply`), Show creation and change dates (`catalog.entry_date.show`), Stamp creation and change dates (`catalog.entry.stamp`), Create and edit a feature (`catalog.feature.edit`), Generate OpenAPI specs (`interfaces.openapi.generate`), List interface operations (`interfaces.operation.list`), Review the links of an entry by an agent (`mcp.links.review`), Link code to features (`sync.code.link`), Import business objects from Prisma (`sync.schema.import`), Show what a change affects (`validation.change.impact`), Compare links with the code (`validation.code_links.compare`)
+  *Served by:* Implement a change (`catalog.change.apply`), Show creation and change dates (`catalog.entry_date.show`), Stamp creation and change dates (`catalog.entry.stamp`), Create and edit a feature (`catalog.feature.edit`), References to spec items on the feature page (`catalog.spec_refs.show`), Generate OpenAPI specs (`interfaces.openapi.generate`), List interface operations (`interfaces.operation.list`), Review the links of an entry by an agent (`mcp.links.review`), Link code to features (`sync.code.link`), Import business objects from Prisma (`sync.schema.import`), Show what a change affects (`validation.change.impact`), Compare links with the code (`validation.code_links.compare`), References to spec items of other features (`validation.spec_refs.check`)
 - **G4 Agents change the catalog safely** — Agents plan and change the catalog safely through MCP
   *Served by:* Implement a change (`catalog.change.apply`), Plan a change of existing entries (`catalog.change.plan`), Review and approve a change (`catalog.change.review`), Build the feature matrix (`catalog.matrix.build`), Log agent actions (`mcp.actions.log`), Read the catalog through MCP (`mcp.catalog.read`), Write the catalog through MCP (`mcp.catalog.write`), Work with changes through MCP (`mcp.change.manage`), Hand-over and acceptance rules of the PC flow (`mcp.flow.accept`), Planner rules of the PC flow (`mcp.flow.plan`), Reach the app remotely through the relay (`mcp.relay.connect`), Serve MCP to local agents (`mcp.server.serve`), Give agents the working method of Product Creator (`mcp.skill.serve`), Open projects (`project.workspace.open`), Select the scope of a spec (`spec.scope.select`), Check sizes and decide go or no-go (`spec.size.check`), Build the work package of a change or a feature (`spec.work_package.build`), Link code to features (`sync.code.link`), Check changes (`validation.change.check`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`), streams: The life of a catalog change (`catalog.change_lifecycle`)
 - **G5 Convenient work in the app without an agent** — People plan, review and approve the catalog in the desktop app without an agent: navigation, forms, state of screens, changes
@@ -131,7 +132,7 @@ flowchart TB
 
 *Rounded: feature · hexagon: external system · parallelogram: service · flag: event nobody emits or consumes · arrow: event · dotted line: work of a stream stage · dashed: draft · red: has problems*
 
-*66 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
+*68 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
 
 ### Glossary
 
@@ -722,6 +723,8 @@ Creates or changes a business object with its fields; field types are scalars or
 
 *implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-12-09 10:53 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53)
 
+*Pending change: [PRODUCTCREATOR-40](#productcreator-40-ticket-keys-are-checked-in-the-issue-tracker)*
+
 The Problems page lists validation errors and warnings with links to the entries.
 
 **Actors:** Product owner
@@ -747,6 +750,25 @@ The Problems page lists validation errors and warnings with links to the entries
 *S1 — Problems of the catalog*
 
 **Business objects:** `validation_issue` (read)
+
+#### References to spec items on the feature page (`catalog.spec_refs.show`)
+
+*implemented* · Component: Desktop app (Electron) · added 2026-12-09 14:12 UTC · Tickets: [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41)
+
+The feature page shows references to items of other features as links and lists for each item what refers to it; the feature form edits refines and supersedes like covers.
+
+**Actors:** Developer, AI agent
+
+**Serves goals:** G3 Traceable features
+
+**Requirements**
+
+- **R1** On the feature page a reference in a text or a field is a link that opens the other feature at the item; each item lists the items of other features that refer to it, as links
+- **R2** The feature form edits refines of a requirement and supersedes of a decision as lists, like covers; covers takes references to other features
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2): On a copy of this repository with a requirement that refines another feature's requirement: the reference is a link that opens the other feature at the item, the target item lists the referring one, and refines saved through the form is in the file
 
 #### Create and edit a stream (`catalog.stream.edit`)
 
@@ -1181,6 +1203,8 @@ Remote agents reach the local MCP server through the Emperor relay; scope is the
 
 *implemented* · Component: MCP server package · added 2026-11-30 06:03 UTC · changed 2026-12-09 11:08 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
 
+*Pending change: [PRODUCTCREATOR-40](#productcreator-40-ticket-keys-are-checked-in-the-issue-tracker)*
+
 Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default.
 
 **Actors:** AI agent
@@ -1422,7 +1446,7 @@ Opens one or several project folders, and closes them: from the command line, fr
 
 #### Generate the agent spec bundle (`spec.bundle.generate`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-08 09:46 UTC · Tickets: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-09 14:12 UTC · Tickets: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41)
 
 Manifest and small chunks per feature, component and interface group, with ids, contracts, objects, acceptance with verify and code anchors.
 
@@ -1465,7 +1489,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 #### Changes in the spec (`spec.change.render`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-08 09:46 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-09 14:12 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 The spec shows the current state and the planned changes: people see what each change adds, changes and removes per entry; agents get the proposed entries.
 
@@ -1594,7 +1618,7 @@ Says what keeps a document from being final. A document that is not ready can st
 
 #### Compose a document from blocks (`spec.document.compose`)
 
-*approved* · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-12-08 09:46 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*approved* · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-12-09 14:12 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41)
 
 The spec model and a resolved profile become a list of universal blocks. Markdown and print are two renderers of these blocks.
 
@@ -1827,7 +1851,7 @@ The Doc page renders the human spec (ТЗ) from the model, per project language,
 
 #### Check that the committed spec is up to date (`spec.output.check`)
 
-*implemented* · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-12-08 09:46 UTC · Tickets: [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*implemented* · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-12-09 14:12 UTC · Tickets: [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 product-creator spec --check compares the spec in the repository with the one generated from the catalog. CI runs it on this repository.
 
@@ -1861,7 +1885,7 @@ product-creator spec --check compares the spec in the repository with the one ge
 
 #### Resolve a document profile (`spec.profile.resolve`)
 
-*approved* · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-12-08 09:46 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*approved* · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-12-09 14:12 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Three built-in profiles for three situations: review (work it out together), contract (agree and sign), overview (decide whether to do it). They differ in content, order and rules, not in colours.
 
@@ -2069,6 +2093,8 @@ Schema sync creates and updates business objects from a Prisma schema.
 
 *implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-12-08 10:22 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
+*Pending change: [PRODUCTCREATOR-40](#productcreator-40-ticket-keys-are-checked-in-the-issue-tracker)*
+
 `product-creator lint` validates the catalogs of a project; exit code 1 on errors. CI runs it on this repo.
 
 **Actors:** CI, Developer
@@ -2117,7 +2143,7 @@ Checks of changes: the planned model must be as valid as the current one, a prop
 
 #### Show what a change affects (`validation.change.impact`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-09 14:12 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41)
 
 For a business object or feature: the features that use or call it, their callers, workflows and objects with fields of its type.
 
@@ -2198,7 +2224,7 @@ In the comparison of calls with the code, an HTTP call of the API of the app lea
 
 #### Check the design, strictness by lifecycle (`validation.design.check`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-09 10:53 UTC · Tickets: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-09 14:12 UTC · Tickets: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41)
 
 Design-level checks: architecture (calls vs dependsOn, cycles), events, object usage and kinds, lifecycle consistency, completeness of agreed features, code links, OpenAPI, actors, streams. Advisory by default.
 
@@ -2283,7 +2309,7 @@ Design checks that find planning gaps in the links of the catalog: a feature tha
 
 #### Validate the catalog (`validation.model.validate`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-08 09:46 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-09 14:12 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41)
 
 Checks the whole model: schemas, ids, references, field types, duplicates, spec items. One implementation for the UI, MCP and CLI.
 
@@ -2310,7 +2336,7 @@ Checks the whole model: schemas, ids, references, field types, duplicates, spec 
 
 #### Check a plan before writing (`validation.plan.check`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-09 10:53 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-09 14:12 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53)
 
 Applies proposed upserts and deletes to a copy of the model and reports only the errors the plan introduces.
 
@@ -2349,6 +2375,31 @@ Every save (UI, MCP) is checked before and after the change; it is rejected only
 **Acceptance criteria**
 
 - **A1** (covers R1, R2): Writes that add errors are rejected, consistent ones accepted, existing problems stay editable
+
+#### References to spec items of other features (`validation.spec_refs.check`)
+
+*implemented* · Component: Core package · added 2026-12-09 14:12 UTC · Tickets: [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41)
+
+An item of a feature spec (requirement, criterion, constraint, decision, question) refers to an item of another feature as <featureId>#R1: in its text and in the fields covers, refines and supersedes. The references are checked, count for coverage, show in the impact, are links in the spec and resolved in the agent bundle.
+
+**Actors:** Developer, AI agent
+
+**Serves goals:** G3 Traceable features
+
+**Requirements**
+
+- **R1** A reference to an item of another feature is <featureId>#<kind><n> with the kind R, A, C, D or Q. It is recognised in the texts of requirements, criteria, constraints, decisions and questions as written, and is held by the fields: covers of a criterion (R<n> of its own feature or <featureId>#R<n>), refines of a requirement (<featureId>#R<n> it details) and supersedes of a decision (D<n> or <featureId>#D<n> it replaces)
+- **R2** A reference whose feature or item does not exist, or whose kind does not fit its field (covers and refines take R, supersedes takes D), is the issue unknown_spec_ref: an error in a field, a warning in a text. A decision replaced by an accepted decision that is not marked superseded is the warning superseded_not_marked
+- **R3** A requirement covered by a criterion of another feature counts as covered in the completeness checks
+- **R4** The impact of a feature lists, for each of its items, the items of other features that refer to it (fields and texts); a change that edits or removes a referred item names them
+- **R5** In the Markdown spec and the documents a reference is a link to the anchor of the item (a reference out of the scope of a document is text with the name of the feature); in the agent bundle an item carries its references resolved as feature and item, and the items that refer to it
+- **R6** GET /api/spec-refs?feature=<id> returns the references of the items of the feature, resolved, and the items of other features that refer to them
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2, R3): A fixture with references in texts and in covers, refines and supersedes: valid ones give no issue, a missing feature, a missing item and a wrong kind give unknown_spec_ref (error in a field, warning in a text), an unmarked superseded decision gives superseded_not_marked, and a requirement covered only from another feature has no requirement_not_covered
+- **A2** (covers R4, R6): In the fixture the impact of a feature and GET /api/spec-refs list the referring items per item, and a change removing a referred requirement names them
+- **A3** (covers R5): In the fixture the Markdown spec has a link to the anchor of each referred item, a document of a scope without the target shows the feature name as text, and the agent bundle item lists its resolved references and the items referring to it
 
 ## 3. Data
 
@@ -3414,7 +3465,108 @@ flowchart TB
   n10 -.- n14
 ```
 
-## 6. Problems
+## 6. Changes
+
+*Planned changes of entries that exist or are new: the entries above show the current state until a change is implemented.*
+
+### PRODUCTCREATOR-40: Ticket keys are checked in the issue tracker
+
+*approved* · Component: Core package · added 2026-12-09 14:01 UTC · changed 2026-12-09 14:05 UTC · Tickets: [PRODUCTCREATOR-40](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-40)
+
+The tracker of a project (a check common to all trackers, YouTrack as the first provider) is set in the settings; its token comes from HashiCorp Vault, the token file in the app data folder or an environment variable, never from the repository. On demand (lint --tracker, Problems page, MCP check_tickets) the ticket keys of the catalog are checked: unknown_ticket, ticket_resolved, tracker_unavailable.
+
+**Feature Check ticket keys in the issue tracker** (`tracker.ticket.check`) — new
+
+The ticket keys of features, workflows, business objects and changes are checked against the issue tracker of the project on demand: a key the tracker does not have is reported. The check is the same for every tracker; a tracker is reached through the provider of its kind (tracker.youtrack.query first). Its token is never stored in the repository.
+
+- `bounded_context` tracker
+- `entity` ticket
+- `action` check
+- `owner` atai
+- `lifecycle` draft
+- `actors` developer, ai_agent, ci
+- `goals` G1, G3
+- `requirements` **R1** The tracker of a project is set in product-creator.yml under tracker: kind (youtrack), url of the server, issueUrl with {id}, an optional project key, and where the token comes from: vault (address, path and field of the secret) and token_env (the name of an environment variable). It never holds a token; an unknown kind is an error that names the supported kinds
+  priority: must
+- `requirements` **R2** The check reaches the tracker through the provider of its kind: a provider answers, for a list of keys, whether each key exists and whether it is resolved, and names its batch size; the check splits the keys into batches and knows nothing else of the tracker. A kind without a provider is an error that names the supported kinds
+  priority: must
+- `requirements` **R3** The token is looked up in order: HashiCorp Vault (address and path from the settings, the Vault token from VAULT_TOKEN), the token file of the project in the app data folder, the environment variable token_env. It is never written to the repository, the cache, logs, issues or answers
+  priority: must
+- `requirements` **R4** A key of an entry or a change that the tracker does not have is the warning unknown_ticket; an agreed or draft entry whose keys are all resolved is the info ticket_resolved
+  priority: must
+- `requirements` **R5** The check runs only on demand (POST /api/tracker/check, lint --tracker, the Problems page, the MCP tool check_tickets) and keeps the answers of the tracker for an hour in the app data folder; when the tracker cannot be reached, has no token or refuses it, the check gives one info tracker_unavailable with the reason and no ticket issues
+  priority: must
+- `acceptance` **A1** With a fake provider: existing, missing and resolved keys give no issue, unknown_ticket and ticket_resolved; with a batch size of 50, 120 keys take three calls; an unknown kind and a tracker setting with a token value are refused
+  covers: R1, R2, R4
+- `acceptance` **A2** With a fake Vault server, a token file and an environment variable: the first available source is used in the order Vault, file, environment; the token is in no cache file, log line, issue or answer
+  covers: R3
+- `acceptance` **A3** A second check within an hour asks the tracker nothing; with the server down, without a token and with a refused token the check gives only tracker_unavailable with the reason
+  covers: R5
+- `tickets` PRODUCTCREATOR-40
+
+**Feature Tracker connection in the settings** (`tracker.connection.edit`) — new
+
+The Settings page edits the tracker of the open project (kind, server, issue link, project, Vault, environment variable), saves a token into the token file of the project in the app data folder, and checks the connection.
+
+- `bounded_context` tracker
+- `entity` connection
+- `action` edit
+- `owner` atai
+- `lifecycle` draft
+- `actors` developer
+- `goals` G5
+- `requirements` **R1** The Settings page has a Tracker section for the open project: kind, server, issueUrl, project, Vault address, path and field, and the environment variable; it saves them to the tracker of product-creator.yml
+  priority: must
+- `requirements` **R2** A token typed in the section is saved only to the token file of the project in the app data folder (mode 0600) and is never shown again; the section says which source gives the token now, and Check connection shows the answer of the tracker or the reason it failed
+  priority: must
+- `acceptance` **A1** On a copy of this repository with a local fake YouTrack server: the section saves the settings to product-creator.yml, a typed token goes only to the token file (not to the repository), the source is named, and Check connection shows success and, with the server down, the reason
+  covers: R1, R2
+- `tickets` PRODUCTCREATOR-40
+
+**Feature Show the problems of the catalog** (`catalog.problems.show`) — changed
+
+- Added: `requirements` **R4** The Problems page has a Check tickets button: it runs the tracker check and shows its issues with the others until the next check
+  priority: must
+- Added: `acceptance` **A4** On the same copy, Check tickets on the Problems page shows unknown_ticket for a key the fake tracker does not have
+  covers: R4
+- Added: `tickets` **PRODUCTCREATOR-40** PRODUCTCREATOR-40
+
+**Feature Lint the catalog from a terminal and CI** (`validation.catalog.lint`) — changed
+
+- Added: `requirements` **R4** lint --tracker adds the tracker check; without it lint never reaches the network
+  priority: must
+- Added: `acceptance` **A3** lint without --tracker makes no network request; with --tracker and a fake tracker it reports unknown_ticket and with the tracker down only tracker_unavailable
+  covers: R4
+- Added: `tickets` **PRODUCTCREATOR-40** PRODUCTCREATOR-40
+
+**Feature Serve MCP to local agents** (`mcp.server.serve`) — changed
+
+- Added: `requirements` **R4** The read tool check_tickets runs the tracker check through POST /api/tracker/check
+  priority: must
+- Added: `acceptance` **A3** check_tickets returns the issues of POST /api/tracker/check with the read scope
+  covers: R4
+- Added: `tickets` **PRODUCTCREATOR-40** PRODUCTCREATOR-40
+
+**Feature YouTrack provider of the tracker check** (`tracker.youtrack.query`) — new
+
+The provider of kind youtrack: asks a YouTrack server which issue keys exist and which are resolved.
+
+- `bounded_context` tracker
+- `entity` youtrack
+- `action` query
+- `owner` atai
+- `lifecycle` draft
+- `actors` developer, ai_agent, ci
+- `goals` G1, G3
+- `requirements` **R1** The provider asks GET <url>/api/issues with the query of the keys and the fields idReadable and resolved, up to 50 keys in one request, with the token as a Bearer token; a key absent from the answer does not exist, and a key with resolved set is resolved
+  priority: must
+- `requirements` **R2** An answer 401 or 403 is the reason token refused, a network error or timeout (10 s) is the reason tracker unreachable, another status is the reason with its code; the token is never in a reason
+  priority: must
+- `acceptance` **A1** With a local fake YouTrack server: the request carries the keys, the fields and the Bearer token; existing, missing and resolved keys are told apart; 60 keys take two requests; 401, 403, a closed port, a slow answer and a 500 give their reasons without the token
+  covers: R1, R2
+- `tickets` PRODUCTCREATOR-40
+
+## 7. Problems
 
 | Severity | Entry | Field | Message |
 | --- | --- | --- | --- |

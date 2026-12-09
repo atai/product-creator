@@ -12,7 +12,8 @@
     "calls": [
       "catalog.translation.edit",
       "validation.change.check",
-      "validation.code_links.compare"
+      "validation.code_links.compare",
+      "validation.spec_refs.check"
     ],
     "source_file": "validation/model.ts",
     "links_check": "auto",
@@ -93,10 +94,11 @@
     "tickets": [
       "PRODUCTCREATOR-29",
       "PRODUCTCREATOR-32",
-      "PRODUCTCREATOR-66"
+      "PRODUCTCREATOR-66",
+      "PRODUCTCREATOR-41"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-12-08T09:46:19Z"
+    "updated": "2026-12-09T14:12:29Z"
   },
   "goals": [
     {

@@ -48,7 +48,7 @@ export interface ContentOf {
   heading: { level: number; text: string };
   text: { text: string };
   meta: { parts: string[] };
-  items: { ordered?: boolean; items: string[]; /** Stable anchors of the items (featureId#R1), parallel to items */ anchors?: string[] };
+  items: { ordered?: boolean; items: string[]; /** Stable anchors of the items (featureId#R1), parallel to items */ anchors?: string[]; /** The Markdown spec marks the items with their anchors (the print layout always does) */ anchorsInMarkdown?: true };
   table: { header: string[]; rows: string[][] };
   diagram: { diagram: Diagram; streamNames?: Record<string, string>; title?: string; legend?: string };
   screen: { screen: ScreenView; caption: string; missingText: string };

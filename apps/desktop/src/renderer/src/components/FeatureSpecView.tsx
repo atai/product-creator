@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import type { Feature } from '@pc/core/types';
 import { t } from '@/i18n';
 import { GoalList } from '@/components/GoalPicker';
+import { useSearchParams } from 'next/navigation';
+import { ReferredBy, RefText, RefValues, useSpecRefs } from '@/components/SpecRefs';
 
 /**
  * Issue link template of the open projects (PRODUCTCREATOR-33). Used only when exactly one tracker is configured:
@@ -77,6 +79,14 @@ export function FeatureLinksView({ feature }: { feature: Feature }) {
 /** Read-only spec of a feature (PRODUCTCREATOR-32): actors, requirements, acceptance, constraints, decisions, open questions */
 export default function FeatureSpecView({ feature }: { feature: Feature }) {
   const actorNames = useActorNames();
+  const refs = useSpecRefs(feature.id);
+  // a link from another feature opens this page at an item (?item=R1): the page scrolls to it and marks it
+  const wanted = useSearchParams().get('item');
+  useEffect(() => {
+    if (wanted) document.getElementById(wanted)?.scrollIntoView({ block: 'center' });
+  }, [wanted, refs]);
+  const own = feature.id;
+  const mark = (id: string) => (id === wanted ? 'bg-warn-soft rounded px-1' : undefined);
   const { actors = [], goals = [], requirements = [], acceptance = [], constraints = [], decisions = [], open_questions = [] } = feature;
   if (![actors, goals, requirements, acceptance, constraints, decisions, open_questions].some((l) => l.length)) return null;
   const tag = (id: string) => <span className="font-mono text-xs text-meta mr-2">{id}</span>;
@@ -107,10 +117,16 @@ export default function FeatureSpecView({ feature }: { feature: Feature }) {
           t('spec.requirements'),
           <ul className="space-y-1">
             {requirements.map((r) => (
-              <li key={r.id} id={r.id}>
+              <li key={r.id} id={r.id} className={mark(r.id)}>
                 {tag(r.id)}
-                {r.text}
+                <RefText text={r.text} refs={refs} />
                 {r.priority && r.priority !== 'must' && <span className="ml-2 text-xs text-meta">({t(`spec.priority.${r.priority}`)})</span>}
+                {r.refines?.length ? (
+                  <div className="ml-6">
+                    <RefValues label={t('spec.refines')} values={r.refines} own={own} refs={refs} item={r.id} />
+                  </div>
+                ) : null}
+                <ReferredBy refs={refs} item={r.id} />
               </li>
             ))}
           </ul>
@@ -120,18 +136,19 @@ export default function FeatureSpecView({ feature }: { feature: Feature }) {
           t('spec.acceptance'),
           <ul className="space-y-2">
             {acceptance.map((a) => (
-              <li key={a.id} id={a.id}>
+              <li key={a.id} id={a.id} className={mark(a.id)}>
                 {tag(a.id)}
-                {a.covers?.length ? <span className="text-xs text-meta mr-2">{t('spec.covers', { ids: a.covers.join(', ') })}</span> : null}
-                {a.text && <span>{a.text}</span>}
+                <RefValues label={t('spec.coversLabel')} values={a.covers} own={own} refs={refs} item={a.id} />
+                {a.text && <span><RefText text={a.text} refs={refs} /></span>}
                 {(a.given || a.when || a.then) && (
                   <div className="ml-6 text-sm text-fg-2">
-                    {a.given && <div><b>{t('spec.given')}</b> {a.given}</div>}
-                    {a.when && <div><b>{t('spec.when')}</b> {a.when}</div>}
-                    {a.then && <div><b>{t('spec.then')}</b> {a.then}</div>}
+                    {a.given && <div><b>{t('spec.given')}</b> <RefText text={a.given} refs={refs} /></div>}
+                    {a.when && <div><b>{t('spec.when')}</b> <RefText text={a.when} refs={refs} /></div>}
+                    {a.then && <div><b>{t('spec.then')}</b> <RefText text={a.then} refs={refs} /></div>}
                   </div>
                 )}
                 {a.verify && <div className="ml-6 font-mono text-xs text-meta">{t('spec.verify', { command: a.verify })}</div>}
+                <ReferredBy refs={refs} item={a.id} />
               </li>
             ))}
           </ul>
@@ -141,10 +158,11 @@ export default function FeatureSpecView({ feature }: { feature: Feature }) {
           t('spec.constraints'),
           <ul className="space-y-1">
             {constraints.map((c) => (
-              <li key={c.id}>
+              <li key={c.id} id={c.id} className={mark(c.id)}>
                 {tag(c.id)}
                 {c.kind && <span className="text-xs text-meta mr-2">{c.kind}</span>}
-                {c.text}
+                <RefText text={c.text} refs={refs} />
+                <ReferredBy refs={refs} item={c.id} />
               </li>
             ))}
           </ul>
@@ -154,11 +172,19 @@ export default function FeatureSpecView({ feature }: { feature: Feature }) {
           t('spec.decisions'),
           <ul className="space-y-2">
             {decisions.map((d) => (
-              <li key={d.id} className={d.status === 'superseded' ? 'line-through text-meta' : undefined}>
-                {tag(d.id)}
-                {d.decision}
+              <li key={d.id} id={d.id} className={mark(d.id)}>
+                <span className={d.status === 'superseded' ? 'line-through text-meta' : undefined}>
+                  {tag(d.id)}
+                  <RefText text={d.decision} refs={refs} />
+                </span>
                 {d.date && <span className="ml-2 text-xs text-meta">{d.date}</span>}
-                {d.reason && <div className="ml-6 text-sm text-fg-2">{d.reason}</div>}
+                {d.reason && <div className="ml-6 text-sm text-fg-2"><RefText text={d.reason} refs={refs} /></div>}
+                {d.supersedes?.length ? (
+                  <div className="ml-6">
+                    <RefValues label={t('spec.supersedes')} values={d.supersedes} own={own} refs={refs} item={d.id} />
+                  </div>
+                ) : null}
+                <ReferredBy refs={refs} item={d.id} />
               </li>
             ))}
           </ul>
@@ -168,10 +194,11 @@ export default function FeatureSpecView({ feature }: { feature: Feature }) {
           t('spec.openQuestions'),
           <ul className="space-y-1">
             {open_questions.map((q) => (
-              <li key={q.id}>
+              <li key={q.id} id={q.id} className={mark(q.id)}>
                 {tag(q.id)}
-                {q.question}
+                <RefText text={q.question} refs={refs} />
                 {q.owner && <span className="ml-2 text-xs text-meta">— {q.owner}</span>}
+                <ReferredBy refs={refs} item={q.id} />
               </li>
             ))}
           </ul>

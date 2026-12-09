@@ -1,0 +1,64 @@
+id: catalog.spec_refs.show
+name: References to spec items on the feature page
+bounded_context: catalog
+entity: spec_refs
+action: show
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: The feature page shows references to items of other features as links and lists for each item what refers to it; the feature form edits refines and supersedes like covers.
+source_file: renderer/src/components/SpecRefs.tsx
+calls:
+  - validation.spec_refs.check
+objects: []
+actors:
+  - developer
+  - ai_agent
+goals:
+  - G3
+links_check: agent
+code_refs: []
+requirements:
+  - id: R1
+    priority: must
+    text: On the feature page a reference in a text or a field is a link that opens the other feature at the item; each item lists the items of other features that refer to it, as links
+  - id: R2
+    priority: must
+    text: The feature form edits refines of a requirement and supersedes of a decision as lists, like covers; covers takes references to other features
+acceptance:
+  - id: A1
+    covers:
+      - R1
+      - R2
+    text: 'On a copy of this repository with a requirement that refines another feature''s requirement: the reference is a link that opens the other feature at the item, the target item lists the referring one, and refines saved through the form is in the file'
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs spec-refs
+tickets:
+  - PRODUCTCREATOR-41
+created: '2026-12-09T14:12:29Z'
+updated: '2026-12-09T14:12:29Z'
+i18n:
+  ru:
+    name: Ссылки на пункты спеки на странице фичи
+    description: Страница фичи показывает ссылки на пункты других фич как ссылки и перечисляет для каждого пункта, что на него ссылается; форма фичи редактирует refines и supersedes так же, как covers.
+    requirements:
+      R1:
+        text: На странице фичи ссылка в тексте или поле — это ссылка, открывающая другую фичу на этом пункте; у каждого пункта перечислены ссылающиеся на него пункты других фич, тоже ссылками
+      R2:
+        text: Форма фичи редактирует refines требования и supersedes решения списками, как covers; covers принимает ссылки на другие фичи
+    acceptance:
+      A1:
+        text: 'На копии этого репозитория с требованием, уточняющим требование другой фичи: ссылка открывает другую фичу на пункте, целевой пункт перечисляет ссылающийся, а refines, сохранённый через форму, есть в файле'
+    _source:
+      name: e57696df
+      description: 33cd6511
+      requirements:
+        R1:
+          text: 0d5d5563
+        R2:
+          text: 0c0fa253
+      acceptance:
+        A1:
+          text: '49792420'

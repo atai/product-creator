@@ -2,7 +2,7 @@
 /**
  * Smoke checks of navigation and saved screen state (PRODUCTCREATOR-50) in the built desktop app:
  *
- *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits|links-check|goals|usage|usage-views|approval-gaps|matrix
+ *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits|links-check|goals|usage|usage-views|approval-gaps|matrix|spec-refs
  *
  * - navigation: crumbs of the features list and of a feature; Back / Forward by the buttons, Cmd/Ctrl+[ ],
  *   the mouse buttons; after a reload of the window Back still works (app.page.navigate A2)
@@ -48,6 +48,9 @@
  *   (catalog.problems.show A3, PRODUCTCREATOR-53)
  * - matrix: with a draft change in the copy that adds a feature, the Matrix page shows the cells of /api/matrix for the chosen context, and
  *   the planned feature is marked new with its change (catalog.matrix.show A2, PRODUCTCREATOR-65)
+ * - spec-refs: with a requirement in the copy that refines a requirement of another feature (and a reference in its text), the page of the
+ *   feature shows the references as links that open the other feature at the item, the target item lists the referring one, and
+ *   refines saved through the feature form is in the file (catalog.spec_refs.show A1, PRODUCTCREATOR-41)
  *
  * The app is run with PC_SMOKE_TEST on a copy of this repository (`git clone --local`) and a temporary app data
  * folder; nothing of the repository or of the real app data is touched. It needs a build (`pnpm desktop:build`);
@@ -66,7 +69,7 @@ const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoDir = resolve(desktopDir, '../..');
 const appDir = resolve(process.env.PC_SMOKE_APP_DIR || desktopDir);
 const check = process.argv[2];
-const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'usage-views', 'approval-gaps', 'matrix'];
+const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'usage-views', 'approval-gaps', 'matrix', 'spec-refs'];
 if (!CHECKS.includes(check)) {
   console.error(`usage: smoke-screens.mjs ${CHECKS.join('|')}`);
   process.exit(2);
@@ -764,6 +767,66 @@ try {
       expect(`${language} object: choosing agent again and saving removes the field`, [o2.chosen, 'links_check' in read(objectFile)], ['agent', false]);
       rmSync(join(project, objectFile), { force: true });
     }
+  }
+  if (check === 'spec-refs') {
+    const yaml = createRequire(join(repoDir, 'packages/core/package.json'))('js-yaml');
+    const file = 'docs/product/core/features/validation/design.check.yml';
+    const read = () => yaml.load(readFileSync(join(project, file), 'utf-8'));
+    const target = 'validation.model.validate';
+    const source = read();
+    // a requirement that refines R1 of another feature and names R2 of it in its text
+    source.requirements.push({ id: 'R99', text: `The smoke requirement details ${target}#R1 and relies on ${target}#R2`, refines: [`${target}#R1`] });
+    writeFileSync(join(project, file), yaml.dump(source, { lineWidth: -1 }));
+    uiLanguage('en');
+    const common = `
+      const set = async (el, value) => { const proto = el.tagName === 'SELECT' ? HTMLSelectElement : el.tagName === 'TEXTAREA' ? HTMLTextAreaElement : HTMLInputElement; Object.getOwnPropertyDescriptor(proto.prototype, 'value').set.call(el, value); el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); await sleep(300); };
+      const links = (id) => $$('li[id=' + id + '] [data-testid=spec-ref]').map((a) => a.dataset.ref);`;
+
+    // the page of the referring feature: the references are links that open the other feature at the item
+    const a = run('spec-refs-page', {
+      PC_SMOKE_ROUTE: `/features/${source.id}`,
+      PC_SMOKE_EVAL: script(`${common}
+        for (let i = 0; i < 20 && !$('li[id=R99] [data-testid=spec-ref]'); i++) await sleep(500);
+        const out = { links: links('R99'), unknown: $$('[data-testid=spec-ref-unknown]').length };
+        $('li[id=R99] [data-testid=spec-ref]').click(); await sleep(2500);
+        out.opened = decodeURIComponent(location.hash);
+        // the target item lists the item that refers to it, as a link that leads back
+        for (let i = 0; i < 20 && !$('li[id=R1] [data-testid=referred-by]'); i++) await sleep(500);
+        out.referredBy = $$('li[id=R1] [data-testid=referred-by] [data-testid=spec-ref]').map((x) => x.dataset.ref);
+        out.marked = $('li[id=R1]')?.className.includes('bg-warn-soft') ?? false;
+        return out;`),
+    }).eval;
+    expect('the references of the requirement are links to the other feature (two in the text, one of refines)', a.links, [`${target}#R1`, `${target}#R2`, `${target}#R1`]);
+    expect('a link opens the other feature at the item', a.opened, `#/features/${target}?item=R1`);
+    expect('the target item lists the referring requirement', a.referredBy.includes(`${source.id}#R99`), true);
+    expect('the item the link leads to is marked', a.marked, true);
+    expect('no reference is unknown', a.unknown, 0);
+
+    // the form: refines is a list like covers; saved, it is in the file
+    const b = run('spec-refs-form', {
+      PC_SMOKE_ROUTE: `/features/${source.id}`,
+      PC_SMOKE_EVAL: script(`${common}
+        await sleep(2000); $$('button').find((x) => x.innerText.trim() === 'Edit').click(); await sleep(1500);
+        const field = () => $$('[data-field=requirements] input').find((x) => x.value.startsWith(${JSON.stringify(target + '#')}));
+        const out = { shown: field()?.value ?? null };
+        await set(field(), ${JSON.stringify(`${target}#R1, ${target}#R2`)});
+        $('form button[type=submit]').click(); await sleep(2500);
+        return out;`),
+    }).eval;
+    expect('the form shows refines of the requirement', b.shown, `${target}#R1`);
+    expect('refines saved through the form is in the file', read().requirements.find((r) => r.id === 'R99')?.refines, [`${target}#R1`, `${target}#R2`]);
+    expect('the other requirements got no refines', read().requirements.filter((r) => r.id !== 'R99' && r.refines).length, 0);
+
+    // the Russian interface names the field
+    uiLanguage('ru');
+    const c = run('spec-refs-ru', {
+      PC_SMOKE_ROUTE: `/features/${source.id}`,
+      PC_SMOKE_EVAL: script(`${common}
+        for (let i = 0; i < 20 && !$('li[id=R99] [data-testid=spec-ref-field-уточняет]'); i++) await sleep(500);
+        return { label: Boolean($('li[id=R99] [data-testid=spec-ref-field-уточняет]')) };`),
+    }).eval;
+    expect('ru: the field of the requirement is labelled «уточняет»', c.label, true);
+    uiLanguage('en');
   }
   if (check === 'goals') {
     const yaml = createRequire(join(repoDir, 'packages/core/package.json'))('js-yaml');

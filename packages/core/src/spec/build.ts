@@ -17,6 +17,7 @@ import { readScreensResult, screenFile, screensDir, SCREENS_DIR } from '../scree
 import * as fs from 'fs';
 import type { FeatureScreen } from '../types';
 import { compareEn } from '../utils/sort';
+import { featureSpecRefs, collectRefs, type ResolvedRef } from '../validation/specRefs';
 
 /**
  * The spec of a project as data (PRODUCTCREATOR-35): one model, rendered as the human view (human.ts) and the
@@ -56,6 +57,8 @@ export interface SpecFeature extends SpecEntry<Feature> {
   calledBy: string[];
   /** Workflows that have this feature as a step or compensation */
   workflows: string[];
+  /** Per item (R1, A1, …) what it refers to in other features and what refers to it, resolved (PRODUCTCREATOR-41); items without references are absent */
+  references: Record<string, { refers: ResolvedRef[]; referredBy: ResolvedRef[] }>;
 }
 
 export interface SpecObject extends SpecEntry<BusinessObject> {
@@ -119,6 +122,8 @@ export interface SpecModel {
   scope?: SpecScope;
   /** Names of the features outside the scope that the spec mentions, by id */
   outsideNames?: Record<string, string>;
+  /** Names of the features that are not in the spec, but refer to the items of its features or are referred to by them (PRODUCTCREATOR-41), by id */
+  refNames: Record<string, string>;
   /** Goals in the spec language with the features and streams that serve them */
   goals: SpecGoal[];
   project: { id: string; slug: string; name: string; description?: string } & Omit<ProductContext, 'spec'>;
@@ -238,6 +243,7 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
   ];
   const result: SpecModel = {
     imageBase: options.imageBase ?? '..',
+    refNames: {},
     goals: [],
     project: {
       id: project.id,
@@ -263,6 +269,7 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
         goals: goalsOfFeature(e.data),
         screens: localScreens(e),
         calledBy: features.filter((f) => f.data.calls?.includes(e.data.id)).map((f) => f.data.id).sort(),
+        references: {},
         workflows: workflows
           .filter((w) => w.data.steps?.includes(e.data.id) || Object.entries(w.data.compensations ?? {}).some(([step, comp]) => step === e.data.id || comp === e.data.id))
           .map((w) => w.data.workflow)
@@ -317,6 +324,27 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
     const all = new Map(mine<Feature>(model.features).map((e) => [e.data.id, localFeatureName(e.data)]));
     result.scope = { ...(sel.id ? { id: sel.id } : {}), name: scopeName(project, sel, language, primary, options.mark), filter: sel.filter, outside: sel.outside.map((o) => ({ id: o.id, name: all.get(o.id) ?? o.name })), outsideIds: [...sel.outsideIds] };
     result.outsideNames = Object.fromEntries([...sel.outsideIds].map((id) => [id, all.get(id) ?? id]));
+  }
+  // references to items of other features (PRODUCTCREATOR-41): resolved against the whole model, named in this language
+  const known = model.features.filter((e) => e.data.lifecycle !== 'removed');
+  const shownIds = new Set(result.features.map((f) => f.data.id));
+  const nameOf = (id: string): string | undefined => {
+    const e = known.find((x) => x.data.id === id);
+    return e ? (shownIds.has(id) ? (localFeature.get(id) as Feature).name : localize(e.data, catalogSchemas.feature, language, primary).data.name) : undefined;
+  };
+  const found = collectRefs(known.map((e) => e.data));
+  for (const f of result.features) {
+    const refs = featureSpecRefs(known, f.data.id, found);
+    for (const it of refs.items) {
+      const named = (r: ResolvedRef): ResolvedRef => ({ ...r, ...(nameOf(r.feature) ? { name: nameOf(r.feature) } : {}) });
+      f.references[it.item] = { refers: it.refers.map(named), referredBy: it.referredBy.map(named) };
+    }
+  }
+  for (const r of found) {
+    for (const [mineId, otherId] of [[r.from.feature, r.to.feature], [r.to.feature, r.from.feature]] as const) {
+      const other = nameOf(otherId);
+      if (shownIds.has(mineId) && !shownIds.has(otherId) && other) result.refNames[otherId] = other;
+    }
   }
   result.goals = (result.project.goals ?? []).map((g) => ({
     ...g,

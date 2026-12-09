@@ -37,8 +37,9 @@ JSON Schemas: ``packages/core/schema``.
 Spec fields of a feature (PRODUCTCREATOR-32, see :ref:`feature-spec`): ``actors``, ``requirements``
 (``R<n>``, ``text``, ``priority``), ``acceptance`` (``A<n>``, ``covers``, ``given``/``when``/``then``
 or ``text``, ``verify``), ``constraints`` (``C<n>``, ``kind``, ``text``), ``decisions`` (``D<n>``,
-``decision``, ``reason``, ``date``, ``status``), ``open_questions`` (``Q<n>``, ``question``,
-``owner``). Types: ``FeatureRequirement`` … ``FeatureQuestion`` and ``FEATURE_SPEC_LISTS`` in
+``decision``, ``reason``, ``date``, ``status``, ``supersedes``), ``open_questions`` (``Q<n>``, ``question``,
+``owner``); ``requirements`` also have ``refines`` and ``covers`` takes ``<featureId>#R<n>`` (PRODUCTCREATOR-41, see
+:ref:`spec-refs`). Types: ``FeatureRequirement`` … ``FeatureQuestion`` and ``FEATURE_SPEC_LISTS`` in
 ``types.ts``. Schema fields carry ``x-audience: human | agent | both``; the shared Ajv instance
 (``validation/schemas.ts``) registers it as an annotation keyword.
 
@@ -113,10 +114,10 @@ Model validation
   compensations, ``calls``), ``unknown_object`` (``objects``), ``unknown_type`` (BO field types: the
   ``SCALARS`` list of generic, SQL and Prisma types, with parameters, ``?``/``[]`` and ``enum<…>``, or
   a business object id/name), ``compensation_not_in_steps``, ``duplicate_item_id`` and ``unknown_requirement`` (spec lists of a
-  feature). Schema messages summarise ``anyOf`` and quote the field description for patterns. Streams:
+  feature), ``unknown_spec_ref`` and ``superseded_not_marked`` (``specRefs.ts``: references to items of other features). Schema messages summarise ``anyOf`` and quote the field description for patterns. Streams:
   ``unknown_workflow`` / ``unknown_feature`` of stages, ``duplicate_id`` of stage and KPI ids.
 * ``plan.ts`` — ``applyPlan`` (upsert/delete on a copy of the snapshot), ``planIssues`` →
-  ``{ok, introduced, existing, approval_gaps}`` (issues with ``approval_gap`` are reported only in ``approval_gaps``, never in ``introduced`` or ``existing``), ``impactOf(kind, id)``, ``findDuplicates``.
+  ``{ok, introduced, existing, approval_gaps, spec_refs?}`` (``spec_refs``: referred items that the plan removes or edits, with the items that refer to them; issues with ``approval_gap`` are reported only in ``approval_gaps``, never in ``introduced`` or ``existing``), ``impactOf(kind, id)`` (a feature also has ``spec_refs`` per item), ``findDuplicates``.
 * ``guard.ts`` — ``rejectInvalidSave`` used by the save routes: 400 with ``issues`` if the save
   introduces an error.
 

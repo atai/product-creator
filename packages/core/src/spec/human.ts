@@ -6,6 +6,7 @@ import { describe, DIFF_SKIP, isEmptyValue } from '../change/diff';
 import { issueLink } from '../project/model';
 import { kindOf, type BusinessObject, type Feature, type Stream, type Workflow } from '../types';
 import { referencedType, typeKey } from '../validation/model';
+import { itemIds, mapTextRefs, parseFieldRef } from '../validation/specRefs';
 import type { ValidationIssue } from '../validation/model';
 import { forAudience } from './audience';
 import { headingAnchor } from './anchor';
@@ -27,6 +28,39 @@ const cell = (text: string | undefined) => markPipes((text ?? '').replace(/\s*\n
 /** A name of an entry in a text that the print layout reads as inline Markdown: its brackets, stars and quotes are text (R12); free texts of authors stay as they are */
 const named = (text: string | undefined) => literal(cell(text));
 
+
+/** Anchor of an item of a feature in the spec and the documents: featureId#R1 (PRODUCTCREATOR-41) */
+export const refAnchor = (featureId: string, itemId: string) => `${featureId}#${itemId}`;
+
+/** An item that something refers to has an anchor in the spec, so that the references are links */
+const referred = (entry: SpecFeature, item: string) => Boolean(entry.references[item]?.referredBy.length) && itemIds(entry.data).has(item);
+
+/**
+ * References to spec items of other features in a text or a field (PRODUCTCREATOR-41, validation.spec_refs.check R5): a
+ * link to the anchor of the item; when the item has no anchor here (a reference out of the scope of the document) the
+ * name of the feature and the item as text; one that does not resolve stays as it was written. `present` says which
+ * items of the features of the spec have an anchor in the output.
+ */
+export function refLinks(spec: SpecModel, present: (feature: SpecFeature, item: string) => boolean = referred) {
+  const byId = new Map(spec.features.map((f) => [f.data.id, f]));
+  const show = (feature: string, item: string, raw: string): string | undefined => {
+    const target = byId.get(feature);
+    if (target && present(target, item)) return `[${raw}](#${refAnchor(feature, item)})`;
+    const name = target?.data.name ?? spec.refNames[feature];
+    // only an item that exists is named; one that does not stays as written
+    const exists = target ? itemIds(target.data).has(item) : Boolean(name);
+    return name && exists ? `${named(name)} ${item}` : undefined;
+  };
+  return {
+    /** A text of an item (already a cell) with its references */
+    text: (value: string): string => mapTextRefs(value, (r) => show(r.feature, r.item, r.raw)),
+    /** The reference of a field value (`covers`, `refines`, `supersedes`): bare ones are items of the own feature */
+    field: (value: string, own: string): string => {
+      const ref = parseFieldRef(value, own);
+      return ref && value.includes('#') ? show(ref.feature, ref.item, value) ?? value : value;
+    },
+  };
+}
 
 /** Builders of blocks: the spec is a list of universal blocks (PRODUCTCREATOR-19, spec.document.compose) */
 export const block = <T extends Block['type']>(type: T, content: ContentOf[T], extra: { placement?: Placement; anchor?: string; keep?: Block['keep'] } = {}): Block =>
@@ -95,18 +129,26 @@ export function featureBlocks(spec: SpecModel, m: Messages, entry: SpecFeature, 
   if (f.description) out.push(text(f.description));
   if (f.actors?.length) out.push(text(`**${m.actors}:** ${actorNames(spec, f.actors)}`));
   if (entry.goals.length) out.push(text(`**${m.servesGoals}:** ${goalNames(spec, entry.goals)}`));
+  const links = refLinks(spec, (e, item) => referred(e, item));
+  /** An items block whose referred items carry an anchor (the Markdown has it too) */
+  const listOf = (ids: string[], lines: string[]): Block => {
+    const anchors = ids.map((id) => (referred(entry, id) ? refAnchor(entry.data.id, id) : ''));
+    return anchors.some(Boolean) ? block('items', { items: lines, anchors, anchorsInMarkdown: true }) : items(lines);
+  };
+  const refs = (label: string, values: string[] | undefined) => (values?.length ? ` *(${label} ${values.map((v) => links.field(v, entry.data.id)).join(', ')})*` : '');
   if (f.requirements?.length) {
     out.push(lead(`**${m.requirements}**`));
-    out.push(items(f.requirements.map((r) => `**${r.id}** ${cell(r.text)}${r.priority && r.priority !== 'must' ? ` *(${m.priority[r.priority]})*` : ''}`)));
+    out.push(listOf(f.requirements.map((r) => r.id), f.requirements.map((r) => `**${r.id}** ${links.text(cell(r.text))}${r.priority && r.priority !== 'must' ? ` *(${m.priority[r.priority]})*` : ''}${refs(m.refines, r.refines)}`)));
   }
   if (f.acceptance?.length) {
     out.push(lead(`**${m.acceptance}**`));
     out.push(
-      items(
+      listOf(
+        f.acceptance.map((a) => a.id),
         f.acceptance.map((a) => {
-          const covers = a.covers?.length ? ` (${m.covers} ${a.covers.join(', ')})` : '';
-          const parts = [a.given && `**${m.given}** ${cell(a.given)}`, a.when && `**${m.when}** ${cell(a.when)}`, a.then && `**${m.then}** ${cell(a.then)}`].filter(Boolean);
-          return `**${a.id}**${covers}: ${[...parts, a.text ? cell(a.text) : ''].filter(Boolean).join('; ')}`;
+          const covers = a.covers?.length ? ` (${m.covers} ${a.covers.map((c) => links.field(c, entry.data.id)).join(', ')})` : '';
+          const parts = [a.given && `**${m.given}** ${links.text(cell(a.given))}`, a.when && `**${m.when}** ${links.text(cell(a.when))}`, a.then && `**${m.then}** ${links.text(cell(a.then))}`].filter(Boolean);
+          return `**${a.id}**${covers}: ${[...parts, a.text ? links.text(cell(a.text)) : ''].filter(Boolean).join('; ')}`;
         })
       )
     );
@@ -114,22 +156,24 @@ export function featureBlocks(spec: SpecModel, m: Messages, entry: SpecFeature, 
   if (f.constraints?.length) {
     out.push(lead(`**${m.constraints}**`));
     // a print document names the kind in its language; the Markdown spec keeps the id of the kind
-    out.push(items(f.constraints.map((c) => `**${c.id}**${c.kind ? ` *${print ? m.doc.constraintKind[c.kind] ?? c.kind : c.kind}*` : ''} ${cell(c.text)}`)));
+    out.push(listOf(f.constraints.map((c) => c.id), f.constraints.map((c) => `**${c.id}**${c.kind ? ` *${print ? m.doc.constraintKind[c.kind] ?? c.kind : c.kind}*` : ''} ${links.text(cell(c.text))}`)));
   }
   if (f.decisions?.length) {
     out.push(lead(`**${m.decisions}**`));
     out.push(
-      items(
+      listOf(
+        f.decisions.map((d) => d.id),
         f.decisions.map((d) => {
-          const t = `**${d.id}** ${cell(d.decision)}${d.reason ? ` — ${cell(d.reason)}` : ''}${d.date ? ` (${d.date})` : ''}`;
-          return d.status === 'superseded' ? `~~${t}~~ *(${m.superseded})*` : t;
+          const t = `**${d.id}** ${links.text(cell(d.decision))}${d.reason ? ` — ${links.text(cell(d.reason))}` : ''}${d.date ? ` (${d.date})` : ''}`;
+          const replaces = refs(m.supersedes, d.supersedes);
+          return d.status === 'superseded' ? `~~${t}~~ *(${m.superseded})*${replaces}` : `${t}${replaces}`;
         })
       )
     );
   }
   if (f.open_questions?.length) {
     out.push(lead(`**${m.openQuestions}**`));
-    out.push(items(f.open_questions.map((q) => `**${q.id}** ${cell(q.question)}${q.owner ? ` — ${q.owner}` : ''}`)));
+    out.push(listOf(f.open_questions.map((q) => q.id), f.open_questions.map((q) => `**${q.id}** ${links.text(cell(q.question))}${q.owner ? ` — ${q.owner}` : ''}`)));
   }
   if (entry.screens.length) {
     out.push(lead(`**${m.screens}**`));

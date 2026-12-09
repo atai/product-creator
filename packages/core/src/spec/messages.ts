@@ -31,6 +31,9 @@ export interface Messages {
   requirements: string;
   acceptance: string;
   covers: string;
+  /** `refines` of a requirement and `supersedes` of a decision (PRODUCTCREATOR-41) */
+  refines: string;
+  supersedes: string;
   given: string;
   when: string;
   then: string;
@@ -201,6 +204,8 @@ const en: Messages = {
   requirements: 'Requirements',
   acceptance: 'Acceptance criteria',
   covers: 'covers',
+  refines: 'refines',
+  supersedes: 'supersedes',
   given: 'Given',
   when: 'When',
   then: 'Then',
@@ -358,6 +363,8 @@ const ru: Messages = {
   requirements: 'Требования',
   acceptance: 'Критерии приёмки',
   covers: 'покрывает',
+  refines: 'уточняет',
+  supersedes: 'заменяет',
   given: 'Дано',
   when: 'Когда',
   then: 'Тогда',
@@ -515,6 +522,8 @@ const de: Messages = {
   requirements: 'Anforderungen',
   acceptance: 'Abnahmekriterien',
   covers: 'deckt ab',
+  refines: 'verfeinert',
+  supersedes: 'ersetzt',
   given: 'Gegeben',
   when: 'Wenn',
   then: 'Dann',

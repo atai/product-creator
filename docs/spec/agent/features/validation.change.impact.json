@@ -9,6 +9,9 @@
     "action": "impact",
     "lifecycle": "implemented",
     "description": "For a business object or feature: the features that use or call it, their callers, workflows and objects with fields of its type.",
+    "calls": [
+      "validation.spec_refs.check"
+    ],
     "source_file": "validation/plan.ts",
     "objects": [
       {
@@ -49,10 +52,11 @@
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-29"
+      "PRODUCTCREATOR-29",
+      "PRODUCTCREATOR-41"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-11-30T06:03:04Z"
+    "updated": "2026-12-09T14:12:29Z"
   },
   "goals": [
     {

@@ -1,0 +1,815 @@
+{
+  "kind": "change",
+  "component": "core",
+  "change": {
+    "change": "PRODUCTCREATOR-40",
+    "name": "Ticket keys are checked in the issue tracker",
+    "lifecycle": "approved",
+    "description": "The tracker of a project (a check common to all trackers, YouTrack as the first provider) is set in the settings; its token comes from HashiCorp Vault, the token file in the app data folder or an environment variable, never from the repository. On demand (lint --tracker, Problems page, MCP check_tickets) the ticket keys of the catalog are checked: unknown_ticket, ticket_resolved, tracker_unavailable.",
+    "tickets": [
+      "PRODUCTCREATOR-40"
+    ],
+    "created": "2026-12-09T14:01:09Z",
+    "updated": "2026-12-09T14:05:04Z"
+  },
+  "entries": [
+    {
+      "kind": "feature",
+      "id": "tracker.ticket.check",
+      "op": "new",
+      "component": "core",
+      "name": "Check ticket keys in the issue tracker",
+      "lifecycle": "draft",
+      "requirements": {
+        "added": [
+          {
+            "id": "R1",
+            "priority": "must",
+            "text": "The tracker of a project is set in product-creator.yml under tracker: kind (youtrack), url of the server, issueUrl with {id}, an optional project key, and where the token comes from: vault (address, path and field of the secret) and token_env (the name of an environment variable). It never holds a token; an unknown kind is an error that names the supported kinds"
+          },
+          {
+            "id": "R2",
+            "priority": "must",
+            "text": "The check reaches the tracker through the provider of its kind: a provider answers, for a list of keys, whether each key exists and whether it is resolved, and names its batch size; the check splits the keys into batches and knows nothing else of the tracker. A kind without a provider is an error that names the supported kinds"
+          },
+          {
+            "id": "R3",
+            "priority": "must",
+            "text": "The token is looked up in order: HashiCorp Vault (address and path from the settings, the Vault token from VAULT_TOKEN), the token file of the project in the app data folder, the environment variable token_env. It is never written to the repository, the cache, logs, issues or answers"
+          },
+          {
+            "id": "R4",
+            "priority": "must",
+            "text": "A key of an entry or a change that the tracker does not have is the warning unknown_ticket; an agreed or draft entry whose keys are all resolved is the info ticket_resolved"
+          },
+          {
+            "id": "R5",
+            "priority": "must",
+            "text": "The check runs only on demand (POST /api/tracker/check, lint --tracker, the Problems page, the MCP tool check_tickets) and keeps the answers of the tracker for an hour in the app data folder; when the tracker cannot be reached, has no token or refuses it, the check gives one info tracker_unavailable with the reason and no ticket issues"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      },
+      "acceptance": {
+        "added": [
+          {
+            "id": "A1",
+            "covers": [
+              "R1",
+              "R2",
+              "R4"
+            ],
+            "text": "With a fake provider: existing, missing and resolved keys give no issue, unknown_ticket and ticket_resolved; with a batch size of 50, 120 keys take three calls; an unknown kind and a tracker setting with a token value are refused",
+            "verify": "pnpm --filter @pc/core test tracker"
+          },
+          {
+            "id": "A2",
+            "covers": [
+              "R3"
+            ],
+            "text": "With a fake Vault server, a token file and an environment variable: the first available source is used in the order Vault, file, environment; the token is in no cache file, log line, issue or answer",
+            "verify": "pnpm --filter @pc/core test tracker"
+          },
+          {
+            "id": "A3",
+            "covers": [
+              "R5"
+            ],
+            "text": "A second check within an hour asks the tracker nothing; with the server down, without a token and with a refused token the check gives only tracker_unavailable with the reason",
+            "verify": "pnpm --filter @pc/core test tracker"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      },
+      "fields": {
+        "added": [
+          {
+            "field": "bounded_context",
+            "value": "tracker"
+          },
+          {
+            "field": "entity",
+            "value": "ticket"
+          },
+          {
+            "field": "action",
+            "value": "check"
+          },
+          {
+            "field": "owner",
+            "value": "atai"
+          },
+          {
+            "field": "lifecycle",
+            "value": "draft"
+          },
+          {
+            "field": "links_check",
+            "value": "agent"
+          },
+          {
+            "field": "id",
+            "value": "tracker.ticket.check"
+          },
+          {
+            "field": "name",
+            "value": "Check ticket keys in the issue tracker"
+          },
+          {
+            "field": "description",
+            "value": "The ticket keys of features, workflows, business objects and changes are checked against the issue tracker of the project on demand: a key the tracker does not have is reported. The check is the same for every tracker; a tracker is reached through the provider of its kind (tracker.youtrack.query first). Its token is never stored in the repository."
+          },
+          {
+            "field": "source_file",
+            "value": "tracker/check.ts"
+          },
+          {
+            "field": "calls",
+            "key": "tracker.youtrack.query",
+            "value": "tracker.youtrack.query"
+          },
+          {
+            "field": "actors",
+            "key": "developer",
+            "value": "developer"
+          },
+          {
+            "field": "actors",
+            "key": "ai_agent",
+            "value": "ai_agent"
+          },
+          {
+            "field": "actors",
+            "key": "ci",
+            "value": "ci"
+          },
+          {
+            "field": "goals",
+            "key": "G1",
+            "value": "G1"
+          },
+          {
+            "field": "goals",
+            "key": "G3",
+            "value": "G3"
+          },
+          {
+            "field": "tickets",
+            "key": "PRODUCTCREATOR-40",
+            "value": "PRODUCTCREATOR-40"
+          }
+        ],
+        "removed": [],
+        "changed": [],
+        "reordered": []
+      }
+    },
+    {
+      "kind": "feature",
+      "id": "tracker.connection.edit",
+      "op": "new",
+      "component": "desktop",
+      "name": "Tracker connection in the settings",
+      "lifecycle": "draft",
+      "requirements": {
+        "added": [
+          {
+            "id": "R1",
+            "priority": "must",
+            "text": "The Settings page has a Tracker section for the open project: kind, server, issueUrl, project, Vault address, path and field, and the environment variable; it saves them to the tracker of product-creator.yml"
+          },
+          {
+            "id": "R2",
+            "priority": "must",
+            "text": "A token typed in the section is saved only to the token file of the project in the app data folder (mode 0600) and is never shown again; the section says which source gives the token now, and Check connection shows the answer of the tracker or the reason it failed"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      },
+      "acceptance": {
+        "added": [
+          {
+            "id": "A1",
+            "covers": [
+              "R1",
+              "R2"
+            ],
+            "text": "On a copy of this repository with a local fake YouTrack server: the section saves the settings to product-creator.yml, a typed token goes only to the token file (not to the repository), the source is named, and Check connection shows success and, with the server down, the reason",
+            "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs tracker"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      },
+      "fields": {
+        "added": [
+          {
+            "field": "bounded_context",
+            "value": "tracker"
+          },
+          {
+            "field": "entity",
+            "value": "connection"
+          },
+          {
+            "field": "action",
+            "value": "edit"
+          },
+          {
+            "field": "owner",
+            "value": "atai"
+          },
+          {
+            "field": "lifecycle",
+            "value": "draft"
+          },
+          {
+            "field": "links_check",
+            "value": "agent"
+          },
+          {
+            "field": "id",
+            "value": "tracker.connection.edit"
+          },
+          {
+            "field": "name",
+            "value": "Tracker connection in the settings"
+          },
+          {
+            "field": "description",
+            "value": "The Settings page edits the tracker of the open project (kind, server, issue link, project, Vault, environment variable), saves a token into the token file of the project in the app data folder, and checks the connection."
+          },
+          {
+            "field": "source_file",
+            "value": "renderer/src/components/TrackerSettings.tsx"
+          },
+          {
+            "field": "calls",
+            "key": "tracker.ticket.check",
+            "value": "tracker.ticket.check"
+          },
+          {
+            "field": "actors",
+            "key": "developer",
+            "value": "developer"
+          },
+          {
+            "field": "goals",
+            "key": "G5",
+            "value": "G5"
+          },
+          {
+            "field": "tickets",
+            "key": "PRODUCTCREATOR-40",
+            "value": "PRODUCTCREATOR-40"
+          }
+        ],
+        "removed": [],
+        "changed": [],
+        "reordered": []
+      }
+    },
+    {
+      "kind": "feature",
+      "id": "catalog.problems.show",
+      "op": "upsert",
+      "component": "desktop",
+      "name": "Show the problems of the catalog",
+      "lifecycle": "implemented",
+      "requirements": {
+        "added": [
+          {
+            "id": "R4",
+            "priority": "must",
+            "text": "The Problems page has a Check tickets button: it runs the tracker check and shows its issues with the others until the next check"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      },
+      "acceptance": {
+        "added": [
+          {
+            "id": "A4",
+            "covers": [
+              "R4"
+            ],
+            "text": "On the same copy, Check tickets on the Problems page shows unknown_ticket for a key the fake tracker does not have",
+            "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs tracker"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      },
+      "fields": {
+        "added": [
+          {
+            "field": "calls",
+            "key": "tracker.ticket.check",
+            "value": "tracker.ticket.check"
+          },
+          {
+            "field": "tickets",
+            "key": "PRODUCTCREATOR-40",
+            "value": "PRODUCTCREATOR-40"
+          }
+        ],
+        "removed": [],
+        "changed": [],
+        "reordered": []
+      }
+    },
+    {
+      "kind": "feature",
+      "id": "validation.catalog.lint",
+      "op": "upsert",
+      "component": "desktop",
+      "name": "Lint the catalog from a terminal and CI",
+      "lifecycle": "implemented",
+      "requirements": {
+        "added": [
+          {
+            "id": "R4",
+            "priority": "must",
+            "text": "lint --tracker adds the tracker check; without it lint never reaches the network"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      },
+      "acceptance": {
+        "added": [
+          {
+            "id": "A3",
+            "covers": [
+              "R4"
+            ],
+            "text": "lint without --tracker makes no network request; with --tracker and a fake tracker it reports unknown_ticket and with the tracker down only tracker_unavailable",
+            "verify": "pnpm --filter desktop test cli"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      },
+      "fields": {
+        "added": [
+          {
+            "field": "calls",
+            "key": "tracker.ticket.check",
+            "value": "tracker.ticket.check"
+          },
+          {
+            "field": "tickets",
+            "key": "PRODUCTCREATOR-40",
+            "value": "PRODUCTCREATOR-40"
+          }
+        ],
+        "removed": [],
+        "changed": [],
+        "reordered": []
+      }
+    },
+    {
+      "kind": "feature",
+      "id": "mcp.server.serve",
+      "op": "upsert",
+      "component": "mcp",
+      "name": "Serve MCP to local agents",
+      "lifecycle": "implemented",
+      "requirements": {
+        "added": [
+          {
+            "id": "R4",
+            "priority": "must",
+            "text": "The read tool check_tickets runs the tracker check through POST /api/tracker/check"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      },
+      "acceptance": {
+        "added": [
+          {
+            "id": "A3",
+            "covers": [
+              "R4"
+            ],
+            "text": "check_tickets returns the issues of POST /api/tracker/check with the read scope",
+            "verify": "pnpm --filter @pc/mcp test server"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      },
+      "fields": {
+        "added": [
+          {
+            "field": "calls",
+            "key": "tracker.ticket.check",
+            "value": "tracker.ticket.check"
+          },
+          {
+            "field": "tickets",
+            "key": "PRODUCTCREATOR-40",
+            "value": "PRODUCTCREATOR-40"
+          }
+        ],
+        "removed": [],
+        "changed": [],
+        "reordered": []
+      }
+    },
+    {
+      "kind": "feature",
+      "id": "tracker.youtrack.query",
+      "op": "new",
+      "component": "core",
+      "name": "YouTrack provider of the tracker check",
+      "lifecycle": "draft",
+      "requirements": {
+        "added": [
+          {
+            "id": "R1",
+            "priority": "must",
+            "text": "The provider asks GET <url>/api/issues with the query of the keys and the fields idReadable and resolved, up to 50 keys in one request, with the token as a Bearer token; a key absent from the answer does not exist, and a key with resolved set is resolved"
+          },
+          {
+            "id": "R2",
+            "priority": "must",
+            "text": "An answer 401 or 403 is the reason token refused, a network error or timeout (10 s) is the reason tracker unreachable, another status is the reason with its code; the token is never in a reason"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      },
+      "acceptance": {
+        "added": [
+          {
+            "id": "A1",
+            "covers": [
+              "R1",
+              "R2"
+            ],
+            "text": "With a local fake YouTrack server: the request carries the keys, the fields and the Bearer token; existing, missing and resolved keys are told apart; 60 keys take two requests; 401, 403, a closed port, a slow answer and a 500 give their reasons without the token",
+            "verify": "pnpm --filter @pc/core test youtrack"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      },
+      "fields": {
+        "added": [
+          {
+            "field": "bounded_context",
+            "value": "tracker"
+          },
+          {
+            "field": "entity",
+            "value": "youtrack"
+          },
+          {
+            "field": "action",
+            "value": "query"
+          },
+          {
+            "field": "owner",
+            "value": "atai"
+          },
+          {
+            "field": "lifecycle",
+            "value": "draft"
+          },
+          {
+            "field": "links_check",
+            "value": "agent"
+          },
+          {
+            "field": "id",
+            "value": "tracker.youtrack.query"
+          },
+          {
+            "field": "name",
+            "value": "YouTrack provider of the tracker check"
+          },
+          {
+            "field": "description",
+            "value": "The provider of kind youtrack: asks a YouTrack server which issue keys exist and which are resolved."
+          },
+          {
+            "field": "source_file",
+            "value": "tracker/youtrack.ts"
+          },
+          {
+            "field": "actors",
+            "key": "developer",
+            "value": "developer"
+          },
+          {
+            "field": "actors",
+            "key": "ai_agent",
+            "value": "ai_agent"
+          },
+          {
+            "field": "actors",
+            "key": "ci",
+            "value": "ci"
+          },
+          {
+            "field": "goals",
+            "key": "G1",
+            "value": "G1"
+          },
+          {
+            "field": "goals",
+            "key": "G3",
+            "value": "G3"
+          },
+          {
+            "field": "tickets",
+            "key": "PRODUCTCREATOR-40",
+            "value": "PRODUCTCREATOR-40"
+          }
+        ],
+        "removed": [],
+        "changed": [],
+        "reordered": []
+      }
+    }
+  ],
+  "context": {
+    "goals": [
+      {
+        "id": "G1",
+        "name": "Errors visible early"
+      },
+      {
+        "id": "G3",
+        "name": "Traceable features"
+      },
+      {
+        "id": "G5",
+        "name": "Convenient work in the app without an agent"
+      },
+      {
+        "id": "G4",
+        "name": "Agents change the catalog safely"
+      }
+    ],
+    "objects": [
+      {
+        "id": "validation_issue",
+        "name": "Validation issue",
+        "access": [
+          "read"
+        ],
+        "fields": [
+          {
+            "name": "severity",
+            "type": "enum<error|warning>"
+          },
+          {
+            "name": "code",
+            "type": "string",
+            "description": "e.g. unknown_feature, duplicate_item_id"
+          },
+          {
+            "name": "kind",
+            "type": "enum<feature|workflow|business_object>"
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "description": "Id of the entry with the problem"
+          },
+          {
+            "name": "field",
+            "type": "string?"
+          },
+          {
+            "name": "message",
+            "type": "text"
+          },
+          {
+            "name": "file",
+            "type": "string?"
+          },
+          {
+            "name": "component",
+            "type": "component?"
+          }
+        ]
+      },
+      {
+        "id": "mcp_settings",
+        "name": "MCP settings",
+        "access": [
+          "read"
+        ],
+        "fields": [
+          {
+            "name": "enabled",
+            "type": "boolean"
+          },
+          {
+            "name": "scope",
+            "type": "enum<read|write>"
+          },
+          {
+            "name": "port",
+            "type": "int"
+          },
+          {
+            "name": "token",
+            "type": "string",
+            "description": "Bearer token"
+          },
+          {
+            "name": "relayEnabled",
+            "type": "boolean"
+          }
+        ]
+      }
+    ],
+    "calls": [
+      {
+        "id": "tracker.youtrack.query",
+        "name": "YouTrack provider of the tracker check"
+      },
+      {
+        "id": "tracker.ticket.check",
+        "name": "Check ticket keys in the issue tracker"
+      },
+      {
+        "id": "validation.code_links.compare",
+        "name": "Compare links with the code"
+      },
+      {
+        "id": "validation.model.validate",
+        "name": "Validate the catalog"
+      },
+      {
+        "id": "catalog.change.apply",
+        "name": "Implement a change"
+      },
+      {
+        "id": "catalog.change.plan",
+        "name": "Plan a change of existing entries"
+      },
+      {
+        "id": "catalog.diagram.build",
+        "name": "Build the diagram data of a mode"
+      },
+      {
+        "id": "catalog.matrix.build",
+        "name": "Build the feature matrix"
+      },
+      {
+        "id": "catalog.translation.edit",
+        "name": "Translate the catalog content"
+      },
+      {
+        "id": "catalog.usage.record",
+        "name": "Record and sum token usage"
+      },
+      {
+        "id": "mcp.actions.log",
+        "name": "Log agent actions"
+      },
+      {
+        "id": "mcp.links.review",
+        "name": "Review the links of an entry by an agent"
+      },
+      {
+        "id": "mcp.skill.serve",
+        "name": "Give agents the working method of Product Creator"
+      },
+      {
+        "id": "project.component.edit",
+        "name": "Edit projects, services and libraries"
+      },
+      {
+        "id": "spec.bundle.generate",
+        "name": "Generate the agent spec bundle"
+      },
+      {
+        "id": "spec.change.render",
+        "name": "Changes in the spec"
+      },
+      {
+        "id": "spec.scope.select",
+        "name": "Select the scope of a spec"
+      },
+      {
+        "id": "spec.size.check",
+        "name": "Check sizes and decide go or no-go"
+      },
+      {
+        "id": "spec.work_package.build",
+        "name": "Build the work package of a change or a feature"
+      },
+      {
+        "id": "validation.plan.check",
+        "name": "Check a plan before writing"
+      }
+    ],
+    "code": [
+      {
+        "component": "core",
+        "file": "tracker/check.ts",
+        "path": "packages/core/src/tracker/check.ts",
+        "role": "source_file"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/components/TrackerSettings.tsx",
+        "path": "apps/desktop/src/renderer/src/components/TrackerSettings.tsx",
+        "role": "source_file"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/pages/problems.tsx",
+        "path": "apps/desktop/src/renderer/src/pages/problems.tsx",
+        "role": "source_file"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/pages/features-id.tsx",
+        "path": "apps/desktop/src/renderer/src/pages/features-id.tsx",
+        "role": "approval gaps of the feature"
+      },
+      {
+        "component": "desktop",
+        "file": "main/cli.ts",
+        "path": "apps/desktop/src/main/cli.ts",
+        "role": "source_file"
+      },
+      {
+        "component": "mcp",
+        "file": "server.ts",
+        "path": "packages/mcp/src/server.ts",
+        "role": "source_file"
+      },
+      {
+        "component": "core",
+        "file": "tracker/youtrack.ts",
+        "path": "packages/core/src/tracker/youtrack.ts",
+        "role": "source_file"
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "entry": "tracker.ticket.check",
+      "id": "A1",
+      "text": "With a fake provider: existing, missing and resolved keys give no issue, unknown_ticket and ticket_resolved; with a batch size of 50, 120 keys take three calls; an unknown kind and a tracker setting with a token value are refused",
+      "verify": "pnpm --filter @pc/core test tracker"
+    },
+    {
+      "entry": "tracker.ticket.check",
+      "id": "A2",
+      "text": "With a fake Vault server, a token file and an environment variable: the first available source is used in the order Vault, file, environment; the token is in no cache file, log line, issue or answer",
+      "verify": "pnpm --filter @pc/core test tracker"
+    },
+    {
+      "entry": "tracker.ticket.check",
+      "id": "A3",
+      "text": "A second check within an hour asks the tracker nothing; with the server down, without a token and with a refused token the check gives only tracker_unavailable with the reason",
+      "verify": "pnpm --filter @pc/core test tracker"
+    },
+    {
+      "entry": "tracker.connection.edit",
+      "id": "A1",
+      "text": "On a copy of this repository with a local fake YouTrack server: the section saves the settings to product-creator.yml, a typed token goes only to the token file (not to the repository), the source is named, and Check connection shows success and, with the server down, the reason",
+      "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs tracker"
+    },
+    {
+      "entry": "catalog.problems.show",
+      "id": "A4",
+      "text": "On the same copy, Check tickets on the Problems page shows unknown_ticket for a key the fake tracker does not have",
+      "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs tracker"
+    },
+    {
+      "entry": "validation.catalog.lint",
+      "id": "A3",
+      "text": "lint without --tracker makes no network request; with --tracker and a fake tracker it reports unknown_ticket and with the tracker down only tracker_unavailable",
+      "verify": "pnpm --filter desktop test cli"
+    },
+    {
+      "entry": "mcp.server.serve",
+      "id": "A3",
+      "text": "check_tickets returns the issues of POST /api/tracker/check with the read scope",
+      "verify": "pnpm --filter @pc/mcp test server"
+    },
+    {
+      "entry": "tracker.youtrack.query",
+      "id": "A1",
+      "text": "With a local fake YouTrack server: the request carries the keys, the fields and the Bearer token; existing, missing and resolved keys are told apart; 60 keys take two requests; 401, 403, a closed port, a slow answer and a 500 give their reasons without the token",
+      "verify": "pnpm --filter @pc/core test youtrack"
+    }
+  ],
+  "stale": [],
+  "issues": []
+}

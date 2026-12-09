@@ -13,6 +13,7 @@ description: 'Design-level checks: architecture (calls vs dependsOn, cycles), ev
 source_file: validation/design.ts
 calls:
   - validation.model.validate
+  - validation.spec_refs.check
 actors:
   - ai_agent
   - ci
@@ -87,10 +88,11 @@ tickets:
   - PRODUCTCREATOR-34
   - PRODUCTCREATOR-52
   - PRODUCTCREATOR-53
+  - PRODUCTCREATOR-41
 goals:
   - G1
 created: '2026-11-30T06:03:04Z'
-updated: '2026-12-09T10:53:15Z'
+updated: '2026-12-09T14:12:29Z'
 i18n:
   ru:
     requirements:

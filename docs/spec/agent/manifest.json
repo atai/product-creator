@@ -208,13 +208,15 @@
         "catalog.entry_date.show",
         "catalog.entry.stamp",
         "catalog.feature.edit",
+        "catalog.spec_refs.show",
         "interfaces.openapi.generate",
         "interfaces.operation.list",
         "mcp.links.review",
         "sync.code.link",
         "sync.schema.import",
         "validation.change.impact",
-        "validation.code_links.compare"
+        "validation.code_links.compare",
+        "validation.spec_refs.check"
       ],
       "streams": []
     },
@@ -316,11 +318,11 @@
     "errors": 0,
     "warnings": 0,
     "infos": 3,
-    "features": 74,
+    "features": 76,
     "objects": 45,
     "workflows": 3,
     "streams": 2,
-    "changes": 0
+    "changes": 1
   },
   "limits": {
     "chunk": {
@@ -536,6 +538,16 @@
       "component": "desktop",
       "file": "features/catalog.problems.show.json",
       "bytes": 2821,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "catalog.spec_refs.show",
+      "name": "References to spec items on the feature page",
+      "lifecycle": "implemented",
+      "component": "desktop",
+      "file": "features/catalog.spec_refs.show.json",
+      "bytes": 1586,
       "issues": 0
     },
     {
@@ -795,7 +807,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.bundle.generate.json",
-      "bytes": 9895,
+      "bytes": 9915,
       "issues": 0
     },
     {
@@ -805,7 +817,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.change.render.json",
-      "bytes": 7384,
+      "bytes": 7413,
       "issues": 0
     },
     {
@@ -845,7 +857,7 @@
       "lifecycle": "approved",
       "component": "core",
       "file": "features/spec.document.compose.json",
-      "bytes": 14228,
+      "bytes": 14248,
       "issues": 0
     },
     {
@@ -905,7 +917,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.output.check.json",
-      "bytes": 10034,
+      "bytes": 10063,
       "issues": 0
     },
     {
@@ -915,7 +927,7 @@
       "lifecycle": "approved",
       "component": "core",
       "file": "features/spec.profile.resolve.json",
-      "bytes": 8946,
+      "bytes": 8975,
       "issues": 0
     },
     {
@@ -995,7 +1007,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.change.impact.json",
-      "bytes": 3866,
+      "bytes": 3925,
       "issues": 0
     },
     {
@@ -1025,7 +1037,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.design.check.json",
-      "bytes": 4105,
+      "bytes": 4154,
       "issues": 0
     },
     {
@@ -1055,7 +1067,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.model.validate.json",
-      "bytes": 5794,
+      "bytes": 5843,
       "issues": 0
     },
     {
@@ -1065,7 +1077,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.plan.check.json",
-      "bytes": 2205,
+      "bytes": 2234,
       "issues": 0
     },
     {
@@ -1076,6 +1088,16 @@
       "component": "core",
       "file": "features/validation.save.guard.json",
       "bytes": 1160,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "validation.spec_refs.check",
+      "name": "References to spec items of other features",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "features/validation.spec_refs.check.json",
+      "bytes": 3936,
       "issues": 0
     },
     {
@@ -1576,6 +1598,16 @@
       "component": "core",
       "file": "streams/catalog.change_lifecycle.json",
       "bytes": 3403,
+      "issues": 0
+    },
+    {
+      "kind": "change",
+      "id": "PRODUCTCREATOR-40",
+      "name": "Ticket keys are checked in the issue tracker",
+      "lifecycle": "approved",
+      "component": "core",
+      "file": "changes/PRODUCTCREATOR-40.json",
+      "bytes": 17174,
       "issues": 0
     },
     {

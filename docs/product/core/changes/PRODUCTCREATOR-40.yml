@@ -1,0 +1,559 @@
+change: PRODUCTCREATOR-40
+name: Ticket keys are checked in the issue tracker
+lifecycle: approved
+entries:
+  - kind: feature
+    id: tracker.ticket.check
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    data:
+      bounded_context: tracker
+      entity: ticket
+      action: check
+      owner: atai
+      lifecycle: draft
+      objects: []
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      links_check: agent
+      code_refs: []
+      id: tracker.ticket.check
+      name: Check ticket keys in the issue tracker
+      description: 'The ticket keys of features, workflows, business objects and changes are checked against the issue tracker of the project on demand: a key the tracker does not have is reported. The check is the same for every tracker; a tracker is reached through the provider of its kind (tracker.youtrack.query first). Its token is never stored in the repository.'
+      source_file: tracker/check.ts
+      calls:
+        - tracker.youtrack.query
+      actors:
+        - developer
+        - ai_agent
+        - ci
+      goals:
+        - G1
+        - G3
+      i18n:
+        ru:
+          name: Проверка ключей тикетов в трекере
+          description: 'Ключи тикетов у фич, workflow, бизнес-объектов и change по запросу проверяются в трекере задач проекта: ключ, которого в трекере нет, попадает в проблемы. Проверка одинакова для всех трекеров; трекер вызывается через провайдер своего вида (сначала tracker.youtrack.query). Его токен никогда не хранится в репозитории.'
+          requirements:
+            R1:
+              text: 'Трекер проекта задаётся в product-creator.yml в tracker: kind (youtrack), url сервера, issueUrl с {id}, необязательный ключ проекта и откуда брать токен: vault (адрес, путь и поле секрета) и token_env (имя переменной окружения). Токена там нет никогда; неизвестный kind — ошибка, называющая поддерживаемые виды'
+            R2:
+              text: 'Проверка обращается к трекеру через провайдер его вида: провайдер для списка ключей отвечает, существует ли каждый ключ и решён ли он, и называет размер пачки; проверка делит ключи на пачки и больше ничего о трекере не знает. Вид без провайдера — ошибка, называющая поддерживаемые виды'
+            R3:
+              text: 'Токен ищется по порядку: HashiCorp Vault (адрес и путь из настроек, токен Vault из VAULT_TOKEN), файл токена проекта в папке данных приложения, переменная окружения token_env. Он никогда не пишется в репозиторий, кэш, журналы, проблемы и ответы'
+            R4:
+              text: Ключ записи или change, которого нет в трекере, — предупреждение unknown_ticket; согласованная или черновая запись, у которой все ключи решены, — info ticket_resolved
+            R5:
+              text: Проверка идёт только по запросу (POST /api/tracker/check, lint --tracker, страница «Проблемы», MCP-инструмент check_tickets) и хранит ответы трекера час в папке данных приложения; если трекер недоступен, токена нет или он отклонён, проверка даёт одно info tracker_unavailable с причиной и никаких проблем по тикетам
+          acceptance:
+            A1:
+              text: 'С поддельным провайдером: существующий, отсутствующий и решённый ключи дают отсутствие проблемы, unknown_ticket и ticket_resolved; при пачке 50 120 ключей — три вызова; неизвестный kind и настройка трекера со значением токена отклоняются'
+            A2:
+              text: 'С поддельным сервером Vault, файлом токена и переменной окружения: используется первый доступный источник в порядке Vault, файл, окружение; токена нет ни в файле кэша, ни в строке журнала, ни в проблеме, ни в ответе'
+            A3:
+              text: Повторная проверка в течение часа ничего не спрашивает у трекера; при выключенном сервере, без токена и с отклонённым токеном проверка даёт только tracker_unavailable с причиной
+          _source:
+            name: 2f38c114
+            description: f7d2dc01
+            requirements:
+              R1:
+                text: b9dce724
+              R2:
+                text: 361353a4
+              R3:
+                text: fc302710
+              R4:
+                text: bd29a961
+              R5:
+                text: 4127a272
+            acceptance:
+              A1:
+                text: bfd91cc6
+              A2:
+                text: 995a7d4d
+              A3:
+                text: 8dcdacb6
+      requirements:
+        - id: R1
+          priority: must
+          text: 'The tracker of a project is set in product-creator.yml under tracker: kind (youtrack), url of the server, issueUrl with {id}, an optional project key, and where the token comes from: vault (address, path and field of the secret) and token_env (the name of an environment variable). It never holds a token; an unknown kind is an error that names the supported kinds'
+        - id: R2
+          priority: must
+          text: 'The check reaches the tracker through the provider of its kind: a provider answers, for a list of keys, whether each key exists and whether it is resolved, and names its batch size; the check splits the keys into batches and knows nothing else of the tracker. A kind without a provider is an error that names the supported kinds'
+        - id: R3
+          priority: must
+          text: 'The token is looked up in order: HashiCorp Vault (address and path from the settings, the Vault token from VAULT_TOKEN), the token file of the project in the app data folder, the environment variable token_env. It is never written to the repository, the cache, logs, issues or answers'
+        - id: R4
+          priority: must
+          text: A key of an entry or a change that the tracker does not have is the warning unknown_ticket; an agreed or draft entry whose keys are all resolved is the info ticket_resolved
+        - id: R5
+          priority: must
+          text: The check runs only on demand (POST /api/tracker/check, lint --tracker, the Problems page, the MCP tool check_tickets) and keeps the answers of the tracker for an hour in the app data folder; when the tracker cannot be reached, has no token or refuses it, the check gives one info tracker_unavailable with the reason and no ticket issues
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+            - R4
+          text: 'With a fake provider: existing, missing and resolved keys give no issue, unknown_ticket and ticket_resolved; with a batch size of 50, 120 keys take three calls; an unknown kind and a tracker setting with a token value are refused'
+          verify: pnpm --filter @pc/core test tracker
+        - id: A2
+          covers:
+            - R3
+          text: 'With a fake Vault server, a token file and an environment variable: the first available source is used in the order Vault, file, environment; the token is in no cache file, log line, issue or answer'
+          verify: pnpm --filter @pc/core test tracker
+        - id: A3
+          covers:
+            - R5
+          text: A second check within an hour asks the tracker nothing; with the server down, without a token and with a refused token the check gives only tracker_unavailable with the reason
+          verify: pnpm --filter @pc/core test tracker
+      tickets:
+        - PRODUCTCREATOR-40
+  - kind: feature
+    id: tracker.connection.edit
+    op: upsert
+    component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+    data:
+      bounded_context: tracker
+      entity: connection
+      action: edit
+      owner: atai
+      lifecycle: draft
+      objects: []
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      links_check: agent
+      code_refs: []
+      id: tracker.connection.edit
+      name: Tracker connection in the settings
+      description: The Settings page edits the tracker of the open project (kind, server, issue link, project, Vault, environment variable), saves a token into the token file of the project in the app data folder, and checks the connection.
+      source_file: renderer/src/components/TrackerSettings.tsx
+      calls:
+        - tracker.ticket.check
+      actors:
+        - developer
+      goals:
+        - G5
+      i18n:
+        ru:
+          name: Подключение трекера в настройках
+          description: Страница настроек редактирует трекер открытого проекта (вид, сервер, ссылка на задачу, проект, Vault, переменная окружения), сохраняет токен в файл токена проекта в папке данных приложения и проверяет подключение.
+          requirements:
+            R1:
+              text: 'На странице настроек есть раздел «Трекер» для открытого проекта: вид, сервер, issueUrl, проект, адрес, путь и поле Vault и переменная окружения; он сохраняет их в tracker файла product-creator.yml'
+            R2:
+              text: Введённый в разделе токен сохраняется только в файл токена проекта в папке данных приложения (режим 0600) и больше не показывается; раздел говорит, из какого источника сейчас берётся токен, а «Проверить подключение» показывает ответ трекера или причину неудачи
+          acceptance:
+            A1:
+              text: 'На копии этого репозитория с локальным поддельным сервером YouTrack: раздел сохраняет настройки в product-creator.yml, введённый токен попадает только в файл токена (не в репозиторий), источник назван, «Проверить подключение» показывает успех, а при выключенном сервере — причину'
+          _source:
+            name: 3705cd70
+            description: 16cb42d8
+            requirements:
+              R1:
+                text: 937b6a8a
+              R2:
+                text: 110fbe76
+            acceptance:
+              A1:
+                text: 44c8812d
+      requirements:
+        - id: R1
+          priority: must
+          text: 'The Settings page has a Tracker section for the open project: kind, server, issueUrl, project, Vault address, path and field, and the environment variable; it saves them to the tracker of product-creator.yml'
+        - id: R2
+          priority: must
+          text: A token typed in the section is saved only to the token file of the project in the app data folder (mode 0600) and is never shown again; the section says which source gives the token now, and Check connection shows the answer of the tracker or the reason it failed
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: 'On a copy of this repository with a local fake YouTrack server: the section saves the settings to product-creator.yml, a typed token goes only to the token file (not to the repository), the source is named, and Check connection shows success and, with the server down, the reason'
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs tracker
+      tickets:
+        - PRODUCTCREATOR-40
+  - kind: feature
+    id: catalog.problems.show
+    op: upsert
+    component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+    base: 37f8ee9b3a4b
+    data:
+      id: catalog.problems.show
+      name: Show the problems of the catalog
+      bounded_context: catalog
+      entity: problems
+      action: show
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: The Problems page lists validation errors and warnings with links to the entries.
+      source_file: renderer/src/pages/problems.tsx
+      calls:
+        - validation.code_links.compare
+        - validation.model.validate
+        - tracker.ticket.check
+      objects:
+        - id: validation_issue
+          access: read
+      actors:
+        - product_owner
+      requirements:
+        - id: R1
+          text: Every issue shows its level, the entry (link) and the field; a design check shows its level in strict mode
+        - id: R2
+          text: Issues can be filtered by level (errors, warnings, info) and to design checks only
+        - id: R3
+          priority: must
+          text: The Problems page marks the approval gaps and can show only them; the page of a draft feature lists its approval gaps with links to the fields
+        - id: R4
+          priority: must
+          text: 'The Problems page has a Check tickets button: it runs the tracker check and shows its issues with the others until the next check'
+      tickets:
+        - PRODUCTCREATOR-29
+        - PRODUCTCREATOR-34
+        - PRODUCTCREATOR-66
+        - PRODUCTCREATOR-53
+        - PRODUCTCREATOR-40
+      screens:
+        - id: S1
+          title: Problems of the catalog
+          path: /problems
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: /api/validation returns each issue with entry, field, level, check and intended level, and the counts
+          verify: pnpm --filter @pc/core test features
+        - id: A2
+          covers:
+            - R2
+          text: The Problems page has a level filter and a design-checks-only switch (screenshot catalog.problems.show S1)
+          verify: pnpm catalog:spec
+        - id: A3
+          covers:
+            - R3
+          text: 'On a copy of this repository with a draft feature that has an uncovered requirement and an open question: the Problems page marks both as approval gaps and its filter shows only them; the feature page lists both, and a link opens the field'
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs approval-gaps
+        - id: A4
+          covers:
+            - R4
+          text: On the same copy, Check tickets on the Problems page shows unknown_ticket for a key the fake tracker does not have
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs tracker
+      goals:
+        - G1
+      links_check: auto
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/features-id.tsx
+          role: approval gaps of the feature
+      i18n:
+        ru:
+          name: Проблемы каталога
+          description: Страница «Проблемы» показывает ошибки и предупреждения проверки со ссылками на записи.
+          requirements:
+            R1:
+              text: У каждой проблемы видны уровень, запись (ссылка) и поле; у проверки проектирования — её уровень в strict-режиме
+            R2:
+              text: Проблемы фильтруются по уровню (ошибки, предупреждения, подсказки) и отдельно по проверкам проектирования
+            R3:
+              text: Страница «Проблемы» отмечает пробелы согласования и может показывать только их; страница черновика фичи перечисляет его пробелы согласования со ссылками на поля
+            R4:
+              text: 'На странице «Проблемы» есть кнопка «Проверить тикеты»: она запускает проверку в трекере и показывает её проблемы вместе с остальными до следующей проверки'
+          acceptance:
+            A1:
+              text: /api/validation возвращает каждую проблему с записью, полем, уровнем, проверкой и уровнем в strict, а также счётчики
+            A2:
+              text: На странице «Проблемы» есть фильтр уровня и переключатель «только проверки проектирования» (скриншот catalog.problems.show S1)
+            A3:
+              text: 'На копии этого репозитория с черновиком фичи, у которого непокрытое требование и открытый вопрос: страница «Проблемы» отмечает оба как пробелы согласования, и её фильтр показывает только их; страница фичи перечисляет оба, а ссылка открывает поле'
+            A4:
+              text: На той же копии «Проверить тикеты» на странице «Проблемы» показывает unknown_ticket для ключа, которого нет в поддельном трекере
+          screens:
+            S1:
+              title: Проблемы каталога
+          _source:
+            name: 58670c57
+            description: 43658d59
+            requirements:
+              R1:
+                text: fa3e39f9
+              R2:
+                text: 91c0c9ba
+              R3:
+                text: 4ef77bbd
+              R4:
+                text: 72d98c84
+            acceptance:
+              A1:
+                text: 9a256c63
+              A2:
+                text: c7b7b225
+              A3:
+                text: 1009d147
+              A4:
+                text: 4f8c7824
+            screens:
+              S1:
+                title: 9d1d5618
+  - kind: feature
+    id: validation.catalog.lint
+    op: upsert
+    component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+    base: 5c385560e5c7
+    data:
+      id: validation.catalog.lint
+      name: Lint the catalog from a terminal and CI
+      bounded_context: validation
+      entity: catalog
+      action: lint
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: '`product-creator lint` validates the catalogs of a project; exit code 1 on errors. CI runs it on this repo.'
+      source_file: main/cli.ts
+      calls:
+        - validation.code_links.compare
+        - validation.model.validate
+        - tracker.ticket.check
+      actors:
+        - ci
+        - developer
+      requirements:
+        - id: R1
+          text: Exit code is 1 when there are errors
+        - id: R2
+          text: '--json prints the issues for tools'
+        - id: R3
+          text: CI fails when this repo's catalog has errors
+        - id: R4
+          priority: must
+          text: lint --tracker adds the tracker check; without it lint never reaches the network
+      acceptance:
+        - id: A1
+          covers:
+            - R3
+          text: pnpm catalog:lint is a CI step
+          verify: pnpm catalog:lint
+        - id: A2
+          covers:
+            - R1
+            - R2
+          text: lint exits with 1 on errors and --json prints the counts and issues
+          verify: pnpm --filter desktop test cli
+        - id: A3
+          covers:
+            - R4
+          text: lint without --tracker makes no network request; with --tracker and a fake tracker it reports unknown_ticket and with the tracker down only tracker_unavailable
+          verify: pnpm --filter desktop test cli
+      tickets:
+        - PRODUCTCREATOR-29
+        - PRODUCTCREATOR-33
+        - PRODUCTCREATOR-66
+        - PRODUCTCREATOR-40
+      goals:
+        - G1
+      i18n:
+        ru:
+          _source:
+            requirements:
+              R4:
+                text: c40d1730
+            acceptance:
+              A3:
+                text: 2d8df422
+          requirements:
+            R4:
+              text: lint --tracker добавляет проверку в трекере; без него lint никогда не обращается к сети
+          acceptance:
+            A3:
+              text: lint без --tracker не делает сетевых запросов; с --tracker и поддельным трекером он сообщает unknown_ticket, а при недоступном трекере — только tracker_unavailable
+  - kind: feature
+    id: mcp.server.serve
+    op: upsert
+    component: 5b6d1c0e-8d0f-4a52-9e0b-7d3c1b8f2a64
+    base: 6b80177d4620
+    data:
+      id: mcp.server.serve
+      name: Serve MCP to local agents
+      bounded_context: mcp
+      entity: server
+      action: serve
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default.
+      source_file: server.ts
+      calls:
+        - catalog.change.apply
+        - catalog.change.plan
+        - catalog.diagram.build
+        - catalog.matrix.build
+        - catalog.translation.edit
+        - catalog.usage.record
+        - mcp.actions.log
+        - mcp.links.review
+        - mcp.skill.serve
+        - project.component.edit
+        - spec.bundle.generate
+        - spec.change.render
+        - spec.scope.select
+        - spec.size.check
+        - spec.work_package.build
+        - validation.model.validate
+        - validation.plan.check
+        - validation.code_links.compare
+        - tracker.ticket.check
+      objects:
+        - id: mcp_settings
+          access: read
+      actors:
+        - ai_agent
+      requirements:
+        - id: R1
+          text: Only 127.0.0.1 is listened on
+        - id: R2
+          text: Requests without the token are rejected
+        - id: R3
+          text: Read scope cannot call write tools
+        - id: R4
+          priority: must
+          text: The read tool check_tickets runs the tracker check through POST /api/tracker/check
+      acceptance:
+        - id: A1
+          covers:
+            - R2
+            - R3
+          text: Wrong token → 401; write tool with read token → error
+          verify: pnpm --filter @pc/mcp test server
+        - id: A2
+          covers:
+            - R1
+          text: The server is not reachable on other network interfaces
+          verify: pnpm --filter @pc/mcp test server
+        - id: A3
+          covers:
+            - R4
+          text: check_tickets returns the issues of POST /api/tracker/check with the read scope
+          verify: pnpm --filter @pc/mcp test server
+      constraints:
+        - id: C1
+          kind: security
+          text: The token is stored only in the app data folder (mode 0600)
+      tickets:
+        - PRODUCTCREATOR-18
+        - PRODUCTCREATOR-66
+        - PRODUCTCREATOR-64
+        - PRODUCTCREATOR-65
+        - PRODUCTCREATOR-40
+      goals:
+        - G4
+      links_check: auto
+      i18n:
+        ru:
+          _source:
+            requirements:
+              R4:
+                text: a707ef70
+            acceptance:
+              A3:
+                text: '25302e24'
+          requirements:
+            R4:
+              text: Инструмент чтения check_tickets запускает проверку в трекере через POST /api/tracker/check
+          acceptance:
+            A3:
+              text: check_tickets возвращает проблемы POST /api/tracker/check в области чтения
+  - kind: feature
+    id: tracker.youtrack.query
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    data:
+      bounded_context: tracker
+      entity: youtrack
+      action: query
+      owner: atai
+      lifecycle: draft
+      objects: []
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      links_check: agent
+      code_refs: []
+      id: tracker.youtrack.query
+      name: YouTrack provider of the tracker check
+      description: 'The provider of kind youtrack: asks a YouTrack server which issue keys exist and which are resolved.'
+      source_file: tracker/youtrack.ts
+      calls: []
+      actors:
+        - developer
+        - ai_agent
+        - ci
+      goals:
+        - G1
+        - G3
+      i18n:
+        ru:
+          name: Провайдер YouTrack для проверки в трекере
+          description: 'Провайдер вида youtrack: спрашивает у сервера YouTrack, какие ключи задач существуют и какие решены.'
+          requirements:
+            R1:
+              text: Провайдер запрашивает GET <url>/api/issues с запросом по ключам и полями idReadable и resolved, до 50 ключей за запрос, с токеном как Bearer; ключ, которого нет в ответе, не существует, а ключ с заполненным resolved решён
+            R2:
+              text: Ответ 401 или 403 — причина «токен отклонён», сетевая ошибка или тайм-аут (10 с) — причина «трекер недоступен», другой статус — причина с его кодом; токена в причине нет никогда
+          acceptance:
+            A1:
+              text: 'С локальным поддельным сервером YouTrack: запрос несёт ключи, поля и токен Bearer; существующие, отсутствующие и решённые ключи различаются; 60 ключей — два запроса; 401, 403, закрытый порт, медленный ответ и 500 дают свои причины без токена'
+          _source:
+            name: 78dc61df
+            description: ab1f9f26
+            requirements:
+              R1:
+                text: 9ee025f8
+              R2:
+                text: 6728f730
+            acceptance:
+              A1:
+                text: 2ef2c69e
+      requirements:
+        - id: R1
+          priority: must
+          text: The provider asks GET <url>/api/issues with the query of the keys and the fields idReadable and resolved, up to 50 keys in one request, with the token as a Bearer token; a key absent from the answer does not exist, and a key with resolved set is resolved
+        - id: R2
+          priority: must
+          text: An answer 401 or 403 is the reason token refused, a network error or timeout (10 s) is the reason tracker unreachable, another status is the reason with its code; the token is never in a reason
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: 'With a local fake YouTrack server: the request carries the keys, the fields and the Bearer token; existing, missing and resolved keys are told apart; 60 keys take two requests; 401, 403, a closed port, a slow answer and a 500 give their reasons without the token'
+          verify: pnpm --filter @pc/core test youtrack
+      tickets:
+        - PRODUCTCREATOR-40
+description: 'The tracker of a project (a check common to all trackers, YouTrack as the first provider) is set in the settings; its token comes from HashiCorp Vault, the token file in the app data folder or an environment variable, never from the repository. On demand (lint --tracker, Problems page, MCP check_tickets) the ticket keys of the catalog are checked: unknown_ticket, ticket_resolved, tracker_unavailable.'
+tickets:
+  - PRODUCTCREATOR-40
+created: '2026-12-09T14:01:09Z'
+updated: '2026-12-09T14:05:04Z'
+i18n:
+  ru:
+    name: Ключи тикетов проверяются в трекере задач
+    description: 'Трекер проекта (проверка, общая для всех трекеров, YouTrack — первый провайдер) задаётся в настройках; токен берётся из HashiCorp Vault, файла токена в папке данных приложения или переменной окружения, никогда из репозитория. По запросу (lint --tracker, страница «Проблемы», MCP check_tickets) ключи тикетов каталога проверяются: unknown_ticket, ticket_resolved, tracker_unavailable.'
+    _source:
+      name: a01fdead
+      description: 0412f028
