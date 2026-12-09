@@ -96,7 +96,7 @@ describe('a generated change with every property of every kind (A7)', () => {
     expect(long.length).toBeGreaterThan(20);
     for (const s of long) expect(text, s.slice(0, 40)).toContain(JSON.stringify(s).slice(1, -1));
     expect(JSON.stringify(pkg.entries)).not.toContain('…'); // nothing is shortened with an ellipsis
-  });
+  }, 30_000); // slow on the CI runner (PRODUCTCREATOR-72)
 
   it('a damaged package is refused with its field and not returned', () => {
     const damage = (edit: (p: WorkPackage) => void): PackageIncompleteError => {
