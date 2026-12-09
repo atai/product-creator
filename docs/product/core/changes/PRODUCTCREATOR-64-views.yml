@@ -1,0 +1,216 @@
+change: PRODUCTCREATOR-64-views
+name: 'Token spent: share bars, sorting, bubbles; exact tokens of a change with one feature'
+lifecycle: implemented
+entries:
+  - kind: feature
+    id: catalog.usage.record
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: 46ade6f09e0c
+    data:
+      id: catalog.usage.record
+      name: Record and sum token usage
+      bounded_context: catalog
+      entity: usage
+      action: record
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Stores the token usage an agent reports for a run on a change, in the repository next to the change, and sums it by feature, change, ticket, role and model.
+      source_file: usage/store.ts
+      objects:
+        - id: token_usage
+          access: write
+        - id: change
+          access: read
+      calls: []
+      actors:
+        - developer
+      goals:
+        - G6
+      code_refs:
+        - component: core
+          file: http/routes/usage/route.ts
+          role: route
+        - component: mcp
+          file: tools.ts
+          role: MCP
+      requirements:
+        - id: R1
+          priority: must
+          text: A record names an existing change, optionally features that are entries of that change, the role (planner, implementer, reviewer, other), agent, model, run id and the total tokens; input, output, cache_read and cache_write are optional, the source is one of notification, transcript, hook, api, manual. A record with an unknown change, a feature outside the change, a bad run id or a negative or fractional number is refused and names the field
+        - id: R2
+          priority: must
+          text: 'Records are stored in the repository in <catalog root>/<component of the change>/usage/<change id>.yml, ordered by recorded time and run; a record of the same change and run replaces the earlier one. The file is not part of the change: saving a record does not change the lifecycle, approval or staleness of the change, and records are not in the brief, the spec or the agent bundle'
+        - id: R3
+          priority: must
+          text: 'GET /api/usage returns the totals by change, by ticket of the change, by role and by model, and by feature: exact (records naming only this feature, and records naming no feature of a change whose only feature entry is this feature) and shared (the other records of a change with this feature: naming several features, or none in a change with several), each split into total and the reported parts. Changes without records are listed as without data, never as 0'
+        - id: R4
+          priority: must
+          text: An agent records usage with the MCP tool record_usage (write scope) and reads the totals with get_usage; both go through the HTTP API (POST and GET /api/usage)
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: Valid records are saved to the usage file of the change in order, a second record of the same run replaces the first; each kind of bad record is refused with its field; the change file, its lifecycle and staleness, the brief and the spec stay byte-identical
+          verify: pnpm --filter @pc/core test usage
+        - id: A2
+          covers:
+            - R3
+          text: For records of two changes (one naming a single feature, one naming two, one naming none) and a record naming none of a change with one feature entry the totals by change, ticket, role, model and the exact and shared totals by feature are the expected ones; a change without records is listed as without data; the record naming none of the change with one feature entry is in the exact total of that feature
+          verify: pnpm --filter @pc/core test usage
+        - id: A3
+          covers:
+            - R4
+          text: record_usage saves through POST /api/usage and get_usage returns its totals; with the read scope record_usage is refused; packages/mcp imports no core storage (lint rule)
+          verify: pnpm --filter @pc/mcp test server
+      tickets:
+        - PRODUCTCREATOR-64
+      i18n:
+        ru:
+          name: Запись и суммы расхода токенов
+          description: Хранит расход токенов, который агент сообщил за прогон по change, в репозитории рядом с change, и суммирует его по фиче, change, тикету, роли и модели.
+          requirements:
+            R1:
+              text: Запись называет существующий change, при необходимости фичи — записи этого change, роль (planner, implementer, reviewer, other), агента, модель, id прогона и всего токенов; input, output, cache_read и cache_write необязательны, source — одно из notification, transcript, hook, api, manual. Запись с неизвестным change, фичей вне change, плохим id прогона или отрицательным либо дробным числом отклоняется с указанием поля
+            R2:
+              text: 'Записи хранятся в репозитории в <корень каталога>/<компонент change>/usage/<id change>.yml по времени записи и прогону; запись того же change и прогона заменяет прежнюю. Файл не входит в change: сохранение записи не меняет жизненный цикл, утверждение и устаревание change, а записей нет в брифе, спеке и пакете для агентов'
+            R3:
+              text: 'GET /api/usage возвращает суммы по change, по тикету change, по роли и по модели, и по фиче: точные (записи, называющие только эту фичу, и записи без фич у change, где эта фича — единственная запись-фича) и общие (остальные записи change с этой фичей: с несколькими фичами или без фич у change с несколькими), каждая — всего и сообщённые части. Change без записей перечислены как без данных, никогда как 0'
+            R4:
+              text: Агент записывает расход инструментом MCP record_usage (право записи) и читает суммы через get_usage; оба идут через HTTP API (POST и GET /api/usage)
+          acceptance:
+            A1:
+              text: Правильные записи сохраняются в файл расхода change по порядку, вторая запись того же прогона заменяет первую; каждый вид плохой записи отклоняется с указанием поля; файл change, его жизненный цикл и устаревание, бриф и спека остаются байт в байт
+            A2:
+              text: Для записей двух change (одна называет одну фичу, другая две, третья ни одной) суммы по change, тикету, роли, модели и точные и общие суммы по фиче — ожидаемые; change без записей перечислен как без данных; запись без фич у change с одной фичей входит в точные суммы этой фичи
+            A3:
+              text: record_usage сохраняет через POST /api/usage, а get_usage возвращает его суммы; с правом чтения record_usage отклоняется; packages/mcp не импортирует хранилище core (правило lint)
+          _source:
+            name: 662254f7
+            description: e42d6c22
+            requirements:
+              R1:
+                text: d8c20777
+              R2:
+                text: c77fcce6
+              R3:
+                text: 1f2cc6cc
+              R4:
+                text: 54ece44e
+            acceptance:
+              A1:
+                text: 18cfca38
+              A2:
+                text: b1241c21
+              A3:
+                text: d251a635
+  - kind: feature
+    id: catalog.usage.show
+    op: upsert
+    component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+    base: ab5ef056863d
+    data:
+      id: catalog.usage.show
+      name: Token spent report
+      bounded_context: catalog
+      entity: usage
+      action: show
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'The Token spent mode of the Graph page (Presentation): the tokens agents reported, by feature, change, ticket, role or model.'
+      source_file: renderer/src/pages/graph.tsx
+      calls:
+        - catalog.usage.record
+      objects:
+        - id: token_usage
+          access: read
+      actors:
+        - product_owner
+        - developer
+      goals:
+        - G6
+      code_refs: []
+      requirements:
+        - id: R1
+          priority: must
+          text: 'The Graph page has the mode Token spent: the reported tokens grouped by feature, change, ticket, role or model (the grouping is chosen on the page and kept in the saved view), largest first, with the total and the reported parts; a feature shows its exact and shared tokens apart; changes without data are listed as such'
+        - id: R2
+          priority: must
+          text: A feature, change or ticket of the report links to its page
+        - id: R3
+          priority: must
+          text: The table of Token spent has a column with a bar and its percent of the largest total of the grouping (the largest row is 100%); every column sorts on a click, again in the other direction; the default is the largest first, and the sort is kept in the saved view
+        - id: R4
+          priority: must
+          text: 'A switch shows Token spent as the table or as bubbles: one bubble per row with data, its area in proportion to the total tokens of the row (a feature: exact and shared together), with the name and the total; the grouping applies to both; a bubble opens the page of its entry as the row does; the chosen view is kept in the saved view'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: 'On a copy of this repository with usage records of two changes: the mode shows the totals of each grouping, exact and shared tokens of a feature, a change without data; the grouping survives a reload; an entry opens its page'
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs usage
+        - id: A2
+          covers:
+            - R3
+            - R4
+          text: 'On a copy of this repository with usage records of three changes: the largest row has a 100% bar and another row its share; a click on a column header sorts by it, a second click reverses; the bubbles show one bubble per row with data with areas in the ratio of the totals, follow the grouping switch, and a bubble opens its page; view, grouping and sort survive a reload'
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs usage-views
+      tickets:
+        - PRODUCTCREATOR-64
+      i18n:
+        ru:
+          name: Отчёт о расходе токенов
+          description: 'Режим «Расход токенов» страницы «Граф» (Презентация): токены, которые сообщили агенты, по фиче, change, тикету, роли или модели.'
+          requirements:
+            R1:
+              text: 'На странице «Граф» есть режим «Расход токенов»: сообщённые токены по фиче, change, тикету, роли или модели (группировка выбирается на странице и хранится в сохранённом виде экрана), по убыванию, со всего и сообщёнными частями; у фичи точные и общие токены показаны отдельно; change без данных перечислены как таковые'
+            R2:
+              text: Фича, change или тикет отчёта ссылаются на свою страницу
+            R3:
+              text: В таблице Token spent есть колонка с полосой и процентом от наибольшего итога группировки (наибольшая строка — 100%); каждая колонка сортируется по щелчку, повторный щелчок — в обратном порядке; по умолчанию — наибольшие сверху, сортировка сохраняется в виде
+            R4:
+              text: 'Переключатель показывает Token spent таблицей или пузырями: по пузырю на строку с данными, площадь пропорциональна итогу токенов строки (у фичи — exact и shared вместе), с именем и итогом; группировка действует на оба вида; пузырь открывает страницу своей записи, как строка; выбранный вид сохраняется в виде'
+          acceptance:
+            A1:
+              text: 'На копии этого репозитория с записями расхода двух change: режим показывает суммы каждой группировки, точные и общие токены фичи, change без данных; группировка переживает перезагрузку; запись открывает свою страницу'
+            A2:
+              text: 'На копии этого репозитория с записями расхода трёх change: у наибольшей строки полоса 100%, у другой — её доля; щелчок по заголовку колонки сортирует по ней, второй — в обратном порядке; пузыри — по одному на строку с данными, площади в отношении итогов, следуют переключателю группировки, пузырь открывает свою страницу; вид, группировка и сортировка переживают перезагрузку'
+          _source:
+            name: ee3723e9
+            description: ad2ff687
+            requirements:
+              R1:
+                text: 122275aa
+              R2:
+                text: 3bc5de07
+              R3:
+                text: 67062d52
+              R4:
+                text: ba859dbe
+            acceptance:
+              A1:
+                text: c5458332
+              A2:
+                text: c5e47c7b
+description: The Token spent table gets a column with a bar in percent of the largest total and sorting on every column; a switch shows the same grouping as bubbles sized by tokens. A record that names no feature counts as exact when the change has one feature entry.
+tickets:
+  - PRODUCTCREATOR-64
+created: '2026-12-09T11:12:19Z'
+updated: '2026-12-09T11:20:35Z'
+i18n:
+  ru:
+    name: 'Token spent: полосы доли, сортировка, пузыри; exact у change с одной фичей'
+    description: В таблице Token spent появляется колонка с полосой в процентах от наибольшего итога и сортировка по каждой колонке; переключатель показывает ту же группировку пузырями по объёму токенов. Запись без фич считается exact, если в change одна запись-фича.
+    _source:
+      name: bdc56826
+      description: 25a8250d

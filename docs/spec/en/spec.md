@@ -835,7 +835,7 @@ Mode Unlinked: features that nothing links to the rest of the product and entiti
 
 #### Record and sum token usage (`catalog.usage.record`)
 
-*implemented* · Component: Core package · added 2026-12-09 10:26 UTC · Tickets: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
+*implemented* · Component: Core package · added 2026-12-09 10:26 UTC · changed 2026-12-09 11:20 UTC · Tickets: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
 
 Stores the token usage an agent reports for a run on a change, in the repository next to the change, and sums it by feature, change, ticket, role and model.
 
@@ -847,20 +847,20 @@ Stores the token usage an agent reports for a run on a change, in the repository
 
 - **R1** A record names an existing change, optionally features that are entries of that change, the role (planner, implementer, reviewer, other), agent, model, run id and the total tokens; input, output, cache_read and cache_write are optional, the source is one of notification, transcript, hook, api, manual. A record with an unknown change, a feature outside the change, a bad run id or a negative or fractional number is refused and names the field
 - **R2** Records are stored in the repository in <catalog root>/<component of the change>/usage/<change id>.yml, ordered by recorded time and run; a record of the same change and run replaces the earlier one. The file is not part of the change: saving a record does not change the lifecycle, approval or staleness of the change, and records are not in the brief, the spec or the agent bundle
-- **R3** GET /api/usage returns the totals by change, by ticket of the change, by role and by model, and by feature: exact (records naming only this feature) and shared (records of a change with this feature that name several features or none), each split into total and the reported parts. Changes without records are listed as without data, never as 0
+- **R3** GET /api/usage returns the totals by change, by ticket of the change, by role and by model, and by feature: exact (records naming only this feature, and records naming no feature of a change whose only feature entry is this feature) and shared (the other records of a change with this feature: naming several features, or none in a change with several), each split into total and the reported parts. Changes without records are listed as without data, never as 0
 - **R4** An agent records usage with the MCP tool record_usage (write scope) and reads the totals with get_usage; both go through the HTTP API (POST and GET /api/usage)
 
 **Acceptance criteria**
 
 - **A1** (covers R1, R2): Valid records are saved to the usage file of the change in order, a second record of the same run replaces the first; each kind of bad record is refused with its field; the change file, its lifecycle and staleness, the brief and the spec stay byte-identical
-- **A2** (covers R3): For records of two changes (one naming a single feature, one naming two, one naming none) the totals by change, ticket, role, model and the exact and shared totals by feature are the expected ones; a change without records is listed as without data
+- **A2** (covers R3): For records of two changes (one naming a single feature, one naming two, one naming none) and a record naming none of a change with one feature entry the totals by change, ticket, role, model and the exact and shared totals by feature are the expected ones; a change without records is listed as without data; the record naming none of the change with one feature entry is in the exact total of that feature
 - **A3** (covers R4): record_usage saves through POST /api/usage and get_usage returns its totals; with the read scope record_usage is refused; packages/mcp imports no core storage (lint rule)
 
 **Business objects:** `token_usage` (write), `change` (read)
 
 #### Token spent report (`catalog.usage.show`)
 
-*implemented* · Component: Desktop app (Electron) · added 2026-12-09 10:26 UTC · changed 2026-12-09 10:26 UTC · Tickets: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
+*implemented* · Component: Desktop app (Electron) · added 2026-12-09 10:26 UTC · changed 2026-12-09 11:20 UTC · Tickets: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
 
 The Token spent mode of the Graph page (Presentation): the tokens agents reported, by feature, change, ticket, role or model.
 
@@ -872,10 +872,13 @@ The Token spent mode of the Graph page (Presentation): the tokens agents reporte
 
 - **R1** The Graph page has the mode Token spent: the reported tokens grouped by feature, change, ticket, role or model (the grouping is chosen on the page and kept in the saved view), largest first, with the total and the reported parts; a feature shows its exact and shared tokens apart; changes without data are listed as such
 - **R2** A feature, change or ticket of the report links to its page
+- **R3** The table of Token spent has a column with a bar and its percent of the largest total of the grouping (the largest row is 100%); every column sorts on a click, again in the other direction; the default is the largest first, and the sort is kept in the saved view
+- **R4** A switch shows Token spent as the table or as bubbles: one bubble per row with data, its area in proportion to the total tokens of the row (a feature: exact and shared together), with the name and the total; the grouping applies to both; a bubble opens the page of its entry as the row does; the chosen view is kept in the saved view
 
 **Acceptance criteria**
 
 - **A1** (covers R1, R2): On a copy of this repository with usage records of two changes: the mode shows the totals of each grouping, exact and shared tokens of a feature, a change without data; the grouping survives a reload; an entry opens its page
+- **A2** (covers R3, R4): On a copy of this repository with usage records of three changes: the largest row has a 100% bar and another row its share; a click on a column header sorts by it, a second click reverses; the bubbles show one bubble per row with data with areas in the ratio of the totals, follow the grouping switch, and a bubble opens its page; view, grouping and sort survive a reload
 
 **Business objects:** `token_usage` (read)
 

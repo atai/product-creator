@@ -37,7 +37,7 @@ requirements:
     text: 'Records are stored in the repository in <catalog root>/<component of the change>/usage/<change id>.yml, ordered by recorded time and run; a record of the same change and run replaces the earlier one. The file is not part of the change: saving a record does not change the lifecycle, approval or staleness of the change, and records are not in the brief, the spec or the agent bundle'
   - id: R3
     priority: must
-    text: 'GET /api/usage returns the totals by change, by ticket of the change, by role and by model, and by feature: exact (records naming only this feature) and shared (records of a change with this feature that name several features or none), each split into total and the reported parts. Changes without records are listed as without data, never as 0'
+    text: 'GET /api/usage returns the totals by change, by ticket of the change, by role and by model, and by feature: exact (records naming only this feature, and records naming no feature of a change whose only feature entry is this feature) and shared (the other records of a change with this feature: naming several features, or none in a change with several), each split into total and the reported parts. Changes without records are listed as without data, never as 0'
   - id: R4
     priority: must
     text: An agent records usage with the MCP tool record_usage (write scope) and reads the totals with get_usage; both go through the HTTP API (POST and GET /api/usage)
@@ -51,7 +51,7 @@ acceptance:
   - id: A2
     covers:
       - R3
-    text: For records of two changes (one naming a single feature, one naming two, one naming none) the totals by change, ticket, role, model and the exact and shared totals by feature are the expected ones; a change without records is listed as without data
+    text: For records of two changes (one naming a single feature, one naming two, one naming none) and a record naming none of a change with one feature entry the totals by change, ticket, role, model and the exact and shared totals by feature are the expected ones; a change without records is listed as without data; the record naming none of the change with one feature entry is in the exact total of that feature
     verify: pnpm --filter @pc/core test usage
   - id: A3
     covers:
@@ -61,7 +61,7 @@ acceptance:
 tickets:
   - PRODUCTCREATOR-64
 created: '2026-12-09T10:26:25Z'
-updated: '2026-12-09T10:26:25Z'
+updated: '2026-12-09T11:20:35Z'
 i18n:
   ru:
     name: Запись и суммы расхода токенов
@@ -72,14 +72,14 @@ i18n:
       R2:
         text: 'Записи хранятся в репозитории в <корень каталога>/<компонент change>/usage/<id change>.yml по времени записи и прогону; запись того же change и прогона заменяет прежнюю. Файл не входит в change: сохранение записи не меняет жизненный цикл, утверждение и устаревание change, а записей нет в брифе, спеке и пакете для агентов'
       R3:
-        text: 'GET /api/usage возвращает суммы по change, по тикету change, по роли и по модели, и по фиче: точные (записи, называющие только эту фичу) и общие (записи change с этой фичей, которые называют несколько фич или ни одной), каждая — всего и сообщённые части. Change без записей перечислены как без данных, никогда как 0'
+        text: 'GET /api/usage возвращает суммы по change, по тикету change, по роли и по модели, и по фиче: точные (записи, называющие только эту фичу, и записи без фич у change, где эта фича — единственная запись-фича) и общие (остальные записи change с этой фичей: с несколькими фичами или без фич у change с несколькими), каждая — всего и сообщённые части. Change без записей перечислены как без данных, никогда как 0'
       R4:
         text: Агент записывает расход инструментом MCP record_usage (право записи) и читает суммы через get_usage; оба идут через HTTP API (POST и GET /api/usage)
     acceptance:
       A1:
         text: Правильные записи сохраняются в файл расхода change по порядку, вторая запись того же прогона заменяет первую; каждый вид плохой записи отклоняется с указанием поля; файл change, его жизненный цикл и устаревание, бриф и спека остаются байт в байт
       A2:
-        text: Для записей двух change (одна называет одну фичу, другая две, третья ни одной) суммы по change, тикету, роли, модели и точные и общие суммы по фиче — ожидаемые; change без записей перечислен как без данных
+        text: Для записей двух change (одна называет одну фичу, другая две, третья ни одной) суммы по change, тикету, роли, модели и точные и общие суммы по фиче — ожидаемые; change без записей перечислен как без данных; запись без фич у change с одной фичей входит в точные суммы этой фичи
       A3:
         text: record_usage сохраняет через POST /api/usage, а get_usage возвращает его суммы; с правом чтения record_usage отклоняется; packages/mcp не импортирует хранилище core (правило lint)
     _source:
@@ -91,13 +91,13 @@ i18n:
         R2:
           text: c77fcce6
         R3:
-          text: ee596a96
+          text: 1f2cc6cc
         R4:
           text: 54ece44e
       acceptance:
         A1:
           text: 18cfca38
         A2:
-          text: 8c690d9f
+          text: b1241c21
         A3:
           text: d251a635

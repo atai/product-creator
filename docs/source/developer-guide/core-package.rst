@@ -150,9 +150,11 @@ HTTP handlers
        names the refused field; ``saveUsage`` keeps it in ``<catalog root>/usage/<change id>.yml`` (ordered by
        ``recorded`` and ``run``; the same run replaces its record; written atomically, no other file is touched);
        ``usageTotals`` sums by change (``usage: null`` is no data), ticket, role, model and feature (``exact``: records
-       naming only the feature, ``shared``: records of a change with the feature that name several features or none).
-       MCP ``record_usage`` / ``get_usage`` and the Token spent mode of the Graph page (``UsageReport.tsx``) use
-       these routes only
+       naming only the feature, or none in a change whose only feature entry it is; ``shared``: the other records of a
+       change with the feature). MCP ``record_usage`` / ``get_usage`` and the Token spent mode of the Graph page
+       (``UsageReport.tsx``: table with share bars and sorting on every column, or bubbles with areas in proportion
+       to the totals; ``view``, ``sort`` and ``dir`` are address parameters kept in the saved view of ``/graph``)
+       use these routes only
    * - ``GET /api/matrix[?context=&app=]``
      - the feature matrix and its summary (``src/catalog/matrix.ts``, ``buildMatrix``): bounded context → entity →
        action → features, no empty cells; features of live changes (draft, approved) that are not in the catalog are

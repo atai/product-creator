@@ -39,7 +39,7 @@
       },
       {
         "id": "R3",
-        "text": "GET /api/usage returns the totals by change, by ticket of the change, by role and by model, and by feature: exact (records naming only this feature) and shared (records of a change with this feature that name several features or none), each split into total and the reported parts. Changes without records are listed as without data, never as 0",
+        "text": "GET /api/usage returns the totals by change, by ticket of the change, by role and by model, and by feature: exact (records naming only this feature, and records naming no feature of a change whose only feature entry is this feature) and shared (the other records of a change with this feature: naming several features, or none in a change with several), each split into total and the reported parts. Changes without records are listed as without data, never as 0",
         "priority": "must"
       },
       {
@@ -63,7 +63,7 @@
         "covers": [
           "R3"
         ],
-        "text": "For records of two changes (one naming a single feature, one naming two, one naming none) the totals by change, ticket, role, model and the exact and shared totals by feature are the expected ones; a change without records is listed as without data",
+        "text": "For records of two changes (one naming a single feature, one naming two, one naming none) and a record naming none of a change with one feature entry the totals by change, ticket, role, model and the exact and shared totals by feature are the expected ones; a change without records is listed as without data; the record naming none of the change with one feature entry is in the exact total of that feature",
         "verify": "pnpm --filter @pc/core test usage"
       },
       {
@@ -91,7 +91,7 @@
       "PRODUCTCREATOR-64"
     ],
     "created": "2026-12-09T10:26:25Z",
-    "updated": "2026-12-09T10:26:25Z"
+    "updated": "2026-12-09T11:20:35Z"
   },
   "goals": [
     {

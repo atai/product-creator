@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { UsageSum, UsageTotals } from '@pc/core/usage/store';
 import { t, type MessageKey } from '@/i18n';
+import { compareEn } from '@pc/core/utils/sort';
 
 /**
  * The Token spent mode of the Graph page (PRODUCTCREATOR-64, catalog.usage.show): the tokens agents reported, from
@@ -11,6 +12,20 @@ import { t, type MessageKey } from '@/i18n';
 export const USAGE_GROUPS = ['feature', 'change', 'ticket', 'role', 'model'] as const;
 export type UsageGroup = (typeof USAGE_GROUPS)[number];
 export const isUsageGroup = (value: string | null): value is UsageGroup => USAGE_GROUPS.some((g) => g === value);
+/** Table or bubbles; the table is the default */
+export const USAGE_VIEWS = ['table', 'bubbles'] as const;
+export type UsageView = (typeof USAGE_VIEWS)[number];
+export const isUsageView = (value: string | null): value is UsageView => USAGE_VIEWS.some((v) => v === value);
+/** The columns that sort: the name, the token columns (exact, shared, total), the bar (by the total of the row) and the runs */
+export type UsageSortKey = 'name' | 'exact' | 'shared' | 'total' | 'share' | 'runs';
+export const isUsageSortKey = (value: string | null): value is UsageSortKey => ['name', 'exact', 'shared', 'total', 'share', 'runs'].includes(value ?? '');
+export type UsageDir = 'asc' | 'desc';
+export interface UsageSort {
+  key: UsageSortKey;
+  dir: UsageDir;
+}
+/** The largest first */
+export const DEFAULT_USAGE_SORT: UsageSort = { key: 'share', dir: 'desc' };
 
 const GROUP_TITLE: Record<UsageGroup, MessageKey> = {
   feature: 'usage.group.feature',
@@ -54,7 +69,35 @@ interface Row {
   runs: number;
 }
 
-const byTotal = (a: Row, b: Row) => a.cells.reduce((n, c) => n + (c.usage?.total ?? 0), 0) < b.cells.reduce((n, c) => n + (c.usage?.total ?? 0), 0) ? 1 : -1;
+const rowTotal = (r: Row) => r.cells.reduce((n, c) => n + (c.usage?.total ?? 0), 0);
+const cellTotal = (r: Row, kind: string) => r.cells.find((c) => c.kind === kind)?.usage?.total ?? null;
+
+/** Sorts by the column; equal values keep the largest first, then the name, so that the order is the same on every computer */
+function sortRows(rows: Row[], sort: UsageSort): Row[] {
+  const value = (r: Row): number | string | null => {
+    switch (sort.key) {
+      case 'name':
+        return r.label;
+      case 'runs':
+        return r.runs;
+      case 'share':
+        return rowTotal(r);
+      default:
+        return cellTotal(r, sort.key);
+    }
+  };
+  const sign = sort.dir === 'asc' ? 1 : -1;
+  return [...rows].sort((a, b) => {
+    const x = value(a);
+    const y = value(b);
+    // a cell with no data is last in both directions
+    if ((x === null) !== (y === null)) return x === null ? 1 : -1;
+    let c = 0;
+    if (typeof x === 'string' && typeof y === 'string') c = compareEn(x, y);
+    else if (x !== null && y !== null) c = (x as number) - (y as number);
+    return sign * c || rowTotal(b) - rowTotal(a) || compareEn(a.label, b.label);
+  });
+}
 
 function rowsOf(group: UsageGroup, totals: UsageTotals, app: string): { rows: Row[]; without: Row[] } {
   const q = app ? `?app=${encodeURIComponent(app)}` : '';
@@ -63,23 +106,36 @@ function rowsOf(group: UsageGroup, totals: UsageTotals, app: string): { rows: Ro
       return {
         rows: totals.features
           .map((f) => ({ key: f.feature, label: f.feature, to: `/features/${encodeURIComponent(f.feature)}${q}`, cells: [{ kind: 'exact', usage: f.exact }, { kind: 'shared', usage: f.shared }], runs: (f.exact?.runs ?? 0) + (f.shared?.runs ?? 0) }))
-          .sort(byTotal),
+          ,
         without: [],
       };
     case 'change': {
       const all = totals.changes.map((c) => ({ key: c.change, label: `${c.change} ${c.name}`, to: `/changes/${encodeURIComponent(c.change)}`, cells: [{ kind: 'total', usage: c.usage }], runs: c.usage?.runs ?? 0 }));
-      return { rows: all.filter((r) => r.cells[0].usage).sort(byTotal), without: all.filter((r) => !r.cells[0].usage) };
+      return { rows: all.filter((r) => r.cells[0].usage), without: all.filter((r) => !r.cells[0].usage) };
     }
     case 'ticket':
-      return { rows: totals.tickets.map((x) => ({ key: x.ticket, label: x.ticket, to: `/changes?q=${encodeURIComponent(x.ticket)}`, cells: [{ kind: 'total', usage: x.usage }], runs: x.usage.runs })).sort(byTotal), without: [] };
+      return { rows: totals.tickets.map((x) => ({ key: x.ticket, label: x.ticket, to: `/changes?q=${encodeURIComponent(x.ticket)}`, cells: [{ kind: 'total', usage: x.usage }], runs: x.usage.runs })), without: [] };
     case 'role':
-      return { rows: totals.roles.map((x) => ({ key: x.role, label: x.role, cells: [{ kind: 'total', usage: x.usage }], runs: x.usage.runs })).sort(byTotal), without: [] };
+      return { rows: totals.roles.map((x) => ({ key: x.role, label: x.role, cells: [{ kind: 'total', usage: x.usage }], runs: x.usage.runs })), without: [] };
     case 'model':
-      return { rows: totals.models.map((x) => ({ key: x.model, label: x.model, cells: [{ kind: 'total', usage: x.usage }], runs: x.usage.runs })).sort(byTotal), without: [] };
+      return { rows: totals.models.map((x) => ({ key: x.model, label: x.model, cells: [{ kind: 'total', usage: x.usage }], runs: x.usage.runs })), without: [] };
   }
 }
 
-export default function UsageReport({ group, app, onGroup }: { group: UsageGroup; app: string; onGroup: (group: UsageGroup) => void }) {
+interface Props {
+  group: UsageGroup;
+  view: UsageView;
+  sort: UsageSort;
+  app: string;
+  onGroup: (group: UsageGroup) => void;
+  onView: (view: UsageView) => void;
+  onSort: (sort: UsageSort) => void;
+}
+
+const VIEW_TITLE: Record<UsageView, MessageKey> = { table: 'usage.view.table', bubbles: 'usage.view.bubbles' };
+const BUBBLE_MAX = 160;
+
+export default function UsageReport({ group, view, sort, app, onGroup, onView, onSort }: Props) {
   const [totals, setTotals] = useState<UsageTotals | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -93,9 +149,23 @@ export default function UsageReport({ group, app, onGroup }: { group: UsageGroup
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
   }, []);
 
-  const { rows, without } = totals ? rowsOf(group, totals, app) : { rows: [], without: [] };
+  const built = totals ? rowsOf(group, totals, app) : { rows: [], without: [] };
+  const rows = sortRows(built.rows, sort);
+  const without = built.without;
+  const largest = Math.max(0, ...rows.map(rowTotal));
+  /** Percent of the largest total of the grouping; the largest row is 100 */
+  const percent = (r: Row) => (largest > 0 ? Math.round((rowTotal(r) / largest) * 1000) / 10 : 0);
+  const clickSort = (key: UsageSortKey) => onSort(sort.key === key ? { key, dir: sort.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'name' ? 'asc' : 'desc' });
+  const head = (key: UsageSortKey, label: string, title?: string) => (
+    <th key={key} className={th} title={title} aria-sort={sort.key === key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+      <button type="button" className="uppercase font-medium" onClick={() => clickSort(key)} data-testid="usage-sort" data-sort={key} data-active={sort.key === key ? sort.dir : ''}>
+        {label}
+        {sort.key === key ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : ''}
+      </button>
+    </th>
+  );
   const th = 'px-4 py-3 text-left text-xs font-medium uppercase text-meta';
-  const kinds = group === 'feature' ? ['exact', 'shared'] : ['total'];
+  const kinds: ('exact' | 'shared' | 'total')[] = group === 'feature' ? ['exact', 'shared'] : ['total'];
   const link = (r: Row) =>
     r.to ? (
       <Link to={r.to} className="font-medium text-accent-fg underline" data-testid="usage-link">
@@ -107,7 +177,7 @@ export default function UsageReport({ group, app, onGroup }: { group: UsageGroup
   return (
     <div className="bg-surface rounded shadow p-4" data-testid="usage-report" data-group={group}>
       <p className="text-sm text-fg-2 mb-3">{t('usage.intro')}</p>
-      <label className="mb-4 flex items-center gap-2 text-sm">
+      <label className="mb-4 inline-flex items-center gap-2 text-sm">
         {t('usage.group')}
         <select
           value={group}
@@ -122,6 +192,20 @@ export default function UsageReport({ group, app, onGroup }: { group: UsageGroup
           ))}
         </select>
       </label>
+      <div className="mb-4 inline-flex ml-4 rounded border border-border-strong overflow-hidden text-sm" role="group" data-testid="usage-view" data-view={view}>
+        {USAGE_VIEWS.map((v) => (
+          <button
+            key={v}
+            type="button"
+            aria-pressed={view === v}
+            onClick={() => onView(v)}
+            className={`px-3 py-2 ${view === v ? 'bg-accent text-accent-on' : 'bg-surface text-fg'}`}
+            data-testid={`usage-view-${v}`}
+          >
+            {t(VIEW_TITLE[v])}
+          </button>
+        ))}
+      </div>
       {error && <div className="mb-4 rounded border border-danger-border bg-danger-soft p-3 text-sm text-danger-fg">{error}</div>}
       {!totals && !error ? (
         <p className="text-meta">{t('common.loading')}</p>
@@ -131,30 +215,66 @@ export default function UsageReport({ group, app, onGroup }: { group: UsageGroup
         </p>
       ) : totals ? (
         <>
-          <table className="w-full">
-            <thead>
-              <tr>
-                <th className={th}>{t(GROUP_TITLE[group])}</th>
-                {kinds.map((k) => (
-                  <th key={k} className={th} title={k === 'exact' ? t('usage.exactHint') : k === 'shared' ? t('usage.sharedHint') : undefined}>
-                    {k === 'exact' ? t('usage.exact') : k === 'shared' ? t('usage.shared') : t('usage.total')}
-                  </th>
-                ))}
-                <th className={th}>{t('usage.runs')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {rows.map((r) => (
-                <tr key={r.key} data-testid="usage-row" data-key={r.key}>
-                  <td className="px-4 py-3 text-sm">{link(r)}</td>
-                  {r.cells.map((c) => (
-                    <Sum key={c.kind} usage={c.usage} kind={c.kind} />
-                  ))}
-                  <td className="px-4 py-3 text-sm">{r.runs}</td>
+          {view === 'bubbles' ? (
+            <div className="flex flex-wrap items-end gap-6 py-2" data-testid="usage-bubbles" data-group={group}>
+              {rows.map((r) => {
+                const total = rowTotal(r);
+                // the area is in proportion to the total: the diameter follows the square root
+                const d = largest > 0 ? BUBBLE_MAX * Math.sqrt(total / largest) : 0;
+                const circle = (
+                  <span className="block rounded-full bg-accent-soft border border-accent-border" style={{ width: d, height: d }} data-testid="usage-bubble-circle" />
+                );
+                const label = (
+                  <span className="mt-1 block max-w-[10rem] text-center text-xs">
+                    <span className="block font-medium break-words">{r.label}</span>
+                    <span className="block text-fg-2">{count(total)}</span>
+                  </span>
+                );
+                const attrs = { 'data-testid': 'usage-bubble', 'data-key': r.key, 'data-total': total, 'data-diameter': d.toFixed(2), className: 'flex flex-col items-center' };
+                return r.to ? (
+                  <Link key={r.key} to={r.to} {...attrs} className="flex flex-col items-center text-accent-fg">
+                    {circle}
+                    {label}
+                  </Link>
+                ) : (
+                  <div key={r.key} {...attrs}>
+                    {circle}
+                    {label}
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <table className="w-full">
+              <thead>
+                <tr>
+                  {head('name', t(GROUP_TITLE[group]))}
+                  {kinds.map((k) => head(k, k === 'exact' ? t('usage.exact') : k === 'shared' ? t('usage.shared') : t('usage.total'), k === 'exact' ? t('usage.exactHint') : k === 'shared' ? t('usage.sharedHint') : undefined))}
+                  {head('share', t('usage.share'), t('usage.shareHint'))}
+                  {head('runs', t('usage.runs'))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {rows.map((r) => (
+                  <tr key={r.key} data-testid="usage-row" data-key={r.key}>
+                    <td className="px-4 py-3 text-sm">{link(r)}</td>
+                    {r.cells.map((c) => (
+                      <Sum key={c.kind} usage={c.usage} kind={c.kind} />
+                    ))}
+                    <td className="px-4 py-3 text-sm w-48" data-testid="usage-share" data-percent={percent(r)}>
+                      <div className="flex items-center gap-2">
+                        <div className="h-2 flex-1 rounded bg-surface-muted overflow-hidden">
+                          <div className="h-2 bg-accent" style={{ width: `${percent(r)}%` }} data-testid="usage-bar" />
+                        </div>
+                        <span className="w-14 text-right text-xs text-fg-2">{percent(r)}%</span>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-sm">{r.runs}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
           {without.length > 0 && (
             <div className="mt-4" data-testid="usage-without">
               <h3 className="font-semibold mb-2">{t('usage.withoutData')}</h3>

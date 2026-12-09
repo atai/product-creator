@@ -141,7 +141,7 @@ export interface UsageTotals {
   tickets: { ticket: string; usage: UsageSum }[];
   roles: { role: string; usage: UsageSum }[];
   models: { model: string; usage: UsageSum }[];
-  /** exact: records naming only this feature; shared: records of a change with this feature that name several features or none */
+  /** exact: records naming only this feature, or none in a change whose only feature entry it is; shared: the other records of a change with this feature (several features named, or none in a change with several) */
   features: { feature: string; exact: UsageSum | null; shared: UsageSum | null }[];
 }
 
@@ -168,8 +168,11 @@ export function usageTotals(storage: CatalogStorage, only?: string): UsageTotals
   const exact = new Map<string, UsageRecord[]>();
   const shared = new Map<string, UsageRecord[]>();
   for (const r of all) {
-    const into = r.features.length === 1 ? exact : shared;
-    const named = r.features.length === 1 ? r.features : [...(featuresOf.get(r.change) ?? [])];
+    const own = [...(featuresOf.get(r.change) ?? [])];
+    // a record naming no feature of a change with one feature entry is exact for that feature
+    const names = r.features.length === 0 && own.length === 1 ? own : r.features;
+    const into = names.length === 1 ? exact : shared;
+    const named = names.length === 1 ? names : own;
     for (const f of named) into.set(f, [...(into.get(f) ?? []), r]);
   }
   const featureIds = [...new Set([...exact.keys(), ...shared.keys()])];

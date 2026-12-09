@@ -575,7 +575,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.usage.record.json",
-      "bytes": 5412,
+      "bytes": 5689,
       "issues": 0
     },
     {
@@ -585,7 +585,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.usage.show.json",
-      "bytes": 2984,
+      "bytes": 4162,
       "issues": 0
     },
     {

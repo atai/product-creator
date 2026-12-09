@@ -6,7 +6,7 @@ import dagre from 'cytoscape-dagre';
 import { LIFECYCLES, type Lifecycle, type Feature, type Stream } from '@pc/core/types';
 import type { Diagram, DiagramEdge, DiagramNode, DiagramMode } from '@pc/core/diagram/build';
 import { t, type MessageKey } from '@/i18n';
-import UsageReport, { isUsageGroup } from '@/components/UsageReport';
+import UsageReport, { DEFAULT_USAGE_SORT, isUsageGroup, isUsageSortKey, isUsageView, type UsageSort } from '@/components/UsageReport';
 import { patchScreen, rememberSearch, savedState, useResetScreen } from '@/screenState';
 
 cytoscape.use(dagre);
@@ -241,6 +241,10 @@ export default function DiagramPage() {
   const focus = params.get('focus') ?? '';
   const groupParam = params.get('group');
   const group = isUsageGroup(groupParam) ? groupParam : 'feature';
+  const viewParam = params.get('view');
+  const usageView = isUsageView(viewParam) ? viewParam : 'table';
+  const sortParam = params.get('sort');
+  const usageSort: UsageSort = isUsageSortKey(sortParam) ? { key: sortParam, dir: params.get('dir') === 'asc' ? 'asc' : 'desc' } : DEFAULT_USAGE_SORT;
   const stream = params.get('stream') ?? '';
   const expand = useMemo(() => (params.get('expand') ?? '').split(',').filter(Boolean), [params]);
   /** The diagram a saved zoom and position belong to */
@@ -536,7 +540,15 @@ export default function DiagramPage() {
         {error && <div className="mb-4 rounded border border-danger-border bg-danger-soft p-3 text-sm text-danger-fg">{error}</div>}
 
         {mode === 'usage' ? (
-          <UsageReport group={group} app={app} onGroup={(g) => set({ group: g === 'feature' ? null : g })} />
+          <UsageReport
+            group={group}
+            view={usageView}
+            sort={usageSort}
+            app={app}
+            onGroup={(g) => set({ group: g === 'feature' ? null : g })}
+            onView={(v) => set({ view: v === 'table' ? null : v })}
+            onSort={(x) => (x.key === DEFAULT_USAGE_SORT.key && x.dir === DEFAULT_USAGE_SORT.dir ? set({ sort: null, dir: null }) : set({ sort: x.key, dir: x.dir }))}
+          />
         ) : mode === 'unlinked' ? (
           <div className="bg-surface rounded shadow p-4">
             <p className="text-sm text-fg-2 mb-3">{t('diagram.unlinkedIntro')}</p>

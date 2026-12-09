@@ -400,10 +400,16 @@ Views
   - *Token spent* (PRODUCTCREATOR-64): the tokens agents reported for their runs on changes, grouped by feature,
     change, ticket, role or model (the grouping is chosen on the page and is part of the address and of the
     saved view), largest first, with the total and the reported parts (input, output, cache read, cache write).
-    A feature shows its *exact* tokens (runs that named only this feature) and its *shared* tokens (runs of a
-    change with this feature that named several features or none) apart. Changes without records are listed as
+    A feature shows its *exact* tokens (runs that named only this feature, and runs that named none in a change
+    whose only feature entry is this feature) and its *shared* tokens (the other runs of a change with this
+    feature: several features named, or none in a change with several) apart. Changes without records are listed as
     *no data*, never as 0: usage the client did not report is not recorded. A feature, change or ticket links to
-    its page (a ticket to the changes of the ticket). The records are kept in the repository, see :ref:`mcp-usage`.
+    its page (a ticket to the changes of the ticket). The table has a column with a bar and its percent of the
+    largest total of the grouping (the largest row is 100%); a click on a column header sorts by it, a second
+    click reverses (the default is the largest first). A switch shows the same grouping as *bubbles*: one bubble
+    per row with data, its area in proportion to the total tokens of the row (for a feature exact and shared
+    together), with the name and the total; a bubble opens the page of its entry. The view, the grouping and
+    the sort are part of the address and of the saved view. The records are kept in the repository, see :ref:`mcp-usage`.
 
   Filters: bounded context, lifecycle (drafts are dashed). Click opens an entry, right click focuses it with
   its neighbours, hovering lists its problems (red border). **Export PNG / SVG** saves the current view.

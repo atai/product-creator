@@ -2,7 +2,7 @@
 /**
  * Smoke checks of navigation and saved screen state (PRODUCTCREATOR-50) in the built desktop app:
  *
- *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits|links-check|goals|usage|approval-gaps|matrix
+ *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits|links-check|goals|usage|usage-views|approval-gaps|matrix
  *
  * - navigation: crumbs of the features list and of a feature; Back / Forward by the buttons, Cmd/Ctrl+[ ],
  *   the mouse buttons; after a reload of the window Back still works (app.page.navigate A2)
@@ -39,6 +39,10 @@
  * - usage: with usage records of two changes in the copy, the Token spent mode of the Graph page shows the totals of each
  *   grouping (feature with exact and shared tokens apart, change with a change without data, ticket, role, model), the
  *   grouping survives a reload, and an entry of the report opens its page (catalog.usage.show A1, PRODUCTCREATOR-64)
+ * - usage-views: with usage records of three changes, the largest row of the Token spent table has a 100% bar and another row its
+ *   share; a click on a column header sorts by it and a second click reverses; the bubbles show one bubble per row with data, their
+ *   areas in the ratio of the totals, follow the grouping switch, and a bubble opens its page; view, grouping and sort survive a
+ *   reload and are in the saved view of the screen (catalog.usage.show A2, PRODUCTCREATOR-64)
  * - approval-gaps: with a draft feature in the copy that has an uncovered requirement and an open question, the Problems page marks both
  *   as approval gaps and its filter shows only them; the page of the feature lists both, and a link opens the form at the field
  *   (catalog.problems.show A3, PRODUCTCREATOR-53)
@@ -62,7 +66,7 @@ const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoDir = resolve(desktopDir, '../..');
 const appDir = resolve(process.env.PC_SMOKE_APP_DIR || desktopDir);
 const check = process.argv[2];
-const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'approval-gaps', 'matrix'];
+const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'usage-views', 'approval-gaps', 'matrix'];
 if (!CHECKS.includes(check)) {
   console.error(`usage: smoke-screens.mjs ${CHECKS.join('|')}`);
   process.exit(2);
@@ -874,6 +878,8 @@ try {
       mkdirSync(join(project, 'docs/product/core/usage'), { recursive: true });
       writeFileSync(join(project, `docs/product/core/usage/${change}.yml`), yaml.dump({ change, records }));
     };
+    // the records of the repository itself are not part of the check
+    for (const component of readdirSync(join(project, 'docs/product'))) rmSync(join(project, 'docs/product', component, 'usage'), { recursive: true, force: true });
     writeUsage('PRODUCTCREATOR-62', [
       record('PRODUCTCREATOR-62', 'r1', { features: ['spec.bundle.generate'], total: 1000, input: 600, output: 400 }),
       record('PRODUCTCREATOR-62', 'r2', { features: ['spec.bundle.generate', 'spec.change.render'], total: 500, role: 'reviewer', model: 'opus' }),
@@ -938,6 +944,75 @@ try {
     expect('an entry of the report opens its page: the feature', o.feature.startsWith('#/features/spec.bundle.generate'), true);
     expect('an entry of the report opens its page: the change', o.change.startsWith('#/changes/PRODUCTCREATOR-62'), true);
     expect('an entry of the report opens its page: the ticket opens the changes of the ticket', [o.ticket.hash.startsWith('#/changes?q=PRODUCTCREATOR-62'), o.ticket.rows > 0], [true, true]);
+  }
+  if (check === 'usage-views') {
+    const yaml = createRequire(join(repoDir, 'packages/core/package.json'))('js-yaml');
+    // three changes of the copy: 62 (1500 tokens), 63 (300, a run naming no feature) and 52 (200, one feature); 59 has none
+    const record = (change, runId, extra) => ({ change, features: [], role: 'implementer', agent: 'claude-code', model: 'sonnet', run: runId, source: 'notification', recorded: '2026-12-01T10:00:00Z', ...extra });
+    const writeUsage = (change, records) => {
+      mkdirSync(join(project, 'docs/product/core/usage'), { recursive: true });
+      writeFileSync(join(project, `docs/product/core/usage/${change}.yml`), yaml.dump({ change, records }));
+    };
+    // the records of the repository itself are not part of the check
+    for (const component of readdirSync(join(project, 'docs/product'))) rmSync(join(project, 'docs/product', component, 'usage'), { recursive: true, force: true });
+    writeUsage('PRODUCTCREATOR-62', [
+      record('PRODUCTCREATOR-62', 'r1', { features: ['spec.bundle.generate'], total: 1000 }),
+      record('PRODUCTCREATOR-62', 'r2', { features: ['spec.bundle.generate', 'spec.change.render'], total: 500, role: 'reviewer', model: 'opus' }),
+    ]);
+    writeUsage('PRODUCTCREATOR-63', [record('PRODUCTCREATOR-63', 'r3', { total: 300, role: 'planner', model: 'opus' })]);
+    writeUsage('PRODUCTCREATOR-52', [record('PRODUCTCREATOR-52', 'r4', { features: ['validation.design.check'], total: 200 })]);
+    const common = `
+      const choose = async (el, value) => { Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, value); el.dispatchEvent(new Event('change', { bubbles: true })); await sleep(1200); };
+      const click = async (el) => { el.click(); await sleep(900); };
+      const keys = () => $$('[data-testid=usage-row]').map((r) => r.dataset.key);
+      const shares = () => Object.fromEntries($$('[data-testid=usage-row]').map((r) => [r.dataset.key, Number(r.querySelector('[data-testid=usage-share]').dataset.percent)]));
+      const widths = () => Object.fromEntries($$('[data-testid=usage-row]').map((r) => [r.dataset.key, r.querySelector('[data-testid=usage-bar]').style.width]));
+      const sortBy = async (key) => click($$('[data-testid=usage-sort]').find((b) => b.dataset.sort === key));
+      const bubbles = () => $$('[data-testid=usage-bubble]').map((b) => ({ key: b.dataset.key, total: Number(b.dataset.total), d: b.querySelector('[data-testid=usage-bubble-circle]').getBoundingClientRect().width }));
+      const view = () => ({ group: $('[data-testid=usage-group]')?.value, view: $('[data-testid=usage-view]')?.dataset.view, sort: $$('[data-testid=usage-sort]').map((b) => b.dataset.sort + ':' + b.dataset.active).filter((x) => !x.endsWith(':')), hash: decodeURIComponent(location.hash) });`;
+    const done = run('usage-views', {
+      PC_SMOKE_ROUTE: '/graph?mode=usage&group=change',
+      PC_SMOKE_EVAL: script(`${common}
+        await sleep(2500);
+        const out = { start: view(), keys: keys(), shares: shares(), widths: widths() };
+        await sortBy('name'); out.byNameAsc = { keys: keys(), view: view() };
+        await sortBy('name'); out.byNameDesc = keys();
+        await sortBy('share'); out.byShare = { keys: keys(), view: view() };
+        await sortBy('share'); out.byShareAgain = keys();
+        await click($('[data-testid=usage-view-bubbles]'));
+        out.bubbles = bubbles();
+        await choose($('[data-testid=usage-group]'), 'model');
+        out.modelBubbles = bubbles();
+        await choose($('[data-testid=usage-group]'), 'feature');
+        out.featureBubbles = bubbles();
+        await choose($('[data-testid=usage-group]'), 'change');
+        out.final = view();
+        return out;`),
+      PC_SMOKE_EVAL_AFTER_RELOAD: script(`${common} await sleep(2500); return { reloaded: view(), bubbles: bubbles().map((b) => b.key) };`),
+    });
+    const e = done.eval;
+    expect('the largest row has a 100% bar, the others their share of it', [e.shares, e.widths['PRODUCTCREATOR-62'], e.widths['PRODUCTCREATOR-63']], [{ 'PRODUCTCREATOR-62': 100, 'PRODUCTCREATOR-63': 20, 'PRODUCTCREATOR-52': 13.3 }, '100%', '20%']);
+    expect('the default order is the largest first', [e.keys, e.start.sort], [['PRODUCTCREATOR-62', 'PRODUCTCREATOR-63', 'PRODUCTCREATOR-52'], ['share:desc']]);
+    expect('a click on a column header sorts by it, a second click reverses', [e.byNameAsc.keys, e.byNameAsc.view.sort, e.byNameDesc], [['PRODUCTCREATOR-52', 'PRODUCTCREATOR-62', 'PRODUCTCREATOR-63'], ['name:asc'], ['PRODUCTCREATOR-63', 'PRODUCTCREATOR-62', 'PRODUCTCREATOR-52']]);
+    expect('the bar column sorts by the total, the largest first and then the smallest first', [e.byShare.keys, e.byShareAgain], [['PRODUCTCREATOR-62', 'PRODUCTCREATOR-63', 'PRODUCTCREATOR-52'], ['PRODUCTCREATOR-52', 'PRODUCTCREATOR-63', 'PRODUCTCREATOR-62']]);
+    // the area of a bubble (the square of its diameter) per token is the same for every bubble
+    const perToken = (list) => list.map((b) => (b.d * b.d) / b.total);
+    const even = (list) => Math.max(...perToken(list)) / Math.min(...perToken(list)) < 1.02;
+    expect('bubbles: one bubble per row with data, areas in the ratio of the totals', [e.bubbles.map((b) => [b.key, b.total]), even(e.bubbles)], [[['PRODUCTCREATOR-52', 200], ['PRODUCTCREATOR-63', 300], ['PRODUCTCREATOR-62', 1500]], true]);
+    expect('bubbles follow the grouping: model', [e.modelBubbles.map((b) => [b.key, b.total]).sort(), even(e.modelBubbles)], [[['opus', 800], ['sonnet', 1200]], true]);
+    expect('bubbles follow the grouping: feature, the exact and shared tokens together', [e.featureBubbles.find((b) => b.key === 'spec.bundle.generate')?.total, e.featureBubbles.find((b) => b.key === 'validation.design.check')?.total, new Set(e.featureBubbles.map((b) => b.key)).size === e.featureBubbles.length, even(e.featureBubbles)], [1500, 200, true, true]);
+    expect('view, grouping and sort survive a reload', [e.final.hash.includes('view=bubbles'), e.final.hash.includes('sort=share'), done.evalAfterReload.reloaded.view, done.evalAfterReload.reloaded.group, done.evalAfterReload.reloaded.hash.includes('sort=share') && done.evalAfterReload.reloaded.hash.includes('dir=asc'), done.evalAfterReload.bubbles], [true, true, 'bubbles', 'change', true, ['PRODUCTCREATOR-52', 'PRODUCTCREATOR-63', 'PRODUCTCREATOR-62']]);
+    expect('the view, the grouping and the sort are part of the saved view of the screen', Object.values(saved().projects).map((p) => [p.screens['/graph']?.view, p.screens['/graph']?.group, p.screens['/graph']?.sort, p.screens['/graph']?.dir]), [['bubbles', 'change', 'share', 'asc']]);
+
+    // a bubble opens its page
+    const opens = run('usage-views-open', {
+      PC_SMOKE_ROUTE: '/graph?mode=usage&group=change&view=bubbles',
+      PC_SMOKE_EVAL: script(`${common}
+        await sleep(2500);
+        $$('[data-testid=usage-bubble]').find((b) => b.dataset.key === 'PRODUCTCREATOR-62').click(); await sleep(1800);
+        return { hash: decodeURIComponent(location.hash) };`),
+    });
+    expect('a bubble opens the page of its entry', opens.eval.hash.startsWith('#/changes/PRODUCTCREATOR-62'), true);
   }
   if (check === 'approval-gaps') {
     const probe = 'app.probe.gap';

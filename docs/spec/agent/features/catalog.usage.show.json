@@ -36,6 +36,16 @@
         "id": "R2",
         "text": "A feature, change or ticket of the report links to its page",
         "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "The table of Token spent has a column with a bar and its percent of the largest total of the grouping (the largest row is 100%); every column sorts on a click, again in the other direction; the default is the largest first, and the sort is kept in the saved view",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "A switch shows Token spent as the table or as bubbles: one bubble per row with data, its area in proportion to the total tokens of the row (a feature: exact and shared together), with the name and the total; the grouping applies to both; a bubble opens the page of its entry as the row does; the chosen view is kept in the saved view",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -47,13 +57,22 @@
         ],
         "text": "On a copy of this repository with usage records of two changes: the mode shows the totals of each grouping, exact and shared tokens of a feature, a change without data; the grouping survives a reload; an entry opens its page",
         "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs usage"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R3",
+          "R4"
+        ],
+        "text": "On a copy of this repository with usage records of three changes: the largest row has a 100% bar and another row its share; a click on a column header sorts by it, a second click reverses; the bubbles show one bubble per row with data with areas in the ratio of the totals, follow the grouping switch, and a bubble opens its page; view, grouping and sort survive a reload",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs usage-views"
       }
     ],
     "tickets": [
       "PRODUCTCREATOR-64"
     ],
     "created": "2026-12-09T10:26:25Z",
-    "updated": "2026-12-09T10:26:26Z"
+    "updated": "2026-12-09T11:20:35Z"
   },
   "goals": [
     {

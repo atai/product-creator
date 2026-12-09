@@ -1,0 +1,11 @@
+change: PRODUCTCREATOR-64-views
+records:
+  - change: PRODUCTCREATOR-64-views
+    features: []
+    role: implementer
+    agent: claude-code
+    model: claude-sonnet-5-5
+    run: impl-64-views
+    total: 103704
+    source: notification
+    recorded: '2026-12-09T11:20:35Z'

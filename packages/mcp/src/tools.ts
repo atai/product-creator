@@ -931,7 +931,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Token usage totals',
       description:
-        'The tokens agents reported, summed by change (every change; `usage: null` is no data, never 0), by ticket, role and model, and by feature: `exact` (records naming only this feature) and `shared` (records of a change with this feature that name several features or none). Each sum has `runs`, `total` and the reported parts (input, output, cache_read, cache_write; null when none was reported). `change` limits the answer to one change.',
+        'The tokens agents reported, summed by change (every change; `usage: null` is no data, never 0), by ticket, role and model, and by feature: `exact` (records naming only this feature, and records naming none in a change whose only feature entry is this feature) and `shared` (the other records of a change with this feature: several features named, or none in a change with several). Each sum has `runs`, `total` and the reported parts (input, output, cache_read, cache_write; null when none was reported). `change` limits the answer to one change.',
       input: { project: projectArg, change: z.string().optional() },
     },
     async ({ project, change }) => {

@@ -29,6 +29,12 @@ requirements:
   - id: R2
     priority: must
     text: A feature, change or ticket of the report links to its page
+  - id: R3
+    priority: must
+    text: The table of Token spent has a column with a bar and its percent of the largest total of the grouping (the largest row is 100%); every column sorts on a click, again in the other direction; the default is the largest first, and the sort is kept in the saved view
+  - id: R4
+    priority: must
+    text: 'A switch shows Token spent as the table or as bubbles: one bubble per row with data, its area in proportion to the total tokens of the row (a feature: exact and shared together), with the name and the total; the grouping applies to both; a bubble opens the page of its entry as the row does; the chosen view is kept in the saved view'
 acceptance:
   - id: A1
     covers:
@@ -36,10 +42,16 @@ acceptance:
       - R2
     text: 'On a copy of this repository with usage records of two changes: the mode shows the totals of each grouping, exact and shared tokens of a feature, a change without data; the grouping survives a reload; an entry opens its page'
     verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs usage
+  - id: A2
+    covers:
+      - R3
+      - R4
+    text: 'On a copy of this repository with usage records of three changes: the largest row has a 100% bar and another row its share; a click on a column header sorts by it, a second click reverses; the bubbles show one bubble per row with data with areas in the ratio of the totals, follow the grouping switch, and a bubble opens its page; view, grouping and sort survive a reload'
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs usage-views
 tickets:
   - PRODUCTCREATOR-64
 created: '2026-12-09T10:26:25Z'
-updated: '2026-12-09T10:26:26Z'
+updated: '2026-12-09T11:20:35Z'
 i18n:
   ru:
     name: Отчёт о расходе токенов
@@ -49,9 +61,15 @@ i18n:
         text: 'На странице «Граф» есть режим «Расход токенов»: сообщённые токены по фиче, change, тикету, роли или модели (группировка выбирается на странице и хранится в сохранённом виде экрана), по убыванию, со всего и сообщёнными частями; у фичи точные и общие токены показаны отдельно; change без данных перечислены как таковые'
       R2:
         text: Фича, change или тикет отчёта ссылаются на свою страницу
+      R3:
+        text: В таблице Token spent есть колонка с полосой и процентом от наибольшего итога группировки (наибольшая строка — 100%); каждая колонка сортируется по щелчку, повторный щелчок — в обратном порядке; по умолчанию — наибольшие сверху, сортировка сохраняется в виде
+      R4:
+        text: 'Переключатель показывает Token spent таблицей или пузырями: по пузырю на строку с данными, площадь пропорциональна итогу токенов строки (у фичи — exact и shared вместе), с именем и итогом; группировка действует на оба вида; пузырь открывает страницу своей записи, как строка; выбранный вид сохраняется в виде'
     acceptance:
       A1:
         text: 'На копии этого репозитория с записями расхода двух change: режим показывает суммы каждой группировки, точные и общие токены фичи, change без данных; группировка переживает перезагрузку; запись открывает свою страницу'
+      A2:
+        text: 'На копии этого репозитория с записями расхода трёх change: у наибольшей строки полоса 100%, у другой — её доля; щелчок по заголовку колонки сортирует по ней, второй — в обратном порядке; пузыри — по одному на строку с данными, площади в отношении итогов, следуют переключателю группировки, пузырь открывает свою страницу; вид, группировка и сортировка переживают перезагрузку'
     _source:
       name: ee3723e9
       description: ad2ff687
@@ -60,6 +78,12 @@ i18n:
           text: 122275aa
         R2:
           text: 3bc5de07
+        R3:
+          text: 67062d52
+        R4:
+          text: ba859dbe
       acceptance:
         A1:
           text: c5458332
+        A2:
+          text: c5e47c7b

@@ -147,13 +147,22 @@ describe('sum usage (catalog.usage.record A2)', () => {
     ]);
     expect(totals.roles.map((r: { role: string; usage: { total: number } }) => [r.role, r.usage.total])).toEqual([['implementer', 100], ['reviewer', 50], ['planner', 30]]);
     expect(totals.models.map((m: { model: string; usage: { total: number } }) => [m.model, m.usage.total])).toEqual([['sonnet', 100], ['opus', 80]]);
-    // create: exact 100 (run a); shared 50 (run b names two features). notify: no exact; shared 50 (run b) + 30 (run c names none, change has notify)
+    // create: exact 100 (run a); shared 50 (run b names two features). notify: exact 30 (run c names none, PRJ-2 has only notify); shared 50 (run b)
     const feature = (id: string) => totals.features.find((f: { feature: string }) => f.feature === id);
     expect(feature('orders.order.create')).toEqual({ feature: 'orders.order.create', exact: expect.objectContaining({ total: 100, input: 60, output: 40 }), shared: expect.objectContaining({ total: 50 }) });
-    expect(feature('orders.order.notify')).toEqual({ feature: 'orders.order.notify', exact: null, shared: expect.objectContaining({ total: 80, runs: 2 }) });
+    expect(feature('orders.order.notify')).toEqual({ feature: 'orders.order.notify', exact: expect.objectContaining({ total: 30, runs: 1 }), shared: expect.objectContaining({ total: 50, runs: 1 }) });
     // run a of PRJ-1 names only create: not shared with notify
     expect((await get('/api/usage?change=PRJ-3')).changes).toEqual([expect.objectContaining({ change: 'PRJ-3', usage: null })]);
     expect((await dispatch(new Request('http://pc.local/api/usage?change=NOPE'))).status).toBe(404);
+  });
+
+  it('a record naming no feature of a change with one feature entry is exact for that feature', async () => {
+    // PRJ-3 has one feature entry (create)
+    await post('/api/usage', run({ change: 'PRJ-3', run: 'n', total: 40 }));
+    await post('/api/usage', run({ change: 'PRJ-3', run: 'm', total: 10, features: ['orders.order.create'] }));
+    const totals = await get('/api/usage');
+    const create = totals.features.find((f: { feature: string }) => f.feature === 'orders.order.create');
+    expect(create).toEqual({ feature: 'orders.order.create', exact: expect.objectContaining({ total: 50, runs: 2 }), shared: null });
   });
 
   it('without any record every change is without data and nothing is summed', async () => {
