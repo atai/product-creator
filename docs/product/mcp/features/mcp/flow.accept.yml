@@ -38,6 +38,9 @@ requirements:
   - id: R6
     priority: must
     text: 'The skill and the server instructions state the link check: the planner sets links_check: auto on every feature and object of a plan where it can work and keeps agent only where links_check_unavailable gives a reason or where the calls of the feature go through channels the comparison does not follow (IPC, MCP tool calls, events), and names the reason to the owner; the implementer reports the code_call_* and code_field_* of the entries of its change (validate_catalog) under Gaps of the plan; at acceptance the planner has every entry of the change in agent reviewed with check_links (a sub-agent of a cheaper model where the client can start one) and puts the confirmed differences into the plan'
+  - id: R7
+    priority: must
+    text: 'Planner rule "Record the usage": after each run of a sub-agent the planner records the tokens the client reported for it with record_usage (role implementer or reviewer, source notification when they come from the completion notification); when the client reports nothing, nothing is recorded'
 acceptance:
   - id: A1
     covers:
@@ -61,10 +64,15 @@ acceptance:
       - R6
     text: The skill text has the three rules (planner, implementer, acceptance) and names check_links, links_check, links_check_unavailable and the channels that are not followed (IPC, MCP tool calls, events); the server instructions name the link check; the implementer role of the brief has the rule of the implementer
     verify: pnpm --filter @pc/mcp test skill
+  - id: A5
+    covers:
+      - R7
+    text: The hand-over and acceptance rules of the skill contain "Record the usage" naming record_usage and saying that nothing is recorded when the client reports nothing
+    verify: pnpm --filter @pc/mcp test skill
 tickets:
   - PRODUCTCREATOR-64
 created: '2026-12-09T10:06:31Z'
-updated: '2026-12-09T10:06:31Z'
+updated: '2026-12-09T10:26:25Z'
 i18n:
   ru:
     name: Правила передачи и приёмки в потоке PC
@@ -82,6 +90,8 @@ i18n:
         text: У каждого запуска программы, который делают планировщик или исполнитель, есть ограничение по времени, и он завершается даже при ошибке; скрипт, работающий с MCP, закрывает свою сессию
       R6:
         text: 'Скилл и инструкции сервера описывают проверку связей: планировщик ставит links_check: auto каждой фиче и объекту плана, где это возможно, и оставляет agent только там, где links_check_unavailable называет причину или где вызовы фичи идут по каналам, которые сверка не прослеживает (IPC, вызовы инструментов MCP, события), и называет причину владельцу; исполнитель сообщает code_call_* и code_field_* записей своего change (validate_catalog) в разделе Gaps of the plan; при приёмке планировщик отдаёт каждую запись change в режиме agent на проверку check_links (суб-агенту более дешёвой модели, если клиент умеет его запускать) и вносит подтверждённые расхождения в план'
+      R7:
+        text: 'Правило планировщика «Запиши расход»: после каждого прогона суб-агента планировщик записывает токены, которые сообщил клиент, через record_usage (роль implementer или reviewer, source notification, если они из уведомления о завершении); если клиент ничего не сообщил, ничего не записывается'
     acceptance:
       A1:
         text: 'Форма отчёта в брифе состоит ровно из частей: чек-лист (команда, PASS или FAIL, последние строки вывода при провале), проверки проекта (итог), не проверено, дыры плана, изменённые файлы; намеренных поломок и просмотренного она не требует'
@@ -91,6 +101,8 @@ i18n:
         text: В части планировщика есть правила о намеренной поломке новых проверок, визуальной работе, ограничении по времени и сессиях; в брифе есть правила об ограничении по времени и сессиях, и он не просит исполнителя ломать проверки или смотреть визуальную работу (таких слов нет ни в роли исполнителя, ни в форме отчёта)
       A4:
         text: Текст скилла содержит три правила (планировщик, исполнитель, приёмка) и называет check_links, links_check, links_check_unavailable и каналы, которые не прослеживаются (IPC, вызовы инструментов MCP, события); инструкции сервера называют проверку связей; роль исполнителя в брифе содержит правило исполнителя
+      A5:
+        text: Правила передачи и приёмки в скиле содержат «Запиши расход» с record_usage и тем, что без данных клиента ничего не записывается
     _source:
       name: d7605960
       description: 88bdd033
@@ -107,6 +119,8 @@ i18n:
           text: 4de532d7
         R6:
           text: 7b58dc3a
+        R7:
+          text: 1f993b5e
       acceptance:
         A1:
           text: bb22a46a
@@ -116,3 +130,5 @@ i18n:
           text: 94b24caa
         A4:
           text: d7958f7c
+        A5:
+          text: 2851f444

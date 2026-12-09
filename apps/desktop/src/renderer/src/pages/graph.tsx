@@ -6,6 +6,7 @@ import dagre from 'cytoscape-dagre';
 import { LIFECYCLES, type Lifecycle, type Feature, type Stream } from '@pc/core/types';
 import type { Diagram, DiagramEdge, DiagramNode, DiagramMode } from '@pc/core/diagram/build';
 import { t, type MessageKey } from '@/i18n';
+import UsageReport, { isUsageGroup } from '@/components/UsageReport';
 import { patchScreen, rememberSearch, savedState, useResetScreen } from '@/screenState';
 
 cytoscape.use(dagre);
@@ -45,12 +46,13 @@ function applyViewport(cy: cytoscape.Core, viewport: Viewport): boolean {
   const view = cy.extent();
   return box.x2 >= view.x1 && box.x1 <= view.x2 && box.y2 >= view.y1 && box.y1 <= view.y2;
 }
-type PageMode = DiagramMode | 'unlinked';
+type PageMode = DiagramMode | 'unlinked' | 'usage';
 const MODES: { mode: PageMode; title: MessageKey }[] = [
   { mode: 'events', title: 'diagram.modeEvents' },
   { mode: 'data', title: 'diagram.modeData' },
   { mode: 'calls', title: 'diagram.modeCalls' },
   { mode: 'unlinked', title: 'diagram.modeUnlinked' },
+  { mode: 'usage', title: 'diagram.modeUsage' },
 ];
 
 const LIFECYCLE_COLORS: Record<Lifecycle, string> = {
@@ -237,6 +239,8 @@ export default function DiagramPage() {
   const context = params.get('context') ?? '';
   const lifecycle = params.get('lifecycle') ?? '';
   const focus = params.get('focus') ?? '';
+  const groupParam = params.get('group');
+  const group = isUsageGroup(groupParam) ? groupParam : 'feature';
   const stream = params.get('stream') ?? '';
   const expand = useMemo(() => (params.get('expand') ?? '').split(',').filter(Boolean), [params]);
   /** The diagram a saved zoom and position belong to */
@@ -272,6 +276,11 @@ export default function DiagramPage() {
   }, [app]);
 
   useEffect(() => {
+    // the Token spent report has its own data; the drawn diagram of another mode is dropped
+    if (mode === 'usage') {
+      setDiagram(null);
+      return;
+    }
     const q = new URLSearchParams({ mode: mode === 'unlinked' ? 'calls' : mode });
     if (app) q.set('app', app);
     if (context) q.set('bounded_context', context);
@@ -292,7 +301,7 @@ export default function DiagramPage() {
   useEffect(() => {
     cyInstance.current?.destroy();
     cyInstance.current = null;
-    if (!diagram || mode === 'unlinked' || !cyRef.current) return;
+    if (!diagram || mode === 'unlinked' || mode === 'usage' || !cyRef.current) return;
     const fontFamily = getComputedStyle(document.body).fontFamily;
     const font = `${NODE_FONT_PX}px ${fontFamily}`;
     const streamName = new Map(streams.map((s) => [s.stream, s.name || s.stream]));
@@ -444,7 +453,8 @@ export default function DiagramPage() {
   useEffect(() => {
     if (resetMark && cyInstance.current) fitView(cyInstance.current);
   }, [resetMark]);
-  const kinds = mode === 'unlinked' ? null : MODE_KINDS[mode];
+  const kinds = mode === 'unlinked' || mode === 'usage' ? null : MODE_KINDS[mode];
+  const drawn = mode !== 'unlinked' && mode !== 'usage';
   const select = 'px-3 py-2 border border-border-strong rounded bg-surface text-fg text-sm';
   const button = 'px-3 py-2 rounded border border-border-strong bg-surface text-sm text-fg hover:bg-surface-muted';
 
@@ -471,22 +481,26 @@ export default function DiagramPage() {
         </div>
 
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <select value={context} onChange={(e) => set({ context: e.target.value })} className={select} aria-label={t('diagram.context')}>
-            <option value="">{t('graph.allContexts')}</option>
-            {contexts.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-          <select value={lifecycle} onChange={(e) => set({ lifecycle: e.target.value })} className={select} aria-label={t('diagram.lifecycle')}>
-            <option value="">{t('graph.allLifecycles')}</option>
-            {LIFECYCLES.filter((l) => l !== 'removed').map((l) => (
-              <option key={l} value={l}>
-                {t(`lifecycle.${l}`)}
-              </option>
-            ))}
-          </select>
+          {mode !== 'usage' && (
+            <>
+              <select value={context} onChange={(e) => set({ context: e.target.value })} className={select} aria-label={t('diagram.context')}>
+                <option value="">{t('graph.allContexts')}</option>
+                {contexts.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+              <select value={lifecycle} onChange={(e) => set({ lifecycle: e.target.value })} className={select} aria-label={t('diagram.lifecycle')}>
+                <option value="">{t('graph.allLifecycles')}</option>
+                {LIFECYCLES.filter((l) => l !== 'removed').map((l) => (
+                  <option key={l} value={l}>
+                    {t(`lifecycle.${l}`)}
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
           {mode === 'events' && (
             <select value={stream} onChange={(e) => set({ stream: e.target.value })} className={select} aria-label={t('diagram.stream')}>
               <option value="">{t('diagram.allStreams')}</option>
@@ -497,7 +511,7 @@ export default function DiagramPage() {
               ))}
             </select>
           )}
-          {focus && mode !== 'unlinked' && (
+          {focus && drawn && (
             <button className={button} onClick={() => set({ focus: null })}>
               {t('diagram.clearFocus', { node: diagram?.nodes.find((n) => n.id === focus)?.label ?? focus })}
             </button>
@@ -507,7 +521,7 @@ export default function DiagramPage() {
               {t('diagram.foldAll')}
             </button>
           )}
-          {mode !== 'unlinked' && (
+          {drawn && (
             <>
               <button className={button} onClick={() => cyInstance.current && download(`diagram-${mode}.png`, cyInstance.current.png({ output: 'blob', full: true, scale: 2, bg: '#ffffff' }))}>
                 {t('diagram.exportPng')}
@@ -521,7 +535,9 @@ export default function DiagramPage() {
 
         {error && <div className="mb-4 rounded border border-danger-border bg-danger-soft p-3 text-sm text-danger-fg">{error}</div>}
 
-        {mode === 'unlinked' ? (
+        {mode === 'usage' ? (
+          <UsageReport group={group} app={app} onGroup={(g) => set({ group: g === 'feature' ? null : g })} />
+        ) : mode === 'unlinked' ? (
           <div className="bg-surface rounded shadow p-4">
             <p className="text-sm text-fg-2 mb-3">{t('diagram.unlinkedIntro')}</p>
             {!diagram ? (

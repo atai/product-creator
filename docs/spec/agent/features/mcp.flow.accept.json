@@ -47,6 +47,11 @@
         "id": "R6",
         "text": "The skill and the server instructions state the link check: the planner sets links_check: auto on every feature and object of a plan where it can work and keeps agent only where links_check_unavailable gives a reason or where the calls of the feature go through channels the comparison does not follow (IPC, MCP tool calls, events), and names the reason to the owner; the implementer reports the code_call_* and code_field_* of the entries of its change (validate_catalog) under Gaps of the plan; at acceptance the planner has every entry of the change in agent reviewed with check_links (a sub-agent of a cheaper model where the client can start one) and puts the confirmed differences into the plan",
         "priority": "must"
+      },
+      {
+        "id": "R7",
+        "text": "Planner rule \"Record the usage\": after each run of a sub-agent the planner records the tokens the client reported for it with record_usage (role implementer or reviewer, source notification when they come from the completion notification); when the client reports nothing, nothing is recorded",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -83,13 +88,21 @@
         ],
         "text": "The skill text has the three rules (planner, implementer, acceptance) and names check_links, links_check, links_check_unavailable and the channels that are not followed (IPC, MCP tool calls, events); the server instructions name the link check; the implementer role of the brief has the rule of the implementer",
         "verify": "pnpm --filter @pc/mcp test skill"
+      },
+      {
+        "id": "A5",
+        "covers": [
+          "R7"
+        ],
+        "text": "The hand-over and acceptance rules of the skill contain \"Record the usage\" naming record_usage and saying that nothing is recorded when the client reports nothing",
+        "verify": "pnpm --filter @pc/mcp test skill"
       }
     ],
     "tickets": [
       "PRODUCTCREATOR-64"
     ],
     "created": "2026-12-09T10:06:31Z",
-    "updated": "2026-12-09T10:06:31Z"
+    "updated": "2026-12-09T10:26:25Z"
   },
   "goals": [
     {

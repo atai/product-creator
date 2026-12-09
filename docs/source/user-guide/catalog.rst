@@ -395,6 +395,13 @@ Views
   - *Unlinked*: features that nothing links to the product (``feature_unlinked``) and objects written but
     never read or read but never written, with the reason and a link to fix it. The other modes never draw
     them; they say how many features they leave out.
+  - *Token spent* (PRODUCTCREATOR-64): the tokens agents reported for their runs on changes, grouped by feature,
+    change, ticket, role or model (the grouping is chosen on the page and is part of the address and of the
+    saved view), largest first, with the total and the reported parts (input, output, cache read, cache write).
+    A feature shows its *exact* tokens (runs that named only this feature) and its *shared* tokens (runs of a
+    change with this feature that named several features or none) apart. Changes without records are listed as
+    *no data*, never as 0: usage the client did not report is not recorded. A feature, change or ticket links to
+    its page (a ticket to the changes of the ticket). The records are kept in the repository, see :ref:`mcp-usage`.
 
   Filters: bounded context, lifecycle (drafts are dashed). Click opens an entry, right click focuses it with
   its neighbours, hovering lists its problems (red border). **Export PNG / SVG** saves the current view.

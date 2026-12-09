@@ -57,6 +57,24 @@
       "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
     },
     {
+      "id": "feature:catalog.usage.record",
+      "kind": "feature",
+      "ref": "catalog.usage.record",
+      "label": "Record and sum token usage",
+      "lifecycle": "implemented",
+      "bounded_context": "catalog",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "feature:catalog.usage.show",
+      "kind": "feature",
+      "ref": "catalog.usage.show",
+      "label": "Token spent report",
+      "lifecycle": "implemented",
+      "bounded_context": "catalog",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
+    },
+    {
       "id": "feature:interfaces.openapi.generate",
       "kind": "feature",
       "ref": "interfaces.openapi.generate",
@@ -243,7 +261,7 @@
       "label": "Change",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 14
+      "count": 15
     },
     {
       "id": "hub:document",
@@ -386,6 +404,14 @@
       "kind": "object",
       "ref": "size_report",
       "label": "Size report",
+      "lifecycle": "implemented",
+      "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
+    },
+    {
+      "id": "object:token_usage",
+      "kind": "object",
+      "ref": "token_usage",
+      "label": "Token usage",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
     },
@@ -558,6 +584,12 @@
       "label": ""
     },
     {
+      "source": "object:token_usage",
+      "target": "feature:catalog.usage.show",
+      "kind": "read",
+      "label": ""
+    },
+    {
       "source": "object:validation_issue",
       "target": "feature:catalog.diagram.build",
       "kind": "read",
@@ -602,6 +634,12 @@
     {
       "source": "feature:app.settings.edit",
       "target": "object:mcp_settings",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:catalog.usage.record",
+      "target": "object:token_usage",
       "kind": "write",
       "label": ""
     },

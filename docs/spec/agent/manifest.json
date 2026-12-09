@@ -275,7 +275,10 @@
       "id": "G6",
       "name": "Token spending control",
       "description": "The tokens agents spend on changes and features are recorded when the agent reports them and summed by feature, change, ticket, role and model. A Token spent report under Presentation shows where they went; existing reports can mark the volume of each entry.",
-      "features": [],
+      "features": [
+        "catalog.usage.record",
+        "catalog.usage.show"
+      ],
       "streams": []
     }
   ],
@@ -311,11 +314,11 @@
     "errors": 0,
     "warnings": 0,
     "infos": 3,
-    "features": 70,
-    "objects": 44,
+    "features": 72,
+    "objects": 45,
     "workflows": 3,
     "streams": 2,
-    "changes": 0
+    "changes": 1
   },
   "limits": {
     "chunk": {
@@ -555,6 +558,26 @@
     },
     {
       "kind": "feature",
+      "id": "catalog.usage.record",
+      "name": "Record and sum token usage",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "features/catalog.usage.record.json",
+      "bytes": 5412,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "catalog.usage.show",
+      "name": "Token spent report",
+      "lifecycle": "implemented",
+      "component": "desktop",
+      "file": "features/catalog.usage.show.json",
+      "bytes": 2984,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
       "id": "catalog.workflow.edit",
       "name": "Create and edit a workflow",
       "lifecycle": "implemented",
@@ -630,7 +653,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.flow.accept.json",
-      "bytes": 5263,
+      "bytes": 5843,
       "issues": 1
     },
     {
@@ -680,7 +703,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.server.serve.json",
-      "bytes": 1923,
+      "bytes": 1966,
       "issues": 0
     },
     {
@@ -1080,7 +1103,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/change.json",
-      "bytes": 1610,
+      "bytes": 1656,
       "issues": 0
     },
     {
@@ -1435,6 +1458,16 @@
     },
     {
       "kind": "business_object",
+      "id": "token_usage",
+      "name": "Token usage",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "objects/token_usage.json",
+      "bytes": 1792,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
       "id": "translation",
       "name": "Translation",
       "lifecycle": "implemented",
@@ -1524,6 +1557,16 @@
       "issues": 0
     },
     {
+      "kind": "change",
+      "id": "PRODUCTCREATOR-69",
+      "name": "Export documents as one HTML file and as one PDF per page size",
+      "lifecycle": "draft",
+      "component": "desktop",
+      "file": "changes/PRODUCTCREATOR-69.json",
+      "bytes": 9001,
+      "issues": 0
+    },
+    {
       "kind": "diagram",
       "id": "events",
       "name": "events",
@@ -1540,7 +1583,7 @@
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/data.json",
-      "bytes": 13181,
+      "bytes": 13977,
       "issues": 0
     }
   ],

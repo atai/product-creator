@@ -181,6 +181,14 @@ name from ``list_projects``) as an argument.
      - Write an approved change into its entries and mark it implemented; an entry proposed as draft is
        written as approved and listed in ``approved`` of the answer, nothing is set to ``implemented`` (do it
        with ``update_catalog_entry`` once the code is verified); a draft, stale or conflicting change is refused
+   * - ``record_usage``
+     - read-write
+     - Save the tokens a run reported for a change (``change``, ``role``, ``agent``, ``model``, ``run``, ``total``
+       and the reported parts; ``features`` when the run worked on some features only); see :ref:`mcp-usage`
+   * - ``get_usage``
+     - read
+     - The reported tokens summed by change (``usage: null`` is no data), ticket, role, model and feature
+       (``exact`` and ``shared``); see :ref:`mcp-usage`
    * - ``capture_screens``
      - read-write
      - Run the screenshot commands of the project (``screenshots``) for the screens features declare, wait
@@ -224,6 +232,22 @@ name from ``list_projects``) as an argument.
 Write tools are not even listed for a read-only token. The server instructions an agent receives
 when it connects say so and name the setting to change (Settings → MCP → scope).
 
+.. _mcp-usage:
+
+Token usage
+-----------
+
+Agents record the tokens of their runs with ``record_usage`` when their client reports them (PRODUCTCREATOR-64):
+the change, the role (``planner``, ``implementer``, ``reviewer``, ``other``), the client (``agent``), the
+``model``, the id of the ``run``, the ``total`` and, when reported, ``input``, ``output``, ``cache_read`` and
+``cache_write``, and where the numbers come from (``source``: ``notification``, ``transcript``, ``hook``, ``api``
+or ``manual``). A new record of the same change and run replaces the old one. A record with an unknown change, a
+feature outside the change, a bad run id or a negative or fractional number is refused and names the field.
+The records are kept next to the change, in ``usage/<change id>.yml`` of the catalog folder of its component; the
+file is not part of the change (saving a record changes neither its lifecycle nor its approval), and the records
+are not in the brief, the spec or the agent bundle. ``get_usage`` and the *Token spent* mode of the Graph page sum
+them. When a client reports nothing, nothing is recorded and the change is shown as *no data*.
+
 .. _mcp-skill:
 
 The skill: how agents work
@@ -242,6 +266,9 @@ The work has two roles (PRODUCTCREATOR-63):
 - The **planner** talks to the product owner: it plans in the catalog, gets the approval, hands the work over
   with a brief, accepts the report and makes the detailed checks itself (breaking each new check of a requirement
   once, looking at visual work, rerunning the verifies it doubts) and implements the change.
+  After each run of a sub-agent the planner records the tokens its client reported for it with ``record_usage``
+  (role ``implementer`` or ``reviewer``, source ``notification`` when they come from the completion notification);
+  when the client reports nothing, nothing is recorded (:ref:`mcp-usage`).
 - The **implementer** is a fresh agent started with the brief. It works from the brief only, writes the code,
   the tests and the docs, runs the automatic checks (every ``verify`` of the checklist and the project checks) and
   reports their results. It never changes the plan or the catalog

@@ -93,7 +93,7 @@ export const PAGES: readonly Page[] = [
     element: <Graph />,
     menu: { at: 'presentation', label: 'nav.graph' },
     crumbs: [{ label: 'nav.graph', to: '/graph' }],
-    state: ['app', 'mode', 'context', 'lifecycle', 'stream', 'focus', 'expand'],
+    state: ['app', 'mode', 'context', 'lifecycle', 'stream', 'focus', 'expand', 'group'],
   },
   { path: '/matrix', element: <Matrix />, menu: { at: 'presentation', label: 'nav.matrix' }, crumbs: [{ label: 'nav.matrix', to: '/matrix' }], state: ['app', 'context'] },
   { path: '/doc', element: <Doc />, menu: { at: 'presentation', label: 'nav.doc' }, crumbs: [{ label: 'nav.doc', to: '/doc' }] },

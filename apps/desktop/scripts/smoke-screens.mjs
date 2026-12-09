@@ -2,7 +2,7 @@
 /**
  * Smoke checks of navigation and saved screen state (PRODUCTCREATOR-50) in the built desktop app:
  *
- *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits|links-check|goals
+ *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits|links-check|goals|usage
  *
  * - navigation: crumbs of the features list and of a feature; Back / Forward by the buttons, Cmd/Ctrl+[ ],
  *   the mouse buttons; after a reload of the window Back still works (app.page.navigate A2)
@@ -36,6 +36,9 @@
  * - goals: the Goals page adds a goal, renames it and deletes it and product-creator.yml follows; deleting a goal that entries
  *   name shows them and asks first; the project form of the Workspace page has no goals field; a goal links to the features
  *   and business objects lists filtered by it, and the filter survives a reload (project.goals.edit A2, PRODUCTCREATOR-71)
+ * - usage: with usage records of two changes in the copy, the Token spent mode of the Graph page shows the totals of each
+ *   grouping (feature with exact and shared tokens apart, change with a change without data, ticket, role, model), the
+ *   grouping survives a reload, and an entry of the report opens its page (catalog.usage.show A1, PRODUCTCREATOR-64)
  *
  * The app is run with PC_SMOKE_TEST on a copy of this repository (`git clone --local`) and a temporary app data
  * folder; nothing of the repository or of the real app data is touched. It needs a build (`pnpm desktop:build`);
@@ -54,7 +57,7 @@ const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoDir = resolve(desktopDir, '../..');
 const appDir = resolve(process.env.PC_SMOKE_APP_DIR || desktopDir);
 const check = process.argv[2];
-const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check', 'goals'];
+const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check', 'goals', 'usage'];
 if (!CHECKS.includes(check)) {
   console.error(`usage: smoke-screens.mjs ${CHECKS.join('|')}`);
   process.exit(2);
@@ -856,6 +859,80 @@ try {
     const r = filtered.evalAfterReload;
     expect('filter: after a reload the objects filter stays', [r.filter, r.rows], [used, f.objectsRows]);
     expect('filter: the features list had its filter cleared and shows none', [r.features.filter], ['']);
+  }
+  if (check === 'usage') {
+    const yaml = createRequire(join(repoDir, 'packages/core/package.json'))('js-yaml');
+    // two changes of the copy with records: 62 (features spec.bundle.generate, spec.change.render, app.error.report) and 63
+    // (spec.work_package.build, mcp.skill.serve, mcp.server.serve, app.settings.edit); 59 has none
+    const record = (change, runId, extra) => ({ change, features: [], role: 'implementer', agent: 'claude-code', model: 'sonnet', run: runId, source: 'notification', recorded: '2026-12-01T10:00:00Z', ...extra });
+    const writeUsage = (change, records) => {
+      mkdirSync(join(project, 'docs/product/core/usage'), { recursive: true });
+      writeFileSync(join(project, `docs/product/core/usage/${change}.yml`), yaml.dump({ change, records }));
+    };
+    writeUsage('PRODUCTCREATOR-62', [
+      record('PRODUCTCREATOR-62', 'r1', { features: ['spec.bundle.generate'], total: 1000, input: 600, output: 400 }),
+      record('PRODUCTCREATOR-62', 'r2', { features: ['spec.bundle.generate', 'spec.change.render'], total: 500, role: 'reviewer', model: 'opus' }),
+    ]);
+    writeUsage('PRODUCTCREATOR-63', [record('PRODUCTCREATOR-63', 'r3', { total: 300, role: 'planner', model: 'opus', cache_read: 100 })]);
+    const common = `
+      const choose = async (el, value) => { Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, value); el.dispatchEvent(new Event('change', { bubbles: true })); await sleep(1200); };
+      const cellOf = (row) => [...($$('[data-testid=usage-row]').find((r) => r.dataset.key === row)?.querySelectorAll('[data-testid=usage-cell]') ?? [])].map((c) => ({ kind: c.dataset.kind, total: c.dataset.total, text: c.innerText.replace(/\\s+/g, ' ').trim() }));
+      const keys = () => $$('[data-testid=usage-row]').map((r) => r.dataset.key);
+      const view = () => ({ group: $('[data-testid=usage-group]')?.value, tab: tab(), hash: decodeURIComponent(location.hash) });`;
+    const shotDir = process.env.PC_SMOKE_SHOT_DIR;
+    const done = run('usage', {
+      PC_SMOKE_ROUTE: '/graph?mode=usage',
+      ...(shotDir ? { PC_SMOKE_SCREENSHOT: join(shotDir, 'usage.png') } : {}),
+      PC_SMOKE_EVAL: script(`${common}
+        await sleep(2500);
+        const out = { start: view(), feature: { keys: keys(), top: cellOf('spec.bundle.generate'), shared: cellOf('spec.change.render'), skill: cellOf('mcp.skill.serve') } };
+        await choose($('[data-testid=usage-group]'), 'change');
+        out.change = { keys: keys(), top: cellOf('PRODUCTCREATOR-62'), second: cellOf('PRODUCTCREATOR-63'), without: $$('[data-testid=usage-without-row]').map((r) => r.dataset.key + ': ' + r.innerText.replace(/\\s+/g, ' ').trim()) };
+        await choose($('[data-testid=usage-group]'), 'ticket');
+        out.ticket = { keys: keys(), t62: cellOf('PRODUCTCREATOR-62') };
+        await choose($('[data-testid=usage-group]'), 'role');
+        out.role = { keys: keys(), reviewer: cellOf('reviewer') };
+        await choose($('[data-testid=usage-group]'), 'model');
+        out.model = { keys: keys(), opus: cellOf('opus'), sonnet: cellOf('sonnet') };
+        out.modelView = view();
+        return out;`),
+      PC_SMOKE_EVAL_AFTER_RELOAD: script(`${common} await sleep(2500); return { reloaded: view(), keys: keys() };`),
+    });
+    const e = done.eval;
+    expect('the mode opens with the grouping by feature', [e.start.tab, e.start.group], ['Token spent', 'feature']);
+    expect('feature: largest first, exact and shared tokens apart', [e.feature.keys[0], e.feature.top.map((c) => [c.kind, c.total])], ['spec.bundle.generate', [['exact', '1000'], ['shared', '500']]]);
+    expect('feature: the reported parts are shown', e.feature.top[0].text.includes('Input 600') && e.feature.top[0].text.includes('Output 400'), true);
+    expect('feature: a feature without exact tokens shows no data there, and its shared tokens', e.feature.shared.map((c) => [c.kind, c.total, c.text.startsWith('no data') ? 'no data' : c.total]), [['exact', '', 'no data'], ['shared', '500', '500']]);
+    expect('feature: the tokens of a run that named no feature are shared by all features of its change', e.feature.skill.map((c) => [c.kind, c.total]), [['exact', ''], ['shared', '300']]);
+    expect('change: largest first, totals, and the change without data listed as such', [e.change.keys, e.change.top[0].total, e.change.second[0].total, e.change.without.some((w) => w.startsWith('PRODUCTCREATOR-59:') && w.includes('no data'))], [['PRODUCTCREATOR-62', 'PRODUCTCREATOR-63'], '1500', '300', true]);
+    expect('ticket: totals by ticket of the change', [e.ticket.keys, e.ticket.t62[0].total], [['PRODUCTCREATOR-62', 'PRODUCTCREATOR-63'], '1500']);
+    expect('role: totals, largest first', [e.role.keys, e.role.reviewer[0].total], [['implementer', 'reviewer', 'planner'], '500']);
+    expect('model: totals, largest first', [e.model.keys, e.model.sonnet[0].total, e.model.opus[0].total], [['sonnet', 'opus'], '1000', '800']);
+    expect('the grouping is in the URL and survives a reload', [e.modelView.group, e.modelView.hash.includes('group=model'), done.evalAfterReload.reloaded.group, done.evalAfterReload.reloaded.tab, done.evalAfterReload.keys], ['model', true, 'model', 'Token spent', ['sonnet', 'opus']]);
+    expect('the grouping is part of the saved view of the screen', Object.values(saved().projects).map((p) => [p.screens['/graph']?.mode, p.screens['/graph']?.group]), [['usage', 'model']]);
+
+    // an entry of the report opens its page
+    const opens = run('usage-links', {
+      PC_SMOKE_ROUTE: '/graph?mode=usage&group=feature',
+      PC_SMOKE_EVAL: script(`${common}
+        await sleep(2500);
+        const out = {};
+        $$('[data-testid=usage-link]').find((a) => a.innerText.trim() === 'spec.bundle.generate').click(); await sleep(1800);
+        out.feature = decodeURIComponent(location.hash);
+        history.back(); await sleep(1800);
+        await choose($('[data-testid=usage-group]'), 'change');
+        $$('[data-testid=usage-link]').find((a) => a.innerText.startsWith('PRODUCTCREATOR-62')).click(); await sleep(1800);
+        out.change = decodeURIComponent(location.hash);
+        history.back(); await sleep(1800);
+        await choose($('[data-testid=usage-group]'), 'ticket');
+        $$('[data-testid=usage-link]').find((a) => a.innerText.trim() === 'PRODUCTCREATOR-62').click(); await sleep(1800);
+        out.ticket = { hash: decodeURIComponent(location.hash), rows: $$('main tbody tr').length };
+        return out;`),
+    });
+    const o = opens.eval;
+    expect('an entry of the report opens its page: the feature', o.feature.startsWith('#/features/spec.bundle.generate'), true);
+    expect('an entry of the report opens its page: the change', o.change.startsWith('#/changes/PRODUCTCREATOR-62'), true);
+    expect('an entry of the report opens its page: the ticket opens the changes of the ticket', [o.ticket.hash.startsWith('#/changes?q=PRODUCTCREATOR-62'), o.ticket.rows > 0], [true, true]);
   }
 } finally {
   rmSync(work, { recursive: true, force: true });

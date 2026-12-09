@@ -1,0 +1,95 @@
+{
+  "kind": "business_object",
+  "component": "core",
+  "object": {
+    "id": "token_usage",
+    "name": "Token usage",
+    "description": "Tokens an agent reported for one run on a change",
+    "owner": "atai",
+    "lifecycle": "implemented",
+    "active": true,
+    "fields": [
+      {
+        "name": "change",
+        "type": "string",
+        "description": "Id of the change the run worked on"
+      },
+      {
+        "name": "features",
+        "type": "string[]",
+        "description": "Features of the change the run worked on; empty when the run covered the whole change"
+      },
+      {
+        "name": "role",
+        "type": "string",
+        "description": "planner, implementer, reviewer or other"
+      },
+      {
+        "name": "agent",
+        "type": "string",
+        "description": "The client that ran the model (e.g. claude-code, codex, cursor)"
+      },
+      {
+        "name": "model",
+        "type": "string",
+        "description": "Model id as the agent reports it"
+      },
+      {
+        "name": "run",
+        "type": "string",
+        "description": "Id of the run given by the agent (A-Z, a-z, 0-9, _ and -, at most 64); a new record of the same run replaces the old one"
+      },
+      {
+        "name": "total",
+        "type": "integer",
+        "description": "Tokens of the run in total, as the agent reports them"
+      },
+      {
+        "name": "input",
+        "type": "integer",
+        "description": "Uncached input tokens, when reported"
+      },
+      {
+        "name": "output",
+        "type": "integer",
+        "description": "Output tokens, when reported"
+      },
+      {
+        "name": "cache_read",
+        "type": "integer",
+        "description": "Tokens read from the cache, when reported"
+      },
+      {
+        "name": "cache_write",
+        "type": "integer",
+        "description": "Tokens written to the cache, when reported"
+      },
+      {
+        "name": "source",
+        "type": "string",
+        "description": "Where the agent took the numbers: notification, transcript, hook, api or manual"
+      },
+      {
+        "name": "recorded",
+        "type": "datetime",
+        "description": "When the record was saved"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-64"
+    ],
+    "created": "2026-12-09T10:26:25Z",
+    "updated": "2026-12-09T10:26:26Z"
+  },
+  "usedBy": [
+    {
+      "id": "catalog.usage.record",
+      "access": "write"
+    },
+    {
+      "id": "catalog.usage.show",
+      "access": "read"
+    }
+  ],
+  "issues": []
+}

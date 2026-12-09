@@ -1,0 +1,65 @@
+id: catalog.usage.show
+name: Token spent report
+bounded_context: catalog
+entity: usage
+action: show
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: 'The Token spent mode of the Graph page (Presentation): the tokens agents reported, by feature, change, ticket, role or model.'
+source_file: renderer/src/pages/graph.tsx
+calls:
+  - catalog.usage.record
+objects:
+  - id: token_usage
+    access: read
+actors:
+  - product_owner
+  - developer
+goals:
+  - G6
+code_refs: []
+requirements:
+  - id: R1
+    priority: must
+    text: 'The Graph page has the mode Token spent: the reported tokens grouped by feature, change, ticket, role or model (the grouping is chosen on the page and kept in the saved view), largest first, with the total and the reported parts; a feature shows its exact and shared tokens apart; changes without data are listed as such'
+  - id: R2
+    priority: must
+    text: A feature, change or ticket of the report links to its page
+acceptance:
+  - id: A1
+    covers:
+      - R1
+      - R2
+    text: 'On a copy of this repository with usage records of two changes: the mode shows the totals of each grouping, exact and shared tokens of a feature, a change without data; the grouping survives a reload; an entry opens its page'
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs usage
+tickets:
+  - PRODUCTCREATOR-64
+created: '2026-12-09T10:26:25Z'
+updated: '2026-12-09T10:26:26Z'
+i18n:
+  ru:
+    name: Отчёт о расходе токенов
+    description: 'Режим «Расход токенов» страницы «Граф» (Презентация): токены, которые сообщили агенты, по фиче, change, тикету, роли или модели.'
+    requirements:
+      R1:
+        text: 'На странице «Граф» есть режим «Расход токенов»: сообщённые токены по фиче, change, тикету, роли или модели (группировка выбирается на странице и хранится в сохранённом виде экрана), по убыванию, со всего и сообщёнными частями; у фичи точные и общие токены показаны отдельно; change без данных перечислены как таковые'
+      R2:
+        text: Фича, change или тикет отчёта ссылаются на свою страницу
+    acceptance:
+      A1:
+        text: 'На копии этого репозитория с записями расхода двух change: режим показывает суммы каждой группировки, точные и общие токены фичи, change без данных; группировка переживает перезагрузку; запись открывает свою страницу'
+    _source:
+      name: ee3723e9
+      description: ad2ff687
+      requirements:
+        R1:
+          text: 122275aa
+        R2:
+          text: 3bc5de07
+      acceptance:
+        A1:
+          text: c5458332

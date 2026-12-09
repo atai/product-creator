@@ -145,6 +145,14 @@ HTTP handlers
        prompt ``implement``, the change file of the agent bundle) goes through ``handOver``
    * - ``GET /api/changes?app=`` / ``GET /api/change?id=``
      - planned changes (``src/change``): list / one change with current and proposed versions and issues
+   * - ``POST /api/usage`` / ``GET /api/usage?change=``
+     - token usage (``src/usage/store.ts``, PRODUCTCREATOR-64): ``parseUsage`` checks a record against its change and
+       names the refused field; ``saveUsage`` keeps it in ``<catalog root>/usage/<change id>.yml`` (ordered by
+       ``recorded`` and ``run``; the same run replaces its record; written atomically, no other file is touched);
+       ``usageTotals`` sums by change (``usage: null`` is no data), ticket, role, model and feature (``exact``: records
+       naming only the feature, ``shared``: records of a change with the feature that name several features or none).
+       MCP ``record_usage`` / ``get_usage`` and the Token spent mode of the Graph page (``UsageReport.tsx``) use
+       these routes only
    * - ``POST /api/change-lifecycle`` / ``POST /api/implement-change``
      - approve, back to draft or drop a change / write an approved change into its entries; the lifecycle an
        entry gets is one pure rule (``src/change/resulting.ts``, no Node modules, also used by the page of a

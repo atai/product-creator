@@ -76,6 +76,10 @@
       "access": "write"
     },
     {
+      "id": "catalog.usage.record",
+      "access": "read"
+    },
+    {
       "id": "mcp.change.manage",
       "access": "write"
     },

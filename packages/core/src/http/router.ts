@@ -47,6 +47,7 @@ import * as r_duplicates from './routes/duplicates/route';
 import * as r_workflow from './routes/workflow/route';
 import * as r_workflows from './routes/workflows/route';
 import * as r_workspace from './routes/workspace/route';
+import * as r_usage from './routes/usage/route';
 
 export type RouteHandler = (request: Request, context: { params: Promise<Record<string, string>> }) => Promise<Response> | Response;
 type RouteModule = Partial<Record<'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH', RouteHandler>>;
@@ -118,6 +119,8 @@ export const routes: RouteEntry[] = [
   compile('workflow', r_workflow as RouteModule),
   compile('workflows', r_workflows as RouteModule),
   compile('workspace', r_workspace as RouteModule),
+  // token usage (PRODUCTCREATOR-64)
+  compile('usage', r_usage as RouteModule),
   compile('apps/[id]', r_apps__id_ as RouteModule),
   compile('apps/[id]/sync-code/actions', r_apps__id__sync_code_actions as RouteModule),
   compile('apps/[id]/sync-code/execute', r_apps__id__sync_code_execute as RouteModule),

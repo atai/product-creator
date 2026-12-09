@@ -1,0 +1,164 @@
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import yaml from 'js-yaml';
+import { openProject, toStorageEntities, PROJECT_FILE, type ProjectModel } from '../src/project/model';
+import { configureStorage, getStorage, resetStorage } from '../src/storage';
+import { dispatch } from '../src/http/router';
+import { generateSpec } from '../src/spec/index';
+
+// PRODUCTCREATOR-64: catalog.usage.record
+
+let root: string;
+let project: ProjectModel;
+let catalog: string;
+
+function write(rel: string, content: string) {
+  const file = path.join(root, rel);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, content);
+}
+const card = (id: string) => {
+  const [ctx, entity, action] = id.split('.');
+  return `id: ${id}\nname: ${id}\nbounded_context: ${ctx}\nentity: ${entity}\naction: ${action}\nowner: team\nlifecycle: implemented\n`;
+};
+const post = async (url: string, body: unknown) => {
+  const response = await dispatch(new Request(`http://pc.local${url}`, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json' } }));
+  return { status: response.status, body: (await response.json()) as Record<string, unknown> };
+};
+const get = async (url: string) => (await dispatch(new Request(`http://pc.local${url}`))).json() as Promise<Record<string, any>>; // eslint-disable-line @typescript-eslint/no-explicit-any
+const usageFile = (change: string) => path.join(catalog, 'usage', `${change}.yml`);
+const saved = (change: string) => (yaml.load(fs.readFileSync(usageFile(change), 'utf8')) as { records: Record<string, unknown>[] }).records;
+
+async function plan(change: string, tickets: string[], features: string[]) {
+  const storage = await getStorage();
+  const result = await post('/api/apply-plan', {
+    change: { id: change, name: change, tickets },
+    changes: features.map((id) => ({ kind: 'feature', data: { ...storage.getFeatureById(id), description: `planned in ${change}` } })),
+  });
+  expect(result.status).toBe(200);
+}
+
+const run = (extra: Record<string, unknown> = {}) => ({ change: 'PRJ-1', role: 'implementer', agent: 'claude-code', model: 'sonnet', run: 'r1', total: 100, ...extra });
+
+beforeEach(async () => {
+  root = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-usage-'));
+  process.env.PC_LOG_DIR = path.join(root, '.logs-outside');
+  write('package.json', JSON.stringify({ name: 'demo', private: true }));
+  project = openProject(root).project;
+  catalog = path.join(root, project.components[0].catalog);
+  for (const id of ['orders.order.create', 'orders.order.notify']) write(path.relative(root, path.join(catalog, `features/orders/${id.split('.').slice(1).join('.')}.yml`)), card(id));
+  await resetStorage();
+  configureStorage({ manifest: { ...toStorageEntities([project]), source: PROJECT_FILE }, watch: false });
+  await plan('PRJ-1', ['PRJ-1'], ['orders.order.create', 'orders.order.notify']);
+  await plan('PRJ-2', ['PRJ-1', 'PRJ-2'], ['orders.order.notify']);
+  await plan('PRJ-3', ['PRJ-3'], ['orders.order.create']);
+});
+
+afterEach(async () => {
+  await resetStorage();
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+describe('record usage (catalog.usage.record A1)', () => {
+  it('saves valid records into the usage file of the change in order; a second record of the same run replaces the first', async () => {
+    const first = await post('/api/usage', run({ features: ['orders.order.create'], input: 60, output: 40, source: 'notification' }));
+    expect(first).toMatchObject({ status: 200, body: { ok: true, records: 1 } });
+    await post('/api/usage', run({ run: 'a0', total: 7 }));
+    expect(fs.existsSync(path.join(catalog, 'usage/PRJ-1.yml'))).toBe(true);
+    expect(saved('PRJ-1').map((r) => r.run).sort()).toEqual(['a0', 'r1']);
+    const again = await post('/api/usage', run({ features: ['orders.order.create'], total: 120, input: 70, output: 50, source: 'notification' }));
+    expect(again.body.records).toBe(2);
+    const records = saved('PRJ-1');
+    expect(records).toHaveLength(2);
+    expect(records.find((r) => r.run === 'r1')).toMatchObject({ change: 'PRJ-1', features: ['orders.order.create'], role: 'implementer', agent: 'claude-code', model: 'sonnet', total: 120, input: 70, output: 50, source: 'notification' });
+    expect(records.find((r) => r.run === 'r1')?.recorded).toMatch(/^\d{4}-\d\d-\d\dT/);
+    // records in order of the time they were recorded
+    const times = records.map((r) => String(r.recorded));
+    expect([...times].sort()).toEqual(times);
+  });
+
+  const bad: [string, Record<string, unknown>, string][] = [
+    ['an unknown change', run({ change: 'NOPE-1' }), 'change'],
+    ['no change', { ...run(), change: undefined }, 'change'],
+    ['a feature outside the change', run({ features: ['orders.order.cancel'] }), 'features'],
+    ['features that are no list', run({ features: 'orders.order.create' }), 'features'],
+    ['an unknown role', run({ role: 'boss' }), 'role'],
+    ['no agent', run({ agent: '' }), 'agent'],
+    ['no model', run({ model: undefined }), 'model'],
+    ['a run id with a space', run({ run: 'a b' }), 'run'],
+    ['a run id over 64 characters', run({ run: 'x'.repeat(65) }), 'run'],
+    ['a negative total', run({ total: -1 }), 'total'],
+    ['a fractional total', run({ total: 1.5 }), 'total'],
+    ['a total that is no number', run({ total: '10' }), 'total'],
+    ['a negative input', run({ input: -5 }), 'input'],
+    ['a fractional output', run({ output: 0.5 }), 'output'],
+    ['a bad cache_read', run({ cache_read: 'x' }), 'cache_read'],
+    ['a bad cache_write', run({ cache_write: -1 }), 'cache_write'],
+    ['an unknown source', run({ source: 'guess' }), 'source'],
+  ];
+  it.each(bad)('refuses %s and names the field', async (_name, body, field) => {
+    const result = await post('/api/usage', body);
+    expect(result.status).toBe(400);
+    expect(result.body.field).toBe(field);
+    expect(String(result.body.error).startsWith(`${field}:`)).toBe(true);
+    expect(fs.existsSync(path.join(catalog, 'usage'))).toBe(false);
+  });
+
+  it('leaves the change file, its lifecycle and staleness, the brief and the spec byte-identical', async () => {
+    const changeFile = path.join(catalog, 'changes/PRJ-1.yml');
+    await post('/api/change-lifecycle', { id: 'PRJ-1', lifecycle: 'approved' });
+    const beforeChange = await get('/api/change?id=PRJ-1');
+    const beforeSpec = JSON.stringify(await get('/api/spec?project=' + encodeURIComponent(project.id) + '&entry=manifest.json'));
+    const beforeWork = JSON.stringify(await get('/api/work-package?project=' + encodeURIComponent(project.id) + '&change=PRJ-1'));
+    const before = fs.readFileSync(changeFile);
+    await post('/api/usage', run({ features: ['orders.order.create'] }));
+    await post('/api/usage', run({ run: 'r2', total: 5 }));
+    expect(fs.readFileSync(changeFile).equals(before)).toBe(true);
+    expect(fs.readdirSync(path.join(catalog, 'changes')).sort()).toEqual(['PRJ-1.yml', 'PRJ-2.yml', 'PRJ-3.yml']);
+    const afterChange = await get('/api/change?id=PRJ-1');
+    expect(afterChange).toEqual(beforeChange);
+    expect(afterChange.change.lifecycle).toBe('approved');
+    expect(JSON.stringify(await get('/api/spec?project=' + encodeURIComponent(project.id) + '&entry=manifest.json'))).toBe(beforeSpec);
+    expect(JSON.stringify(await get('/api/work-package?project=' + encodeURIComponent(project.id) + '&change=PRJ-1'))).toBe(beforeWork);
+    // the records are in no generated file
+    const files = generateSpec(project, (await getStorage()).modelSnapshot());
+    expect(JSON.stringify(files)).not.toContain('claude-code');
+  });
+});
+
+describe('sum usage (catalog.usage.record A2)', () => {
+  it('totals by change, ticket, role, model and the exact and shared totals by feature; a change without records is without data', async () => {
+    // PRJ-1 (features create, notify): one run naming create, one naming both
+    await post('/api/usage', run({ run: 'a', features: ['orders.order.create'], total: 100, input: 60, output: 40, role: 'implementer', model: 'sonnet' }));
+    await post('/api/usage', run({ run: 'b', features: ['orders.order.create', 'orders.order.notify'], total: 50, input: 30, role: 'reviewer', model: 'opus' }));
+    // PRJ-2 (feature notify, tickets PRJ-1 and PRJ-2): a run naming none
+    await post('/api/usage', run({ change: 'PRJ-2', run: 'c', total: 30, cache_read: 10, role: 'planner', model: 'opus' }));
+    const totals = await get('/api/usage');
+    expect(totals.changes).toEqual([
+      expect.objectContaining({ change: 'PRJ-1', usage: { runs: 2, total: 150, input: 90, output: 40, cache_read: null, cache_write: null } }),
+      expect.objectContaining({ change: 'PRJ-2', usage: { runs: 1, total: 30, input: null, output: null, cache_read: 10, cache_write: null } }),
+      expect.objectContaining({ change: 'PRJ-3', usage: null }),
+    ]);
+    expect(totals.tickets).toEqual([
+      { ticket: 'PRJ-1', usage: expect.objectContaining({ runs: 3, total: 180 }) },
+      { ticket: 'PRJ-2', usage: expect.objectContaining({ runs: 1, total: 30 }) },
+    ]);
+    expect(totals.roles.map((r: { role: string; usage: { total: number } }) => [r.role, r.usage.total])).toEqual([['implementer', 100], ['reviewer', 50], ['planner', 30]]);
+    expect(totals.models.map((m: { model: string; usage: { total: number } }) => [m.model, m.usage.total])).toEqual([['sonnet', 100], ['opus', 80]]);
+    // create: exact 100 (run a); shared 50 (run b names two features). notify: no exact; shared 50 (run b) + 30 (run c names none, change has notify)
+    const feature = (id: string) => totals.features.find((f: { feature: string }) => f.feature === id);
+    expect(feature('orders.order.create')).toEqual({ feature: 'orders.order.create', exact: expect.objectContaining({ total: 100, input: 60, output: 40 }), shared: expect.objectContaining({ total: 50 }) });
+    expect(feature('orders.order.notify')).toEqual({ feature: 'orders.order.notify', exact: null, shared: expect.objectContaining({ total: 80, runs: 2 }) });
+    // run a of PRJ-1 names only create: not shared with notify
+    expect((await get('/api/usage?change=PRJ-3')).changes).toEqual([expect.objectContaining({ change: 'PRJ-3', usage: null })]);
+    expect((await dispatch(new Request('http://pc.local/api/usage?change=NOPE'))).status).toBe(404);
+  });
+
+  it('without any record every change is without data and nothing is summed', async () => {
+    const totals = await get('/api/usage');
+    expect(totals.changes.map((c: { usage: unknown }) => c.usage)).toEqual([null, null, null]);
+    expect([totals.tickets, totals.roles, totals.models, totals.features]).toEqual([[], [], [], []]);
+  });
+});

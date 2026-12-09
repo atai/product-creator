@@ -1,0 +1,232 @@
+change: PRODUCTCREATOR-69
+name: Export documents as one HTML file and as one PDF per page size
+lifecycle: draft
+entries:
+  - kind: feature
+    id: spec.document.export
+    op: upsert
+    component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+    base: 7851de2fb53b
+    data:
+      id: spec.document.export
+      name: Export a document to PDF and HTML
+      bounded_context: spec
+      entity: document
+      action: export
+      owner: atai
+      lifecycle: approved
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: A person exports a document as PDF, as one PDF per page size, or as one HTML file that works offline.
+      source_file: main/documentExport.ts
+      calls:
+        - spec.document.compose
+        - spec.document.check
+        - spec.document.layout
+      objects:
+        - id: document
+          access: read
+        - id: document.block
+          access: read
+        - id: document.issue
+          access: read
+      actors:
+        - product_owner
+      goals:
+        - G2
+        - G5
+      tickets:
+        - PRODUCTCREATOR-19
+        - PRODUCTCREATOR-69
+        - PRODUCTCREATOR-38
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/doc.tsx
+          role: UI
+        - component: core
+          file: spec/document/check.ts
+          role: 'no warning for files: by_size'
+      requirements:
+        - id: R1
+          text: The PDF has the page sizes of the layout, selectable text, working links, an outline of its headings and tags for screen readers
+          priority: must
+        - id: R3
+          text: An export works on a snapshot of the catalog and settings taken at its start; later edits do not mix into it
+          priority: must
+        - id: R4
+          text: The person chooses the file. It is written to a temporary file next to it and then renamed, so a failed or cancelled export leaves the earlier file as it was and no temporary file. A file that cannot be written (open, read-only, no space) is reported with its reason
+          priority: must
+        - id: R5
+          text: One export runs at a time, with its progress shown; it can be cancelled and stops with a message after two minutes without progress. Its window is closed in every case, also when it crashes
+          priority: must
+        - id: R7
+          text: The suggested file name is made of the document, number, version and language, without characters forbidden on macOS, Windows or Linux; a document that is not ready has "draft" in it
+          priority: must
+        - id: R8
+          priority: must
+          text: 'A document with files: by_size is exported as one PDF per page size: the size is in the file name, the pages keep the numbers of the whole document, and a link to a page in another file becomes its page number as text. The files replace the earlier ones only when all of them are ready; a failed replacement restores the earlier files and leaves no temporary file'
+        - id: R9
+          priority: must
+          text: 'The person can export a document as one HTML file: styles, fonts, images and drawn diagrams are inside it, with no scripts and no outside resources; printing it gives the layout of the PDF, and its contents has links without page numbers'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: 'The PDFs of the three profiles have the expected page sizes, text, links, outline and tags; a document with files: one gives one PDF, and no document gets a warning about files: by_size'
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs pdf
+        - id: A3
+          covers:
+            - R3
+            - R4
+            - R5
+          text: An edit during an export is not in the file; after a cancel, a read-only target, a crash of the window or a timeout (shortened in the test) the earlier file is byte-identical, with no temporary file or window left; a second export is refused while one runs
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs failures
+        - id: A5
+          covers:
+            - R7
+          text: File names are safe for Cyrillic, quotes, slashes and names reserved by Windows, and mark drafts
+          verify: pnpm --filter desktop test documentExport
+        - id: A6
+          covers:
+            - R8
+          text: 'A document with files: by_size and sheets of two sizes gives one PDF per size with the size in its name; the page numbers continue across the files; a link to a page of the other file is its number as text; when the second file cannot be written, the earlier files of both sizes are byte-identical and no temporary file is left'
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs by-size
+        - id: A7
+          covers:
+            - R9
+          text: The HTML file of a document with images and diagrams opens offline with no network request and no script; its contents links lead to the sections and have no page numbers; printed to PDF it has the page sizes of the PDF export
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs html
+      constraints:
+        - id: C1
+          kind: security
+          text: 'The export window is sandboxed, without Node, and all network requests are blocked: remote images and links in the catalog are never loaded'
+        - id: C2
+          kind: performance
+          text: The review PDF of this repository is exported in under 15 s on a developer machine
+      decisions:
+        - id: D1
+          decision: PDF and HTML from the app only; no DOCX, command line or MCP export in this ticket
+          reason: They cover the output required by the ticket. DOCX needs a second layout engine; the command line and agents keep the Markdown spec
+          date: '2026-11-30'
+          status: accepted
+        - id: D2
+          decision: The app exports one PDF; one HTML file and one PDF per page size are PRODUCTCREATOR-69
+          reason: 'Agreed with the owner on 2026-12-04 to finish the ticket: without the PDF export the documents are not usable without MCP; HTML and by_size are not needed for that'
+          date: '2026-12-01'
+          status: superseded
+        - id: D3
+          decision: 'The app exports a document as one PDF, as one PDF per page size (files: by_size) or as one HTML file'
+          reason: The outputs moved out of PRODUCTCREATOR-19 to finish it; PRODUCTCREATOR-69 brings them back
+          date: '2026-12-08'
+          status: accepted
+      i18n:
+        ru:
+          name: Экспорт документа в PDF и HTML
+          description: Человек экспортирует документ в PDF, в PDF на каждый формат страниц или одним файлом HTML, который работает без сети.
+          requirements:
+            R1:
+              text: В PDF размеры страниц соответствуют вёрстке, текст можно выделить, работают ссылки, есть закладки по заголовкам и теги для программ чтения с экрана
+            R3:
+              text: Экспорт работает со снимком каталога и настроек, сделанным в начале; более поздние правки в него не попадают
+            R4:
+              text: Файл выбирает человек. Результат сначала записывается во временный файл рядом, затем переименовывается, поэтому после ошибки или отмены прежний файл не меняется, а временного не остаётся. Если записать файл нельзя (открыт, только для чтения, нет места), сообщается причина
+            R5:
+              text: Одновременно идёт один экспорт, виден его ход; его можно отменить, а после двух минут без прогресса он останавливается с сообщением. Окно экспорта закрывается в любом случае, в том числе при сбое
+            R7:
+              text: Предлагаемое имя файла состоит из документа, номера, версии и языка, без символов, запрещённых в macOS, Windows и Linux; у неготового документа в имени есть «draft»
+            R8:
+              text: 'Документ с files: by_size экспортируется одним PDF на каждый формат страниц: формат — в имени файла, страницы сохраняют номера всего документа, а ссылка на страницу в другом файле становится её номером текстом. Файлы заменяют прежние, только когда готовы все; неудачная замена восстанавливает прежние файлы и не оставляет временных'
+            R9:
+              text: 'Человек может экспортировать документ одним файлом HTML: стили, шрифты, картинки и нарисованные диаграммы внутри, без скриптов и внешних ресурсов; печать даёт вёрстку PDF, а в оглавлении ссылки без номеров страниц'
+          acceptance:
+            A1:
+              text: 'В PDF всех трёх профилей правильные размеры страниц, текст, ссылки, закладки и теги; документ с files: one даёт один PDF, и ни один документ не получает предупреждение о files: by_size'
+            A3:
+              text: Правка во время экспорта не попадает в файл; после отмены, запрета записи, сбоя окна или остановки по времени (в тесте время сокращено) прежний файл не меняется ни на байт, не остаётся ни временного файла, ни окна; пока идёт экспорт, второй не запускается
+            A5:
+              text: Имена файлов корректны для кириллицы, кавычек, косых черт и зарезервированных в Windows имён, а черновики помечены
+            A6:
+              text: 'Документ с files: by_size и листами двух форматов даёт PDF на каждый формат с форматом в имени; номера страниц сквозные по файлам; ссылка на страницу другого файла — её номер текстом; если второй файл нельзя записать, прежние файлы обоих форматов остаются байт в байт и временных файлов нет'
+            A7:
+              text: Файл HTML документа с картинками и диаграммами открывается без сети, без сетевых запросов и скриптов; ссылки оглавления ведут к разделам и не имеют номеров страниц; при печати в PDF у него размеры страниц экспорта PDF
+          constraints:
+            C1:
+              text: 'Окно экспорта изолировано, без Node, все сетевые запросы заблокированы: удалённые изображения и ссылки из каталога не загружаются'
+            C2:
+              text: PDF профиля review для этого репозитория экспортируется меньше чем за 15 с на компьютере разработчика
+          decisions:
+            D1:
+              decision: PDF и HTML только из приложения; в этой задаче нет DOCX и экспорта из командной строки или через MCP
+              reason: Этого достаточно для форматов, которых требует тикет. Для DOCX нужен второй движок вёрстки; для командной строки и агентов остаётся ТЗ в Markdown
+            D2:
+              decision: Приложение экспортирует один PDF; один HTML-файл и PDF по форматам — PRODUCTCREATOR-69
+              reason: 'Согласовано с владельцем 2026-12-04, чтобы закончить задачу: без экспорта PDF документами нельзя пользоваться без MCP; HTML и by_size для этого не нужны'
+            D3:
+              decision: 'Приложение экспортирует документ одним PDF, PDF на каждый формат страниц (files: by_size) или одним файлом HTML'
+              reason: Эти выходы были вынесены из PRODUCTCREATOR-19, чтобы его закончить; PRODUCTCREATOR-69 их возвращает
+          _source:
+            name: 047ac836
+            description: 7ee1d251
+            requirements:
+              R1:
+                text: 9fdde691
+              R2:
+                text: 5a1fcaef
+              R3:
+                text: 0032454f
+              R4:
+                text: 4ae0b950
+              R5:
+                text: 8dfe07dd
+              R6:
+                text: f97b6c11
+              R7:
+                text: 664027b6
+              R8:
+                text: 32c35ee2
+              R9:
+                text: 36ee31d0
+            acceptance:
+              A1:
+                text: bd1b8d0a
+              A2:
+                text: cd0bee93
+              A3:
+                text: 86da45c9
+              A4:
+                text: ac1d6355
+              A5:
+                text: 960374eb
+              A6:
+                text: 94f6a717
+              A7:
+                text: 8d41c952
+            constraints:
+              C1:
+                text: 336d6cd1
+              C2:
+                text: f26888cd
+            decisions:
+              D1:
+                decision: e489f62e
+                reason: aa49854f
+              D2:
+                decision: 6cda38ed
+                reason: 9b99e2f3
+              D3:
+                decision: da4f75d5
+                reason: 9d89e866
+description: 'spec.document.export gets the two outputs moved out of PRODUCTCREATOR-19: one HTML file that works offline, and one PDF per page size for files: by_size, with page numbers of the whole document and an all-or-nothing replacement of the files. The warning about files: by_size goes away.'
+tickets:
+  - PRODUCTCREATOR-69
+created: '2026-12-09T10:18:33Z'
+updated: '2026-12-09T10:18:33Z'
+i18n:
+  ru:
+    name: Экспорт документов одним HTML и PDF по форматам страниц
+    description: 'spec.document.export получает два выхода, вынесенные из PRODUCTCREATOR-19: один файл HTML, работающий без сети, и PDF на каждый формат страниц для files: by_size, со сквозными номерами страниц и заменой файлов по принципу «всё или ничего». Предупреждение о files: by_size уходит.'
+    _source:
+      name: 1c6e91f9
+      description: f29d6017

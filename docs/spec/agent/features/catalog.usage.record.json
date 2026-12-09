@@ -1,0 +1,232 @@
+{
+  "kind": "feature",
+  "component": "core",
+  "feature": {
+    "id": "catalog.usage.record",
+    "name": "Record and sum token usage",
+    "bounded_context": "catalog",
+    "entity": "usage",
+    "action": "record",
+    "lifecycle": "implemented",
+    "description": "Stores the token usage an agent reports for a run on a change, in the repository next to the change, and sums it by feature, change, ticket, role and model.",
+    "source_file": "usage/store.ts",
+    "objects": [
+      {
+        "id": "token_usage",
+        "access": "write"
+      },
+      {
+        "id": "change",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "developer"
+    ],
+    "goals": [
+      "G6"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "A record names an existing change, optionally features that are entries of that change, the role (planner, implementer, reviewer, other), agent, model, run id and the total tokens; input, output, cache_read and cache_write are optional, the source is one of notification, transcript, hook, api, manual. A record with an unknown change, a feature outside the change, a bad run id or a negative or fractional number is refused and names the field",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "Records are stored in the repository in <catalog root>/<component of the change>/usage/<change id>.yml, ordered by recorded time and run; a record of the same change and run replaces the earlier one. The file is not part of the change: saving a record does not change the lifecycle, approval or staleness of the change, and records are not in the brief, the spec or the agent bundle",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "GET /api/usage returns the totals by change, by ticket of the change, by role and by model, and by feature: exact (records naming only this feature) and shared (records of a change with this feature that name several features or none), each split into total and the reported parts. Changes without records are listed as without data, never as 0",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "An agent records usage with the MCP tool record_usage (write scope) and reads the totals with get_usage; both go through the HTTP API (POST and GET /api/usage)",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2"
+        ],
+        "text": "Valid records are saved to the usage file of the change in order, a second record of the same run replaces the first; each kind of bad record is refused with its field; the change file, its lifecycle and staleness, the brief and the spec stay byte-identical",
+        "verify": "pnpm --filter @pc/core test usage"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R3"
+        ],
+        "text": "For records of two changes (one naming a single feature, one naming two, one naming none) the totals by change, ticket, role, model and the exact and shared totals by feature are the expected ones; a change without records is listed as without data",
+        "verify": "pnpm --filter @pc/core test usage"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R4"
+        ],
+        "text": "record_usage saves through POST /api/usage and get_usage returns its totals; with the read scope record_usage is refused; packages/mcp imports no core storage (lint rule)",
+        "verify": "pnpm --filter @pc/mcp test server"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "core",
+        "file": "http/routes/usage/route.ts",
+        "role": "route"
+      },
+      {
+        "component": "mcp",
+        "file": "tools.ts",
+        "role": "MCP"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-64"
+    ],
+    "created": "2026-12-09T10:26:25Z",
+    "updated": "2026-12-09T10:26:25Z"
+  },
+  "goals": [
+    {
+      "id": "G6",
+      "name": "Token spending control"
+    }
+  ],
+  "objects": [
+    {
+      "id": "token_usage",
+      "access": "write",
+      "name": "Token usage",
+      "fields": [
+        {
+          "name": "change",
+          "type": "string",
+          "description": "Id of the change the run worked on"
+        },
+        {
+          "name": "features",
+          "type": "string[]",
+          "description": "Features of the change the run worked on; empty when the run covered the whole change"
+        },
+        {
+          "name": "role",
+          "type": "string",
+          "description": "planner, implementer, reviewer or other"
+        },
+        {
+          "name": "agent",
+          "type": "string",
+          "description": "The client that ran the model (e.g. claude-code, codex, cursor)"
+        },
+        {
+          "name": "model",
+          "type": "string",
+          "description": "Model id as the agent reports it"
+        },
+        {
+          "name": "run",
+          "type": "string",
+          "description": "Id of the run given by the agent (A-Z, a-z, 0-9, _ and -, at most 64); a new record of the same run replaces the old one"
+        },
+        {
+          "name": "total",
+          "type": "integer",
+          "description": "Tokens of the run in total, as the agent reports them"
+        },
+        {
+          "name": "input",
+          "type": "integer",
+          "description": "Uncached input tokens, when reported"
+        },
+        {
+          "name": "output",
+          "type": "integer",
+          "description": "Output tokens, when reported"
+        },
+        {
+          "name": "cache_read",
+          "type": "integer",
+          "description": "Tokens read from the cache, when reported"
+        },
+        {
+          "name": "cache_write",
+          "type": "integer",
+          "description": "Tokens written to the cache, when reported"
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "description": "Where the agent took the numbers: notification, transcript, hook, api or manual"
+        },
+        {
+          "name": "recorded",
+          "type": "datetime",
+          "description": "When the record was saved"
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "access": "read",
+      "name": "Change",
+      "fields": [
+        {
+          "name": "change",
+          "type": "string",
+          "description": "id, e.g. the ticket key"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|removed>"
+        },
+        {
+          "name": "owner",
+          "type": "string?"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "entries",
+          "type": "change.entry[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    }
+  ],
+  "calledBy": [
+    "catalog.usage.show",
+    "mcp.server.serve"
+  ],
+  "workflows": [],
+  "issues": []
+}

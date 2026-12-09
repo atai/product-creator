@@ -11,7 +11,8 @@ No errors or warnings; 3 design hint(s) in “Problems”.
 3. Data
 4. Workflows
 5. Streams
-6. Problems
+6. Changes
+7. Problems
 
 ## 1. Product
 
@@ -34,6 +35,7 @@ Product Creator keeps the logic of a product (features, data, workflows) as YAML
 - **G5 Convenient work in the app without an agent** — People plan, review and approve the catalog in the desktop app without an agent: navigation, forms, state of screens, changes
   *Served by:* Report app errors to GlitchTip (`app.error.report`), Navigate between pages (`app.page.navigate`), Restore the state of screens (`app.screen_state.restore`), Edit the app settings (`app.settings.edit`), Update the app (`app.update.install`), Review and approve a change (`catalog.change.review`), Move functions/ folders to features/ (`project.catalog.migrate`), Edit projects, services and libraries (`project.component.edit`), Goals of the product (`project.goals.edit`), Import services and libraries on first open (`project.layout.import`), Open projects (`project.workspace.open`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Preview a document (`spec.document.preview`), streams: From an error to the fixed release (`app.error_lifecycle`)
 - **G6 Token spending control** — The tokens agents spend on changes and features are recorded when the agent reports them and summed by feature, change, ticket, role and model. A Token spent report under Presentation shows where they went; existing reports can mark the volume of each entry.
+  *Served by:* Record and sum token usage (`catalog.usage.record`), Token spent report (`catalog.usage.show`)
 
 ### Actors
 
@@ -130,7 +132,7 @@ flowchart TB
 
 *Rounded: feature · hexagon: external system · parallelogram: service · flag: event nobody emits or consumes · arrow: event · dotted line: work of a stream stage · dashed: draft · red: has problems*
 
-*62 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
+*64 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
 
 ### Glossary
 
@@ -805,6 +807,52 @@ Mode Unlinked: features that nothing links to the rest of the product and entiti
 
 **Business objects:** `feature` (read), `business_object` (read), `validation_issue` (read)
 
+#### Record and sum token usage (`catalog.usage.record`)
+
+*implemented* · Component: Core package · added 2026-12-09 10:26 UTC · Tickets: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
+
+Stores the token usage an agent reports for a run on a change, in the repository next to the change, and sums it by feature, change, ticket, role and model.
+
+**Actors:** Developer
+
+**Serves goals:** G6 Token spending control
+
+**Requirements**
+
+- **R1** A record names an existing change, optionally features that are entries of that change, the role (planner, implementer, reviewer, other), agent, model, run id and the total tokens; input, output, cache_read and cache_write are optional, the source is one of notification, transcript, hook, api, manual. A record with an unknown change, a feature outside the change, a bad run id or a negative or fractional number is refused and names the field
+- **R2** Records are stored in the repository in <catalog root>/<component of the change>/usage/<change id>.yml, ordered by recorded time and run; a record of the same change and run replaces the earlier one. The file is not part of the change: saving a record does not change the lifecycle, approval or staleness of the change, and records are not in the brief, the spec or the agent bundle
+- **R3** GET /api/usage returns the totals by change, by ticket of the change, by role and by model, and by feature: exact (records naming only this feature) and shared (records of a change with this feature that name several features or none), each split into total and the reported parts. Changes without records are listed as without data, never as 0
+- **R4** An agent records usage with the MCP tool record_usage (write scope) and reads the totals with get_usage; both go through the HTTP API (POST and GET /api/usage)
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2): Valid records are saved to the usage file of the change in order, a second record of the same run replaces the first; each kind of bad record is refused with its field; the change file, its lifecycle and staleness, the brief and the spec stay byte-identical
+- **A2** (covers R3): For records of two changes (one naming a single feature, one naming two, one naming none) the totals by change, ticket, role, model and the exact and shared totals by feature are the expected ones; a change without records is listed as without data
+- **A3** (covers R4): record_usage saves through POST /api/usage and get_usage returns its totals; with the read scope record_usage is refused; packages/mcp imports no core storage (lint rule)
+
+**Business objects:** `token_usage` (write), `change` (read)
+
+#### Token spent report (`catalog.usage.show`)
+
+*implemented* · Component: Desktop app (Electron) · added 2026-12-09 10:26 UTC · changed 2026-12-09 10:26 UTC · Tickets: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
+
+The Token spent mode of the Graph page (Presentation): the tokens agents reported, by feature, change, ticket, role or model.
+
+**Actors:** Product owner, Developer
+
+**Serves goals:** G6 Token spending control
+
+**Requirements**
+
+- **R1** The Graph page has the mode Token spent: the reported tokens grouped by feature, change, ticket, role or model (the grouping is chosen on the page and kept in the saved view), largest first, with the total and the reported parts; a feature shows its exact and shared tokens apart; changes without data are listed as such
+- **R2** A feature, change or ticket of the report links to its page
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2): On a copy of this repository with usage records of two changes: the mode shows the totals of each grouping, exact and shared tokens of a feature, a change without data; the grouping survives a reload; an entry opens its page
+
+**Business objects:** `token_usage` (read)
+
 #### Create and edit a workflow (`catalog.workflow.edit`)
 
 *implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-08 09:46 UTC · Tickets: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
@@ -973,7 +1021,7 @@ Agents plan into a change, read changes and implement them through MCP, with the
 
 #### Hand-over and acceptance rules of the PC flow (`mcp.flow.accept`)
 
-*implemented* · Component: MCP server package · added 2026-12-09 10:06 UTC · Tickets: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
+*implemented* · Component: MCP server package · added 2026-12-09 10:06 UTC · changed 2026-12-09 10:26 UTC · Tickets: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
 
 The rules the skill gives for handing work over and accepting it: the report of the implementer, the hand-over message, the detailed checks of the planner, time limits of runs and the link check.
 
@@ -989,6 +1037,7 @@ The rules the skill gives for handing work over and accepting it: the report of 
 - **R4** Verifying: the detailed checks are the planner's. It breaks each new check of a requirement once, confirms that it fails and restores the code; it looks at visual work (documents, screens) on real data of every variant before it relies on the checks; it reruns the verifies it doubts. The brief does not ask the implementer to break checks or to look at visual work
 - **R5** Every run of a program the planner or the implementer starts has a time limit and ends also on an error; a script that uses MCP closes its session
 - **R6** The skill and the server instructions state the link check: the planner sets links_check: auto on every feature and object of a plan where it can work and keeps agent only where links_check_unavailable gives a reason or where the calls of the feature go through channels the comparison does not follow (IPC, MCP tool calls, events), and names the reason to the owner; the implementer reports the code_call_* and code_field_* of the entries of its change (validate_catalog) under Gaps of the plan; at acceptance the planner has every entry of the change in agent reviewed with check_links (a sub-agent of a cheaper model where the client can start one) and puts the confirmed differences into the plan
+- **R7** Planner rule "Record the usage": after each run of a sub-agent the planner records the tokens the client reported for it with record_usage (role implementer or reviewer, source notification when they come from the completion notification); when the client reports nothing, nothing is recorded
 
 **Acceptance criteria**
 
@@ -996,6 +1045,7 @@ The rules the skill gives for handing work over and accepting it: the report of 
 - **A2** (covers R2, R3): The planner part has these rules at their steps in both variants, and the hand-over step says that the message besides the brief repeats none of its rules; hand-over rules that need write tools are only in the writable one; the implementer part has none of them
 - **A3** (covers R4, R5): The planner part has the rules for breaking new checks, visual work, time limits and sessions; the brief has the rules for time limits and sessions, and does not ask the implementer to break a check or to look at visual work (no such words in the implementer role or the report form)
 - **A4** (covers R6): The skill text has the three rules (planner, implementer, acceptance) and names check_links, links_check, links_check_unavailable and the channels that are not followed (IPC, MCP tool calls, events); the server instructions name the link check; the implementer role of the brief has the rule of the implementer
+- **A5** (covers R7): The hand-over and acceptance rules of the skill contain "Record the usage" naming record_usage and saying that nothing is recorded when the client reports nothing
 
 #### Planner rules of the PC flow (`mcp.flow.plan`)
 
@@ -1090,7 +1140,7 @@ Remote agents reach the local MCP server through the Emperor relay; scope is the
 
 #### Serve MCP to local agents (`mcp.server.serve`)
 
-*implemented* · Component: MCP server package · added 2026-11-30 06:03 UTC · changed 2026-12-08 10:09 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*implemented* · Component: MCP server package · added 2026-11-30 06:03 UTC · changed 2026-12-09 10:26 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
 
 Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default.
 
@@ -1587,6 +1637,8 @@ Documents, parties and brands of a project are kept in product-creator.documents
 #### Export a document to PDF and HTML (`spec.document.export`)
 
 *approved* · Component: Desktop app (Electron) · added 2026-11-30 12:16 UTC · changed 2026-12-04 11:55 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-69](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-69), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+
+*Pending change: [PRODUCTCREATOR-69](#productcreator-69-export-documents-as-one-html-file-and-as-one-pdf-per-page-size)*
 
 A person exports a document as PDF or as one HTML file that works offline.
 
@@ -2247,86 +2299,91 @@ flowchart TB
   n4("Show the catalog diagram in modes")
   n5("Show the problems of the catalog")
   n6("Show unlinked features")
-  n7("Generate OpenAPI specs")
-  n8("List interface operations")
-  n9("Log agent actions")
-  n10("Reach the app remotely through the relay")
-  n11("Serve MCP to local agents")
-  n12("Edit projects, services and libraries")
-  n13("Import services and libraries on first open")
-  n14("Split diagrams into an overview and details")
-  n15("Check that a document is ready")
-  n16("Compose a document from blocks")
-  n17("Set up documents, parties and brands")
-  n18("Export a document to PDF and HTML")
-  n19("Lay out a document for print")
-  n20("Preview a document")
-  n21("Check that the committed spec is up to date")
-  n22("Resolve a document profile")
-  n23("Select the scope of a spec")
-  n24("Check sizes and decide go or no-go")
-  n25("Link code to features")
-  n26[("Business object (30)")]
-  n27[("Change (14)")]
-  n28[("Document (8)")]
-  n29[("Feature (34)")]
-  n30[("Project (22)")]
-  n31[("Stream (25)")]
-  n32[("Workflow (27)")]
-  n33[("Action log entry")]
-  n34[("Brand")]
-  n35[("Code link")]
-  n36[("Component")]
-  n37[("Document block")]
-  n38[("Document issue")]
-  n39[("Interface operation")]
-  n40[("MCP settings")]
-  n41[("Party")]
-  n42[("Scope")]
-  n43[("Screen state")]
-  n44[("Size report")]
-  n45[("Validation issue")]
-  n46[("Work package")]
-  n33 -.-> n2
-  n34 -.-> n16
-  n34 -.-> n19
-  n35 -.-> n25
-  n36 -.-> n7
-  n37 -.-> n14
-  n37 -.-> n16
-  n37 -.-> n18
-  n37 -.-> n19
-  n37 -.-> n20
-  n38 -.-> n15
-  n38 -.-> n18
-  n38 -.-> n19
-  n38 -.-> n20
-  n39 -.-> n8
-  n40 -.-> n10
-  n40 -.-> n11
-  n41 -.-> n15
-  n41 -.-> n16
-  n42 -.-> n15
-  n42 -.-> n17
-  n42 -.-> n21
-  n42 -.-> n22
-  n43 -.-> n1
+  n7("Record and sum token usage")
+  n8("Token spent report")
+  n9("Generate OpenAPI specs")
+  n10("List interface operations")
+  n11("Log agent actions")
+  n12("Reach the app remotely through the relay")
+  n13("Serve MCP to local agents")
+  n14("Edit projects, services and libraries")
+  n15("Import services and libraries on first open")
+  n16("Split diagrams into an overview and details")
+  n17("Check that a document is ready")
+  n18("Compose a document from blocks")
+  n19("Set up documents, parties and brands")
+  n20("Export a document to PDF and HTML")
+  n21("Lay out a document for print")
+  n22("Preview a document")
+  n23("Check that the committed spec is up to date")
+  n24("Resolve a document profile")
+  n25("Select the scope of a spec")
+  n26("Check sizes and decide go or no-go")
+  n27("Link code to features")
+  n28[("Business object (30)")]
+  n29[("Change (15)")]
+  n30[("Document (8)")]
+  n31[("Feature (34)")]
+  n32[("Project (22)")]
+  n33[("Stream (25)")]
+  n34[("Workflow (27)")]
+  n35[("Action log entry")]
+  n36[("Brand")]
+  n37[("Code link")]
+  n38[("Component")]
+  n39[("Document block")]
+  n40[("Document issue")]
+  n41[("Interface operation")]
+  n42[("MCP settings")]
+  n43[("Party")]
+  n44[("Scope")]
+  n45[("Screen state")]
+  n46[("Size report")]
+  n47[("Token usage")]
+  n48[("Validation issue")]
+  n49[("Work package")]
+  n35 -.-> n2
+  n36 -.-> n18
+  n36 -.-> n21
+  n37 -.-> n27
+  n38 -.-> n9
+  n39 -.-> n16
+  n39 -.-> n18
+  n39 -.-> n20
+  n39 -.-> n21
+  n39 -.-> n22
+  n40 -.-> n17
+  n40 -.-> n20
+  n40 -.-> n21
+  n40 -.-> n22
+  n41 -.-> n10
+  n42 -.-> n12
+  n42 -.-> n13
+  n43 -.-> n17
+  n43 -.-> n18
+  n44 -.-> n17
+  n44 -.-> n19
+  n44 -.-> n23
   n44 -.-> n24
-  n45 -.-> n3
-  n45 -.-> n4
-  n45 -.-> n5
-  n45 -.-> n6
-  n45 -.-> n15
-  n46 -.-> n24
-  n1 ==> n43
-  n2 ==> n40
-  n9 ==> n33
-  n12 ==> n36
-  n13 ==> n36
-  n17 ==> n34
-  n17 ==> n41
-  n23 ==> n42
-  n25 ==> n35
+  n45 -.-> n1
+  n46 -.-> n26
+  n47 -.-> n8
+  n48 -.-> n3
+  n48 -.-> n4
+  n48 -.-> n5
+  n48 -.-> n6
+  n48 -.-> n17
+  n49 -.-> n26
+  n1 ==> n45
+  n2 ==> n42
+  n7 ==> n47
+  n11 ==> n35
+  n14 ==> n38
+  n15 ==> n38
+  n19 ==> n36
+  n19 ==> n43
+  n25 ==> n44
+  n27 ==> n37
 ```
 
 *Thick arrow: the feature writes the object · dotted arrow: the feature reads it · (n): an object used by n features, folded*
@@ -2421,7 +2478,7 @@ A planned change of the catalog: proposed versions of entries that go draft → 
 | created | `datetime?` | when the entry was added (set by the storage) |
 | updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (write), Review and approve a change (write), Stamp creation and change dates (write), Work with changes through MCP (write), Changes in the spec (read), Check that a document is ready (read), Compose a document from blocks (read), Check that the committed spec is up to date (read), Resolve a document profile (read), Select the scope of a spec (read), Check sizes and decide go or no-go (read), Build the work package of a change or a feature (read), Check changes (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (write), Review and approve a change (write), Stamp creation and change dates (write), Record and sum token usage (read), Work with changes through MCP (write), Changes in the spec (read), Check that a document is ready (read), Compose a document from blocks (read), Check that the committed spec is up to date (read), Resolve a document profile (read), Select the scope of a spec (read), Check sizes and decide go or no-go (read), Build the work package of a change or a feature (read), Check changes (read)
 
 ### Changed entry (`change.entry`)
 
@@ -3018,6 +3075,32 @@ A stage of a stream: the events that start and end it and who does the work
 | workflows | `workflow[]` — Workflow |  |
 | performed_by | `string[]` | actor or system ids of the project |
 
+### Token usage (`token_usage`)
+
+*implemented* · stored entity · Component: Core package · added 2026-12-09 10:26 UTC · changed 2026-12-09 10:26 UTC
+
+Tickets: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
+
+Tokens an agent reported for one run on a change
+
+| Field | Type | Description |
+| --- | --- | --- |
+| change | `string` | Id of the change the run worked on |
+| features | `string[]` | Features of the change the run worked on; empty when the run covered the whole change |
+| role | `string` | planner, implementer, reviewer or other |
+| agent | `string` | The client that ran the model (e.g. claude-code, codex, cursor) |
+| model | `string` | Model id as the agent reports it |
+| run | `string` | Id of the run given by the agent (A-Z, a-z, 0-9, _ and -, at most 64); a new record of the same run replaces the old one |
+| total | `integer` | Tokens of the run in total, as the agent reports them |
+| input | `integer` | Uncached input tokens, when reported |
+| output | `integer` | Output tokens, when reported |
+| cache_read | `integer` | Tokens read from the cache, when reported |
+| cache_write | `integer` | Tokens written to the cache, when reported |
+| source | `string` | Where the agent took the numbers: notification, transcript, hook, api or manual |
+| recorded | `datetime` | When the record was saved |
+
+**Used by:** Record and sum token usage (write), Token spent report (read)
+
 ### Translation (`translation`)
 
 *implemented* · value object (part of other objects, not stored on its own) · Component: Core package
@@ -3268,7 +3351,44 @@ flowchart TB
   n10 -.- n14
 ```
 
-## 6. Problems
+## 6. Changes
+
+*Planned changes of entries that exist or are new: the entries above show the current state until a change is implemented.*
+
+### PRODUCTCREATOR-69: Export documents as one HTML file and as one PDF per page size
+
+*draft* · Component: Desktop app (Electron) · added 2026-12-09 10:18 UTC · Tickets: [PRODUCTCREATOR-69](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-69)
+
+spec.document.export gets the two outputs moved out of PRODUCTCREATOR-19: one HTML file that works offline, and one PDF per page size for files: by_size, with page numbers of the whole document and an all-or-nothing replacement of the files. The warning about files: by_size goes away.
+
+**Feature Export a document to PDF and HTML** (`spec.document.export`) — changed
+
+- Added: `requirements` **R9** The person can export a document as one HTML file: styles, fonts, images and drawn diagrams are inside it, with no scripts and no outside resources; printing it gives the layout of the PDF, and its contents has links without page numbers
+  priority: must
+- Added: `acceptance` **A6** A document with files: by_size and sheets of two sizes gives one PDF per size with the size in its name; the page numbers continue across the files; a link to a page of the other file is its number as text; when the second file cannot be written, the earlier files of both sizes are byte-identical and no temporary file is left
+  covers: R8
+- Added: `acceptance` **A7** The HTML file of a document with images and diagrams opens offline with no network request and no script; its contents links lead to the sections and have no page numbers; printed to PDF it has the page sizes of the PDF export
+  covers: R9
+- Added: `decisions` **D3** The app exports a document as one PDF, as one PDF per page size (files: by_size) or as one HTML file
+  reason: The outputs moved out of PRODUCTCREATOR-19 to finish it; PRODUCTCREATOR-69 brings them back
+  date: 2026-12-08
+  status: accepted
+- Changed: `description`: A person exports a document as PDF or as one HTML file that works offline. → A person exports a document as PDF, as one PDF per page size, or as one HTML file that works offline.
+- Changed: `requirements` **R8**: A document with files: by_size is exported as one PDF, with a warning in its issues
+  priority: must → A document with files: by_size is exported as one PDF per page size: the size is in the file name, the pages keep the numbers of the whole document, and a link to a page in another file becomes its page number as text. The files replace the earlier ones only when all of them are ready; a failed replacement restores the earlier files and leaves no temporary file
+  priority: must
+- Changed: `acceptance` **A1**: The PDFs of the three profiles have the expected page sizes, text, links, outline and tags; a document with files: by_size gives one PDF and the warning
+  covers: R1, R8 → The PDFs of the three profiles have the expected page sizes, text, links, outline and tags; a document with files: one gives one PDF, and no document gets a warning about files: by_size
+  covers: R1
+- Changed: `decisions` **D2**: The app exports one PDF; one HTML file and one PDF per page size are PRODUCTCREATOR-69
+  reason: Agreed with the owner on 2026-12-04 to finish the ticket: without the PDF export the documents are not usable without MCP; HTML and by_size are not needed for that
+  date: 2026-12-01
+  status: accepted → The app exports one PDF; one HTML file and one PDF per page size are PRODUCTCREATOR-69
+  reason: Agreed with the owner on 2026-12-04 to finish the ticket: without the PDF export the documents are not usable without MCP; HTML and by_size are not needed for that
+  date: 2026-12-01
+  status: superseded
+
+## 7. Problems
 
 | Severity | Entry | Field | Message |
 | --- | --- | --- | --- |

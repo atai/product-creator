@@ -957,6 +957,47 @@ describe('open_project and close_project (PRODUCTCREATOR-70, project.workspace.o
   });
 });
 
+describe('token usage (PRODUCTCREATOR-64, catalog.usage.record A3)', () => {
+  it('record_usage saves through POST /api/usage and get_usage returns its totals', async () => {
+    const { client } = await connect(bearer());
+    const call = async (name: string, args: Record<string, unknown>) => client.callTool({ name, arguments: { project: project.slug, ...args } });
+    const f = { id: 'usage.probe.run', name: 'Probe', bounded_context: 'usage', entity: 'probe', action: 'run', owner: 'team-a', lifecycle: 'approved', description: 'Probe' };
+    expect((await call('apply_plan', { change: { id: 'USG-1', name: 'Usage probe', tickets: ['USG-1'] }, changes: [{ kind: 'feature', data: f, component: 'svc' }] })).isError).toBeFalsy();
+    expect((await call('apply_plan', { change: { id: 'USG-2', name: 'Unused probe' }, changes: [{ kind: 'feature', data: { ...f, id: 'usage.probe.idle', action: 'idle' }, component: 'svc' }] })).isError).toBeFalsy();
+    const names = (await client.listTools()).tools.map((t) => t.name);
+    expect(names).toEqual(expect.arrayContaining(['record_usage', 'get_usage']));
+
+    const record = { change: 'USG-1', features: ['usage.probe.run'], role: 'implementer', agent: 'claude-code', model: 'sonnet', run: 'run-1', total: 900, input: 100, output: 200, source: 'notification' };
+    expect(json(await call('record_usage', record))).toMatchObject({ ok: true, records: 1, record: { change: 'USG-1', run: 'run-1', total: 900 } });
+    // the file is in the catalog of the component next to the change, and it is the API that wrote it
+    expect(fs.readdirSync(root, { recursive: true }).map(String).filter((p) => p.endsWith('/usage/USG-1.yml') && !p.includes('node_modules'))).toHaveLength(1);
+    expect(json(await call('record_usage', { ...record, total: 1000 }))).toMatchObject({ records: 1 });
+    const refused = await call('record_usage', { ...record, run: 'run-2', features: ['no.such.feature'] });
+    expect(refused.isError).toBe(true);
+    expect(text(refused)).toContain('features:');
+
+    const totals = json(await call('get_usage', {}));
+    expect(totals.changes).toEqual(expect.arrayContaining([expect.objectContaining({ change: 'USG-1', usage: expect.objectContaining({ runs: 1, total: 1000, input: 100, output: 200, cache_read: null }) }), expect.objectContaining({ change: 'USG-2', usage: null })]));
+    expect(totals.features).toEqual([{ feature: 'usage.probe.run', exact: expect.objectContaining({ total: 1000 }), shared: null }]);
+    expect(totals.tickets).toEqual([{ ticket: 'USG-1', usage: expect.objectContaining({ total: 1000 }) }]);
+    expect(json(await call('get_usage', { change: 'USG-2' })).changes).toEqual([expect.objectContaining({ change: 'USG-2', usage: null })]);
+    expect(audit.recent(50).some((e) => e.action === 'record_usage' && e.write && e.outcome === 'ok')).toBe(true);
+    await client.close();
+  });
+
+  it('record_usage is refused with the read scope; get_usage still works', async () => {
+    const relay = { authorization: `Bearer ${RELAY_KEY}`, [RELAY_HEADERS.token]: 'bot-usage', [RELAY_HEADERS.scope]: 'READ' };
+    const { client } = await connect(relay);
+    const names = (await client.listTools()).tools.map((t) => t.name);
+    expect(names).not.toContain('record_usage');
+    expect(names).toContain('get_usage');
+    const denied = await client.callTool({ name: 'record_usage', arguments: { project: project.slug, change: 'USG-1', role: 'other', agent: 'x', model: 'm', run: 'r', total: 1 } });
+    expect(denied.isError).toBe(true);
+    expect(json(await client.callTool({ name: 'get_usage', arguments: { project: project.slug } })).changes.find((c: { change: string }) => c.change === 'USG-1').usage.runs).toBe(1);
+    await client.close();
+  });
+});
+
 describe('scope and callers', () => {
   it('read-only relay token: no write tools, session bound to the caller', async () => {
     const relay = { authorization: `Bearer ${RELAY_KEY}`, [RELAY_HEADERS.token]: 'bot-1', [RELAY_HEADERS.scope]: 'READ', [RELAY_HEADERS.userAgent]: 'ChatGPT-User' };

@@ -393,7 +393,7 @@ function withComponentFields(project: ProjectModel, base: ComponentInput, fields
 }
 
 /** Tools that change files; offered only to read-write principals (named in the server instructions for read-only ones) */
-export const WRITE_TOOLS = ['apply_plan', 'implement_change', 'set_change_lifecycle', 'update_project', 'create_component', 'update_component', 'delete_component', 'capture_screens', 'create_catalog_entry', 'update_catalog_entry', 'sync_code_apply', 'sync_schema_apply', 'generate_openapi'] as const;
+export const WRITE_TOOLS = ['apply_plan', 'implement_change', 'set_change_lifecycle', 'record_usage', 'update_project', 'create_component', 'update_component', 'delete_component', 'capture_screens', 'create_catalog_entry', 'update_catalog_entry', 'sync_code_apply', 'sync_schema_apply', 'generate_openapi'] as const;
 
 /** The text of a no-go: what is over and what to split; it never has plan content */
 export const noGoMessage = (what: string, size: HandOver['size']): string =>
@@ -891,6 +891,51 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       const res = (await api(host, 'POST', '/api/implement-change', { id })) as Rec & { warnings?: Issue[] };
       await host.changed?.();
       return { ...res, ...(res.warnings ? { warnings: projectView(p, res.warnings, true) } : {}) };
+    }
+  );
+
+  define(
+    'record_usage',
+    {
+      title: 'Record the token usage of a run',
+      write: true,
+      description:
+        'Save the tokens a run reported for a change (PRODUCTCREATOR-64): the records are kept in the repository next to the change (usage/<change>.yml; not part of the change, its brief or the spec) and summed by feature, change, ticket, role and model (get_usage, the Token spent mode of the Graph page). Record only numbers the client reported (the completion notification of a sub-agent, a transcript, a hook); when it reports nothing, record nothing: usage that is not reported is shown as no data. `run` is the id of the run: a new record of the same change and run replaces the old one. `features` are features of the change the run worked on; leave it out when the run covered the whole change. A record with an unknown change, a feature outside the change, a bad run id or a negative or fractional number is refused and names the field.',
+      input: {
+        project: projectArg,
+        change: z.string().describe('Id of the change the run worked on'),
+        features: z.array(z.string()).optional().describe('Features of the change the run worked on; omit when it covered the whole change'),
+        role: z.enum(['planner', 'implementer', 'reviewer', 'other']),
+        agent: z.string().describe('The client that ran the model (claude-code, codex, cursor, ...)'),
+        model: z.string().describe('Model id as the client reports it'),
+        run: z.string().describe('Id of the run (A-Z, a-z, 0-9, _ and -, at most 64); the same run again replaces its record'),
+        total: z.number().describe('Tokens of the run in total, as reported (a whole number, 0 or more)'),
+        input: z.number().optional().describe('Uncached input tokens, when reported'),
+        output: z.number().optional().describe('Output tokens, when reported'),
+        cache_read: z.number().optional().describe('Tokens read from the cache, when reported'),
+        cache_write: z.number().optional().describe('Tokens written to the cache, when reported'),
+        source: z.enum(['notification', 'transcript', 'hook', 'api', 'manual']).optional().describe('Where the numbers come from (default api)'),
+      },
+    },
+    async ({ project, ...record }) => {
+      resolveProject(host, project);
+      const res = (await api(host, 'POST', '/api/usage', record)) as Rec;
+      await host.changed?.();
+      return res;
+    }
+  );
+
+  define(
+    'get_usage',
+    {
+      title: 'Token usage totals',
+      description:
+        'The tokens agents reported, summed by change (every change; `usage: null` is no data, never 0), by ticket, role and model, and by feature: `exact` (records naming only this feature) and `shared` (records of a change with this feature that name several features or none). Each sum has `runs`, `total` and the reported parts (input, output, cache_read, cache_write; null when none was reported). `change` limits the answer to one change.',
+      input: { project: projectArg, change: z.string().optional() },
+    },
+    async ({ project, change }) => {
+      resolveProject(host, project);
+      return api(host, 'GET', `/api/usage${change ? `?change=${encodeURIComponent(change)}` : ''}`);
     }
   );
 

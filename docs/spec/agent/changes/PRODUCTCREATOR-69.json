@@ -1,0 +1,380 @@
+{
+  "kind": "change",
+  "component": "desktop",
+  "change": {
+    "change": "PRODUCTCREATOR-69",
+    "name": "Export documents as one HTML file and as one PDF per page size",
+    "lifecycle": "draft",
+    "description": "spec.document.export gets the two outputs moved out of PRODUCTCREATOR-19: one HTML file that works offline, and one PDF per page size for files: by_size, with page numbers of the whole document and an all-or-nothing replacement of the files. The warning about files: by_size goes away.",
+    "tickets": [
+      "PRODUCTCREATOR-69"
+    ],
+    "created": "2026-12-09T10:18:33Z",
+    "updated": "2026-12-09T10:18:33Z"
+  },
+  "entries": [
+    {
+      "kind": "feature",
+      "id": "spec.document.export",
+      "op": "upsert",
+      "component": "desktop",
+      "name": "Export a document to PDF and HTML",
+      "lifecycle": "approved",
+      "requirements": {
+        "added": [
+          {
+            "id": "R9",
+            "priority": "must",
+            "text": "The person can export a document as one HTML file: styles, fonts, images and drawn diagrams are inside it, with no scripts and no outside resources; printing it gives the layout of the PDF, and its contents has links without page numbers"
+          }
+        ],
+        "changed": [
+          {
+            "id": "R8",
+            "from": {
+              "id": "R8",
+              "priority": "must",
+              "text": "A document with files: by_size is exported as one PDF, with a warning in its issues"
+            },
+            "to": {
+              "id": "R8",
+              "priority": "must",
+              "text": "A document with files: by_size is exported as one PDF per page size: the size is in the file name, the pages keep the numbers of the whole document, and a link to a page in another file becomes its page number as text. The files replace the earlier ones only when all of them are ready; a failed replacement restores the earlier files and leaves no temporary file"
+            }
+          }
+        ],
+        "removed": []
+      },
+      "acceptance": {
+        "added": [
+          {
+            "id": "A6",
+            "covers": [
+              "R8"
+            ],
+            "text": "A document with files: by_size and sheets of two sizes gives one PDF per size with the size in its name; the page numbers continue across the files; a link to a page of the other file is its number as text; when the second file cannot be written, the earlier files of both sizes are byte-identical and no temporary file is left",
+            "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs by-size"
+          },
+          {
+            "id": "A7",
+            "covers": [
+              "R9"
+            ],
+            "text": "The HTML file of a document with images and diagrams opens offline with no network request and no script; its contents links lead to the sections and have no page numbers; printed to PDF it has the page sizes of the PDF export",
+            "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs html"
+          }
+        ],
+        "changed": [
+          {
+            "id": "A1",
+            "from": {
+              "id": "A1",
+              "covers": [
+                "R1",
+                "R8"
+              ],
+              "text": "The PDFs of the three profiles have the expected page sizes, text, links, outline and tags; a document with files: by_size gives one PDF and the warning",
+              "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs pdf"
+            },
+            "to": {
+              "id": "A1",
+              "covers": [
+                "R1"
+              ],
+              "text": "The PDFs of the three profiles have the expected page sizes, text, links, outline and tags; a document with files: one gives one PDF, and no document gets a warning about files: by_size",
+              "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs pdf"
+            }
+          }
+        ],
+        "removed": []
+      },
+      "decisions": {
+        "added": [
+          {
+            "id": "D3",
+            "decision": "The app exports a document as one PDF, as one PDF per page size (files: by_size) or as one HTML file",
+            "reason": "The outputs moved out of PRODUCTCREATOR-19 to finish it; PRODUCTCREATOR-69 brings them back",
+            "date": "2026-12-08",
+            "status": "accepted"
+          }
+        ],
+        "changed": [
+          {
+            "id": "D2",
+            "from": {
+              "id": "D2",
+              "decision": "The app exports one PDF; one HTML file and one PDF per page size are PRODUCTCREATOR-69",
+              "reason": "Agreed with the owner on 2026-12-04 to finish the ticket: without the PDF export the documents are not usable without MCP; HTML and by_size are not needed for that",
+              "date": "2026-12-01",
+              "status": "accepted"
+            },
+            "to": {
+              "id": "D2",
+              "decision": "The app exports one PDF; one HTML file and one PDF per page size are PRODUCTCREATOR-69",
+              "reason": "Agreed with the owner on 2026-12-04 to finish the ticket: without the PDF export the documents are not usable without MCP; HTML and by_size are not needed for that",
+              "date": "2026-12-01",
+              "status": "superseded"
+            }
+          }
+        ],
+        "removed": []
+      },
+      "fields": {
+        "added": [],
+        "removed": [],
+        "changed": [
+          {
+            "field": "description",
+            "from": "A person exports a document as PDF or as one HTML file that works offline.",
+            "to": "A person exports a document as PDF, as one PDF per page size, or as one HTML file that works offline."
+          },
+          {
+            "field": "code_refs",
+            "from": [
+              {
+                "component": "desktop",
+                "file": "renderer/src/pages/doc.tsx",
+                "role": "UI"
+              }
+            ],
+            "to": [
+              {
+                "component": "desktop",
+                "file": "renderer/src/pages/doc.tsx",
+                "role": "UI"
+              },
+              {
+                "component": "core",
+                "file": "spec/document/check.ts",
+                "role": "no warning for files: by_size"
+              }
+            ]
+          }
+        ],
+        "reordered": []
+      }
+    }
+  ],
+  "context": {
+    "goals": [
+      {
+        "id": "G2",
+        "name": "One model, two specs"
+      },
+      {
+        "id": "G5",
+        "name": "Convenient work in the app without an agent"
+      }
+    ],
+    "objects": [
+      {
+        "id": "document",
+        "name": "Document",
+        "access": [
+          "read"
+        ],
+        "fields": [
+          {
+            "name": "id",
+            "type": "string",
+            "description": "a-z, 0-9, -"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Title on the cover, translatable"
+          },
+          {
+            "name": "profile",
+            "type": "string",
+            "description": "review, contract or overview"
+          },
+          {
+            "name": "language",
+            "type": "string",
+            "description": "One of the project languages"
+          },
+          {
+            "name": "scope",
+            "type": "scope?",
+            "description": "Id of a saved scope; none: the whole project"
+          },
+          {
+            "name": "parties",
+            "type": "document.party_ref[]",
+            "description": "Parties with their roles"
+          },
+          {
+            "name": "brand",
+            "type": "brand?",
+            "description": "Brand id; none: the neutral look"
+          },
+          {
+            "name": "page",
+            "type": "document.page?",
+            "description": "What differs from the page of the profile"
+          },
+          {
+            "name": "diagrams",
+            "type": "document.diagrams?",
+            "description": "What differs from the diagram settings of the profile"
+          },
+          {
+            "name": "sections",
+            "type": "json?",
+            "description": "Optional sections switched on or off"
+          },
+          {
+            "name": "texts",
+            "type": "document.text[]",
+            "description": "Own texts of the document"
+          },
+          {
+            "name": "number",
+            "type": "string?",
+            "description": "Document number"
+          },
+          {
+            "name": "version",
+            "type": "string?",
+            "description": "Version agreed by people"
+          },
+          {
+            "name": "date",
+            "type": "date?",
+            "description": "Date of the document, set by a person, never the time of export"
+          },
+          {
+            "name": "basis",
+            "type": "string?",
+            "description": "Contract the document belongs to, translatable"
+          },
+          {
+            "name": "revisions",
+            "type": "json?",
+            "description": "Version, date and summary of earlier versions"
+          }
+        ]
+      },
+      {
+        "id": "document.block",
+        "name": "Document block",
+        "access": [
+          "read"
+        ],
+        "fields": [
+          {
+            "name": "type",
+            "type": "string",
+            "description": "cover, parties, control, contents, heading, text, meta, items, table, diagram, screen, callout, signatures"
+          },
+          {
+            "name": "placement",
+            "type": "string",
+            "description": "flow (a column), wide (full width) or auto (decided by measuring)"
+          },
+          {
+            "name": "anchor",
+            "type": "string?",
+            "description": "Stable id for links"
+          },
+          {
+            "name": "keep",
+            "type": "json?",
+            "description": "Keep whole, keep with the next block"
+          },
+          {
+            "name": "content",
+            "type": "json",
+            "description": "Data of the block, by type"
+          }
+        ]
+      },
+      {
+        "id": "document.issue",
+        "name": "Document issue",
+        "access": [
+          "read"
+        ],
+        "fields": [
+          {
+            "name": "code",
+            "type": "string",
+            "description": "e.g. party_missing, diagram_small"
+          },
+          {
+            "name": "severity",
+            "type": "string",
+            "description": "blocker or warning"
+          },
+          {
+            "name": "target",
+            "type": "string?",
+            "description": "Entry, setting or block"
+          },
+          {
+            "name": "message",
+            "type": "string",
+            "description": "What is wrong and how to fix it"
+          }
+        ]
+      }
+    ],
+    "calls": [
+      {
+        "id": "spec.document.compose",
+        "name": "Compose a document from blocks"
+      },
+      {
+        "id": "spec.document.check",
+        "name": "Check that a document is ready"
+      },
+      {
+        "id": "spec.document.layout",
+        "name": "Lay out a document for print"
+      }
+    ],
+    "code": [
+      {
+        "component": "desktop",
+        "file": "main/documentExport.ts",
+        "path": "apps/desktop/src/main/documentExport.ts",
+        "role": "source_file"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/pages/doc.tsx",
+        "path": "apps/desktop/src/renderer/src/pages/doc.tsx",
+        "role": "UI"
+      },
+      {
+        "component": "core",
+        "file": "spec/document/check.ts",
+        "path": "packages/core/src/spec/document/check.ts",
+        "role": "no warning for files: by_size"
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "entry": "spec.document.export",
+      "id": "A6",
+      "text": "A document with files: by_size and sheets of two sizes gives one PDF per size with the size in its name; the page numbers continue across the files; a link to a page of the other file is its number as text; when the second file cannot be written, the earlier files of both sizes are byte-identical and no temporary file is left",
+      "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs by-size"
+    },
+    {
+      "entry": "spec.document.export",
+      "id": "A7",
+      "text": "The HTML file of a document with images and diagrams opens offline with no network request and no script; its contents links lead to the sections and have no page numbers; printed to PDF it has the page sizes of the PDF export",
+      "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs html"
+    },
+    {
+      "entry": "spec.document.export",
+      "id": "A1",
+      "text": "The PDFs of the three profiles have the expected page sizes, text, links, outline and tags; a document with files: one gives one PDF, and no document gets a warning about files: by_size",
+      "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-document.mjs pdf"
+    }
+  ],
+  "stale": [],
+  "issues": []
+}
