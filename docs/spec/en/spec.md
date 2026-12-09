@@ -30,9 +30,9 @@ Product Creator keeps the logic of a product (features, data, workflows) as YAML
 - **G3 Traceable features** — Every feature is traceable to its code, tickets and tests
   *Served by:* Implement a change (`catalog.change.apply`), Show creation and change dates (`catalog.entry_date.show`), Stamp creation and change dates (`catalog.entry.stamp`), Create and edit a feature (`catalog.feature.edit`), Generate OpenAPI specs (`interfaces.openapi.generate`), List interface operations (`interfaces.operation.list`), Review the links of an entry by an agent (`mcp.links.review`), Link code to features (`sync.code.link`), Import business objects from Prisma (`sync.schema.import`), Show what a change affects (`validation.change.impact`), Compare links with the code (`validation.code_links.compare`)
 - **G4 Agents change the catalog safely** — Agents plan and change the catalog safely through MCP
-  *Served by:* Implement a change (`catalog.change.apply`), Plan a change of existing entries (`catalog.change.plan`), Review and approve a change (`catalog.change.review`), Log agent actions (`mcp.actions.log`), Read the catalog through MCP (`mcp.catalog.read`), Write the catalog through MCP (`mcp.catalog.write`), Work with changes through MCP (`mcp.change.manage`), Reach the app remotely through the relay (`mcp.relay.connect`), Serve MCP to local agents (`mcp.server.serve`), Give agents the working method of Product Creator (`mcp.skill.serve`), Select the scope of a spec (`spec.scope.select`), Check sizes and decide go or no-go (`spec.size.check`), Build the work package of a change or a feature (`spec.work_package.build`), Link code to features (`sync.code.link`), Check changes (`validation.change.check`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`), streams: The life of a catalog change (`catalog.change_lifecycle`)
+  *Served by:* Implement a change (`catalog.change.apply`), Plan a change of existing entries (`catalog.change.plan`), Review and approve a change (`catalog.change.review`), Log agent actions (`mcp.actions.log`), Read the catalog through MCP (`mcp.catalog.read`), Write the catalog through MCP (`mcp.catalog.write`), Work with changes through MCP (`mcp.change.manage`), Reach the app remotely through the relay (`mcp.relay.connect`), Serve MCP to local agents (`mcp.server.serve`), Give agents the working method of Product Creator (`mcp.skill.serve`), Open projects (`project.workspace.open`), Select the scope of a spec (`spec.scope.select`), Check sizes and decide go or no-go (`spec.size.check`), Build the work package of a change or a feature (`spec.work_package.build`), Link code to features (`sync.code.link`), Check changes (`validation.change.check`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`), streams: The life of a catalog change (`catalog.change_lifecycle`)
 - **G5 Convenient work in the app without an agent** — People plan, review and approve the catalog in the desktop app without an agent: navigation, forms, state of screens, changes
-  *Served by:* Report app errors to GlitchTip (`app.error.report`), Navigate between pages (`app.page.navigate`), Restore the state of screens (`app.screen_state.restore`), Edit the app settings (`app.settings.edit`), Update the app (`app.update.install`), Review and approve a change (`catalog.change.review`), Move functions/ folders to features/ (`project.catalog.migrate`), Edit projects, services and libraries (`project.component.edit`), Import services and libraries on first open (`project.layout.import`), Open projects (`project.workspace.open`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Preview a document (`spec.document.preview`), streams: From an error to the fixed release (`app.error_lifecycle`)
+  *Served by:* Report app errors to GlitchTip (`app.error.report`), Navigate between pages (`app.page.navigate`), Restore the state of screens (`app.screen_state.restore`), Edit the app settings (`app.settings.edit`), Update the app (`app.update.install`), Review and approve a change (`catalog.change.review`), Move functions/ folders to features/ (`project.catalog.migrate`), Edit projects, services and libraries (`project.component.edit`), Goals of the product (`project.goals.edit`), Import services and libraries on first open (`project.layout.import`), Open projects (`project.workspace.open`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Preview a document (`spec.document.preview`), streams: From an error to the fixed release (`app.error_lifecycle`)
 
 ### Actors
 
@@ -129,7 +129,7 @@ flowchart TB
 
 *Rounded: feature · hexagon: external system · parallelogram: service · flag: event nobody emits or consumes · arrow: event · dotted line: work of a stream stage · dashed: draft · red: has problems*
 
-*59 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
+*60 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
 
 ### Glossary
 
@@ -1216,6 +1216,30 @@ Vision, goals, actors, glossary and tracker of a project, stored in product-crea
 
 **Business objects:** `project` (write)
 
+#### Goals of the product (`project.goals.edit`)
+
+*implemented* · Component: Desktop app (Electron) · added 2026-12-08 10:57 UTC · Tickets: [PRODUCTCREATOR-71](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-71)
+
+The Goals page: the goals of the product, edited in place, with what serves each of them; a goal filter in the lists of features and business objects.
+
+**Actors:** Product owner, Developer
+
+**Serves goals:** G5 Convenient work in the app without an agent
+
+**Requirements**
+
+- **R1** The Goals page (in the navigation) lists the goals of the project: id, name, description, and for each goal the features and streams that serve it (a feature in a stage of a stream also serves the goals of the stream) and the business objects those features use
+- **R2** Goals are added, changed and deleted in place on the Goals page and saved to product-creator.yml; a new goal gets the next id G<n>, ids stay unique; deleting a goal that entries name asks for confirmation and lists those entries
+- **R3** The Goals page is the only place of the app where goals are edited: the project form of the Workspace page has no goals, and the hint for a product without goals points to the Goals page
+- **R4** The lists of features and of business objects have a goal filter: a feature matches when it serves the goal (its own or through a stream), a business object when a matching feature uses it. The filter is part of the saved view of the screen; a goal on the Goals page links to both filtered lists
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R4): For a model with own goals, goals through a stream and a feature without goals: the features, streams and business objects of each goal, and the results of the goal filter of both lists, are the expected ones
+- **A2** (covers R1, R2, R3, R4): On a copy of this repository the app adds a goal, renames it and deletes it on the Goals page, and product-creator.yml changes accordingly; deleting a used goal shows its entries; the Workspace project form has no goals field; a goal link opens the features and the business objects lists filtered by it, and the filter survives a reload
+
+**Business objects:** `project` (write)
+
 #### Import services and libraries on first open (`project.layout.import`)
 
 *implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-8](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-8), [PRODUCTCREATOR-12](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-12), [PRODUCTCREATOR-13](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-13)
@@ -1241,23 +1265,30 @@ When a repository is opened for the first time, services and libraries are found
 
 #### Open projects (`project.workspace.open`)
 
-*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-12-08 10:22 UTC · Tickets: [PRODUCTCREATOR-6](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-6), [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-12-08 10:46 UTC · Tickets: [PRODUCTCREATOR-6](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-6), [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-70](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-70)
 
-Opens one or several project folders: from the command line, from the current folder or from the Workspace page.
+Opens one or several project folders, and closes them: from the command line, from the current folder, from the Workspace page, or by a request of an agent that the owner confirms.
 
 **Actors:** Developer, Product owner
 
-**Serves goals:** G5 Convenient work in the app without an agent
+**Serves goals:** G4 Agents change the catalog safely, G5 Convenient work in the app without an agent
 
 **Requirements**
 
 - **R1** `product-creator` opens the current folder; folders given as arguments open together
 - **R2** The Workspace page adds and removes projects
+- **R3** An agent asks through MCP to open a folder as a project of the workspace (open_project) or to close a project of the workspace (close_project). The app asks the owner in its own dialog, and the workspace changes only after the owner agrees; a refusal, or no answer in time, closes the dialog, leaves the workspace as it was and is returned to the agent as such
+- **R4** The open dialog names the folder and says whether product-creator.yml and *.pc.yml will be written into it (a folder without product-creator.yml); the close dialog names the project and says that its files stay on disk
+- **R5** open_project and close_project need the write scope; list_projects returns the opened project and no longer returns a closed one
+- **R6** The agent sets how long to wait for the answer with timeout_seconds of open_project and close_project: 10 to 600 s, 30 s when it is not given; a value outside the range is refused before any dialog
 
 **Acceptance criteria**
 
 - **A1** (covers R1): Folders from the command line open together, relative to where it was started
 - **A2** (covers R2): Projects are added and removed, and the next launch opens what was open
+- **A3** (covers R3, R4): With a stubbed dialog: agreement opens or closes the project, a refusal and a timeout change nothing and return the outcome; the dialog is closed after the given timeout and not before it; the open dialog of a folder without product-creator.yml says the files will be written, the close dialog says the files stay
+- **A4** (covers R3, R5): open_project and close_project pass the request to the host and return its outcome; with the read scope they are refused; list_projects after an agreed open lists the project and after an agreed close does not
+- **A5** (covers R6): open_project and close_project pass timeout_seconds to the host (30 when not given); 5 and 601 are refused without a call of the host
 
 **Decisions**
 
@@ -2206,7 +2237,7 @@ flowchart TB
   n27[("Change (14)")]
   n28[("Document (8)")]
   n29[("Feature (34)")]
-  n30[("Project (21)")]
+  n30[("Project (22)")]
   n31[("Stream (25)")]
   n32[("Workflow (27)")]
   n33[("Action log entry")]
@@ -2772,7 +2803,7 @@ A repository opened in Product Creator; product-creator.yml at its root
 | i18n | `translation[]` — Translation |  |
 | limits | `project.limits?` — Size limits | Size limits of work packages and their parts |
 
-**Used by:** Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Create and edit a stream (read), Translate the catalog content (write), Edit projects, services and libraries (write), Edit the product context (write), Import services and libraries on first open (write), Open projects (write), Generate the agent spec bundle (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Set up documents, parties and brands (read), Render the spec for people (write), Check that the committed spec is up to date (read), Select the scope of a spec (write), Check sizes and decide go or no-go (write), Compare links with the code (read), Find unlinked features and unread objects (read)
+**Used by:** Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Create and edit a stream (read), Translate the catalog content (write), Edit projects, services and libraries (write), Edit the product context (write), Goals of the product (write), Import services and libraries on first open (write), Open projects (write), Generate the agent spec bundle (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Set up documents, parties and brands (read), Render the spec for people (write), Check that the committed spec is up to date (read), Select the scope of a spec (write), Check sizes and decide go or no-go (write), Compare links with the code (read), Find unlinked features and unread objects (read)
 
 ### Actor (`project.actor`)
 

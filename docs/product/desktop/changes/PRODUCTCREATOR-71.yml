@@ -1,0 +1,119 @@
+change: PRODUCTCREATOR-71
+name: Goals page and a goal filter
+lifecycle: implemented
+entries:
+  - kind: feature
+    id: project.goals.edit
+    op: upsert
+    component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+    data:
+      bounded_context: project
+      entity: goals
+      action: edit
+      owner: atai
+      lifecycle: approved
+      id: project.goals.edit
+      name: Goals of the product
+      description: 'The Goals page: the goals of the product, edited in place, with what serves each of them; a goal filter in the lists of features and business objects.'
+      source_file: renderer/src/pages/goals.tsx
+      calls:
+        - project.context.edit
+      objects:
+        - id: project
+          access: write
+      actors:
+        - product_owner
+        - developer
+      goals:
+        - G5
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/features.tsx
+          role: goal filter
+        - component: desktop
+          file: renderer/src/pages/business-objects.tsx
+          role: goal filter
+        - component: desktop
+          file: renderer/src/pages/workspace.tsx
+          role: project form without goals
+      i18n:
+        ru:
+          name: Цели продукта
+          description: 'Страница «Цели»: цели продукта с правкой на месте и тем, что служит каждой из них; фильтр по цели в списках фич и бизнес-объектов.'
+          requirements:
+            R1:
+              text: 'Страница «Цели» (в навигации) показывает цели проекта: id, название, описание и для каждой цели фичи и потоки, которые ей служат (фича в этапе потока служит и целям потока), и бизнес-объекты, которые эти фичи используют'
+            R2:
+              text: Цели добавляются, меняются и удаляются на месте на странице «Цели» и сохраняются в product-creator.yml; новая цель получает следующий id G<n>, id остаются уникальными; удаление цели, которую называют записи, требует подтверждения и показывает эти записи
+            R3:
+              text: 'Страница «Цели» — единственное место приложения, где правятся цели: в форме проекта на странице Workspace целей нет, а подсказка для продукта без целей ведёт на страницу «Цели»'
+            R4:
+              text: 'В списках фич и бизнес-объектов есть фильтр по цели: фича подходит, если служит цели (своей или через поток), бизнес-объект — если его использует подходящая фича. Фильтр входит в сохранённый вид экрана; цель на странице «Цели» ссылается на оба отфильтрованных списка'
+          acceptance:
+            A1:
+              text: 'Для модели со своими целями, целями через поток и фичей без целей: фичи, потоки и бизнес-объекты каждой цели и результаты фильтра по цели обоих списков — ожидаемые'
+            A2:
+              text: На копии этого репозитория приложение добавляет цель, переименовывает и удаляет её на странице «Цели», и product-creator.yml меняется соответственно; удаление используемой цели показывает её записи; в форме проекта Workspace нет поля целей; ссылка цели открывает списки фич и бизнес-объектов с фильтром по ней, и фильтр переживает перезагрузку
+          _source:
+            name: 5d43e92a
+            description: 41b4528c
+            requirements:
+              R1:
+                text: e90dde94
+              R2:
+                text: 9e5b3b14
+              R3:
+                text: 38963d55
+              R4:
+                text: 279ac30f
+            acceptance:
+              A1:
+                text: 5073debf
+              A2:
+                text: 2140f826
+      requirements:
+        - id: R1
+          priority: must
+          text: 'The Goals page (in the navigation) lists the goals of the project: id, name, description, and for each goal the features and streams that serve it (a feature in a stage of a stream also serves the goals of the stream) and the business objects those features use'
+        - id: R2
+          priority: must
+          text: Goals are added, changed and deleted in place on the Goals page and saved to product-creator.yml; a new goal gets the next id G<n>, ids stay unique; deleting a goal that entries name asks for confirmation and lists those entries
+        - id: R3
+          priority: must
+          text: 'The Goals page is the only place of the app where goals are edited: the project form of the Workspace page has no goals, and the hint for a product without goals points to the Goals page'
+        - id: R4
+          priority: must
+          text: 'The lists of features and of business objects have a goal filter: a feature matches when it serves the goal (its own or through a stream), a business object when a matching feature uses it. The filter is part of the saved view of the screen; a goal on the Goals page links to both filtered lists'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R4
+          text: 'For a model with own goals, goals through a stream and a feature without goals: the features, streams and business objects of each goal, and the results of the goal filter of both lists, are the expected ones'
+          verify: pnpm --filter desktop test goals
+        - id: A2
+          covers:
+            - R1
+            - R2
+            - R3
+            - R4
+          text: On a copy of this repository the app adds a goal, renames it and deletes it on the Goals page, and product-creator.yml changes accordingly; deleting a used goal shows its entries; the Workspace project form has no goals field; a goal link opens the features and the business objects lists filtered by it, and the filter survives a reload
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs goals
+      tickets:
+        - PRODUCTCREATOR-71
+description: A new Goals page shows the goals of the product with what serves them and is the only place where the app edits goals; the project form of the Workspace page loses its goals field. The lists of features and business objects get a goal filter.
+tickets:
+  - PRODUCTCREATOR-71
+created: '2026-12-08T10:35:06Z'
+updated: '2026-12-08T10:57:12Z'
+i18n:
+  ru:
+    name: Страница «Цели» и фильтр по цели
+    description: Новая страница «Цели» показывает цели продукта и то, что им служит, и это единственное место, где приложение правит цели; форма проекта на странице Workspace теряет поле целей. Списки фич и бизнес-объектов получают фильтр по цели.
+    _source:
+      name: acd8c532
+      description: e4a4363d

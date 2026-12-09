@@ -267,7 +267,8 @@
     }
   ],
   "calledBy": [
-    "mcp.catalog.write"
+    "mcp.catalog.write",
+    "project.goals.edit"
   ],
   "workflows": [],
   "screenshots": [

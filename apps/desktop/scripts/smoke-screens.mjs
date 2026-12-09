@@ -2,7 +2,7 @@
 /**
  * Smoke checks of navigation and saved screen state (PRODUCTCREATOR-50) in the built desktop app:
  *
- *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits|links-check
+ *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits|links-check|goals
  *
  * - navigation: crumbs of the features list and of a feature; Back / Forward by the buttons, Cmd/Ctrl+[ ],
  *   the mouse buttons; after a reload of the window Back still works (app.page.navigate A2)
@@ -33,6 +33,10 @@
  *   field); choosing auto and saving writes links_check: auto, choosing agent again removes the field; in en and ru
  *   (catalog.feature.edit A6, catalog.object.edit A3, PRODUCTCREATOR-66)
  *
+ * - goals: the Goals page adds a goal, renames it and deletes it and product-creator.yml follows; deleting a goal that entries
+ *   name shows them and asks first; the project form of the Workspace page has no goals field; a goal links to the features
+ *   and business objects lists filtered by it, and the filter survives a reload (project.goals.edit A2, PRODUCTCREATOR-71)
+ *
  * The app is run with PC_SMOKE_TEST on a copy of this repository (`git clone --local`) and a temporary app data
  * folder; nothing of the repository or of the real app data is touched. It needs a build (`pnpm desktop:build`);
  * PC_SMOKE_APP_DIR=<folder with package.json and out/> runs another build. Exit code 0: every check passed.
@@ -50,7 +54,7 @@ const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoDir = resolve(desktopDir, '../..');
 const appDir = resolve(process.env.PC_SMOKE_APP_DIR || desktopDir);
 const check = process.argv[2];
-const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check'];
+const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check', 'goals'];
 if (!CHECKS.includes(check)) {
   console.error(`usage: smoke-screens.mjs ${CHECKS.join('|')}`);
   process.exit(2);
@@ -748,6 +752,110 @@ try {
       expect(`${language} object: choosing agent again and saving removes the field`, [o2.chosen, 'links_check' in read(objectFile)], ['agent', false]);
       rmSync(join(project, objectFile), { force: true });
     }
+  }
+  if (check === 'goals') {
+    const yaml = createRequire(join(repoDir, 'packages/core/package.json'))('js-yaml');
+    const goalsInFile = () => yaml.load(readFileSync(join(project, 'product-creator.yml'), 'utf-8')).goals.map((g) => [g.id, g.name]);
+    const before = goalsInFile();
+    const used = before.at(-1)[0];
+    const nextId = `G${Math.max(...before.map(([id]) => Number(id.slice(1)))) + 1}`;
+    const common = `
+      const set = async (el, value) => { const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement : HTMLInputElement; Object.getOwnPropertyDescriptor(proto.prototype, 'value').set.call(el, value); el.dispatchEvent(new Event('input', { bubbles: true })); await sleep(300); };
+      const row = (id) => $('[data-testid=goal-' + id + ']');
+      const click = async (el) => { el.click(); await sleep(1500); };
+      const rowsCount = () => $$('[data-testid^=goal-G]').length;`;
+
+    // add
+    const added = run('goals-add', {
+      PC_SMOKE_ROUTE: '/goals',
+      PC_SMOKE_EVAL: script(`${common} await sleep(2000);
+        const out = { rows: rowsCount(), crumbs: crumbs() };
+        await click($('[data-testid=goal-add]'));
+        await set($('[data-testid=goal-name]'), 'Smoke goal');
+        $('[data-testid=goal-save]').click();
+        return out;`),
+      // a saved change reloads the window (the open projects changed): the list is read after it
+      PC_SMOKE_EVAL_AFTER_RELOAD: script(`${common} await sleep(2000); return { after: rowsCount() };`),
+    });
+    expect('add: the page lists the goals of the file, the new goal is a row', [added.eval.rows, added.evalAfterReload.after, added.eval.crumbs], [before.length, before.length + 1, ['Goals']]);
+    expect('add: product-creator.yml has the new goal with the next id', goalsInFile(), [...before, [nextId, 'Smoke goal']]);
+
+    // rename
+    run('goals-rename', {
+      PC_SMOKE_ROUTE: '/goals',
+      PC_SMOKE_EVAL: script(`${common} await sleep(2000);
+        await click(row(${JSON.stringify(nextId)}).querySelector('[data-testid=goal-edit]'));
+        await set($('[data-testid=goal-name]'), 'Smoke goal renamed');
+        await set($('[data-testid=goal-name-ru]'), 'Тестовая цель');
+        $('[data-testid=goal-save]').click();
+        return 'renamed';`),
+    });
+    expect('rename: the name changed in product-creator.yml, the id stayed', goalsInFile(), [...before, [nextId, 'Smoke goal renamed']]);
+    expect('rename: the Russian name typed on the Goals page is saved to i18n.ru.goals', yaml.load(readFileSync(join(project, 'product-creator.yml'), 'utf-8')).i18n.ru.goals[nextId]?.name, 'Тестовая цель');
+
+    // delete: a goal that entries name asks first and lists them; the new goal has none and goes at once
+    const used1 = run('goals-delete-used', {
+      PC_SMOKE_ROUTE: '/goals',
+      PC_SMOKE_EVAL: script(`${common} await sleep(2000);
+        await click(row(${JSON.stringify(used)}).querySelector('[data-testid=goal-delete]'));
+        const confirm = $('[data-testid=goal-delete-confirm]');
+        const out = { asked: Boolean(confirm), entries: $$('[data-testid=goal-entry]').length, text: confirm?.innerText.slice(0, 40) };
+        await click([...confirm.querySelectorAll('button')].find((b) => b.getAttribute('data-testid') !== 'goal-delete-do'));
+        out.closed = !$('[data-testid=goal-delete-confirm]');
+        return out;`),
+    }).eval;
+    expect('delete: a used goal asks first and lists its entries; cancelling keeps it', [used1.asked, used1.entries > 0, used1.text?.startsWith('Delete ' + used), used1.closed, goalsInFile()], [true, true, true, true, [...before, [nextId, 'Smoke goal renamed']]]);
+    const unused1 = run('goals-delete-new', {
+      PC_SMOKE_ROUTE: '/goals',
+      PC_SMOKE_EVAL: script(`${common} await sleep(2000);
+        $('[data-testid=goal-' + ${JSON.stringify(nextId)} + '] [data-testid=goal-delete]').click();
+        return { asked: Boolean($('[data-testid=goal-delete-confirm]')) };`),
+      PC_SMOKE_EVAL_AFTER_RELOAD: script(`${common} await sleep(2000); return { rows: rowsCount() };`),
+    });
+    expect('delete: an unused goal goes at once; product-creator.yml is as before', [unused1.eval.asked, unused1.evalAfterReload.rows, goalsInFile()], [false, before.length, before]);
+
+    // the project form of the Workspace page has no goals field
+    const form = run('goals-workspace-form', {
+      PC_SMOKE_ROUTE: '/workspace',
+      PC_SMOKE_EVAL: script(`await sleep(2000);
+        $$('button').find((b) => b.innerText.trim() === 'Edit project').click(); await sleep(1000);
+        const f = $('form');
+        const ruTab = [...f.querySelectorAll('[role=tab]')].find((b) => b.innerText.trim() === 'ru');
+        ruTab?.click(); await sleep(800);
+        const editor = $('[data-testid=translation-editor]');
+        return { form: Boolean(f), translating: Boolean(editor), goalTexts: editor ? /Errors visible early|Smoke goal|Goal G[0-9]|Цель G[0-9]/.test(editor.innerText) : null, labels: [...f.querySelectorAll('label, span')].map((l) => l.innerText.trim()).filter((x) => /^goals?$/i.test(x)), placeholders: [...f.querySelectorAll('input')].map((i) => i.placeholder).filter((x) => /^G1$/.test(x)) };`),
+    }).eval;
+    expect('workspace: the project form is open and has no goals field', [form.form, form.labels, form.placeholders], [true, [], []]);
+    expect('workspace: the translation editor of the form (ru) is open and shows no goals', [form.translating, form.goalTexts], [true, false]);
+
+    // a goal links to both lists filtered by it; the filter is the saved view and survives a reload
+    const filtered = run('goals-filter', {
+      PC_SMOKE_ROUTE: '/goals',
+      PC_SMOKE_EVAL: script(`${common} await sleep(2000);
+        const filter = () => $('[data-testid=goal-filter]')?.value;
+        const featureRows = () => $$('main a[href*="/features/"]').filter((a) => !a.getAttribute('href').endsWith('/new')).length;
+        const out = {};
+        await click(row(${JSON.stringify(used)}).querySelector('[data-testid=goal-features-link]'));
+        out.featuresHash = decodeURIComponent(location.hash); out.featuresFilter = filter(); out.featuresRows = featureRows();
+        const sel = $('[data-testid=goal-filter]');
+        Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(sel, ''); sel.dispatchEvent(new Event('change', { bubbles: true })); await sleep(800);
+        out.featuresAll = featureRows();
+        location.hash = '#/goals'; await sleep(1500);
+        await click(row(${JSON.stringify(used)}).querySelector('[data-testid=goal-objects-link]'));
+        out.objectsHash = decodeURIComponent(location.hash); out.objectsFilter = filter(); out.objectsRows = $$('main tbody tr').length;
+        return out;`),
+      PC_SMOKE_EVAL_AFTER_RELOAD: script(`await sleep(2000);
+        const after = { hash: decodeURIComponent(location.hash), filter: $('[data-testid=goal-filter]')?.value, rows: $$('main tbody tr').length };
+        location.hash = '#/features'; await sleep(2000);
+        after.features = { filter: $('[data-testid=goal-filter]')?.value, hash: decodeURIComponent(location.hash) };
+        return after;`),
+    });
+    const f = filtered.eval;
+    expect('filter: the features link opens the list filtered by the goal', [f.featuresHash.includes('/features?goal=' + used), f.featuresFilter, f.featuresRows > 0 && f.featuresRows < f.featuresAll], [true, used, true]);
+    expect('filter: the objects link opens the list filtered by the goal', [f.objectsHash.includes('/business-objects?goal=' + used), f.objectsFilter, f.objectsRows > 0], [true, used, true]);
+    const r = filtered.evalAfterReload;
+    expect('filter: after a reload the objects filter stays', [r.filter, r.rows], [used, f.objectsRows]);
+    expect('filter: the features list had its filter cleared and shows none', [r.features.filter], ['']);
   }
 } finally {
   rmSync(work, { recursive: true, force: true });

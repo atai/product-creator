@@ -140,7 +140,7 @@ no absolute paths and no times. This repository runs ``pnpm spec:check`` in CI a
 Settings
 --------
 
-In ``product-creator.yml`` (or **Workspace → Edit project**):
+In ``product-creator.yml`` (or **Workspace → Edit project**; goals on the **Goals** page):
 
 .. code-block:: yaml
 

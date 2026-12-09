@@ -98,7 +98,7 @@ File format
    description: ERP/CRM
    docs: docs                   # Sphinx docs folder of the project
    catalogRoot: docs/product    # folder with component catalogs
-   # product context of the spec (all optional; edited in Workspace → Edit project or via MCP update_project)
+   # product context of the spec (all optional; goals are edited on the Goals page, the rest in Workspace → Edit project or via MCP update_project)
    vision: One place where the product is planned and checked
    goals:
      - id: G1                   # G1, G2, …
@@ -124,6 +124,13 @@ A **goal** has an id, a short ``name`` and an optional ``description`` (both tra
 streams name the goals they serve in ``goals`` (see :doc:`catalog`); the checks report entries without a goal
 and the spec lists what serves each goal. A goal written in the earlier format (``text``) is read with the text
 as its name and saved in the new format.
+
+The **Goals** page (in the menu) lists the goals of the project with what serves each of them: the features
+(their own and those of the streams that have them in a stage), the streams and the business objects those
+features use. It is the only place of the app where goals are edited: add a goal (it gets the next id ``G<n>``),
+change its name and description in place (for each other language of the project there are inputs to translate both; they are saved to ``i18n`` of the project, and the *Edit project* translation editor shows no goals), or delete it; the change is saved to ``product-creator.yml``. Deleting a goal that
+features or streams name asks first and lists them. The *Edit project* form has no goals. A goal links to the
+**Features** and **Objects** lists filtered by it; the *Goal* filter of both lists is part of the saved view of the screen.
 
 ``checks`` (advisory or strict design checks, per-check overrides, see :ref:`design-checks`), ``spec``
 (language, output folder) and ``screenshots`` (how screenshots of the UI are captured) configure

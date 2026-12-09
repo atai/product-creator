@@ -8,7 +8,7 @@
     "entity": "workspace",
     "action": "open",
     "lifecycle": "implemented",
-    "description": "Opens one or several project folders: from the command line, from the current folder or from the Workspace page.",
+    "description": "Opens one or several project folders, and closes them: from the command line, from the current folder, from the Workspace page, or by a request of an agent that the owner confirms.",
     "calls": [
       "project.layout.import"
     ],
@@ -24,6 +24,7 @@
       "product_owner"
     ],
     "goals": [
+      "G4",
       "G5"
     ],
     "requirements": [
@@ -34,6 +35,26 @@
       {
         "id": "R2",
         "text": "The Workspace page adds and removes projects"
+      },
+      {
+        "id": "R3",
+        "text": "An agent asks through MCP to open a folder as a project of the workspace (open_project) or to close a project of the workspace (close_project). The app asks the owner in its own dialog, and the workspace changes only after the owner agrees; a refusal, or no answer in time, closes the dialog, leaves the workspace as it was and is returned to the agent as such",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "The open dialog names the folder and says whether product-creator.yml and *.pc.yml will be written into it (a folder without product-creator.yml); the close dialog names the project and says that its files stay on disk",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "open_project and close_project need the write scope; list_projects returns the opened project and no longer returns a closed one",
+        "priority": "must"
+      },
+      {
+        "id": "R6",
+        "text": "The agent sets how long to wait for the answer with timeout_seconds of open_project and close_project: 10 to 600 s, 30 s when it is not given; a value outside the range is refused before any dialog",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -52,6 +73,32 @@
         ],
         "text": "Projects are added and removed, and the next launch opens what was open",
         "verify": "pnpm --filter desktop test workspace"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R3",
+          "R4"
+        ],
+        "text": "With a stubbed dialog: agreement opens or closes the project, a refusal and a timeout change nothing and return the outcome; the dialog is closed after the given timeout and not before it; the open dialog of a folder without product-creator.yml says the files will be written, the close dialog says the files stay",
+        "verify": "pnpm --filter desktop test workspaceRequest"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R3",
+          "R5"
+        ],
+        "text": "open_project and close_project pass the request to the host and return its outcome; with the read scope they are refused; list_projects after an agreed open lists the project and after an agreed close does not",
+        "verify": "pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A5",
+        "covers": [
+          "R6"
+        ],
+        "text": "open_project and close_project pass timeout_seconds to the host (30 when not given); 5 and 601 are refused without a call of the host",
+        "verify": "pnpm --filter @pc/mcp test server"
       }
     ],
     "decisions": [
@@ -61,15 +108,32 @@
         "reason": "Current behaviour; projects are local folders, so a shared list would point to paths that do not exist elsewhere"
       }
     ],
+    "code_refs": [
+      {
+        "component": "mcp",
+        "file": "tools.ts",
+        "role": "MCP"
+      },
+      {
+        "component": "mcp",
+        "file": "host.ts",
+        "role": "host interface"
+      }
+    ],
     "tickets": [
       "PRODUCTCREATOR-6",
       "PRODUCTCREATOR-9",
-      "PRODUCTCREATOR-66"
+      "PRODUCTCREATOR-66",
+      "PRODUCTCREATOR-70"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-12-08T10:22:57Z"
+    "updated": "2026-12-08T10:46:23Z"
   },
   "goals": [
+    {
+      "id": "G4",
+      "name": "Agents change the catalog safely"
+    },
     {
       "id": "G5",
       "name": "Convenient work in the app without an agent"

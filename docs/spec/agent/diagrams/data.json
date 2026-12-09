@@ -270,7 +270,7 @@
       "label": "Project",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 21
+      "count": 22
     },
     {
       "id": "hub:stream",
@@ -649,5 +649,5 @@
     }
   ],
   "unlinked": [],
-  "notShown": 42
+  "notShown": 43
 }

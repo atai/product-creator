@@ -32,9 +32,9 @@ Product Creator хранит логику продукта (фичи, данны
 - **G3 Фичи прослеживаются** — Каждая фича прослеживается до кода, задач и тестов
   *Служат:* Реализация изменения (`catalog.change.apply`), Показ дат добавления и изменения (`catalog.entry_date.show`), Простановка дат добавления и изменения (`catalog.entry.stamp`), Создание и изменение фичи (`catalog.feature.edit`), Generate OpenAPI specs [EN] (`interfaces.openapi.generate`), List interface operations [EN] (`interfaces.operation.list`), Проверка связей записи агентом (`mcp.links.review`), Link code to features [EN] (`sync.code.link`), Import business objects from Prisma [EN] (`sync.schema.import`), Show what a change affects [EN] (`validation.change.impact`), Сверка связей с кодом (`validation.code_links.compare`)
 - **G4 Агенты меняют каталог безопасно** — Агенты безопасно планируют и меняют каталог через MCP
-  *Служат:* Реализация изменения (`catalog.change.apply`), Планирование изменения существующих записей (`catalog.change.plan`), Просмотр и согласование изменения (`catalog.change.review`), Log agent actions [EN] (`mcp.actions.log`), Read the catalog through MCP [EN] (`mcp.catalog.read`), Write the catalog through MCP [EN] (`mcp.catalog.write`), Работа с изменениями через MCP (`mcp.change.manage`), Reach the app remotely through the relay [EN] (`mcp.relay.connect`), Serve MCP to local agents [EN] (`mcp.server.serve`), Дать агентам метод работы с Product Creator (`mcp.skill.serve`), Выбор скоупа ТЗ (`spec.scope.select`), Проверка размеров и решение go или no-go (`spec.size.check`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`), Link code to features [EN] (`sync.code.link`), Проверка изменений (`validation.change.check`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`), потоки: Жизнь изменения каталога (`catalog.change_lifecycle`)
+  *Служат:* Реализация изменения (`catalog.change.apply`), Планирование изменения существующих записей (`catalog.change.plan`), Просмотр и согласование изменения (`catalog.change.review`), Log agent actions [EN] (`mcp.actions.log`), Read the catalog through MCP [EN] (`mcp.catalog.read`), Write the catalog through MCP [EN] (`mcp.catalog.write`), Работа с изменениями через MCP (`mcp.change.manage`), Reach the app remotely through the relay [EN] (`mcp.relay.connect`), Serve MCP to local agents [EN] (`mcp.server.serve`), Дать агентам метод работы с Product Creator (`mcp.skill.serve`), Open projects [EN] (`project.workspace.open`), Выбор скоупа ТЗ (`spec.scope.select`), Проверка размеров и решение go или no-go (`spec.size.check`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`), Link code to features [EN] (`sync.code.link`), Проверка изменений (`validation.change.check`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`), потоки: Жизнь изменения каталога (`catalog.change_lifecycle`)
 - **G5 С каталогом удобно работать в приложении без агента** — Люди планируют, просматривают и согласуют каталог в приложении без агента: навигация, формы, состояние экранов, изменения
-  *Служат:* Отправка ошибок приложения в GlitchTip (`app.error.report`), Переходить между страницами (`app.page.navigate`), Восстанавливать состояние экранов (`app.screen_state.restore`), Edit the app settings [EN] (`app.settings.edit`), Update the app [EN] (`app.update.install`), Просмотр и согласование изменения (`catalog.change.review`), Move functions/ folders to features/ [EN] (`project.catalog.migrate`), Изменение проектов, сервисов и библиотек (`project.component.edit`), Import services and libraries on first open [EN] (`project.layout.import`), Open projects [EN] (`project.workspace.open`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Просмотр документа (`spec.document.preview`), потоки: От ошибки до исправленного релиза (`app.error_lifecycle`)
+  *Служат:* Отправка ошибок приложения в GlitchTip (`app.error.report`), Переходить между страницами (`app.page.navigate`), Восстанавливать состояние экранов (`app.screen_state.restore`), Edit the app settings [EN] (`app.settings.edit`), Update the app [EN] (`app.update.install`), Просмотр и согласование изменения (`catalog.change.review`), Move functions/ folders to features/ [EN] (`project.catalog.migrate`), Изменение проектов, сервисов и библиотек (`project.component.edit`), Цели продукта (`project.goals.edit`), Import services and libraries on first open [EN] (`project.layout.import`), Open projects [EN] (`project.workspace.open`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Просмотр документа (`spec.document.preview`), потоки: От ошибки до исправленного релиза (`app.error_lifecycle`)
 
 ### Участники
 
@@ -131,7 +131,7 @@ flowchart TB
 
 *Скруглённый: фича · шестиугольник: внешняя система · параллелограмм: сервис · флажок: событие, которое никто не отправляет или не получает · стрелка: событие · пунктирная линия: работа этапа потока · пунктирная рамка: черновик · красный: есть проблемы*
 
-*Фич не на схеме: 59 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
+*Фич не на схеме: 60 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
 
 ### Глоссарий
 
@@ -1218,6 +1218,30 @@ Moves the old functions/ catalog folders to features/ without overwriting anythi
 
 **Бизнес-объекты:** `project` (запись)
 
+#### Цели продукта (`project.goals.edit`)
+
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-12-08 10:57 UTC · Задачи: [PRODUCTCREATOR-71](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-71)
+
+Страница «Цели»: цели продукта с правкой на месте и тем, что служит каждой из них; фильтр по цели в списках фич и бизнес-объектов.
+
+**Участники:** Владелец продукта, Разработчик
+
+**Служит целям:** G5 С каталогом удобно работать в приложении без агента
+
+**Требования**
+
+- **R1** Страница «Цели» (в навигации) показывает цели проекта: id, название, описание и для каждой цели фичи и потоки, которые ей служат (фича в этапе потока служит и целям потока), и бизнес-объекты, которые эти фичи используют
+- **R2** Цели добавляются, меняются и удаляются на месте на странице «Цели» и сохраняются в product-creator.yml; новая цель получает следующий id G<n>, id остаются уникальными; удаление цели, которую называют записи, требует подтверждения и показывает эти записи
+- **R3** Страница «Цели» — единственное место приложения, где правятся цели: в форме проекта на странице Workspace целей нет, а подсказка для продукта без целей ведёт на страницу «Цели»
+- **R4** В списках фич и бизнес-объектов есть фильтр по цели: фича подходит, если служит цели (своей или через поток), бизнес-объект — если его использует подходящая фича. Фильтр входит в сохранённый вид экрана; цель на странице «Цели» ссылается на оба отфильтрованных списка
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R4): Для модели со своими целями, целями через поток и фичей без целей: фичи, потоки и бизнес-объекты каждой цели и результаты фильтра по цели обоих списков — ожидаемые
+- **A2** (покрывает R1, R2, R3, R4): На копии этого репозитория приложение добавляет цель, переименовывает и удаляет её на странице «Цели», и product-creator.yml меняется соответственно; удаление используемой цели показывает её записи; в форме проекта Workspace нет поля целей; ссылка цели открывает списки фич и бизнес-объектов с фильтром по ней, и фильтр переживает перезагрузку
+
+**Бизнес-объекты:** `project` (запись)
+
 #### Import services and libraries on first open [EN] (`project.layout.import`)
 
 *реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-8](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-8), [PRODUCTCREATOR-12](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-12), [PRODUCTCREATOR-13](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-13)
@@ -1243,23 +1267,30 @@ When a repository is opened for the first time, services and libraries are found
 
 #### Open projects [EN] (`project.workspace.open`)
 
-*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 10:22 UTC · Задачи: [PRODUCTCREATOR-6](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-6), [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 10:46 UTC · Задачи: [PRODUCTCREATOR-6](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-6), [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-70](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-70)
 
-Opens one or several project folders: from the command line, from the current folder or from the Workspace page. [EN]
+Opens one or several project folders, and closes them: from the command line, from the current folder, from the Workspace page, or by a request of an agent that the owner confirms. [EN]
 
 **Участники:** Разработчик, Владелец продукта
 
-**Служит целям:** G5 С каталогом удобно работать в приложении без агента
+**Служит целям:** G4 Агенты меняют каталог безопасно, G5 С каталогом удобно работать в приложении без агента
 
 **Требования**
 
 - **R1** `product-creator` opens the current folder; folders given as arguments open together [EN]
 - **R2** The Workspace page adds and removes projects [EN]
+- **R3** Агент просит через MCP открыть папку как проект рабочего пространства (open_project) или закрыть проект рабочего пространства (close_project). Приложение спрашивает владельца в своём диалоге, и рабочее пространство меняется только после согласия владельца; отказ или отсутствие ответа вовремя закрывают диалог, оставляют рабочее пространство как было и возвращаются агенту как есть
+- **R4** Диалог открытия называет папку и говорит, будут ли в неё записаны product-creator.yml и *.pc.yml (папка без product-creator.yml); диалог закрытия называет проект и говорит, что его файлы остаются на диске
+- **R5** open_project и close_project требуют права записи; list_projects возвращает открытый проект и больше не возвращает закрытый
+- **R6** Агент задаёт, сколько ждать ответа, параметром timeout_seconds у open_project и close_project: от 10 до 600 с, 30 с, если не задан; значение вне диапазона отклоняется до показа диалога
 
 **Критерии приёмки**
 
 - **A1** (покрывает R1): Folders from the command line open together, relative to where it was started [EN]
 - **A2** (покрывает R2): Projects are added and removed, and the next launch opens what was open [EN]
+- **A3** (покрывает R3, R4): С подменённым диалогом: согласие открывает или закрывает проект, отказ и тайм-аут ничего не меняют и возвращают итог; диалог закрывается после заданного тайм-аута и не раньше; диалог открытия папки без product-creator.yml говорит, что файлы будут записаны, диалог закрытия — что файлы остаются
+- **A4** (покрывает R3, R5): open_project и close_project передают запрос хосту и возвращают его итог; с правом чтения они отклоняются; list_projects после согласованного открытия показывает проект, после согласованного закрытия — нет
+- **A5** (покрывает R6): open_project и close_project передают timeout_seconds хосту (30, если не задан); 5 и 601 отклоняются без вызова хоста
 
 **Решения**
 
@@ -2208,7 +2239,7 @@ flowchart TB
   n27[("Изменение (14)")]
   n28[("Документ (8)")]
   n29[("Feature [EN] (34)")]
-  n30[("Project [EN] (21)")]
+  n30[("Project [EN] (22)")]
   n31[("Поток (25)")]
   n32[("Workflow [EN] (27)")]
   n33[("Action log entry [EN]")]
@@ -2774,7 +2805,7 @@ A repository opened in Product Creator; product-creator.yml at its root [EN]
 | i18n | `translation[]` — Перевод |  |
 | limits | `project.limits?` — Лимиты размера | Лимиты размера рабочих пакетов и их частей |
 
-**Используется в:** Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), События и потоки (чтение), Create and edit a stream [EN] (чтение), Перевод содержимого каталога (запись), Изменение проектов, сервисов и библиотек (запись), Изменение контекста продукта (запись), Import services and libraries on first open [EN] (запись), Open projects [EN] (запись), Generate the agent spec bundle [EN] (чтение), Схемы в ТЗ (чтение), Деление схем на обзор и подробные (чтение), Сборка документа из блоков (чтение), Настройка документов, сторон и брендов (чтение), ТЗ для людей (запись), Проверка актуальности записанного ТЗ (чтение), Выбор скоупа ТЗ (запись), Проверка размеров и решение go или no-go (запись), Сверка связей с кодом (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение)
+**Используется в:** Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), События и потоки (чтение), Create and edit a stream [EN] (чтение), Перевод содержимого каталога (запись), Изменение проектов, сервисов и библиотек (запись), Изменение контекста продукта (запись), Цели продукта (запись), Import services and libraries on first open [EN] (запись), Open projects [EN] (запись), Generate the agent spec bundle [EN] (чтение), Схемы в ТЗ (чтение), Деление схем на обзор и подробные (чтение), Сборка документа из блоков (чтение), Настройка документов, сторон и брендов (чтение), ТЗ для людей (запись), Проверка актуальности записанного ТЗ (чтение), Выбор скоупа ТЗ (запись), Проверка размеров и решение go или no-go (запись), Сверка связей с кодом (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение)
 
 ### Actor [EN] (`project.actor`)
 

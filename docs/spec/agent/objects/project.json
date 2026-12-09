@@ -113,6 +113,10 @@
       "access": "write"
     },
     {
+      "id": "project.goals.edit",
+      "access": "write"
+    },
+    {
       "id": "project.layout.import",
       "access": "write"
     },

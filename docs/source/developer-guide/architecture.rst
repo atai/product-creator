@@ -45,6 +45,10 @@ Key decisions
   parameters that are the saved view of the screen (``state``). ``components/Breadcrumbs.tsx`` draws the
   crumbs with Back / Forward (browser history of the ``HashRouter``; the highest index reached is kept in
   ``sessionStorage``, so the history survives a window reload).
+* **Goals.** The rules of what serves a goal (a feature's own goals plus those of the streams that have it in a stage;
+  a business object through the features that use it) are in ``src/renderer/src/goals.ts``, read by the Goals page
+  (``pages/goals.tsx``, the only editor of goals: it saves the whole list with ``editor.updateProject``) and by the
+  ``goal`` filter of the features and business objects lists (``goal`` is in their ``state`` of the page table).
 * **Screen state.** The view of a screen lives in its URL query (``useScreenParams`` in
   ``src/renderer/src/screenState.ts``); ``ScreenStateSync`` saves every URL of a screen and, when a screen
   is pushed without parameters of its own (only ``app``), restores the saved ones. Extra fields such as the

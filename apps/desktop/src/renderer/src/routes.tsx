@@ -18,6 +18,7 @@ const Graph = lazy(() => import('@/pages/graph'));
 const Matrix = lazy(() => import('@/pages/matrix'));
 const Doc = lazy(() => import('@/pages/doc'));
 const Projects = lazy(() => import('@/pages/projects'));
+const GoalsPage = lazy(() => import('@/pages/goals'));
 const WorkspacePage = lazy(() => import('@/pages/workspace'));
 const InterfacesPage = lazy(() => import('@/pages/interfaces'));
 const SettingsPage = lazy(() => import('@/pages/settings'));
@@ -73,17 +74,18 @@ const ENTRY_STATE = ['lang'] as const;
 
 export const PAGES: readonly Page[] = [
   { path: '/', element: <Home />, appAware: true, crumbs: [HOME] },
-  { path: '/business-objects', element: <BusinessObjects />, menu: { at: 'main', label: 'nav.objects' }, crumbs: [OBJECTS], state: LIST_STATE },
+  { path: '/business-objects', element: <BusinessObjects />, menu: { at: 'main', label: 'nav.objects' }, crumbs: [OBJECTS], state: [...LIST_STATE, 'goal'] },
   { path: '/business-objects/new', element: <NewBusinessObject />, crumbs: [OBJECTS, { label: 'nav.new' }] },
   { path: '/workflows', element: <Workflows />, menu: { at: 'main', label: 'nav.workflows' }, crumbs: [WORKFLOWS], state: LIST_STATE },
   { path: '/workflows/:id', element: <WorkflowView />, crumbs: [WORKFLOWS, { entry: 'workflow' }], state: ENTRY_STATE },
-  { path: '/features', element: <Features />, menu: { at: 'main', label: 'nav.features' }, crumbs: [FEATURES], state: ['app', 'q', 'context', 'owner', 'lifecycle', 'sort'] },
+  { path: '/features', element: <Features />, menu: { at: 'main', label: 'nav.features' }, crumbs: [FEATURES], state: ['app', 'q', 'context', 'owner', 'lifecycle', 'goal', 'sort'] },
   { path: '/features/new', element: <NewFeature />, crumbs: [FEATURES, { label: 'nav.new' }] },
   { path: '/features/:id', element: <FeatureView />, crumbs: [FEATURES, { entry: 'feature' }], state: ENTRY_STATE },
   { path: '/streams', element: <Streams />, menu: { at: 'main', label: 'nav.streams' }, crumbs: [STREAMS], state: LIST_STATE },
   { path: '/streams/:id', element: <StreamView />, crumbs: [STREAMS, { entry: 'stream' }], state: ENTRY_STATE },
   { path: '/changes', element: <Changes />, menu: { at: 'main', label: 'nav.changes' }, crumbs: [CHANGES], state: [...LIST_STATE, 'status'] },
   { path: '/changes/:id', element: <ChangeView />, crumbs: [CHANGES, { entry: 'change' }] },
+  { path: '/goals', element: <GoalsPage />, menu: { at: 'main', label: 'nav.goals' }, crumbs: [{ label: 'nav.goals', to: '/goals' }] },
   { path: '/interfaces', element: <InterfacesPage />, menu: { at: 'main', label: 'nav.interfaces' }, crumbs: [{ label: 'nav.interfaces', to: '/interfaces' }], state: ['app'] },
   { path: '/problems', element: <ProblemsPage />, menu: { at: 'main', label: 'nav.problems' }, crumbs: [{ label: 'nav.problems', to: '/problems' }], state: ['app', 'level', 'design'] },
   {

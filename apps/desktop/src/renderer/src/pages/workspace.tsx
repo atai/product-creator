@@ -469,8 +469,6 @@ function RowsEditor({ rows, columns, onChange, addLabel, newRow }: { rows: Row[]
   );
 }
 
-const nextGoalId = (rows: Row[]) => `G${Math.max(0, ...rows.map((r) => Number(r.id?.slice(1)) || 0)) + 1}`;
-
 
 // Size limits of work packages (PRODUCTCREATOR-19-gate): a table of warn and block per limit; empty = default
 type LimitCells = Record<LimitName, { warn: string; block: string }>;
@@ -583,8 +581,7 @@ function ProjectForm({ project, onSave, onCancel }: { project: ProjectModel; onS
   const [v, setV] = useState({ name: project.name, slug: project.slug, description: project.description ?? '', docs: project.docs ?? '', catalogRoot: project.catalogRoot });
   // product context (PRODUCTCREATOR-33)
   const [vision, setVision] = useState(project.vision ?? '');
-  // a goal has a short name and a description (PRODUCTCREATOR-46)
-  const [goals, setGoals] = useState<Row[]>((project.goals ?? []).map((g) => ({ id: g.id, name: g.name, description: g.description ?? '' })));
+  // goals and their translations are edited on the Goals page only (PRODUCTCREATOR-71); a save here keeps them
   const [actors, setActors] = useState<Row[]>((project.actors ?? []).map((a) => ({ id: a.id, name: a.name, description: a.description ?? '' })));
   const [glossary, setGlossary] = useState<Row[]>((project.glossary ?? []).map((t) => ({ ...t })));
   // external systems (PRODUCTCREATOR-43): event lists are comma-separated in the form
@@ -626,7 +623,6 @@ function ProjectForm({ project, onSave, onCancel }: { project: ProjectModel; onS
           ...v,
           ...(limitsTouched ? { limits: limitsOf(cells) } : {}),
           vision,
-          goals: filled(goals, ['id', 'name']).map((g) => ({ id: g.id.trim(), name: g.name.trim(), ...(g.description?.trim() ? { description: g.description.trim() } : {}) })),
           actors: filled(actors, ['id', 'name']).map((a) => ({ id: a.id.trim(), name: a.name.trim(), ...(a.description?.trim() ? { description: a.description.trim() } : {}) })),
           glossary: filled(glossary, ['term', 'definition']).map((t) => ({ term: t.term.trim(), definition: t.definition.trim() })),
           systems: filled(systems, ['id', 'name']).map((x) => ({
@@ -651,7 +647,7 @@ function ProjectForm({ project, onSave, onCancel }: { project: ProjectModel; onS
         <div className="col-span-2">
           <TranslationEditor
             schema={productSchema}
-            entry={{ description: v.description, vision, goals, actors, systems, glossary }}
+            entry={{ description: v.description, vision, actors, systems, glossary }}
             i18n={i18n}
             language={language}
             primary={primary}
@@ -710,11 +706,6 @@ function ProjectForm({ project, onSave, onCancel }: { project: ProjectModel; onS
       <div className="col-span-2">
         <Field label={t('ws.vision')} hint={t('ws.visionHint')}>
           <textarea className={input} rows={2} value={vision} onChange={(e) => setVision(e.target.value)} />
-        </Field>
-      </div>
-      <div className="col-span-2">
-        <Field label={t('ws.goals')} hint="G1, G2, …">
-          <RowsEditor rows={goals} onChange={setGoals} addLabel={t('ws.addGoal')} newRow={() => ({ id: nextGoalId(goals), name: '', description: '' })} columns={[{ key: 'id', placeholder: 'G1', width: 'w-16' }, { key: 'name', placeholder: t('ws.goalPlaceholder'), width: 'w-64' }, { key: 'description', placeholder: t('ws.goalDescription') }]} />
         </Field>
       </div>
       <div className="col-span-2">

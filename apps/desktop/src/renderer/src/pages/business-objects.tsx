@@ -2,7 +2,7 @@
 
 import { Fragment, useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { BusinessObject } from '@pc/core/types';
+import { BusinessObject, Feature, Stream } from '@pc/core/types';
 import CatalogPageLayout from '@/components/CatalogPageLayout';
 import ImpactPanel from '@/components/ImpactPanel';
 import LifecycleBadge from '../components/LifecycleBadge';
@@ -10,8 +10,10 @@ import PendingChanges from '@/components/PendingChanges';
 import EntryDates, { byUpdated, ChangedHeader, formatDate } from '@/components/EntryDates';
 import { t } from '@/i18n';
 import { useScreenParams } from '@/screenState';
+import { useProductGoals } from '@/components/GoalPicker';
+import { objectsOfGoal } from '@/goals';
 
-const VIEW = { q: '', sort: '', id: '' };
+const VIEW = { q: '', sort: '', id: '', goal: '' };
 import ApproveButton from '@/components/ApproveButton';
 import type { Lifecycle } from '@pc/core/types';
 
@@ -28,6 +30,10 @@ export default function BusinessObjectsPage() {
   const [expandedChildren, setExpandedChildren] = useState<Record<string, boolean>>({});
   const [businessObjects, setBusinessObjects] = useState<BusinessObject[]>([]);
   const [loading, setLoading] = useState(true);
+  // the goal filter: features (and the streams that give them goals) say which objects serve a goal (PRODUCTCREATOR-71)
+  const [features, setFeatures] = useState<Feature[]>([]);
+  const [streams, setStreams] = useState<Stream[]>([]);
+  const goals = useProductGoals();
   const searchQuery = view.q || openId;
 
   useEffect(() => {
@@ -52,14 +58,22 @@ export default function BusinessObjectsPage() {
     loadObjects();
   }, [selectedApp]);
 
+  useEffect(() => {
+    const list = (url: string) => fetch(url).then((r) => r.json()).then((d) => (Array.isArray(d) ? d : [])).catch(() => []);
+    void list('/api/features').then(setFeatures);
+    void list('/api/streams').then(setStreams);
+  }, []);
+
+  const ofGoal = useMemo(() => (view.goal ? objectsOfGoal(businessObjects, features, streams, view.goal) : businessObjects), [businessObjects, features, streams, view.goal]);
+
   // Filter items based on search query, including child objects in search
   const filteredItems = useMemo(() => {
     if (!searchQuery.trim()) {
-      return businessObjects;
+      return ofGoal;
     }
 
     const query = searchQuery.toLowerCase();
-    return businessObjects.filter((bo) => {
+    return ofGoal.filter((bo) => {
       // Search in parent object
       const parentMatches =
         bo.id.toLowerCase().includes(query) ||
@@ -81,7 +95,7 @@ export default function BusinessObjectsPage() {
 
       return parentMatches || childMatches;
     });
-  }, [businessObjects, searchQuery]);
+  }, [ofGoal, searchQuery]);
 
   /** The new status of an object approved from its row (it may be a child of another one) */
   const setLifecycle = (id: string, lifecycle: Lifecycle) => {
@@ -117,13 +131,30 @@ export default function BusinessObjectsPage() {
         </div>
       }
       search={
-        <input
-          type="text"
-          placeholder={t('objects.search')}
-          value={searchQuery}
-          onChange={(e) => setView({ q: e.target.value, id: null })}
-          className="w-full px-4 py-2 border border-border-strong rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent"
-        />
+        <div className="space-y-4">
+          <input
+            type="text"
+            placeholder={t('objects.search')}
+            value={searchQuery}
+            onChange={(e) => setView({ q: e.target.value, id: null })}
+            className="w-full px-4 py-2 border border-border-strong rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent"
+          />
+          <select
+            value={view.goal}
+            onChange={(e) => setView({ goal: e.target.value })}
+            className="px-4 py-2 border border-border-strong rounded bg-surface text-fg"
+            aria-label={t('goals.filter')}
+            data-testid="goal-filter"
+          >
+            <option value="">{t('goals.allGoals')}</option>
+            {goals.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.id} {g.name}
+              </option>
+            ))}
+            {view.goal && !goals.some((g) => g.id === view.goal) && <option value={view.goal}>{view.goal}</option>}
+          </select>
+        </div>
       }
     >
       {loading ? (

@@ -227,6 +227,7 @@
         "mcp.relay.connect",
         "mcp.server.serve",
         "mcp.skill.serve",
+        "project.workspace.open",
         "spec.scope.select",
         "spec.size.check",
         "spec.work_package.build",
@@ -252,6 +253,7 @@
         "catalog.change.review",
         "project.catalog.migrate",
         "project.component.edit",
+        "project.goals.edit",
         "project.layout.import",
         "project.workspace.open",
         "spec.document.configure",
@@ -295,7 +297,7 @@
     "errors": 0,
     "warnings": 0,
     "infos": 1,
-    "features": 67,
+    "features": 68,
     "objects": 44,
     "workflows": 3,
     "streams": 2,
@@ -684,7 +686,17 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/project.context.edit.json",
-      "bytes": 5301,
+      "bytes": 5322,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "project.goals.edit",
+      "name": "Goals of the product",
+      "lifecycle": "implemented",
+      "component": "desktop",
+      "file": "features/project.goals.edit.json",
+      "bytes": 3872,
       "issues": 0
     },
     {
@@ -704,7 +716,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/project.workspace.open.json",
-      "bytes": 2478,
+      "bytes": 4738,
       "issues": 0
     },
     {
@@ -1274,7 +1286,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/project.json",
-      "bytes": 2182,
+      "bytes": 2227,
       "issues": 0
     },
     {

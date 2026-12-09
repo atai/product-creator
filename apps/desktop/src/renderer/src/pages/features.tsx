@@ -4,20 +4,25 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Fuse from 'fuse.js';
-import { LIFECYCLES, Feature } from '@pc/core/types';
+import { LIFECYCLES, Feature, Stream } from '@pc/core/types';
 import CatalogPageLayout from '@/components/CatalogPageLayout';
 import LifecycleBadge from '../components/LifecycleBadge';
 import { byUpdated, formatDate } from '@/components/EntryDates';
 import { t } from '@/i18n';
 import { useResetScreen, useScreenParams } from '@/screenState';
+import { useProductGoals } from '@/components/GoalPicker';
+import { featuresOfGoal } from '@/goals';
 
 // filters, search and sorting are the saved view of the screen (PRODUCTCREATOR-50)
-const VIEW = { q: '', context: '', owner: '', lifecycle: '', sort: 'default' };
+const VIEW = { q: '', context: '', owner: '', lifecycle: '', goal: '', sort: 'default' };
 
 export default function FeaturesPage() {
   const searchParams = useSearchParams();
   const [functions, setFunctions] = useState<Feature[]>([]);
   const [filteredFunctions, setFilteredFunctions] = useState<Feature[]>([]);
+  // streams give their goals to the features of their stages (PRODUCTCREATOR-71)
+  const [streams, setStreams] = useState<Stream[]>([]);
+  const goals = useProductGoals();
   const { values: view, set: setView } = useScreenParams(VIEW);
   const resetView = useResetScreen();
   const search = view.q;
@@ -25,6 +30,13 @@ export default function FeaturesPage() {
   const [loading, setLoading] = useState(true);
   // order of the list: as loaded, or the last changed first (PRODUCTCREATOR-59); an unknown value is the default
   const sortBy: 'default' | 'changed' = view.sort === 'changed' ? 'changed' : 'default';
+
+  useEffect(() => {
+    fetch('/api/streams')
+      .then((res) => res.json())
+      .then((data) => setStreams(Array.isArray(data) ? data : []))
+      .catch(() => setStreams([]));
+  }, []);
 
   const appParam = searchParams.get('app');
   useEffect(() => {
@@ -58,6 +70,8 @@ export default function FeaturesPage() {
       result = result.filter((f) => f.lifecycle === filters.lifecycle);
     }
 
+    if (view.goal) result = featuresOfGoal(result, streams, view.goal);
+
     // Apply search
     if (search) {
       const fuse = new Fuse(result, {
@@ -68,7 +82,7 @@ export default function FeaturesPage() {
     }
 
     setFilteredFunctions(sortBy === 'changed' ? byUpdated(result) : result);
-  }, [search, filters.bounded_context, filters.owner, filters.lifecycle, functions, sortBy]);
+  }, [search, filters.bounded_context, filters.owner, filters.lifecycle, view.goal, streams, functions, sortBy]);
 
   const uniqueContexts = Array.from(new Set(functions.map((f) => f.bounded_context)));
   const uniqueOwners = Array.from(new Set(functions.map((f) => f.owner)));
@@ -151,6 +165,22 @@ export default function FeaturesPage() {
                   {t(`lifecycle.${l}`)}
                 </option>
               ))}
+            </select>
+
+            <select
+              value={view.goal}
+              onChange={(e) => setView({ goal: e.target.value })}
+              className="px-4 py-2 border border-border-strong rounded bg-surface text-fg"
+              aria-label={t('goals.filter')}
+              data-testid="goal-filter"
+            >
+              <option value="">{t('goals.allGoals')}</option>
+              {goals.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.id} {g.name}
+                </option>
+              ))}
+              {view.goal && !goals.some((g) => g.id === view.goal) && <option value={view.goal}>{view.goal}</option>}
             </select>
 
             <select

@@ -377,6 +377,9 @@ Views
 
 * **Features / Objects / Workflows / Streams** — search, filter, create and edit. A feature page
   shows where it is implemented, the business objects it uses and what depends on it.
+* **Goals** — the goals of the product with the features, streams and business objects that serve them; goals are
+  added, changed and deleted here (see :doc:`projects-and-services`). The lists of features and business objects have a
+  *Goal* filter: a feature matches when it serves the goal (its own or through a stream), an object when a matching feature uses it.
 * **Problems** — validation errors and warnings of the catalog (see below), with links to the entries.
 * **Presentation → Graph** — the diagram of the catalog in modes (PRODUCTCREATOR-51); the mode, filters and
   focus are part of the address:

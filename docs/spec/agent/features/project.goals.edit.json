@@ -1,0 +1,176 @@
+{
+  "kind": "feature",
+  "component": "desktop",
+  "feature": {
+    "id": "project.goals.edit",
+    "name": "Goals of the product",
+    "bounded_context": "project",
+    "entity": "goals",
+    "action": "edit",
+    "lifecycle": "implemented",
+    "description": "The Goals page: the goals of the product, edited in place, with what serves each of them; a goal filter in the lists of features and business objects.",
+    "calls": [
+      "project.context.edit"
+    ],
+    "source_file": "renderer/src/pages/goals.tsx",
+    "objects": [
+      {
+        "id": "project",
+        "access": "write"
+      }
+    ],
+    "actors": [
+      "product_owner",
+      "developer"
+    ],
+    "goals": [
+      "G5"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "The Goals page (in the navigation) lists the goals of the project: id, name, description, and for each goal the features and streams that serve it (a feature in a stage of a stream also serves the goals of the stream) and the business objects those features use",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "Goals are added, changed and deleted in place on the Goals page and saved to product-creator.yml; a new goal gets the next id G<n>, ids stay unique; deleting a goal that entries name asks for confirmation and lists those entries",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "The Goals page is the only place of the app where goals are edited: the project form of the Workspace page has no goals, and the hint for a product without goals points to the Goals page",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "The lists of features and of business objects have a goal filter: a feature matches when it serves the goal (its own or through a stream), a business object when a matching feature uses it. The filter is part of the saved view of the screen; a goal on the Goals page links to both filtered lists",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R4"
+        ],
+        "text": "For a model with own goals, goals through a stream and a feature without goals: the features, streams and business objects of each goal, and the results of the goal filter of both lists, are the expected ones",
+        "verify": "pnpm --filter desktop test goals"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R1",
+          "R2",
+          "R3",
+          "R4"
+        ],
+        "text": "On a copy of this repository the app adds a goal, renames it and deletes it on the Goals page, and product-creator.yml changes accordingly; deleting a used goal shows its entries; the Workspace project form has no goals field; a goal link opens the features and the business objects lists filtered by it, and the filter survives a reload",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs goals"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "desktop",
+        "file": "renderer/src/pages/features.tsx",
+        "role": "goal filter"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/pages/business-objects.tsx",
+        "role": "goal filter"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/pages/workspace.tsx",
+        "role": "project form without goals"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-71"
+    ],
+    "created": "2026-12-08T10:57:12Z",
+    "updated": "2026-12-08T10:57:12Z"
+  },
+  "goals": [
+    {
+      "id": "G5",
+      "name": "Convenient work in the app without an agent"
+    }
+  ],
+  "objects": [
+    {
+      "id": "project",
+      "access": "write",
+      "name": "Project",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "description": "Stable id, never changes"
+        },
+        {
+          "name": "slug",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "catalogRoot",
+          "type": "string",
+          "description": "Folder of the component catalogs, e.g. docs/product"
+        },
+        {
+          "name": "components",
+          "type": "component[]"
+        },
+        {
+          "name": "vision",
+          "type": "text?"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "G1… with text"
+        },
+        {
+          "name": "actors",
+          "type": "project.actor[]",
+          "description": "id, name, description"
+        },
+        {
+          "name": "glossary",
+          "type": "project.glossary_term[]"
+        },
+        {
+          "name": "systems",
+          "type": "project.system[]"
+        },
+        {
+          "name": "tracker",
+          "type": "json?",
+          "description": "issueUrl with {id}"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "limits",
+          "type": "project.limits?",
+          "description": "Size limits of work packages and their parts"
+        }
+      ]
+    }
+  ],
+  "calledBy": [],
+  "workflows": [],
+  "issues": []
+}
