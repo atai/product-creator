@@ -4,7 +4,7 @@
 
 *Сгенерировано из каталога Product Creator. Не редактируйте этот файл: измените каталог и сгенерируйте заново.*
 
-*292 текст(ов) ещё не переведены и показаны на основном языке (en), с пометкой EN.*
+*308 текст(ов) ещё не переведены и показаны на основном языке (en), с пометкой EN.*
 
 ## Содержание
 
@@ -654,6 +654,8 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 *реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
+*Ожидающее изменение: [PRODUCTCREATOR-65-matrix](#productcreator-65-matrix-матрица-фич-для-агентов)*
+
 Покрытие «сущность × действие» по контекстам.
 
 **Служит целям:** G2 Одна модель — два ТЗ
@@ -698,7 +700,7 @@ Creates or changes a business object with its fields; field types are scalars or
 
 #### Проблемы каталога (`catalog.problems.show`)
 
-*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 10:53 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53)
 
 Страница «Проблемы» показывает ошибки и предупреждения проверки со ссылками на записи.
 
@@ -710,11 +712,13 @@ Creates or changes a business object with its fields; field types are scalars or
 
 - **R1** У каждой проблемы видны уровень, запись (ссылка) и поле; у проверки проектирования — её уровень в strict-режиме
 - **R2** Проблемы фильтруются по уровню (ошибки, предупреждения, подсказки) и отдельно по проверкам проектирования
+- **R3** Страница «Проблемы» отмечает пробелы согласования и может показывать только их; страница черновика фичи перечисляет его пробелы согласования со ссылками на поля
 
 **Критерии приёмки**
 
 - **A1** (покрывает R1): /api/validation возвращает каждую проблему с записью, полем, уровнем, проверкой и уровнем в strict, а также счётчики
 - **A2** (покрывает R2): На странице «Проблемы» есть фильтр уровня и переключатель «только проверки проектирования» (скриншот catalog.problems.show S1)
+- **A3** (покрывает R3): На копии этого репозитория с черновиком фичи, у которого непокрытое требование и открытый вопрос: страница «Проблемы» отмечает оба как пробелы согласования, и её фильтр показывает только их; страница фичи перечисляет оба, а ссылка открывает поле
 
 **Экраны**
 
@@ -1051,7 +1055,7 @@ apply_plan, create_catalog_entry, update_catalog_entry, update_project; writes a
 
 #### Правила планировщика в потоке PC (`mcp.flow.plan`)
 
-*реализовано* · Компонент: MCP server package · добавлено 2026-12-09 10:06 UTC · Задачи: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
+*реализовано* · Компонент: MCP server package · добавлено 2026-12-09 10:06 UTC · изменено 2026-12-09 10:53 UTC · Задачи: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53)
 
 Правила, которые скил даёт планировщику: две роли, суб-агент, чтение отчёта плана, проба до утверждения и сравнение новых требований.
 
@@ -1066,6 +1070,7 @@ apply_plan, create_catalog_entry, update_catalog_entry, update_project; writes a
 - **R3** Планировщик читает отчёт validate_plan и apply_plan. При warn он делит работу или сообщает владельцу до утверждения. При no-go делит её, не передаёт другим способом (свой бриф, get_change, файлы) и не правит limits: их меняет только владелец
 - **R4** До утверждения планировщик пробует план на копии проекта: каждую проверку, которую план добавляет или ужесточает (или ближайший аналог; сравнение вывода — ещё в другой папке и с другой локалью), и проверки, читающие каталог, вместе с change. Найденное попадает в план; о том, что проверить нельзя, узнаёт владелец
 - **R5** Планирование: планировщик сверяет каждое новое требование с требованиями других фич к тому же экрану, документу или файлу, устраняет противоречия до утверждения и записывает в критерии, чего там быть НЕ должно
+- **R6** Планировщик закрывает пробелы согласования, которые возвращают validate_plan и apply_plan, прежде чем показать change владельцу, или называет каждый оставленный пробел и причину
 
 **Критерии приёмки**
 
@@ -1073,6 +1078,7 @@ apply_plan, create_catalog_entry, update_catalog_entry, update_project; writes a
 - **A2** (покрывает R2): Шаг передачи работы велит планировщику запустить сабагента, если клиент это умеет, говорит, что работа по flow и есть просьба об этом, и велит выбрать более дешёвую модель, способную выполнить работу, если клиент это позволяет (иначе модель по умолчанию); обе роли в одном агенте — только для клиентов без сабагентов; в брифинге нет указаний о выборе модели
 - **A3** (покрывает R3, R4): В части планировщика есть решения, запреты при no-go и проба до утверждения, в обоих вариантах (для чтения — без apply_plan)
 - **A4** (покрывает R5): На шаге планирования в части планировщика это правило есть в обоих вариантах; в части исполнителя его нет
+- **A5** (покрывает R6): Правила планировщика в скиле называют approval_gaps у validate_plan и apply_plan и требуют закрыть их или назвать, прежде чем показать change владельцу
 
 #### Проверка связей записи агентом (`mcp.links.review`)
 
@@ -1143,6 +1149,8 @@ Remote agents reach the local MCP server through the Emperor relay; scope is the
 #### Serve MCP to local agents [EN] (`mcp.server.serve`)
 
 *реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 10:26 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
+
+*Ожидающее изменение: [PRODUCTCREATOR-65-matrix](#productcreator-65-matrix-матрица-фич-для-агентов)*
 
 Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default. [EN]
 
@@ -1638,11 +1646,9 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 #### Экспорт документа в PDF и HTML (`spec.document.export`)
 
-*согласовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-04 11:55 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-69](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-69), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+*согласовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-09 10:52 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-69](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-69), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
 
-*Ожидающее изменение: [PRODUCTCREATOR-69](#productcreator-69-экспорт-документов-одним-html-и-pdf-по-форматам-страниц)*
-
-Человек экспортирует документ в PDF или в один HTML-файл, который работает без сети.
+Человек экспортирует документ в PDF, в PDF на каждый формат страниц или одним файлом HTML, который работает без сети.
 
 **Участники:** Владелец продукта
 
@@ -1655,13 +1661,16 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 - **R4** Файл выбирает человек. Результат сначала записывается во временный файл рядом, затем переименовывается, поэтому после ошибки или отмены прежний файл не меняется, а временного не остаётся. Если записать файл нельзя (открыт, только для чтения, нет места), сообщается причина
 - **R5** Одновременно идёт один экспорт, виден его ход; его можно отменить, а после двух минут без прогресса он останавливается с сообщением. Окно экспорта закрывается в любом случае, в том числе при сбое
 - **R7** Предлагаемое имя файла состоит из документа, номера, версии и языка, без символов, запрещённых в macOS, Windows и Linux; у неготового документа в имени есть «draft»
-- **R8** Документ с files: by_size экспортируется одним PDF с предупреждением в замечаниях
+- **R8** Документ с files: by_size экспортируется одним PDF на каждый формат страниц: формат — в имени файла, страницы сохраняют номера всего документа, а ссылка на страницу в другом файле становится её номером текстом. Файлы заменяют прежние, только когда готовы все; неудачная замена восстанавливает прежние файлы и не оставляет временных
+- **R9** Человек может экспортировать документ одним файлом HTML: стили, шрифты, картинки и нарисованные диаграммы внутри, без скриптов и внешних ресурсов; печать даёт вёрстку PDF, а в оглавлении ссылки без номеров страниц
 
 **Критерии приёмки**
 
-- **A1** (покрывает R1, R8): В PDF всех трёх профилей правильные размеры страниц, текст, ссылки, закладки и теги; документ с files: by_size даёт один PDF и предупреждение
+- **A1** (покрывает R1): В PDF всех трёх профилей правильные размеры страниц, текст, ссылки, закладки и теги; документ с files: one даёт один PDF, и ни один документ не получает предупреждение о files: by_size
 - **A3** (покрывает R3, R4, R5): Правка во время экспорта не попадает в файл; после отмены, запрета записи, сбоя окна или остановки по времени (в тесте время сокращено) прежний файл не меняется ни на байт, не остаётся ни временного файла, ни окна; пока идёт экспорт, второй не запускается
 - **A5** (покрывает R7): Имена файлов корректны для кириллицы, кавычек, косых черт и зарезервированных в Windows имён, а черновики помечены
+- **A6** (покрывает R8): Документ с files: by_size и листами двух форматов даёт PDF на каждый формат с форматом в имени; номера страниц сквозные по файлам; ссылка на страницу другого файла — её номер текстом; если второй файл нельзя записать, прежние файлы обоих форматов остаются байт в байт и временных файлов нет
+- **A7** (покрывает R9): Файл HTML документа с картинками и диаграммами открывается без сети, без сетевых запросов и скриптов; ссылки оглавления ведут к разделам и не имеют номеров страниц; при печати в PDF у него размеры страниц экспорта PDF
 
 **Ограничения**
 
@@ -1671,7 +1680,8 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 **Решения**
 
 - **D1** PDF и HTML только из приложения; в этой задаче нет DOCX и экспорта из командной строки или через MCP — Этого достаточно для форматов, которых требует тикет. Для DOCX нужен второй движок вёрстки; для командной строки и агентов остаётся ТЗ в Markdown (2026-11-30)
-- **D2** Приложение экспортирует один PDF; один HTML-файл и PDF по форматам — PRODUCTCREATOR-69 — Согласовано с владельцем 2026-12-04, чтобы закончить задачу: без экспорта PDF документами нельзя пользоваться без MCP; HTML и by_size для этого не нужны (2026-12-01)
+- ~~**D2** Приложение экспортирует один PDF; один HTML-файл и PDF по форматам — PRODUCTCREATOR-69 — Согласовано с владельцем 2026-12-04, чтобы закончить задачу: без экспорта PDF документами нельзя пользоваться без MCP; HTML и by_size для этого не нужны (2026-12-01)~~ *(заменено)*
+- **D3** Приложение экспортирует документ одним PDF, PDF на каждый формат страниц (files: by_size) или одним файлом HTML — Эти выходы были вынесены из PRODUCTCREATOR-19, чтобы его закончить; PRODUCTCREATOR-69 их возвращает (2026-12-08)
 
 **Бизнес-объекты:** `document` (чтение), `document.block` (чтение), `document.issue` (чтение)
 
@@ -2141,7 +2151,7 @@ For a business object or feature: the features that use or call it, their caller
 
 #### Check the design, strictness by lifecycle [EN] (`validation.design.check`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-11-30 09:33 UTC · Задачи: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 10:53 UTC · Задачи: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53)
 
 Design-level checks: architecture (calls vs dependsOn, cycles), events, object usage and kinds, lifecycle consistency, completeness of agreed features, code links, OpenAPI, actors, streams. Advisory by default. [EN]
 
@@ -2159,6 +2169,7 @@ Design-level checks: architecture (calls vs dependsOn, cycles), events, object u
 - **R6** A draft never gets more than a warning from a design check [EN]
 - **R7** In advisory mode (default) a check is reported one level below its intended severity and blocks nothing; strict and per-check overrides are set in product-creator.yml [EN]
 - **R8** source_file и code_refs отсчитываются от кодовой базы своего компонента и могут выходить из неё через ../ (скрипты сборки, конфиги, CI-воркфлоу репозитория), но никогда за корень проекта: абсолютный путь или путь, ведущий за корень проекта, отмечается (code_path_outside_project, ошибка)
+- **R9** Черновик фичи получает пробелы полноты, которые у него будут после согласования: нет описания, нет требований, требование без критерия, открытые вопросы и критерий без verify. Каждое такое замечание помечено approval_gap с уровнем, который будет после согласования; его собственный уровень остаётся уровнем черновика (не выше предупреждения, в advisory на уровень ниже)
 
 **Критерии приёмки**
 
@@ -2167,6 +2178,7 @@ Design-level checks: architecture (calls vs dependsOn, cycles), events, object u
 - **A3** (покрывает R3, R5): Lifecycle checks report drafts, deprecated and removed references [EN]
 - **A4** (покрывает R6, R7): **Дано** the same model [EN]; **Когда** checks run in advisory, strict, with an override and off [EN]; **Тогда** severities follow the mode, an advisory plan is not rejected, a strict one is [EN]
 - **A5** (покрывает R8): code_ref ../scripts/x.mjs реализованной фичи находится; source_file /etc/x, code_ref ../../../../outside.ts и абсолютный путь Windows отмечаются как code_path_outside_project
+- **A6** (покрывает R9): Черновик фичи без описания, с непокрытым требованием, открытым вопросом и критерием без verify получает пять пробелов с пометкой approval_gap и уровнем после согласования; та же фича в approved получает их как раньше, без пометки; полный черновик — ни одного
 
 **Решения**
 
@@ -2251,7 +2263,7 @@ Checks the whole model: schemas, ids, references, field types, duplicates, spec 
 
 #### Check a plan before writing [EN] (`validation.plan.check`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 10:53 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53)
 
 Applies proposed upserts and deletes to a copy of the model and reports only the errors the plan introduces. [EN]
 
@@ -2263,10 +2275,12 @@ Applies proposed upserts and deletes to a copy of the model and reports only the
 
 - **R1** Nothing is written [EN]
 - **R2** Only errors introduced by the plan make ok false; existing problems are reported separately [EN]
+- **R3** validate_plan и apply_plan возвращают пробелы согласования запланированных записей отдельным списком (approval_gaps: запись, поле, код, сообщение), отдельно от introduced; ok из-за них не становится false
 
 **Критерии приёмки**
 
 - **A1** (покрывает R1, R2): **Дано** a plan with a workflow step that does not exist [EN]; **Когда** validate_plan runs [EN]; **Тогда** ok is false, introduced has unknown_feature, no file changed [EN]
+- **A2** (покрывает R3): План с черновиком фичи без описания, с непокрытым требованием и открытым вопросом возвращает эти пробелы в approval_gaps и ok true; полный план — пустой список
 
 **Решения**
 
@@ -3357,38 +3371,48 @@ flowchart TB
 
 *Запланированные изменения существующих и новых записей: разделы выше показывают текущее состояние, пока изменение не реализовано.*
 
-### PRODUCTCREATOR-69: Экспорт документов одним HTML и PDF по форматам страниц
+### PRODUCTCREATOR-65-matrix: Матрица фич для агентов
 
-*черновик* · Компонент: Desktop app (Electron) · добавлено 2026-12-09 10:18 UTC · Задачи: [PRODUCTCREATOR-69](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-69)
+*согласовано* · Компонент: Core package · добавлено 2026-12-09 10:46 UTC · изменено 2026-12-09 10:47 UTC · Задачи: [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
 
-spec.document.export получает два выхода, вынесенные из PRODUCTCREATOR-19: один файл HTML, работающий без сети, и PDF на каждый формат страниц для files: by_size, со сквозными номерами страниц и заменой файлов по принципу «всё или ничего». Предупреждение о files: by_size уходит.
+Матрица фич строится в core (catalog.matrix.build) с пометками запланированных фич и сводкой действий и общих сущностей; страница «Матрица» и новый инструмент MCP get_feature_matrix используют один построитель через GET /api/matrix. Правило планировщика — в PRODUCTCREATOR-65-rule, после PRODUCTCREATOR-53 (оба меняют mcp.flow.plan).
 
-**Фича Экспорт документа в PDF и HTML** (`spec.document.export`) — изменяется
+**Фича Построение матрицы фич** (`catalog.matrix.build`) — новая запись
 
-- Добавлено: `requirements` **R9** Человек может экспортировать документ одним файлом HTML: стили, шрифты, картинки и нарисованные диаграммы внутри, без скриптов и внешних ресурсов; печать даёт вёрстку PDF, а в оглавлении ссылки без номеров страниц
+Строит матрицу фич из модели: контекст → сущность → действия с их фичами и сводку действий и сущностей. Один построитель для страницы «Матрица» и для агентов.
+
+- `bounded_context` catalog
+- `entity` matrix
+- `action` build
+- `owner` atai
+- `lifecycle` draft
+- `objects` **feature** access: read
+- `objects` **change** access: read
+- `actors` developer, product_owner
+- `goals` G4
+- `requirements` **R1** Матрица перечисляет контекст → сущность → действия, у каждого действия его фичи, для всех контекстов или одного, без пустых ячеек. Фичи, которые только запланированы в живом change, включены с пометкой «новая» или «удаляемая» и id их change
   priority: must
-- Добавлено: `acceptance` **A6** Документ с files: by_size и листами двух форматов даёт PDF на каждый формат с форматом в имени; номера страниц сквозные по файлам; ссылка на страницу другого файла — её номер текстом; если второй файл нельзя записать, прежние файлы обоих форматов остаются байт в байт и временных файлов нет
-  covers: R8
-- Добавлено: `acceptance` **A7** Файл HTML документа с картинками и диаграммами открывается без сети, без сетевых запросов и скриптов; ссылки оглавления ведут к разделам и не имеют номеров страниц; при печати в PDF у него размеры страниц экспорта PDF
-  covers: R9
-- Добавлено: `decisions` **D3** Приложение экспортирует документ одним PDF, PDF на каждый формат страниц (files: by_size) или одним файлом HTML
-  reason: Эти выходы были вынесены из PRODUCTCREATOR-19, чтобы его закончить; PRODUCTCREATOR-69 их возвращает
-  date: 2026-12-08
-  status: accepted
-- Изменено: `description`: Человек экспортирует документ в PDF или в один HTML-файл, который работает без сети. → Человек экспортирует документ в PDF, в PDF на каждый формат страниц или одним файлом HTML, который работает без сети.
-- Изменено: `requirements` **R8**: Документ с files: by_size экспортируется одним PDF с предупреждением в замечаниях
-  priority: must → Документ с files: by_size экспортируется одним PDF на каждый формат страниц: формат — в имени файла, страницы сохраняют номера всего документа, а ссылка на страницу в другом файле становится её номером текстом. Файлы заменяют прежние, только когда готовы все; неудачная замена восстанавливает прежние файлы и не оставляет временных
+- `requirements` **R2** Сводка показывает, сколько фич использует каждое действие и какие сущности есть в нескольких контекстах; ни матрица, ни сводка ничего не называют ошибкой или пропуском
   priority: must
-- Изменено: `acceptance` **A1**: В PDF всех трёх профилей правильные размеры страниц, текст, ссылки, закладки и теги; документ с files: by_size даёт один PDF и предупреждение
-  covers: R1, R8 → В PDF всех трёх профилей правильные размеры страниц, текст, ссылки, закладки и теги; документ с files: one даёт один PDF, и ни один документ не получает предупреждение о files: by_size
-  covers: R1
-- Изменено: `decisions` **D2**: Приложение экспортирует один PDF; один HTML-файл и PDF по форматам — PRODUCTCREATOR-69
-  reason: Согласовано с владельцем 2026-12-04, чтобы закончить задачу: без экспорта PDF документами нельзя пользоваться без MCP; HTML и by_size для этого не нужны
-  date: 2026-12-01
-  status: accepted → Приложение экспортирует один PDF; один HTML-файл и PDF по форматам — PRODUCTCREATOR-69
-  reason: Согласовано с владельцем 2026-12-04, чтобы закончить задачу: без экспорта PDF документами нельзя пользоваться без MCP; HTML и by_size для этого не нужны
-  date: 2026-12-01
-  status: superseded
+- `requirements` **R3** GET /api/matrix (с необязательным контекстом) возвращает матрицу и сводку; инструмент MCP get_feature_matrix (чтение) возвращает их через него
+  priority: must
+- `acceptance` **A1** Для модели с двумя контекстами с общей сущностью и живым change, который добавляет одну фичу и удаляет другую: в матрице ожидаемые ячейки и нет пустых, запланированные фичи помечены своим change, один контекст даёт только свои ячейки, а сводка считает действия и называет общую сущность
+  covers: R1, R2
+- `acceptance` **A2** get_feature_matrix возвращает то же, что GET /api/matrix, для всех контекстов и для одного, в том числе с правом чтения
+  covers: R3
+- `tickets` PRODUCTCREATOR-65
+
+**Фича Матрица «сущность × действие»** (`catalog.matrix.show`) — изменяется
+
+- Добавлено: `requirements` **R2** Страница берёт сетку из GET /api/matrix — того же построителя, что и у агентов, — и помечает только запланированные фичи как новые или удаляемые с их change
+  priority: must
+- Добавлено: `acceptance` **A2** На копии этого репозитория с черновиком change, который добавляет фичу: страница «Матрица» показывает ячейки /api/matrix для выбранного контекста, а запланированная фича помечена как новая с её change
+  covers: R2
+- Добавлено: `tickets` **PRODUCTCREATOR-65** PRODUCTCREATOR-65
+
+**Фича Serve MCP to local agents [EN]** (`mcp.server.serve`) — изменяется
+
+- Добавлено: `tickets` **PRODUCTCREATOR-65** PRODUCTCREATOR-65
 
 ## 7. Проблемы
 

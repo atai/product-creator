@@ -35,6 +35,9 @@ requirements:
   - id: R5
     priority: must
     text: 'Planning: the planner compares each new requirement with the requirements of other features for the same screen, document or file, resolves contradictions before the approval, and writes into the criteria what must NOT appear there'
+  - id: R6
+    priority: must
+    text: The planner closes the approval gaps that validate_plan and apply_plan return before it shows the change to the owner, or names each gap it leaves and why
 acceptance:
   - id: A1
     covers:
@@ -57,10 +60,16 @@ acceptance:
       - R5
     text: The planning step of the planner part has this rule in both variants; the implementer part does not have it
     verify: pnpm --filter @pc/mcp test skill
+  - id: A5
+    covers:
+      - R6
+    text: The planner rules of the skill name approval_gaps of validate_plan and apply_plan and say to close them, or name them, before the change is shown to the owner
+    verify: pnpm --filter @pc/mcp test skill
 tickets:
   - PRODUCTCREATOR-64
+  - PRODUCTCREATOR-53
 created: '2026-12-09T10:06:31Z'
-updated: '2026-12-09T10:06:31Z'
+updated: '2026-12-09T10:53:15Z'
 i18n:
   ru:
     name: Правила планировщика в потоке PC
@@ -76,6 +85,8 @@ i18n:
         text: 'До утверждения планировщик пробует план на копии проекта: каждую проверку, которую план добавляет или ужесточает (или ближайший аналог; сравнение вывода — ещё в другой папке и с другой локалью), и проверки, читающие каталог, вместе с change. Найденное попадает в план; о том, что проверить нельзя, узнаёт владелец'
       R5:
         text: 'Планирование: планировщик сверяет каждое новое требование с требованиями других фич к тому же экрану, документу или файлу, устраняет противоречия до утверждения и записывает в критерии, чего там быть НЕ должно'
+      R6:
+        text: Планировщик закрывает пробелы согласования, которые возвращают validate_plan и apply_plan, прежде чем показать change владельцу, или называет каждый оставленный пробел и причину
     acceptance:
       A1:
         text: Скилл называет обе роли с их шагами и передачей работы; исполнитель запускает автоматические проверки и сообщает их итог, менять план ему запрещено
@@ -85,6 +96,8 @@ i18n:
         text: В части планировщика есть решения, запреты при no-go и проба до утверждения, в обоих вариантах (для чтения — без apply_plan)
       A4:
         text: На шаге планирования в части планировщика это правило есть в обоих вариантах; в части исполнителя его нет
+      A5:
+        text: Правила планировщика в скиле называют approval_gaps у validate_plan и apply_plan и требуют закрыть их или назвать, прежде чем показать change владельцу
     _source:
       name: fe73ab98
       description: '97226285'
@@ -99,6 +112,8 @@ i18n:
           text: a8b9c6e3
         R5:
           text: 653cfa25
+        R6:
+          text: 676b8896
       acceptance:
         A1:
           text: b8353a37
@@ -108,3 +123,5 @@ i18n:
           text: d1ef846b
         A4:
           text: 90f7ff2a
+        A5:
+          text: 96ee8319

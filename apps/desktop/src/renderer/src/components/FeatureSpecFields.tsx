@@ -111,7 +111,7 @@ function SpecList({ control, register, name, label, hint, addLabel, children }: 
     append(item as FeatureFormData[typeof name][number]);
   };
   return (
-    <div>
+    <div data-field={name}>
       <label className="block text-sm font-medium mb-1 text-fg-2">{label}</label>
       <p className="text-xs text-meta mb-2">{hint}</p>
       <div className="space-y-2">

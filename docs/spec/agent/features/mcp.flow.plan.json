@@ -42,6 +42,11 @@
         "id": "R5",
         "text": "Planning: the planner compares each new requirement with the requirements of other features for the same screen, document or file, resolves contradictions before the approval, and writes into the criteria what must NOT appear there",
         "priority": "must"
+      },
+      {
+        "id": "R6",
+        "text": "The planner closes the approval gaps that validate_plan and apply_plan return before it shows the change to the owner, or names each gap it leaves and why",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -77,13 +82,22 @@
         ],
         "text": "The planning step of the planner part has this rule in both variants; the implementer part does not have it",
         "verify": "pnpm --filter @pc/mcp test skill"
+      },
+      {
+        "id": "A5",
+        "covers": [
+          "R6"
+        ],
+        "text": "The planner rules of the skill name approval_gaps of validate_plan and apply_plan and say to close them, or name them, before the change is shown to the owner",
+        "verify": "pnpm --filter @pc/mcp test skill"
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-64"
+      "PRODUCTCREATOR-64",
+      "PRODUCTCREATOR-53"
     ],
     "created": "2026-12-09T10:06:31Z",
-    "updated": "2026-12-09T10:06:31Z"
+    "updated": "2026-12-09T10:53:15Z"
   },
   "goals": [
     {

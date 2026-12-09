@@ -42,6 +42,7 @@ const PLANNER_RULES: Rule[] = [
   R('plan R3', 'plan', /\*\*warn\*\*: split the work into smaller changes, or tell the owner about it before the approval/),
   R('plan R3', 'plan', /\*\*no-go\*\*: the work cannot be handed over: the prompt `implement` and `get_work_package` return only the\s+report\. Split the plan into smaller changes or entries/),
   R('plan R3', 'plan', /Never hand the work over another way \(a brief of your\s+own, `get_change`, files\), and never edit the limits: only the owner changes them/),
+  R('plan R6', 'plan', /\*\*Close the approval gaps\.\*\*[\s\S]+?`approval_gaps` apart from `introduced`[\s\S]+?Close them before you show the change to the owner, or\s+name each gap you leave and why/),
   R('plan R4', 'plan', /\*\*Try the plan before the approval\*\*, on a copy of the project, never on the real catalog/),
   R('plan R4', 'plan', /run every check the plan adds or tightens \(each new or changed `verify`\); where the code it needs does not exist\s+yet, run its nearest equivalent/),
   R('plan R4', 'plan', /a check of output \(a file, a document, a screen\) also in another folder\s+and in another language and sort order than your own/),

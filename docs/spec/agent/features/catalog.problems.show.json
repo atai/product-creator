@@ -35,6 +35,11 @@
       {
         "id": "R2",
         "text": "Issues can be filtered by level (errors, warnings, info) and to design checks only"
+      },
+      {
+        "id": "R3",
+        "text": "The Problems page marks the approval gaps and can show only them; the page of a draft feature lists its approval gaps with links to the fields",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -53,12 +58,28 @@
         ],
         "text": "The Problems page has a level filter and a design-checks-only switch (screenshot catalog.problems.show S1)",
         "verify": "pnpm catalog:spec"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R3"
+        ],
+        "text": "On a copy of this repository with a draft feature that has an uncovered requirement and an open question: the Problems page marks both as approval gaps and its filter shows only them; the feature page lists both, and a link opens the field",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs approval-gaps"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "desktop",
+        "file": "renderer/src/pages/features-id.tsx",
+        "role": "approval gaps of the feature"
       }
     ],
     "tickets": [
       "PRODUCTCREATOR-29",
       "PRODUCTCREATOR-34",
-      "PRODUCTCREATOR-66"
+      "PRODUCTCREATOR-66",
+      "PRODUCTCREATOR-53"
     ],
     "screens": [
       {
@@ -68,7 +89,7 @@
       }
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-12-08T09:46:19Z"
+    "updated": "2026-12-09T10:53:15Z"
   },
   "goals": [
     {

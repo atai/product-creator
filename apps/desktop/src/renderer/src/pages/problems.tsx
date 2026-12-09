@@ -5,8 +5,9 @@ import ValidationIssues, { type Issue } from '@/components/ValidationIssues';
 import { t } from '@/i18n';
 import { useScreenParams } from '@/screenState';
 
+// approval gaps only shows every level (a draft's gap is a warning at most, in advisory mode info)
 // the lowest severity shown and "design only" are the saved view of the screen (PRODUCTCREATOR-50)
-const VIEW = { level: 'warning', design: '' };
+const VIEW = { level: 'warning', design: '', gaps: '' };
 const LEVELS: readonly Issue['severity'][] = ['error', 'warning', 'info'];
 
 /** Model problems of the catalog (GET /api/validation, PRODUCTCREATOR-29) */
@@ -18,6 +19,7 @@ export default function ProblemsPage() {
   /** lowest severity shown; an unknown value is the default */
   const level: Issue['severity'] = LEVELS.find((l) => l === view.level) ?? 'warning';
   const designOnly = view.design === '1';
+  const gapsOnly = view.gaps === '1';
 
   useEffect(() => {
     fetch(app ? `/api/validation?app=${encodeURIComponent(app)}` : '/api/validation')
@@ -27,7 +29,7 @@ export default function ProblemsPage() {
   }, [app]);
 
   const rank: Record<Issue['severity'], number> = { error: 0, warning: 1, info: 2 };
-  const issues = (data?.issues ?? []).filter((i) => rank[i.severity] <= rank[level] && (!designOnly || i.check === 'design')).sort((a, b) => rank[a.severity] - rank[b.severity]);
+  const issues = (data?.issues ?? []).filter((i) => (gapsOnly || rank[i.severity] <= rank[level]) && (!designOnly || i.check === 'design') && (!gapsOnly || Boolean(i.approval_gap))).sort((a, b) => rank[a.severity] - rank[b.severity]);
   return (
     <CatalogPageLayout
       title={t('problems.title')}
@@ -43,6 +45,10 @@ export default function ProblemsPage() {
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={designOnly} onChange={(e) => setView({ design: e.target.checked ? '1' : null })} />
             {t('problems.designOnly')}
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" data-testid="gaps-only" checked={gapsOnly} onChange={(e) => setView({ gaps: e.target.checked ? '1' : null })} />
+            {t('problems.gapsOnly')}
           </label>
         </div>
       }

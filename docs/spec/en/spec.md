@@ -652,6 +652,8 @@ Mode Calls and workflows of the catalog diagram: calls between features and cons
 
 *implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-12-08 09:46 UTC · Tickets: [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
+*Pending change: [PRODUCTCREATOR-65-matrix](#productcreator-65-matrix-feature-matrix-for-agents)*
+
 Entity × action coverage per bounded context.
 
 **Serves goals:** G2 One model, two specs
@@ -696,7 +698,7 @@ Creates or changes a business object with its fields; field types are scalars or
 
 #### Show the problems of the catalog (`catalog.problems.show`)
 
-*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-12-08 09:46 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-12-09 10:53 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53)
 
 The Problems page lists validation errors and warnings with links to the entries.
 
@@ -708,11 +710,13 @@ The Problems page lists validation errors and warnings with links to the entries
 
 - **R1** Every issue shows its level, the entry (link) and the field; a design check shows its level in strict mode
 - **R2** Issues can be filtered by level (errors, warnings, info) and to design checks only
+- **R3** The Problems page marks the approval gaps and can show only them; the page of a draft feature lists its approval gaps with links to the fields
 
 **Acceptance criteria**
 
 - **A1** (covers R1): /api/validation returns each issue with entry, field, level, check and intended level, and the counts
 - **A2** (covers R2): The Problems page has a level filter and a design-checks-only switch (screenshot catalog.problems.show S1)
+- **A3** (covers R3): On a copy of this repository with a draft feature that has an uncovered requirement and an open question: the Problems page marks both as approval gaps and its filter shows only them; the feature page lists both, and a link opens the field
 
 **Screens**
 
@@ -1049,7 +1053,7 @@ The rules the skill gives for handing work over and accepting it: the report of 
 
 #### Planner rules of the PC flow (`mcp.flow.plan`)
 
-*implemented* · Component: MCP server package · added 2026-12-09 10:06 UTC · Tickets: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
+*implemented* · Component: MCP server package · added 2026-12-09 10:06 UTC · changed 2026-12-09 10:53 UTC · Tickets: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53)
 
 The rules the skill gives the planner: the two roles, the sub-agent, the reading of the plan report, the trial before the approval and the comparison of new requirements.
 
@@ -1064,6 +1068,7 @@ The rules the skill gives the planner: the two roles, the sub-agent, the reading
 - **R3** The planner reads the report of validate_plan and apply_plan. warn: split the work, or tell the owner before the approval. no-go: split it, never hand it over another way (own brief, get_change, files) and never edit limits; only the owner changes them
 - **R4** Before the approval the planner tries the plan on a copy of the project: every check the plan adds or tightens (or its nearest equivalent; output checks also in another folder and locale) and the checks that read the catalog, with the change in it. Findings go into the plan; what cannot be tried is named to the owner
 - **R5** Planning: the planner compares each new requirement with the requirements of other features for the same screen, document or file, resolves contradictions before the approval, and writes into the criteria what must NOT appear there
+- **R6** The planner closes the approval gaps that validate_plan and apply_plan return before it shows the change to the owner, or names each gap it leaves and why
 
 **Acceptance criteria**
 
@@ -1071,6 +1076,7 @@ The rules the skill gives the planner: the two roles, the sub-agent, the reading
 - **A2** (covers R2): The hand-off step tells the planner to start a sub-agent when the client can, says that working by the flow is the request to do so, and to choose a cheaper model that can still do the work if the client allows it (else the default model); both roles in one agent are only for clients without sub-agents; the brief says nothing about choosing a model
 - **A3** (covers R3, R4): The planner part has the verdicts, what is forbidden at no-go, and the trial before the approval, in both variants (read-only without apply_plan)
 - **A4** (covers R5): The planning step of the planner part has this rule in both variants; the implementer part does not have it
+- **A5** (covers R6): The planner rules of the skill name approval_gaps of validate_plan and apply_plan and say to close them, or name them, before the change is shown to the owner
 
 #### Review the links of an entry by an agent (`mcp.links.review`)
 
@@ -1141,6 +1147,8 @@ Remote agents reach the local MCP server through the Emperor relay; scope is the
 #### Serve MCP to local agents (`mcp.server.serve`)
 
 *implemented* · Component: MCP server package · added 2026-11-30 06:03 UTC · changed 2026-12-09 10:26 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
+
+*Pending change: [PRODUCTCREATOR-65-matrix](#productcreator-65-matrix-feature-matrix-for-agents)*
 
 Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default.
 
@@ -1636,11 +1644,9 @@ Documents, parties and brands of a project are kept in product-creator.documents
 
 #### Export a document to PDF and HTML (`spec.document.export`)
 
-*approved* · Component: Desktop app (Electron) · added 2026-11-30 12:16 UTC · changed 2026-12-04 11:55 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-69](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-69), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
+*approved* · Component: Desktop app (Electron) · added 2026-11-30 12:16 UTC · changed 2026-12-09 10:52 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-69](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-69), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38)
 
-*Pending change: [PRODUCTCREATOR-69](#productcreator-69-export-documents-as-one-html-file-and-as-one-pdf-per-page-size)*
-
-A person exports a document as PDF or as one HTML file that works offline.
+A person exports a document as PDF, as one PDF per page size, or as one HTML file that works offline.
 
 **Actors:** Product owner
 
@@ -1653,13 +1659,16 @@ A person exports a document as PDF or as one HTML file that works offline.
 - **R4** The person chooses the file. It is written to a temporary file next to it and then renamed, so a failed or cancelled export leaves the earlier file as it was and no temporary file. A file that cannot be written (open, read-only, no space) is reported with its reason
 - **R5** One export runs at a time, with its progress shown; it can be cancelled and stops with a message after two minutes without progress. Its window is closed in every case, also when it crashes
 - **R7** The suggested file name is made of the document, number, version and language, without characters forbidden on macOS, Windows or Linux; a document that is not ready has "draft" in it
-- **R8** A document with files: by_size is exported as one PDF, with a warning in its issues
+- **R8** A document with files: by_size is exported as one PDF per page size: the size is in the file name, the pages keep the numbers of the whole document, and a link to a page in another file becomes its page number as text. The files replace the earlier ones only when all of them are ready; a failed replacement restores the earlier files and leaves no temporary file
+- **R9** The person can export a document as one HTML file: styles, fonts, images and drawn diagrams are inside it, with no scripts and no outside resources; printing it gives the layout of the PDF, and its contents has links without page numbers
 
 **Acceptance criteria**
 
-- **A1** (covers R1, R8): The PDFs of the three profiles have the expected page sizes, text, links, outline and tags; a document with files: by_size gives one PDF and the warning
+- **A1** (covers R1): The PDFs of the three profiles have the expected page sizes, text, links, outline and tags; a document with files: one gives one PDF, and no document gets a warning about files: by_size
 - **A3** (covers R3, R4, R5): An edit during an export is not in the file; after a cancel, a read-only target, a crash of the window or a timeout (shortened in the test) the earlier file is byte-identical, with no temporary file or window left; a second export is refused while one runs
 - **A5** (covers R7): File names are safe for Cyrillic, quotes, slashes and names reserved by Windows, and mark drafts
+- **A6** (covers R8): A document with files: by_size and sheets of two sizes gives one PDF per size with the size in its name; the page numbers continue across the files; a link to a page of the other file is its number as text; when the second file cannot be written, the earlier files of both sizes are byte-identical and no temporary file is left
+- **A7** (covers R9): The HTML file of a document with images and diagrams opens offline with no network request and no script; its contents links lead to the sections and have no page numbers; printed to PDF it has the page sizes of the PDF export
 
 **Constraints**
 
@@ -1669,7 +1678,8 @@ A person exports a document as PDF or as one HTML file that works offline.
 **Decisions**
 
 - **D1** PDF and HTML from the app only; no DOCX, command line or MCP export in this ticket — They cover the output required by the ticket. DOCX needs a second layout engine; the command line and agents keep the Markdown spec (2026-11-30)
-- **D2** The app exports one PDF; one HTML file and one PDF per page size are PRODUCTCREATOR-69 — Agreed with the owner on 2026-12-04 to finish the ticket: without the PDF export the documents are not usable without MCP; HTML and by_size are not needed for that (2026-12-01)
+- ~~**D2** The app exports one PDF; one HTML file and one PDF per page size are PRODUCTCREATOR-69 — Agreed with the owner on 2026-12-04 to finish the ticket: without the PDF export the documents are not usable without MCP; HTML and by_size are not needed for that (2026-12-01)~~ *(superseded)*
+- **D3** The app exports a document as one PDF, as one PDF per page size (files: by_size) or as one HTML file — The outputs moved out of PRODUCTCREATOR-19 to finish it; PRODUCTCREATOR-69 brings them back (2026-12-08)
 
 **Business objects:** `document` (read), `document.block` (read), `document.issue` (read)
 
@@ -2139,7 +2149,7 @@ For a feature or business object in the automatic link check mode, compares its 
 
 #### Check the design, strictness by lifecycle (`validation.design.check`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-11-30 09:33 UTC · Tickets: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-09 10:53 UTC · Tickets: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53)
 
 Design-level checks: architecture (calls vs dependsOn, cycles), events, object usage and kinds, lifecycle consistency, completeness of agreed features, code links, OpenAPI, actors, streams. Advisory by default.
 
@@ -2157,6 +2167,7 @@ Design-level checks: architecture (calls vs dependsOn, cycles), events, object u
 - **R6** A draft never gets more than a warning from a design check
 - **R7** In advisory mode (default) a check is reported one level below its intended severity and blocks nothing; strict and per-check overrides are set in product-creator.yml
 - **R8** source_file and code_refs are relative to the code base of their component and may leave it with ../ (build scripts, configs, CI workflows of the repository), but never the project root: an absolute path or a path that leads outside the project root is reported (code_path_outside_project, error)
+- **R9** A draft feature gets the completeness gaps it will have when it is agreed: no description, no requirements, a requirement without acceptance, open questions, and an acceptance criterion without verify. Each such issue is marked approval_gap with the level it will have when agreed; its own level stays the level of a draft (at most a warning, one lower in advisory mode)
 
 **Acceptance criteria**
 
@@ -2165,6 +2176,7 @@ Design-level checks: architecture (calls vs dependsOn, cycles), events, object u
 - **A3** (covers R3, R5): Lifecycle checks report drafts, deprecated and removed references
 - **A4** (covers R6, R7): **Given** the same model; **When** checks run in advisory, strict, with an override and off; **Then** severities follow the mode, an advisory plan is not rejected, a strict one is
 - **A5** (covers R8): A code_ref ../scripts/x.mjs of an implemented feature is found; a source_file /etc/x, a code_ref ../../../../outside.ts and a Windows absolute path are reported as code_path_outside_project
+- **A6** (covers R9): A draft feature without description, with an uncovered requirement, an open question and a criterion without verify gets the five gaps marked approval_gap with their agreed level; the same feature approved gets them as before, without the mark; a complete draft gets none
 
 **Decisions**
 
@@ -2249,7 +2261,7 @@ Checks the whole model: schemas, ids, references, field types, duplicates, spec 
 
 #### Check a plan before writing (`validation.plan.check`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-08 09:46 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-09 10:53 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53)
 
 Applies proposed upserts and deletes to a copy of the model and reports only the errors the plan introduces.
 
@@ -2261,10 +2273,12 @@ Applies proposed upserts and deletes to a copy of the model and reports only the
 
 - **R1** Nothing is written
 - **R2** Only errors introduced by the plan make ok false; existing problems are reported separately
+- **R3** validate_plan and apply_plan return the approval gaps of the planned entries in a list of their own (approval_gaps: entry, field, code, message), apart from introduced; they do not make ok false
 
 **Acceptance criteria**
 
 - **A1** (covers R1, R2): **Given** a plan with a workflow step that does not exist; **When** validate_plan runs; **Then** ok is false, introduced has unknown_feature, no file changed
+- **A2** (covers R3): A plan with a draft feature without description, with an uncovered requirement and an open question returns these gaps in approval_gaps and ok true; a complete plan returns an empty list
 
 **Decisions**
 
@@ -3355,38 +3369,48 @@ flowchart TB
 
 *Planned changes of entries that exist or are new: the entries above show the current state until a change is implemented.*
 
-### PRODUCTCREATOR-69: Export documents as one HTML file and as one PDF per page size
+### PRODUCTCREATOR-65-matrix: Feature matrix for agents
 
-*draft* · Component: Desktop app (Electron) · added 2026-12-09 10:18 UTC · Tickets: [PRODUCTCREATOR-69](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-69)
+*approved* · Component: Core package · added 2026-12-09 10:46 UTC · changed 2026-12-09 10:47 UTC · Tickets: [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
 
-spec.document.export gets the two outputs moved out of PRODUCTCREATOR-19: one HTML file that works offline, and one PDF per page size for files: by_size, with page numbers of the whole document and an all-or-nothing replacement of the files. The warning about files: by_size goes away.
+The feature matrix is built in core (catalog.matrix.build) with planned features marked and a summary of actions and shared entities; the Matrix page and the new MCP tool get_feature_matrix use the same builder through GET /api/matrix. The rule of the planner follows in PRODUCTCREATOR-65-rule, after PRODUCTCREATOR-53 (both change mcp.flow.plan).
 
-**Feature Export a document to PDF and HTML** (`spec.document.export`) — changed
+**Feature Build the feature matrix** (`catalog.matrix.build`) — new
 
-- Added: `requirements` **R9** The person can export a document as one HTML file: styles, fonts, images and drawn diagrams are inside it, with no scripts and no outside resources; printing it gives the layout of the PDF, and its contents has links without page numbers
+Builds the feature matrix from the model: bounded context → entity → actions with their features, and a summary of the actions and entities. One builder for the Matrix page and for agents.
+
+- `bounded_context` catalog
+- `entity` matrix
+- `action` build
+- `owner` atai
+- `lifecycle` draft
+- `objects` **feature** access: read
+- `objects` **change** access: read
+- `actors` developer, product_owner
+- `goals` G4
+- `requirements` **R1** The matrix lists bounded context → entity → actions, each action with its features, for all contexts or one, without empty cells. Features that are only planned in a live change are included, marked new or removed with the id of their change
   priority: must
-- Added: `acceptance` **A6** A document with files: by_size and sheets of two sizes gives one PDF per size with the size in its name; the page numbers continue across the files; a link to a page of the other file is its number as text; when the second file cannot be written, the earlier files of both sizes are byte-identical and no temporary file is left
-  covers: R8
-- Added: `acceptance` **A7** The HTML file of a document with images and diagrams opens offline with no network request and no script; its contents links lead to the sections and have no page numbers; printed to PDF it has the page sizes of the PDF export
-  covers: R9
-- Added: `decisions` **D3** The app exports a document as one PDF, as one PDF per page size (files: by_size) or as one HTML file
-  reason: The outputs moved out of PRODUCTCREATOR-19 to finish it; PRODUCTCREATOR-69 brings them back
-  date: 2026-12-08
-  status: accepted
-- Changed: `description`: A person exports a document as PDF or as one HTML file that works offline. → A person exports a document as PDF, as one PDF per page size, or as one HTML file that works offline.
-- Changed: `requirements` **R8**: A document with files: by_size is exported as one PDF, with a warning in its issues
-  priority: must → A document with files: by_size is exported as one PDF per page size: the size is in the file name, the pages keep the numbers of the whole document, and a link to a page in another file becomes its page number as text. The files replace the earlier ones only when all of them are ready; a failed replacement restores the earlier files and leaves no temporary file
+- `requirements` **R2** A summary gives how many features use each action and which entities are in several contexts; neither the matrix nor the summary calls anything an error or missing
   priority: must
-- Changed: `acceptance` **A1**: The PDFs of the three profiles have the expected page sizes, text, links, outline and tags; a document with files: by_size gives one PDF and the warning
-  covers: R1, R8 → The PDFs of the three profiles have the expected page sizes, text, links, outline and tags; a document with files: one gives one PDF, and no document gets a warning about files: by_size
-  covers: R1
-- Changed: `decisions` **D2**: The app exports one PDF; one HTML file and one PDF per page size are PRODUCTCREATOR-69
-  reason: Agreed with the owner on 2026-12-04 to finish the ticket: without the PDF export the documents are not usable without MCP; HTML and by_size are not needed for that
-  date: 2026-12-01
-  status: accepted → The app exports one PDF; one HTML file and one PDF per page size are PRODUCTCREATOR-69
-  reason: Agreed with the owner on 2026-12-04 to finish the ticket: without the PDF export the documents are not usable without MCP; HTML and by_size are not needed for that
-  date: 2026-12-01
-  status: superseded
+- `requirements` **R3** GET /api/matrix (with an optional context) returns the matrix and the summary; the MCP read tool get_feature_matrix returns them through it
+  priority: must
+- `acceptance` **A1** For a model with two contexts sharing an entity and a live change that adds one feature and removes another: the matrix has the expected cells and no empty ones, the planned features are marked with their change, one context gives only its cells, and the summary counts the actions and names the shared entity
+  covers: R1, R2
+- `acceptance` **A2** get_feature_matrix returns what GET /api/matrix returns, for all contexts and for one, also with the read scope
+  covers: R3
+- `tickets` PRODUCTCREATOR-65
+
+**Feature Show the entity × action matrix** (`catalog.matrix.show`) — changed
+
+- Added: `requirements` **R2** The page takes its grid from GET /api/matrix, the builder agents use too, and marks features that are only planned as new or removed with their change
+  priority: must
+- Added: `acceptance` **A2** On a copy of this repository with a draft change that adds a feature: the Matrix page shows the cells of /api/matrix for the chosen context, and the planned feature is marked new with its change
+  covers: R2
+- Added: `tickets` **PRODUCTCREATOR-65** PRODUCTCREATOR-65
+
+**Feature Serve MCP to local agents** (`mcp.server.serve`) — changed
+
+- Added: `tickets` **PRODUCTCREATOR-65** PRODUCTCREATOR-65
 
 ## 7. Problems
 

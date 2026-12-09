@@ -591,6 +591,12 @@ error*). Switch a project to the intended levels, or tune single checks, in ``pr
 The **Problems** page filters by level (errors / with warnings / everything) and can show design checks
 only. In the spec, errors and warnings appear next to the entry; ``info`` only in its *Problems* list.
 
+A **draft** feature shows the gaps it will have once it is agreed: no description, no requirements, a requirement
+without an acceptance criterion, open questions, an acceptance criterion without ``verify``. They are marked
+*approval gap* with the level they will have when the feature is approved (the draft's own level stays a warning at most).
+The Problems page can show **only approval gaps** (every level), and the page of a draft feature lists them with a link
+that opens the form at the field. An approved feature shows the same problems as before, without the mark.
+
 **Saving is guarded.** When you save an entry (in the editor, or an agent through MCP) the catalog is
 checked before and after the change. The save is rejected only if it *adds* an error, so a catalog
 that already has problems stays editable. The form shows the errors; the *Check* button of the feature

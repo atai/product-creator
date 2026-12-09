@@ -62,7 +62,9 @@ PRODUCTCREATOR-34: design checks live in ``validation/design.ts`` (``designIssue
 the intended severity of each code). They run inside ``validateModel`` when the model has a ``context``
 (``DesignContext``: projects, OpenAPI operations, file existence), which ``storage.modelSnapshot()`` fills;
 issues carry ``check: 'design'`` and ``intended``. Severity: ``checks.overrides[code]`` →
-``checks.mode === 'strict'`` ? intended : one level down; drafts are capped at warning. ``Severity`` has
+``checks.mode === 'strict'`` ? intended : one level down; drafts are capped at warning. The completeness codes
+(``APPROVAL_GAP_CODES``: description, requirements, covered requirements, open questions, ``verify``) are also reported
+for a draft feature, with ``approval_gap`` = the level they will have when agreed (PRODUCTCREATOR-53). ``Severity`` has
 ``info``; only ``error`` blocks (save guard, ``validate_plan``, lint exit code). Streams are a full entry kind
 (``EntityKind``, PRODUCTCREATOR-43): in the snapshot, plans, the save guard, duplicates, translations and
 the design checks (stage features/workflows/performers, events with external ``systems`` of the product
@@ -114,7 +116,7 @@ Model validation
   feature). Schema messages summarise ``anyOf`` and quote the field description for patterns. Streams:
   ``unknown_workflow`` / ``unknown_feature`` of stages, ``duplicate_id`` of stage and KPI ids.
 * ``plan.ts`` — ``applyPlan`` (upsert/delete on a copy of the snapshot), ``planIssues`` →
-  ``{ok, introduced, existing}``, ``impactOf(kind, id)``, ``findDuplicates``.
+  ``{ok, introduced, existing, approval_gaps}`` (issues with ``approval_gap`` are reported only in ``approval_gaps``, never in ``introduced`` or ``existing``), ``impactOf(kind, id)``, ``findDuplicates``.
 * ``guard.ts`` — ``rejectInvalidSave`` used by the save routes: 400 with ``issues`` if the save
   introduces an error.
 

@@ -95,6 +95,8 @@ export interface ValidationIssue {
   check?: 'design';
   /** Severity of a design check in strict mode */
   intended?: Severity;
+  /** A gap of a draft feature that it will have when agreed (PRODUCTCREATOR-53): the level it will have then. `severity` stays the level of a draft */
+  approval_gap?: Severity;
   /** Where in the code the problem is (comparison with the code, PRODUCTCREATOR-66): file relative to the project root and line */
   source?: { file: string; line: number };
 }

@@ -35,6 +35,9 @@ requirements:
   - id: R8
     priority: must
     text: 'source_file and code_refs are relative to the code base of their component and may leave it with ../ (build scripts, configs, CI workflows of the repository), but never the project root: an absolute path or a path that leads outside the project root is reported (code_path_outside_project, error)'
+  - id: R9
+    priority: must
+    text: 'A draft feature gets the completeness gaps it will have when it is agreed: no description, no requirements, a requirement without acceptance, open questions, and an acceptance criterion without verify. Each such issue is marked approval_gap with the level it will have when agreed; its own level stays the level of a draft (at most a warning, one lower in advisory mode)'
 acceptance:
   - id: A1
     covers:
@@ -66,6 +69,11 @@ acceptance:
       - R8
     text: A code_ref ../scripts/x.mjs of an implemented feature is found; a source_file /etc/x, a code_ref ../../../../outside.ts and a Windows absolute path are reported as code_path_outside_project
     verify: pnpm --filter @pc/core test design
+  - id: A6
+    covers:
+      - R9
+    text: A draft feature without description, with an uncovered requirement, an open question and a criterion without verify gets the five gaps marked approval_gap with their agreed level; the same feature approved gets them as before, without the mark; a complete draft gets none
+    verify: pnpm --filter @pc/core test design
 decisions:
   - id: D1
     decision: Strictness depends on lifecycle
@@ -78,22 +86,31 @@ decisions:
 tickets:
   - PRODUCTCREATOR-34
   - PRODUCTCREATOR-52
+  - PRODUCTCREATOR-53
 goals:
   - G1
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T09:33:44Z'
+updated: '2026-12-09T10:53:15Z'
 i18n:
   ru:
     requirements:
       R8:
         text: 'source_file и code_refs отсчитываются от кодовой базы своего компонента и могут выходить из неё через ../ (скрипты сборки, конфиги, CI-воркфлоу репозитория), но никогда за корень проекта: абсолютный путь или путь, ведущий за корень проекта, отмечается (code_path_outside_project, ошибка)'
+      R9:
+        text: 'Черновик фичи получает пробелы полноты, которые у него будут после согласования: нет описания, нет требований, требование без критерия, открытые вопросы и критерий без verify. Каждое такое замечание помечено approval_gap с уровнем, который будет после согласования; его собственный уровень остаётся уровнем черновика (не выше предупреждения, в advisory на уровень ниже)'
     acceptance:
       A5:
         text: code_ref ../scripts/x.mjs реализованной фичи находится; source_file /etc/x, code_ref ../../../../outside.ts и абсолютный путь Windows отмечаются как code_path_outside_project
+      A6:
+        text: Черновик фичи без описания, с непокрытым требованием, открытым вопросом и критерием без verify получает пять пробелов с пометкой approval_gap и уровнем после согласования; та же фича в approved получает их как раньше, без пометки; полный черновик — ни одного
     _source:
       requirements:
         R8:
           text: 2ed93c17
+        R9:
+          text: 5db90f68
       acceptance:
         A5:
           text: df773cdb
+        A6:
+          text: 7be9fde2

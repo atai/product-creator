@@ -1,0 +1,595 @@
+{
+  "kind": "change",
+  "component": "core",
+  "change": {
+    "change": "PRODUCTCREATOR-65-matrix",
+    "name": "Feature matrix for agents",
+    "lifecycle": "approved",
+    "description": "The feature matrix is built in core (catalog.matrix.build) with planned features marked and a summary of actions and shared entities; the Matrix page and the new MCP tool get_feature_matrix use the same builder through GET /api/matrix. The rule of the planner follows in PRODUCTCREATOR-65-rule, after PRODUCTCREATOR-53 (both change mcp.flow.plan).",
+    "tickets": [
+      "PRODUCTCREATOR-65"
+    ],
+    "created": "2026-12-09T10:46:33Z",
+    "updated": "2026-12-09T10:47:47Z"
+  },
+  "entries": [
+    {
+      "kind": "feature",
+      "id": "catalog.matrix.build",
+      "op": "new",
+      "component": "core",
+      "name": "Build the feature matrix",
+      "lifecycle": "draft",
+      "requirements": {
+        "added": [
+          {
+            "id": "R1",
+            "priority": "must",
+            "text": "The matrix lists bounded context → entity → actions, each action with its features, for all contexts or one, without empty cells. Features that are only planned in a live change are included, marked new or removed with the id of their change"
+          },
+          {
+            "id": "R2",
+            "priority": "must",
+            "text": "A summary gives how many features use each action and which entities are in several contexts; neither the matrix nor the summary calls anything an error or missing"
+          },
+          {
+            "id": "R3",
+            "priority": "must",
+            "text": "GET /api/matrix (with an optional context) returns the matrix and the summary; the MCP read tool get_feature_matrix returns them through it"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      },
+      "acceptance": {
+        "added": [
+          {
+            "id": "A1",
+            "covers": [
+              "R1",
+              "R2"
+            ],
+            "text": "For a model with two contexts sharing an entity and a live change that adds one feature and removes another: the matrix has the expected cells and no empty ones, the planned features are marked with their change, one context gives only its cells, and the summary counts the actions and names the shared entity",
+            "verify": "pnpm --filter @pc/core test matrix"
+          },
+          {
+            "id": "A2",
+            "covers": [
+              "R3"
+            ],
+            "text": "get_feature_matrix returns what GET /api/matrix returns, for all contexts and for one, also with the read scope",
+            "verify": "pnpm --filter @pc/mcp test server"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      },
+      "fields": {
+        "added": [
+          {
+            "field": "bounded_context",
+            "value": "catalog"
+          },
+          {
+            "field": "entity",
+            "value": "matrix"
+          },
+          {
+            "field": "action",
+            "value": "build"
+          },
+          {
+            "field": "owner",
+            "value": "atai"
+          },
+          {
+            "field": "lifecycle",
+            "value": "draft"
+          },
+          {
+            "field": "id",
+            "value": "catalog.matrix.build"
+          },
+          {
+            "field": "name",
+            "value": "Build the feature matrix"
+          },
+          {
+            "field": "description",
+            "value": "Builds the feature matrix from the model: bounded context → entity → actions with their features, and a summary of the actions and entities. One builder for the Matrix page and for agents."
+          },
+          {
+            "field": "source_file",
+            "value": "catalog/matrix.ts"
+          },
+          {
+            "field": "objects",
+            "key": "feature",
+            "value": {
+              "id": "feature",
+              "access": "read"
+            }
+          },
+          {
+            "field": "objects",
+            "key": "change",
+            "value": {
+              "id": "change",
+              "access": "read"
+            }
+          },
+          {
+            "field": "actors",
+            "key": "developer",
+            "value": "developer"
+          },
+          {
+            "field": "actors",
+            "key": "product_owner",
+            "value": "product_owner"
+          },
+          {
+            "field": "goals",
+            "key": "G4",
+            "value": "G4"
+          },
+          {
+            "field": "code_refs",
+            "value": [
+              {
+                "component": "core",
+                "file": "http/routes/matrix/route.ts",
+                "role": "route"
+              },
+              {
+                "component": "mcp",
+                "file": "tools.ts",
+                "role": "MCP"
+              }
+            ]
+          },
+          {
+            "field": "tickets",
+            "key": "PRODUCTCREATOR-65",
+            "value": "PRODUCTCREATOR-65"
+          }
+        ],
+        "removed": [],
+        "changed": [],
+        "reordered": []
+      }
+    },
+    {
+      "kind": "feature",
+      "id": "catalog.matrix.show",
+      "op": "upsert",
+      "component": "desktop",
+      "name": "Show the entity × action matrix",
+      "lifecycle": "implemented",
+      "requirements": {
+        "added": [
+          {
+            "id": "R2",
+            "priority": "must",
+            "text": "The page takes its grid from GET /api/matrix, the builder agents use too, and marks features that are only planned as new or removed with their change"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      },
+      "acceptance": {
+        "added": [
+          {
+            "id": "A2",
+            "covers": [
+              "R2"
+            ],
+            "text": "On a copy of this repository with a draft change that adds a feature: the Matrix page shows the cells of /api/matrix for the chosen context, and the planned feature is marked new with its change",
+            "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs matrix"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      },
+      "fields": {
+        "added": [
+          {
+            "field": "tickets",
+            "key": "PRODUCTCREATOR-65",
+            "value": "PRODUCTCREATOR-65"
+          },
+          {
+            "field": "calls",
+            "key": "catalog.matrix.build",
+            "value": "catalog.matrix.build"
+          }
+        ],
+        "removed": [],
+        "changed": [],
+        "reordered": []
+      }
+    },
+    {
+      "kind": "feature",
+      "id": "mcp.server.serve",
+      "op": "upsert",
+      "component": "mcp",
+      "name": "Serve MCP to local agents",
+      "lifecycle": "implemented",
+      "fields": {
+        "added": [
+          {
+            "field": "calls",
+            "key": "catalog.matrix.build",
+            "value": "catalog.matrix.build"
+          },
+          {
+            "field": "tickets",
+            "key": "PRODUCTCREATOR-65",
+            "value": "PRODUCTCREATOR-65"
+          }
+        ],
+        "removed": [],
+        "changed": [],
+        "reordered": [
+          {
+            "field": "calls",
+            "from": [
+              "catalog.change.apply",
+              "catalog.change.plan",
+              "catalog.diagram.build",
+              "catalog.translation.edit",
+              "catalog.usage.record",
+              "mcp.actions.log",
+              "mcp.links.review",
+              "mcp.skill.serve",
+              "project.component.edit",
+              "spec.bundle.generate",
+              "spec.change.render",
+              "spec.scope.select",
+              "spec.size.check",
+              "spec.work_package.build",
+              "validation.model.validate",
+              "validation.plan.check"
+            ],
+            "to": [
+              "catalog.change.apply",
+              "catalog.change.plan",
+              "catalog.diagram.build",
+              "catalog.matrix.build",
+              "catalog.translation.edit",
+              "catalog.usage.record",
+              "mcp.actions.log",
+              "mcp.links.review",
+              "mcp.skill.serve",
+              "project.component.edit",
+              "spec.bundle.generate",
+              "spec.change.render",
+              "spec.scope.select",
+              "spec.size.check",
+              "spec.work_package.build",
+              "validation.model.validate",
+              "validation.plan.check"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "context": {
+    "goals": [
+      {
+        "id": "G4",
+        "name": "Agents change the catalog safely"
+      },
+      {
+        "id": "G2",
+        "name": "One model, two specs"
+      }
+    ],
+    "objects": [
+      {
+        "id": "feature",
+        "name": "Feature",
+        "access": [
+          "read"
+        ],
+        "fields": [
+          {
+            "name": "id",
+            "type": "string",
+            "description": "<bounded_context>.<entity>.<action>"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "lifecycle",
+            "type": "enum<draft|approved|implemented|deprecated|removed>"
+          },
+          {
+            "name": "description",
+            "type": "text?"
+          },
+          {
+            "name": "calls",
+            "type": "feature[]"
+          },
+          {
+            "name": "objects",
+            "type": "feature.object_ref[]",
+            "description": "With access read | write"
+          },
+          {
+            "name": "source_file",
+            "type": "string?"
+          },
+          {
+            "name": "actors",
+            "type": "string[]"
+          },
+          {
+            "name": "requirements",
+            "type": "feature.requirement[]"
+          },
+          {
+            "name": "acceptance",
+            "type": "feature.acceptance[]"
+          },
+          {
+            "name": "constraints",
+            "type": "feature.constraint[]"
+          },
+          {
+            "name": "decisions",
+            "type": "feature.decision[]"
+          },
+          {
+            "name": "open_questions",
+            "type": "feature.question[]"
+          },
+          {
+            "name": "code_refs",
+            "type": "feature.code_ref[]",
+            "description": "component, file, symbol, role"
+          },
+          {
+            "name": "goals",
+            "type": "project.goal[]",
+            "description": "Goals the entry serves"
+          },
+          {
+            "name": "tickets",
+            "type": "string[]"
+          },
+          {
+            "name": "screens",
+            "type": "feature.screen[]",
+            "description": "screenshots for the spec"
+          },
+          {
+            "name": "i18n",
+            "type": "translation[]"
+          },
+          {
+            "name": "created",
+            "type": "datetime?",
+            "description": "when the entry was added (set by the storage)"
+          },
+          {
+            "name": "updated",
+            "type": "datetime?",
+            "description": "when its content last changed (set by the storage)"
+          }
+        ]
+      },
+      {
+        "id": "change",
+        "name": "Change",
+        "access": [
+          "read"
+        ],
+        "fields": [
+          {
+            "name": "change",
+            "type": "string",
+            "description": "id, e.g. the ticket key"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "text?"
+          },
+          {
+            "name": "lifecycle",
+            "type": "enum<draft|approved|implemented|removed>"
+          },
+          {
+            "name": "owner",
+            "type": "string?"
+          },
+          {
+            "name": "tickets",
+            "type": "string[]"
+          },
+          {
+            "name": "entries",
+            "type": "change.entry[]"
+          },
+          {
+            "name": "i18n",
+            "type": "translation[]"
+          },
+          {
+            "name": "created",
+            "type": "datetime?",
+            "description": "when the entry was added (set by the storage)"
+          },
+          {
+            "name": "updated",
+            "type": "datetime?",
+            "description": "when its content last changed (set by the storage)"
+          }
+        ]
+      },
+      {
+        "id": "mcp_settings",
+        "name": "MCP settings",
+        "access": [
+          "read"
+        ],
+        "fields": [
+          {
+            "name": "enabled",
+            "type": "boolean"
+          },
+          {
+            "name": "scope",
+            "type": "enum<read|write>"
+          },
+          {
+            "name": "port",
+            "type": "int"
+          },
+          {
+            "name": "token",
+            "type": "string",
+            "description": "Bearer token"
+          },
+          {
+            "name": "relayEnabled",
+            "type": "boolean"
+          }
+        ]
+      }
+    ],
+    "calls": [
+      {
+        "id": "catalog.matrix.build",
+        "name": "Build the feature matrix"
+      },
+      {
+        "id": "catalog.change.apply",
+        "name": "Implement a change"
+      },
+      {
+        "id": "catalog.change.plan",
+        "name": "Plan a change of existing entries"
+      },
+      {
+        "id": "catalog.diagram.build",
+        "name": "Build the diagram data of a mode"
+      },
+      {
+        "id": "catalog.translation.edit",
+        "name": "Translate the catalog content"
+      },
+      {
+        "id": "catalog.usage.record",
+        "name": "Record and sum token usage"
+      },
+      {
+        "id": "mcp.actions.log",
+        "name": "Log agent actions"
+      },
+      {
+        "id": "mcp.links.review",
+        "name": "Review the links of an entry by an agent"
+      },
+      {
+        "id": "mcp.skill.serve",
+        "name": "Give agents the working method of Product Creator"
+      },
+      {
+        "id": "project.component.edit",
+        "name": "Edit projects, services and libraries"
+      },
+      {
+        "id": "spec.bundle.generate",
+        "name": "Generate the agent spec bundle"
+      },
+      {
+        "id": "spec.change.render",
+        "name": "Changes in the spec"
+      },
+      {
+        "id": "spec.scope.select",
+        "name": "Select the scope of a spec"
+      },
+      {
+        "id": "spec.size.check",
+        "name": "Check sizes and decide go or no-go"
+      },
+      {
+        "id": "spec.work_package.build",
+        "name": "Build the work package of a change or a feature"
+      },
+      {
+        "id": "validation.model.validate",
+        "name": "Validate the catalog"
+      },
+      {
+        "id": "validation.plan.check",
+        "name": "Check a plan before writing"
+      }
+    ],
+    "code": [
+      {
+        "component": "core",
+        "file": "catalog/matrix.ts",
+        "path": "packages/core/src/catalog/matrix.ts",
+        "role": "source_file"
+      },
+      {
+        "component": "core",
+        "file": "http/routes/matrix/route.ts",
+        "path": "packages/core/src/http/routes/matrix/route.ts",
+        "role": "route"
+      },
+      {
+        "component": "mcp",
+        "file": "tools.ts",
+        "path": "packages/mcp/src/tools.ts",
+        "role": "MCP"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/pages/matrix.tsx",
+        "path": "apps/desktop/src/renderer/src/pages/matrix.tsx",
+        "role": "source_file"
+      },
+      {
+        "component": "mcp",
+        "file": "server.ts",
+        "path": "packages/mcp/src/server.ts",
+        "role": "source_file"
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "entry": "catalog.matrix.build",
+      "id": "A1",
+      "text": "For a model with two contexts sharing an entity and a live change that adds one feature and removes another: the matrix has the expected cells and no empty ones, the planned features are marked with their change, one context gives only its cells, and the summary counts the actions and names the shared entity",
+      "verify": "pnpm --filter @pc/core test matrix"
+    },
+    {
+      "entry": "catalog.matrix.build",
+      "id": "A2",
+      "text": "get_feature_matrix returns what GET /api/matrix returns, for all contexts and for one, also with the read scope",
+      "verify": "pnpm --filter @pc/mcp test server"
+    },
+    {
+      "entry": "catalog.matrix.show",
+      "id": "A2",
+      "text": "On a copy of this repository with a draft change that adds a feature: the Matrix page shows the cells of /api/matrix for the chosen context, and the planned feature is marked new with its change",
+      "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs matrix"
+    }
+  ],
+  "stale": [],
+  "issues": []
+}

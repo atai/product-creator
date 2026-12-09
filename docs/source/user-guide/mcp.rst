@@ -123,7 +123,9 @@ name from ``list_projects``) as an argument.
    * - ``validate_plan``
      - read
      - Check proposed changes (``upsert`` / ``delete`` of features, objects, workflows, streams) against
-       the catalog without writing; returns the errors the plan would introduce. With ``change``: as
+       the catalog without writing; returns the errors the plan would introduce, and apart from them
+       ``approval_gaps`` (entry, field, code, message, level): what a draft feature of the plan still lacks to
+       be agreed; they never make ``ok`` false. With ``change``: as
        written into that change, against the planned model, and the answer has ``size``, the report of the
        sizes of the whole change as it would be stored (:ref:`size-limits`). ``list_catalog`` and
        ``get_catalog_entry`` name the pending changes of an entry (``pendingChanges``)
@@ -331,6 +333,8 @@ detailed checks are the planner's.
 
 The planner part of the skill has the rules learned in real work, each at its step:
 
+- *Plan*: ``validate_plan`` and ``apply_plan`` return ``approval_gaps`` apart from ``introduced``; the planner closes them
+  before it shows the change to the owner, or names each gap it leaves and why.
 - *Plan*: ``validate_plan`` and ``apply_plan`` with a ``change`` return the report ``size`` (:ref:`size-limits`).
   At *warn* the planner splits the work or tells the owner before the approval; at *no-go* it splits the plan, never
   hands the work over another way (a brief of its own, ``get_change``, files) and never edits the limits. Criteria

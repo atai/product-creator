@@ -19,12 +19,25 @@ export interface PlanChange {
   component?: string;
 }
 
+/** A gap a draft feature of the plan will have once it is agreed (PRODUCTCREATOR-53) */
+export interface ApprovalGap {
+  entry: string;
+  kind: ValidationIssue['kind'];
+  field?: string;
+  code: string;
+  message: string;
+  /** The level it will have when the feature is approved */
+  level: ValidationIssue['severity'];
+}
+
 export interface PlanResult {
   ok: boolean;
   /** Issues the change adds (errors here make `ok` false) */
   introduced: ValidationIssue[];
   /** Issues the changed entries already had before (informational, do not block) */
   existing: ValidationIssue[];
+  /** Approval gaps of the changed draft entries: apart from introduced, they never make `ok` false */
+  approval_gaps: ApprovalGap[];
 }
 
 /** Request body `{ changes: [...] }` of /api/validate-plan and /api/apply-plan → changes, or the error to return (400) */
@@ -81,10 +94,16 @@ export function planIssues(model: CatalogModel, changes: PlanChange[]): PlanResu
   const before = validateModel(model);
   const after = validateModel(applyPlan(model, changes));
   const known = new Set(before.map(issueKey));
-  const introduced = after.filter((i) => !known.has(issueKey(i)));
-  const touched = new Set(changes.map((c) => `${c.kind}|${c.op === 'delete' ? c.id : idOf(c.kind, c.data)}`));
-  const existing = after.filter((i) => known.has(issueKey(i)) && touched.has(`${i.kind}|${i.id}`));
-  return { ok: !introduced.some((i) => i.severity === 'error'), introduced, existing };
+  const touched = new Set(changes.filter((c) => c.op !== 'delete').map((c) => `${c.kind}|${idOf(c.kind, c.data)}`));
+  const touchedOrDeleted = new Set([...touched, ...changes.filter((c) => c.op === 'delete').map((c) => `${c.kind}|${c.id}`)]);
+  // the approval gaps of the planned entries are reported apart (PRODUCTCREATOR-53)
+  const approval_gaps: ApprovalGap[] = after
+    .filter((i) => i.approval_gap && touched.has(`${i.kind}|${i.id}`))
+    .map((i) => ({ entry: i.id, kind: i.kind, ...(i.field ? { field: i.field } : {}), code: i.code, message: i.message, level: i.approval_gap as ValidationIssue['severity'] }));
+  const rest = after.filter((i) => !i.approval_gap);
+  const introduced = rest.filter((i) => !known.has(issueKey(i)));
+  const existing = rest.filter((i) => known.has(issueKey(i)) && touchedOrDeleted.has(`${i.kind}|${i.id}`));
+  return { ok: !introduced.some((i) => i.severity === 'error'), introduced, existing, approval_gaps };
 }
 
 export interface ImpactRef {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import { Feature } from '@pc/core/types';
 import FeatureForm from '@/components/FeatureForm';
 import Link from 'next/link';
@@ -9,6 +9,7 @@ import FormHelpHint from '@/components/FormHelpHint';
 import ImpactPanel from '@/components/ImpactPanel';
 import FeatureSpecView, { FeatureLinksView } from '../components/FeatureSpecView';
 import LifecycleBadge from '../components/LifecycleBadge';
+import ApprovalGaps from '@/components/ApprovalGaps';
 import PendingChanges from '@/components/PendingChanges';
 import EntryDates from '@/components/EntryDates';
 import { t } from '@/i18n';
@@ -23,10 +24,13 @@ import ApproveButton from '@/components/ApproveButton';
 export default function FeatureDetail() {
   const params = useParams();
   const id = params.id as string;
+  const searchParams = useSearchParams();
+  // a link of an approval gap opens the form at the field (catalog.problems.show R3)
+  const wantedField = searchParams.get('field');
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [editMode, setEditMode] = useState(false);
+  const [editMode, setEditMode] = useState(Boolean(searchParams.get('field')));
   const [feature, setFeature] = useState<Feature | null>(null);
   // read a translation (PRODUCTCREATOR-37); editing happens in the form
   const languages = useProjectLanguages();
@@ -34,6 +38,10 @@ export default function FeatureDetail() {
   const { values: view, set: setView } = useScreenParams(VIEW);
   const language = languages.includes(view.lang) ? view.lang : '';
   const setLanguage = (value: string) => setView({ lang: value === languages[0] ? null : value });
+
+  useEffect(() => {
+    if (wantedField) setEditMode(true);
+  }, [wantedField]);
 
   useEffect(() => {
     fetch(`/api/feature?id=${id}`)
@@ -84,6 +92,7 @@ export default function FeatureDetail() {
         <div className="min-h-full p-8">
           <div className="max-w-7xl mx-auto">
             <PendingChanges kind="feature" id={feature.id} />
+            <ApprovalGaps id={feature.id} lifecycle={feature.lifecycle} />
             <div className="mb-8 flex justify-between items-center">
               <div>
                 <div className="flex items-center">

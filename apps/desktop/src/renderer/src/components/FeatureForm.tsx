@@ -127,6 +127,16 @@ export default function FeatureForm({ existingCard, mode }: FeatureFormProps) {
 
   const formData = watch();
   const isEditMode = mode === 'edit';
+  // a link of an approval gap opens the field it names (catalog.problems.show R3): the part before [index]
+  const focusField = (searchParams.get('field') ?? '').split('[')[0];
+  useEffect(() => {
+    if (!focusField) return;
+    const holder = Array.from(document.querySelectorAll<HTMLElement>('[data-field]')).find((el) => el.dataset.field === focusField);
+    if (!holder) return;
+    holder.scrollIntoView({ block: 'center' });
+    holder.classList.add('ring-2', 'ring-accent', 'rounded');
+    (holder.querySelector('input:not([readonly]), textarea, select, button') as HTMLElement | null)?.focus({ preventScroll: true });
+  }, [focusField]);
   const languages = useProjectLanguages(selectedApp || undefined);
   const primary = languages[0];
   const isFieldsReadOnly = isEditMode;
@@ -342,7 +352,7 @@ export default function FeatureForm({ existingCard, mode }: FeatureFormProps) {
                 </select>
               </div>
 
-              <div>
+              <div data-field="description">
                 <label className="block text-sm font-medium mb-1 text-fg-2">{t('common.description')}</label>
                 <textarea
                   {...register('description')}

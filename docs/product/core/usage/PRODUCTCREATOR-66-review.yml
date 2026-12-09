@@ -1,0 +1,11 @@
+change: PRODUCTCREATOR-66-review
+records:
+  - change: PRODUCTCREATOR-66-review
+    features: []
+    role: reviewer
+    agent: claude-code
+    model: claude-sonnet-5-5
+    run: review-66-five
+    total: 61402
+    source: notification
+    recorded: '2026-12-09T10:38:42Z'

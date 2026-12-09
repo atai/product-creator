@@ -225,6 +225,10 @@ ${write ? '- New entries and changes are written as a plan: `validate_plan`, the
   - **no-go**: the work cannot be handed over: the prompt \`${IMPLEMENT_PROMPT}\` and \`get_work_package\` return only the
     report. Split the plan into smaller changes or entries. Never hand the work over another way (a brief of your
     own, \`get_change\`, files), and never edit the limits: only the owner changes them, in the project form of the app.
+- **Close the approval gaps.** ${write ? '`validate_plan` and `apply_plan` return' : '`validate_plan` returns'} \`approval_gaps\` apart from \`introduced\`: what a draft feature still lacks to be agreed (no
+  description, no requirements, a requirement without acceptance, an open question, a criterion without \`verify\`), each with
+  the level it will have when approved. They do not make \`ok\` false. Close them before you show the change to the owner, or
+  name each gap you leave and why (an open question is the owner's to answer).
 - Entries that are **approved or implemented** are not edited directly: plan into a **change**
   (${write ? '`apply_plan`' : '`validate_plan`'} with \`change\`: the ticket key). New entries of the same ticket go into the change too, so the
   owner approves the whole ticket with one button.

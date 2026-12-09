@@ -31,6 +31,11 @@
       {
         "id": "R2",
         "text": "Only errors introduced by the plan make ok false; existing problems are reported separately"
+      },
+      {
+        "id": "R3",
+        "text": "validate_plan and apply_plan return the approval gaps of the planned entries in a list of their own (approval_gaps: entry, field, code, message), apart from introduced; they do not make ok false",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -44,6 +49,14 @@
         "when": "validate_plan runs",
         "then": "ok is false, introduced has unknown_feature, no file changed",
         "verify": "pnpm --filter @pc/mcp test"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R3"
+        ],
+        "text": "A plan with a draft feature without description, with an uncovered requirement and an open question returns these gaps in approval_gaps and ok true; a complete plan returns an empty list",
+        "verify": "pnpm --filter @pc/core test changes"
       }
     ],
     "decisions": [
@@ -69,10 +82,11 @@
     ],
     "tickets": [
       "PRODUCTCREATOR-29",
-      "PRODUCTCREATOR-66"
+      "PRODUCTCREATOR-66",
+      "PRODUCTCREATOR-53"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-12-08T09:46:19Z"
+    "updated": "2026-12-09T10:53:15Z"
   },
   "goals": [
     {

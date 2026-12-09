@@ -2,7 +2,7 @@
 /**
  * Smoke checks of navigation and saved screen state (PRODUCTCREATOR-50) in the built desktop app:
  *
- *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits|links-check|goals|usage
+ *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits|links-check|goals|usage|approval-gaps
  *
  * - navigation: crumbs of the features list and of a feature; Back / Forward by the buttons, Cmd/Ctrl+[ ],
  *   the mouse buttons; after a reload of the window Back still works (app.page.navigate A2)
@@ -39,6 +39,9 @@
  * - usage: with usage records of two changes in the copy, the Token spent mode of the Graph page shows the totals of each
  *   grouping (feature with exact and shared tokens apart, change with a change without data, ticket, role, model), the
  *   grouping survives a reload, and an entry of the report opens its page (catalog.usage.show A1, PRODUCTCREATOR-64)
+ * - approval-gaps: with a draft feature in the copy that has an uncovered requirement and an open question, the Problems page marks both
+ *   as approval gaps and its filter shows only them; the page of the feature lists both, and a link opens the form at the field
+ *   (catalog.problems.show A3, PRODUCTCREATOR-53)
  *
  * The app is run with PC_SMOKE_TEST on a copy of this repository (`git clone --local`) and a temporary app data
  * folder; nothing of the repository or of the real app data is touched. It needs a build (`pnpm desktop:build`);
@@ -57,7 +60,7 @@ const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoDir = resolve(desktopDir, '../..');
 const appDir = resolve(process.env.PC_SMOKE_APP_DIR || desktopDir);
 const check = process.argv[2];
-const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check', 'goals', 'usage'];
+const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'approval-gaps'];
 if (!CHECKS.includes(check)) {
   console.error(`usage: smoke-screens.mjs ${CHECKS.join('|')}`);
   process.exit(2);
@@ -933,6 +936,47 @@ try {
     expect('an entry of the report opens its page: the feature', o.feature.startsWith('#/features/spec.bundle.generate'), true);
     expect('an entry of the report opens its page: the change', o.change.startsWith('#/changes/PRODUCTCREATOR-62'), true);
     expect('an entry of the report opens its page: the ticket opens the changes of the ticket', [o.ticket.hash.startsWith('#/changes?q=PRODUCTCREATOR-62'), o.ticket.rows > 0], [true, true]);
+  }
+  if (check === 'approval-gaps') {
+    const probe = 'app.probe.gap';
+    writeFileSync(
+      join(project, 'docs/product/desktop/features/app/probe.gap.yml'),
+      [
+        `id: ${probe}`, 'name: Probe of approval gaps', 'bounded_context: app', 'entity: probe', 'action: gap', 'owner: atai', 'lifecycle: draft',
+        'description: A draft with an uncovered requirement and an open question.', 'goals:', '  - G1', 'requirements:', '  - id: R1', '    text: The probe has a requirement nothing covers', '    priority: must',
+        'open_questions:', '  - id: Q1', '    question: Is the probe needed?', '',
+      ].join('\n')
+    );
+    const problems = run('approval-gaps-problems', {
+      PC_SMOKE_ROUTE: '/problems',
+      PC_SMOKE_EVAL: script(`
+        await sleep(3000);
+        await select($('main select'), 'info');
+        const rows = () => $$('[data-testid=validation-issues] li');
+        const probeRows = () => rows().filter((li) => li.innerText.includes(${JSON.stringify(probe)}));
+        const out = { before: probeRows().map((li) => ({ field: li.innerText.replace(/\\s+/g, ' '), badge: Boolean(li.querySelector('[data-testid=approval-gap-badge]')) })), all: rows().length };
+        $('[data-testid=gaps-only]').click(); await sleep(1200);
+        out.only = rows().length;
+        out.onlyProbe = probeRows().length;
+        out.onlyBadged = rows().filter((li) => li.querySelector('[data-testid=approval-gap-badge]')).length;
+        return out;`),
+    }).eval;
+    expect('problems: the uncovered requirement and the open question of the draft are marked as approval gaps', [problems.before.filter((r) => r.badge).length, problems.before.filter((r) => /requirements\[0\]|open_questions/.test(r.field)).every((r) => r.badge), problems.before.some((r) => r.field.includes('requirements[0]')), problems.before.some((r) => r.field.includes('open_questions'))], [2, true, true, true]);
+    expect('problems: the filter shows only approval gaps', [problems.only < problems.all, problems.only === problems.onlyBadged, problems.onlyProbe], [true, true, 2]);
+
+    const page = run('approval-gaps-feature', {
+      PC_SMOKE_ROUTE: `/features/${probe}`,
+      PC_SMOKE_EVAL: script(`
+        await sleep(3000);
+        const out = { gaps: $$('[data-testid=approval-gap-link]').map((a) => a.innerText.trim()) };
+        $$('[data-testid=approval-gap-link]').find((a) => a.innerText.startsWith('open_questions')).click(); await sleep(2500);
+        out.form = Boolean($('form'));
+        out.hash = decodeURIComponent(location.hash);
+        out.focusInField = Boolean($('[data-field=open_questions]')?.classList.contains('ring-2'));
+        return out;`),
+    }).eval;
+    expect('feature page: lists both gaps with links', page.gaps, ['requirements[0]', 'open_questions']);
+    expect('feature page: a link opens the form with the field focused', [page.form, page.hash.includes('field=open_questions'), page.focusInField], [true, true, true]);
   }
 } finally {
   rmSync(work, { recursive: true, force: true });

@@ -82,6 +82,12 @@ const AGREED = new Set<Lifecycle>(['approved', 'implemented', 'deprecated']);
 const IN_CODE = new Set<Lifecycle>(['implemented', 'deprecated']);
 const shift: Record<Severity, Severity> = { error: 'warning', warning: 'info', info: 'info' };
 
+/**
+ * Completeness checks a draft feature is held to once it is agreed (PRODUCTCREATOR-53): reported for a draft too,
+ * marked approval_gap with the level the issue will have when the feature is approved
+ */
+export const APPROVAL_GAP_CODES: ReadonlySet<DesignCode> = new Set<DesignCode>(['missing_description', 'missing_requirements', 'requirement_not_covered', 'open_questions_left', 'acceptance_without_verify']);
+
 interface Owner {
   project: ProjectModel;
   component: ComponentModel;
@@ -109,7 +115,10 @@ export function designReporter(context: DesignContext, issues: ValidationIssue[]
     const override = project?.checks?.overrides?.[code];
     if (override === 'off') return;
     const severity: Severity = override ?? (project?.checks?.mode === 'strict' ? intended : shift[intended]);
-    issues.push({ severity, intended, check: 'design', code, kind: entry.kind, id: entry.id, ...(field ? { field } : {}), message, ...(entry.file ? { file: entry.file } : {}), ...(entry.component ? { component: entry.component } : {}), ...(source ? { source } : {}) });
+    // a draft's gap carries the level it will have when agreed: the intended level of the check, in the mode of the project
+    const gap: { approval_gap?: Severity } =
+      entry.lifecycle === 'draft' && APPROVAL_GAP_CODES.has(code) ? { approval_gap: override ?? (project?.checks?.mode === 'strict' ? DESIGN_CHECKS[code].intended : shift[DESIGN_CHECKS[code].intended]) } : {};
+    issues.push({ severity, intended, ...gap, check: 'design', code, kind: entry.kind, id: entry.id, ...(field ? { field } : {}), message, ...(entry.file ? { file: entry.file } : {}), ...(entry.component ? { component: entry.component } : {}), ...(source ? { source } : {}) });
   };
 }
 
@@ -400,19 +409,22 @@ export function designIssues(model: CatalogModel, context: DesignContext): Valid
   for (const e of model.features.filter(live)) {
     const f = e.data;
     const owner = e.component ? owners.get(e.component) : undefined;
-    if (AGREED.has(f.lifecycle)) {
+    // a draft gets the completeness gaps it will have when agreed, marked approval_gap (PRODUCTCREATOR-53)
+    if (AGREED.has(f.lifecycle) || f.lifecycle === 'draft') {
       if (!f.description?.trim()) add('missing_description', fEntry(e), 'description', `${an(f.lifecycle).replace(/^a/, 'A')} feature needs a description: what it does and for whom.`);
       if (!f.requirements?.length) add('missing_requirements', fEntry(e), 'requirements', `${an(f.lifecycle).replace(/^a/, 'A')} feature needs requirements: what it must do, one testable statement each.`);
       const covered = new Set((f.acceptance ?? []).flatMap((a) => a.covers ?? []));
       (f.requirements ?? []).forEach((r, i) => {
         if (!covered.has(r.id)) add('requirement_not_covered', fEntry(e), `requirements[${i}]`, `Requirement ${r.id} has no acceptance criterion. Add one with covers: [${r.id}].`);
       });
-      if (f.open_questions?.length) add('open_questions_left', fEntry(e), 'open_questions', `${f.open_questions.length} open question(s) on ${an(f.lifecycle)} feature (${f.open_questions.map((q) => q.id).join(', ')}). Answer them (turn them into decisions), or set the feature back to draft.`);
+      if (f.open_questions?.length) add('open_questions_left', fEntry(e), 'open_questions', `${f.open_questions.length} open question(s) on ${an(f.lifecycle)} feature (${f.open_questions.map((q) => q.id).join(', ')}). Answer them (turn them into decisions)${f.lifecycle === 'draft' ? ' before the feature is approved' : ', or set the feature back to draft'}.`);
     }
-    if (IN_CODE.has(f.lifecycle)) {
+    if (IN_CODE.has(f.lifecycle) || f.lifecycle === 'draft') {
       (f.acceptance ?? []).forEach((a, i) => {
         if (!a.verify) add('acceptance_without_verify', fEntry(e), `acceptance[${i}]`, `Acceptance ${a.id} has no verify: add the command or test that checks it.`);
       });
+    }
+    if (IN_CODE.has(f.lifecycle)) {
       if (!f.source_file) add('missing_source_file', fEntry(e), 'source_file', `${an(f.lifecycle).replace(/^a/, 'A')} feature needs source_file: the main file of its implementation (code sync can link it).`);
       else if (owner) {
         const file = resolveCodePath(owner.project, owner.component, f.source_file);

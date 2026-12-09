@@ -134,6 +134,7 @@ export async function writeEntries(storage: CatalogStorage, changes: PlanChange[
       ok: true,
       applied: steps.map((s) => ({ kind: s.change.kind, op: s.change.op ?? 'upsert', id: s.id, created: !s.previous && s.change.op !== 'delete' })),
       warnings: plan.introduced.filter((i) => i.severity === 'warning'),
+      approval_gaps: plan.approval_gaps,
     },
   };
 }
@@ -202,6 +203,7 @@ export async function planIntoChange(storage: CatalogStorage, project: ProjectMo
       ...(saved.approvalReset ? { note: `The entries of approved change "${target.id}" changed: it is a draft again and needs a new approval of the product owner` } : {}),
       proposed: resolved.steps.map((s) => ({ kind: s.change.kind, op: s.change.op ?? 'upsert', id: s.id })),
       warnings: plan.introduced.filter((i) => i.severity === 'warning'),
+      approval_gaps: plan.approval_gaps,
       // a draft that is no-go is written all the same: the report says what to split (spec.size.check R5)
       size: proposedSize(storage, project, model, proposed.change),
     },

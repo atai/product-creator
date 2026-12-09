@@ -22,6 +22,9 @@ requirements:
     text: Nothing is written
   - id: R2
     text: Only errors introduced by the plan make ok false; existing problems are reported separately
+  - id: R3
+    priority: must
+    text: 'validate_plan and apply_plan return the approval gaps of the planned entries in a list of their own (approval_gaps: entry, field, code, message), apart from introduced; they do not make ok false'
 acceptance:
   - id: A1
     covers:
@@ -31,6 +34,11 @@ acceptance:
     when: validate_plan runs
     then: ok is false, introduced has unknown_feature, no file changed
     verify: pnpm --filter @pc/mcp test
+  - id: A2
+    covers:
+      - R3
+    text: A plan with a draft feature without description, with an uncovered requirement and an open question returns these gaps in approval_gaps and ok true; a complete plan returns an empty list
+    verify: pnpm --filter @pc/core test changes
 decisions:
   - id: D1
     decision: Plan checks apply changes to a copy of the snapshot
@@ -39,6 +47,7 @@ decisions:
 tickets:
   - PRODUCTCREATOR-29
   - PRODUCTCREATOR-66
+  - PRODUCTCREATOR-53
 code_refs:
   - component: core
     file: http/routes/validate-plan/route.ts
@@ -52,4 +61,19 @@ goals:
   - G4
 links_check: auto
 created: '2026-11-30T06:03:04Z'
-updated: '2026-12-08T09:46:19Z'
+updated: '2026-12-09T10:53:15Z'
+i18n:
+  ru:
+    requirements:
+      R3:
+        text: 'validate_plan и apply_plan возвращают пробелы согласования запланированных записей отдельным списком (approval_gaps: запись, поле, код, сообщение), отдельно от introduced; ok из-за них не становится false'
+    acceptance:
+      A2:
+        text: План с черновиком фичи без описания, с непокрытым требованием и открытым вопросом возвращает эти пробелы в approval_gaps и ok true; полный план — пустой список
+    _source:
+      requirements:
+        R3:
+          text: 7bf2aa4f
+      acceptance:
+        A2:
+          text: a8769449

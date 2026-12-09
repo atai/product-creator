@@ -523,7 +523,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.problems.show.json",
-      "bytes": 2131,
+      "bytes": 2821,
       "issues": 0
     },
     {
@@ -663,7 +663,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.flow.plan.json",
-      "bytes": 4009,
+      "bytes": 4463,
       "issues": 1
     },
     {
@@ -853,7 +853,7 @@
       "lifecycle": "approved",
       "component": "desktop",
       "file": "features/spec.document.export.json",
-      "bytes": 6455,
+      "bytes": 8228,
       "issues": 0
     },
     {
@@ -1003,7 +1003,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.design.check.json",
-      "bytes": 3320,
+      "bytes": 4105,
       "issues": 0
     },
     {
@@ -1043,7 +1043,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.plan.check.json",
-      "bytes": 1680,
+      "bytes": 2205,
       "issues": 0
     },
     {
@@ -1558,12 +1558,12 @@
     },
     {
       "kind": "change",
-      "id": "PRODUCTCREATOR-69",
-      "name": "Export documents as one HTML file and as one PDF per page size",
-      "lifecycle": "draft",
-      "component": "desktop",
-      "file": "changes/PRODUCTCREATOR-69.json",
-      "bytes": 9001,
+      "id": "PRODUCTCREATOR-65-matrix",
+      "name": "Feature matrix for agents",
+      "lifecycle": "approved",
+      "component": "core",
+      "file": "changes/PRODUCTCREATOR-65-matrix.json",
+      "bytes": 10478,
       "issues": 0
     },
     {

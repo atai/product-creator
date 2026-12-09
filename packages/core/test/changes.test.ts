@@ -14,6 +14,7 @@ import { changeWhenImplemented } from '../src/change/resulting';
 import { buildWorkPackage, changeSize } from '../src/spec/work';
 import { generateSpec } from '../src/spec/index';
 import { applyEntryDiff, entryDiff } from '../src/change/diff';
+import { planIssues } from '../src/validation/plan';
 import { fixtureModel, fixtureProject } from './fixtures/specFixture';
 
 // PRODUCTCREATOR-44: catalog.change.plan, validation.change.check, catalog.change.apply
@@ -1216,5 +1217,22 @@ describe('entries of an approved change become approved', () => {
     expect([life(plannedModel(model, { implemented: true }), 'orders.order.cancel'), life(plannedModel(model, { implemented: true }), 'orders.order.ship')]).toEqual(['approved', 'draft']);
     // the one rule of the core and of the page
     expect(changeWhenImplemented((await getStorage()).getChangeById('PRJ-S')!).entries.map((e) => e.data?.lifecycle)).toEqual(['approved', 'approved']);
+  });
+});
+
+describe('validation.plan.check A2: approval gaps of a plan (PRODUCTCREATOR-53)', () => {
+  const base = { owner: 't', bounded_context: 'a', entity: 'b', action: 'c', name: 'N' };
+  const modelOf = (): ReturnType<typeof fixtureModel> => ({ features: [], workflows: [], objects: [], context: { projects: [fixtureProject('/repo')] } });
+  it('lists the gaps of a draft feature apart from introduced, ok stays true; a complete plan has none', () => {
+    const m = modelOf();
+    const component = 'c1';
+    const draft = { ...base, id: 'a.b.c', lifecycle: 'draft', requirements: [{ id: 'R1', text: 'x' }], open_questions: [{ id: 'Q1', question: '?' }] };
+    const plan = planIssues(m, [{ kind: 'feature', data: draft, component }]);
+    expect(plan.ok).toBe(true);
+    expect(plan.approval_gaps.map((g) => g.code).sort()).toEqual(['missing_description', 'open_questions_left', 'requirement_not_covered']);
+    expect(plan.approval_gaps.every((g) => g.entry === 'a.b.c' && g.message && ['error', 'warning', 'info'].includes(g.level))).toBe(true);
+    expect([...plan.introduced, ...plan.existing].some((i) => i.approval_gap)).toBe(false);
+    const complete = { ...base, id: 'a.b.d', lifecycle: 'draft', description: 'd', requirements: [{ id: 'R1', text: 'x' }], acceptance: [{ id: 'A1', covers: ['R1'], text: 'ok', verify: 'pnpm test' }] };
+    expect(planIssues(m, [{ kind: 'feature', data: complete, component }]).approval_gaps).toEqual([]);
   });
 });

@@ -119,6 +119,34 @@ describe('design checks (PRODUCTCREATOR-34)', () => {
     );
   });
 
+  it('validation.design.check A6: a draft gets the completeness gaps of an agreed feature, marked approval_gap with the agreed level', () => {
+    const incomplete: Partial<Feature> = {
+      requirements: [{ id: 'R1', text: 'x' }, { id: 'R2', text: 'y' }],
+      acceptance: [{ id: 'A1', covers: ['R1'], text: 'ok' }],
+      open_questions: [{ id: 'Q1', question: '?' }],
+    };
+    const gaps = (lifecycle: Feature['lifecycle'], checks?: ChecksSettings) =>
+      validateModel(model({ features: [feature('a.b.gap', 'core', { ...incomplete, lifecycle })] }, project(checks))).filter((i) => i.id === 'a.b.gap' && ['missing_description', 'requirement_not_covered', 'open_questions_left', 'acceptance_without_verify', 'missing_requirements'].includes(i.code));
+    const draft = gaps('draft', { mode: 'strict' });
+    expect(draft.map((i) => `${i.code}:${i.severity}:${i.approval_gap}`).sort()).toEqual([
+      'acceptance_without_verify:warning:warning',
+      'missing_description:warning:error',
+      'open_questions_left:warning:error',
+      'requirement_not_covered:warning:error',
+    ]);
+    // advisory mode: both levels one lower
+    expect(gaps('draft').map((i) => `${i.code}:${i.severity}:${i.approval_gap}`).sort()).toContain('missing_description:info:warning');
+    // no requirements is a gap too
+    expect(validateModel(model({ features: [feature('a.b.none', 'core', {})] }, project({ mode: 'strict' }))).find((i) => i.code === 'missing_requirements')?.approval_gap).toBe('error');
+    // approved: as before, without the mark
+    const approved = gaps('approved', { mode: 'strict' });
+    expect(approved.map((i) => i.code).sort()).toEqual(['missing_description', 'open_questions_left', 'requirement_not_covered']);
+    expect(approved.every((i) => i.approval_gap === undefined && i.severity === 'error')).toBe(true);
+    // a complete draft gets none
+    const complete = feature('a.b.ok', 'core', { description: 'd', requirements: [{ id: 'R1', text: 'x' }], acceptance: [{ id: 'A1', covers: ['R1'], text: 'ok', verify: 'pnpm test' }] });
+    expect(validateModel(model({ features: [complete] }, project({ mode: 'strict' }))).filter((i) => i.approval_gap)).toEqual([]);
+  });
+
   it('completeness of agreed features and code links of implemented ones', () => {
     const done = feature('a.b.done', 'core', {
       lifecycle: 'implemented',

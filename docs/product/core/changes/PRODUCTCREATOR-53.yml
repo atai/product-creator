@@ -1,0 +1,458 @@
+change: PRODUCTCREATOR-53
+name: Approval gaps are visible at plan time
+lifecycle: implemented
+entries:
+  - kind: feature
+    id: validation.design.check
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: 60dd6a789f15
+    data:
+      id: validation.design.check
+      name: Check the design, strictness by lifecycle
+      bounded_context: validation
+      entity: design
+      action: check
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Design-level checks: architecture (calls vs dependsOn, cycles), events, object usage and kinds, lifecycle consistency, completeness of agreed features, code links, OpenAPI, actors, streams. Advisory by default.'
+      source_file: validation/design.ts
+      calls:
+        - validation.model.validate
+      actors:
+        - ai_agent
+        - ci
+        - product_owner
+      requirements:
+        - id: R1
+          text: A feature calling a feature of a component its component does not depend on is reported
+        - id: R2
+          text: An agreed feature without requirements, with a requirement not covered by acceptance, or with open questions is reported
+        - id: R3
+          text: An agreed feature or workflow depending on a draft is reported
+        - id: R4
+          text: An implemented feature without an existing source_file is reported
+        - id: R5
+          text: References to removed entries and new references to deprecated ones are reported
+        - id: R6
+          text: A draft never gets more than a warning from a design check
+        - id: R7
+          text: In advisory mode (default) a check is reported one level below its intended severity and blocks nothing; strict and per-check overrides are set in product-creator.yml
+        - id: R8
+          priority: must
+          text: 'source_file and code_refs are relative to the code base of their component and may leave it with ../ (build scripts, configs, CI workflows of the repository), but never the project root: an absolute path or a path that leads outside the project root is reported (code_path_outside_project, error)'
+        - id: R9
+          priority: must
+          text: 'A draft feature gets the completeness gaps it will have when it is agreed: no description, no requirements, a requirement without acceptance, open questions, and an acceptance criterion without verify. Each such issue is marked approval_gap with the level it will have when agreed; its own level stays the level of a draft (at most a warning, one lower in advisory mode)'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: Architecture checks find calls outside dependsOn and cycles
+          verify: pnpm --filter @pc/core test design
+        - id: A2
+          covers:
+            - R2
+            - R4
+          text: Completeness and code-link checks report agreed / implemented gaps
+          verify: pnpm --filter @pc/core test design
+        - id: A3
+          covers:
+            - R3
+            - R5
+          text: Lifecycle checks report drafts, deprecated and removed references
+          verify: pnpm --filter @pc/core test design
+        - id: A4
+          covers:
+            - R6
+            - R7
+          given: the same model
+          when: checks run in advisory, strict, with an override and off
+          then: severities follow the mode, an advisory plan is not rejected, a strict one is
+          verify: pnpm --filter @pc/core test design
+        - id: A5
+          covers:
+            - R8
+          text: A code_ref ../scripts/x.mjs of an implemented feature is found; a source_file /etc/x, a code_ref ../../../../outside.ts and a Windows absolute path are reported as code_path_outside_project
+          verify: pnpm --filter @pc/core test design
+        - id: A6
+          covers:
+            - R9
+          text: A draft feature without description, with an uncovered requirement, an open question and a criterion without verify gets the five gaps marked approval_gap with their agreed level; the same feature approved gets them as before, without the mark; a complete draft gets none
+          verify: pnpm --filter @pc/core test design
+      decisions:
+        - id: D1
+          decision: Strictness depends on lifecycle
+          reason: Drafting is never blocked; agreed work must be complete
+          date: '2026-11-28'
+        - id: D2
+          decision: 'Design checks start advisory: one level below the intended severity'
+          reason: Nothing is blocked while the checks are new; strict is opt-in per project
+          date: '2026-11-28'
+      tickets:
+        - PRODUCTCREATOR-34
+        - PRODUCTCREATOR-52
+        - PRODUCTCREATOR-53
+      goals:
+        - G1
+      i18n:
+        ru:
+          requirements:
+            R8:
+              text: 'source_file и code_refs отсчитываются от кодовой базы своего компонента и могут выходить из неё через ../ (скрипты сборки, конфиги, CI-воркфлоу репозитория), но никогда за корень проекта: абсолютный путь или путь, ведущий за корень проекта, отмечается (code_path_outside_project, ошибка)'
+            R9:
+              text: 'Черновик фичи получает пробелы полноты, которые у него будут после согласования: нет описания, нет требований, требование без критерия, открытые вопросы и критерий без verify. Каждое такое замечание помечено approval_gap с уровнем, который будет после согласования; его собственный уровень остаётся уровнем черновика (не выше предупреждения, в advisory на уровень ниже)'
+          acceptance:
+            A5:
+              text: code_ref ../scripts/x.mjs реализованной фичи находится; source_file /etc/x, code_ref ../../../../outside.ts и абсолютный путь Windows отмечаются как code_path_outside_project
+            A6:
+              text: Черновик фичи без описания, с непокрытым требованием, открытым вопросом и критерием без verify получает пять пробелов с пометкой approval_gap и уровнем после согласования; та же фича в approved получает их как раньше, без пометки; полный черновик — ни одного
+          _source:
+            requirements:
+              R8:
+                text: 2ed93c17
+              R9:
+                text: 5db90f68
+            acceptance:
+              A5:
+                text: df773cdb
+              A6:
+                text: 7be9fde2
+  - kind: feature
+    id: validation.plan.check
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: 557fb89bd50c
+    data:
+      id: validation.plan.check
+      name: Check a plan before writing
+      bounded_context: validation
+      entity: plan
+      action: check
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Applies proposed upserts and deletes to a copy of the model and reports only the errors the plan introduces.
+      source_file: validation/plan.ts
+      calls:
+        - catalog.entry.stamp
+        - catalog.translation.edit
+        - validation.model.validate
+      actors:
+        - ai_agent
+      requirements:
+        - id: R1
+          text: Nothing is written
+        - id: R2
+          text: Only errors introduced by the plan make ok false; existing problems are reported separately
+        - id: R3
+          priority: must
+          text: 'validate_plan and apply_plan return the approval gaps of the planned entries in a list of their own (approval_gaps: entry, field, code, message), apart from introduced; they do not make ok false'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          given: a plan with a workflow step that does not exist
+          when: validate_plan runs
+          then: ok is false, introduced has unknown_feature, no file changed
+          verify: pnpm --filter @pc/mcp test
+        - id: A2
+          covers:
+            - R3
+          text: A plan with a draft feature without description, with an uncovered requirement and an open question returns these gaps in approval_gaps and ok true; a complete plan returns an empty list
+          verify: pnpm --filter @pc/core test changes
+      decisions:
+        - id: D1
+          decision: Plan checks apply changes to a copy of the snapshot
+          reason: One validation for real and planned state; no second implementation
+          date: '2026-11-20'
+      tickets:
+        - PRODUCTCREATOR-29
+        - PRODUCTCREATOR-66
+        - PRODUCTCREATOR-53
+      code_refs:
+        - component: core
+          file: http/routes/validate-plan/route.ts
+          role: API
+        - component: core
+          file: validation/plan.ts
+          symbol: planIssues
+          role: core
+      goals:
+        - G1
+        - G4
+      links_check: auto
+      i18n:
+        ru:
+          requirements:
+            R3:
+              text: 'validate_plan и apply_plan возвращают пробелы согласования запланированных записей отдельным списком (approval_gaps: запись, поле, код, сообщение), отдельно от introduced; ok из-за них не становится false'
+          acceptance:
+            A2:
+              text: План с черновиком фичи без описания, с непокрытым требованием и открытым вопросом возвращает эти пробелы в approval_gaps и ok true; полный план — пустой список
+          _source:
+            requirements:
+              R3:
+                text: 7bf2aa4f
+            acceptance:
+              A2:
+                text: a8769449
+  - kind: feature
+    id: catalog.problems.show
+    op: upsert
+    component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+    base: a3810fda9a1e
+    data:
+      id: catalog.problems.show
+      name: Show the problems of the catalog
+      bounded_context: catalog
+      entity: problems
+      action: show
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: The Problems page lists validation errors and warnings with links to the entries.
+      source_file: renderer/src/pages/problems.tsx
+      calls:
+        - validation.code_links.compare
+        - validation.model.validate
+      objects:
+        - id: validation_issue
+          access: read
+      actors:
+        - product_owner
+      requirements:
+        - id: R1
+          text: Every issue shows its level, the entry (link) and the field; a design check shows its level in strict mode
+        - id: R2
+          text: Issues can be filtered by level (errors, warnings, info) and to design checks only
+        - id: R3
+          priority: must
+          text: The Problems page marks the approval gaps and can show only them; the page of a draft feature lists its approval gaps with links to the fields
+      tickets:
+        - PRODUCTCREATOR-29
+        - PRODUCTCREATOR-34
+        - PRODUCTCREATOR-66
+        - PRODUCTCREATOR-53
+      screens:
+        - id: S1
+          title: Problems of the catalog
+          path: /problems
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: /api/validation returns each issue with entry, field, level, check and intended level, and the counts
+          verify: pnpm --filter @pc/core test features
+        - id: A2
+          covers:
+            - R2
+          text: The Problems page has a level filter and a design-checks-only switch (screenshot catalog.problems.show S1)
+          verify: pnpm catalog:spec
+        - id: A3
+          covers:
+            - R3
+          text: 'On a copy of this repository with a draft feature that has an uncovered requirement and an open question: the Problems page marks both as approval gaps and its filter shows only them; the feature page lists both, and a link opens the field'
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs approval-gaps
+      goals:
+        - G1
+      links_check: auto
+      i18n:
+        ru:
+          name: Проблемы каталога
+          description: Страница «Проблемы» показывает ошибки и предупреждения проверки со ссылками на записи.
+          requirements:
+            R1:
+              text: У каждой проблемы видны уровень, запись (ссылка) и поле; у проверки проектирования — её уровень в strict-режиме
+            R2:
+              text: Проблемы фильтруются по уровню (ошибки, предупреждения, подсказки) и отдельно по проверкам проектирования
+            R3:
+              text: Страница «Проблемы» отмечает пробелы согласования и может показывать только их; страница черновика фичи перечисляет его пробелы согласования со ссылками на поля
+          acceptance:
+            A1:
+              text: /api/validation возвращает каждую проблему с записью, полем, уровнем, проверкой и уровнем в strict, а также счётчики
+            A2:
+              text: На странице «Проблемы» есть фильтр уровня и переключатель «только проверки проектирования» (скриншот catalog.problems.show S1)
+            A3:
+              text: 'На копии этого репозитория с черновиком фичи, у которого непокрытое требование и открытый вопрос: страница «Проблемы» отмечает оба как пробелы согласования, и её фильтр показывает только их; страница фичи перечисляет оба, а ссылка открывает поле'
+          screens:
+            S1:
+              title: Проблемы каталога
+          _source:
+            name: 58670c57
+            description: 43658d59
+            requirements:
+              R1:
+                text: fa3e39f9
+              R2:
+                text: 91c0c9ba
+              R3:
+                text: 4ef77bbd
+            acceptance:
+              A1:
+                text: 9a256c63
+              A2:
+                text: c7b7b225
+              A3:
+                text: 1009d147
+            screens:
+              S1:
+                title: 9d1d5618
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/features-id.tsx
+          role: approval gaps of the feature
+  - kind: feature
+    id: mcp.flow.plan
+    op: upsert
+    component: 5b6d1c0e-8d0f-4a52-9e0b-7d3c1b8f2a64
+    base: 2608dd8d4541
+    data:
+      id: mcp.flow.plan
+      name: Planner rules of the PC flow
+      bounded_context: mcp
+      entity: flow
+      action: plan
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'The rules the skill gives the planner: the two roles, the sub-agent, the reading of the plan report, the trial before the approval and the comparison of new requirements.'
+      source_file: skill.ts
+      calls: []
+      objects: []
+      actors:
+        - ai_agent
+        - developer
+      goals:
+        - G4
+      code_refs: []
+      requirements:
+        - id: R1
+          priority: must
+          text: 'The skill has two roles: the planner (talks to the owner, plans, gets the approval, hands the work over with the brief, accepts the report and makes the detailed checks, implements the change) and the implementer (works from the brief only, writes the code, runs the automatic checks: every verify of the checklist and the project checks; reports their results; never changes the plan: a gap goes back to the planner)'
+        - id: R2
+          priority: must
+          text: The planner starts the implementer as a sub-agent whenever its client can start one; working by the flow is the request of the owner to start it. If the client lets it choose the model, it uses a cheaper model than its own that can still do the work, otherwise the default model. One agent plays both roles only when its client cannot start sub-agents
+        - id: R3
+          priority: must
+          text: 'The planner reads the report of validate_plan and apply_plan. warn: split the work, or tell the owner before the approval. no-go: split it, never hand it over another way (own brief, get_change, files) and never edit limits; only the owner changes them'
+        - id: R4
+          priority: must
+          text: 'Before the approval the planner tries the plan on a copy of the project: every check the plan adds or tightens (or its nearest equivalent; output checks also in another folder and locale) and the checks that read the catalog, with the change in it. Findings go into the plan; what cannot be tried is named to the owner'
+        - id: R5
+          priority: must
+          text: 'Planning: the planner compares each new requirement with the requirements of other features for the same screen, document or file, resolves contradictions before the approval, and writes into the criteria what must NOT appear there'
+        - id: R6
+          priority: must
+          text: The planner closes the approval gaps that validate_plan and apply_plan return before it shows the change to the owner, or names each gap it leaves and why
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: The skill names both roles with their steps and the hand-off; the implementer part runs the automatic checks and reports their results, and forbids changing the plan
+          verify: pnpm --filter @pc/mcp test skill
+        - id: A2
+          covers:
+            - R2
+          text: The hand-off step tells the planner to start a sub-agent when the client can, says that working by the flow is the request to do so, and to choose a cheaper model that can still do the work if the client allows it (else the default model); both roles in one agent are only for clients without sub-agents; the brief says nothing about choosing a model
+          verify: pnpm --filter @pc/mcp test skill
+        - id: A3
+          covers:
+            - R3
+            - R4
+          text: The planner part has the verdicts, what is forbidden at no-go, and the trial before the approval, in both variants (read-only without apply_plan)
+          verify: pnpm --filter @pc/mcp test skill
+        - id: A4
+          covers:
+            - R5
+          text: The planning step of the planner part has this rule in both variants; the implementer part does not have it
+          verify: pnpm --filter @pc/mcp test skill
+        - id: A5
+          covers:
+            - R6
+          text: The planner rules of the skill name approval_gaps of validate_plan and apply_plan and say to close them, or name them, before the change is shown to the owner
+          verify: pnpm --filter @pc/mcp test skill
+      tickets:
+        - PRODUCTCREATOR-64
+        - PRODUCTCREATOR-53
+      i18n:
+        ru:
+          name: Правила планировщика в потоке PC
+          description: 'Правила, которые скил даёт планировщику: две роли, суб-агент, чтение отчёта плана, проба до утверждения и сравнение новых требований.'
+          requirements:
+            R1:
+              text: 'В скилле две роли: планировщик (говорит с владельцем, планирует, получает согласование, передаёт работу брифом, принимает отчёт и делает детальные проверки, реализует изменение) и исполнитель (работает только по брифу, пишет код, запускает автоматические проверки: все verify чек-листа и проверки проекта; сообщает их итог; план не меняет: дыру возвращает планировщику)'
+            R2:
+              text: Планировщик запускает исполнителя сабагентом всегда, когда его клиент это умеет; работа по flow и есть просьба владельца его запустить. Если клиент позволяет выбрать модель, он берёт модель дешевле своей, но способную выполнить работу, иначе модель по умолчанию. Один агент играет обе роли, только если клиент не умеет запускать сабагентов
+            R3:
+              text: 'Планировщик читает отчёт validate_plan и apply_plan. При warn он делит работу или сообщает владельцу до утверждения. При no-go делит её, не передаёт другим способом (свой бриф, get_change, файлы) и не правит limits: их меняет только владелец'
+            R4:
+              text: 'До утверждения планировщик пробует план на копии проекта: каждую проверку, которую план добавляет или ужесточает (или ближайший аналог; сравнение вывода — ещё в другой папке и с другой локалью), и проверки, читающие каталог, вместе с change. Найденное попадает в план; о том, что проверить нельзя, узнаёт владелец'
+            R5:
+              text: 'Планирование: планировщик сверяет каждое новое требование с требованиями других фич к тому же экрану, документу или файлу, устраняет противоречия до утверждения и записывает в критерии, чего там быть НЕ должно'
+            R6:
+              text: Планировщик закрывает пробелы согласования, которые возвращают validate_plan и apply_plan, прежде чем показать change владельцу, или называет каждый оставленный пробел и причину
+          acceptance:
+            A1:
+              text: Скилл называет обе роли с их шагами и передачей работы; исполнитель запускает автоматические проверки и сообщает их итог, менять план ему запрещено
+            A2:
+              text: Шаг передачи работы велит планировщику запустить сабагента, если клиент это умеет, говорит, что работа по flow и есть просьба об этом, и велит выбрать более дешёвую модель, способную выполнить работу, если клиент это позволяет (иначе модель по умолчанию); обе роли в одном агенте — только для клиентов без сабагентов; в брифинге нет указаний о выборе модели
+            A3:
+              text: В части планировщика есть решения, запреты при no-go и проба до утверждения, в обоих вариантах (для чтения — без apply_plan)
+            A4:
+              text: На шаге планирования в части планировщика это правило есть в обоих вариантах; в части исполнителя его нет
+            A5:
+              text: Правила планировщика в скиле называют approval_gaps у validate_plan и apply_plan и требуют закрыть их или назвать, прежде чем показать change владельцу
+          _source:
+            name: fe73ab98
+            description: '97226285'
+            requirements:
+              R1:
+                text: 42285cb3
+              R2:
+                text: b6112719
+              R3:
+                text: f5176d4b
+              R4:
+                text: a8b9c6e3
+              R5:
+                text: 653cfa25
+              R6:
+                text: 676b8896
+            acceptance:
+              A1:
+                text: b8353a37
+              A2:
+                text: 80cb4bfe
+              A3:
+                text: d1ef846b
+              A4:
+                text: 90f7ff2a
+              A5:
+                text: 96ee8319
+description: A draft feature gets the completeness gaps it will have once agreed (no description, no requirements, uncovered requirements, open questions, criteria without verify), marked approval_gap with their agreed level. validate_plan and apply_plan return them as approval_gaps apart from introduced; the Problems page and the feature page show them; the planner closes them before the owner sees the change.
+tickets:
+  - PRODUCTCREATOR-53
+created: '2026-12-09T10:43:32Z'
+updated: '2026-12-09T10:53:15Z'
+i18n:
+  ru:
+    name: Пробелы согласования видны при планировании
+    description: Черновик фичи получает пробелы полноты, которые будут у него после согласования (нет описания, нет требований, непокрытые требования, открытые вопросы, критерии без verify), с пометкой approval_gap и уровнем после согласования. validate_plan и apply_plan возвращают их как approval_gaps отдельно от introduced; страница «Проблемы» и страница фичи их показывают; планировщик закрывает их до того, как владелец увидит change.
+    _source:
+      name: 6136b4af
+      description: a89a3198

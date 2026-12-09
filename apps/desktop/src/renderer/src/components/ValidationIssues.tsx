@@ -16,6 +16,8 @@ export interface Issue {
   /** design check (PRODUCTCREATOR-34) and its severity in strict mode */
   check?: 'design';
   intended?: 'error' | 'warning' | 'info';
+  /** a gap of a draft feature that it will have when agreed, and the level it will have then (PRODUCTCREATOR-53) */
+  approval_gap?: 'error' | 'warning' | 'info';
 }
 
 const SEVERITY_CLASS: Record<Issue['severity'], string> = {
@@ -57,6 +59,11 @@ export default function ValidationIssues({ issues, app, showEntry = true }: { is
             <span className="px-1.5 py-0.5 rounded text-xs text-meta border border-border" title={`${t('issues.designTitle', { code: i.code })}${i.intended && i.intended !== i.severity ? `; ${t('issues.strictTitle', { level: t(`issues.severity.${i.intended}`) })}` : ''}`}>
               {t('issues.design')}
               {i.intended && i.intended !== i.severity ? ` · ${t('issues.strict', { level: t(`issues.severity.${i.intended}`) })}` : ''}
+            </span>
+          )}
+          {i.approval_gap && (
+            <span className="px-1.5 py-0.5 rounded text-xs border border-warn-border-strong text-warn-fg" data-testid="approval-gap-badge" title={t('issues.approvalGapTitle', { level: t(`issues.severity.${i.approval_gap}`) })}>
+              {t('issues.approvalGap')} · {t(`issues.severity.${i.approval_gap}`)}
             </span>
           )}
           {showEntry && (

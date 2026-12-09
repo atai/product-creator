@@ -668,15 +668,15 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Check a plan before writing',
       description:
-        'Check proposed catalog changes (new or changed features, workflows, business objects, streams; deletions) against the model without writing anything. Returns ok=false and the errors the plan would add (unknown features/objects/types, duplicates, schema), plus problems the touched entries already have. Write tools run the same check and reject changes that add errors.',
+        'Check proposed catalog changes (new or changed features, workflows, business objects, streams; deletions) against the model without writing anything. Returns ok=false and the errors the plan would add (unknown features/objects/types, duplicates, schema), plus problems the touched entries already have. `approval_gaps` lists apart from them what a draft feature of the plan still lacks to be agreed (no description or requirements, a requirement without acceptance, open questions, a criterion without verify) with the level each will have when approved; they never make ok false, close them before the owner sees the change. Write tools run the same check and reject changes that add errors.',
       input: { project: projectArg, changes: z.array(planChangeSchema).min(1).max(200), change: changeArg },
     },
     async ({ project, changes, change }) => {
       const p = resolveProject(host, project);
       const body = changes.map((ch) => ({ ...ch, component: ch.component ? resolveComponent(p, ch.component).id : undefined }));
-      const res = (await api(host, 'POST', '/api/validate-plan', { changes: body, project: p.id, ...(change ? { change } : {}) })) as { ok: boolean; introduced: Issue[]; existing: Issue[]; size?: unknown };
+      const res = (await api(host, 'POST', '/api/validate-plan', { changes: body, project: p.id, ...(change ? { change } : {}) })) as { ok: boolean; introduced: Issue[]; existing: Issue[]; approval_gaps?: unknown[]; size?: unknown };
       // with a change: the report of the sizes of the whole change as it would be stored (spec.size.check R5)
-      return { ok: res.ok, introduced: projectView(p, res.introduced, true), existing: projectView(p, res.existing, true), ...(res.size ? { size: res.size } : {}) };
+      return { ok: res.ok, introduced: projectView(p, res.introduced, true), existing: projectView(p, res.existing, true), approval_gaps: res.approval_gaps ?? [], ...(res.size ? { size: res.size } : {}) };
     }
   );
 
@@ -805,7 +805,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       title: 'Apply a plan',
       write: true,
       description:
-        'Write several catalog changes at once (same `changes` as validate_plan: upserts and deletes of features, business objects, workflows, streams). The plan is checked as a whole, so entries that reference each other can be written together in any order. Nothing is written if the plan adds errors (the issues are returned); after a failed write the files of that write are put back (a file that someone changed meanwhile is left as it is, and the answer names it). `component` is required for new entries. With `change` the plan is written into that change (changes/<id>.yml) and checked against the planned model; the entries are not touched. A plan that changes the entries of an approved change makes it a draft again (the answer has lifecycle and a note): the product owner approves it again.',
+        'Write several catalog changes at once (same `changes` as validate_plan: upserts and deletes of features, business objects, workflows, streams). The plan is checked as a whole, so entries that reference each other can be written together in any order. Nothing is written if the plan adds errors (the issues are returned); after a failed write the files of that write are put back (a file that someone changed meanwhile is left as it is, and the answer names it). `component` is required for new entries. With `change` the plan is written into that change (changes/<id>.yml) and checked against the planned model; the entries are not touched. A plan that changes the entries of an approved change makes it a draft again (the answer has lifecycle and a note): the product owner approves it again. The answer has `approval_gaps` like validate_plan.',
       input: { project: projectArg, changes: z.array(planChangeSchema).min(1).max(200), change: changeArg },
     },
     async ({ project, changes, change }) => {
@@ -820,10 +820,11 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
         note?: string;
         size?: unknown;
         warnings: Issue[];
+        approval_gaps?: unknown[];
       };
       await host.changed?.();
-      if (res.change) return { change: res.change, created: res.created, lifecycle: res.lifecycle, ...(res.note ? { note: res.note } : {}), proposed: res.proposed, size: res.size, warnings: projectView(p, res.warnings, true) };
-      return { applied: res.applied, warnings: projectView(p, res.warnings, true) };
+      if (res.change) return { change: res.change, created: res.created, lifecycle: res.lifecycle, ...(res.note ? { note: res.note } : {}), proposed: res.proposed, size: res.size, warnings: projectView(p, res.warnings, true), approval_gaps: res.approval_gaps ?? [] };
+      return { applied: res.applied, warnings: projectView(p, res.warnings, true), approval_gaps: res.approval_gaps ?? [] };
     }
   );
 
