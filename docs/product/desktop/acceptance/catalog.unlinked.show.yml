@@ -1,0 +1,20 @@
+feature: catalog.unlinked.show
+results:
+  - criterion: A1
+    way: run
+    outcome: pass
+    version: 8cf4a5a
+    recorded_by: agent
+    date: '2026-12-10T15:01:09Z'
+    fingerprint: 84ba8e1e
+    evidence: docs/product/desktop/acceptance/evidence/catalog.unlinked.show.A1.png
+    note: 'pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-unlinked: all asserts of A1 passed on 2026-12-10'
+  - criterion: A2
+    way: run
+    outcome: pass
+    version: 8cf4a5a
+    recorded_by: agent
+    date: '2026-12-10T15:01:09Z'
+    fingerprint: 334957ee
+    evidence: docs/product/desktop/acceptance/evidence/catalog.unlinked.show.A2.png
+    note: 'pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-unlinked: all asserts of A2 passed on 2026-12-10'

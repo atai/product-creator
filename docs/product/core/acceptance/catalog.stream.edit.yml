@@ -1,0 +1,11 @@
+feature: catalog.stream.edit
+results:
+  - criterion: A6
+    way: run
+    outcome: pass
+    version: 8cf4a5a
+    recorded_by: agent
+    date: '2026-12-10T15:01:10Z'
+    fingerprint: 5475ad29
+    evidence: docs/product/core/acceptance/evidence/catalog.stream.edit.A6.png
+    note: 'pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs streams-list: all asserts of A6 passed on 2026-12-10'

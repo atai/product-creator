@@ -468,9 +468,11 @@ Mode Data: which features write an object and which read it, feature → object 
 
 **Acceptance criteria**
 
-- **A1** (covers R1, R2): mcp_settings shows app.settings.edit writing it and mcp.server.serve, mcp.relay.connect reading it
-- **A2** (covers R3, R5): feature is collapsed by default; expanding it or choosing it shows all its writers and readers
-- **A3** (covers R4): An object with object_never_read or object_never_written is marked
+*3 of 3 criteria accepted*
+
+- **A1** (covers R1, R2): mcp_settings shows app.settings.edit writing it and mcp.server.serve, mcp.relay.connect reading it *(accepted 2026-12-10, version 8cf4a5a, evidence `docs/product/desktop/acceptance/evidence/catalog.dataflow.show.A1.png`)*
+- **A2** (covers R3, R5): feature is collapsed by default; expanding it or choosing it shows all its writers and readers *(accepted 2026-12-10, version 8cf4a5a, evidence `docs/product/desktop/acceptance/evidence/catalog.dataflow.show.A2.png`)*
+- **A3** (covers R4): An object with object_never_read or object_never_written is marked *(accepted 2026-12-10, version 8cf4a5a, evidence `docs/product/desktop/acceptance/evidence/catalog.dataflow.show.A3.png`)*
 
 **Decisions**
 
@@ -527,11 +529,13 @@ One diagram page with modes, each answering one question: events and streams, da
 
 **Acceptance criteria**
 
-- **A1** (covers R1): Each mode opens from its URL and shows its own content
-- **A2** (covers R2, R3): A click opens the entry; focus shows only the entry and its neighbours
-- **A3** (covers R4, R5): Filters change what is shown; the legend matches the styles used
-- **A4** (covers R6): A feature with a design issue is marked and the mark names the issue
-- **A5** (covers R7): Exported SVG and PNG show the current view
+*5 of 5 criteria accepted*
+
+- **A1** (covers R1): Each mode opens from its URL and shows its own content *(accepted 2026-12-10, version 8cf4a5a, evidence `docs/product/desktop/acceptance/evidence/catalog.diagram.show.A1.png`)*
+- **A2** (covers R2, R3): A click opens the entry; focus shows only the entry and its neighbours *(accepted 2026-12-10, version 8cf4a5a, evidence `docs/product/desktop/acceptance/evidence/catalog.diagram.show.A2.png`)*
+- **A3** (covers R4, R5): Filters change what is shown; the legend matches the styles used *(accepted 2026-12-10, version 8cf4a5a, evidence `docs/product/desktop/acceptance/evidence/catalog.diagram.show.A3.png`)*
+- **A4** (covers R6): A feature with a design issue is marked and the mark names the issue *(accepted 2026-12-10, version 8cf4a5a, evidence `docs/product/desktop/acceptance/evidence/catalog.diagram.show.A4.png`)*
+- **A5** (covers R7): Exported SVG and PNG show the current view *(accepted 2026-12-10, version 8cf4a5a, evidence `docs/product/desktop/acceptance/evidence/catalog.diagram.show.A5.png`)*
 
 **Decisions**
 
@@ -677,9 +681,11 @@ Mode Events and streams: who starts work and what follows. Emitters and consumer
 
 **Acceptance criteria**
 
-- **A1** (covers R1, R2): The error stream of this repo shows desktop → app.error.raised → app.error.report → app.error.reported → GlitchTip
-- **A2** (covers R3, R5): Choosing app.error_lifecycle shows its five stages in order with their work and events
-- **A3** (covers R4): A consumed event without an emitter is drawn dangling and marked
+*3 of 3 criteria accepted*
+
+- **A1** (covers R1, R2): The error stream of this repo shows desktop → app.error.raised → app.error.report → app.error.reported → GlitchTip *(accepted 2026-12-10, version 8cf4a5a, evidence `docs/product/desktop/acceptance/evidence/catalog.flow.show.A1.png`)*
+- **A2** (covers R3, R5): Choosing app.error_lifecycle shows its five stages in order with their work and events *(accepted 2026-12-10, version 8cf4a5a, evidence `docs/product/desktop/acceptance/evidence/catalog.flow.show.A2.png`)*
+- **A3** (covers R4): A consumed event without an emitter is drawn dangling and marked *(accepted 2026-12-10, version 8cf4a5a, evidence `docs/product/desktop/acceptance/evidence/catalog.flow.show.A3.png`)*
 
 **Business objects:** `feature` (read), `workflow` (read), `stream` (read), `project` (read), `business_object` (read)
 
@@ -859,12 +865,14 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 
 **Acceptance criteria**
 
+*1 of 6 criteria accepted*
+
 - **A1** (covers R1, R2): Stream schema, unknown workflows and unknown stage events are reported
 - **A2** (covers R3, R5, R6, R7): Schema, references, lifecycle and translation checks of streams
 - **A3** (covers R4): An agent applies a plan with a stream; a stream with an unknown feature is rejected
 - **A4** (covers R8): The stream form has no hard-coded texts and its catalogs are complete
 - **A5** (covers R9): Saving a stream keeps its goals
-- **A6** (covers R10): In a window 1280 px wide the table of the Streams list of this repository is not wider than its container, every column header including KPIs and the actions is inside the visible area, and each row is at most twice the height of the header row, in en and ru
+- **A6** (covers R10): In a window 1280 px wide the table of the Streams list of this repository is not wider than its container, every column header including KPIs and the actions is inside the visible area, and each row is at most twice the height of the header row, in en and ru *(accepted 2026-12-10, version 8cf4a5a, evidence `docs/product/core/acceptance/evidence/catalog.stream.edit.A6.png`)*
 
 **Decisions**
 
@@ -935,8 +943,10 @@ Mode Unlinked: features that nothing links to the rest of the product and entiti
 
 **Acceptance criteria**
 
-- **A1** (covers R1, R2): An isolated feature appears with its reason; a click opens it
-- **A2** (covers R3): The other modes do not draw it and show the count with a link to this mode
+*2 of 2 criteria accepted*
+
+- **A1** (covers R1, R2): An isolated feature appears with its reason; a click opens it *(accepted 2026-12-10, version 8cf4a5a, evidence `docs/product/desktop/acceptance/evidence/catalog.unlinked.show.A1.png`)*
+- **A2** (covers R3): The other modes do not draw it and show the count with a link to this mode *(accepted 2026-12-10, version 8cf4a5a, evidence `docs/product/desktop/acceptance/evidence/catalog.unlinked.show.A2.png`)*
 
 **Business objects:** `feature` (read), `business_object` (read), `validation_issue` (read)
 
@@ -1432,6 +1442,8 @@ Vision, goals, actors, glossary and tracker of a project, stored in product-crea
 
 **Acceptance criteria**
 
+*1 of 10 criteria accepted*
+
 - **A1** (covers R1, R2): updateProject saves, keeps and clears the context and rejects bad ids
 - **A2** (covers R3): get_project returns what update_project wrote; a bad goal id is rejected
 - **A3** (covers R4): Ticket keys become tracker links (issueUrl with {id}) in the spec
@@ -1441,7 +1453,7 @@ Vision, goals, actors, glossary and tracker of a project, stored in product-crea
 - **A7** (covers R7, R9): The human spec lists the systems, translated in ru
 - **A8** (covers R10): Adding the ru translation of one system and upserting one actor keep the other translations and actors
 - **A9** (covers R11): updateProject saves the name and description of goals; a product-creator.yml with goals as text is read with the text as the name
-- **A10** (covers R12): The project form of this repository shows the headers of the external systems columns in en, ru and de, and its Save button has the same look (class and background) as the Save button of the service form
+- **A10** (covers R12): The project form of this repository shows the headers of the external systems columns in en, ru and de, and its Save button has the same look (class and background) as the Save button of the service form *(accepted 2026-12-10, version 8cf4a5a, evidence `docs/product/core/acceptance/evidence/project.context.edit.A10.png`)*
 
 **Decisions**
 
@@ -1687,10 +1699,12 @@ The spec carries the diagrams: the human spec in every language gets the events-
 
 **Acceptance criteria**
 
+*1 of 4 criteria accepted*
+
 - **A1** (covers R1, R2): The ru spec of this repo shows the error stream diagram with Russian names
 - **A2** (covers R3): The agent bundle has graph data that lists app.error.report → app.error.reported → glitchtip
 - **A3** (covers R4): Two generations give byte-identical files
-- **A4** (covers R5): The Doc page renders the diagrams
+- **A4** (covers R5): The Doc page renders the diagrams *(accepted 2026-12-10, version 8cf4a5a, evidence `docs/product/core/acceptance/evidence/spec.diagram.render.A4.png`)*
 
 **Decisions**
 

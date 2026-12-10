@@ -470,9 +470,11 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 **Критерии приёмки**
 
-- **A1** (покрывает R1, R2): mcp_settings показывает, что его пишет app.settings.edit, а читают mcp.server.serve и mcp.relay.connect
-- **A2** (покрывает R3, R5): feature по умолчанию свёрнут; разворот или выбор показывает всех его писателей и читателей
-- **A3** (покрывает R4): Объект с object_never_read или object_never_written помечен
+*принято критериев: 3 из 3*
+
+- **A1** (покрывает R1, R2): mcp_settings показывает, что его пишет app.settings.edit, а читают mcp.server.serve и mcp.relay.connect *(принят 2026-12-10, версия 8cf4a5a, подтверждение `docs/product/desktop/acceptance/evidence/catalog.dataflow.show.A1.png`)*
+- **A2** (покрывает R3, R5): feature по умолчанию свёрнут; разворот или выбор показывает всех его писателей и читателей *(принят 2026-12-10, версия 8cf4a5a, подтверждение `docs/product/desktop/acceptance/evidence/catalog.dataflow.show.A2.png`)*
+- **A3** (покрывает R4): Объект с object_never_read или object_never_written помечен *(принят 2026-12-10, версия 8cf4a5a, подтверждение `docs/product/desktop/acceptance/evidence/catalog.dataflow.show.A3.png`)*
 
 **Решения**
 
@@ -529,11 +531,13 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 **Критерии приёмки**
 
-- **A1** (покрывает R1): Каждый режим открывается по своему URL и показывает своё содержимое
-- **A2** (покрывает R2, R3): Клик открывает запись; фокус показывает только запись и её соседей
-- **A3** (покрывает R4, R5): Фильтры меняют показанное; легенда соответствует используемым стилям
-- **A4** (покрывает R6): Фича с замечанием помечена, отметка называет замечание
-- **A5** (покрывает R7): SVG и PNG показывают текущий вид
+*принято критериев: 5 из 5*
+
+- **A1** (покрывает R1): Каждый режим открывается по своему URL и показывает своё содержимое *(принят 2026-12-10, версия 8cf4a5a, подтверждение `docs/product/desktop/acceptance/evidence/catalog.diagram.show.A1.png`)*
+- **A2** (покрывает R2, R3): Клик открывает запись; фокус показывает только запись и её соседей *(принят 2026-12-10, версия 8cf4a5a, подтверждение `docs/product/desktop/acceptance/evidence/catalog.diagram.show.A2.png`)*
+- **A3** (покрывает R4, R5): Фильтры меняют показанное; легенда соответствует используемым стилям *(принят 2026-12-10, версия 8cf4a5a, подтверждение `docs/product/desktop/acceptance/evidence/catalog.diagram.show.A3.png`)*
+- **A4** (покрывает R6): Фича с замечанием помечена, отметка называет замечание *(принят 2026-12-10, версия 8cf4a5a, подтверждение `docs/product/desktop/acceptance/evidence/catalog.diagram.show.A4.png`)*
+- **A5** (покрывает R7): SVG и PNG показывают текущий вид *(принят 2026-12-10, версия 8cf4a5a, подтверждение `docs/product/desktop/acceptance/evidence/catalog.diagram.show.A5.png`)*
 
 **Решения**
 
@@ -679,9 +683,11 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 **Критерии приёмки**
 
-- **A1** (покрывает R1, R2): Поток ошибок этого репозитория показывает desktop → app.error.raised → app.error.report → app.error.reported → GlitchTip
-- **A2** (покрывает R3, R5): Выбор app.error_lifecycle показывает пять этапов по порядку с их работой и событиями
-- **A3** (покрывает R4): Потребляемое событие без отправителя нарисовано висящим и помечено
+*принято критериев: 3 из 3*
+
+- **A1** (покрывает R1, R2): Поток ошибок этого репозитория показывает desktop → app.error.raised → app.error.report → app.error.reported → GlitchTip *(принят 2026-12-10, версия 8cf4a5a, подтверждение `docs/product/desktop/acceptance/evidence/catalog.flow.show.A1.png`)*
+- **A2** (покрывает R3, R5): Выбор app.error_lifecycle показывает пять этапов по порядку с их работой и событиями *(принят 2026-12-10, версия 8cf4a5a, подтверждение `docs/product/desktop/acceptance/evidence/catalog.flow.show.A2.png`)*
+- **A3** (покрывает R4): Потребляемое событие без отправителя нарисовано висящим и помечено *(принят 2026-12-10, версия 8cf4a5a, подтверждение `docs/product/desktop/acceptance/evidence/catalog.flow.show.A3.png`)*
 
 **Бизнес-объекты:** `feature` (чтение), `workflow` (чтение), `stream` (чтение), `project` (чтение), `business_object` (чтение)
 
@@ -861,12 +867,14 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 
 **Критерии приёмки**
 
+*принято критериев: 1 из 6*
+
 - **A1** (покрывает R1, R2): Stream schema, unknown workflows and unknown stage events are reported [EN]
 - **A2** (покрывает R3, R5, R6, R7): Проверки схемы, ссылок, статусов и переводов потоков
 - **A3** (покрывает R4): Агент применяет план с потоком; поток с неизвестной фичей отклоняется
 - **A4** (покрывает R8): В форме потока нет текстов, вписанных в код, а каталоги полны
 - **A5** (покрывает R9): Сохранение потока сохраняет его цели
-- **A6** (покрывает R10): В окне шириной 1280 px таблица списка потоков этого репозитория не шире своего контейнера, заголовок каждой колонки, включая KPI и действия, в видимой области, а каждая строка не выше двух высот строки заголовка, в en и ru
+- **A6** (покрывает R10): В окне шириной 1280 px таблица списка потоков этого репозитория не шире своего контейнера, заголовок каждой колонки, включая KPI и действия, в видимой области, а каждая строка не выше двух высот строки заголовка, в en и ru *(принят 2026-12-10, версия 8cf4a5a, подтверждение `docs/product/core/acceptance/evidence/catalog.stream.edit.A6.png`)*
 
 **Решения**
 
@@ -937,8 +945,10 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 
 **Критерии приёмки**
 
-- **A1** (покрывает R1, R2): Изолированная фича появляется с причиной; клик её открывает
-- **A2** (покрывает R3): Другие режимы её не рисуют и показывают счётчик со ссылкой на этот режим
+*принято критериев: 2 из 2*
+
+- **A1** (покрывает R1, R2): Изолированная фича появляется с причиной; клик её открывает *(принят 2026-12-10, версия 8cf4a5a, подтверждение `docs/product/desktop/acceptance/evidence/catalog.unlinked.show.A1.png`)*
+- **A2** (покрывает R3): Другие режимы её не рисуют и показывают счётчик со ссылкой на этот режим *(принят 2026-12-10, версия 8cf4a5a, подтверждение `docs/product/desktop/acceptance/evidence/catalog.unlinked.show.A2.png`)*
 
 **Бизнес-объекты:** `feature` (чтение), `business_object` (чтение), `validation_issue` (чтение)
 
@@ -1434,6 +1444,8 @@ Moves the old functions/ catalog folders to features/ without overwriting anythi
 
 **Критерии приёмки**
 
+*принято критериев: 1 из 10*
+
 - **A1** (покрывает R1, R2): updateProject сохраняет, сохраняет при других изменениях и очищает контекст, а неверные id отклоняет
 - **A2** (покрывает R3): get_project возвращает то, что записал update_project; неверный id цели отклоняется
 - **A3** (покрывает R4): Ключи задач становятся ссылками на трекер (issueUrl с {id}) в ТЗ
@@ -1443,7 +1455,7 @@ Moves the old functions/ catalog folders to features/ without overwriting anythi
 - **A7** (покрывает R7, R9): ТЗ для людей перечисляет системы, на ru — в переводе
 - **A8** (покрывает R10): Добавление ru-перевода одной системы и upsert одного участника сохраняют остальные переводы и участников
 - **A9** (покрывает R11): updateProject сохраняет название и описание целей; product-creator.yml с целями в виде text читается с текстом в качестве названия
-- **A10** (покрывает R12): Форма проекта этого репозитория показывает заголовки колонок внешних систем в en, ru и de, а её кнопка Save выглядит так же (класс и фон), как кнопка Save формы сервиса
+- **A10** (покрывает R12): Форма проекта этого репозитория показывает заголовки колонок внешних систем в en, ru и de, а её кнопка Save выглядит так же (класс и фон), как кнопка Save формы сервиса *(принят 2026-12-10, версия 8cf4a5a, подтверждение `docs/product/core/acceptance/evidence/project.context.edit.A10.png`)*
 
 **Решения**
 
@@ -1689,10 +1701,12 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 **Критерии приёмки**
 
+*принято критериев: 1 из 4*
+
 - **A1** (покрывает R1, R2): ru ТЗ этого репозитория показывает схему потока ошибок с русскими именами
 - **A2** (покрывает R3): В пакете для агентов есть данные графа с app.error.report → app.error.reported → glitchtip
 - **A3** (покрывает R4): Две генерации дают побайтно одинаковые файлы
-- **A4** (покрывает R5): Страница Doc отображает схемы
+- **A4** (покрывает R5): Страница Doc отображает схемы *(принят 2026-12-10, версия 8cf4a5a, подтверждение `docs/product/core/acceptance/evidence/spec.diagram.render.A4.png`)*
 
 **Решения**
 

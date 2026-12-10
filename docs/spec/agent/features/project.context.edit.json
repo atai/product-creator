@@ -285,6 +285,60 @@
     "project.goals.edit"
   ],
   "workflows": [],
+  "acceptance": [
+    {
+      "id": "A1",
+      "state": "not_accepted"
+    },
+    {
+      "id": "A2",
+      "state": "not_accepted"
+    },
+    {
+      "id": "A3",
+      "state": "not_accepted"
+    },
+    {
+      "id": "A4",
+      "state": "not_accepted"
+    },
+    {
+      "id": "A5",
+      "state": "not_accepted"
+    },
+    {
+      "id": "A6",
+      "state": "not_accepted"
+    },
+    {
+      "id": "A7",
+      "state": "not_accepted"
+    },
+    {
+      "id": "A8",
+      "state": "not_accepted"
+    },
+    {
+      "id": "A9",
+      "state": "not_accepted"
+    },
+    {
+      "id": "A10",
+      "state": "accepted",
+      "latest": {
+        "criterion": "A10",
+        "way": "run",
+        "outcome": "pass",
+        "version": "8cf4a5a",
+        "recorded_by": "agent",
+        "date": "2026-12-10T15:01:10Z",
+        "fingerprint": "6335463a",
+        "evidence": "docs/product/core/acceptance/evidence/project.context.edit.A10.png",
+        "note": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs project-form: all asserts of A10 passed on 2026-12-10"
+      }
+    }
+  ],
+  "accepted": 1,
   "screenshots": [
     {
       "id": "S1",

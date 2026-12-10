@@ -483,5 +483,35 @@
     "spec.change.render"
   ],
   "workflows": [],
+  "acceptance": [
+    {
+      "id": "A1",
+      "state": "not_accepted"
+    },
+    {
+      "id": "A2",
+      "state": "not_accepted"
+    },
+    {
+      "id": "A3",
+      "state": "not_accepted"
+    },
+    {
+      "id": "A4",
+      "state": "accepted",
+      "latest": {
+        "criterion": "A4",
+        "way": "run",
+        "outcome": "pass",
+        "version": "8cf4a5a",
+        "recorded_by": "agent",
+        "date": "2026-12-10T15:01:09Z",
+        "fingerprint": "46da8468",
+        "evidence": "docs/product/core/acceptance/evidence/spec.diagram.render.A4.png",
+        "note": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs doc-diagrams: all asserts of A4 passed on 2026-12-10"
+      }
+    }
+  ],
+  "accepted": 1,
   "issues": []
 }

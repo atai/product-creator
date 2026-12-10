@@ -1,0 +1,11 @@
+feature: project.context.edit
+results:
+  - criterion: A10
+    way: run
+    outcome: pass
+    version: 8cf4a5a
+    recorded_by: agent
+    date: '2026-12-10T15:01:10Z'
+    fingerprint: 6335463a
+    evidence: docs/product/core/acceptance/evidence/project.context.edit.A10.png
+    note: 'pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs project-form: all asserts of A10 passed on 2026-12-10'

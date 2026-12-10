@@ -455,5 +455,53 @@
     "catalog.diagram.show"
   ],
   "workflows": [],
+  "acceptance": [
+    {
+      "id": "A1",
+      "state": "accepted",
+      "latest": {
+        "criterion": "A1",
+        "way": "run",
+        "outcome": "pass",
+        "version": "8cf4a5a",
+        "recorded_by": "agent",
+        "date": "2026-12-10T15:01:09Z",
+        "fingerprint": "6700f7d8",
+        "evidence": "docs/product/desktop/acceptance/evidence/catalog.dataflow.show.A1.png",
+        "note": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-dataflow: all asserts of A1 passed on 2026-12-10"
+      }
+    },
+    {
+      "id": "A2",
+      "state": "accepted",
+      "latest": {
+        "criterion": "A2",
+        "way": "run",
+        "outcome": "pass",
+        "version": "8cf4a5a",
+        "recorded_by": "agent",
+        "date": "2026-12-10T15:01:09Z",
+        "fingerprint": "121ceaec",
+        "evidence": "docs/product/desktop/acceptance/evidence/catalog.dataflow.show.A2.png",
+        "note": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-dataflow: all asserts of A2 passed on 2026-12-10"
+      }
+    },
+    {
+      "id": "A3",
+      "state": "accepted",
+      "latest": {
+        "criterion": "A3",
+        "way": "run",
+        "outcome": "pass",
+        "version": "8cf4a5a",
+        "recorded_by": "agent",
+        "date": "2026-12-10T15:01:09Z",
+        "fingerprint": "dafdb1b4",
+        "evidence": "docs/product/desktop/acceptance/evidence/catalog.dataflow.show.A3.png",
+        "note": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-dataflow: all asserts of A3 passed on 2026-12-10"
+      }
+    }
+  ],
+  "accepted": 3,
   "issues": []
 }
