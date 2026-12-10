@@ -63,6 +63,10 @@
     {
       "id": "project.layout.import",
       "access": "write"
+    },
+    {
+      "id": "project.repository.init",
+      "access": "write"
     }
   ],
   "issues": []

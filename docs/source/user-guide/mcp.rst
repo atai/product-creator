@@ -378,6 +378,9 @@ after an update instead of editing it:
 
    product-creator skill --out .claude/skills/product-creator/SKILL.md
 
+A repository that is not a project yet is connected with ``product-creator init`` (see :doc:`projects-and-services`);
+the skill tells the agent so.
+
 .. note::
 
    ``generate_openapi`` runs a shell command from the component settings (see :doc:`interfaces`), and

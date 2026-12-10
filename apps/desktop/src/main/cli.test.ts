@@ -4,7 +4,7 @@ import type { AddressInfo } from 'net';
 import * as os from 'os';
 import * as path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { openProject, updateProject } from '@pc/core/project/model';
+import { openProject, updateProject, PROJECT_FILE } from '@pc/core/project/model';
 import { runCli } from './cli';
 import { skillFile, skillText } from '@pc/mcp/skill';
 
@@ -308,5 +308,139 @@ describe('product-creator skill (PRODUCTCREATOR-61, mcp.skill.serve A4)', () => 
     expect(file).toMatch(/^---\nname: product-creator\n/);
     expect(file.endsWith(skillText('write'))).toBe(true);
     expect(await runCli(['skill', '--out'], io().io)).toBe(2);
+  });
+});
+
+describe('product-creator init (PRODUCTCREATOR-67, project.repository.init)', () => {
+  const write = (dir: string, rel: string, content: string | object) => {
+    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+    fs.writeFileSync(path.join(dir, rel), typeof content === 'string' ? content : JSON.stringify(content));
+  };
+  function workspace(dir: string) {
+    write(dir, 'package.json', { name: 'shop', private: true });
+    write(dir, 'pnpm-workspace.yaml', 'packages:\n  - api\n  - packages/*\n');
+    write(dir, 'api/package.json', { name: '@shop/api', scripts: { 'openapi:generate': 'node gen.js' }, dependencies: { '@shop/shared': 'workspace:*' } });
+    write(dir, 'api/prisma/schema.prisma', 'datasource db { provider = "postgresql" }\n');
+    write(dir, 'packages/shared/package.json', { name: '@shop/shared' });
+  }
+  const tree = (dir: string): Record<string, string> => {
+    const out: Record<string, string> = {};
+    const walk = (d: string) => {
+      for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+        const f = path.join(d, e.name);
+        if (e.isDirectory()) walk(f);
+        else out[path.relative(dir, f)] = fs.readFileSync(f, 'utf8');
+      }
+    };
+    walk(dir);
+    return out;
+  };
+  const noIds = (t: Record<string, string>) =>
+    Object.fromEntries(Object.entries(t).map(([k, v]) => [k, v.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, '<uuid>')]));
+  const fresh = () => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-cli-'));
+    process.env.PC_LOG_DIR = path.join(root, '.logs-outside');
+    return root;
+  };
+
+  it('writes the files the first open writes, apart from UUIDs; a folder without workspaces gets one service (A1)', async () => {
+    const dir = fresh();
+    const repo = path.join(dir, 'repo');
+    const copy = path.join(dir, 'copy');
+    workspace(repo);
+    workspace(copy);
+    const run = io();
+    expect(await runCli(['init', repo], run.io)).toBe(0);
+    openProject(copy);
+    expect(Object.keys(tree(repo)).some((f) => f.endsWith('service.pc.yml'))).toBe(true);
+    expect(noIds(tree(repo))).toEqual(noIds(tree(copy)));
+    const text = fs.readFileSync(path.join(repo, 'docs/product/api/service.pc.yml'), 'utf8');
+    expect(text).toContain('prisma/schema.prisma');
+    expect(text).toContain('pnpm run openapi:generate');
+    expect(fs.existsSync(path.join(repo, 'docs/product/packages/shared/library.pc.yml'))).toBe(true);
+    expect(run.out.join('\n')).toMatch(/service +api/);
+
+    const single = path.join(dir, 'single');
+    write(single, 'package.json', { name: 'solo' });
+    expect(await runCli(['init'], { ...io().io, cwd: single })).toBe(0);
+    expect(openProject(single).project.components.map((c) => c.kind)).toEqual(['service']);
+    expect(openProject(single).origin).toBe('read');
+  });
+
+  it('takes the options; invalid ones and --dry-run leave the folder unchanged (A2)', async () => {
+    const dir = fresh();
+    const repo = path.join(dir, 'repo');
+    workspace(repo);
+    const before = tree(repo);
+    for (const bad of [['--slug', 'Bad Slug'], ['--issue-url', 'https://t.example/issue/1'], ['--catalog-root', '../x']]) {
+      const run = io();
+      expect(await runCli(['init', repo, ...bad], run.io)).toBe(1);
+      expect(run.out.join('\n')).toContain('init:');
+      expect(tree(repo)).toEqual(before);
+    }
+    const dry = io();
+    expect(await runCli(['init', repo, '--dry-run'], dry.io)).toBe(0);
+    const listed = dry.out.join('\n');
+    expect(listed).toContain('Would write');
+    expect(listed).toContain('product-creator.yml');
+    expect(listed).toContain('docs/product/api/service.pc.yml');
+    expect(listed).toMatch(/library +packages-shared/);
+    expect(tree(repo)).toEqual(before);
+
+    expect(await runCli(['init', repo, '--name', 'My Shop', '--slug', 'my-shop', '--catalog-root', 'catalog', '--language', 'ru', '--language', 'en', '--issue-url', 'https://t.example/issue/{id}'], io().io)).toBe(0);
+    const project = openProject(repo).project;
+    expect(project).toMatchObject({ name: 'My Shop', slug: 'my-shop', catalogRoot: 'catalog', languages: ['ru', 'en'], tracker: { issueUrl: 'https://t.example/issue/{id}' } });
+    expect(fs.existsSync(path.join(repo, 'catalog/api/service.pc.yml'))).toBe(true);
+    expect(fs.existsSync(path.join(repo, 'docs/product'))).toBe(false);
+    expect(await runCli(['init', repo, '--slug'], io().io)).toBe(2);
+  });
+
+  it('refuses an existing project, a missing folder, the home directory and the filesystem root (A3)', async () => {
+    const dir = fresh();
+    const repo = path.join(dir, 'repo');
+    workspace(repo);
+    expect(await runCli(['init', repo], io().io)).toBe(0);
+    const after = tree(repo);
+    const again = io();
+    expect(await runCli(['init', repo], again.io)).toBe(1);
+    expect(again.out.join('\n')).toContain('already has product-creator.yml');
+    expect(tree(repo)).toEqual(after);
+
+    const missing = io();
+    expect(await runCli(['init', path.join(dir, 'nope')], missing.io)).toBe(1);
+    expect(missing.out.join('\n')).toContain('Folder not found');
+    expect(fs.existsSync(path.join(dir, 'nope'))).toBe(false);
+
+    const home = path.join(dir, 'home');
+    write(home, 'package.json', { name: 'h' });
+    const saved = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
+    process.env.HOME = home;
+    process.env.USERPROFILE = home;
+    try {
+      expect(await runCli(['init', home], io().io)).toBe(1);
+      expect(fs.existsSync(path.join(home, PROJECT_FILE))).toBe(false);
+    } finally {
+      for (const [k, v] of Object.entries(saved)) if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+    const top = path.parse(dir).root;
+    const rootRun = io();
+    expect(await runCli(['init', top], rootRun.io)).toBe(1);
+    expect(fs.existsSync(path.join(top, PROJECT_FILE))).toBe(false);
+  });
+
+  it('lint exits with 0 and spec --no-screens writes the spec after init; the usage and the skill name init (A4)', async () => {
+    const dir = fresh();
+    const repo = path.join(dir, 'repo');
+    workspace(repo);
+    expect(await runCli(['init', repo], io().io)).toBe(0);
+    expect(await runCli(['lint', repo], io().io)).toBe(0);
+    expect(await runCli(['spec', repo, '--no-screens'], io().io)).toBe(0);
+    expect(fs.existsSync(path.join(repo, 'docs/spec/en/spec.md'))).toBe(true);
+    const usage = io();
+    expect(await runCli(['nothing'], usage.io)).toBe(2);
+    expect(usage.out.join('\n')).toContain('product-creator init');
+    expect(skillFile('1.0.0')).toContain('product-creator init');
+    expect(fs.readFileSync(path.join(__dirname, '../../bin/product-creator.mjs'), 'utf8')).toContain("'init'");
   });
 });

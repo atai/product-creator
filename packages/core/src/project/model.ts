@@ -854,22 +854,62 @@ function migrateV1(root: string, raw: RawProjectFile, notes: string[]): ProjectM
   };
 }
 
-/** Build a project model from the repository layout (no files written) */
-export function importFromLayout(rootDir: string): ProjectModel {
+/** Settings of the first import that a person can give before anything is written (product-creator init, PRODUCTCREATOR-67) */
+export interface ImportOptions {
+  name?: string;
+  slug?: string;
+  /** Folder of the component catalogs, relative to the root (default docs/product) */
+  catalogRoot?: string;
+  /** Languages of the catalog; the first is the source language */
+  languages?: string[];
+  /** tracker.issueUrl, with {id} */
+  issueUrl?: string;
+}
+
+/** The folder of a project: it exists and is neither the filesystem root nor the home directory */
+export function assertProjectFolder(rootDir: string): string {
+  const root = path.resolve(rootDir);
+  if (!isDir(root)) throw new Error(`Folder not found: ${root}`);
+  if (root === path.parse(root).root || root === os.homedir()) {
+    throw new Error(`${root} is not a project folder (filesystem root / home directory). Open a repository folder.`);
+  }
+  return root;
+}
+
+/**
+ * The first import (project.layout.import R4): the model of a folder from its layout, with the settings given. Both the first
+ * open in the app and `product-creator init` use it. It writes nothing; the settings are checked before the model is built.
+ */
+export function importFromLayout(rootDir: string, options: ImportOptions = {}): ProjectModel {
   const root = path.resolve(rootDir);
   const pkg = readJson<{ name?: string; description?: string }>(path.join(root, 'package.json'));
-  const name = pkg?.name || path.basename(root);
-  const catalogRoot = DEFAULT_CATALOG_ROOT;
-  return {
+  const name = options.name?.trim() || pkg?.name || path.basename(root);
+  const slug = options.slug?.trim() || slugify(name);
+  if (options.slug !== undefined) assertSlug(slug);
+  const catalogRoot = options.catalogRoot?.trim().replace(/\\/g, '/').replace(/\/+$/, '') || DEFAULT_CATALOG_ROOT;
+  if (options.catalogRoot !== undefined) {
+    assertInsideRoot(catalogRoot, 'catalogRoot');
+    if (path.posix.normalize(catalogRoot) === '.') throw new Error('catalogRoot must be a folder below the project root');
+  }
+  const project: ProjectModel = {
     id: newId(),
-    slug: slugify(name),
+    slug,
     name,
     description: pkg?.description,
     docs: isDir(path.join(root, 'docs/source')) ? 'docs' : undefined,
     catalogRoot,
     root,
     components: componentsFromDiscovery(discoverComponents(root), catalogRoot),
+    ...(options.languages?.length ? { languages: options.languages } : {}),
+    ...(options.issueUrl !== undefined ? { tracker: { issueUrl: options.issueUrl.trim() } } : {}),
   };
+  assertProductContext(project);
+  return project;
+}
+
+/** The files `writeProject` writes for a project, relative to its root */
+export function projectFiles(project: ProjectModel): string[] {
+  return [PROJECT_FILE, ...project.components.map((c) => toPosix(path.posix.join(c.catalog, COMPONENT_FILES[c.kind])))];
 }
 
 /**
@@ -877,11 +917,7 @@ export function importFromLayout(rootDir: string): ProjectModel {
  * imports the model from the repository layout once and writes it; a v1 file is migrated.
  */
 export function openProject(rootDir: string): OpenResult {
-  const root = path.resolve(rootDir);
-  if (!isDir(root)) throw new Error(`Folder not found: ${root}`);
-  if (root === path.parse(root).root || root === os.homedir()) {
-    throw new Error(`${root} is not a project folder (filesystem root / home directory). Open a repository folder.`);
-  }
+  const root = assertProjectFolder(rootDir);
   const existing = readProject(root);
   if (existing) return { project: existing, origin: 'read', notes: [] };
   const raw = readYaml<RawProjectFile>(path.join(root, PROJECT_FILE));

@@ -28,6 +28,9 @@ Commands (from the repository root)
      - TypeScript checks of all packages (core, desktop, mcp)
    * - ``pnpm lint``
      - ESLint (``eslint.config.mjs``) for ``apps/desktop``, ``packages/core`` and ``packages/mcp``; the MCP package may not import the storage modules of the core
+   * - ``product-creator init [folder]``
+     - First import of a repository without the app (``apps/desktop/src/main/cli.ts``): the same core function as the first open
+       (``importFromLayout`` in ``packages/core/src/project/model.ts``); ``--dry-run`` writes nothing. Try it on a copy.
    * - ``pnpm catalog:lint``
      - ``product-creator lint`` on this repo's own catalog (``docs/product``), warnings shown; needs
        ``pnpm desktop:build`` first. CI fails on catalog errors.

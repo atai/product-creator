@@ -138,6 +138,15 @@
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad"
     },
     {
+      "id": "feature:project.repository.init",
+      "kind": "feature",
+      "ref": "project.repository.init",
+      "label": "Connect a repository from the command line",
+      "lifecycle": "implemented",
+      "bounded_context": "project",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
+    },
+    {
       "id": "feature:spec.diagram.split",
       "kind": "feature",
       "ref": "spec.diagram.split",
@@ -288,7 +297,7 @@
       "label": "Project",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 22
+      "count": 23
     },
     {
       "id": "hub:stream",
@@ -657,6 +666,12 @@
     },
     {
       "source": "feature:project.layout.import",
+      "target": "object:component",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:project.repository.init",
       "target": "object:component",
       "kind": "write",
       "label": ""

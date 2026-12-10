@@ -60,6 +60,20 @@ packages are added with **Import new from folder** (only folders that are not in
 
 The home directory and the filesystem root are never imported.
 
+**Without the app: product-creator init.** The same import runs from a terminal, with the same core code, so the files
+are the same as after the first open in the app:
+
+.. code-block:: bash
+
+   product-creator init                          # the current folder
+   product-creator init ~/git/my-repo --dry-run  # list the files and components, write nothing
+   product-creator init --name "My Shop" --slug my-shop --catalog-root docs/product \
+       --language en --language ru --issue-url https://example.youtrack.cloud/issue/{id}
+
+``--language`` can be repeated; the first is the source language. ``--issue-url`` is ``tracker.issueUrl`` and needs ``{id}``.
+``init`` exits with 1 and writes nothing for an invalid slug or issue URL, a folder that already has ``product-creator.yml``,
+a missing folder, the home directory and the filesystem root. Then ``product-creator lint`` and ``product-creator spec`` work on the folder.
+
 Editing in the app
 ------------------
 

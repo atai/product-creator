@@ -207,6 +207,8 @@ still works from the brief in steps 5 and 6.
 
 ## 1. Configure yourself (every session)
 
+0. A repository without \`product-creator.yml\` is connected first: \`product-creator init [folder]\` (\`--dry-run\` lists what it
+   would write; \`--name\`, \`--slug\`, \`--catalog-root\`, \`--language\`, \`--issue-url\` set the project). It refuses a folder that is already a project.
 1. \`list_projects\`, then \`get_project\` for the project you work on. Note:
    - **goals** (G1, G2, …): every feature and stream must serve at least one;
    - **languages**: the first is primary; keep the translations of the others when you change texts${write ? '\n     (`update_catalog_entry` with `i18n`)' : ''};

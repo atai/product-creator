@@ -11,6 +11,8 @@ import {
   isUuid,
   issueLink,
   openProject,
+  importFromLayout,
+  projectFiles,
   PROJECT_FILE,
   readProject,
   saveComponent,
@@ -45,6 +47,23 @@ afterEach(() => {
 });
 
 describe('one-time import', () => {
+  it('importFromLayout gives the model the first open writes, and writes nothing (project.layout.import A3)', () => {
+    monorepo();
+    const model = importFromLayout(root, { name: 'Emperor', slug: 'emp', languages: ['ru', 'en'], issueUrl: 'https://t.example/issue/{id}', catalogRoot: 'catalog/' });
+    expect(fs.readdirSync(root).sort()).toEqual(['frontend', 'integrations', 'package.json', 'packages', 'pnpm-workspace.yaml']);
+    expect(model).toMatchObject({ name: 'Emperor', slug: 'emp', languages: ['ru', 'en'], catalogRoot: 'catalog', tracker: { issueUrl: 'https://t.example/issue/{id}' } });
+    expect(projectFiles(model)).toContain('catalog/frontend/service.pc.yml');
+    expect(() => importFromLayout(root, { slug: 'Bad Slug' })).toThrow(/Invalid slug/);
+    expect(() => importFromLayout(root, { issueUrl: 'https://t.example/issue' })).toThrow(/\{id\}/);
+    expect(() => importFromLayout(root, { catalogRoot: '../out' })).toThrow(/inside the project/);
+    // the same components as the first open
+    const plain = importFromLayout(root);
+    const opened = openProject(root).project;
+    const shape = (p: typeof plain) => p.components.map((c) => ({ slug: c.slug, kind: c.kind, catalog: c.catalog, dependsOn: (c.dependsOn ?? []).length, db: c.dbSchemaPath }));
+    expect(shape(plain)).toEqual(shape(opened));
+  });
+
+
   it('imports services and libraries with UUIDs and writes the YAML database', () => {
     monorepo();
     const { project, origin } = openProject(root);

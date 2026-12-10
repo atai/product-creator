@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { readProject, toStorageEntities, PROJECT_FILE } from '@pc/core/project/model';
+import { readProject, toStorageEntities, PROJECT_FILE, assertProjectFolder, importFromLayout, projectFiles, writeProject, type ImportOptions } from '@pc/core/project/model';
 import { migrateProject, summarizeMigration } from '@pc/core/catalog/migrate';
 import { checkSpec } from '@pc/core/spec/freshness';
 import { generateSpec, writeSpec, type ScopeFilter, type ScopeRef } from '@pc/core/spec/index';
@@ -34,9 +34,15 @@ import { checkTickets, isTrackerCode } from '@pc/core/tracker/check';
  *   product-creator lint --tracker                    adds the check of the ticket keys in the issue tracker of the project (PRODUCTCREATOR-40):
  *                                                     unknown_ticket, ticket_resolved, or only tracker_unavailable with the reason; they are
  *                                                     always shown. Without --tracker lint never reaches the network.
+ *   product-creator init [folder] [--name <n>] [--slug <s>] [--catalog-root <dir>] [--language <tag>]... [--issue-url <url with {id}>] [--dry-run]
+ *                                                     first import of a repository without the app (PRODUCTCREATOR-67): product-creator.yml
+ *                                                     and one catalog per component, by the same core import as the first open of the folder;
+ *                                                     --language repeats (the first is the source language); --dry-run writes nothing;
+ *                                                     exit 1 for an existing project, a missing folder, the home directory, the filesystem
+ *                                                     root and invalid options
  * Exit code: 0 ok, 1 problems found (conflicts, model errors), 2 usage error.
  */
-export const CLI_COMMANDS = ['migrate', 'lint', 'spec', 'skill'] as const;
+export const CLI_COMMANDS = ['init', 'migrate', 'lint', 'spec', 'skill'] as const;
 export type CliCommand = (typeof CLI_COMMANDS)[number];
 
 export interface CliIo {
@@ -78,6 +84,7 @@ export async function runCli(argv: string[], io: CliIo): Promise<number> {
     }
     return exit;
   }
+  if (command === 'init') return init(rest, io);
   if (command === 'lint') return lint(rest, io);
   if (command === 'spec') {
     const parsed = parseSpecArgs(rest);
@@ -114,6 +121,56 @@ export async function runCli(argv: string[], io: CliIo): Promise<number> {
   }
   io.error(`Usage: product-creator [folder...] | ${CLI_COMMANDS.map((c) => `product-creator ${c} [folder...]`).join(' | ')}`);
   return 2;
+}
+
+const INIT_VALUE_FLAGS = ['--name', '--slug', '--catalog-root', '--language', '--issue-url'];
+const INIT_USAGE = 'Usage: product-creator init [folder] [--name <name>] [--slug <slug>] [--catalog-root <dir>] [--language <tag>]... [--issue-url <url with {id}>] [--dry-run]';
+
+/** `init` (PRODUCTCREATOR-67, project.repository.init): 0 written (or listed with --dry-run), 1 refused, 2 usage error */
+async function init(args: string[], io: CliIo): Promise<number> {
+  const folders: string[] = [];
+  const options: ImportOptions = {};
+  let dryRun = false;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === '--dry-run') dryRun = true;
+    else if (INIT_VALUE_FLAGS.includes(arg)) {
+      const value = args[++i];
+      if (value === undefined || value.startsWith('--')) {
+        io.error(`${arg} needs a value\n${INIT_USAGE}`);
+        return 2;
+      }
+      if (arg === '--name') options.name = value;
+      else if (arg === '--slug') options.slug = value;
+      else if (arg === '--catalog-root') options.catalogRoot = value;
+      else if (arg === '--issue-url') options.issueUrl = value;
+      else options.languages = [...(options.languages ?? []), value];
+    } else if (arg.startsWith('-')) {
+      io.error(`Unknown option ${arg}\n${INIT_USAGE}`);
+      return 2;
+    } else folders.push(arg);
+  }
+  if (folders.length > 1) {
+    io.error(`init takes one folder\n${INIT_USAGE}`);
+    return 2;
+  }
+  try {
+    const root = assertProjectFolder(path.resolve(io.cwd, folders[0] ?? '.'));
+    if (fs.existsSync(path.join(root, PROJECT_FILE))) throw new Error(`${root} already has ${PROJECT_FILE}: nothing was changed (open it in the app, or run lint)`);
+    const project = importFromLayout(root, options);
+    const files = projectFiles(project);
+    if (!dryRun) writeProject(project);
+    io.log(`${project.name} (${root})`);
+    io.log(dryRun ? 'Would write:' : 'Wrote:');
+    for (const f of files) io.log(`  ${f}`);
+    io.log(`${project.components.length} component(s):`);
+    for (const c of project.components) io.log(`  ${c.kind.padEnd(7)} ${c.slug}  catalog ${c.catalog}`);
+    if (dryRun) io.log('Dry run: nothing was written.');
+    return 0;
+  } catch (error) {
+    io.error(`init: ${error instanceof Error ? error.message : String(error)}`);
+    return 1;
+  }
 }
 
 async function lint(args: string[], io: CliIo): Promise<number> {

@@ -30,9 +30,9 @@ Product Creator хранит логику продукта (фичи, данны
 - **G2 Одна модель — два ТЗ** — ТЗ для людей и для агентов строятся из одной модели и никогда не пишутся дважды
   *Служат:* Данные через объекты (`catalog.dataflow.show`), Построение данных схемы (`catalog.diagram.build`), Схема каталога в режимах (`catalog.diagram.show`), Создание и изменение фичи (`catalog.feature.edit`), События и потоки (`catalog.flow.show`), Вызовы и workflow (`catalog.graph.show`), Матрица «сущность × действие» (`catalog.matrix.show`), Create and edit a business object [EN] (`catalog.object.edit`), Create and edit a stream [EN] (`catalog.stream.edit`), Перевод содержимого каталога (`catalog.translation.edit`), Создание и изменение процесса (`catalog.workflow.edit`), Изменение контекста продукта (`project.context.edit`), Generate the agent spec bundle [EN] (`spec.bundle.generate`), Изменения в ТЗ (`spec.change.render`), Схемы в ТЗ (`spec.diagram.render`), Деление схем на обзор и подробные (`spec.diagram.split`), Проверка готовности документа (`spec.document.check`), Сборка документа из блоков (`spec.document.compose`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Вёрстка документа для печати (`spec.document.layout`), Просмотр документа (`spec.document.preview`), ТЗ для людей (`spec.document.render`), Проверка актуальности записанного ТЗ (`spec.output.check`), Профили документов (`spec.profile.resolve`), Выбор скоупа ТЗ (`spec.scope.select`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`)
 - **G3 Фичи прослеживаются** — Каждая фича прослеживается до кода, задач и тестов
-  *Служат:* Реализация изменения (`catalog.change.apply`), Показ дат добавления и изменения (`catalog.entry_date.show`), Простановка дат добавления и изменения (`catalog.entry.stamp`), Создание и изменение фичи (`catalog.feature.edit`), Ссылки на пункты спеки на странице фичи (`catalog.spec_refs.show`), Generate OpenAPI specs [EN] (`interfaces.openapi.generate`), List interface operations [EN] (`interfaces.operation.list`), Проверка связей записи агентом (`mcp.links.review`), Link code to features [EN] (`sync.code.link`), Import business objects from Prisma [EN] (`sync.schema.import`), Проверка ключей тикетов в трекере (`tracker.ticket.check`), Провайдер YouTrack для проверки в трекере (`tracker.youtrack.query`), Show what a change affects [EN] (`validation.change.impact`), Сверка связей с кодом (`validation.code_links.compare`), Ссылки на пункты спеки других фич (`validation.spec_refs.check`)
+  *Служат:* Реализация изменения (`catalog.change.apply`), Показ дат добавления и изменения (`catalog.entry_date.show`), Простановка дат добавления и изменения (`catalog.entry.stamp`), Создание и изменение фичи (`catalog.feature.edit`), Ссылки на пункты спеки на странице фичи (`catalog.spec_refs.show`), Generate OpenAPI specs [EN] (`interfaces.openapi.generate`), List interface operations [EN] (`interfaces.operation.list`), Проверка связей записи агентом (`mcp.links.review`), Подключение репозитория из командной строки (`project.repository.init`), Link code to features [EN] (`sync.code.link`), Import business objects from Prisma [EN] (`sync.schema.import`), Проверка ключей тикетов в трекере (`tracker.ticket.check`), Провайдер YouTrack для проверки в трекере (`tracker.youtrack.query`), Show what a change affects [EN] (`validation.change.impact`), Сверка связей с кодом (`validation.code_links.compare`), Ссылки на пункты спеки других фич (`validation.spec_refs.check`)
 - **G4 Агенты меняют каталог безопасно** — Агенты безопасно планируют и меняют каталог через MCP
-  *Служат:* Реализация изменения (`catalog.change.apply`), Планирование изменения существующих записей (`catalog.change.plan`), Просмотр и согласование изменения (`catalog.change.review`), Построение матрицы фич (`catalog.matrix.build`), Log agent actions [EN] (`mcp.actions.log`), Read the catalog through MCP [EN] (`mcp.catalog.read`), Write the catalog through MCP [EN] (`mcp.catalog.write`), Работа с изменениями через MCP (`mcp.change.manage`), Правила передачи и приёмки в потоке PC (`mcp.flow.accept`), Правила планировщика в потоке PC (`mcp.flow.plan`), Reach the app remotely through the relay [EN] (`mcp.relay.connect`), Serve MCP to local agents [EN] (`mcp.server.serve`), Дать агентам метод работы с Product Creator (`mcp.skill.serve`), Open projects [EN] (`project.workspace.open`), Выбор скоупа ТЗ (`spec.scope.select`), Проверка размеров и решение go или no-go (`spec.size.check`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`), Link code to features [EN] (`sync.code.link`), Проверка изменений (`validation.change.check`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`), потоки: Жизнь изменения каталога (`catalog.change_lifecycle`)
+  *Служат:* Реализация изменения (`catalog.change.apply`), Планирование изменения существующих записей (`catalog.change.plan`), Просмотр и согласование изменения (`catalog.change.review`), Построение матрицы фич (`catalog.matrix.build`), Log agent actions [EN] (`mcp.actions.log`), Read the catalog through MCP [EN] (`mcp.catalog.read`), Write the catalog through MCP [EN] (`mcp.catalog.write`), Работа с изменениями через MCP (`mcp.change.manage`), Правила передачи и приёмки в потоке PC (`mcp.flow.accept`), Правила планировщика в потоке PC (`mcp.flow.plan`), Reach the app remotely through the relay [EN] (`mcp.relay.connect`), Serve MCP to local agents [EN] (`mcp.server.serve`), Дать агентам метод работы с Product Creator (`mcp.skill.serve`), Подключение репозитория из командной строки (`project.repository.init`), Open projects [EN] (`project.workspace.open`), Выбор скоупа ТЗ (`spec.scope.select`), Проверка размеров и решение go или no-go (`spec.size.check`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`), Link code to features [EN] (`sync.code.link`), Проверка изменений (`validation.change.check`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`), потоки: Жизнь изменения каталога (`catalog.change_lifecycle`)
 - **G5 С каталогом удобно работать в приложении без агента** — Люди планируют, просматривают и согласуют каталог в приложении без агента: навигация, формы, состояние экранов, изменения
   *Служат:* Отправка ошибок приложения в GlitchTip (`app.error.report`), Переходить между страницами (`app.page.navigate`), Восстанавливать состояние экранов (`app.screen_state.restore`), Edit the app settings [EN] (`app.settings.edit`), Update the app [EN] (`app.update.install`), Просмотр и согласование изменения (`catalog.change.review`), Move functions/ folders to features/ [EN] (`project.catalog.migrate`), Изменение проектов, сервисов и библиотек (`project.component.edit`), Цели продукта (`project.goals.edit`), Import services and libraries on first open [EN] (`project.layout.import`), Open projects [EN] (`project.workspace.open`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Просмотр документа (`spec.document.preview`), Подключение трекера в настройках (`tracker.connection.edit`), потоки: От ошибки до исправленного релиза (`app.error_lifecycle`)
 - **G6 Контроль расхода токенов** — Токены, которые агенты тратят на change и фичи, записываются, когда агент их сообщает, и суммируются по фиче, change, тикету, роли и модели. Отчёт «Расход токенов» в разделе «Презентация» показывает, куда они ушли; существующие отчёты могут отмечать объём каждой записи.
@@ -133,7 +133,7 @@ flowchart TB
 
 *Скруглённый: фича · шестиугольник: внешняя система · параллелограмм: сервис · флажок: событие, которое никто не отправляет или не получает · стрелка: событие · пунктирная линия: работа этапа потока · пунктирная рамка: черновик · красный: есть проблемы*
 
-*Фич не на схеме: 71 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
+*Фич не на схеме: 72 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
 
 ### Глоссарий
 
@@ -1389,7 +1389,7 @@ Moves the old functions/ catalog folders to features/ without overwriting anythi
 
 #### Import services and libraries on first open [EN] (`project.layout.import`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-8](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-8), [PRODUCTCREATOR-12](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-12), [PRODUCTCREATOR-13](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-13)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-10 06:19 UTC · Задачи: [PRODUCTCREATOR-8](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-8), [PRODUCTCREATOR-12](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-12), [PRODUCTCREATOR-13](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-13), [PRODUCTCREATOR-67](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-67)
 
 When a repository is opened for the first time, services and libraries are found from its layout and written to product-creator.yml and *.pc.yml. [EN]
 
@@ -1402,11 +1402,40 @@ When a repository is opened for the first time, services and libraries are found
 - **R1** Services and libraries are discovered from the repository layout (apps/, packages/, …) [EN]
 - **R2** Ids are UUIDs that never change after the import [EN]
 - **R3** Later opens read the YAML files and do not import again [EN]
+- **R4** Первый импорт — одна функция ядра: открытие папки в приложении и product-creator init используют её, поэтому оба пишут одни и те же файлы
 
 **Критерии приёмки**
 
 - **A1** (покрывает R1, R2): **Дано** a monorepo opened for the first time [EN]; **Когда** the import runs [EN]; **Тогда** product-creator.yml and one *.pc.yml per component exist with UUIDs [EN]
 - **A2** (покрывает R3): Reopening the folder changes no file [EN]
+- **A3** (покрывает R4): Импорт папки в ядре, вызванный без открытия, даёт ту модель, которую пишет первое открытие; он ничего не пишет, пока его не попросят
+
+**Бизнес-объекты:** `project` (запись), `component` (запись)
+
+#### Подключение репозитория из командной строки (`project.repository.init`)
+
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-12-10 06:19 UTC · изменено 2026-12-10 06:19 UTC · Задачи: [PRODUCTCREATOR-67](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-67)
+
+`product-creator init [папка]` делает первый импорт существующего репозитория без десктоп-приложения: пишет product-creator.yml и каталог каждого компонента тем же кодом ядра, что и приложение при первом открытии папки.
+
+**Участники:** Разработчик, ИИ-агент, CI
+
+**Служит целям:** G4 Агенты меняют каталог безопасно, G3 Фичи прослеживаются
+
+**Требования**
+
+- **R1** product-creator init [папка] (по умолчанию текущая) пишет product-creator.yml и по одному каталогу на компонент, найденные тем же импортом ядра, что и при первом открытии папки в приложении: те же компоненты, виды (service, library), dependsOn, связи Prisma и OpenAPI; репозиторий без workspaces получает один service
+- **R2** Параметры задают проект до записи: --name, --slug, --catalog-root, --language (можно несколько раз, первый — язык исходника) и --issue-url (tracker.issueUrl с {id}); неверный slug или ссылка на задачу отклоняются с причиной, и ничего не пишется
+- **R3** --dry-run печатает файлы, которые были бы записаны, и компоненты с видами и каталогами, и ничего не пишет
+- **R4** init отказывает с кодом выхода 1 и сообщением с причиной, если в папке уже есть product-creator.yml, папки нет, это домашний каталог или корень файловой системы; он никогда не пишет за пределы папки
+- **R5** Запускатель product-creator передаёт init в командную строку, как lint и spec; строка использования, руководство пользователя (CLI) и навык агента (product-creator skill) описывают init
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1): На временном pnpm workspace с сервисом, у которого есть схема Prisma и скрипт OpenAPI, и библиотекой, от которой он зависит, init пишет те же файлы, что и первое открытие его копии в ядре, кроме UUID; папка с одним package.json без workspaces получает один service
+- **A2** (покрывает R2, R3): --name, --slug, --catalog-root, дважды --language и --issue-url попадают в product-creator.yml; slug «Bad Slug» и ссылка на задачу без {id} дают код 1 и не меняют папку; --dry-run перечисляет файлы и компоненты и не меняет папку
+- **A3** (покрывает R4): Повторный init даёт код 1 и не меняет ни одного файла; отсутствующая папка, домашний каталог и корень файловой системы дают код 1 и ничего не пишут
+- **A4** (покрывает R1, R5): После init на временном workspace lint завершается с кодом 0, а spec --no-screens пишет спеку; строка использования и текст навыка называют init
 
 **Бизнес-объекты:** `project` (запись), `component` (запись)
 
@@ -2289,7 +2318,7 @@ For a business object or feature: the features that use or call it, their caller
 
 #### Check the design, strictness by lifecycle [EN] (`validation.design.check`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 14:12 UTC · Задачи: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-10 06:19 UTC · Задачи: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41), [PRODUCTCREATOR-54](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-54)
 
 Design-level checks: architecture (calls vs dependsOn, cycles), events, object usage and kinds, lifecycle consistency, completeness of agreed features, code links, OpenAPI, actors, streams. Advisory by default. [EN]
 
@@ -2308,6 +2337,7 @@ Design-level checks: architecture (calls vs dependsOn, cycles), events, object u
 - **R7** In advisory mode (default) a check is reported one level below its intended severity and blocks nothing; strict and per-check overrides are set in product-creator.yml [EN]
 - **R8** source_file и code_refs отсчитываются от кодовой базы своего компонента и могут выходить из неё через ../ (скрипты сборки, конфиги, CI-воркфлоу репозитория), но никогда за корень проекта: абсолютный путь или путь, ведущий за корень проекта, отмечается (code_path_outside_project, ошибка)
 - **R9** Черновик фичи получает пробелы полноты, которые у него будут после согласования: нет описания, нет требований, требование без критерия, открытые вопросы и критерий без verify. Каждое такое замечание помечено approval_gap с уровнем, который будет после согласования; его собственный уровень остаётся уровнем черновика (не выше предупреждения, в advisory на уровень ниже)
+- **R10** Событие, которое потребляет фича или внешняя система контекста продукта или которого ждёт этап потока, а не порождает ни одна живая фича, workflow, внешняя система или работающий компонент (события выполнения сервиса), отмечается: event_not_emitted у фичи или у системы (systems[i].consumes[j] в product-creator.yml), stream_event_unknown у этапа; удалённая запись ничего не порождает
 
 **Критерии приёмки**
 
@@ -2317,6 +2347,7 @@ Design-level checks: architecture (calls vs dependsOn, cycles), events, object u
 - **A4** (покрывает R6, R7): **Дано** the same model [EN]; **Когда** checks run in advisory, strict, with an override and off [EN]; **Тогда** severities follow the mode, an advisory plan is not rejected, a strict one is [EN]
 - **A5** (покрывает R8): code_ref ../scripts/x.mjs реализованной фичи находится; source_file /etc/x, code_ref ../../../../outside.ts и абсолютный путь Windows отмечаются как code_path_outside_project
 - **A6** (покрывает R9): Черновик фичи без описания, с непокрытым требованием, открытым вопросом и критерием без verify получает пять пробелов с пометкой approval_gap и уровнем после согласования; та же фича в approved получает их как раньше, без пометки; полный черновик — ни одного
+- **A7** (покрывает R10): Система, потребляющая событие, которое никто не порождает, получает event_not_emitted в своём consumes; то же событие, порождённое фичей, workflow, другой системой или событием выполнения сервиса, не даёт ничего; когда единственная порождающая фича удалена, отмечаются потребляющая фича, потребляющая система и ждущий этап потока; черновик-потребитель получает не больше предупреждения
 
 **Решения**
 
@@ -2401,7 +2432,7 @@ Checks the whole model: schemas, ids, references, field types, duplicates, spec 
 
 #### Check a plan before writing [EN] (`validation.plan.check`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 14:12 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-10 06:19 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53), [PRODUCTCREATOR-54](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-54)
 
 Applies proposed upserts and deletes to a copy of the model and reports only the errors the plan introduces. [EN]
 
@@ -2414,11 +2445,13 @@ Applies proposed upserts and deletes to a copy of the model and reports only the
 - **R1** Nothing is written [EN]
 - **R2** Only errors introduced by the plan make ok false; existing problems are reported separately [EN]
 - **R3** validate_plan и apply_plan возвращают пробелы согласования запланированных записей отдельным списком (approval_gaps: запись, поле, код, сообщение), отдельно от introduced; ok из-за них не становится false
+- **R4** План, который удаляет единственный источник события, сообщает как внесённые проблемы о каждом оставшемся потребителе: фичах, внешних системах и этапах потоков
 
 **Критерии приёмки**
 
 - **A1** (покрывает R1, R2): **Дано** a plan with a workflow step that does not exist [EN]; **Когда** validate_plan runs [EN]; **Тогда** ok is false, introduced has unknown_feature, no file changed [EN]
 - **A2** (покрывает R3): План с черновиком фичи без описания, с непокрытым требованием и открытым вопросом возвращает эти пробелы в approval_gaps и ok true; полный план — пустой список
+- **A3** (покрывает R4): validate_plan удаления единственного источника называет среди внесённых проблем event_not_emitted у потребляющих фичи и системы и stream_event_unknown у ждущего этапа; удаление одного из двух источников не вносит ни одной
 
 **Решения**
 
@@ -2487,82 +2520,84 @@ flowchart TB
   n13("Serve MCP to local agents [EN]")
   n14("Изменение проектов, сервисов и библиотек")
   n15("Import services and libraries on first open [EN]")
-  n16("Деление схем на обзор и подробные")
-  n17("Проверка готовности документа")
-  n18("Сборка документа из блоков")
-  n19("Настройка документов, сторон и брендов")
-  n20("Экспорт документа в PDF и HTML")
-  n21("Вёрстка документа для печати")
-  n22("Просмотр документа")
-  n23("Проверка актуальности записанного ТЗ")
-  n24("Профили документов")
-  n25("Выбор скоупа ТЗ")
-  n26("Проверка размеров и решение go или no-go")
-  n27("Link code to features [EN]")
-  n28[("Business object [EN] (30)")]
-  n29[("Изменение (16)")]
-  n30[("Документ (8)")]
-  n31[("Feature [EN] (35)")]
-  n32[("Project [EN] (22)")]
-  n33[("Поток (25)")]
-  n34[("Workflow [EN] (27)")]
-  n35[("Action log entry [EN]")]
-  n36[("Бренд")]
-  n37[("Code link [EN]")]
-  n38[("Component [EN]")]
-  n39[("Блок документа")]
-  n40[("Замечание к документу")]
-  n41[("Interface operation [EN]")]
-  n42[("MCP settings [EN]")]
-  n43[("Сторона")]
-  n44[("Скоуп ТЗ")]
-  n45[("Состояние экрана")]
-  n46[("Отчёт о размерах")]
-  n47[("Расход токенов")]
-  n48[("Validation issue [EN]")]
-  n49[("Рабочий пакет")]
-  n35 -.-> n2
-  n36 -.-> n18
-  n36 -.-> n21
-  n37 -.-> n27
-  n38 -.-> n9
-  n39 -.-> n16
-  n39 -.-> n18
-  n39 -.-> n20
-  n39 -.-> n21
-  n39 -.-> n22
+  n16("Подключение репозитория из командной строки")
+  n17("Деление схем на обзор и подробные")
+  n18("Проверка готовности документа")
+  n19("Сборка документа из блоков")
+  n20("Настройка документов, сторон и брендов")
+  n21("Экспорт документа в PDF и HTML")
+  n22("Вёрстка документа для печати")
+  n23("Просмотр документа")
+  n24("Проверка актуальности записанного ТЗ")
+  n25("Профили документов")
+  n26("Выбор скоупа ТЗ")
+  n27("Проверка размеров и решение go или no-go")
+  n28("Link code to features [EN]")
+  n29[("Business object [EN] (30)")]
+  n30[("Изменение (16)")]
+  n31[("Документ (8)")]
+  n32[("Feature [EN] (35)")]
+  n33[("Project [EN] (23)")]
+  n34[("Поток (25)")]
+  n35[("Workflow [EN] (27)")]
+  n36[("Action log entry [EN]")]
+  n37[("Бренд")]
+  n38[("Code link [EN]")]
+  n39[("Component [EN]")]
+  n40[("Блок документа")]
+  n41[("Замечание к документу")]
+  n42[("Interface operation [EN]")]
+  n43[("MCP settings [EN]")]
+  n44[("Сторона")]
+  n45[("Скоуп ТЗ")]
+  n46[("Состояние экрана")]
+  n47[("Отчёт о размерах")]
+  n48[("Расход токенов")]
+  n49[("Validation issue [EN]")]
+  n50[("Рабочий пакет")]
+  n36 -.-> n2
+  n37 -.-> n19
+  n37 -.-> n22
+  n38 -.-> n28
+  n39 -.-> n9
   n40 -.-> n17
-  n40 -.-> n20
+  n40 -.-> n19
   n40 -.-> n21
   n40 -.-> n22
-  n41 -.-> n10
-  n42 -.-> n12
-  n42 -.-> n13
-  n43 -.-> n17
-  n43 -.-> n18
-  n44 -.-> n17
+  n40 -.-> n23
+  n41 -.-> n18
+  n41 -.-> n21
+  n41 -.-> n22
+  n41 -.-> n23
+  n42 -.-> n10
+  n43 -.-> n12
+  n43 -.-> n13
+  n44 -.-> n18
   n44 -.-> n19
-  n44 -.-> n23
-  n44 -.-> n24
-  n45 -.-> n1
-  n46 -.-> n26
-  n47 -.-> n8
-  n48 -.-> n3
-  n48 -.-> n4
-  n48 -.-> n5
-  n48 -.-> n6
-  n48 -.-> n17
-  n49 -.-> n26
-  n1 ==> n45
-  n2 ==> n42
-  n7 ==> n47
-  n11 ==> n35
-  n14 ==> n38
-  n15 ==> n38
-  n19 ==> n36
-  n19 ==> n43
-  n25 ==> n44
-  n27 ==> n37
+  n45 -.-> n18
+  n45 -.-> n20
+  n45 -.-> n24
+  n45 -.-> n25
+  n46 -.-> n1
+  n47 -.-> n27
+  n48 -.-> n8
+  n49 -.-> n3
+  n49 -.-> n4
+  n49 -.-> n5
+  n49 -.-> n6
+  n49 -.-> n18
+  n50 -.-> n27
+  n1 ==> n46
+  n2 ==> n43
+  n7 ==> n48
+  n11 ==> n36
+  n14 ==> n39
+  n15 ==> n39
+  n16 ==> n39
+  n20 ==> n37
+  n20 ==> n44
+  n26 ==> n45
+  n28 ==> n38
 ```
 
 *Толстая стрелка: фича пишет объект · пунктирная: фича его читает · (n): объект, который используют n фич, свёрнут*
@@ -2709,7 +2744,7 @@ A service or library of a project; <catalog>/service.pc.yml or library.pc.yml [E
 | dependsOn | `component[]` — Component [EN] |  |
 | openapiGenerate | `string?` | Command that writes the OpenAPI spec [EN] |
 
-**Используется в:** Generate OpenAPI specs [EN] (чтение), Изменение проектов, сервисов и библиотек (запись), Import services and libraries on first open [EN] (запись)
+**Используется в:** Generate OpenAPI specs [EN] (чтение), Изменение проектов, сервисов и библиотек (запись), Import services and libraries on first open [EN] (запись), Подключение репозитория из командной строки (запись)
 
 ### Документ (`document`)
 
@@ -3072,7 +3107,7 @@ A repository opened in Product Creator; product-creator.yml at its root [EN]
 | i18n | `translation[]` — Перевод |  |
 | limits | `project.limits?` — Лимиты размера | Лимиты размера рабочих пакетов и их частей |
 
-**Используется в:** Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), События и потоки (чтение), Create and edit a stream [EN] (чтение), Перевод содержимого каталога (запись), Изменение проектов, сервисов и библиотек (запись), Изменение контекста продукта (запись), Цели продукта (запись), Import services and libraries on first open [EN] (запись), Open projects [EN] (запись), Generate the agent spec bundle [EN] (чтение), Схемы в ТЗ (чтение), Деление схем на обзор и подробные (чтение), Сборка документа из блоков (чтение), Настройка документов, сторон и брендов (чтение), ТЗ для людей (запись), Проверка актуальности записанного ТЗ (чтение), Выбор скоупа ТЗ (запись), Проверка размеров и решение go или no-go (запись), Сверка связей с кодом (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение)
+**Используется в:** Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), События и потоки (чтение), Create and edit a stream [EN] (чтение), Перевод содержимого каталога (запись), Изменение проектов, сервисов и библиотек (запись), Изменение контекста продукта (запись), Цели продукта (запись), Import services and libraries on first open [EN] (запись), Подключение репозитория из командной строки (запись), Open projects [EN] (запись), Generate the agent spec bundle [EN] (чтение), Схемы в ТЗ (чтение), Деление схем на обзор и подробные (чтение), Сборка документа из блоков (чтение), Настройка документов, сторон и брендов (чтение), ТЗ для людей (запись), Проверка актуальности записанного ТЗ (чтение), Выбор скоупа ТЗ (запись), Проверка размеров и решение go или no-go (запись), Сверка связей с кодом (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение)
 
 ### Actor [EN] (`project.actor`)
 

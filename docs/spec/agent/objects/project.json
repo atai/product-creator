@@ -121,6 +121,10 @@
       "access": "write"
     },
     {
+      "id": "project.repository.init",
+      "access": "write"
+    },
+    {
       "id": "project.workspace.open",
       "access": "write"
     },

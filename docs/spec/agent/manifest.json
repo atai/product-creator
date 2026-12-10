@@ -214,6 +214,7 @@
         "interfaces.openapi.generate",
         "interfaces.operation.list",
         "mcp.links.review",
+        "project.repository.init",
         "sync.code.link",
         "sync.schema.import",
         "tracker.ticket.check",
@@ -242,6 +243,7 @@
         "mcp.relay.connect",
         "mcp.server.serve",
         "mcp.skill.serve",
+        "project.repository.init",
         "project.workspace.open",
         "spec.scope.select",
         "spec.size.check",
@@ -323,7 +325,7 @@
     "errors": 0,
     "warnings": 0,
     "infos": 3,
-    "features": 79,
+    "features": 80,
     "objects": 45,
     "workflows": 3,
     "streams": 2,
@@ -792,7 +794,17 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/project.layout.import.json",
-      "bytes": 2914,
+      "bytes": 3352,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "project.repository.init",
+      "name": "Connect a repository from the command line",
+      "lifecycle": "implemented",
+      "component": "desktop",
+      "file": "features/project.repository.init.json",
+      "bytes": 4868,
       "issues": 0
     },
     {
@@ -1072,7 +1084,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.design.check.json",
-      "bytes": 4154,
+      "bytes": 5051,
       "issues": 0
     },
     {
@@ -1112,7 +1124,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.plan.check.json",
-      "bytes": 2234,
+      "bytes": 2777,
       "issues": 0
     },
     {
@@ -1212,7 +1224,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/component.json",
-      "bytes": 912,
+      "bytes": 962,
       "issues": 0
     },
     {
@@ -1422,7 +1434,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/project.json",
-      "bytes": 2227,
+      "bytes": 2277,
       "issues": 0
     },
     {
@@ -1652,7 +1664,7 @@
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/data.json",
-      "bytes": 13977,
+      "bytes": 14324,
       "issues": 0
     }
   ],

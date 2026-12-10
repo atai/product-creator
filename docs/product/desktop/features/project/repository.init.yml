@@ -1,0 +1,119 @@
+id: project.repository.init
+name: Connect a repository from the command line
+bounded_context: project
+entity: repository
+action: init
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: '`product-creator init [folder]` does the first import of an existing repository without the desktop app: it writes product-creator.yml and the catalog of every component with the same core code the app uses when a folder is opened for the first time.'
+source_file: main/cli.ts
+calls:
+  - project.layout.import
+objects:
+  - id: project
+    access: write
+  - id: component
+    access: write
+links_check: agent
+code_refs: []
+actors:
+  - developer
+  - ai_agent
+  - ci
+goals:
+  - G4
+  - G3
+requirements:
+  - id: R1
+    priority: must
+    text: 'product-creator init [folder] (the current folder by default) writes product-creator.yml and one catalog per component, found by the same core import as the first open of the folder in the app: the same components, kinds (service, library), dependsOn, Prisma and OpenAPI links; a repository without workspaces gets one service'
+  - id: R2
+    priority: must
+    text: 'Options set the project before it is written: --name, --slug, --catalog-root, --language (repeatable, the first is the source language) and --issue-url (tracker.issueUrl with {id}); an invalid slug or issue URL is refused with the reason and nothing is written'
+  - id: R3
+    priority: must
+    text: '--dry-run prints the files that would be written and the components with their kinds and catalogs, and writes nothing'
+  - id: R4
+    priority: must
+    text: init refuses, with exit code 1 and a message naming the reason, a folder that already has product-creator.yml, a missing folder, the home directory and the filesystem root; it never writes outside the folder
+  - id: R5
+    priority: must
+    text: The launcher product-creator passes init to the command line like lint and spec; the usage line, the user guide (CLI) and the agent skill (product-creator skill) describe init
+acceptance:
+  - id: A1
+    covers:
+      - R1
+    text: On a temporary pnpm workspace with a service that has a Prisma schema and an OpenAPI script and a library it depends on, init writes the same files as the first open of a copy of it in the core, apart from UUIDs; a folder with one package.json and no workspaces gets one service
+    verify: pnpm --filter desktop test cli
+  - id: A2
+    covers:
+      - R2
+      - R3
+    text: '--name, --slug, --catalog-root, --language twice and --issue-url are in product-creator.yml; a slug "Bad Slug" and an issue URL without {id} exit with 1 and leave the folder unchanged; --dry-run lists the files and components and leaves the folder unchanged'
+    verify: pnpm --filter desktop test cli
+  - id: A3
+    covers:
+      - R4
+    text: A second init exits with 1 and changes no file; a missing folder, the home directory and the filesystem root exit with 1 and write nothing
+    verify: pnpm --filter desktop test cli
+  - id: A4
+    covers:
+      - R1
+      - R5
+    text: After init on the temporary workspace, lint exits with 0 and spec --no-screens writes the spec; the usage line and the skill text name init
+    verify: pnpm --filter desktop test cli
+tickets:
+  - PRODUCTCREATOR-67
+created: '2026-12-10T06:19:34Z'
+updated: '2026-12-10T06:19:48Z'
+i18n:
+  ru:
+    name: Подключение репозитория из командной строки
+    description: '`product-creator init [папка]` делает первый импорт существующего репозитория без десктоп-приложения: пишет product-creator.yml и каталог каждого компонента тем же кодом ядра, что и приложение при первом открытии папки.'
+    requirements:
+      R1:
+        text: 'product-creator init [папка] (по умолчанию текущая) пишет product-creator.yml и по одному каталогу на компонент, найденные тем же импортом ядра, что и при первом открытии папки в приложении: те же компоненты, виды (service, library), dependsOn, связи Prisma и OpenAPI; репозиторий без workspaces получает один service'
+      R2:
+        text: 'Параметры задают проект до записи: --name, --slug, --catalog-root, --language (можно несколько раз, первый — язык исходника) и --issue-url (tracker.issueUrl с {id}); неверный slug или ссылка на задачу отклоняются с причиной, и ничего не пишется'
+      R3:
+        text: '--dry-run печатает файлы, которые были бы записаны, и компоненты с видами и каталогами, и ничего не пишет'
+      R4:
+        text: init отказывает с кодом выхода 1 и сообщением с причиной, если в папке уже есть product-creator.yml, папки нет, это домашний каталог или корень файловой системы; он никогда не пишет за пределы папки
+      R5:
+        text: Запускатель product-creator передаёт init в командную строку, как lint и spec; строка использования, руководство пользователя (CLI) и навык агента (product-creator skill) описывают init
+    acceptance:
+      A1:
+        text: На временном pnpm workspace с сервисом, у которого есть схема Prisma и скрипт OpenAPI, и библиотекой, от которой он зависит, init пишет те же файлы, что и первое открытие его копии в ядре, кроме UUID; папка с одним package.json без workspaces получает один service
+      A2:
+        text: '--name, --slug, --catalog-root, дважды --language и --issue-url попадают в product-creator.yml; slug «Bad Slug» и ссылка на задачу без {id} дают код 1 и не меняют папку; --dry-run перечисляет файлы и компоненты и не меняет папку'
+      A3:
+        text: Повторный init даёт код 1 и не меняет ни одного файла; отсутствующая папка, домашний каталог и корень файловой системы дают код 1 и ничего не пишут
+      A4:
+        text: После init на временном workspace lint завершается с кодом 0, а spec --no-screens пишет спеку; строка использования и текст навыка называют init
+    _source:
+      name: '304084e7'
+      description: 6b67774f
+      requirements:
+        R1:
+          text: 7d34ce6a
+        R2:
+          text: ad404e5c
+        R3:
+          text: 7b2b9187
+        R4:
+          text: e6be862b
+        R5:
+          text: 009a7940
+      acceptance:
+        A1:
+          text: e538b248
+        A2:
+          text: b2a80547
+        A3:
+          text: 5113a522
+        A4:
+          text: 05d09556

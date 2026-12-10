@@ -28,9 +28,9 @@ Product Creator keeps the logic of a product (features, data, workflows) as YAML
 - **G2 One model, two specs** — Specs for people and for agents are generated from one model and never written twice
   *Served by:* Show data through objects (`catalog.dataflow.show`), Build the diagram data of a mode (`catalog.diagram.build`), Show the catalog diagram in modes (`catalog.diagram.show`), Create and edit a feature (`catalog.feature.edit`), Show events and streams (`catalog.flow.show`), Show calls and workflows (`catalog.graph.show`), Show the entity × action matrix (`catalog.matrix.show`), Create and edit a business object (`catalog.object.edit`), Create and edit a stream (`catalog.stream.edit`), Translate the catalog content (`catalog.translation.edit`), Create and edit a workflow (`catalog.workflow.edit`), Edit the product context (`project.context.edit`), Generate the agent spec bundle (`spec.bundle.generate`), Changes in the spec (`spec.change.render`), Diagrams in the spec (`spec.diagram.render`), Split diagrams into an overview and details (`spec.diagram.split`), Check that a document is ready (`spec.document.check`), Compose a document from blocks (`spec.document.compose`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Lay out a document for print (`spec.document.layout`), Preview a document (`spec.document.preview`), Render the spec for people (`spec.document.render`), Check that the committed spec is up to date (`spec.output.check`), Resolve a document profile (`spec.profile.resolve`), Select the scope of a spec (`spec.scope.select`), Build the work package of a change or a feature (`spec.work_package.build`)
 - **G3 Traceable features** — Every feature is traceable to its code, tickets and tests
-  *Served by:* Implement a change (`catalog.change.apply`), Show creation and change dates (`catalog.entry_date.show`), Stamp creation and change dates (`catalog.entry.stamp`), Create and edit a feature (`catalog.feature.edit`), References to spec items on the feature page (`catalog.spec_refs.show`), Generate OpenAPI specs (`interfaces.openapi.generate`), List interface operations (`interfaces.operation.list`), Review the links of an entry by an agent (`mcp.links.review`), Link code to features (`sync.code.link`), Import business objects from Prisma (`sync.schema.import`), Check ticket keys in the issue tracker (`tracker.ticket.check`), YouTrack provider of the tracker check (`tracker.youtrack.query`), Show what a change affects (`validation.change.impact`), Compare links with the code (`validation.code_links.compare`), References to spec items of other features (`validation.spec_refs.check`)
+  *Served by:* Implement a change (`catalog.change.apply`), Show creation and change dates (`catalog.entry_date.show`), Stamp creation and change dates (`catalog.entry.stamp`), Create and edit a feature (`catalog.feature.edit`), References to spec items on the feature page (`catalog.spec_refs.show`), Generate OpenAPI specs (`interfaces.openapi.generate`), List interface operations (`interfaces.operation.list`), Review the links of an entry by an agent (`mcp.links.review`), Connect a repository from the command line (`project.repository.init`), Link code to features (`sync.code.link`), Import business objects from Prisma (`sync.schema.import`), Check ticket keys in the issue tracker (`tracker.ticket.check`), YouTrack provider of the tracker check (`tracker.youtrack.query`), Show what a change affects (`validation.change.impact`), Compare links with the code (`validation.code_links.compare`), References to spec items of other features (`validation.spec_refs.check`)
 - **G4 Agents change the catalog safely** — Agents plan and change the catalog safely through MCP
-  *Served by:* Implement a change (`catalog.change.apply`), Plan a change of existing entries (`catalog.change.plan`), Review and approve a change (`catalog.change.review`), Build the feature matrix (`catalog.matrix.build`), Log agent actions (`mcp.actions.log`), Read the catalog through MCP (`mcp.catalog.read`), Write the catalog through MCP (`mcp.catalog.write`), Work with changes through MCP (`mcp.change.manage`), Hand-over and acceptance rules of the PC flow (`mcp.flow.accept`), Planner rules of the PC flow (`mcp.flow.plan`), Reach the app remotely through the relay (`mcp.relay.connect`), Serve MCP to local agents (`mcp.server.serve`), Give agents the working method of Product Creator (`mcp.skill.serve`), Open projects (`project.workspace.open`), Select the scope of a spec (`spec.scope.select`), Check sizes and decide go or no-go (`spec.size.check`), Build the work package of a change or a feature (`spec.work_package.build`), Link code to features (`sync.code.link`), Check changes (`validation.change.check`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`), streams: The life of a catalog change (`catalog.change_lifecycle`)
+  *Served by:* Implement a change (`catalog.change.apply`), Plan a change of existing entries (`catalog.change.plan`), Review and approve a change (`catalog.change.review`), Build the feature matrix (`catalog.matrix.build`), Log agent actions (`mcp.actions.log`), Read the catalog through MCP (`mcp.catalog.read`), Write the catalog through MCP (`mcp.catalog.write`), Work with changes through MCP (`mcp.change.manage`), Hand-over and acceptance rules of the PC flow (`mcp.flow.accept`), Planner rules of the PC flow (`mcp.flow.plan`), Reach the app remotely through the relay (`mcp.relay.connect`), Serve MCP to local agents (`mcp.server.serve`), Give agents the working method of Product Creator (`mcp.skill.serve`), Connect a repository from the command line (`project.repository.init`), Open projects (`project.workspace.open`), Select the scope of a spec (`spec.scope.select`), Check sizes and decide go or no-go (`spec.size.check`), Build the work package of a change or a feature (`spec.work_package.build`), Link code to features (`sync.code.link`), Check changes (`validation.change.check`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`), streams: The life of a catalog change (`catalog.change_lifecycle`)
 - **G5 Convenient work in the app without an agent** — People plan, review and approve the catalog in the desktop app without an agent: navigation, forms, state of screens, changes
   *Served by:* Report app errors to GlitchTip (`app.error.report`), Navigate between pages (`app.page.navigate`), Restore the state of screens (`app.screen_state.restore`), Edit the app settings (`app.settings.edit`), Update the app (`app.update.install`), Review and approve a change (`catalog.change.review`), Move functions/ folders to features/ (`project.catalog.migrate`), Edit projects, services and libraries (`project.component.edit`), Goals of the product (`project.goals.edit`), Import services and libraries on first open (`project.layout.import`), Open projects (`project.workspace.open`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Preview a document (`spec.document.preview`), Tracker connection in the settings (`tracker.connection.edit`), streams: From an error to the fixed release (`app.error_lifecycle`)
 - **G6 Token spending control** — The tokens agents spend on changes and features are recorded when the agent reports them and summed by feature, change, ticket, role and model. A Token spent report under Presentation shows where they went; existing reports can mark the volume of each entry.
@@ -131,7 +131,7 @@ flowchart TB
 
 *Rounded: feature · hexagon: external system · parallelogram: service · flag: event nobody emits or consumes · arrow: event · dotted line: work of a stream stage · dashed: draft · red: has problems*
 
-*71 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
+*72 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
 
 ### Glossary
 
@@ -1387,7 +1387,7 @@ The Goals page: the goals of the product, edited in place, with what serves each
 
 #### Import services and libraries on first open (`project.layout.import`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-8](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-8), [PRODUCTCREATOR-12](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-12), [PRODUCTCREATOR-13](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-13)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-10 06:19 UTC · Tickets: [PRODUCTCREATOR-8](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-8), [PRODUCTCREATOR-12](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-12), [PRODUCTCREATOR-13](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-13), [PRODUCTCREATOR-67](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-67)
 
 When a repository is opened for the first time, services and libraries are found from its layout and written to product-creator.yml and *.pc.yml.
 
@@ -1400,11 +1400,40 @@ When a repository is opened for the first time, services and libraries are found
 - **R1** Services and libraries are discovered from the repository layout (apps/, packages/, …)
 - **R2** Ids are UUIDs that never change after the import
 - **R3** Later opens read the YAML files and do not import again
+- **R4** The first import is one function of the core: opening a folder in the app and product-creator init both use it, so both write the same files
 
 **Acceptance criteria**
 
 - **A1** (covers R1, R2): **Given** a monorepo opened for the first time; **When** the import runs; **Then** product-creator.yml and one *.pc.yml per component exist with UUIDs
 - **A2** (covers R3): Reopening the folder changes no file
+- **A3** (covers R4): The core import of a folder, called without opening it, gives the model that the first open writes; it writes nothing until asked
+
+**Business objects:** `project` (write), `component` (write)
+
+#### Connect a repository from the command line (`project.repository.init`)
+
+*implemented* · Component: Desktop app (Electron) · added 2026-12-10 06:19 UTC · changed 2026-12-10 06:19 UTC · Tickets: [PRODUCTCREATOR-67](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-67)
+
+`product-creator init [folder]` does the first import of an existing repository without the desktop app: it writes product-creator.yml and the catalog of every component with the same core code the app uses when a folder is opened for the first time.
+
+**Actors:** Developer, AI agent, CI
+
+**Serves goals:** G4 Agents change the catalog safely, G3 Traceable features
+
+**Requirements**
+
+- **R1** product-creator init [folder] (the current folder by default) writes product-creator.yml and one catalog per component, found by the same core import as the first open of the folder in the app: the same components, kinds (service, library), dependsOn, Prisma and OpenAPI links; a repository without workspaces gets one service
+- **R2** Options set the project before it is written: --name, --slug, --catalog-root, --language (repeatable, the first is the source language) and --issue-url (tracker.issueUrl with {id}); an invalid slug or issue URL is refused with the reason and nothing is written
+- **R3** --dry-run prints the files that would be written and the components with their kinds and catalogs, and writes nothing
+- **R4** init refuses, with exit code 1 and a message naming the reason, a folder that already has product-creator.yml, a missing folder, the home directory and the filesystem root; it never writes outside the folder
+- **R5** The launcher product-creator passes init to the command line like lint and spec; the usage line, the user guide (CLI) and the agent skill (product-creator skill) describe init
+
+**Acceptance criteria**
+
+- **A1** (covers R1): On a temporary pnpm workspace with a service that has a Prisma schema and an OpenAPI script and a library it depends on, init writes the same files as the first open of a copy of it in the core, apart from UUIDs; a folder with one package.json and no workspaces gets one service
+- **A2** (covers R2, R3): --name, --slug, --catalog-root, --language twice and --issue-url are in product-creator.yml; a slug "Bad Slug" and an issue URL without {id} exit with 1 and leave the folder unchanged; --dry-run lists the files and components and leaves the folder unchanged
+- **A3** (covers R4): A second init exits with 1 and changes no file; a missing folder, the home directory and the filesystem root exit with 1 and write nothing
+- **A4** (covers R1, R5): After init on the temporary workspace, lint exits with 0 and spec --no-screens writes the spec; the usage line and the skill text name init
 
 **Business objects:** `project` (write), `component` (write)
 
@@ -2287,7 +2316,7 @@ In the comparison of calls with the code, an HTTP call of the API of the app lea
 
 #### Check the design, strictness by lifecycle (`validation.design.check`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-09 14:12 UTC · Tickets: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-10 06:19 UTC · Tickets: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41), [PRODUCTCREATOR-54](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-54)
 
 Design-level checks: architecture (calls vs dependsOn, cycles), events, object usage and kinds, lifecycle consistency, completeness of agreed features, code links, OpenAPI, actors, streams. Advisory by default.
 
@@ -2306,6 +2335,7 @@ Design-level checks: architecture (calls vs dependsOn, cycles), events, object u
 - **R7** In advisory mode (default) a check is reported one level below its intended severity and blocks nothing; strict and per-check overrides are set in product-creator.yml
 - **R8** source_file and code_refs are relative to the code base of their component and may leave it with ../ (build scripts, configs, CI workflows of the repository), but never the project root: an absolute path or a path that leads outside the project root is reported (code_path_outside_project, error)
 - **R9** A draft feature gets the completeness gaps it will have when it is agreed: no description, no requirements, a requirement without acceptance, open questions, and an acceptance criterion without verify. Each such issue is marked approval_gap with the level it will have when agreed; its own level stays the level of a draft (at most a warning, one lower in advisory mode)
+- **R10** An event that a feature or an external system of the product context consumes, or that a stream stage waits for, while no live feature, workflow, external system or running component (runtime events of a service) emits it, is reported: event_not_emitted on the feature or on the system (systems[i].consumes[j] of product-creator.yml), stream_event_unknown on the stage; a removed entry emits nothing
 
 **Acceptance criteria**
 
@@ -2315,6 +2345,7 @@ Design-level checks: architecture (calls vs dependsOn, cycles), events, object u
 - **A4** (covers R6, R7): **Given** the same model; **When** checks run in advisory, strict, with an override and off; **Then** severities follow the mode, an advisory plan is not rejected, a strict one is
 - **A5** (covers R8): A code_ref ../scripts/x.mjs of an implemented feature is found; a source_file /etc/x, a code_ref ../../../../outside.ts and a Windows absolute path are reported as code_path_outside_project
 - **A6** (covers R9): A draft feature without description, with an uncovered requirement, an open question and a criterion without verify gets the five gaps marked approval_gap with their agreed level; the same feature approved gets them as before, without the mark; a complete draft gets none
+- **A7** (covers R10): A system that consumes an event nothing emits gets event_not_emitted at its consumes; the same event emitted by a feature, a workflow, another system or a service runtime event gives none; when the only emitting feature is removed, a consuming feature, a consuming system and a waiting stream stage are reported; a draft consumer gets at most a warning
 
 **Decisions**
 
@@ -2399,7 +2430,7 @@ Checks the whole model: schemas, ids, references, field types, duplicates, spec 
 
 #### Check a plan before writing (`validation.plan.check`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-09 14:12 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-10 06:19 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53), [PRODUCTCREATOR-54](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-54)
 
 Applies proposed upserts and deletes to a copy of the model and reports only the errors the plan introduces.
 
@@ -2412,11 +2443,13 @@ Applies proposed upserts and deletes to a copy of the model and reports only the
 - **R1** Nothing is written
 - **R2** Only errors introduced by the plan make ok false; existing problems are reported separately
 - **R3** validate_plan and apply_plan return the approval gaps of the planned entries in a list of their own (approval_gaps: entry, field, code, message), apart from introduced; they do not make ok false
+- **R4** A plan that deletes or removes the only emitter of an event reports, as introduced issues, every consumer it leaves behind: features, external systems and stream stages
 
 **Acceptance criteria**
 
 - **A1** (covers R1, R2): **Given** a plan with a workflow step that does not exist; **When** validate_plan runs; **Then** ok is false, introduced has unknown_feature, no file changed
 - **A2** (covers R3): A plan with a draft feature without description, with an uncovered requirement and an open question returns these gaps in approval_gaps and ok true; a complete plan returns an empty list
+- **A3** (covers R4): validate_plan of a delete of the only emitter lists event_not_emitted for the consuming feature and system and stream_event_unknown for the waiting stage among the introduced issues; a delete of one of two emitters introduces none
 
 **Decisions**
 
@@ -2485,82 +2518,84 @@ flowchart TB
   n13("Serve MCP to local agents")
   n14("Edit projects, services and libraries")
   n15("Import services and libraries on first open")
-  n16("Split diagrams into an overview and details")
-  n17("Check that a document is ready")
-  n18("Compose a document from blocks")
-  n19("Set up documents, parties and brands")
-  n20("Export a document to PDF and HTML")
-  n21("Lay out a document for print")
-  n22("Preview a document")
-  n23("Check that the committed spec is up to date")
-  n24("Resolve a document profile")
-  n25("Select the scope of a spec")
-  n26("Check sizes and decide go or no-go")
-  n27("Link code to features")
-  n28[("Business object (30)")]
-  n29[("Change (16)")]
-  n30[("Document (8)")]
-  n31[("Feature (35)")]
-  n32[("Project (22)")]
-  n33[("Stream (25)")]
-  n34[("Workflow (27)")]
-  n35[("Action log entry")]
-  n36[("Brand")]
-  n37[("Code link")]
-  n38[("Component")]
-  n39[("Document block")]
-  n40[("Document issue")]
-  n41[("Interface operation")]
-  n42[("MCP settings")]
-  n43[("Party")]
-  n44[("Scope")]
-  n45[("Screen state")]
-  n46[("Size report")]
-  n47[("Token usage")]
-  n48[("Validation issue")]
-  n49[("Work package")]
-  n35 -.-> n2
-  n36 -.-> n18
-  n36 -.-> n21
-  n37 -.-> n27
-  n38 -.-> n9
-  n39 -.-> n16
-  n39 -.-> n18
-  n39 -.-> n20
-  n39 -.-> n21
-  n39 -.-> n22
+  n16("Connect a repository from the command line")
+  n17("Split diagrams into an overview and details")
+  n18("Check that a document is ready")
+  n19("Compose a document from blocks")
+  n20("Set up documents, parties and brands")
+  n21("Export a document to PDF and HTML")
+  n22("Lay out a document for print")
+  n23("Preview a document")
+  n24("Check that the committed spec is up to date")
+  n25("Resolve a document profile")
+  n26("Select the scope of a spec")
+  n27("Check sizes and decide go or no-go")
+  n28("Link code to features")
+  n29[("Business object (30)")]
+  n30[("Change (16)")]
+  n31[("Document (8)")]
+  n32[("Feature (35)")]
+  n33[("Project (23)")]
+  n34[("Stream (25)")]
+  n35[("Workflow (27)")]
+  n36[("Action log entry")]
+  n37[("Brand")]
+  n38[("Code link")]
+  n39[("Component")]
+  n40[("Document block")]
+  n41[("Document issue")]
+  n42[("Interface operation")]
+  n43[("MCP settings")]
+  n44[("Party")]
+  n45[("Scope")]
+  n46[("Screen state")]
+  n47[("Size report")]
+  n48[("Token usage")]
+  n49[("Validation issue")]
+  n50[("Work package")]
+  n36 -.-> n2
+  n37 -.-> n19
+  n37 -.-> n22
+  n38 -.-> n28
+  n39 -.-> n9
   n40 -.-> n17
-  n40 -.-> n20
+  n40 -.-> n19
   n40 -.-> n21
   n40 -.-> n22
-  n41 -.-> n10
-  n42 -.-> n12
-  n42 -.-> n13
-  n43 -.-> n17
-  n43 -.-> n18
-  n44 -.-> n17
+  n40 -.-> n23
+  n41 -.-> n18
+  n41 -.-> n21
+  n41 -.-> n22
+  n41 -.-> n23
+  n42 -.-> n10
+  n43 -.-> n12
+  n43 -.-> n13
+  n44 -.-> n18
   n44 -.-> n19
-  n44 -.-> n23
-  n44 -.-> n24
-  n45 -.-> n1
-  n46 -.-> n26
-  n47 -.-> n8
-  n48 -.-> n3
-  n48 -.-> n4
-  n48 -.-> n5
-  n48 -.-> n6
-  n48 -.-> n17
-  n49 -.-> n26
-  n1 ==> n45
-  n2 ==> n42
-  n7 ==> n47
-  n11 ==> n35
-  n14 ==> n38
-  n15 ==> n38
-  n19 ==> n36
-  n19 ==> n43
-  n25 ==> n44
-  n27 ==> n37
+  n45 -.-> n18
+  n45 -.-> n20
+  n45 -.-> n24
+  n45 -.-> n25
+  n46 -.-> n1
+  n47 -.-> n27
+  n48 -.-> n8
+  n49 -.-> n3
+  n49 -.-> n4
+  n49 -.-> n5
+  n49 -.-> n6
+  n49 -.-> n18
+  n50 -.-> n27
+  n1 ==> n46
+  n2 ==> n43
+  n7 ==> n48
+  n11 ==> n36
+  n14 ==> n39
+  n15 ==> n39
+  n16 ==> n39
+  n20 ==> n37
+  n20 ==> n44
+  n26 ==> n45
+  n28 ==> n38
 ```
 
 *Thick arrow: the feature writes the object · dotted arrow: the feature reads it · (n): an object used by n features, folded*
@@ -2707,7 +2742,7 @@ A service or library of a project; <catalog>/service.pc.yml or library.pc.yml
 | dependsOn | `component[]` — Component |  |
 | openapiGenerate | `string?` | Command that writes the OpenAPI spec |
 
-**Used by:** Generate OpenAPI specs (read), Edit projects, services and libraries (write), Import services and libraries on first open (write)
+**Used by:** Generate OpenAPI specs (read), Edit projects, services and libraries (write), Import services and libraries on first open (write), Connect a repository from the command line (write)
 
 ### Document (`document`)
 
@@ -3070,7 +3105,7 @@ A repository opened in Product Creator; product-creator.yml at its root
 | i18n | `translation[]` — Translation |  |
 | limits | `project.limits?` — Size limits | Size limits of work packages and their parts |
 
-**Used by:** Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Create and edit a stream (read), Translate the catalog content (write), Edit projects, services and libraries (write), Edit the product context (write), Goals of the product (write), Import services and libraries on first open (write), Open projects (write), Generate the agent spec bundle (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Set up documents, parties and brands (read), Render the spec for people (write), Check that the committed spec is up to date (read), Select the scope of a spec (write), Check sizes and decide go or no-go (write), Compare links with the code (read), Find unlinked features and unread objects (read)
+**Used by:** Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show events and streams (read), Create and edit a stream (read), Translate the catalog content (write), Edit projects, services and libraries (write), Edit the product context (write), Goals of the product (write), Import services and libraries on first open (write), Connect a repository from the command line (write), Open projects (write), Generate the agent spec bundle (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Set up documents, parties and brands (read), Render the spec for people (write), Check that the committed spec is up to date (read), Select the scope of a spec (write), Check sizes and decide go or no-go (write), Compare links with the code (read), Find unlinked features and unread objects (read)
 
 ### Actor (`project.actor`)
 

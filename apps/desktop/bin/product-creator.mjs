@@ -3,6 +3,7 @@
 //   cd ~/git/my-repo && product-creator
 //   product-creator ~/git/repo-a ~/git/repo-b
 // Command-line mode (no window; exit code reports the result):
+//   product-creator init [folder] [--name <n>] [--slug <s>] [--catalog-root <dir>] [--language <tag>]... [--issue-url <url>] [--dry-run]
 //   product-creator migrate [folder...] [--dry-run]
 //   product-creator lint [folder...] [--warnings] [--info] [--json] [--catalog <dir>]
 //   product-creator spec [folder...] [--strict] [--no-screens] [--language <tag>]
@@ -15,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const appDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const CLI_COMMANDS = new Set(['migrate', 'lint', 'spec', 'skill']);
+const CLI_COMMANDS = new Set(['init', 'migrate', 'lint', 'spec', 'skill']);
 
 if (CLI_COMMANDS.has(process.argv[2])) {
   const cli = resolve(appDir, 'out/main/cli.js');

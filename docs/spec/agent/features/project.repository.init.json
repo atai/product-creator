@@ -1,0 +1,236 @@
+{
+  "kind": "feature",
+  "component": "desktop",
+  "feature": {
+    "id": "project.repository.init",
+    "name": "Connect a repository from the command line",
+    "bounded_context": "project",
+    "entity": "repository",
+    "action": "init",
+    "lifecycle": "implemented",
+    "description": "`product-creator init [folder]` does the first import of an existing repository without the desktop app: it writes product-creator.yml and the catalog of every component with the same core code the app uses when a folder is opened for the first time.",
+    "calls": [
+      "project.layout.import"
+    ],
+    "source_file": "main/cli.ts",
+    "links_check": "agent",
+    "objects": [
+      {
+        "id": "project",
+        "access": "write"
+      },
+      {
+        "id": "component",
+        "access": "write"
+      }
+    ],
+    "actors": [
+      "developer",
+      "ai_agent",
+      "ci"
+    ],
+    "goals": [
+      "G4",
+      "G3"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "product-creator init [folder] (the current folder by default) writes product-creator.yml and one catalog per component, found by the same core import as the first open of the folder in the app: the same components, kinds (service, library), dependsOn, Prisma and OpenAPI links; a repository without workspaces gets one service",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "Options set the project before it is written: --name, --slug, --catalog-root, --language (repeatable, the first is the source language) and --issue-url (tracker.issueUrl with {id}); an invalid slug or issue URL is refused with the reason and nothing is written",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "--dry-run prints the files that would be written and the components with their kinds and catalogs, and writes nothing",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "init refuses, with exit code 1 and a message naming the reason, a folder that already has product-creator.yml, a missing folder, the home directory and the filesystem root; it never writes outside the folder",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "The launcher product-creator passes init to the command line like lint and spec; the usage line, the user guide (CLI) and the agent skill (product-creator skill) describe init",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1"
+        ],
+        "text": "On a temporary pnpm workspace with a service that has a Prisma schema and an OpenAPI script and a library it depends on, init writes the same files as the first open of a copy of it in the core, apart from UUIDs; a folder with one package.json and no workspaces gets one service",
+        "verify": "pnpm --filter desktop test cli"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R2",
+          "R3"
+        ],
+        "text": "--name, --slug, --catalog-root, --language twice and --issue-url are in product-creator.yml; a slug \"Bad Slug\" and an issue URL without {id} exit with 1 and leave the folder unchanged; --dry-run lists the files and components and leaves the folder unchanged",
+        "verify": "pnpm --filter desktop test cli"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R4"
+        ],
+        "text": "A second init exits with 1 and changes no file; a missing folder, the home directory and the filesystem root exit with 1 and write nothing",
+        "verify": "pnpm --filter desktop test cli"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R1",
+          "R5"
+        ],
+        "text": "After init on the temporary workspace, lint exits with 0 and spec --no-screens writes the spec; the usage line and the skill text name init",
+        "verify": "pnpm --filter desktop test cli"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-67"
+    ],
+    "created": "2026-12-10T06:19:34Z",
+    "updated": "2026-12-10T06:19:48Z"
+  },
+  "goals": [
+    {
+      "id": "G4",
+      "name": "Agents change the catalog safely"
+    },
+    {
+      "id": "G3",
+      "name": "Traceable features"
+    }
+  ],
+  "objects": [
+    {
+      "id": "project",
+      "access": "write",
+      "name": "Project",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "description": "Stable id, never changes"
+        },
+        {
+          "name": "slug",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "catalogRoot",
+          "type": "string",
+          "description": "Folder of the component catalogs, e.g. docs/product"
+        },
+        {
+          "name": "components",
+          "type": "component[]"
+        },
+        {
+          "name": "vision",
+          "type": "text?"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "G1… with text"
+        },
+        {
+          "name": "actors",
+          "type": "project.actor[]",
+          "description": "id, name, description"
+        },
+        {
+          "name": "glossary",
+          "type": "project.glossary_term[]"
+        },
+        {
+          "name": "systems",
+          "type": "project.system[]"
+        },
+        {
+          "name": "tracker",
+          "type": "json?",
+          "description": "issueUrl with {id}"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "limits",
+          "type": "project.limits?",
+          "description": "Size limits of work packages and their parts"
+        }
+      ]
+    },
+    {
+      "id": "component",
+      "access": "write",
+      "name": "Component",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "kind",
+          "type": "enum<service|library>"
+        },
+        {
+          "name": "slug",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "description": "Code folder"
+        },
+        {
+          "name": "codeBasePath",
+          "type": "string?",
+          "description": "Base of source_file paths"
+        },
+        {
+          "name": "catalog",
+          "type": "string",
+          "description": "Catalog folder"
+        },
+        {
+          "name": "dependsOn",
+          "type": "component[]"
+        },
+        {
+          "name": "openapiGenerate",
+          "type": "string?",
+          "description": "Command that writes the OpenAPI spec"
+        }
+      ]
+    }
+  ],
+  "calledBy": [],
+  "workflows": [],
+  "issues": []
+}
