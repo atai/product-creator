@@ -598,7 +598,7 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Подхват файлов каталога, изменённых вне приложения (`catalog.files.watch`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-12-10 09:25 UTC · Задачи: [PRODUCTCREATOR-74](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-74)
+*реализовано* · Компонент: Core package · добавлено 2026-12-10 09:25 UTC · изменено 2026-12-10 09:27 UTC · Задачи: [PRODUCTCREATOR-74](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-74)
 
 Приложение следит за корнем каждого открытого проекта, поэтому файлы каталога, записанные, изменённые или удалённые вне его (агентом, git, редактором), перечитываются без перезапуска, в том числе в папках компонентов, которые исчезают и появляются снова или созданы позже.
 

@@ -596,7 +596,7 @@ Creates or changes a feature card with its spec; the save is validated before wr
 
 #### Pick up catalog files changed outside the app (`catalog.files.watch`)
 
-*implemented* · Component: Core package · added 2026-12-10 09:25 UTC · Tickets: [PRODUCTCREATOR-74](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-74)
+*implemented* · Component: Core package · added 2026-12-10 09:25 UTC · changed 2026-12-10 09:27 UTC · Tickets: [PRODUCTCREATOR-74](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-74)
 
 The app watches the root of every open project, so catalog files written, changed or removed outside it (an agent, git, an editor) are read again without a restart, also in component folders that disappear and come back or are created later.
 

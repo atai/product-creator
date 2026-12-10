@@ -9,7 +9,7 @@
     "action": "watch",
     "lifecycle": "implemented",
     "description": "The app watches the root of every open project, so catalog files written, changed or removed outside it (an agent, git, an editor) are read again without a restart, also in component folders that disappear and come back or are created later.",
-    "source_file": "storage.ts",
+    "source_file": "catalogWatch.ts",
     "links_check": "agent",
     "actors": [
       "product_owner",
@@ -65,7 +65,7 @@
       "PRODUCTCREATOR-74"
     ],
     "created": "2026-12-10T09:25:08Z",
-    "updated": "2026-12-10T09:25:08Z"
+    "updated": "2026-12-10T09:27:16Z"
   },
   "goals": [
     {

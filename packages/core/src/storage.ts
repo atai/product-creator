@@ -2,11 +2,11 @@ import { createStore, Store } from 'tinybase';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { FSWatcher } from 'chokidar';
-import chokidar from 'chokidar';
+import { CATALOG_DIRS, startCatalogWatch } from './catalogWatch';
 import logger from './logger';
 import { Feature, Workflow, Stream, BusinessObject, Project, AppEntity, type Change } from './types';
 import type { CatalogModel, DesignContext, EntityKind, ModelEntry } from './validation/model';
-import { readProject, PROJECT_FILE, type ProjectModel } from './project/model';
+import { readProject, type ProjectModel } from './project/model';
 import { loadOpenApiSpec } from './interfaces/openapi';
 import { operationKey } from './validation/design';
 import { stampTranslations } from './i18n';
@@ -63,11 +63,6 @@ const MANIFEST_READONLY_ERROR =
 
 let storageOptions: StorageOptions = {};
 
-/** Folders of a component catalog that hold entity YAML files */
-const CATALOG_DIRS = [FEATURES_DIR, LEGACY_FEATURES_DIR, 'workflows', 'streams', 'business-objects', 'changes'];
-
-/** A component file: `service.pc.yml`, `library.pc.yml` */
-const COMPONENT_FILE_PATTERN = /\.pc\.ya?ml$/i;
 
 /** A YAML file of the features table: `<catalog>/features/…` or the old `<catalog>/functions/…` */
 function isFeatureFile(filePath: string): boolean {
@@ -307,106 +302,33 @@ class FunctionStorage {
   }
 
   /**
-   * Setup file watcher
+   * Setup file watcher (catalogWatch.ts)
    */
   private setupWatcher() {
     const appDirectories = new Set<string>();
     this.getAllApps().forEach((app) => {
       if (app.directory) appDirectories.add(path.resolve(app.directory));
     });
-
-    if (this.manifest) {
-      this.setupProjectWatcher([...appDirectories]);
-      return;
-    }
-
-    // Config mode (legacy): the config folders and the catalog folders of every app directory
-    const configDirs = [path.resolve(this.configRoot, 'projects'), path.resolve(this.configRoot, 'apps')];
-    const isCatalogPath = (file: string): boolean =>
-      [...appDirectories].some((dir) => {
-        const rel = path.relative(dir, file);
-        if (rel === '') return true;
-        if (rel.startsWith('..') || path.isAbsolute(rel)) return false;
-        return CATALOG_DIRS.includes(rel.split(path.sep)[0]);
-      });
-    const existing = [...configDirs, ...appDirectories].filter((p) => fs.existsSync(p));
-    this.startWatcher(existing, (file, stats) => {
-      if (configDirs.some((dir) => file === dir || file.startsWith(dir + path.sep))) return Boolean(stats?.isFile() && !/\.ya?ml$/.test(file));
-      if (!isCatalogPath(file)) return true;
-      return Boolean(stats?.isFile() && !/\.ya?ml$/.test(file));
-    });
-  }
-
-  /**
-   * Manifest mode (PRODUCTCREATOR-74): watch the root of every open project, not the component folders, so a folder that
-   * is removed and comes back (git checkout, a move away and back) or is created later is read again. Only
-   * `product-creator.yml`, the component files and the YAML files of the catalog folders are watched; the walk does not
-   * enter any other folder (node_modules, .git, build output).
-   */
-  private setupProjectWatcher(catalogDirs: string[]) {
-    const roots = (this.manifest?.projects ?? []).map((p) => p.root).filter((r): r is string => Boolean(r)).map((r) => path.resolve(r));
-    const catalogRoots = (this.manifest?.catalogRoots ?? []).map((r) => path.resolve(r));
-    const inside = (dir: string, file: string): string | null => {
-      const rel = path.relative(dir, file);
-      return rel.startsWith('..') || path.isAbsolute(rel) ? null : rel;
-    };
-    const SKIPPED = new Set(['node_modules', '.git']);
-    const ignored = (file: string, stats?: fs.Stats): boolean => {
-      const isFile = Boolean(stats?.isFile());
-      if (isFile && !/\.ya?ml$/i.test(file)) return true;
-      const root = roots.find((r) => inside(r, file) !== null);
-      if (!root) return true;
-      const rel = path.relative(root, file);
-      if (rel === '') return false;
-      if (rel.split(path.sep).some((segment) => SKIPPED.has(segment))) return true;
-      if (rel === PROJECT_FILE) return false;
-      // folders on the way to a catalog root or a catalog folder
-      const targets = [...catalogRoots, ...catalogDirs];
-      if (!isFile && targets.some((t) => inside(file, t) !== null)) return false;
-      // below a catalog root: its folders, the component files and the YAML files of the catalog folders
-      if (catalogRoots.some((c) => inside(c, file) !== null)) {
-        if (!isFile) return false;
-        if (COMPONENT_FILE_PATTERN.test(file)) return false;
-      }
-      return !catalogDirs.some((dir) => {
-        const sub = inside(dir, file);
-        return sub !== null && (sub === '' || CATALOG_DIRS.includes(sub.split(path.sep)[0]));
-      });
-    };
-    this.startWatcher(roots.filter((r) => fs.existsSync(r)), ignored);
-  }
-
-  private startWatcher(paths: string[], ignored: (file: string, stats?: fs.Stats) => boolean) {
-    this.watcher = chokidar.watch(paths, { persistent: true, ignoreInitial: true, ignored });
-    this.watcherReady = new Promise((resolve) => this.watcher!.once('ready', () => resolve()));
-
-    const isProjectFile = (filePath: string): boolean =>
-      Boolean(this.manifest) && (path.basename(filePath) === PROJECT_FILE || COMPONENT_FILE_PATTERN.test(filePath));
     const refresh = () => {
       this.buildEdges();
       this.indexEvents();
     };
-
-    this.watcher.on('add', async (filePath) => {
-      logger.info('File added', { filePath });
-      if (isProjectFile(filePath)) return this.onProjectFilesChanged?.();
-      await this.reloadFile(filePath);
-      refresh();
+    const { watcher, ready } = startCatalogWatch({
+      manifest: this.manifest,
+      configRoot: this.configRoot,
+      appDirectories: [...appDirectories],
+      onProjectFilesChanged: this.onProjectFilesChanged,
+      onFileChanged: async (filePath) => {
+        await this.reloadFile(filePath);
+        refresh();
+      },
+      onFileRemoved: (filePath) => {
+        this.removeFileFromStore(filePath);
+        refresh();
+      },
     });
-
-    this.watcher.on('change', async (filePath) => {
-      logger.info('File changed', { filePath });
-      if (isProjectFile(filePath)) return this.onProjectFilesChanged?.();
-      await this.reloadFile(filePath);
-      refresh();
-    });
-
-    this.watcher.on('unlink', (filePath) => {
-      logger.info('File removed', { filePath });
-      if (isProjectFile(filePath)) return this.onProjectFilesChanged?.();
-      this.removeFileFromStore(filePath);
-      refresh();
-    });
+    this.watcher = watcher;
+    this.watcherReady = ready;
   }
 
   /**
