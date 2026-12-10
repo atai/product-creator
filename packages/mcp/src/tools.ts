@@ -393,7 +393,7 @@ function withComponentFields(project: ProjectModel, base: ComponentInput, fields
 }
 
 /** Tools that change files; offered only to read-write principals (named in the server instructions for read-only ones) */
-export const WRITE_TOOLS = ['apply_plan', 'implement_change', 'set_change_lifecycle', 'record_usage', 'update_project', 'create_component', 'update_component', 'delete_component', 'capture_screens', 'create_catalog_entry', 'update_catalog_entry', 'sync_code_apply', 'sync_schema_apply', 'generate_openapi'] as const;
+export const WRITE_TOOLS = ['apply_plan', 'implement_change', 'set_change_lifecycle', 'record_usage', 'update_project', 'create_component', 'update_component', 'delete_component', 'capture_screens', 'create_catalog_entry', 'update_catalog_entry', 'sync_code_apply', 'sync_schema_apply', 'generate_openapi', 'record_acceptance'] as const;
 
 /** The text of a no-go: what is over and what to split; it never has plan content */
 export const noGoMessage = (what: string, size: HandOver['size']): string =>
@@ -994,6 +994,47 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       const p = resolveProject(host, project);
       const query = [`project=${encodeURIComponent(p.id)}`, `language=${encodeURIComponent(language)}`, ...(state ? [`state=${state}`] : []), ...(limit !== undefined ? [`limit=${limit}`] : []), ...(offset !== undefined ? [`offset=${offset}`] : [])].join('&');
       return api(host, 'GET', `/api/translations?${query}`);
+    }
+  );
+
+  define(
+    'get_acceptance',
+    {
+      title: 'Acceptance results of criteria',
+      description:
+        'The state of each acceptance criterion of a feature, or of every feature of the project (GET /api/acceptance): `accepted` (its latest result passed and the criterion is as it was), `failed`, `outdated` (the criterion changed after its latest result) or `not_accepted` (no result), with the latest result (way run|manual|external, outcome pass|fail, version, date, who recorded it, evidence, note) and the history, oldest first. `version` is the version of the project, the default of a new result. A feature without criteria is not listed. Nothing is written; record a result with record_acceptance.',
+      input: { project: projectArg, feature: z.string().optional().describe('A feature id; omitted: every feature of the project that has criteria') },
+    },
+    async ({ project, feature }) => {
+      const p = resolveProject(host, project);
+      return api(host, 'GET', `/api/acceptance?project=${encodeURIComponent(p.id)}${feature ? `&feature=${encodeURIComponent(feature)}` : ''}`);
+    }
+  );
+
+  define(
+    'record_acceptance',
+    {
+      title: 'Record the result of an acceptance criterion',
+      write: true,
+      description:
+        'Save the result of checking one acceptance criterion of a feature (POST /api/acceptance): to <catalog folder>/acceptance/<feature id>.yml, after the earlier results; the feature file, its dates, lifecycle and approval stay as they are. `way`: run (you ran the verify command), manual (a person checked it), external (checked in another system). Record a pass only for a check that really passed; a fail is recorded as well. `version` is the release, commit or build it was checked on. `evidence` is an http(s) link or a file of the repository (it must exist). The date is set when saved. A result with an unknown feature or criterion, another way or outcome, an empty version or an evidence file that does not exist is refused and names the field. Returns the state of the criteria of the feature.',
+      input: {
+        project: projectArg,
+        feature: z.string().describe('Feature id'),
+        criterion: z.string().describe('Id of an acceptance criterion of the feature (A1)'),
+        way: z.enum(['run', 'manual', 'external']),
+        outcome: z.enum(['pass', 'fail']),
+        version: z.string().describe('The release, commit or build the criterion was checked on'),
+        evidence: z.string().optional().describe('An http(s) link or a file of the repository (the log of the run, a screenshot)'),
+        note: z.string().optional(),
+        recorded_by: z.string().optional().describe('Who recorded it (default: agent)'),
+      },
+    },
+    async ({ project, ...result }) => {
+      const p = resolveProject(host, project);
+      const res = (await api(host, 'POST', '/api/acceptance', { recorded_by: 'agent', ...result, project: p.id })) as Rec;
+      await host.changed?.();
+      return res;
     }
   );
 

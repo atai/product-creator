@@ -2,7 +2,7 @@
 /**
  * Smoke checks of navigation and saved screen state (PRODUCTCREATOR-50) in the built desktop app:
  *
- *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits|links-check|goals|usage|usage-views|approval-gaps|matrix|spec-refs|translations
+ *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits|links-check|goals|usage|usage-views|approval-gaps|matrix|spec-refs|translations|acceptance
  *
  * - navigation: crumbs of the features list and of a feature; Back / Forward by the buttons, Cmd/Ctrl+[ ],
  *   the mouse buttons; after a reload of the window Back still works (app.page.navigate A2)
@@ -59,6 +59,10 @@
  *   into a language the project does not have (fr), the Problems page with ru chosen shows the missing ru texts, their count equal to the
  *   untranslated of the ru spec, and no translation issue of another language; a link of a text opens the form of the feature in ru at the field
  *   (catalog.problems.show A5, PRODUCTCREATOR-57)
+ * - acceptance: on the page of a feature in a copy of this repository every criterion is not accepted; a manual pass with an evidence link
+ *   recorded through the form shows accepted with the date, version and link (the result is in the acceptance file next to the catalog,
+ *   the feature file untouched); a fail shows failed; an empty version is refused with the reason at the field and nothing is saved
+ *   (catalog.acceptance.edit A1, PRODUCTCREATOR-55)
  *
  * The app is run with PC_SMOKE_TEST on a copy of this repository (`git clone --local`) and a temporary app data
  * folder; nothing of the repository or of the real app data is touched. It needs a build (`pnpm desktop:build`);
@@ -77,7 +81,7 @@ const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoDir = resolve(desktopDir, '../..');
 const appDir = resolve(process.env.PC_SMOKE_APP_DIR || desktopDir);
 const check = process.argv[2];
-const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'usage-views', 'approval-gaps', 'matrix', 'spec-refs', 'tracker', 'translations'];
+const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'usage-views', 'approval-gaps', 'matrix', 'spec-refs', 'tracker', 'translations', 'acceptance'];
 if (!CHECKS.includes(check)) {
   console.error(`usage: smoke-screens.mjs ${CHECKS.join('|')}`);
   process.exit(2);
@@ -1316,6 +1320,62 @@ try {
     expect('problems: ru chosen shows only ru translation issues', r.after.every((l) => l === 'ru'), true);
     expect('problems: the list shows at most a page, all of them ru texts', [r.rows <= 100, r.paths], [true, true]);
     expect('problems: a link opens the feature in ru at the field', [r.link, r.hash.includes('field=requirements'), r.hash.includes('lang=ru'), r.editor, r.focus], [true, true, true, true, true]);
+  }
+
+  if (check === 'acceptance') {
+    const yaml = createRequire(join(repoDir, 'packages/core/package.json'))('js-yaml');
+    const id = 'app.page.navigate';
+    const featureFile = join(project, 'docs/product/desktop/features/app/page.navigate.yml');
+    const featureBefore = readFileSync(featureFile, 'utf-8');
+    const resultsFile = join(project, 'docs/product/desktop/acceptance', `${id}.yml`);
+    uiLanguage('en');
+    const r = run('acceptance', {
+      PC_SMOKE_ROUTE: `/features/${id}`,
+      PC_SMOKE_EVAL: script(`
+        const set = async (el, value) => { const proto = el.tagName === 'SELECT' ? HTMLSelectElement : el.tagName === 'TEXTAREA' ? HTMLTextAreaElement : HTMLInputElement; Object.getOwnPropertyDescriptor(proto.prototype, 'value').set.call(el, value); el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); await sleep(300); };
+        for (let i = 0; i < 20 && !$('[data-testid=acceptance-state]'); i++) await sleep(500);
+        await sleep(1000);
+        const rows = () => $$('[data-testid^=acceptance-A]').map((r) => ({ id: r.dataset.testid.replace('acceptance-', ''), state: r.dataset.state, text: r.innerText }));
+        const out = { initial: rows().map((r) => r.state), ids: rows().map((r) => r.id) };
+        const first = out.ids[0], second = out.ids[1];
+        const row = (cid) => $('[data-testid=acceptance-' + cid + ']');
+        const open = async (cid) => { row(cid).querySelector('[data-testid=acceptance-record]').click(); await sleep(500); };
+        const submit = async (cid) => { row(cid).querySelector('[data-testid=acceptance-save]').click(); await sleep(2500); };
+        // an empty version is refused at the field
+        await open(first);
+        out.defaultVersion = row(first).querySelector('[data-testid=acceptance-version]').value;
+        await set(row(first).querySelector('[data-testid=acceptance-version]'), '');
+        await submit(first);
+        out.versionError = row(first).querySelector('[data-testid=acceptance-error-version]')?.innerText ?? null;
+        out.stateAfterRefusal = row(first).dataset.state;
+        // a manual pass with a link
+        await set(row(first).querySelector('[data-testid=acceptance-version]'), '9.9.9');
+        await set(row(first).querySelector('[data-testid=acceptance-evidence]'), 'https://ci.example/run/7');
+        await submit(first);
+        const pass = row(first);
+        out.pass = { state: pass.dataset.state, text: pass.querySelector('[data-testid=acceptance-result]')?.innerText ?? '', link: pass.querySelector('[data-testid=acceptance-evidence-link]')?.getAttribute('href') ?? null };
+        // a fail of the second criterion, and the history of the first
+        await open(second);
+        await set(row(second).querySelector('[data-testid=acceptance-outcome]'), 'fail');
+        await set(row(second).querySelector('[data-testid=acceptance-version]'), '9.9.9');
+        await submit(second);
+        out.fail = row(second).dataset.state;
+        row(first).querySelector('[data-testid=acceptance-history-toggle]').click(); await sleep(300);
+        out.history = row(first).querySelectorAll('[data-testid=acceptance-history] li').length;
+        out.others = rows().slice(2).map((r) => r.state);
+        return out;`),
+    }).eval;
+    expect('every criterion is not accepted before a result', [r.initial.length >= 2, r.initial.every((s) => s === 'not_accepted')], [true, true]);
+    expect('the form offers the version of the project', /^\d+\.\d+\.\d+/.test(r.defaultVersion), true);
+    expect('an empty version shows the reason at the field and the criterion stays not accepted', [Boolean(r.versionError), r.stateAfterRefusal], [true, 'not_accepted']);
+    const today = new Date().toISOString().slice(0, 10);
+    expect('a manual pass with a link shows accepted with the date, version and link', [r.pass.state, r.pass.text.includes(today), r.pass.text.includes('9.9.9'), r.pass.link], ['accepted', true, true, 'https://ci.example/run/7']);
+    expect('a fail shows failed', r.fail, 'failed');
+    expect('the history of a criterion opens on a click', r.history, 1);
+    expect('the other criteria stay not accepted', r.others.every((s) => s === 'not_accepted'), true);
+    const stored = yaml.load(readFileSync(resultsFile, 'utf-8'));
+    expect('the results are in the acceptance file next to the catalog, in order', stored.results.map((x) => `${x.criterion}:${x.way}:${x.outcome}`), [`${r.ids[0]}:manual:pass`, `${r.ids[1]}:manual:fail`]);
+    expect('the feature file is byte-identical', readFileSync(featureFile, 'utf-8') === featureBefore, true);
   }
 } finally {
   rmSync(work, { recursive: true, force: true });

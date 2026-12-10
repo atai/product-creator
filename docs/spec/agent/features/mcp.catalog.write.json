@@ -14,7 +14,8 @@
       "catalog.object.edit",
       "catalog.workflow.edit",
       "catalog.stream.edit",
-      "project.context.edit"
+      "project.context.edit",
+      "catalog.acceptance.record"
     ],
     "source_file": "tools.ts",
     "actors": [
@@ -43,6 +44,11 @@
       {
         "id": "R5",
         "text": "update_catalog_entry applies the patch as a JSON merge patch (RFC 7386): nested objects such as i18n are merged per language and item, null removes, lists are replaced",
+        "priority": "must"
+      },
+      {
+        "id": "R6",
+        "text": "The write tool record_acceptance saves a result of a criterion through POST /api/acceptance",
         "priority": "must"
       }
     ],
@@ -86,6 +92,14 @@
         ],
         "text": "Patching the ru name of one requirement keeps the other translations of the entry",
         "verify": "pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A6",
+        "covers": [
+          "R6"
+        ],
+        "text": "record_acceptance saves a result through POST /api/acceptance and returns the state; with the read scope it is refused",
+        "verify": "pnpm --filter @pc/mcp test server"
       }
     ],
     "code_refs": [
@@ -98,10 +112,11 @@
     "tickets": [
       "PRODUCTCREATOR-18",
       "PRODUCTCREATOR-33",
-      "PRODUCTCREATOR-45"
+      "PRODUCTCREATOR-45",
+      "PRODUCTCREATOR-55"
     ],
     "created": "2026-11-30T05:37:23Z",
-    "updated": "2026-11-30T06:03:04Z"
+    "updated": "2026-12-10T10:00:58Z"
   },
   "goals": [
     {

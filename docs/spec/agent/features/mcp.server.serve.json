@@ -30,7 +30,8 @@
       "validation.code_links.compare",
       "tracker.ticket.check",
       "validation.spec_refs.check",
-      "catalog.translation.list"
+      "catalog.translation.list",
+      "catalog.acceptance.record"
     ],
     "source_file": "server.ts",
     "links_check": "auto",
@@ -107,7 +108,7 @@
       "PRODUCTCREATOR-40"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-12-10T08:37:09Z"
+    "updated": "2026-12-10T10:01:06Z"
   },
   "goals": [
     {

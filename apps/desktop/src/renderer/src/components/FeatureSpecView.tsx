@@ -3,6 +3,7 @@ import type { Feature } from '@pc/core/types';
 import { t } from '@/i18n';
 import { GoalList } from '@/components/GoalPicker';
 import { useSearchParams } from 'next/navigation';
+import AcceptanceResults, { useAcceptance } from '@/components/AcceptanceResults';
 import { ReferredBy, RefText, RefValues, useSpecRefs } from '@/components/SpecRefs';
 
 /**
@@ -80,6 +81,7 @@ export function FeatureLinksView({ feature }: { feature: Feature }) {
 export default function FeatureSpecView({ feature }: { feature: Feature }) {
   const actorNames = useActorNames();
   const refs = useSpecRefs(feature.id);
+  const accepted = useAcceptance(feature.id);
   // a link from another feature opens this page at an item (?item=R1): the page scrolls to it and marks it
   const wanted = useSearchParams().get('item');
   useEffect(() => {
@@ -148,6 +150,7 @@ export default function FeatureSpecView({ feature }: { feature: Feature }) {
                   </div>
                 )}
                 {a.verify && <div className="ml-6 font-mono text-xs text-meta">{t('spec.verify', { command: a.verify })}</div>}
+                <AcceptanceResults feature={feature.id} criterion={a.id} acceptance={accepted} />
                 <ReferredBy refs={refs} item={a.id} />
               </li>
             ))}

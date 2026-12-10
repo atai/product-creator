@@ -1052,6 +1052,46 @@ describe('list_translations (PRODUCTCREATOR-57, mcp.catalog.read A4)', () => {
   });
 });
 
+describe('acceptance results (PRODUCTCREATOR-55, mcp.catalog.write A6, mcp.catalog.read A5)', () => {
+  it('record_acceptance saves through POST /api/acceptance and returns the state; get_acceptance returns GET /api/acceptance, also with the read scope', async () => {
+    const { dispatch } = await import('@pc/core/http/router');
+    const viaApi = async (q = '') => (await (await dispatch(new Request(`http://pc.local/api/acceptance?project=${project.id}${q}`))).json()) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const { client } = await connect(bearer());
+    const f = { id: 'acc.probe.run', name: 'Accept probe', bounded_context: 'acc', entity: 'probe', action: 'run', owner: 'team-a', lifecycle: 'approved', description: 'Probe', requirements: [{ id: 'R1', text: 'Runs' }], acceptance: [{ id: 'A1', covers: ['R1'], text: 'It runs', verify: 'true' }, { id: 'A2', covers: ['R1'], text: 'It stops' }] };
+    expect((await client.callTool({ name: 'apply_plan', arguments: { project: project.slug, changes: [{ kind: 'feature', data: f, component: 'svc' }] } })).isError).toBeFalsy();
+    const names = (await client.listTools()).tools.map((t) => t.name);
+    expect(names).toEqual(expect.arrayContaining(['record_acceptance', 'get_acceptance']));
+
+    const before = json(await client.callTool({ name: 'get_acceptance', arguments: { project: project.slug, feature: f.id } }));
+    expect(before).toEqual(await viaApi(`&feature=${f.id}`));
+    expect(before.features[0].criteria.map((c: { state: string }) => c.state)).toEqual(['not_accepted', 'not_accepted']);
+
+    const saved = json(await client.callTool({ name: 'record_acceptance', arguments: { project: project.slug, feature: f.id, criterion: 'A1', way: 'run', outcome: 'pass', version: '0.1.0', evidence: 'https://ci.example/1', note: 'green' } }));
+    expect(saved).toMatchObject({ ok: true, feature: f.id, accepted: 1, total: 2, result: { criterion: 'A1', way: 'run', outcome: 'pass', recorded_by: 'agent' } });
+    expect(saved.criteria.map((c: { state: string }) => c.state)).toEqual(['accepted', 'not_accepted']);
+    expect(fs.readdirSync(root, { recursive: true }).map(String).filter((p) => p.endsWith(`/acceptance/${f.id}.yml`) && !p.includes('node_modules'))).toHaveLength(1);
+    const refused = await client.callTool({ name: 'record_acceptance', arguments: { project: project.slug, feature: f.id, criterion: 'A2', way: 'run', outcome: 'pass', version: ' ' } });
+    expect(refused.isError).toBe(true);
+    expect(text(refused)).toContain('version:');
+    const after = json(await client.callTool({ name: 'get_acceptance', arguments: { project: project.slug } }));
+    expect(after).toEqual(await viaApi());
+    expect(after.features.find((x: { feature: string }) => x.feature === f.id).criteria[0].latest).toMatchObject({ outcome: 'pass', evidence: 'https://ci.example/1' });
+    expect(audit.recent(50).some((e) => e.action === 'record_acceptance' && e.write && e.outcome === 'ok')).toBe(true);
+    await client.close();
+
+    const relay = { authorization: `Bearer ${RELAY_KEY}`, [RELAY_HEADERS.token]: 'bot-acceptance', [RELAY_HEADERS.scope]: 'READ' };
+    const read = await connect(relay);
+    const readNames = (await read.client.listTools()).tools.map((t) => t.name);
+    expect(readNames).toContain('get_acceptance');
+    expect(readNames).not.toContain('record_acceptance');
+    expect(json(await read.client.callTool({ name: 'get_acceptance', arguments: { project: project.slug } }))).toEqual(after);
+    const denied = await read.client.callTool({ name: 'record_acceptance', arguments: { project: project.slug, feature: f.id, criterion: 'A2', way: 'manual', outcome: 'pass', version: '1' } });
+    expect(denied.isError).toBe(true);
+    expect((await viaApi(`&feature=${f.id}`)).features[0].accepted).toBe(1);
+    await read.client.close();
+  });
+});
+
 describe('check_tickets (PRODUCTCREATOR-40, mcp.server.serve A3)', () => {
   it('returns the issues of POST /api/tracker/check, also with the read scope; the token is not in the answer', async () => {
     const asked: string[] = [];

@@ -33,6 +33,7 @@ calls:
   - tracker.ticket.check
   - validation.spec_refs.check
   - catalog.translation.list
+  - catalog.acceptance.record
 objects:
   - id: mcp_settings
     access: read
@@ -79,7 +80,7 @@ goals:
   - G4
 links_check: auto
 created: '2026-11-30T06:03:04Z'
-updated: '2026-12-10T08:37:09Z'
+updated: '2026-12-10T10:01:06Z'
 i18n:
   ru:
     _source:

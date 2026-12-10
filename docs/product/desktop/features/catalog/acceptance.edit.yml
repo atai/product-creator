@@ -1,0 +1,65 @@
+id: catalog.acceptance.edit
+name: Acceptance results on the feature page
+bounded_context: catalog
+entity: acceptance
+action: edit
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: The page of a feature shows the state of each acceptance criterion with its latest result and evidence, and a person records a result of a criterion there.
+source_file: renderer/src/components/AcceptanceResults.tsx
+calls:
+  - catalog.acceptance.record
+objects: []
+links_check: agent
+code_refs: []
+actors:
+  - product_owner
+  - developer
+goals:
+  - G3
+  - G5
+requirements:
+  - id: R1
+    priority: must
+    text: The page of a feature shows next to each acceptance criterion its state (accepted, failed, outdated, not accepted) with the date, version and evidence link of the latest result; the history of a criterion opens on a click
+  - id: R2
+    priority: must
+    text: Record result on a criterion opens a short form (way, pass or fail, version filled with the version of the project, evidence, note) and saves it through POST /api/acceptance; a refused result shows the reason at its field
+acceptance:
+  - id: A1
+    covers:
+      - R1
+      - R2
+    text: 'On a copy of this repository: a feature page shows not accepted for every criterion; a manual pass with an evidence link recorded through the form shows accepted with the date, version and link; a fail shows failed; an empty version shows the reason at the field'
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs acceptance
+tickets:
+  - PRODUCTCREATOR-55
+created: '2026-12-10T10:00:58Z'
+updated: '2026-12-10T10:00:58Z'
+i18n:
+  ru:
+    name: Результаты приёмки на странице фичи
+    description: Страница фичи показывает состояние каждого критерия приёмки с последним результатом и доказательством, и человек записывает там результат критерия.
+    requirements:
+      R1:
+        text: Страница фичи показывает рядом с каждым критерием приёмки его состояние (accepted, failed, outdated, not accepted) с датой, версией и ссылкой на доказательство последнего результата; история критерия открывается по клику
+      R2:
+        text: «Записать результат» у критерия открывает короткую форму (способ, pass или fail, версия, заполненная версией проекта, доказательство, заметка) и сохраняет её через POST /api/acceptance; отклонённый результат показывает причину у своего поля
+    acceptance:
+      A1:
+        text: 'На копии этого репозитория: страница фичи показывает not accepted у каждого критерия; ручной pass со ссылкой на доказательство, записанный через форму, показывает accepted с датой, версией и ссылкой; fail показывает failed; пустая версия показывает причину у поля'
+    _source:
+      name: c935533d
+      description: dc5bc987
+      requirements:
+        R1:
+          text: 7a5b072e
+        R2:
+          text: dce87bd6
+      acceptance:
+        A1:
+          text: 1efdbbd4

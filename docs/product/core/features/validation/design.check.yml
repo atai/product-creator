@@ -14,6 +14,7 @@ source_file: validation/design.ts
 calls:
   - validation.model.validate
   - validation.spec_refs.check
+  - catalog.acceptance.record
 actors:
   - ai_agent
   - ci
@@ -42,6 +43,9 @@ requirements:
   - id: R10
     priority: must
     text: 'An event that a feature or an external system of the product context consumes, or that a stream stage waits for, while no live feature, workflow, external system or running component (runtime events of a service) emits it, is reported: event_not_emitted on the feature or on the system (systems[i].consumes[j] of product-creator.yml), stream_event_unknown on the stage; a removed entry emits nothing'
+  - id: R11
+    priority: must
+    text: An implemented feature with criteria that are failed or outdated is reported once (criteria_not_accepted, intended info), naming those criteria; criteria without results are not reported
 acceptance:
   - id: A1
     covers:
@@ -83,6 +87,11 @@ acceptance:
       - R10
     text: A system that consumes an event nothing emits gets event_not_emitted at its consumes; the same event emitted by a feature, a workflow, another system or a service runtime event gives none; when the only emitting feature is removed, a consuming feature, a consuming system and a waiting stream stage are reported; a draft consumer gets at most a warning
     verify: pnpm --filter @pc/core test design
+  - id: A8
+    covers:
+      - R11
+    text: An implemented feature with a failed and an outdated criterion gets one criteria_not_accepted naming both; with all criteria accepted or without results it gets none; a draft feature gets none
+    verify: pnpm --filter @pc/core test design
 decisions:
   - id: D1
     decision: Strictness depends on lifecycle
@@ -98,10 +107,11 @@ tickets:
   - PRODUCTCREATOR-53
   - PRODUCTCREATOR-41
   - PRODUCTCREATOR-54
+  - PRODUCTCREATOR-55
 goals:
   - G1
 created: '2026-11-30T06:03:04Z'
-updated: '2026-12-10T06:19:34Z'
+updated: '2026-12-10T10:00:58Z'
 i18n:
   ru:
     requirements:
@@ -111,6 +121,8 @@ i18n:
         text: 'Черновик фичи получает пробелы полноты, которые у него будут после согласования: нет описания, нет требований, требование без критерия, открытые вопросы и критерий без verify. Каждое такое замечание помечено approval_gap с уровнем, который будет после согласования; его собственный уровень остаётся уровнем черновика (не выше предупреждения, в advisory на уровень ниже)'
       R10:
         text: 'Событие, которое потребляет фича или внешняя система контекста продукта или которого ждёт этап потока, а не порождает ни одна живая фича, workflow, внешняя система или работающий компонент (события выполнения сервиса), отмечается: event_not_emitted у фичи или у системы (systems[i].consumes[j] в product-creator.yml), stream_event_unknown у этапа; удалённая запись ничего не порождает'
+      R11:
+        text: Реализованная фича с критериями в состоянии failed или outdated отмечается один раз (criteria_not_accepted, задуманный уровень info) с перечнем этих критериев; критерии без результатов не отмечаются
     acceptance:
       A5:
         text: code_ref ../scripts/x.mjs реализованной фичи находится; source_file /etc/x, code_ref ../../../../outside.ts и абсолютный путь Windows отмечаются как code_path_outside_project
@@ -118,6 +130,8 @@ i18n:
         text: Черновик фичи без описания, с непокрытым требованием, открытым вопросом и критерием без verify получает пять пробелов с пометкой approval_gap и уровнем после согласования; та же фича в approved получает их как раньше, без пометки; полный черновик — ни одного
       A7:
         text: Система, потребляющая событие, которое никто не порождает, получает event_not_emitted в своём consumes; то же событие, порождённое фичей, workflow, другой системой или событием выполнения сервиса, не даёт ничего; когда единственная порождающая фича удалена, отмечаются потребляющая фича, потребляющая система и ждущий этап потока; черновик-потребитель получает не больше предупреждения
+      A8:
+        text: Реализованная фича с проваленным и устаревшим критерием получает одно criteria_not_accepted с обоими; со всеми принятыми или без результатов — ни одного; черновик — ни одного
     _source:
       requirements:
         R8:
@@ -126,6 +140,8 @@ i18n:
           text: 5db90f68
         R10:
           text: 4831241f
+        R11:
+          text: 0d25ccb7
       acceptance:
         A5:
           text: df773cdb
@@ -133,3 +149,5 @@ i18n:
           text: 7be9fde2
         A7:
           text: 84133f92
+        A8:
+          text: 7582dc86

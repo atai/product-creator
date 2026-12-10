@@ -28,11 +28,11 @@ Product Creator keeps the logic of a product (features, data, workflows) as YAML
 - **G2 One model, two specs** — Specs for people and for agents are generated from one model and never written twice
   *Served by:* Show data through objects (`catalog.dataflow.show`), Build the diagram data of a mode (`catalog.diagram.build`), Show the catalog diagram in modes (`catalog.diagram.show`), Create and edit a feature (`catalog.feature.edit`), Show events and streams (`catalog.flow.show`), Show calls and workflows (`catalog.graph.show`), Show the entity × action matrix (`catalog.matrix.show`), Create and edit a business object (`catalog.object.edit`), Create and edit a stream (`catalog.stream.edit`), Translate the catalog content (`catalog.translation.edit`), List texts that are not translated (`catalog.translation.list`), Create and edit a workflow (`catalog.workflow.edit`), Edit the product context (`project.context.edit`), Generate the agent spec bundle (`spec.bundle.generate`), Changes in the spec (`spec.change.render`), Diagrams in the spec (`spec.diagram.render`), Split diagrams into an overview and details (`spec.diagram.split`), Check that a document is ready (`spec.document.check`), Compose a document from blocks (`spec.document.compose`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Lay out a document for print (`spec.document.layout`), Preview a document (`spec.document.preview`), Render the spec for people (`spec.document.render`), Check that the committed spec is up to date (`spec.output.check`), Resolve a document profile (`spec.profile.resolve`), Select the scope of a spec (`spec.scope.select`), Build the work package of a change or a feature (`spec.work_package.build`)
 - **G3 Traceable features** — Every feature is traceable to its code, tickets and tests
-  *Served by:* Implement a change (`catalog.change.apply`), Show creation and change dates (`catalog.entry_date.show`), Stamp creation and change dates (`catalog.entry.stamp`), Create and edit a feature (`catalog.feature.edit`), References to spec items on the feature page (`catalog.spec_refs.show`), Generate OpenAPI specs (`interfaces.openapi.generate`), List interface operations (`interfaces.operation.list`), Review the links of an entry by an agent (`mcp.links.review`), Connect a repository from the command line (`project.repository.init`), Link code to features (`sync.code.link`), Import business objects from Prisma (`sync.schema.import`), Check ticket keys in the issue tracker (`tracker.ticket.check`), YouTrack provider of the tracker check (`tracker.youtrack.query`), Show what a change affects (`validation.change.impact`), Compare links with the code (`validation.code_links.compare`), References to spec items of other features (`validation.spec_refs.check`)
+  *Served by:* Acceptance results on the feature page (`catalog.acceptance.edit`), Record acceptance results of criteria (`catalog.acceptance.record`), Implement a change (`catalog.change.apply`), Show creation and change dates (`catalog.entry_date.show`), Stamp creation and change dates (`catalog.entry.stamp`), Create and edit a feature (`catalog.feature.edit`), References to spec items on the feature page (`catalog.spec_refs.show`), Generate OpenAPI specs (`interfaces.openapi.generate`), List interface operations (`interfaces.operation.list`), Review the links of an entry by an agent (`mcp.links.review`), Connect a repository from the command line (`project.repository.init`), Link code to features (`sync.code.link`), Import business objects from Prisma (`sync.schema.import`), Check ticket keys in the issue tracker (`tracker.ticket.check`), YouTrack provider of the tracker check (`tracker.youtrack.query`), Show what a change affects (`validation.change.impact`), Compare links with the code (`validation.code_links.compare`), References to spec items of other features (`validation.spec_refs.check`)
 - **G4 Agents change the catalog safely** — Agents plan and change the catalog safely through MCP
-  *Served by:* Implement a change (`catalog.change.apply`), Plan a change of existing entries (`catalog.change.plan`), Review and approve a change (`catalog.change.review`), Build the feature matrix (`catalog.matrix.build`), List texts that are not translated (`catalog.translation.list`), Log agent actions (`mcp.actions.log`), Read the catalog through MCP (`mcp.catalog.read`), Write the catalog through MCP (`mcp.catalog.write`), Work with changes through MCP (`mcp.change.manage`), Hand-over and acceptance rules of the PC flow (`mcp.flow.accept`), Planner rules of the PC flow (`mcp.flow.plan`), Reach the app remotely through the relay (`mcp.relay.connect`), Serve MCP to local agents (`mcp.server.serve`), Give agents the working method of Product Creator (`mcp.skill.serve`), Connect a repository from the command line (`project.repository.init`), Open projects (`project.workspace.open`), The CLI as an npm package (`release.npm.publish`), Select the scope of a spec (`spec.scope.select`), Check sizes and decide go or no-go (`spec.size.check`), Build the work package of a change or a feature (`spec.work_package.build`), Link code to features (`sync.code.link`), Check changes (`validation.change.check`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`), streams: The life of a catalog change (`catalog.change_lifecycle`)
+  *Served by:* Record acceptance results of criteria (`catalog.acceptance.record`), Implement a change (`catalog.change.apply`), Plan a change of existing entries (`catalog.change.plan`), Review and approve a change (`catalog.change.review`), Build the feature matrix (`catalog.matrix.build`), List texts that are not translated (`catalog.translation.list`), Log agent actions (`mcp.actions.log`), Read the catalog through MCP (`mcp.catalog.read`), Write the catalog through MCP (`mcp.catalog.write`), Work with changes through MCP (`mcp.change.manage`), Hand-over and acceptance rules of the PC flow (`mcp.flow.accept`), Planner rules of the PC flow (`mcp.flow.plan`), Reach the app remotely through the relay (`mcp.relay.connect`), Serve MCP to local agents (`mcp.server.serve`), Give agents the working method of Product Creator (`mcp.skill.serve`), Connect a repository from the command line (`project.repository.init`), Open projects (`project.workspace.open`), The CLI as an npm package (`release.npm.publish`), Select the scope of a spec (`spec.scope.select`), Check sizes and decide go or no-go (`spec.size.check`), Build the work package of a change or a feature (`spec.work_package.build`), Link code to features (`sync.code.link`), Check changes (`validation.change.check`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`), streams: The life of a catalog change (`catalog.change_lifecycle`)
 - **G5 Convenient work in the app without an agent** — People plan, review and approve the catalog in the desktop app without an agent: navigation, forms, state of screens, changes
-  *Served by:* Report app errors to GlitchTip (`app.error.report`), Navigate between pages (`app.page.navigate`), Restore the state of screens (`app.screen_state.restore`), Edit the app settings (`app.settings.edit`), Update the app (`app.update.install`), Review and approve a change (`catalog.change.review`), Pick up catalog files changed outside the app (`catalog.files.watch`), Move functions/ folders to features/ (`project.catalog.migrate`), Edit projects, services and libraries (`project.component.edit`), Goals of the product (`project.goals.edit`), Import services and libraries on first open (`project.layout.import`), Open projects (`project.workspace.open`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Preview a document (`spec.document.preview`), Tracker connection in the settings (`tracker.connection.edit`), streams: From an error to the fixed release (`app.error_lifecycle`)
+  *Served by:* Report app errors to GlitchTip (`app.error.report`), Navigate between pages (`app.page.navigate`), Restore the state of screens (`app.screen_state.restore`), Edit the app settings (`app.settings.edit`), Update the app (`app.update.install`), Acceptance results on the feature page (`catalog.acceptance.edit`), Review and approve a change (`catalog.change.review`), Pick up catalog files changed outside the app (`catalog.files.watch`), Move functions/ folders to features/ (`project.catalog.migrate`), Edit projects, services and libraries (`project.component.edit`), Goals of the product (`project.goals.edit`), Import services and libraries on first open (`project.layout.import`), Open projects (`project.workspace.open`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Preview a document (`spec.document.preview`), Tracker connection in the settings (`tracker.connection.edit`), streams: From an error to the fixed release (`app.error_lifecycle`)
 - **G6 Token spending control** — The tokens agents spend on changes and features are recorded when the agent reports them and summed by feature, change, ticket, role and model. A Token spent report under Presentation shows where they went; existing reports can mark the volume of each entry.
   *Served by:* Record and sum token usage (`catalog.usage.record`), Token spent report (`catalog.usage.show`)
 
@@ -131,7 +131,7 @@ flowchart TB
 
 *Rounded: feature · hexagon: external system · parallelogram: service · flag: event nobody emits or consumes · arrow: event · dotted line: work of a stream stage · dashed: draft · red: has problems*
 
-*75 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
+*77 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
 
 ### Glossary
 
@@ -302,6 +302,47 @@ Signed releases update automatically; a check can be started from the menu.
 **Consumes:** `github.release.published`
 
 ### catalog
+
+#### Acceptance results on the feature page (`catalog.acceptance.edit`)
+
+*implemented* · Component: Desktop app (Electron) · added 2026-12-10 10:00 UTC · Tickets: [PRODUCTCREATOR-55](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-55)
+
+The page of a feature shows the state of each acceptance criterion with its latest result and evidence, and a person records a result of a criterion there.
+
+**Actors:** Product owner, Developer
+
+**Serves goals:** G3 Traceable features, G5 Convenient work in the app without an agent
+
+**Requirements**
+
+- **R1** The page of a feature shows next to each acceptance criterion its state (accepted, failed, outdated, not accepted) with the date, version and evidence link of the latest result; the history of a criterion opens on a click
+- **R2** Record result on a criterion opens a short form (way, pass or fail, version filled with the version of the project, evidence, note) and saves it through POST /api/acceptance; a refused result shows the reason at its field
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2): On a copy of this repository: a feature page shows not accepted for every criterion; a manual pass with an evidence link recorded through the form shows accepted with the date, version and link; a fail shows failed; an empty version shows the reason at the field
+
+#### Record acceptance results of criteria (`catalog.acceptance.record`)
+
+*implemented* · Component: Core package · added 2026-12-10 10:00 UTC · Tickets: [PRODUCTCREATOR-55](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-55)
+
+Results of acceptance criteria of features are recorded: a run of the verify command, a manual or an external acceptance, with the date, the version, pass or fail and the evidence. A criterion is accepted when its latest result passed and its text has not changed since. The results are kept next to the catalog, apart from the feature file.
+
+**Actors:** Product owner, Developer, AI agent
+
+**Serves goals:** G3 Traceable features, G4 Agents change the catalog safely
+
+**Requirements**
+
+- **R1** A result names a feature and one of its acceptance criteria, the way (run: the verify command was run; manual: a person checked it; external: checked in another system), pass or fail, the version it was checked on (a release, a commit or a build), who recorded it, and optionally the evidence (an http(s) link or a file of the repository) and a note; the date is set when it is saved. A result with an unknown feature or criterion, another way or outcome, an empty version or an evidence file that does not exist is refused and names the field
+- **R2** Results are stored in <catalog root>/<component of the feature>/acceptance/<feature id>.yml in the order they were recorded, with the fingerprint of the criterion text; saving a result changes neither the feature file nor its updated date, lifecycle or approval
+- **R3** The state of a criterion is accepted when its latest result passed and the criterion text and verify are as they were then, failed when the latest result failed, outdated when the criterion changed after its latest result, and not accepted without results
+- **R4** POST /api/acceptance saves a result; GET /api/acceptance returns, for a feature or for all features of a project, the state of each criterion with its latest result and the history
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2): Results of each way are saved in order to the acceptance file of the feature; an unknown feature or criterion, a way other, an outcome other, an empty version and a missing evidence file are refused with their field; the feature file stays byte-identical
+- **A2** (covers R3, R4): A criterion without results is not accepted, after a pass it is accepted, after a fail failed, after a change of its text outdated, and after a new pass accepted again; GET /api/acceptance returns these states with the latest result and the history
 
 #### Implement a change (`catalog.change.apply`)
 
@@ -1036,7 +1077,7 @@ Every tool call is recorded with compacted arguments and shown in the app.
 
 #### Read the catalog through MCP (`mcp.catalog.read`)
 
-*implemented* · Component: MCP server package · added 2026-11-30 05:37 UTC · changed 2026-12-10 08:36 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45), [PRODUCTCREATOR-57](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-57)
+*implemented* · Component: MCP server package · added 2026-11-30 05:37 UTC · changed 2026-12-10 10:00 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45), [PRODUCTCREATOR-57](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-57), [PRODUCTCREATOR-55](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-55)
 
 list_projects, get_project, list_components, list_catalog, get_catalog_entry, get_schema, get_object, list_interfaces.
 
@@ -1050,6 +1091,7 @@ list_projects, get_project, list_components, list_catalog, get_catalog_entry, ge
 - **R2** Lists are compact and paged
 - **R3** A list of one component never falls back to the whole catalog: a component the store does not know yet (just created) has no entries
 - **R4** The read tool list_translations (language, state, limit, offset) returns the texts of GET /api/translations, so an agent can translate them with apply_plan without reading every entry
+- **R5** The read tool get_acceptance returns the states and results of GET /api/acceptance for a feature or a project
 
 **Acceptance criteria**
 
@@ -1057,12 +1099,13 @@ list_projects, get_project, list_components, list_catalog, get_catalog_entry, ge
 - **A2** (covers R2): list_catalog returns compact rows with total and offset, limited by limit
 - **A3** (covers R3): Lists of features, business objects, workflows and streams for an unknown component id are empty
 - **A4** (covers R4): list_translations with language ru and state missing returns the rows and totals of GET /api/translations with the read scope
+- **A5** (covers R5): get_acceptance returns the states and latest results of GET /api/acceptance with the read scope
 
 **Business objects:** `feature` (read), `business_object` (read), `workflow` (read), `stream` (read)
 
 #### Write the catalog through MCP (`mcp.catalog.write`)
 
-*implemented* · Component: MCP server package · added 2026-11-30 05:37 UTC · changed 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45)
+*implemented* · Component: MCP server package · added 2026-11-30 05:37 UTC · changed 2026-12-10 10:00 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45), [PRODUCTCREATOR-55](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-55)
 
 apply_plan, create_catalog_entry, update_catalog_entry, update_project; writes are validated and rejected with issues.
 
@@ -1077,6 +1120,7 @@ apply_plan, create_catalog_entry, update_catalog_entry, update_project; writes a
 - **R3** apply_plan writes a whole plan at once: entries may reference each other, nothing is written if the plan adds errors, a failed write is rolled back
 - **R4** A read-only session is told which setting enables writing
 - **R5** update_catalog_entry applies the patch as a JSON merge patch (RFC 7386): nested objects such as i18n are merged per language and item, null removes, lists are replaced
+- **R6** The write tool record_acceptance saves a result of a criterion through POST /api/acceptance
 
 **Acceptance criteria**
 
@@ -1085,6 +1129,7 @@ apply_plan, create_catalog_entry, update_catalog_entry, update_project; writes a
 - **A3** (covers R4): Read-only server instructions name Settings → MCP → scope
 - **A4** (covers R2): update_catalog_entry merges the patch; null removes the field
 - **A5** (covers R5): Patching the ru name of one requirement keeps the other translations of the entry
+- **A6** (covers R6): record_acceptance saves a result through POST /api/acceptance and returns the state; with the read scope it is refused
 
 #### Work with changes through MCP (`mcp.change.manage`)
 
@@ -1245,7 +1290,7 @@ Remote agents reach the local MCP server through the Emperor relay; scope is the
 
 #### Serve MCP to local agents (`mcp.server.serve`)
 
-*implemented* · Component: MCP server package · added 2026-11-30 06:03 UTC · changed 2026-12-10 08:37 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65), [PRODUCTCREATOR-40](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-40)
+*implemented* · Component: MCP server package · added 2026-11-30 06:03 UTC · changed 2026-12-10 10:01 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65), [PRODUCTCREATOR-40](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-40)
 
 Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default.
 
@@ -1545,7 +1590,7 @@ The command line of Product Creator is published to npmjs.org as @ecooz/product-
 
 #### Generate the agent spec bundle (`spec.bundle.generate`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-09 14:12 UTC · Tickets: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-10 10:01 UTC · Tickets: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41), [PRODUCTCREATOR-55](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-55)
 
 Manifest and small chunks per feature, component and interface group, with ids, contracts, objects, acceptance with verify and code anchors.
 
@@ -1564,6 +1609,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 - **R7** The files of the bundle are measured as compact JSON against the limits of spec.size.check: card and diagram files by chunk, change files by package and its parts, the manifest by manifest. The files stay indented. Above warn the manifest flags a file (overBudget); above block it is also reported to the host
 - **R8** The tests generate the agent bundle of this repository's own catalog as it is and with all approved changes implemented: a file above its block limit fails the build, files above warn are listed
 - **R9** The bundle of a scope has only the chunks of the selected entries and their context, and the scope in its manifest; the size budgets apply to it too
+- **R10** The spec for people marks each acceptance criterion of a feature that is accepted, failed or outdated with its state, date, version and evidence link, and gives per feature the number of accepted criteria; the bundle for agents carries the state and latest result of each criterion
 
 **Acceptance criteria**
 
@@ -1576,6 +1622,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 - **A7** (covers R7): A file at warn is not flagged; one byte more flags it; one byte above block also reports it once with its kind, size and limit. This holds for chunk, package and manifest, for default and project limits, and does not depend on indentation
 - **A8** (covers R8): For the catalog as it is and with all approved changes implemented, no file of the bundle is above block; a file put above block in a fixture fails the same check
 - **A9** (covers R9): The bundle of one component has the chunks of its entries and their context and no others, its scope in the manifest, and flags a chunk over the budget
+- **A10** (covers R10): On a project with an accepted, a failed, an outdated and a not accepted criterion, the spec for people shows the three marks with date, version and evidence and "1 of 4 criteria accepted", and the agent chunk of the feature carries the four states
 
 **Decisions**
 
@@ -1950,7 +1997,7 @@ The Doc page renders the human spec (ТЗ) from the model, per project language,
 
 #### Check that the committed spec is up to date (`spec.output.check`)
 
-*implemented* · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-12-09 14:12 UTC · Tickets: [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*implemented* · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-12-10 10:01 UTC · Tickets: [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 product-creator spec --check compares the spec in the repository with the one generated from the catalog. CI runs it on this repository.
 
@@ -1984,7 +2031,7 @@ product-creator spec --check compares the spec in the repository with the one ge
 
 #### Resolve a document profile (`spec.profile.resolve`)
 
-*approved* · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-12-09 14:12 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*approved* · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-12-10 10:01 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Three built-in profiles for three situations: review (work it out together), contract (agree and sign), overview (decide whether to do it). They differ in content, order and rules, not in colours.
 
@@ -2387,7 +2434,7 @@ In the comparison of calls with the code, an HTTP call of the API of the app lea
 
 #### Check the design, strictness by lifecycle (`validation.design.check`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-10 06:19 UTC · Tickets: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41), [PRODUCTCREATOR-54](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-54)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-10 10:00 UTC · Tickets: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41), [PRODUCTCREATOR-54](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-54), [PRODUCTCREATOR-55](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-55)
 
 Design-level checks: architecture (calls vs dependsOn, cycles), events, object usage and kinds, lifecycle consistency, completeness of agreed features, code links, OpenAPI, actors, streams. Advisory by default.
 
@@ -2407,6 +2454,7 @@ Design-level checks: architecture (calls vs dependsOn, cycles), events, object u
 - **R8** source_file and code_refs are relative to the code base of their component and may leave it with ../ (build scripts, configs, CI workflows of the repository), but never the project root: an absolute path or a path that leads outside the project root is reported (code_path_outside_project, error)
 - **R9** A draft feature gets the completeness gaps it will have when it is agreed: no description, no requirements, a requirement without acceptance, open questions, and an acceptance criterion without verify. Each such issue is marked approval_gap with the level it will have when agreed; its own level stays the level of a draft (at most a warning, one lower in advisory mode)
 - **R10** An event that a feature or an external system of the product context consumes, or that a stream stage waits for, while no live feature, workflow, external system or running component (runtime events of a service) emits it, is reported: event_not_emitted on the feature or on the system (systems[i].consumes[j] of product-creator.yml), stream_event_unknown on the stage; a removed entry emits nothing
+- **R11** An implemented feature with criteria that are failed or outdated is reported once (criteria_not_accepted, intended info), naming those criteria; criteria without results are not reported
 
 **Acceptance criteria**
 
@@ -2417,6 +2465,7 @@ Design-level checks: architecture (calls vs dependsOn, cycles), events, object u
 - **A5** (covers R8): A code_ref ../scripts/x.mjs of an implemented feature is found; a source_file /etc/x, a code_ref ../../../../outside.ts and a Windows absolute path are reported as code_path_outside_project
 - **A6** (covers R9): A draft feature without description, with an uncovered requirement, an open question and a criterion without verify gets the five gaps marked approval_gap with their agreed level; the same feature approved gets them as before, without the mark; a complete draft gets none
 - **A7** (covers R10): A system that consumes an event nothing emits gets event_not_emitted at its consumes; the same event emitted by a feature, a workflow, another system or a service runtime event gives none; when the only emitting feature is removed, a consuming feature, a consuming system and a waiting stream stage are reported; a draft consumer gets at most a warning
+- **A8** (covers R11): An implemented feature with a failed and an outdated criterion gets one criteria_not_accepted naming both; with all criteria accepted or without results it gets none; a draft feature gets none
 
 **Decisions**
 
@@ -2474,7 +2523,7 @@ Design checks that find planning gaps in the links of the catalog: a feature tha
 
 #### Validate the catalog (`validation.model.validate`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-09 14:12 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-10 10:01 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41)
 
 Checks the whole model: schemas, ids, references, field types, duplicates, spec items. One implementation for the UI, MCP and CLI.
 

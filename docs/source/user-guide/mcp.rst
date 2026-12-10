@@ -205,6 +205,15 @@ name from ``list_projects``) as an argument.
      - The texts of a language that need a translation (``language``, ``state`` missing or stale, ``limit``,
        ``offset``): entry, field path ``i18n.<language>.<path>`` as ``apply_plan`` writes it, primary text, and
        the totals; see :ref:`spec-languages`
+   * - ``get_acceptance``
+     - read
+     - The state of each acceptance criterion of a feature (``feature``) or of the whole project: accepted, failed,
+       outdated or not accepted, with the latest result and the history; see :ref:`acceptance-results`
+   * - ``record_acceptance``
+     - read-write
+     - Save the result of one acceptance criterion (``feature``, ``criterion``, ``way`` run, manual or external,
+       ``outcome`` pass or fail, ``version``, optional ``evidence`` and ``note``) next to the catalog; a result that is
+       refused names its field, the feature file is never changed; see :ref:`acceptance-results`
    * - ``capture_screens``
      - read-write
      - Run the screenshot commands of the project (``screenshots``) for the screens features declare, wait

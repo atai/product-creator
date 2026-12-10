@@ -17,6 +17,7 @@ calls:
   - catalog.workflow.edit
   - catalog.stream.edit
   - project.context.edit
+  - catalog.acceptance.record
 actors:
   - ai_agent
 requirements:
@@ -31,6 +32,9 @@ requirements:
   - id: R5
     text: 'update_catalog_entry applies the patch as a JSON merge patch (RFC 7386): nested objects such as i18n are merged per language and item, null removes, lists are replaced'
     priority: must
+  - id: R6
+    priority: must
+    text: The write tool record_acceptance saves a result of a criterion through POST /api/acceptance
 acceptance:
   - id: A1
     covers:
@@ -57,10 +61,16 @@ acceptance:
       - R5
     text: Patching the ru name of one requirement keeps the other translations of the entry
     verify: pnpm --filter @pc/mcp test server
+  - id: A6
+    covers:
+      - R6
+    text: record_acceptance saves a result through POST /api/acceptance and returns the state; with the read scope it is refused
+    verify: pnpm --filter @pc/mcp test server
 tickets:
   - PRODUCTCREATOR-18
   - PRODUCTCREATOR-33
   - PRODUCTCREATOR-45
+  - PRODUCTCREATOR-55
 code_refs:
   - component: core
     file: http/routes/apply-plan/route.ts
@@ -68,7 +78,7 @@ code_refs:
 goals:
   - G4
 created: '2026-11-30T05:37:23Z'
-updated: '2026-11-30T06:03:04Z'
+updated: '2026-12-10T10:00:58Z'
 i18n:
   ru:
     requirements:
@@ -76,15 +86,23 @@ i18n:
         text: 'update_catalog_entry применяет патч как JSON merge patch (RFC 7386): вложенные объекты, например i18n, сливаются по языкам и элементам, null удаляет, списки заменяются'
       R2:
         text: update_catalog_entry меняет только то, что названо в патче; null удаляет поле
+      R6:
+        text: Инструмент записи record_acceptance сохраняет результат критерия через POST /api/acceptance
     acceptance:
       A5:
         text: Патч ru-названия одного требования сохраняет остальные переводы записи
+      A6:
+        text: record_acceptance сохраняет результат через POST /api/acceptance и возвращает состояние; в области чтения он отклоняется
     _source:
       requirements:
         R5:
           text: a243f138
         R2:
           text: 2ba87278
+        R6:
+          text: 683aff8a
       acceptance:
         A5:
           text: f92a79f2
+        A6:
+          text: 5812e898

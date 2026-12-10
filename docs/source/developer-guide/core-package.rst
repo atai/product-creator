@@ -184,6 +184,19 @@ HTTP handlers
        prompt ``implement``, the change file of the agent bundle) goes through ``handOver``
    * - ``GET /api/changes?app=`` / ``GET /api/change?id=``
      - planned changes (``src/change``): list / one change with current and proposed versions and issues
+   * - ``POST /api/acceptance`` / ``GET /api/acceptance?feature=``
+     - acceptance results of criteria (``src/acceptance/store.ts``, PRODUCTCREATOR-55): ``recordAcceptance`` checks a
+       result (feature, criterion, way run|manual|external, outcome pass|fail, version, evidence: an http(s) link or an
+       existing file inside the project) and names the refused field; it appends the result to
+       ``<catalog folder of the component>/acceptance/<feature id>.yml`` (the folder above ``features/``; written
+       atomically; the feature file is never touched) with ``criterionFingerprint`` of the criterion (given, when, then,
+       text, verify). ``criterionState`` gives accepted (latest result passed, fingerprint equal), failed, outdated
+       (fingerprint differs) or not_accepted; ``listAcceptance`` returns them with the latest result and the history
+       (and the ``version`` of the project: ``package.json`` of its root). ``acceptanceIndex`` reads the files for the
+       spec (``SpecFeature.acceptance``, the marks and count of ``human.ts``, ``acceptance`` of the agent chunk; present
+       only when a result exists) and ``criteria_not_accepted`` of ``validation/design.ts`` (info, implemented features).
+       The loader of the catalog does not read ``acceptance/``. The feature page shows it in
+       ``AcceptanceResults.tsx``; MCP ``get_acceptance`` / ``record_acceptance``
    * - ``POST /api/usage`` / ``GET /api/usage?change=``
      - token usage (``src/usage/store.ts``, PRODUCTCREATOR-64): ``parseUsage`` checks a record against its change and
        names the refused field; ``saveUsage`` keeps it in ``<catalog root>/usage/<change id>.yml`` (ordered by

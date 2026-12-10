@@ -17,6 +17,7 @@ import { readScreensResult, screenFile, screensDir, SCREENS_DIR } from '../scree
 import * as fs from 'fs';
 import type { FeatureScreen } from '../types';
 import { compareEn } from '../utils/sort';
+import { acceptanceIndex, type FeatureAcceptanceView } from '../acceptance/store';
 import { featureSpecRefs, collectRefs, type ResolvedRef } from '../validation/specRefs';
 
 /**
@@ -59,6 +60,8 @@ export interface SpecFeature extends SpecEntry<Feature> {
   workflows: string[];
   /** Per item (R1, A1, …) what it refers to in other features and what refers to it, resolved (PRODUCTCREATOR-41); items without references are absent */
   references: Record<string, { refers: ResolvedRef[]; referredBy: ResolvedRef[] }>;
+  /** States of the criteria with their latest results (PRODUCTCREATOR-55); absent while no result is recorded */
+  acceptance?: FeatureAcceptanceView;
 }
 
 export interface SpecObject extends SpecEntry<BusinessObject> {
@@ -234,6 +237,7 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
     context.actors = context.actors?.filter((a) => sel.actors.has(a.id));
     context.systems = context.systems?.filter((x) => sel.systems.has(x.id));
   }
+  const accepted = acceptanceIndex(project, model);
   const localFeature = new Map(features.map((e) => [e.data.id, tr(e.data, catalogSchemas.feature)]));
   const localScreens = (e: { data: Feature; component: string }) => {
     const titles = new Map((localFeature.get(e.data.id)?.screens ?? []).map((s) => [s.id, s.title]));
@@ -272,6 +276,7 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
         screens: localScreens(e),
         calledBy: features.filter((f) => f.data.calls?.includes(e.data.id)).map((f) => f.data.id).sort(),
         references: {},
+        ...(accepted.has(e.data.id) ? { acceptance: accepted.get(e.data.id) } : {}),
         workflows: workflows
           .filter((w) => w.data.steps?.includes(e.data.id) || Object.entries(w.data.compensations ?? {}).some(([step, comp]) => step === e.data.id || comp === e.data.id))
           .map((w) => w.data.workflow)

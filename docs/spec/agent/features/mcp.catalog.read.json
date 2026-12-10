@@ -11,7 +11,8 @@
     "description": "list_projects, get_project, list_components, list_catalog, get_catalog_entry, get_schema, get_object, list_interfaces.",
     "calls": [
       "interfaces.operation.list",
-      "catalog.translation.list"
+      "catalog.translation.list",
+      "catalog.acceptance.record"
     ],
     "source_file": "tools.ts",
     "objects": [
@@ -56,6 +57,11 @@
         "id": "R4",
         "text": "The read tool list_translations (language, state, limit, offset) returns the texts of GET /api/translations, so an agent can translate them with apply_plan without reading every entry",
         "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "The read tool get_acceptance returns the states and results of GET /api/acceptance for a feature or a project",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -90,6 +96,14 @@
         ],
         "text": "list_translations with language ru and state missing returns the rows and totals of GET /api/translations with the read scope",
         "verify": "pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A5",
+        "covers": [
+          "R5"
+        ],
+        "text": "get_acceptance returns the states and latest results of GET /api/acceptance with the read scope",
+        "verify": "pnpm --filter @pc/mcp test server"
       }
     ],
     "tickets": [
@@ -97,10 +111,11 @@
       "PRODUCTCREATOR-32",
       "PRODUCTCREATOR-33",
       "PRODUCTCREATOR-45",
-      "PRODUCTCREATOR-57"
+      "PRODUCTCREATOR-57",
+      "PRODUCTCREATOR-55"
     ],
     "created": "2026-11-30T05:37:23Z",
-    "updated": "2026-12-10T08:36:26Z"
+    "updated": "2026-12-10T10:00:58Z"
   },
   "goals": [
     {

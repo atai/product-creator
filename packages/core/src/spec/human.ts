@@ -12,6 +12,7 @@ import { forAudience } from './audience';
 import { headingAnchor } from './anchor';
 import type { SpecFeature, SpecModel } from './build';
 import type { Messages } from './messages';
+import type { CriterionView } from '../acceptance/store';
 import type { Block, ContentOf, Placement } from './document/types';
 import { renderBlocksMarkdown } from './document/markdown';
 import { literal, markPipes } from './document/escape';
@@ -119,6 +120,14 @@ function changeHeading(spec: SpecModel, id: string): string {
   return `${id}: ${c?.data.name ?? id}`;
 }
 
+/** ` *(accepted 2026-12-10, version 0.6.0, evidence …)*` after a criterion that has a result; nothing for one that has none */
+function acceptanceMark(m: Messages, c: CriterionView | undefined): string {
+  if (!c?.latest || c.state === 'not_accepted') return '';
+  const r = c.latest;
+  const evidence = r.evidence ? (/^https?:\/\//i.test(r.evidence) ? `[${m.acceptanceEvidence}](${r.evidence})` : `${m.acceptanceEvidence} \`${r.evidence}\``) : '';
+  return ` *(${[`${m.acceptanceMarks[c.state]} ${r.date.slice(0, 10)}`, `${m.acceptanceVersion} ${literal(r.version)}`].join(', ')}${evidence ? `, ${evidence}` : ''})*`;
+}
+
 export function featureBlocks(spec: SpecModel, m: Messages, entry: SpecFeature, print = false): Block[] {
   const f = forAudience(entry.data, featureSchema, 'human') as Partial<Feature>;
   const out: Block[] = [heading(4, `${named(f.name)} (\`${entry.data.id}\`)`, entry.data.id)];
@@ -142,13 +151,16 @@ export function featureBlocks(spec: SpecModel, m: Messages, entry: SpecFeature, 
   }
   if (f.acceptance?.length) {
     out.push(lead(`**${m.acceptance}**`));
+    // results of the criteria (PRODUCTCREATOR-55): shown once a result is recorded
+    const results = entry.acceptance;
+    if (results) out.push(text(`*${m.acceptanceCount(results.accepted, results.total)}*`));
     out.push(
       listOf(
         f.acceptance.map((a) => a.id),
         f.acceptance.map((a) => {
           const covers = a.covers?.length ? ` (${m.covers} ${a.covers.map((c) => links.field(c, entry.data.id)).join(', ')})` : '';
           const parts = [a.given && `**${m.given}** ${links.text(cell(a.given))}`, a.when && `**${m.when}** ${links.text(cell(a.when))}`, a.then && `**${m.then}** ${links.text(cell(a.then))}`].filter(Boolean);
-          return `**${a.id}**${covers}: ${[...parts, a.text ? links.text(cell(a.text)) : ''].filter(Boolean).join('; ')}`;
+          return `**${a.id}**${covers}: ${[...parts, a.text ? links.text(cell(a.text)) : ''].filter(Boolean).join('; ')}${acceptanceMark(m, results?.criteria.find((c) => c.id === a.id))}`;
         })
       )
     );

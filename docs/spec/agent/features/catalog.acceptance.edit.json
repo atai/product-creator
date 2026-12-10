@@ -1,0 +1,68 @@
+{
+  "kind": "feature",
+  "component": "desktop",
+  "feature": {
+    "id": "catalog.acceptance.edit",
+    "name": "Acceptance results on the feature page",
+    "bounded_context": "catalog",
+    "entity": "acceptance",
+    "action": "edit",
+    "lifecycle": "implemented",
+    "description": "The page of a feature shows the state of each acceptance criterion with its latest result and evidence, and a person records a result of a criterion there.",
+    "calls": [
+      "catalog.acceptance.record"
+    ],
+    "source_file": "renderer/src/components/AcceptanceResults.tsx",
+    "links_check": "agent",
+    "actors": [
+      "product_owner",
+      "developer"
+    ],
+    "goals": [
+      "G3",
+      "G5"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "The page of a feature shows next to each acceptance criterion its state (accepted, failed, outdated, not accepted) with the date, version and evidence link of the latest result; the history of a criterion opens on a click",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "Record result on a criterion opens a short form (way, pass or fail, version filled with the version of the project, evidence, note) and saves it through POST /api/acceptance; a refused result shows the reason at its field",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2"
+        ],
+        "text": "On a copy of this repository: a feature page shows not accepted for every criterion; a manual pass with an evidence link recorded through the form shows accepted with the date, version and link; a fail shows failed; an empty version shows the reason at the field",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs acceptance"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-55"
+    ],
+    "created": "2026-12-10T10:00:58Z",
+    "updated": "2026-12-10T10:00:58Z"
+  },
+  "goals": [
+    {
+      "id": "G3",
+      "name": "Traceable features"
+    },
+    {
+      "id": "G5",
+      "name": "Convenient work in the app without an agent"
+    }
+  ],
+  "objects": [],
+  "calledBy": [],
+  "workflows": [],
+  "issues": []
+}

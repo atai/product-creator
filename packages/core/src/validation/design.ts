@@ -9,6 +9,7 @@ import { referencedType, typeKey, type CatalogModel, type DesignContext, type Is
 import { compareEn } from '../utils/sort';
 import { linkReasons, type CodeSource } from './codeLinks';
 import { collectRefs, type FoundRef } from './specRefs';
+import { featureAcceptance } from '../acceptance/store';
 
 /**
  * Design checks (PRODUCTCREATOR-34): what is consistent but badly planned — architecture, events, object usage,
@@ -44,6 +45,7 @@ export const DESIGN_CHECKS = {
   requirement_not_covered: { intended: 'error', title: 'A requirement has no acceptance criterion' },
   open_questions_left: { intended: 'error', title: 'An agreed feature still has open questions' },
   acceptance_without_verify: { intended: 'warning', title: 'An acceptance criterion of an implemented feature has no verify' },
+  criteria_not_accepted: { intended: 'info', title: 'An implemented feature has acceptance criteria whose latest result failed or is outdated' },
   missing_source_file: { intended: 'error', title: 'An implemented feature has no source_file' },
   source_file_not_found: { intended: 'error', title: 'The source_file does not exist' },
   code_ref_file_not_found: { intended: 'error', title: 'A code_refs file does not exist' },
@@ -437,6 +439,11 @@ export function designIssues(model: CatalogModel, context: DesignContext, found:
       (f.acceptance ?? []).forEach((a, i) => {
         if (!a.verify) add('acceptance_without_verify', fEntry(e), `acceptance[${i}]`, `Acceptance ${a.id} has no verify: add the command or test that checks it.`);
       });
+    }
+    // results of criteria (PRODUCTCREATOR-55): reported once per implemented feature; criteria without results are not
+    if (f.lifecycle === 'implemented' && f.acceptance?.length) {
+      const bad = featureAcceptance(e).criteria.filter((c) => c.state === 'failed' || c.state === 'outdated');
+      if (bad.length) add('criteria_not_accepted', fEntry(e), 'acceptance', `Criteria not accepted: ${bad.map((c) => `${c.id} (${c.state})`).join(', ')}. Check them again and record the result (record_acceptance, or the feature page), or fix the feature.`);
     }
     if (IN_CODE.has(f.lifecycle)) {
       if (!f.source_file) add('missing_source_file', fEntry(e), 'source_file', `${an(f.lifecycle).replace(/^a/, 'A')} feature needs source_file: the main file of its implementation (code sync can link it).`);

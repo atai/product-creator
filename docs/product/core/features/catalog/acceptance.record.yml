@@ -1,0 +1,89 @@
+id: catalog.acceptance.record
+name: Record acceptance results of criteria
+bounded_context: catalog
+entity: acceptance
+action: record
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: 'Results of acceptance criteria of features are recorded: a run of the verify command, a manual or an external acceptance, with the date, the version, pass or fail and the evidence. A criterion is accepted when its latest result passed and its text has not changed since. The results are kept next to the catalog, apart from the feature file.'
+source_file: acceptance/store.ts
+objects: []
+links_check: agent
+code_refs: []
+calls: []
+actors:
+  - product_owner
+  - developer
+  - ai_agent
+goals:
+  - G3
+  - G4
+requirements:
+  - id: R1
+    priority: must
+    text: 'A result names a feature and one of its acceptance criteria, the way (run: the verify command was run; manual: a person checked it; external: checked in another system), pass or fail, the version it was checked on (a release, a commit or a build), who recorded it, and optionally the evidence (an http(s) link or a file of the repository) and a note; the date is set when it is saved. A result with an unknown feature or criterion, another way or outcome, an empty version or an evidence file that does not exist is refused and names the field'
+  - id: R2
+    priority: must
+    text: Results are stored in <catalog root>/<component of the feature>/acceptance/<feature id>.yml in the order they were recorded, with the fingerprint of the criterion text; saving a result changes neither the feature file nor its updated date, lifecycle or approval
+  - id: R3
+    priority: must
+    text: The state of a criterion is accepted when its latest result passed and the criterion text and verify are as they were then, failed when the latest result failed, outdated when the criterion changed after its latest result, and not accepted without results
+  - id: R4
+    priority: must
+    text: POST /api/acceptance saves a result; GET /api/acceptance returns, for a feature or for all features of a project, the state of each criterion with its latest result and the history
+acceptance:
+  - id: A1
+    covers:
+      - R1
+      - R2
+    text: Results of each way are saved in order to the acceptance file of the feature; an unknown feature or criterion, a way other, an outcome other, an empty version and a missing evidence file are refused with their field; the feature file stays byte-identical
+    verify: pnpm --filter @pc/core test acceptance
+  - id: A2
+    covers:
+      - R3
+      - R4
+    text: A criterion without results is not accepted, after a pass it is accepted, after a fail failed, after a change of its text outdated, and after a new pass accepted again; GET /api/acceptance returns these states with the latest result and the history
+    verify: pnpm --filter @pc/core test acceptance
+tickets:
+  - PRODUCTCREATOR-55
+created: '2026-12-10T10:00:58Z'
+updated: '2026-12-10T10:00:58Z'
+i18n:
+  ru:
+    name: Запись результатов приёмки критериев
+    description: 'Результаты критериев приёмки фич записываются: прогон команды verify, ручная или внешняя приёмка, с датой, версией, pass или fail и доказательством. Критерий принят, если его последний результат успешен и его текст с тех пор не менялся. Результаты хранятся рядом с каталогом, отдельно от файла фичи.'
+    requirements:
+      R1:
+        text: 'Результат называет фичу и один из её критериев приёмки, способ (run: запущена команда verify; manual: проверил человек; external: проверено в другой системе), pass или fail, версию, на которой проверено (релиз, коммит или сборка), кто записал, и необязательно доказательство (ссылка http(s) или файл репозитория) и заметку; дата ставится при сохранении. Результат с неизвестной фичей или критерием, другим способом или исходом, пустой версией или несуществующим файлом доказательства отклоняется с указанием поля'
+      R2:
+        text: Результаты хранятся в <корень каталога>/<компонент фичи>/acceptance/<id фичи>.yml в порядке записи, с отпечатком текста критерия; сохранение результата не меняет ни файл фичи, ни её дату updated, жизненный цикл и утверждение
+      R3:
+        text: Состояние критерия — accepted, если его последний результат успешен и текст критерия и verify такие же, как тогда; failed, если последний результат неуспешен; outdated, если критерий изменился после последнего результата; not accepted, если результатов нет
+      R4:
+        text: POST /api/acceptance сохраняет результат; GET /api/acceptance возвращает для фичи или для всех фич проекта состояние каждого критерия с последним результатом и историей
+    acceptance:
+      A1:
+        text: Результаты каждого способа сохраняются по порядку в файл приёмки фичи; неизвестная фича или критерий, другой способ, другой исход, пустая версия и отсутствующий файл доказательства отклоняются с указанием поля; файл фичи остаётся байт в байт
+      A2:
+        text: Критерий без результатов — not accepted, после pass — accepted, после fail — failed, после изменения текста — outdated, после нового pass — снова accepted; GET /api/acceptance возвращает эти состояния с последним результатом и историей
+    _source:
+      name: e4646b3c
+      description: '63655e36'
+      requirements:
+        R1:
+          text: 431abe1b
+        R2:
+          text: 91d10a32
+        R3:
+          text: afd321e1
+        R4:
+          text: 11f8cb8c
+      acceptance:
+        A1:
+          text: ebab1468
+        A2:
+          text: c887f7dc

@@ -30,11 +30,11 @@ Product Creator хранит логику продукта (фичи, данны
 - **G2 Одна модель — два ТЗ** — ТЗ для людей и для агентов строятся из одной модели и никогда не пишутся дважды
   *Служат:* Данные через объекты (`catalog.dataflow.show`), Построение данных схемы (`catalog.diagram.build`), Схема каталога в режимах (`catalog.diagram.show`), Создание и изменение фичи (`catalog.feature.edit`), События и потоки (`catalog.flow.show`), Вызовы и workflow (`catalog.graph.show`), Матрица «сущность × действие» (`catalog.matrix.show`), Create and edit a business object [EN] (`catalog.object.edit`), Create and edit a stream [EN] (`catalog.stream.edit`), Перевод содержимого каталога (`catalog.translation.edit`), Список непереведённых текстов (`catalog.translation.list`), Создание и изменение процесса (`catalog.workflow.edit`), Изменение контекста продукта (`project.context.edit`), Generate the agent spec bundle [EN] (`spec.bundle.generate`), Изменения в ТЗ (`spec.change.render`), Схемы в ТЗ (`spec.diagram.render`), Деление схем на обзор и подробные (`spec.diagram.split`), Проверка готовности документа (`spec.document.check`), Сборка документа из блоков (`spec.document.compose`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Вёрстка документа для печати (`spec.document.layout`), Просмотр документа (`spec.document.preview`), ТЗ для людей (`spec.document.render`), Проверка актуальности записанного ТЗ (`spec.output.check`), Профили документов (`spec.profile.resolve`), Выбор скоупа ТЗ (`spec.scope.select`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`)
 - **G3 Фичи прослеживаются** — Каждая фича прослеживается до кода, задач и тестов
-  *Служат:* Реализация изменения (`catalog.change.apply`), Показ дат добавления и изменения (`catalog.entry_date.show`), Простановка дат добавления и изменения (`catalog.entry.stamp`), Создание и изменение фичи (`catalog.feature.edit`), Ссылки на пункты спеки на странице фичи (`catalog.spec_refs.show`), Generate OpenAPI specs [EN] (`interfaces.openapi.generate`), List interface operations [EN] (`interfaces.operation.list`), Проверка связей записи агентом (`mcp.links.review`), Подключение репозитория из командной строки (`project.repository.init`), Link code to features [EN] (`sync.code.link`), Import business objects from Prisma [EN] (`sync.schema.import`), Проверка ключей тикетов в трекере (`tracker.ticket.check`), Провайдер YouTrack для проверки в трекере (`tracker.youtrack.query`), Show what a change affects [EN] (`validation.change.impact`), Сверка связей с кодом (`validation.code_links.compare`), Ссылки на пункты спеки других фич (`validation.spec_refs.check`)
+  *Служат:* Результаты приёмки на странице фичи (`catalog.acceptance.edit`), Запись результатов приёмки критериев (`catalog.acceptance.record`), Реализация изменения (`catalog.change.apply`), Показ дат добавления и изменения (`catalog.entry_date.show`), Простановка дат добавления и изменения (`catalog.entry.stamp`), Создание и изменение фичи (`catalog.feature.edit`), Ссылки на пункты спеки на странице фичи (`catalog.spec_refs.show`), Generate OpenAPI specs [EN] (`interfaces.openapi.generate`), List interface operations [EN] (`interfaces.operation.list`), Проверка связей записи агентом (`mcp.links.review`), Подключение репозитория из командной строки (`project.repository.init`), Link code to features [EN] (`sync.code.link`), Import business objects from Prisma [EN] (`sync.schema.import`), Проверка ключей тикетов в трекере (`tracker.ticket.check`), Провайдер YouTrack для проверки в трекере (`tracker.youtrack.query`), Show what a change affects [EN] (`validation.change.impact`), Сверка связей с кодом (`validation.code_links.compare`), Ссылки на пункты спеки других фич (`validation.spec_refs.check`)
 - **G4 Агенты меняют каталог безопасно** — Агенты безопасно планируют и меняют каталог через MCP
-  *Служат:* Реализация изменения (`catalog.change.apply`), Планирование изменения существующих записей (`catalog.change.plan`), Просмотр и согласование изменения (`catalog.change.review`), Построение матрицы фич (`catalog.matrix.build`), Список непереведённых текстов (`catalog.translation.list`), Log agent actions [EN] (`mcp.actions.log`), Read the catalog through MCP [EN] (`mcp.catalog.read`), Write the catalog through MCP [EN] (`mcp.catalog.write`), Работа с изменениями через MCP (`mcp.change.manage`), Правила передачи и приёмки в потоке PC (`mcp.flow.accept`), Правила планировщика в потоке PC (`mcp.flow.plan`), Reach the app remotely through the relay [EN] (`mcp.relay.connect`), Serve MCP to local agents [EN] (`mcp.server.serve`), Дать агентам метод работы с Product Creator (`mcp.skill.serve`), Подключение репозитория из командной строки (`project.repository.init`), Open projects [EN] (`project.workspace.open`), CLI как npm-пакет (`release.npm.publish`), Выбор скоупа ТЗ (`spec.scope.select`), Проверка размеров и решение go или no-go (`spec.size.check`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`), Link code to features [EN] (`sync.code.link`), Проверка изменений (`validation.change.check`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`), потоки: Жизнь изменения каталога (`catalog.change_lifecycle`)
+  *Служат:* Запись результатов приёмки критериев (`catalog.acceptance.record`), Реализация изменения (`catalog.change.apply`), Планирование изменения существующих записей (`catalog.change.plan`), Просмотр и согласование изменения (`catalog.change.review`), Построение матрицы фич (`catalog.matrix.build`), Список непереведённых текстов (`catalog.translation.list`), Log agent actions [EN] (`mcp.actions.log`), Read the catalog through MCP [EN] (`mcp.catalog.read`), Write the catalog through MCP [EN] (`mcp.catalog.write`), Работа с изменениями через MCP (`mcp.change.manage`), Правила передачи и приёмки в потоке PC (`mcp.flow.accept`), Правила планировщика в потоке PC (`mcp.flow.plan`), Reach the app remotely through the relay [EN] (`mcp.relay.connect`), Serve MCP to local agents [EN] (`mcp.server.serve`), Дать агентам метод работы с Product Creator (`mcp.skill.serve`), Подключение репозитория из командной строки (`project.repository.init`), Open projects [EN] (`project.workspace.open`), CLI как npm-пакет (`release.npm.publish`), Выбор скоупа ТЗ (`spec.scope.select`), Проверка размеров и решение go или no-go (`spec.size.check`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`), Link code to features [EN] (`sync.code.link`), Проверка изменений (`validation.change.check`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`), потоки: Жизнь изменения каталога (`catalog.change_lifecycle`)
 - **G5 С каталогом удобно работать в приложении без агента** — Люди планируют, просматривают и согласуют каталог в приложении без агента: навигация, формы, состояние экранов, изменения
-  *Служат:* Отправка ошибок приложения в GlitchTip (`app.error.report`), Переходить между страницами (`app.page.navigate`), Восстанавливать состояние экранов (`app.screen_state.restore`), Edit the app settings [EN] (`app.settings.edit`), Update the app [EN] (`app.update.install`), Просмотр и согласование изменения (`catalog.change.review`), Подхват файлов каталога, изменённых вне приложения (`catalog.files.watch`), Move functions/ folders to features/ [EN] (`project.catalog.migrate`), Изменение проектов, сервисов и библиотек (`project.component.edit`), Цели продукта (`project.goals.edit`), Import services and libraries on first open [EN] (`project.layout.import`), Open projects [EN] (`project.workspace.open`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Просмотр документа (`spec.document.preview`), Подключение трекера в настройках (`tracker.connection.edit`), потоки: От ошибки до исправленного релиза (`app.error_lifecycle`)
+  *Служат:* Отправка ошибок приложения в GlitchTip (`app.error.report`), Переходить между страницами (`app.page.navigate`), Восстанавливать состояние экранов (`app.screen_state.restore`), Edit the app settings [EN] (`app.settings.edit`), Update the app [EN] (`app.update.install`), Результаты приёмки на странице фичи (`catalog.acceptance.edit`), Просмотр и согласование изменения (`catalog.change.review`), Подхват файлов каталога, изменённых вне приложения (`catalog.files.watch`), Move functions/ folders to features/ [EN] (`project.catalog.migrate`), Изменение проектов, сервисов и библиотек (`project.component.edit`), Цели продукта (`project.goals.edit`), Import services and libraries on first open [EN] (`project.layout.import`), Open projects [EN] (`project.workspace.open`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Просмотр документа (`spec.document.preview`), Подключение трекера в настройках (`tracker.connection.edit`), потоки: От ошибки до исправленного релиза (`app.error_lifecycle`)
 - **G6 Контроль расхода токенов** — Токены, которые агенты тратят на change и фичи, записываются, когда агент их сообщает, и суммируются по фиче, change, тикету, роли и модели. Отчёт «Расход токенов» в разделе «Презентация» показывает, куда они ушли; существующие отчёты могут отмечать объём каждой записи.
   *Служат:* Запись и суммы расхода токенов (`catalog.usage.record`), Отчёт о расходе токенов (`catalog.usage.show`)
 
@@ -133,7 +133,7 @@ flowchart TB
 
 *Скруглённый: фича · шестиугольник: внешняя система · параллелограмм: сервис · флажок: событие, которое никто не отправляет или не получает · стрелка: событие · пунктирная линия: работа этапа потока · пунктирная рамка: черновик · красный: есть проблемы*
 
-*Фич не на схеме: 75 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
+*Фич не на схеме: 77 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
 
 ### Глоссарий
 
@@ -304,6 +304,47 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 **Обрабатывает события:** `github.release.published`
 
 ### catalog
+
+#### Результаты приёмки на странице фичи (`catalog.acceptance.edit`)
+
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-12-10 10:00 UTC · Задачи: [PRODUCTCREATOR-55](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-55)
+
+Страница фичи показывает состояние каждого критерия приёмки с последним результатом и доказательством, и человек записывает там результат критерия.
+
+**Участники:** Владелец продукта, Разработчик
+
+**Служит целям:** G3 Фичи прослеживаются, G5 С каталогом удобно работать в приложении без агента
+
+**Требования**
+
+- **R1** Страница фичи показывает рядом с каждым критерием приёмки его состояние (accepted, failed, outdated, not accepted) с датой, версией и ссылкой на доказательство последнего результата; история критерия открывается по клику
+- **R2** «Записать результат» у критерия открывает короткую форму (способ, pass или fail, версия, заполненная версией проекта, доказательство, заметка) и сохраняет её через POST /api/acceptance; отклонённый результат показывает причину у своего поля
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R2): На копии этого репозитория: страница фичи показывает not accepted у каждого критерия; ручной pass со ссылкой на доказательство, записанный через форму, показывает accepted с датой, версией и ссылкой; fail показывает failed; пустая версия показывает причину у поля
+
+#### Запись результатов приёмки критериев (`catalog.acceptance.record`)
+
+*реализовано* · Компонент: Core package · добавлено 2026-12-10 10:00 UTC · Задачи: [PRODUCTCREATOR-55](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-55)
+
+Результаты критериев приёмки фич записываются: прогон команды verify, ручная или внешняя приёмка, с датой, версией, pass или fail и доказательством. Критерий принят, если его последний результат успешен и его текст с тех пор не менялся. Результаты хранятся рядом с каталогом, отдельно от файла фичи.
+
+**Участники:** Владелец продукта, Разработчик, ИИ-агент
+
+**Служит целям:** G3 Фичи прослеживаются, G4 Агенты меняют каталог безопасно
+
+**Требования**
+
+- **R1** Результат называет фичу и один из её критериев приёмки, способ (run: запущена команда verify; manual: проверил человек; external: проверено в другой системе), pass или fail, версию, на которой проверено (релиз, коммит или сборка), кто записал, и необязательно доказательство (ссылка http(s) или файл репозитория) и заметку; дата ставится при сохранении. Результат с неизвестной фичей или критерием, другим способом или исходом, пустой версией или несуществующим файлом доказательства отклоняется с указанием поля
+- **R2** Результаты хранятся в <корень каталога>/<компонент фичи>/acceptance/<id фичи>.yml в порядке записи, с отпечатком текста критерия; сохранение результата не меняет ни файл фичи, ни её дату updated, жизненный цикл и утверждение
+- **R3** Состояние критерия — accepted, если его последний результат успешен и текст критерия и verify такие же, как тогда; failed, если последний результат неуспешен; outdated, если критерий изменился после последнего результата; not accepted, если результатов нет
+- **R4** POST /api/acceptance сохраняет результат; GET /api/acceptance возвращает для фичи или для всех фич проекта состояние каждого критерия с последним результатом и историей
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R2): Результаты каждого способа сохраняются по порядку в файл приёмки фичи; неизвестная фича или критерий, другой способ, другой исход, пустая версия и отсутствующий файл доказательства отклоняются с указанием поля; файл фичи остаётся байт в байт
+- **A2** (покрывает R3, R4): Критерий без результатов — not accepted, после pass — accepted, после fail — failed, после изменения текста — outdated, после нового pass — снова accepted; GET /api/acceptance возвращает эти состояния с последним результатом и историей
 
 #### Реализация изменения (`catalog.change.apply`)
 
@@ -1038,7 +1079,7 @@ Every tool call is recorded with compacted arguments and shown in the app. [EN]
 
 #### Read the catalog through MCP [EN] (`mcp.catalog.read`)
 
-*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 05:37 UTC · изменено 2026-12-10 08:36 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45), [PRODUCTCREATOR-57](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-57)
+*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 05:37 UTC · изменено 2026-12-10 10:00 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45), [PRODUCTCREATOR-57](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-57), [PRODUCTCREATOR-55](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-55)
 
 list_projects, get_project, list_components, list_catalog, get_catalog_entry, get_schema, get_object, list_interfaces. [EN]
 
@@ -1052,6 +1093,7 @@ list_projects, get_project, list_components, list_catalog, get_catalog_entry, ge
 - **R2** Lists are compact and paged [EN]
 - **R3** Список одного компонента никогда не подменяется всем каталогом: у компонента, которого хранилище ещё не знает (только что создан), записей нет
 - **R4** Инструмент чтения list_translations (language, state, limit, offset) возвращает тексты GET /api/translations, чтобы агент переводил их через apply_plan, не читая каждую запись
+- **R5** Инструмент чтения get_acceptance возвращает состояния и результаты GET /api/acceptance для фичи или проекта
 
 **Критерии приёмки**
 
@@ -1059,12 +1101,13 @@ list_projects, get_project, list_components, list_catalog, get_catalog_entry, ge
 - **A2** (покрывает R2): list_catalog returns compact rows with total and offset, limited by limit [EN]
 - **A3** (покрывает R3): Списки фич, бизнес-объектов, воркфлоу и потоков для неизвестного id компонента пусты
 - **A4** (покрывает R4): list_translations с языком ru и состоянием missing возвращает строки и итоги GET /api/translations в области чтения
+- **A5** (покрывает R5): get_acceptance возвращает состояния и последние результаты GET /api/acceptance в области чтения
 
 **Бизнес-объекты:** `feature` (чтение), `business_object` (чтение), `workflow` (чтение), `stream` (чтение)
 
 #### Write the catalog through MCP [EN] (`mcp.catalog.write`)
 
-*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 05:37 UTC · изменено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45)
+*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 05:37 UTC · изменено 2026-12-10 10:00 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45), [PRODUCTCREATOR-55](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-55)
 
 apply_plan, create_catalog_entry, update_catalog_entry, update_project; writes are validated and rejected with issues. [EN]
 
@@ -1079,6 +1122,7 @@ apply_plan, create_catalog_entry, update_catalog_entry, update_project; writes a
 - **R3** apply_plan writes a whole plan at once: entries may reference each other, nothing is written if the plan adds errors, a failed write is rolled back [EN]
 - **R4** A read-only session is told which setting enables writing [EN]
 - **R5** update_catalog_entry применяет патч как JSON merge patch (RFC 7386): вложенные объекты, например i18n, сливаются по языкам и элементам, null удаляет, списки заменяются
+- **R6** Инструмент записи record_acceptance сохраняет результат критерия через POST /api/acceptance
 
 **Критерии приёмки**
 
@@ -1087,6 +1131,7 @@ apply_plan, create_catalog_entry, update_catalog_entry, update_project; writes a
 - **A3** (покрывает R4): Read-only server instructions name Settings → MCP → scope [EN]
 - **A4** (покрывает R2): update_catalog_entry merges the patch; null removes the field [EN]
 - **A5** (покрывает R5): Патч ru-названия одного требования сохраняет остальные переводы записи
+- **A6** (покрывает R6): record_acceptance сохраняет результат через POST /api/acceptance и возвращает состояние; в области чтения он отклоняется
 
 #### Работа с изменениями через MCP (`mcp.change.manage`)
 
@@ -1247,7 +1292,7 @@ Remote agents reach the local MCP server through the Emperor relay; scope is the
 
 #### Serve MCP to local agents [EN] (`mcp.server.serve`)
 
-*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-10 08:37 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65), [PRODUCTCREATOR-40](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-40)
+*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-10 10:01 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65), [PRODUCTCREATOR-40](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-40)
 
 Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default. [EN]
 
@@ -1547,7 +1592,7 @@ Opens one or several project folders, and closes them: from the command line, fr
 
 #### Generate the agent spec bundle [EN] (`spec.bundle.generate`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 14:12 UTC · Задачи: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-10 10:01 UTC · Задачи: [PRODUCTCREATOR-35](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-35), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-59](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-59), [PRODUCTCREATOR-62](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-62), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41), [PRODUCTCREATOR-55](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-55)
 
 Manifest and small chunks per feature, component and interface group, with ids, contracts, objects, acceptance with verify and code anchors. [EN]
 
@@ -1566,6 +1611,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 - **R7** Файлы пакета измеряются как JSON без отступов по лимитам spec.size.check: файлы карточек и схем — по chunk, файлы changes — по пакету и его частям, манифест — по manifest. Сами файлы остаются с отступами. Выше warn файл отмечен в манифесте (overBudget), выше block о нём ещё и сообщается приложению
 - **R8** Тесты собирают пакет для агентов по каталогу этого репозитория в текущем виде и с реализованными утверждёнными changes: файл выше своего лимита block проваливает сборку, файлы выше warn перечисляются
 - **R9** В пакете по скоупу есть только части отобранных записей и их контекста, а в манифесте указан скоуп; ограничения размера действуют и для него
+- **R10** Спека для людей помечает каждый критерий приёмки фичи, который accepted, failed или outdated, его состоянием, датой, версией и ссылкой на доказательство, и даёт по фиче число принятых критериев; пакет для агентов несёт состояние и последний результат каждого критерия
 
 **Критерии приёмки**
 
@@ -1578,6 +1624,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 - **A7** (покрывает R7): Файл ровно на warn не отмечен, на байт больше — отмечен; на байт выше block о нём ещё и один раз сообщается с видом, размером и лимитом. Это верно для chunk, пакета и манифеста, для лимитов по умолчанию и лимитов проекта и не зависит от отступов
 - **A8** (покрывает R8): Для каталога в текущем виде и с реализованными утверждёнными changes ни один файл пакета не выше block; файл, который в тестовых данных сделан больше block, эту проверку проваливает
 - **A9** (покрывает R9): В пакете одного компонента есть части его записей и их контекста и нет других, в манифесте указан скоуп, а часть больше допустимого размера отмечена
+- **A10** (покрывает R10): На проекте с принятым, проваленным, устаревшим и непринятым критерием спека для людей показывает три пометки с датой, версией и доказательством и «принято 1 из 4 критериев», а чанк фичи для агентов несёт четыре состояния
 
 **Решения**
 
@@ -1952,7 +1999,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 #### Проверка актуальности записанного ТЗ (`spec.output.check`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-09 14:12 UTC · Задачи: [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-10 10:01 UTC · Задачи: [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 product-creator spec --check сравнивает ТЗ в репозитории с тем, что получается из каталога. CI запускает эту проверку для этого репозитория.
 
@@ -1986,7 +2033,7 @@ product-creator spec --check сравнивает ТЗ в репозитории
 
 #### Профили документов (`spec.profile.resolve`)
 
-*согласовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-09 14:12 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*согласовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-10 10:01 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Три встроенных профиля для трёх ситуаций: review (вместе проработать), contract (согласовать и подписать), overview (решить, делать ли). Они различаются составом, порядком и правилами, а не цветами.
 
@@ -2389,7 +2436,7 @@ For a business object or feature: the features that use or call it, their caller
 
 #### Check the design, strictness by lifecycle [EN] (`validation.design.check`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-10 06:19 UTC · Задачи: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41), [PRODUCTCREATOR-54](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-54)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-10 10:00 UTC · Задачи: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41), [PRODUCTCREATOR-54](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-54), [PRODUCTCREATOR-55](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-55)
 
 Design-level checks: architecture (calls vs dependsOn, cycles), events, object usage and kinds, lifecycle consistency, completeness of agreed features, code links, OpenAPI, actors, streams. Advisory by default. [EN]
 
@@ -2409,6 +2456,7 @@ Design-level checks: architecture (calls vs dependsOn, cycles), events, object u
 - **R8** source_file и code_refs отсчитываются от кодовой базы своего компонента и могут выходить из неё через ../ (скрипты сборки, конфиги, CI-воркфлоу репозитория), но никогда за корень проекта: абсолютный путь или путь, ведущий за корень проекта, отмечается (code_path_outside_project, ошибка)
 - **R9** Черновик фичи получает пробелы полноты, которые у него будут после согласования: нет описания, нет требований, требование без критерия, открытые вопросы и критерий без verify. Каждое такое замечание помечено approval_gap с уровнем, который будет после согласования; его собственный уровень остаётся уровнем черновика (не выше предупреждения, в advisory на уровень ниже)
 - **R10** Событие, которое потребляет фича или внешняя система контекста продукта или которого ждёт этап потока, а не порождает ни одна живая фича, workflow, внешняя система или работающий компонент (события выполнения сервиса), отмечается: event_not_emitted у фичи или у системы (systems[i].consumes[j] в product-creator.yml), stream_event_unknown у этапа; удалённая запись ничего не порождает
+- **R11** Реализованная фича с критериями в состоянии failed или outdated отмечается один раз (criteria_not_accepted, задуманный уровень info) с перечнем этих критериев; критерии без результатов не отмечаются
 
 **Критерии приёмки**
 
@@ -2419,6 +2467,7 @@ Design-level checks: architecture (calls vs dependsOn, cycles), events, object u
 - **A5** (покрывает R8): code_ref ../scripts/x.mjs реализованной фичи находится; source_file /etc/x, code_ref ../../../../outside.ts и абсолютный путь Windows отмечаются как code_path_outside_project
 - **A6** (покрывает R9): Черновик фичи без описания, с непокрытым требованием, открытым вопросом и критерием без verify получает пять пробелов с пометкой approval_gap и уровнем после согласования; та же фича в approved получает их как раньше, без пометки; полный черновик — ни одного
 - **A7** (покрывает R10): Система, потребляющая событие, которое никто не порождает, получает event_not_emitted в своём consumes; то же событие, порождённое фичей, workflow, другой системой или событием выполнения сервиса, не даёт ничего; когда единственная порождающая фича удалена, отмечаются потребляющая фича, потребляющая система и ждущий этап потока; черновик-потребитель получает не больше предупреждения
+- **A8** (покрывает R11): Реализованная фича с проваленным и устаревшим критерием получает одно criteria_not_accepted с обоими; со всеми принятыми или без результатов — ни одного; черновик — ни одного
 
 **Решения**
 
@@ -2476,7 +2525,7 @@ Finds entries with the same or a similar name or id. [EN]
 
 #### Validate the catalog [EN] (`validation.model.validate`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-09 14:12 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-10 10:01 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41)
 
 Checks the whole model: schemas, ids, references, field types, duplicates, spec items. One implementation for the UI, MCP and CLI. [EN]
 

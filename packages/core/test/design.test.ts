@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest';
 import type { ChecksSettings, ProjectModel } from '../src/project/model';
 import type { BusinessObject, Feature, Stream, Workflow } from '../src/types';
 import { validateModel, type CatalogModel, type ValidationIssue } from '../src/validation/model';
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
+import yaml from 'js-yaml';
+import { criterionFingerprint, type AcceptanceResult } from '../src/acceptance/store';
 import { cycles, operationKey } from '../src/validation/design';
 import { planIssues } from '../src/validation/plan';
 
@@ -346,5 +351,39 @@ describe('design checks (PRODUCTCREATOR-34)', () => {
       )
     ).filter((c) => c.startsWith('object_never_read'));
     expect(found).toEqual(['object_never_read:log_entry']);
+  });
+});
+
+describe('criteria that are not accepted (PRODUCTCREATOR-55, validation.design.check A8)', () => {
+  it('reports an implemented feature with a failed and an outdated criterion once, names both; none when accepted, without results or for a draft', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-design-accept-'));
+    try {
+      const dir = path.join(root, 'docs/product/app');
+      fs.mkdirSync(path.join(dir, 'acceptance'), { recursive: true });
+      const criteria = [
+        { id: 'A1', text: 'passes' },
+        { id: 'A2', text: 'fails' },
+        { id: 'A3', text: 'changed since' },
+      ];
+      const result = (criterion: string, outcome: 'pass' | 'fail', text: string): AcceptanceResult => ({ criterion, way: 'run', outcome, version: '1', recorded_by: 'u', date: '2026-01-01T00:00:00Z', fingerprint: criterionFingerprint({ id: criterion, text }) });
+      const write = (id: string, results: AcceptanceResult[]) => fs.writeFileSync(path.join(dir, 'acceptance', `${id}.yml`), yaml.dump({ feature: id, results }));
+      const make = (id: string, lifecycle: Feature['lifecycle'], list = criteria) => {
+        const f = feature(id, 'app', { lifecycle, acceptance: list });
+        return { ...f, file: path.join(dir, 'features', `${id}.yml`) };
+      };
+      write('app.bad.one', [result('A1', 'pass', 'passes'), result('A2', 'fail', 'fails'), result('A3', 'pass', 'old text')]);
+      write('app.good.one', criteria.map((c) => result(c.id, 'pass', c.text)));
+      write('app.draft.one', [result('A2', 'fail', 'fails')]);
+      const p = project(undefined, { root });
+      const m = model({ features: [make('app.bad.one', 'implemented'), make('app.good.one', 'implemented'), make('app.none.one', 'implemented'), make('app.draft.one', 'draft')] }, p);
+      const found = design(m).filter((i) => i.code === ('criteria_not_accepted' as string));
+      expect(found).toHaveLength(1);
+      expect(found[0]).toMatchObject({ id: 'app.bad.one', severity: 'info' });
+      expect(found[0].message).toContain('A2 (failed)');
+      expect(found[0].message).toContain('A3 (outdated)');
+      expect(found[0].message).not.toContain('A1');
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
   });
 });

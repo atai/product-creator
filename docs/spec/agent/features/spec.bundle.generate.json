@@ -84,6 +84,11 @@
         "id": "R9",
         "text": "The bundle of a scope has only the chunks of the selected entries and their context, and the scope in its manifest; the size budgets apply to it too",
         "priority": "must"
+      },
+      {
+        "id": "R10",
+        "text": "The spec for people marks each acceptance criterion of a feature that is accepted, failed or outdated with its state, date, version and evidence link, and gives per feature the number of accepted criteria; the bundle for agents carries the state and latest result of each criterion",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -159,6 +164,14 @@
         ],
         "text": "The bundle of one component has the chunks of its entries and their context and no others, its scope in the manifest, and flags a chunk over the budget",
         "verify": "pnpm --filter @pc/core test specScope"
+      },
+      {
+        "id": "A10",
+        "covers": [
+          "R10"
+        ],
+        "text": "On a project with an accepted, a failed, an outdated and a not accepted criterion, the spec for people shows the three marks with date, version and evidence and \"1 of 4 criteria accepted\", and the agent chunk of the feature carries the four states",
+        "verify": "pnpm --filter @pc/core test spec"
       }
     ],
     "decisions": [
@@ -207,10 +220,11 @@
       "PRODUCTCREATOR-38",
       "PRODUCTCREATOR-19",
       "PRODUCTCREATOR-66",
-      "PRODUCTCREATOR-41"
+      "PRODUCTCREATOR-41",
+      "PRODUCTCREATOR-55"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-12-09T14:12:49Z"
+    "updated": "2026-12-10T10:01:06Z"
   },
   "goals": [
     {

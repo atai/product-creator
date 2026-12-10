@@ -208,6 +208,8 @@
       "name": "Traceable features",
       "description": "Every feature is traceable to its code, tickets and tests",
       "features": [
+        "catalog.acceptance.edit",
+        "catalog.acceptance.record",
         "catalog.change.apply",
         "catalog.entry_date.show",
         "catalog.entry.stamp",
@@ -232,6 +234,7 @@
       "name": "Agents change the catalog safely",
       "description": "Agents plan and change the catalog safely through MCP",
       "features": [
+        "catalog.acceptance.record",
         "catalog.change.apply",
         "catalog.change.plan",
         "catalog.change.review",
@@ -271,6 +274,7 @@
         "app.screen_state.restore",
         "app.settings.edit",
         "app.update.install",
+        "catalog.acceptance.edit",
         "catalog.change.review",
         "catalog.files.watch",
         "project.catalog.migrate",
@@ -336,7 +340,7 @@
     "errors": 0,
     "warnings": 0,
     "infos": 3,
-    "features": 83,
+    "features": 85,
     "objects": 45,
     "workflows": 3,
     "streams": 2,
@@ -406,6 +410,26 @@
       "component": "desktop",
       "file": "features/app.update.install.json",
       "bytes": 1245,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "catalog.acceptance.edit",
+      "name": "Acceptance results on the feature page",
+      "lifecycle": "implemented",
+      "component": "desktop",
+      "file": "features/catalog.acceptance.edit.json",
+      "bytes": 1790,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "catalog.acceptance.record",
+      "name": "Record acceptance results of criteria",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "features/catalog.acceptance.record.json",
+      "bytes": 3264,
       "issues": 0
     },
     {
@@ -685,7 +709,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.catalog.read.json",
-      "bytes": 5691,
+      "bytes": 6066,
       "issues": 0
     },
     {
@@ -695,7 +719,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.catalog.write.json",
-      "bytes": 2311,
+      "bytes": 2691,
       "issues": 0
     },
     {
@@ -765,7 +789,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.server.serve.json",
-      "bytes": 2424,
+      "bytes": 2452,
       "issues": 0
     },
     {
@@ -865,7 +889,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.bundle.generate.json",
-      "bytes": 9915,
+      "bytes": 10590,
       "issues": 0
     },
     {
@@ -975,7 +999,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.output.check.json",
-      "bytes": 10063,
+      "bytes": 10091,
       "issues": 0
     },
     {
@@ -985,7 +1009,7 @@
       "lifecycle": "approved",
       "component": "core",
       "file": "features/spec.profile.resolve.json",
-      "bytes": 8975,
+      "bytes": 9003,
       "issues": 0
     },
     {
@@ -1125,7 +1149,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.design.check.json",
-      "bytes": 5051,
+      "bytes": 5603,
       "issues": 0
     },
     {
@@ -1155,7 +1179,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.model.validate.json",
-      "bytes": 5843,
+      "bytes": 5871,
       "issues": 0
     },
     {

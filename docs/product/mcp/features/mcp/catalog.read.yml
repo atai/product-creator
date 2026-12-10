@@ -14,6 +14,7 @@ source_file: tools.ts
 calls:
   - interfaces.operation.list
   - catalog.translation.list
+  - catalog.acceptance.record
 objects:
   - id: feature
     access: read
@@ -36,6 +37,9 @@ requirements:
   - id: R4
     priority: must
     text: The read tool list_translations (language, state, limit, offset) returns the texts of GET /api/translations, so an agent can translate them with apply_plan without reading every entry
+  - id: R5
+    priority: must
+    text: The read tool get_acceptance returns the states and results of GET /api/acceptance for a feature or a project
 acceptance:
   - id: A1
     covers:
@@ -57,16 +61,22 @@ acceptance:
       - R4
     text: list_translations with language ru and state missing returns the rows and totals of GET /api/translations with the read scope
     verify: pnpm --filter @pc/mcp test server
+  - id: A5
+    covers:
+      - R5
+    text: get_acceptance returns the states and latest results of GET /api/acceptance with the read scope
+    verify: pnpm --filter @pc/mcp test server
 tickets:
   - PRODUCTCREATOR-18
   - PRODUCTCREATOR-32
   - PRODUCTCREATOR-33
   - PRODUCTCREATOR-45
   - PRODUCTCREATOR-57
+  - PRODUCTCREATOR-55
 goals:
   - G4
 created: '2026-11-30T05:37:23Z'
-updated: '2026-12-10T08:36:26Z'
+updated: '2026-12-10T10:00:58Z'
 i18n:
   ru:
     requirements:
@@ -74,19 +84,27 @@ i18n:
         text: 'Список одного компонента никогда не подменяется всем каталогом: у компонента, которого хранилище ещё не знает (только что создан), записей нет'
       R4:
         text: Инструмент чтения list_translations (language, state, limit, offset) возвращает тексты GET /api/translations, чтобы агент переводил их через apply_plan, не читая каждую запись
+      R5:
+        text: Инструмент чтения get_acceptance возвращает состояния и результаты GET /api/acceptance для фичи или проекта
     acceptance:
       A3:
         text: Списки фич, бизнес-объектов, воркфлоу и потоков для неизвестного id компонента пусты
       A4:
         text: list_translations с языком ru и состоянием missing возвращает строки и итоги GET /api/translations в области чтения
+      A5:
+        text: get_acceptance возвращает состояния и последние результаты GET /api/acceptance в области чтения
     _source:
       requirements:
         R3:
           text: f861005b
         R4:
           text: 789f6542
+        R5:
+          text: 7ba1491e
       acceptance:
         A3:
           text: ad183ff9
         A4:
           text: 07e73e26
+        A5:
+          text: d0a59293

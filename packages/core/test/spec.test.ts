@@ -7,6 +7,8 @@ import type { BusinessObject, Feature, Stream, Workflow } from '../src/types';
 import type { CatalogModel } from '../src/validation/model';
 import { generateSpec, specOutputDir, writeSpec } from '../src/spec/index';
 import { messagesFor } from '../src/spec/messages';
+import { criterionFingerprint, type AcceptanceResult } from '../src/acceptance/store';
+import yaml from 'js-yaml';
 import { setProblemReporter, type CoreProblem } from '../src/problems';
 
 let root: string;
@@ -266,5 +268,41 @@ describe('spec generation (PRODUCTCREATOR-35)', () => {
     expect(() => specOutputDir(project({ spec: { output: '.' } }))).toThrow(/inside the project/);
     expect(() => specOutputDir(project({ spec: { output: 'docs/product/api' } }))).toThrow(/catalog/);
     expect(() => specOutputDir(project({ spec: { output: 'docs' } }))).toThrow(/catalog/);
+  });
+  it('results of acceptance criteria: marks with date, version and evidence, the count per feature, four states for agents (PRODUCTCREATOR-55, spec.bundle.generate A10)', () => {
+    const criteria = [
+      { id: 'A1', text: 'Accepted one', verify: 'v1' },
+      { id: 'A2', text: 'Failed one' },
+      { id: 'A3', text: 'Outdated one now' },
+      { id: 'A4', text: 'Not accepted one' },
+    ];
+    const result = (criterion: string, outcome: 'pass' | 'fail', text: string, extra: Partial<AcceptanceResult> = {}): AcceptanceResult => ({
+      criterion, way: 'manual', outcome, version: '2.1.0', recorded_by: 'ann', date: '2026-12-01T10:00:00Z', fingerprint: criterionFingerprint({ id: criterion, text, ...(criterion === 'A1' ? { verify: 'v1' } : {}) }), ...extra,
+    });
+    const dir = path.join(root, 'docs/product/api');
+    fs.mkdirSync(path.join(dir, 'acceptance'), { recursive: true });
+    fs.mkdirSync(path.join(dir, 'features'), { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, 'acceptance/shop.pay.run.yml'),
+      yaml.dump({ feature: 'shop.pay.run', results: [result('A1', 'pass', 'Accepted one', { evidence: 'https://ci.example/1' }), result('A2', 'fail', 'Failed one', { evidence: 'report.txt', date: '2026-12-02T10:00:00Z' }), result('A3', 'pass', 'Outdated one')] })
+    );
+    const m = model();
+    m.features.push({ data: feature('shop.pay.run', { requirements: [{ id: 'R1', text: 'Pay' }], acceptance: criteria.map((c) => ({ ...c, covers: ['R1'] })) }), component: 'c1', file: path.join(dir, 'features/shop.pay.run.yml') });
+    const generated = generateSpec(project(), m, { languages: ['en'] });
+    const human = generated.files['en/spec.md'];
+    expect(human).toContain('1 of 4 criteria accepted');
+    expect(human).toMatch(/\*\*A1\*\*[^\n]*\(accepted 2026-12-01, version 2\.1\.0, \[evidence\]\(https:\/\/ci\.example\/1\)\)/);
+    expect(human).toMatch(/\*\*A2\*\*[^\n]*\(failed 2026-12-02, version 2\.1\.0, evidence `report\.txt`\)/);
+    expect(human).toMatch(/\*\*A3\*\*[^\n]*\(outdated 2026-12-01, version 2\.1\.0\)/);
+    expect(human).not.toMatch(/\*\*A4\*\*[^\n]*\((accepted|failed|outdated)/);
+    const chunk = JSON.parse(generated.files['agent/features/shop.pay.run.json']);
+    expect(chunk.acceptance.map((c: { id: string; state: string }) => `${c.id}:${c.state}`)).toEqual(['A1:accepted', 'A2:failed', 'A3:outdated', 'A4:not_accepted']);
+    expect(chunk.acceptance[0].latest).toMatchObject({ outcome: 'pass', version: '2.1.0', evidence: 'https://ci.example/1' });
+    expect(chunk.acceptance[3].latest).toBeUndefined();
+    // a feature without results stays as it was: no count, no chunk field
+    expect(JSON.parse(generated.files['agent/features/shop.order.create.json']).acceptance).toBeUndefined();
+    expect(human.match(/criteria accepted/g)).toHaveLength(1);
+    // the Russian spec uses the labels of its language
+    expect(generateSpec(project({ languages: ['en', 'ru'] }), m, { languages: ['ru'] }).files['ru/spec.md']).toContain('принято критериев: 1 из 4');
   });
 });

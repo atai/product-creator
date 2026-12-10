@@ -1,0 +1,94 @@
+{
+  "kind": "feature",
+  "component": "core",
+  "feature": {
+    "id": "catalog.acceptance.record",
+    "name": "Record acceptance results of criteria",
+    "bounded_context": "catalog",
+    "entity": "acceptance",
+    "action": "record",
+    "lifecycle": "implemented",
+    "description": "Results of acceptance criteria of features are recorded: a run of the verify command, a manual or an external acceptance, with the date, the version, pass or fail and the evidence. A criterion is accepted when its latest result passed and its text has not changed since. The results are kept next to the catalog, apart from the feature file.",
+    "source_file": "acceptance/store.ts",
+    "links_check": "agent",
+    "actors": [
+      "product_owner",
+      "developer",
+      "ai_agent"
+    ],
+    "goals": [
+      "G3",
+      "G4"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "A result names a feature and one of its acceptance criteria, the way (run: the verify command was run; manual: a person checked it; external: checked in another system), pass or fail, the version it was checked on (a release, a commit or a build), who recorded it, and optionally the evidence (an http(s) link or a file of the repository) and a note; the date is set when it is saved. A result with an unknown feature or criterion, another way or outcome, an empty version or an evidence file that does not exist is refused and names the field",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "Results are stored in <catalog root>/<component of the feature>/acceptance/<feature id>.yml in the order they were recorded, with the fingerprint of the criterion text; saving a result changes neither the feature file nor its updated date, lifecycle or approval",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "The state of a criterion is accepted when its latest result passed and the criterion text and verify are as they were then, failed when the latest result failed, outdated when the criterion changed after its latest result, and not accepted without results",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "POST /api/acceptance saves a result; GET /api/acceptance returns, for a feature or for all features of a project, the state of each criterion with its latest result and the history",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2"
+        ],
+        "text": "Results of each way are saved in order to the acceptance file of the feature; an unknown feature or criterion, a way other, an outcome other, an empty version and a missing evidence file are refused with their field; the feature file stays byte-identical",
+        "verify": "pnpm --filter @pc/core test acceptance"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R3",
+          "R4"
+        ],
+        "text": "A criterion without results is not accepted, after a pass it is accepted, after a fail failed, after a change of its text outdated, and after a new pass accepted again; GET /api/acceptance returns these states with the latest result and the history",
+        "verify": "pnpm --filter @pc/core test acceptance"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-55"
+    ],
+    "created": "2026-12-10T10:00:58Z",
+    "updated": "2026-12-10T10:00:58Z"
+  },
+  "goals": [
+    {
+      "id": "G3",
+      "name": "Traceable features"
+    },
+    {
+      "id": "G4",
+      "name": "Agents change the catalog safely"
+    }
+  ],
+  "objects": [],
+  "calledBy": [
+    "catalog.acceptance.edit",
+    "mcp.catalog.read",
+    "mcp.catalog.write",
+    "mcp.server.serve",
+    "spec.output.check",
+    "spec.profile.resolve",
+    "validation.design.check",
+    "validation.model.validate"
+  ],
+  "workflows": [],
+  "issues": []
+}

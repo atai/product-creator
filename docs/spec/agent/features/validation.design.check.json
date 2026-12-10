@@ -11,7 +11,8 @@
     "description": "Design-level checks: architecture (calls vs dependsOn, cycles), events, object usage and kinds, lifecycle consistency, completeness of agreed features, code links, OpenAPI, actors, streams. Advisory by default.",
     "calls": [
       "validation.model.validate",
-      "validation.spec_refs.check"
+      "validation.spec_refs.check",
+      "catalog.acceptance.record"
     ],
     "source_file": "validation/design.ts",
     "actors": [
@@ -64,6 +65,11 @@
       {
         "id": "R10",
         "text": "An event that a feature or an external system of the product context consumes, or that a stream stage waits for, while no live feature, workflow, external system or running component (runtime events of a service) emits it, is reported: event_not_emitted on the feature or on the system (systems[i].consumes[j] of product-creator.yml), stream_event_unknown on the stage; a removed entry emits nothing",
+        "priority": "must"
+      },
+      {
+        "id": "R11",
+        "text": "An implemented feature with criteria that are failed or outdated is reported once (criteria_not_accepted, intended info), naming those criteria; criteria without results are not reported",
         "priority": "must"
       }
     ],
@@ -128,6 +134,14 @@
         ],
         "text": "A system that consumes an event nothing emits gets event_not_emitted at its consumes; the same event emitted by a feature, a workflow, another system or a service runtime event gives none; when the only emitting feature is removed, a consuming feature, a consuming system and a waiting stream stage are reported; a draft consumer gets at most a warning",
         "verify": "pnpm --filter @pc/core test design"
+      },
+      {
+        "id": "A8",
+        "covers": [
+          "R11"
+        ],
+        "text": "An implemented feature with a failed and an outdated criterion gets one criteria_not_accepted naming both; with all criteria accepted or without results it gets none; a draft feature gets none",
+        "verify": "pnpm --filter @pc/core test design"
       }
     ],
     "decisions": [
@@ -149,10 +163,11 @@
       "PRODUCTCREATOR-52",
       "PRODUCTCREATOR-53",
       "PRODUCTCREATOR-41",
-      "PRODUCTCREATOR-54"
+      "PRODUCTCREATOR-54",
+      "PRODUCTCREATOR-55"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-12-10T06:19:34Z"
+    "updated": "2026-12-10T10:00:58Z"
   },
   "goals": [
     {

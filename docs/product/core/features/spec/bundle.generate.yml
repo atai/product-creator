@@ -51,6 +51,9 @@ requirements:
   - id: R9
     priority: must
     text: The bundle of a scope has only the chunks of the selected entries and their context, and the scope in its manifest; the size budgets apply to it too
+  - id: R10
+    priority: must
+    text: The spec for people marks each acceptance criterion of a feature that is accepted, failed or outdated with its state, date, version and evidence link, and gives per feature the number of accepted criteria; the bundle for agents carries the state and latest result of each criterion
 tickets:
   - PRODUCTCREATOR-35
   - PRODUCTCREATOR-43
@@ -61,6 +64,7 @@ tickets:
   - PRODUCTCREATOR-19
   - PRODUCTCREATOR-66
   - PRODUCTCREATOR-41
+  - PRODUCTCREATOR-55
 decisions:
   - id: D1
     decision: 'One bundle per project: every live feature, object and workflow'
@@ -129,6 +133,11 @@ acceptance:
       - R9
     text: The bundle of one component has the chunks of its entries and their context and no others, its scope in the manifest, and flags a chunk over the budget
     verify: pnpm --filter @pc/core test specScope
+  - id: A10
+    covers:
+      - R10
+    text: On a project with an accepted, a failed, an outdated and a not accepted criterion, the spec for people shows the three marks with date, version and evidence and "1 of 4 criteria accepted", and the agent chunk of the feature carries the four states
+    verify: pnpm --filter @pc/core test spec
 code_refs:
   - component: core
     file: spec/build.ts
@@ -137,7 +146,7 @@ goals:
   - G2
 links_check: auto
 created: '2026-11-30T06:03:04Z'
-updated: '2026-12-09T14:12:49Z'
+updated: '2026-12-10T10:01:06Z'
 i18n:
   ru:
     requirements:
@@ -155,6 +164,8 @@ i18n:
         text: 'Тесты собирают пакет для агентов по каталогу этого репозитория в текущем виде и с реализованными утверждёнными changes: файл выше своего лимита block проваливает сборку, файлы выше warn перечисляются'
       R9:
         text: В пакете по скоупу есть только части отобранных записей и их контекста, а в манифесте указан скоуп; ограничения размера действуют и для него
+      R10:
+        text: Спека для людей помечает каждый критерий приёмки фичи, который accepted, failed или outdated, его состоянием, датой, версией и ссылкой на доказательство, и даёт по фиче число принятых критериев; пакет для агентов несёт состояние и последний результат каждого критерия
     acceptance:
       A3:
         text: Манифест перечисляет фрагменты потоков; get_spec возвращает один из них
@@ -170,6 +181,8 @@ i18n:
         text: Для каталога в текущем виде и с реализованными утверждёнными changes ни один файл пакета не выше block; файл, который в тестовых данных сделан больше block, эту проверку проваливает
       A9:
         text: В пакете одного компонента есть части его записей и их контекста и нет других, в манифесте указан скоуп, а часть больше допустимого размера отмечена
+      A10:
+        text: На проекте с принятым, проваленным, устаревшим и непринятым критерием спека для людей показывает три пометки с датой, версией и доказательством и «принято 1 из 4 критериев», а чанк фичи для агентов несёт четыре состояния
     _source:
       requirements:
         R3:
@@ -186,6 +199,8 @@ i18n:
           text: 519dd419
         R9:
           text: 64c51319
+        R10:
+          text: c02c9073
       acceptance:
         A3:
           text: d7e04c2f
@@ -201,6 +216,8 @@ i18n:
           text: 35df1d64
         A9:
           text: ff33ea65
+        A10:
+          text: 42a06a15
       decisions:
         D3:
           decision: 02bc2af1

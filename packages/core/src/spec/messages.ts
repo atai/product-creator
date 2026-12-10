@@ -30,6 +30,11 @@ export interface Messages {
   tickets: string;
   requirements: string;
   acceptance: string;
+  /** Results of acceptance criteria (PRODUCTCREATOR-55): marks of a criterion, its evidence and the count per feature */
+  acceptanceMarks: { accepted: string; failed: string; outdated: string };
+  acceptanceVersion: string;
+  acceptanceEvidence: string;
+  acceptanceCount: (accepted: number, total: number) => string;
   covers: string;
   /** `refines` of a requirement and `supersedes` of a decision (PRODUCTCREATOR-41) */
   refines: string;
@@ -203,6 +208,10 @@ const en: Messages = {
   tickets: 'Tickets',
   requirements: 'Requirements',
   acceptance: 'Acceptance criteria',
+  acceptanceMarks: { accepted: 'accepted', failed: 'failed', outdated: 'outdated' },
+  acceptanceVersion: 'version',
+  acceptanceEvidence: 'evidence',
+  acceptanceCount: (accepted, total) => `${accepted} of ${total} criteria accepted`,
   covers: 'covers',
   refines: 'refines',
   supersedes: 'supersedes',
@@ -362,6 +371,10 @@ const ru: Messages = {
   tickets: 'Задачи',
   requirements: 'Требования',
   acceptance: 'Критерии приёмки',
+  acceptanceMarks: { accepted: 'принят', failed: 'не принят', outdated: 'устарел' },
+  acceptanceVersion: 'версия',
+  acceptanceEvidence: 'подтверждение',
+  acceptanceCount: (accepted, total) => `принято критериев: ${accepted} из ${total}`,
   covers: 'покрывает',
   refines: 'уточняет',
   supersedes: 'заменяет',
@@ -521,6 +534,10 @@ const de: Messages = {
   tickets: 'Tickets',
   requirements: 'Anforderungen',
   acceptance: 'Abnahmekriterien',
+  acceptanceMarks: { accepted: 'abgenommen', failed: 'fehlgeschlagen', outdated: 'veraltet' },
+  acceptanceVersion: 'Version',
+  acceptanceEvidence: 'Nachweis',
+  acceptanceCount: (accepted, total) => `${accepted} von ${total} Kriterien abgenommen`,
   covers: 'deckt ab',
   refines: 'verfeinert',
   supersedes: 'ersetzt',

@@ -293,6 +293,36 @@ Item ids are local to the feature and use a fixed prefix per list: ``R``, ``A``,
 of a removed item. An acceptance criterion has ``then`` (with ``given`` / ``when``) or a one-sentence
 ``text``.
 
+.. _acceptance-results:
+
+Acceptance results
+^^^^^^^^^^^^^^^^^^
+
+A criterion says how to check a feature; its **result** says whether it was checked and what came out. A result
+names the criterion, the **way** (*run*: the ``verify`` command was run; *manual*: a person checked it; *external*:
+checked in another system), the **outcome** (pass or fail), the **version** it was checked on (a release, a commit or
+a build), who recorded it and, optionally, the **evidence** (an http(s) link, or a file of the repository that
+exists) and a note. The date is set when the result is saved.
+
+The state of a criterion comes from its latest result:
+
+- **accepted**: the latest result passed and the criterion (its text and ``verify``) is as it was then;
+- **failed**: the latest result failed;
+- **outdated**: the criterion changed after its latest result, so it has to be checked again;
+- **not accepted**: no result yet.
+
+On the page of a feature every criterion shows its state with the date, version and evidence link of the latest
+result; *History* opens all results of the criterion. *Record result* opens a short form (way, pass or fail, the
+version, filled with the version of the project, evidence, note); a result that is refused (an empty version, an
+evidence file that does not exist) shows the reason at its field. An agent records a result with
+``record_acceptance`` and reads the states with ``get_acceptance`` (see :doc:`mcp`).
+
+The results are kept next to the catalog of the component, apart from the feature:
+``<catalog folder>/acceptance/<feature id>.yml``, in the order they were recorded, each with a fingerprint of the
+criterion it was recorded for. Saving a result changes neither the feature file nor its dates, status or approval.
+The spec shows the states (see :doc:`spec`), and a design check reports implemented features with failed or
+outdated criteria (``criteria_not_accepted``).
+
 .. _spec-refs:
 
 References to items of other features
@@ -588,6 +618,9 @@ warning from them.
    * - ``acceptance_without_verify``
      - warning
      - An implemented feature has an acceptance criterion without verify
+   * - ``criteria_not_accepted``
+     - info
+     - An implemented feature has acceptance criteria whose latest result failed or is outdated (one problem per feature, naming the criteria); criteria without results are not reported, see :ref:`acceptance-results`
    * - ``missing_source_file``, ``source_file_not_found``, ``code_ref_file_not_found``
      - error
      - An implemented feature without source_file, or its source_file / code_refs file does not exist

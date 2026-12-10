@@ -16,7 +16,12 @@ What is in it
    every entry has its status, component, tickets and the dates it was added and changed), with
    the goals it serves (its own and those of its streams), requirements, acceptance criteria, constraints,
    decisions, open questions, business objects and tickets (linked to the tracker). A deprecated field of a
-   business object is marked with the field that replaces it. A reference to an item of another feature
+   business object is marked with the field that replaces it. Once a result of an acceptance criterion is recorded
+   (see :ref:`acceptance-results`), the feature says how many of its criteria are accepted ("1 of 4 criteria
+   accepted") and each criterion with a result is marked accepted, failed or outdated with the date, the version
+   and the evidence link; a feature without results shows nothing of it. The chunk of a feature in the agent bundle
+   carries ``acceptance`` with the state and the latest result of every criterion (``accepted``, ``failed``,
+   ``outdated`` or ``not_accepted``) once a result exists. A reference to an item of another feature
    (``<feature id>#R1``, see :ref:`spec-refs`) is a link to that item; a reference to a feature outside the scope
    of the spec is the name of the feature.
 #. *Data*: the diagram *Data flow*, then the business objects with their fields and the features that use
