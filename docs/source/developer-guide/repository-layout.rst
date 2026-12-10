@@ -24,7 +24,7 @@ Repository layout
          src/code/, src/prisma/, src/sync/  # code & Prisma sync
          src/http/routes/**     # API handlers, src/http/router.ts — route table
          test/                  # vitest unit tests
-       cli/                     # @ecooz/product-creator — the CLI without Electron, published to npm
+       cli/                     # @atai-ecooz/product-creator — the CLI without Electron, published to npm
          src/main.ts            # entry: the CLI of the desktop app + usage; scripts/build.mjs bundles it (esbuild)
          test/                  # vitest: packs, installs and runs the tarball; the release job
        mcp/                     # @pc/mcp — MCP server (Streamable HTTP, tools, action log)

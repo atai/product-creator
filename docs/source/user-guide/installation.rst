@@ -79,19 +79,19 @@ Install from source
 Command line from npm (agents and CI)
 -------------------------------------
 
-The command line of Product Creator is published to npmjs.org as ``@ecooz/product-creator``. It needs
+The command line of Product Creator is published to npmjs.org as ``@atai-ecooz/product-creator``. It needs
 Node.js 22+ and nothing else: it does not contain Electron or the window. Agents and CI use it without
 the desktop app:
 
 .. code-block:: bash
 
-   npx @ecooz/product-creator lint . --warnings      # validate the catalogs
-   npx @ecooz/product-creator spec --check .         # is the spec in the repository up to date?
-   npx @ecooz/product-creator skill --out .claude/skills/product-creator/SKILL.md
-   npx @ecooz/product-creator init --dry-run .       # what connecting this repository would write
+   npx @atai-ecooz/product-creator lint . --warnings      # validate the catalogs
+   npx @atai-ecooz/product-creator spec --check .         # is the spec in the repository up to date?
+   npx @atai-ecooz/product-creator skill --out .claude/skills/product-creator/SKILL.md
+   npx @atai-ecooz/product-creator init --dry-run .       # what connecting this repository would write
 
-A project or a CI job pins the version (``npx @ecooz/product-creator@0.10.0 ...`` or
-``npm install --save-dev @ecooz/product-creator``, then ``npx product-creator ...``). The version of the
+A project or a CI job pins the version (``npx @atai-ecooz/product-creator@0.10.0 ...`` or
+``npm install --save-dev @atai-ecooz/product-creator``, then ``npx product-creator ...``). The version of the
 package is the version of the app, so the skill and the generated spec match the app of the same version.
 
 The package runs ``init``, ``migrate``, ``lint``, ``spec`` (also ``spec --check``) and ``skill`` with the

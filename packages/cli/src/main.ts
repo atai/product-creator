@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { runCli, CLI_COMMANDS } from '../../../apps/desktop/src/main/cli';
 
 /**
- * Entry of the npm package @ecooz/product-creator (PRODUCTCREATOR-68, release.npm.publish): the command line of
+ * Entry of the npm package @atai-ecooz/product-creator (PRODUCTCREATOR-68, release.npm.publish): the command line of
  * the desktop app (apps/desktop/src/main/cli.ts) without Electron. The output and the exit codes are those of
  * the desktop CLI; two things differ because there is no app: `spec` never captures screenshots, and without
  * a command the usage is printed (the window needs the desktop app).

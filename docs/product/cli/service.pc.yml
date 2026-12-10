@@ -2,8 +2,8 @@ id: 141f9f11-425d-4c7e-bf4d-16bd30847557
 slug: cli
 name: npm package of the CLI
 description: >-
-  @ecooz/product-creator on npmjs.org: the command line of Product Creator without Electron, bundled from the CLI of the
-  desktop app and the core.
+  @atai-ecooz/product-creator on npmjs.org: the command line of Product Creator without Electron, bundled from the CLI
+  of the desktop app and the core.
 path: packages/cli
 codeBasePath: packages/cli
 dependsOn:

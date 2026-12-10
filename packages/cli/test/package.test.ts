@@ -33,18 +33,18 @@ beforeAll(() => {
   fs.mkdirSync(empty);
   fs.writeFileSync(path.join(empty, 'package.json'), '{"name":"try","private":true}');
   execFileSync('npm', ['install', path.join(packDir, file), '--no-audit', '--no-fund', '--loglevel=error'], { cwd: empty, stdio: 'pipe', timeout: 170_000 });
-  installed = path.join(empty, 'node_modules/@ecooz/product-creator');
+  installed = path.join(empty, 'node_modules/@atai-ecooz/product-creator');
   bin = path.join(empty, 'node_modules/.bin/product-creator');
   bin = fs.realpathSync(bin);
 });
 
 afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
-describe('@ecooz/product-creator, packed and installed', () => {
+describe('@atai-ecooz/product-creator, packed and installed', () => {
   it('has the fields of the package and the version of the app', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(installed, 'package.json'), 'utf8')) as Record<string, unknown> & { bin: Record<string, string>; engines: { node: string }; repository: { url: string }; files: string[]; dependencies: Record<string, string> };
     const root = JSON.parse(fs.readFileSync(path.join(repo, 'package.json'), 'utf8')) as { version: string };
-    expect(pkg.name).toBe('@ecooz/product-creator');
+    expect(pkg.name).toBe('@atai-ecooz/product-creator');
     expect(pkg.version).toBe(root.version);
     expect(pkg.bin['product-creator']).toBe('bin/product-creator.mjs');
     expect(pkg.engines.node).toBe('>=22');

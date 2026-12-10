@@ -4,7 +4,8 @@
 # Mirrors the proven Consolieri release workflow (atai/consolieri-desktop). Signing is optional:
 # without secrets the build falls back to unsigned and the run shows warnings listing what is missing
 # (set the repository variable PC_REQUIRE_SIGNING=true to fail instead). See Dev Docs → Releases.
-# The job `npm` (PRODUCTCREATOR-68) publishes the CLI as @ecooz/product-creator to npmjs.org with the same tag.
+# The job `npm` (PRODUCTCREATOR-68) publishes the CLI as @atai-ecooz/product-creator to npmjs.org with the same tag,
+# through npm Trusted Publishing (OIDC): no token and no secret.
 name: Release
 
 on:
@@ -57,16 +58,17 @@ jobs:
           fi
 
   # The CLI without Electron as an npm package (PRODUCTCREATOR-68). Independent of the installers: a failing
-  # installer build does not hold it back. Without the secret NPMJS_TOKEN the publish is skipped with a warning.
+  # installer build does not hold it back, and no other job waits for it. It publishes through npm Trusted Publishing
+  # (Trusted Publisher of the package: atai, product-creator, release.yml), so it reads no token or secret.
   npm:
     name: Publish npm package
     needs: validate
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write # npm provenance
+      id-token: write # Trusted Publishing (OIDC); npm makes the provenance
     env:
-      PACKAGE: '@ecooz/product-creator'
+      PACKAGE: '@atai-ecooz/product-creator'
     steps:
       - uses: actions/checkout@v5
         with:
@@ -76,7 +78,6 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-          registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
       - name: Package version matches the tag
         env:
@@ -91,7 +92,7 @@ jobs:
       - name: Build and pack
         run: |
           set -euo pipefail
-          pnpm --filter @ecooz/product-creator build
+          pnpm --filter @atai-ecooz/product-creator build
           mkdir -p "$RUNNER_TEMP/pack"
           (cd packages/cli && npm pack --pack-destination "$RUNNER_TEMP/pack")
           ls -la "$RUNNER_TEMP/pack"
@@ -106,18 +107,20 @@ jobs:
           mkdir -p "$RUNNER_TEMP/try-workspace"
           echo '{"name":"try-workspace"}' > "$RUNNER_TEMP/try-workspace/package.json"
           npx --no-install product-creator init --dry-run "$RUNNER_TEMP/try-workspace"
+      - name: Make sure npm supports Trusted Publishing (11.5.1 or later)
+        run: |
+          set -euo pipefail
+          if ! node -e "const [a,b,c]=process.argv[1].split('.').map(Number);process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)" "$(npm --version)"; then
+            npm install -g npm@^11.5.1
+          fi
+          npm --version
       - name: Decide whether to publish
         id: decide
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPMJS_TOKEN }}
         run: |
           set -euo pipefail
           VERSION="$(node -p "require('./packages/cli/package.json').version")"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          if [[ -z "${NODE_AUTH_TOKEN:-}" ]]; then
-            echo "::warning::NPMJS_TOKEN is not set: ${PACKAGE}@${VERSION} is not published to npm"
-            echo "publish=false" >> "$GITHUB_OUTPUT"
-          elif npm view "${PACKAGE}@${VERSION}" version > /dev/null 2>&1; then
+          if npm view "${PACKAGE}@${VERSION}" version > /dev/null 2>&1; then
             echo "::notice::${PACKAGE}@${VERSION} is already on npm: not published again"
             echo "publish=false" >> "$GITHUB_OUTPUT"
           else
@@ -126,14 +129,14 @@ jobs:
       - name: Publish to npmjs.org
         if: steps.decide.outputs.publish == 'true'
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPMJS_TOKEN }}
           VERSION: ${{ steps.decide.outputs.version }}
         run: |
           set -euo pipefail
           TAG_ARGS=()
           # a prerelease must not become `latest`
           if [[ "$VERSION" == *-* ]]; then TAG_ARGS=(--tag next); fi
-          npm publish "$RUNNER_TEMP"/pack/*.tgz --access public --provenance "${TAG_ARGS[@]}"
+          # Trusted Publishing: npm exchanges the OIDC token of the job itself and makes the provenance
+          npm publish "$RUNNER_TEMP"/pack/*.tgz --access public "${TAG_ARGS[@]}"
 
   build:
     name: Build (${{ matrix.target }})

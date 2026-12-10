@@ -47,17 +47,24 @@ describe('release workflow, job npm', () => {
     }
   });
 
-  it('publishes with --access public and --provenance, only when the token is set and the version is not on npm', () => {
+  it('publishes with --access public, only when the version is not on npm, and reads no token or secret', () => {
     const publish = job.steps.find((s) => /npm publish/.test(s.run ?? ''));
     expect(publish?.run).toContain('--access public');
-    expect(publish?.run).toContain('--provenance');
     expect(publish?.if).toContain("steps.decide.outputs.publish == 'true'");
-    expect(publish?.env?.NODE_AUTH_TOKEN).toBe('${{ secrets.NPMJS_TOKEN }}');
     const decide = job.steps.find((s) => /npm view/.test(s.run ?? ''));
-    expect(decide?.env?.NODE_AUTH_TOKEN).toBe('${{ secrets.NPMJS_TOKEN }}');
-    // no token: a warning and the release goes on; a published version: not again
-    expect(decide?.run).toMatch(/-z "\$\{NODE_AUTH_TOKEN:-\}"[\s\S]*::warning::[\s\S]*publish=false/);
     expect(decide?.run).toMatch(/npm view[\s\S]*publish=false[\s\S]*else[\s\S]*publish=true/);
+    // Trusted Publishing (OIDC): no token, no secret, no registry-url that writes a token placeholder
+    const raw = fs.readFileSync(path.join(repo, '.github/workflows/release.yml'), 'utf8');
+    const npmJob = raw.slice(raw.indexOf('\n  npm:'), raw.indexOf('\n  build:'));
+    expect(npmJob).not.toMatch(/NODE_AUTH_TOKEN|NPMJS_TOKEN|secrets\./);
+    expect(npmJob).not.toMatch(/registry-url/);
+    for (const step of job.steps) expect(step.env ?? {}).not.toHaveProperty('NODE_AUTH_TOKEN');
+  });
+
+  it('makes sure npm is 11.5.1 or later before it publishes', () => {
+    const ensure = index(/11\.5\.1/);
+    expect(ensure).toBeGreaterThanOrEqual(0);
+    expect(ensure).toBeLessThan(index(/npm publish/));
   });
 
   it('does not make the other jobs wait for it', () => {
