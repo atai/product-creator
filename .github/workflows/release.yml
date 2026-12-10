@@ -103,6 +103,8 @@ jobs:
           npm install "$RUNNER_TEMP"/pack/*.tgz --no-audit --no-fund
           if [ -e node_modules/electron ]; then echo "::error::electron is installed with the package"; exit 1; fi
           npx --no-install product-creator skill | head -n 3
+          mkdir -p "$RUNNER_TEMP/try-workspace"
+          echo '{"name":"try-workspace"}' > "$RUNNER_TEMP/try-workspace/package.json"
           npx --no-install product-creator init --dry-run "$RUNNER_TEMP/try-workspace"
       - name: Decide whether to publish
         id: decide

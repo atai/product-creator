@@ -29,6 +29,24 @@ describe('release workflow, job npm', () => {
     expect(publish).toBeGreaterThan(run);
   });
 
+  it('creates every folder it passes to product-creator earlier in the run step', () => {
+    const script = job.steps.find((s) => /product-creator init/.test(s.run ?? ''))?.run ?? '';
+    const created = new Set<string>();
+    for (const line of script.split('\n')) {
+      const mk = line.match(/^\s*mkdir -p (.+)$/);
+      if (mk) for (const dir of mk[1].split(/\s+/)) created.add(dir.replace(/^"|"$/g, ''));
+      const call = line.match(/product-creator init\b(.*)$/);
+      if (call) {
+        const folders = call[1].split(/\s+/).filter((a) => a && !a.startsWith('-')).map((a) => a.replace(/^"|"$/g, ''));
+        expect(folders.length).toBeGreaterThan(0);
+        for (const folder of folders) {
+          expect(created.has(folder), `${folder} is created before init`).toBe(true);
+          expect(script).toMatch(new RegExp(`> "?${folder.replace(/[$]/g, '\\$')}/package\\.json`));
+        }
+      }
+    }
+  });
+
   it('publishes with --access public and --provenance, only when the token is set and the version is not on npm', () => {
     const publish = job.steps.find((s) => /npm publish/.test(s.run ?? ''));
     expect(publish?.run).toContain('--access public');
