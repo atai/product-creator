@@ -1,0 +1,87 @@
+id: catalog.files.watch
+name: Pick up catalog files changed outside the app
+bounded_context: catalog
+entity: files
+action: watch
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: The app watches the root of every open project, so catalog files written, changed or removed outside it (an agent, git, an editor) are read again without a restart, also in component folders that disappear and come back or are created later.
+source_file: storage.ts
+objects: []
+links_check: agent
+code_refs: []
+calls: []
+actors:
+  - product_owner
+  - developer
+goals:
+  - G5
+requirements:
+  - id: R1
+    priority: must
+    text: 'The watch starts at the root of every open project, not at the folders of its components: a catalog file added, changed or removed anywhere under the catalog root is read again or dropped, also in a component folder that was removed and came back (git checkout, git stash, a move away and back) and in a folder created after the project was opened'
+  - id: R2
+    priority: must
+    text: 'A change of product-creator.yml or of a component file (*.pc.yml) made outside the app reloads the project: its components, product context and the catalogs of new or removed components'
+  - id: R3
+    priority: must
+    text: 'Only product-creator.yml and YAML files of the catalog are watched: node_modules, .git, build output and other files under the root never cause a read, and the watch does not walk into them'
+acceptance:
+  - id: A1
+    covers:
+      - R1
+    text: 'On a temporary project with the watch on: a change file written into a component catalog appears in the store; the component folder moved away removes its entries, moved back loads them again, and a new change file in it then appears; the folder deleted and created again behaves the same; a catalog folder of a component created after opening is picked up'
+    verify: pnpm --filter @pc/core test watch
+  - id: A2
+    covers:
+      - R2
+    text: 'product-creator.yml changed on disk (a new system, a new component with its catalog file) reloads the project of the workspace: the system and the component are there and the entries of the new catalog are read'
+    verify: pnpm --filter desktop test workspace
+  - id: A3
+    covers:
+      - R3
+    text: Files written into node_modules, .git and out under the project root, and a .ts file in a catalog folder, cause no read; the watcher lists no path inside node_modules or .git
+    verify: pnpm --filter @pc/core test watch
+tickets:
+  - PRODUCTCREATOR-74
+created: '2026-12-10T09:25:08Z'
+updated: '2026-12-10T09:25:08Z'
+i18n:
+  ru:
+    name: Подхват файлов каталога, изменённых вне приложения
+    description: Приложение следит за корнем каждого открытого проекта, поэтому файлы каталога, записанные, изменённые или удалённые вне его (агентом, git, редактором), перечитываются без перезапуска, в том числе в папках компонентов, которые исчезают и появляются снова или созданы позже.
+    requirements:
+      R1:
+        text: 'Слежение начинается от корня каждого открытого проекта, а не от папок его компонентов: файл каталога, добавленный, изменённый или удалённый где угодно под корнем каталога, перечитывается или убирается, в том числе в папке компонента, которую удалили и вернули (git checkout, git stash, перенос туда и обратно), и в папке, созданной после открытия проекта'
+      R2:
+        text: 'Изменение product-creator.yml или файла компонента (*.pc.yml), сделанное вне приложения, перезагружает проект: его компоненты, контекст продукта и каталоги новых или удалённых компонентов'
+      R3:
+        text: 'Отслеживаются только product-creator.yml и YAML-файлы каталога: node_modules, .git, результаты сборки и другие файлы под корнем никогда не вызывают чтения, и слежение в них не заходит'
+    acceptance:
+      A1:
+        text: 'На временном проекте со слежением: файл change, записанный в каталог компонента, появляется в хранилище; папка компонента, перенесённая прочь, убирает свои записи, перенесённая обратно — снова загружает их, и новый файл change в ней после этого появляется; папка, удалённая и созданная заново, ведёт себя так же; папка каталога компонента, созданного после открытия, подхватывается'
+      A2:
+        text: 'product-creator.yml, изменённый на диске (новая система, новый компонент с его файлом каталога), перезагружает проект рабочего пространства: система и компонент на месте, записи нового каталога прочитаны'
+      A3:
+        text: Файлы, записанные в node_modules, .git и out под корнем проекта, и .ts-файл в папке каталога не вызывают чтения; наблюдатель не содержит ни одного пути внутри node_modules или .git
+    _source:
+      name: 62ca1564
+      description: 3e1ff43e
+      requirements:
+        R1:
+          text: c915d5e7
+        R2:
+          text: 603b10ca
+        R3:
+          text: dd84ba6e
+      acceptance:
+        A1:
+          text: f47ff295
+        A2:
+          text: 6db76ad6
+        A3:
+          text: 96b4e04b

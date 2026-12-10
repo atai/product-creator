@@ -23,7 +23,13 @@ features, workflows, streams, business_objects, projects, apps, events, edges). 
 
 Every app (service) has a ``directory`` with the catalog; ``features/`` (and the legacy ``functions/``),
 ``workflows/``, ``streams/``, ``business-objects/`` are loaded and watched. chokidar 4 has no globs, so
-the watcher watches the app directories and filters catalog folders and ``*.yml`` files;
+in manifest (desktop) mode the watcher watches the **root of every open project**, not the component folders,
+so a component folder that is removed and comes back (git checkout, a move away and back) or is created later is
+read again. An ``ignored`` function keeps only ``product-creator.yml``, the folders below the catalog root, the
+component files (``*.pc.yml``) and the YAML files of the catalog folders; ``node_modules``, ``.git``, build
+output and other files under the root are never read and the walk does not enter them. A change of
+``product-creator.yml`` or of a component file calls ``StorageOptions.onProjectFilesChanged``; the desktop
+``Workspace`` then re-reads the projects (one reload after a burst of events) and reconfigures the storage.
 ``whenWatching()`` resolves when it is ready. On macOS the file system events can start up to about a second
 later when the machine is busy, and a file changed in that window gives no event; the watcher tests wait a
 second after ``whenWatching()``.

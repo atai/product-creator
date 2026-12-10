@@ -1,0 +1,82 @@
+{
+  "kind": "feature",
+  "component": "core",
+  "feature": {
+    "id": "catalog.files.watch",
+    "name": "Pick up catalog files changed outside the app",
+    "bounded_context": "catalog",
+    "entity": "files",
+    "action": "watch",
+    "lifecycle": "implemented",
+    "description": "The app watches the root of every open project, so catalog files written, changed or removed outside it (an agent, git, an editor) are read again without a restart, also in component folders that disappear and come back or are created later.",
+    "source_file": "storage.ts",
+    "links_check": "agent",
+    "actors": [
+      "product_owner",
+      "developer"
+    ],
+    "goals": [
+      "G5"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "The watch starts at the root of every open project, not at the folders of its components: a catalog file added, changed or removed anywhere under the catalog root is read again or dropped, also in a component folder that was removed and came back (git checkout, git stash, a move away and back) and in a folder created after the project was opened",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "A change of product-creator.yml or of a component file (*.pc.yml) made outside the app reloads the project: its components, product context and the catalogs of new or removed components",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "Only product-creator.yml and YAML files of the catalog are watched: node_modules, .git, build output and other files under the root never cause a read, and the watch does not walk into them",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1"
+        ],
+        "text": "On a temporary project with the watch on: a change file written into a component catalog appears in the store; the component folder moved away removes its entries, moved back loads them again, and a new change file in it then appears; the folder deleted and created again behaves the same; a catalog folder of a component created after opening is picked up",
+        "verify": "pnpm --filter @pc/core test watch"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R2"
+        ],
+        "text": "product-creator.yml changed on disk (a new system, a new component with its catalog file) reloads the project of the workspace: the system and the component are there and the entries of the new catalog are read",
+        "verify": "pnpm --filter desktop test workspace"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R3"
+        ],
+        "text": "Files written into node_modules, .git and out under the project root, and a .ts file in a catalog folder, cause no read; the watcher lists no path inside node_modules or .git",
+        "verify": "pnpm --filter @pc/core test watch"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-74"
+    ],
+    "created": "2026-12-10T09:25:08Z",
+    "updated": "2026-12-10T09:25:08Z"
+  },
+  "goals": [
+    {
+      "id": "G5",
+      "name": "Convenient work in the app without an agent"
+    }
+  ],
+  "objects": [],
+  "calledBy": [
+    "project.workspace.open"
+  ],
+  "workflows": [],
+  "issues": []
+}

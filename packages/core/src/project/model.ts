@@ -1130,8 +1130,9 @@ export function importNewComponents(rootDir: string): ComponentModel[] {
 // ---------------------------------------------------------------------------------------------
 
 /** Map project models to storage entities (projects + apps; app id = component UUID) */
-export function toStorageEntities(projects: ProjectModel[]): { projects: Project[]; apps: AppEntity[] } {
+export function toStorageEntities(projects: ProjectModel[]): { projects: Project[]; apps: AppEntity[]; catalogRoots: string[] } {
   return {
+    catalogRoots: projects.map((p) => path.join(p.root, p.catalogRoot)),
     projects: projects.map((p) => ({ id: p.id, name: p.name, description: p.description, root: p.root })),
     apps: projects.flatMap((p) =>
       p.components.map(

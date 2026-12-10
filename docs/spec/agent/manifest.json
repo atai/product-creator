@@ -272,6 +272,7 @@
         "app.settings.edit",
         "app.update.install",
         "catalog.change.review",
+        "catalog.files.watch",
         "project.catalog.migrate",
         "project.component.edit",
         "project.goals.edit",
@@ -335,7 +336,7 @@
     "errors": 0,
     "warnings": 0,
     "infos": 3,
-    "features": 82,
+    "features": 83,
     "objects": 45,
     "workflows": 3,
     "streams": 2,
@@ -495,6 +496,16 @@
       "component": "core",
       "file": "features/catalog.feature.edit.json",
       "bytes": 4818,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "catalog.files.watch",
+      "name": "Pick up catalog files changed outside the app",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "features/catalog.files.watch.json",
+      "bytes": 2696,
       "issues": 0
     },
     {
@@ -834,7 +845,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/project.workspace.open.json",
-      "bytes": 4738,
+      "bytes": 4780,
       "issues": 0
     },
     {

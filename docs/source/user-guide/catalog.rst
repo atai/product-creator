@@ -182,7 +182,9 @@ Features, business objects, workflows, streams and changes carry ``created`` (wh
 .. note::
 
    Editing the YAML by hand, outside the app, does not update the dates: the catalog is meant to be edited
-   through Product Creator (the app or MCP).
+   through Product Creator (the app or MCP). The app does watch the project folder, though: files changed
+   outside it (an agent, git, an editor), also ``product-creator.yml`` and the component files, are read
+   again without a restart, including component folders that disappear and come back.
 
 .. _changes:
 

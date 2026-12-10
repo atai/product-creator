@@ -13,6 +13,7 @@ description: 'Opens one or several project folders, and closes them: from the co
 source_file: main/workspace.ts
 calls:
   - project.layout.import
+  - catalog.files.watch
 objects:
   - id: project
     access: write
@@ -69,6 +70,7 @@ tickets:
   - PRODUCTCREATOR-9
   - PRODUCTCREATOR-66
   - PRODUCTCREATOR-70
+  - PRODUCTCREATOR-74
 decisions:
   - id: D1
     decision: The workspace is remembered per OS user on each machine (workspace.json in the app data folder); dev and installed builds keep separate lists
@@ -84,7 +86,7 @@ code_refs:
     file: host.ts
     role: host interface
 created: '2026-11-30T06:03:04Z'
-updated: '2026-12-08T10:46:23Z'
+updated: '2026-12-10T09:25:08Z'
 i18n:
   ru:
     _source:

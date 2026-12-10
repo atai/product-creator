@@ -47,6 +47,8 @@ process.env.PC_LOG_DIR ??= path.join(app.getPath('userData'), 'logs');
 
 let mainWindow: BrowserWindow | null = null;
 const workspace = new Workspace(path.join(app.getPath('userData'), 'workspace.json'));
+// product-creator.yml or a component file changed outside the app: re-read the projects and tell the window
+workspace.onExternalChange = () => notifyWorkspaceChanged();
 // view settings of the screens per set of open projects (PRODUCTCREATOR-50): app data folder, never the project
 const screenState = new ScreenStateStore(path.join(app.getPath('userData'), 'screen-state.json'));
 const openProjectsKey = () => projectKey(workspace.info().projects);
@@ -136,6 +138,7 @@ function uiLanguageInfo(): UiLanguageInfo {
 }
 
 async function shutdown() {
+  workspace.dispose();
   clearTimeout(workspaceChangedTimer);
   generation.cancelAll();
   // a running screenshot capture is cancelled; shutdown waits for its services and teardown (PRODUCTCREATOR-36)

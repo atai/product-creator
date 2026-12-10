@@ -15,6 +15,9 @@ export class Workspace {
   private roots: string[] = [];
   private loaded = new Map<string, OpenResult>();
   private errors = new Map<string, string>();
+  private externalTimer: NodeJS.Timeout | undefined;
+  /** Called after the projects were re-read because product-creator.yml or a component file changed outside the app */
+  onExternalChange: (() => void | Promise<void>) | null = null;
 
   constructor(private stateFile: string) {
     try {
@@ -83,7 +86,24 @@ export class Workspace {
     await resetStorage();
     configureStorage({
       manifest: { ...toStorageEntities([...this.loaded.values()].map((r) => r.project)), source: PROJECT_FILE },
+      onProjectFilesChanged: () => this.scheduleExternalReload(),
     });
+  }
+
+  /** product-creator.yml or a component file changed on disk (PRODUCTCREATOR-74): one reload after the burst of events */
+  private scheduleExternalReload() {
+    clearTimeout(this.externalTimer);
+    this.externalTimer = setTimeout(() => {
+      void (async () => {
+        if (this.onExternalChange) await this.onExternalChange();
+        else await this.reload();
+      })();
+    }, 300);
+  }
+
+  /** Stop the pending reload of an external change (app quit, tests) */
+  dispose() {
+    clearTimeout(this.externalTimer);
   }
 
   info(): WorkspaceInfo {

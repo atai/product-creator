@@ -34,7 +34,7 @@ Product Creator хранит логику продукта (фичи, данны
 - **G4 Агенты меняют каталог безопасно** — Агенты безопасно планируют и меняют каталог через MCP
   *Служат:* Реализация изменения (`catalog.change.apply`), Планирование изменения существующих записей (`catalog.change.plan`), Просмотр и согласование изменения (`catalog.change.review`), Построение матрицы фич (`catalog.matrix.build`), Список непереведённых текстов (`catalog.translation.list`), Log agent actions [EN] (`mcp.actions.log`), Read the catalog through MCP [EN] (`mcp.catalog.read`), Write the catalog through MCP [EN] (`mcp.catalog.write`), Работа с изменениями через MCP (`mcp.change.manage`), Правила передачи и приёмки в потоке PC (`mcp.flow.accept`), Правила планировщика в потоке PC (`mcp.flow.plan`), Reach the app remotely through the relay [EN] (`mcp.relay.connect`), Serve MCP to local agents [EN] (`mcp.server.serve`), Дать агентам метод работы с Product Creator (`mcp.skill.serve`), Подключение репозитория из командной строки (`project.repository.init`), Open projects [EN] (`project.workspace.open`), CLI как npm-пакет (`release.npm.publish`), Выбор скоупа ТЗ (`spec.scope.select`), Проверка размеров и решение go или no-go (`spec.size.check`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`), Link code to features [EN] (`sync.code.link`), Проверка изменений (`validation.change.check`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`), потоки: Жизнь изменения каталога (`catalog.change_lifecycle`)
 - **G5 С каталогом удобно работать в приложении без агента** — Люди планируют, просматривают и согласуют каталог в приложении без агента: навигация, формы, состояние экранов, изменения
-  *Служат:* Отправка ошибок приложения в GlitchTip (`app.error.report`), Переходить между страницами (`app.page.navigate`), Восстанавливать состояние экранов (`app.screen_state.restore`), Edit the app settings [EN] (`app.settings.edit`), Update the app [EN] (`app.update.install`), Просмотр и согласование изменения (`catalog.change.review`), Move functions/ folders to features/ [EN] (`project.catalog.migrate`), Изменение проектов, сервисов и библиотек (`project.component.edit`), Цели продукта (`project.goals.edit`), Import services and libraries on first open [EN] (`project.layout.import`), Open projects [EN] (`project.workspace.open`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Просмотр документа (`spec.document.preview`), Подключение трекера в настройках (`tracker.connection.edit`), потоки: От ошибки до исправленного релиза (`app.error_lifecycle`)
+  *Служат:* Отправка ошибок приложения в GlitchTip (`app.error.report`), Переходить между страницами (`app.page.navigate`), Восстанавливать состояние экранов (`app.screen_state.restore`), Edit the app settings [EN] (`app.settings.edit`), Update the app [EN] (`app.update.install`), Просмотр и согласование изменения (`catalog.change.review`), Подхват файлов каталога, изменённых вне приложения (`catalog.files.watch`), Move functions/ folders to features/ [EN] (`project.catalog.migrate`), Изменение проектов, сервисов и библиотек (`project.component.edit`), Цели продукта (`project.goals.edit`), Import services and libraries on first open [EN] (`project.layout.import`), Open projects [EN] (`project.workspace.open`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Просмотр документа (`spec.document.preview`), Подключение трекера в настройках (`tracker.connection.edit`), потоки: От ошибки до исправленного релиза (`app.error_lifecycle`)
 - **G6 Контроль расхода токенов** — Токены, которые агенты тратят на change и фичи, записываются, когда агент их сообщает, и суммируются по фиче, change, тикету, роли и модели. Отчёт «Расход токенов» в разделе «Презентация» показывает, куда они ушли; существующие отчёты могут отмечать объём каждой записи.
   *Служат:* Запись и суммы расхода токенов (`catalog.usage.record`), Отчёт о расходе токенов (`catalog.usage.show`)
 
@@ -133,7 +133,7 @@ flowchart TB
 
 *Скруглённый: фича · шестиугольник: внешняя система · параллелограмм: сервис · флажок: событие, которое никто не отправляет или не получает · стрелка: событие · пунктирная линия: работа этапа потока · пунктирная рамка: черновик · красный: есть проблемы*
 
-*Фич не на схеме: 74 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
+*Фич не на схеме: 75 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
 
 ### Глоссарий
 
@@ -595,6 +595,28 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 *S2 — Страница фичи с ТЗ, задачами и влиянием изменений*
 
 **Бизнес-объекты:** `feature` (запись)
+
+#### Подхват файлов каталога, изменённых вне приложения (`catalog.files.watch`)
+
+*реализовано* · Компонент: Core package · добавлено 2026-12-10 09:25 UTC · Задачи: [PRODUCTCREATOR-74](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-74)
+
+Приложение следит за корнем каждого открытого проекта, поэтому файлы каталога, записанные, изменённые или удалённые вне его (агентом, git, редактором), перечитываются без перезапуска, в том числе в папках компонентов, которые исчезают и появляются снова или созданы позже.
+
+**Участники:** Владелец продукта, Разработчик
+
+**Служит целям:** G5 С каталогом удобно работать в приложении без агента
+
+**Требования**
+
+- **R1** Слежение начинается от корня каждого открытого проекта, а не от папок его компонентов: файл каталога, добавленный, изменённый или удалённый где угодно под корнем каталога, перечитывается или убирается, в том числе в папке компонента, которую удалили и вернули (git checkout, git stash, перенос туда и обратно), и в папке, созданной после открытия проекта
+- **R2** Изменение product-creator.yml или файла компонента (*.pc.yml), сделанное вне приложения, перезагружает проект: его компоненты, контекст продукта и каталоги новых или удалённых компонентов
+- **R3** Отслеживаются только product-creator.yml и YAML-файлы каталога: node_modules, .git, результаты сборки и другие файлы под корнем никогда не вызывают чтения, и слежение в них не заходит
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1): На временном проекте со слежением: файл change, записанный в каталог компонента, появляется в хранилище; папка компонента, перенесённая прочь, убирает свои записи, перенесённая обратно — снова загружает их, и новый файл change в ней после этого появляется; папка, удалённая и созданная заново, ведёт себя так же; папка каталога компонента, созданного после открытия, подхватывается
+- **A2** (покрывает R2): product-creator.yml, изменённый на диске (новая система, новый компонент с его файлом каталога), перезагружает проект рабочего пространства: система и компонент на месте, записи нового каталога прочитаны
+- **A3** (покрывает R3): Файлы, записанные в node_modules, .git и out под корнем проекта, и .ts-файл в папке каталога не вызывают чтения; наблюдатель не содержит ни одного пути внутри node_modules или .git
 
 #### События и потоки (`catalog.flow.show`)
 
@@ -1464,7 +1486,7 @@ When a repository is opened for the first time, services and libraries are found
 
 #### Open projects [EN] (`project.workspace.open`)
 
-*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 10:46 UTC · Задачи: [PRODUCTCREATOR-6](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-6), [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-70](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-70)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-10 09:25 UTC · Задачи: [PRODUCTCREATOR-6](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-6), [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-70](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-70), [PRODUCTCREATOR-74](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-74)
 
 Opens one or several project folders, and closes them: from the command line, from the current folder, from the Workspace page, or by a request of an agent that the owner confirms. [EN]
 

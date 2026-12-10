@@ -32,7 +32,7 @@ Product Creator keeps the logic of a product (features, data, workflows) as YAML
 - **G4 Agents change the catalog safely** — Agents plan and change the catalog safely through MCP
   *Served by:* Implement a change (`catalog.change.apply`), Plan a change of existing entries (`catalog.change.plan`), Review and approve a change (`catalog.change.review`), Build the feature matrix (`catalog.matrix.build`), List texts that are not translated (`catalog.translation.list`), Log agent actions (`mcp.actions.log`), Read the catalog through MCP (`mcp.catalog.read`), Write the catalog through MCP (`mcp.catalog.write`), Work with changes through MCP (`mcp.change.manage`), Hand-over and acceptance rules of the PC flow (`mcp.flow.accept`), Planner rules of the PC flow (`mcp.flow.plan`), Reach the app remotely through the relay (`mcp.relay.connect`), Serve MCP to local agents (`mcp.server.serve`), Give agents the working method of Product Creator (`mcp.skill.serve`), Connect a repository from the command line (`project.repository.init`), Open projects (`project.workspace.open`), The CLI as an npm package (`release.npm.publish`), Select the scope of a spec (`spec.scope.select`), Check sizes and decide go or no-go (`spec.size.check`), Build the work package of a change or a feature (`spec.work_package.build`), Link code to features (`sync.code.link`), Check changes (`validation.change.check`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`), streams: The life of a catalog change (`catalog.change_lifecycle`)
 - **G5 Convenient work in the app without an agent** — People plan, review and approve the catalog in the desktop app without an agent: navigation, forms, state of screens, changes
-  *Served by:* Report app errors to GlitchTip (`app.error.report`), Navigate between pages (`app.page.navigate`), Restore the state of screens (`app.screen_state.restore`), Edit the app settings (`app.settings.edit`), Update the app (`app.update.install`), Review and approve a change (`catalog.change.review`), Move functions/ folders to features/ (`project.catalog.migrate`), Edit projects, services and libraries (`project.component.edit`), Goals of the product (`project.goals.edit`), Import services and libraries on first open (`project.layout.import`), Open projects (`project.workspace.open`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Preview a document (`spec.document.preview`), Tracker connection in the settings (`tracker.connection.edit`), streams: From an error to the fixed release (`app.error_lifecycle`)
+  *Served by:* Report app errors to GlitchTip (`app.error.report`), Navigate between pages (`app.page.navigate`), Restore the state of screens (`app.screen_state.restore`), Edit the app settings (`app.settings.edit`), Update the app (`app.update.install`), Review and approve a change (`catalog.change.review`), Pick up catalog files changed outside the app (`catalog.files.watch`), Move functions/ folders to features/ (`project.catalog.migrate`), Edit projects, services and libraries (`project.component.edit`), Goals of the product (`project.goals.edit`), Import services and libraries on first open (`project.layout.import`), Open projects (`project.workspace.open`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Preview a document (`spec.document.preview`), Tracker connection in the settings (`tracker.connection.edit`), streams: From an error to the fixed release (`app.error_lifecycle`)
 - **G6 Token spending control** — The tokens agents spend on changes and features are recorded when the agent reports them and summed by feature, change, ticket, role and model. A Token spent report under Presentation shows where they went; existing reports can mark the volume of each entry.
   *Served by:* Record and sum token usage (`catalog.usage.record`), Token spent report (`catalog.usage.show`)
 
@@ -131,7 +131,7 @@ flowchart TB
 
 *Rounded: feature · hexagon: external system · parallelogram: service · flag: event nobody emits or consumes · arrow: event · dotted line: work of a stream stage · dashed: draft · red: has problems*
 
-*74 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
+*75 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
 
 ### Glossary
 
@@ -593,6 +593,28 @@ Creates or changes a feature card with its spec; the save is validated before wr
 *S2 — A feature page with its spec, tickets and impact*
 
 **Business objects:** `feature` (write)
+
+#### Pick up catalog files changed outside the app (`catalog.files.watch`)
+
+*implemented* · Component: Core package · added 2026-12-10 09:25 UTC · Tickets: [PRODUCTCREATOR-74](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-74)
+
+The app watches the root of every open project, so catalog files written, changed or removed outside it (an agent, git, an editor) are read again without a restart, also in component folders that disappear and come back or are created later.
+
+**Actors:** Product owner, Developer
+
+**Serves goals:** G5 Convenient work in the app without an agent
+
+**Requirements**
+
+- **R1** The watch starts at the root of every open project, not at the folders of its components: a catalog file added, changed or removed anywhere under the catalog root is read again or dropped, also in a component folder that was removed and came back (git checkout, git stash, a move away and back) and in a folder created after the project was opened
+- **R2** A change of product-creator.yml or of a component file (*.pc.yml) made outside the app reloads the project: its components, product context and the catalogs of new or removed components
+- **R3** Only product-creator.yml and YAML files of the catalog are watched: node_modules, .git, build output and other files under the root never cause a read, and the watch does not walk into them
+
+**Acceptance criteria**
+
+- **A1** (covers R1): On a temporary project with the watch on: a change file written into a component catalog appears in the store; the component folder moved away removes its entries, moved back loads them again, and a new change file in it then appears; the folder deleted and created again behaves the same; a catalog folder of a component created after opening is picked up
+- **A2** (covers R2): product-creator.yml changed on disk (a new system, a new component with its catalog file) reloads the project of the workspace: the system and the component are there and the entries of the new catalog are read
+- **A3** (covers R3): Files written into node_modules, .git and out under the project root, and a .ts file in a catalog folder, cause no read; the watcher lists no path inside node_modules or .git
 
 #### Show events and streams (`catalog.flow.show`)
 
@@ -1462,7 +1484,7 @@ When a repository is opened for the first time, services and libraries are found
 
 #### Open projects (`project.workspace.open`)
 
-*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-12-08 10:46 UTC · Tickets: [PRODUCTCREATOR-6](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-6), [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-70](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-70)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-12-10 09:25 UTC · Tickets: [PRODUCTCREATOR-6](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-6), [PRODUCTCREATOR-9](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-9), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-70](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-70), [PRODUCTCREATOR-74](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-74)
 
 Opens one or several project folders, and closes them: from the command line, from the current folder, from the Workspace page, or by a request of an agent that the owner confirms.
 

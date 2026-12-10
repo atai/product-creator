@@ -80,4 +80,57 @@ describe('file watcher', () => {
     await vi.waitFor(() => expect(storage.getFeatureById('orders.order.pay')).not.toBeNull(), { timeout: 15000 });
     expect(storage.getFeatureById('orders.order.noise')).toBeNull();
   }, 20000);
+
+  it('reads a component folder again after it was moved away and back, deleted and created again', async () => {
+    const cat = project.components[0].catalog;
+    write(path.join(cat, 'features/orders/order.create.yml'), card('orders.order.create'));
+    const storage = await load();
+    await watching(storage);
+
+    const away = path.join(root, 'moved-away');
+    fs.renameSync(catalog, away);
+    await vi.waitFor(() => expect(storage.getFeatureById('orders.order.create')).toBeNull(), { timeout: 15000 });
+    fs.renameSync(away, catalog);
+    await vi.waitFor(() => expect(storage.getFeatureById('orders.order.create')).not.toBeNull(), { timeout: 15000 });
+    write(path.join(cat, 'changes/PC-1.yml'), 'id: PC-1\nname: Later\nlifecycle: draft\nentries: []\n');
+    write(path.join(cat, 'features/orders/order.pay.yml'), card('orders.order.pay'));
+    await vi.waitFor(() => expect(storage.getFeatureById('orders.order.pay')).not.toBeNull(), { timeout: 15000 });
+
+    fs.rmSync(catalog, { recursive: true, force: true });
+    await vi.waitFor(() => expect(storage.getFeatureById('orders.order.pay')).toBeNull(), { timeout: 15000 });
+    write(path.join(cat, 'features/orders/order.ship.yml'), card('orders.order.ship'));
+    await vi.waitFor(() => expect(storage.getFeatureById('orders.order.ship')).not.toBeNull(), { timeout: 15000 });
+  }, 60000);
+
+  it('picks up the catalog folder of a component that is created after the project was opened', async () => {
+    fs.rmSync(catalog, { recursive: true, force: true });
+    const storage = await load();
+    await watching(storage);
+    write(path.join(project.components[0].catalog, 'features/orders/order.create.yml'), card('orders.order.create'));
+    await vi.waitFor(() => expect(storage.getFeatureById('orders.order.create')).not.toBeNull(), { timeout: 15000 });
+  }, 30000);
+
+  it('reads nothing from node_modules, .git, build output or non-YAML files, and does not walk into them', async () => {
+    const cat = project.components[0].catalog;
+    write('node_modules/pkg/features/x.yml', card('orders.order.noise1'));
+    write('.git/features/x.yml', card('orders.order.noise2'));
+    write('out/features/x.yml', card('orders.order.noise3'));
+    write(path.join(cat, 'features/orders/order.ts'), 'export {}');
+    const storage = await load();
+    const watcher = (storage as unknown as { watcher: import('chokidar').FSWatcher }).watcher;
+    const seen: string[] = [];
+    watcher.on('all', (_event, file) => seen.push(file));
+    await watching(storage);
+    write('node_modules/pkg/features/y.yml', card('orders.order.noise1'));
+    write('.git/features/y.yml', card('orders.order.noise2'));
+    write('out/features/y.yml', card('orders.order.noise3'));
+    write(path.join(cat, 'features/orders/other.ts'), 'export {}');
+    write(path.join(cat, 'features/orders/order.keep.yml'), card('orders.order.keep'));
+    await vi.waitFor(() => expect(storage.getFeatureById('orders.order.keep')).not.toBeNull(), { timeout: 15000 });
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(seen.filter((f) => /\.ts$|node_modules|\.git|[\\/]out[\\/]/.test(f.slice(root.length)))).toEqual([]);
+    for (const id of ['noise1', 'noise2', 'noise3']) expect(storage.getFeatureById(`orders.order.${id}`)).toBeNull();
+    const listed = Object.entries(watcher.getWatched()).flatMap(([dir, names]) => [dir, ...names.map((n) => path.join(dir, n))]);
+    expect(listed.filter((p) => /[\\/](node_modules|\.git)([\\/]|$)/.test(p.slice(root.length)))).toEqual([]);
+  }, 30000);
 });

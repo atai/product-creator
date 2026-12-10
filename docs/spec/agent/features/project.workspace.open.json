@@ -10,7 +10,8 @@
     "lifecycle": "implemented",
     "description": "Opens one or several project folders, and closes them: from the command line, from the current folder, from the Workspace page, or by a request of an agent that the owner confirms.",
     "calls": [
-      "project.layout.import"
+      "project.layout.import",
+      "catalog.files.watch"
     ],
     "source_file": "main/workspace.ts",
     "objects": [
@@ -124,10 +125,11 @@
       "PRODUCTCREATOR-6",
       "PRODUCTCREATOR-9",
       "PRODUCTCREATOR-66",
-      "PRODUCTCREATOR-70"
+      "PRODUCTCREATOR-70",
+      "PRODUCTCREATOR-74"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-12-08T10:46:23Z"
+    "updated": "2026-12-10T09:25:08Z"
   },
   "goals": [
     {
