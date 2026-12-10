@@ -1,6 +1,6 @@
 {
   "name": "@atai-ecooz/product-creator",
-  "version": "0.11.2",
+  "version": "0.11.3",
   "description": "Product Creator CLI: feature catalog and product specification (PRD) as code, traceable to code, tickets and tests. Lint the catalog and check the spec in CI; skill and MCP for AI coding agents.",
   "keywords": [
     "product-creator",

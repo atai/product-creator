@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.3] - 2026-12-10
+
+### Changed
+- PRODUCTCREATOR-75 Acceptance results of the screen criteria with screenshots ([be6e1c8](/Users/ra/git/product-creator/./commit/be6e1c8ce3981820dcdba02ff62c9846347596c1))
+- PRODUCTCREATOR-75 Screen criteria of the diagrams are smoke checks; PRODUCTCREATOR-48 fixes of the streams list and the project form ([8cf4a5a](/Users/ra/git/product-creator/./commit/8cf4a5ac27a40e57f9abc46b094ef70bcbccc3f6))
+- PRODUCTCREATOR-68 The npm page of the package describes Product Creator and links to GitHub and ecooz.net ([5994713](/Users/ra/git/product-creator/./commit/59947139b6f02e21d06c10f425f8f5d4d1ef82bc))
+
 ## [0.11.2] - 2026-12-10
 
 ### Changed
