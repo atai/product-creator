@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-10
+
+### Changed
+- PRODUCTCREATOR-55 Acceptance results of criteria are recorded and shown (feature page, MCP, spec, check) ([782fcc3](https://github.com/atai/product-creator/commit/782fcc34d15a97229567f6cf7d4b34320941a6a5))
+- PRODUCTCREATOR-74 The catalog watcher in its own file (catalogWatch.ts), so callers of the storage are no calls of the watcher ([dc0754f](https://github.com/atai/product-creator/commit/dc0754f058646c30aca5981546fb9bd3fb59ce0b))
+- PRODUCTCREATOR-74 Catalog files are watched from the project root ([d45e221](https://github.com/atai/product-creator/commit/d45e221e1c90b8e6e1cc919e53060a5c02e2cb7e))
+- PRODUCTCREATOR-68 The CLI is published to npm as @ecooz/product-creator ([332a12f](https://github.com/atai/product-creator/commit/332a12fee29a18e6275d6068f5d169d413959398))
+- PRODUCTCREATOR-57 Texts that are not translated are listed (API, MCP list_translations, Problems page) ([4ee0a35](https://github.com/atai/product-creator/commit/4ee0a35ddec1721b2bec113d225572c9e92dc2c3))
+- PRODUCTCREATOR-67 product-creator init connects a repository without the desktop app ([ff070d7](https://github.com/atai/product-creator/commit/ff070d72337e2454e135d82dfeb807e2ac77501a))
+
+### Removed
+- PRODUCTCREATOR-54 Events consumed but never emitted are reported for external systems too, also after a delete ([6c4da6e](https://github.com/atai/product-creator/commit/6c4da6ee30658553c48b3188c3e6186cf0246ca5))
+
 ## [0.10.0] - 2026-12-10
 
 ### Changed

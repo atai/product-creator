@@ -1,6 +1,6 @@
 {
   "name": "@ecooz/product-creator",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Command line of Product Creator: lint, spec and spec --check, migrate, init and the agent skill for a feature catalog linked to code. Node only, without Electron.",
   "keywords": [
     "product-creator",
