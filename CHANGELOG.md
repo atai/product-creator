@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-10
+
+### Changed
+- PRODUCTCREATOR-68 The npm job creates the workspace its init dry run lists ([630ca2b](https://github.com/atai/product-creator/commit/630ca2b37f458b765103ac0f6df3ffd835051fe4))
+
 ## [0.11.0] - 2026-12-10
 
 ### Changed
