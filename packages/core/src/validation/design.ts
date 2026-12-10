@@ -238,6 +238,14 @@ export function designIssues(model: CatalogModel, context: DesignContext, found:
       if (!consumed.has(ev)) add('event_not_consumed', wEntry(w), `emits[${i}]`, `Emits "${ev}", but no feature consumes it and no stream stage waits for it. Add the consumer, or drop the event.`);
     });
   }
+  // an external system consumes events too: nothing emits one of them (PRODUCTCREATOR-54)
+  for (const project of context.projects) {
+    (project.systems ?? []).forEach((system, i) => {
+      (system.consumes ?? []).forEach((ev, j) => {
+        if (!emitted.has(ev)) add('event_not_emitted', { kind: 'project', id: project.slug, component: project.components[0]?.id, lifecycle: null }, `systems[${i}].consumes[${j}]`, `The system "${system.id}" consumes "${ev}", but no feature, workflow, other system or running service emits it. Add the emitter, or fix the event name.`);
+      });
+    });
+  }
   for (const st of streams) {
     (st.data.stages ?? []).forEach((stage, i) => {
       [...(stage.entry_events ?? []).map((ev) => ['entry_events', ev] as const), ...(stage.exit_events ?? []).map((ev) => ['exit_events', ev] as const)].forEach(([list, ev]) => {

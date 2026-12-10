@@ -26,6 +26,9 @@ requirements:
   - id: R3
     priority: must
     text: 'validate_plan and apply_plan return the approval gaps of the planned entries in a list of their own (approval_gaps: entry, field, code, message), apart from introduced; they do not make ok false'
+  - id: R4
+    priority: must
+    text: 'A plan that deletes or removes the only emitter of an event reports, as introduced issues, every consumer it leaves behind: features, external systems and stream stages'
 acceptance:
   - id: A1
     covers:
@@ -40,6 +43,11 @@ acceptance:
       - R3
     text: A plan with a draft feature without description, with an uncovered requirement and an open question returns these gaps in approval_gaps and ok true; a complete plan returns an empty list
     verify: pnpm --filter @pc/core test changes
+  - id: A3
+    covers:
+      - R4
+    text: validate_plan of a delete of the only emitter lists event_not_emitted for the consuming feature and system and stream_event_unknown for the waiting stage among the introduced issues; a delete of one of two emitters introduces none
+    verify: pnpm --filter @pc/core test changes
 decisions:
   - id: D1
     decision: Plan checks apply changes to a copy of the snapshot
@@ -49,6 +57,7 @@ tickets:
   - PRODUCTCREATOR-29
   - PRODUCTCREATOR-66
   - PRODUCTCREATOR-53
+  - PRODUCTCREATOR-54
 code_refs:
   - component: core
     file: http/routes/validate-plan/route.ts
@@ -62,19 +71,27 @@ goals:
   - G4
 links_check: auto
 created: '2026-11-30T06:03:04Z'
-updated: '2026-12-09T14:12:49Z'
+updated: '2026-12-10T06:19:34Z'
 i18n:
   ru:
     requirements:
       R3:
         text: 'validate_plan и apply_plan возвращают пробелы согласования запланированных записей отдельным списком (approval_gaps: запись, поле, код, сообщение), отдельно от introduced; ok из-за них не становится false'
+      R4:
+        text: 'План, который удаляет единственный источник события, сообщает как внесённые проблемы о каждом оставшемся потребителе: фичах, внешних системах и этапах потоков'
     acceptance:
       A2:
         text: План с черновиком фичи без описания, с непокрытым требованием и открытым вопросом возвращает эти пробелы в approval_gaps и ok true; полный план — пустой список
+      A3:
+        text: validate_plan удаления единственного источника называет среди внесённых проблем event_not_emitted у потребляющих фичи и системы и stream_event_unknown у ждущего этапа; удаление одного из двух источников не вносит ни одной
     _source:
       requirements:
         R3:
           text: 7bf2aa4f
+        R4:
+          text: 309ea435
       acceptance:
         A2:
           text: a8769449
+        A3:
+          text: b71f8c0d

@@ -70,6 +70,32 @@ describe('design checks (PRODUCTCREATOR-34)', () => {
     expect(codes(design(m))).not.toContain('event_not_consumed:crm.lead.create:emits[0]');
   });
 
+  // validation.design.check A7 (R10)
+  it('events consumed but never emitted: systems, every kind of emitter, a removed emitter, a draft consumer (PRODUCTCREATOR-54)', () => {
+    const sys = (consumes: string[], extra: Record<string, unknown> = {}) => project(undefined, { systems: [{ id: 'tracker', name: 'Tracker', consumes, ...extra }, { id: 'mailer', name: 'Mailer', emits: ['mail.sent'] }] });
+    const found = (m: CatalogModel) => codes(design(m).filter((i) => i.code === 'event_not_emitted' || i.code === 'stream_event_unknown'));
+    // nothing emits it: reported at the consumes of the system
+    expect(found(model({}, sys(['a.lost'])))).toEqual(['event_not_emitted:p:systems[0].consumes[0]']);
+    // a feature, a workflow, another system and a service runtime event emit it: none
+    expect(found(model({ features: [feature('a.b.c', 'app', { emits: ['a.lost'] })] }, sys(['a.lost'])))).toEqual([]);
+    expect(found(model({ workflows: [workflow('a.flow', ['a.b.c'], { emits: ['a.lost'] })] }, sys(['a.lost'])))).toEqual([]);
+    expect(found(model({}, sys(['mail.sent'])))).toEqual([]);
+    const runtime = sys(['app.started']);
+    runtime.components[1] = { ...runtime.components[1], emits: ['app.started'] };
+    expect(found(model({}, runtime))).toEqual([]);
+    // the only emitter is removed: a feature, a system and a stream stage are reported
+    const stream: Stream = { stream: 'a.flow', name: 'F', goal: 'g', lifecycle: 'draft', stages: [{ id: 'ST1', name: 'S', entry_events: ['a.lost'], exit_events: [], performed_by: ['t'] }] };
+    const withEmitter = (lifecycle: Feature['lifecycle']) =>
+      model({ features: [feature('a.b.c', 'app', { emits: ['a.lost'], lifecycle }), feature('a.d.e', 'app', { consumes: ['a.lost'] })], streams: [{ data: stream, component: 'app' }] }, sys(['a.lost']));
+    expect(found(withEmitter('implemented'))).toEqual([]);
+    expect(found(withEmitter('removed')).sort()).toEqual(['event_not_emitted:a.d.e:consumes[0]', 'event_not_emitted:p:systems[0].consumes[0]', 'stream_event_unknown:a.flow:stages[0].entry_events']);
+    // a draft consumer: a warning at most
+    const draft = design(model({ features: [feature('a.d.e', 'app', { consumes: ['a.nobody'], lifecycle: 'draft' })] })).filter((i) => i.code === 'event_not_emitted');
+    expect(draft.map((i) => i.severity)).toEqual(['info']);
+    const strict = design(model({ features: [feature('a.d.e', 'app', { consumes: ['a.nobody'], lifecycle: 'draft' })] }, project({ mode: 'strict' }))).filter((i) => i.code === 'event_not_emitted');
+    expect(strict.map((i) => i.severity)).toEqual(['warning']);
+  });
+
   it('objects and kinds', () => {
     const m = model({
       features: [

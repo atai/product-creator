@@ -1236,3 +1236,25 @@ describe('validation.plan.check A2: approval gaps of a plan (PRODUCTCREATOR-53)'
     expect(planIssues(m, [{ kind: 'feature', data: complete, component }]).approval_gaps).toEqual([]);
   });
 });
+
+describe('validation.plan.check A3: consumers left behind by a delete (PRODUCTCREATOR-54)', () => {
+  const base = { owner: 't', bounded_context: 'a', entity: 'b', name: 'N', lifecycle: 'draft' };
+  const entry = (id: string, extra: Record<string, unknown>) => ({ data: { ...base, id, action: id.split('.')[2], ...extra }, component: 'c1' });
+  const build = (emitters: string[]) => {
+    const project = { ...fixtureProject('/repo'), systems: [{ id: 'tracker', name: 'Tracker', consumes: ['a.lost'] }] };
+    const stream = { stream: 'a.flow', name: 'F', goal: 'g', lifecycle: 'draft', stages: [{ id: 'ST1', name: 'S', entry_events: ['a.lost'], exit_events: [] }] };
+    return {
+      features: [...emitters.map((id) => entry(id, { emits: ['a.lost'] })), entry('a.b.listen', { consumes: ['a.lost'] })],
+      workflows: [],
+      objects: [],
+      streams: [{ data: stream, component: 'c1' }],
+      context: { projects: [project] },
+    } as unknown as ReturnType<typeof fixtureModel>;
+  };
+  const lost = (m: ReturnType<typeof fixtureModel>, id: string) =>
+    planIssues(m, [{ kind: 'feature', op: 'delete', id }] as never).introduced.filter((i) => i.code === 'event_not_emitted' || i.code === 'stream_event_unknown').map((i) => `${i.code}:${i.id}:${i.field}`).sort();
+  it('lists the feature, the system and the stage; a delete of one of two emitters introduces none', () => {
+    expect(lost(build(['a.b.emit']), 'a.b.emit')).toEqual(['event_not_emitted:a.b.listen:consumes[0]', 'event_not_emitted:shop:systems[0].consumes[0]', 'stream_event_unknown:a.flow:stages[0].entry_events'].map((x) => x).sort().map((x) => x));
+    expect(lost(build(['a.b.emit', 'a.b.emit2']), 'a.b.emit')).toEqual([]);
+  });
+});

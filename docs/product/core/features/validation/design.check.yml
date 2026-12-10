@@ -39,6 +39,9 @@ requirements:
   - id: R9
     priority: must
     text: 'A draft feature gets the completeness gaps it will have when it is agreed: no description, no requirements, a requirement without acceptance, open questions, and an acceptance criterion without verify. Each such issue is marked approval_gap with the level it will have when agreed; its own level stays the level of a draft (at most a warning, one lower in advisory mode)'
+  - id: R10
+    priority: must
+    text: 'An event that a feature or an external system of the product context consumes, or that a stream stage waits for, while no live feature, workflow, external system or running component (runtime events of a service) emits it, is reported: event_not_emitted on the feature or on the system (systems[i].consumes[j] of product-creator.yml), stream_event_unknown on the stage; a removed entry emits nothing'
 acceptance:
   - id: A1
     covers:
@@ -75,6 +78,11 @@ acceptance:
       - R9
     text: A draft feature without description, with an uncovered requirement, an open question and a criterion without verify gets the five gaps marked approval_gap with their agreed level; the same feature approved gets them as before, without the mark; a complete draft gets none
     verify: pnpm --filter @pc/core test design
+  - id: A7
+    covers:
+      - R10
+    text: A system that consumes an event nothing emits gets event_not_emitted at its consumes; the same event emitted by a feature, a workflow, another system or a service runtime event gives none; when the only emitting feature is removed, a consuming feature, a consuming system and a waiting stream stage are reported; a draft consumer gets at most a warning
+    verify: pnpm --filter @pc/core test design
 decisions:
   - id: D1
     decision: Strictness depends on lifecycle
@@ -89,10 +97,11 @@ tickets:
   - PRODUCTCREATOR-52
   - PRODUCTCREATOR-53
   - PRODUCTCREATOR-41
+  - PRODUCTCREATOR-54
 goals:
   - G1
 created: '2026-11-30T06:03:04Z'
-updated: '2026-12-09T14:12:29Z'
+updated: '2026-12-10T06:19:34Z'
 i18n:
   ru:
     requirements:
@@ -100,19 +109,27 @@ i18n:
         text: 'source_file и code_refs отсчитываются от кодовой базы своего компонента и могут выходить из неё через ../ (скрипты сборки, конфиги, CI-воркфлоу репозитория), но никогда за корень проекта: абсолютный путь или путь, ведущий за корень проекта, отмечается (code_path_outside_project, ошибка)'
       R9:
         text: 'Черновик фичи получает пробелы полноты, которые у него будут после согласования: нет описания, нет требований, требование без критерия, открытые вопросы и критерий без verify. Каждое такое замечание помечено approval_gap с уровнем, который будет после согласования; его собственный уровень остаётся уровнем черновика (не выше предупреждения, в advisory на уровень ниже)'
+      R10:
+        text: 'Событие, которое потребляет фича или внешняя система контекста продукта или которого ждёт этап потока, а не порождает ни одна живая фича, workflow, внешняя система или работающий компонент (события выполнения сервиса), отмечается: event_not_emitted у фичи или у системы (systems[i].consumes[j] в product-creator.yml), stream_event_unknown у этапа; удалённая запись ничего не порождает'
     acceptance:
       A5:
         text: code_ref ../scripts/x.mjs реализованной фичи находится; source_file /etc/x, code_ref ../../../../outside.ts и абсолютный путь Windows отмечаются как code_path_outside_project
       A6:
         text: Черновик фичи без описания, с непокрытым требованием, открытым вопросом и критерием без verify получает пять пробелов с пометкой approval_gap и уровнем после согласования; та же фича в approved получает их как раньше, без пометки; полный черновик — ни одного
+      A7:
+        text: Система, потребляющая событие, которое никто не порождает, получает event_not_emitted в своём consumes; то же событие, порождённое фичей, workflow, другой системой или событием выполнения сервиса, не даёт ничего; когда единственная порождающая фича удалена, отмечаются потребляющая фича, потребляющая система и ждущий этап потока; черновик-потребитель получает не больше предупреждения
     _source:
       requirements:
         R8:
           text: 2ed93c17
         R9:
           text: 5db90f68
+        R10:
+          text: 4831241f
       acceptance:
         A5:
           text: df773cdb
         A6:
           text: 7be9fde2
+        A7:
+          text: 84133f92

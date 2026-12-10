@@ -37,6 +37,11 @@
         "id": "R3",
         "text": "validate_plan and apply_plan return the approval gaps of the planned entries in a list of their own (approval_gaps: entry, field, code, message), apart from introduced; they do not make ok false",
         "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "A plan that deletes or removes the only emitter of an event reports, as introduced issues, every consumer it leaves behind: features, external systems and stream stages",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -57,6 +62,14 @@
           "R3"
         ],
         "text": "A plan with a draft feature without description, with an uncovered requirement and an open question returns these gaps in approval_gaps and ok true; a complete plan returns an empty list",
+        "verify": "pnpm --filter @pc/core test changes"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R4"
+        ],
+        "text": "validate_plan of a delete of the only emitter lists event_not_emitted for the consuming feature and system and stream_event_unknown for the waiting stage among the introduced issues; a delete of one of two emitters introduces none",
         "verify": "pnpm --filter @pc/core test changes"
       }
     ],
@@ -84,10 +97,11 @@
     "tickets": [
       "PRODUCTCREATOR-29",
       "PRODUCTCREATOR-66",
-      "PRODUCTCREATOR-53"
+      "PRODUCTCREATOR-53",
+      "PRODUCTCREATOR-54"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-12-09T14:12:49Z"
+    "updated": "2026-12-10T06:19:34Z"
   },
   "goals": [
     {

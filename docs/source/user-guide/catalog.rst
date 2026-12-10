@@ -549,7 +549,7 @@ warning from them.
      - Components depend on each other, or features call each other, in a cycle
    * - ``event_not_consumed`` / ``event_not_emitted``
      - warning
-     - An event nobody consumes (features, stream stages) or nobody emits (features, workflows)
+     - An event nobody consumes (features, stream stages) or nobody emits (features, workflows, external systems, running services). Reported for a feature that consumes it and for an external system (``systems[i].consumes[j]`` of ``product-creator.yml``); ``validate_plan`` reports these consumers when a plan deletes the only emitter
    * - ``object_never_written``
      - warning
      - An entity is read but no feature writes it

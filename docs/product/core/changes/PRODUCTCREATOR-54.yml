@@ -1,0 +1,256 @@
+change: PRODUCTCREATOR-54
+name: Events consumed but never emitted are reported, also after a delete
+lifecycle: implemented
+entries:
+  - kind: feature
+    id: validation.design.check
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: 83109d4940d5
+    data:
+      id: validation.design.check
+      name: Check the design, strictness by lifecycle
+      bounded_context: validation
+      entity: design
+      action: check
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Design-level checks: architecture (calls vs dependsOn, cycles), events, object usage and kinds, lifecycle consistency, completeness of agreed features, code links, OpenAPI, actors, streams. Advisory by default.'
+      source_file: validation/design.ts
+      calls:
+        - validation.model.validate
+        - validation.spec_refs.check
+      actors:
+        - ai_agent
+        - ci
+        - product_owner
+      requirements:
+        - id: R1
+          text: A feature calling a feature of a component its component does not depend on is reported
+        - id: R2
+          text: An agreed feature without requirements, with a requirement not covered by acceptance, or with open questions is reported
+        - id: R3
+          text: An agreed feature or workflow depending on a draft is reported
+        - id: R4
+          text: An implemented feature without an existing source_file is reported
+        - id: R5
+          text: References to removed entries and new references to deprecated ones are reported
+        - id: R6
+          text: A draft never gets more than a warning from a design check
+        - id: R7
+          text: In advisory mode (default) a check is reported one level below its intended severity and blocks nothing; strict and per-check overrides are set in product-creator.yml
+        - id: R8
+          priority: must
+          text: 'source_file and code_refs are relative to the code base of their component and may leave it with ../ (build scripts, configs, CI workflows of the repository), but never the project root: an absolute path or a path that leads outside the project root is reported (code_path_outside_project, error)'
+        - id: R9
+          priority: must
+          text: 'A draft feature gets the completeness gaps it will have when it is agreed: no description, no requirements, a requirement without acceptance, open questions, and an acceptance criterion without verify. Each such issue is marked approval_gap with the level it will have when agreed; its own level stays the level of a draft (at most a warning, one lower in advisory mode)'
+        - id: R10
+          priority: must
+          text: 'An event that a feature or an external system of the product context consumes, or that a stream stage waits for, while no live feature, workflow, external system or running component (runtime events of a service) emits it, is reported: event_not_emitted on the feature or on the system (systems[i].consumes[j] of product-creator.yml), stream_event_unknown on the stage; a removed entry emits nothing'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: Architecture checks find calls outside dependsOn and cycles
+          verify: pnpm --filter @pc/core test design
+        - id: A2
+          covers:
+            - R2
+            - R4
+          text: Completeness and code-link checks report agreed / implemented gaps
+          verify: pnpm --filter @pc/core test design
+        - id: A3
+          covers:
+            - R3
+            - R5
+          text: Lifecycle checks report drafts, deprecated and removed references
+          verify: pnpm --filter @pc/core test design
+        - id: A4
+          covers:
+            - R6
+            - R7
+          given: the same model
+          when: checks run in advisory, strict, with an override and off
+          then: severities follow the mode, an advisory plan is not rejected, a strict one is
+          verify: pnpm --filter @pc/core test design
+        - id: A5
+          covers:
+            - R8
+          text: A code_ref ../scripts/x.mjs of an implemented feature is found; a source_file /etc/x, a code_ref ../../../../outside.ts and a Windows absolute path are reported as code_path_outside_project
+          verify: pnpm --filter @pc/core test design
+        - id: A6
+          covers:
+            - R9
+          text: A draft feature without description, with an uncovered requirement, an open question and a criterion without verify gets the five gaps marked approval_gap with their agreed level; the same feature approved gets them as before, without the mark; a complete draft gets none
+          verify: pnpm --filter @pc/core test design
+        - id: A7
+          covers:
+            - R10
+          text: A system that consumes an event nothing emits gets event_not_emitted at its consumes; the same event emitted by a feature, a workflow, another system or a service runtime event gives none; when the only emitting feature is removed, a consuming feature, a consuming system and a waiting stream stage are reported; a draft consumer gets at most a warning
+          verify: pnpm --filter @pc/core test design
+      decisions:
+        - id: D1
+          decision: Strictness depends on lifecycle
+          reason: Drafting is never blocked; agreed work must be complete
+          date: '2026-11-28'
+        - id: D2
+          decision: 'Design checks start advisory: one level below the intended severity'
+          reason: Nothing is blocked while the checks are new; strict is opt-in per project
+          date: '2026-11-28'
+      tickets:
+        - PRODUCTCREATOR-34
+        - PRODUCTCREATOR-52
+        - PRODUCTCREATOR-53
+        - PRODUCTCREATOR-41
+        - PRODUCTCREATOR-54
+      goals:
+        - G1
+      i18n:
+        ru:
+          requirements:
+            R8:
+              text: 'source_file и code_refs отсчитываются от кодовой базы своего компонента и могут выходить из неё через ../ (скрипты сборки, конфиги, CI-воркфлоу репозитория), но никогда за корень проекта: абсолютный путь или путь, ведущий за корень проекта, отмечается (code_path_outside_project, ошибка)'
+            R9:
+              text: 'Черновик фичи получает пробелы полноты, которые у него будут после согласования: нет описания, нет требований, требование без критерия, открытые вопросы и критерий без verify. Каждое такое замечание помечено approval_gap с уровнем, который будет после согласования; его собственный уровень остаётся уровнем черновика (не выше предупреждения, в advisory на уровень ниже)'
+            R10:
+              text: 'Событие, которое потребляет фича или внешняя система контекста продукта или которого ждёт этап потока, а не порождает ни одна живая фича, workflow, внешняя система или работающий компонент (события выполнения сервиса), отмечается: event_not_emitted у фичи или у системы (systems[i].consumes[j] в product-creator.yml), stream_event_unknown у этапа; удалённая запись ничего не порождает'
+          acceptance:
+            A5:
+              text: code_ref ../scripts/x.mjs реализованной фичи находится; source_file /etc/x, code_ref ../../../../outside.ts и абсолютный путь Windows отмечаются как code_path_outside_project
+            A6:
+              text: Черновик фичи без описания, с непокрытым требованием, открытым вопросом и критерием без verify получает пять пробелов с пометкой approval_gap и уровнем после согласования; та же фича в approved получает их как раньше, без пометки; полный черновик — ни одного
+            A7:
+              text: Система, потребляющая событие, которое никто не порождает, получает event_not_emitted в своём consumes; то же событие, порождённое фичей, workflow, другой системой или событием выполнения сервиса, не даёт ничего; когда единственная порождающая фича удалена, отмечаются потребляющая фича, потребляющая система и ждущий этап потока; черновик-потребитель получает не больше предупреждения
+          _source:
+            requirements:
+              R8:
+                text: 2ed93c17
+              R9:
+                text: 5db90f68
+              R10:
+                text: 4831241f
+            acceptance:
+              A5:
+                text: df773cdb
+              A6:
+                text: 7be9fde2
+              A7:
+                text: 84133f92
+  - kind: feature
+    id: validation.plan.check
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: e89121110c8a
+    data:
+      id: validation.plan.check
+      name: Check a plan before writing
+      bounded_context: validation
+      entity: plan
+      action: check
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Applies proposed upserts and deletes to a copy of the model and reports only the errors the plan introduces.
+      source_file: validation/plan.ts
+      calls:
+        - catalog.entry.stamp
+        - catalog.translation.edit
+        - validation.model.validate
+        - validation.spec_refs.check
+      actors:
+        - ai_agent
+      requirements:
+        - id: R1
+          text: Nothing is written
+        - id: R2
+          text: Only errors introduced by the plan make ok false; existing problems are reported separately
+        - id: R3
+          priority: must
+          text: 'validate_plan and apply_plan return the approval gaps of the planned entries in a list of their own (approval_gaps: entry, field, code, message), apart from introduced; they do not make ok false'
+        - id: R4
+          priority: must
+          text: 'A plan that deletes or removes the only emitter of an event reports, as introduced issues, every consumer it leaves behind: features, external systems and stream stages'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          given: a plan with a workflow step that does not exist
+          when: validate_plan runs
+          then: ok is false, introduced has unknown_feature, no file changed
+          verify: pnpm --filter @pc/mcp test
+        - id: A2
+          covers:
+            - R3
+          text: A plan with a draft feature without description, with an uncovered requirement and an open question returns these gaps in approval_gaps and ok true; a complete plan returns an empty list
+          verify: pnpm --filter @pc/core test changes
+        - id: A3
+          covers:
+            - R4
+          text: validate_plan of a delete of the only emitter lists event_not_emitted for the consuming feature and system and stream_event_unknown for the waiting stage among the introduced issues; a delete of one of two emitters introduces none
+          verify: pnpm --filter @pc/core test changes
+      decisions:
+        - id: D1
+          decision: Plan checks apply changes to a copy of the snapshot
+          reason: One validation for real and planned state; no second implementation
+          date: '2026-11-20'
+      tickets:
+        - PRODUCTCREATOR-29
+        - PRODUCTCREATOR-66
+        - PRODUCTCREATOR-53
+        - PRODUCTCREATOR-54
+      code_refs:
+        - component: core
+          file: http/routes/validate-plan/route.ts
+          role: API
+        - component: core
+          file: validation/plan.ts
+          symbol: planIssues
+          role: core
+      goals:
+        - G1
+        - G4
+      links_check: auto
+      i18n:
+        ru:
+          requirements:
+            R3:
+              text: 'validate_plan и apply_plan возвращают пробелы согласования запланированных записей отдельным списком (approval_gaps: запись, поле, код, сообщение), отдельно от introduced; ok из-за них не становится false'
+            R4:
+              text: 'План, который удаляет единственный источник события, сообщает как внесённые проблемы о каждом оставшемся потребителе: фичах, внешних системах и этапах потоков'
+          acceptance:
+            A2:
+              text: План с черновиком фичи без описания, с непокрытым требованием и открытым вопросом возвращает эти пробелы в approval_gaps и ok true; полный план — пустой список
+            A3:
+              text: validate_plan удаления единственного источника называет среди внесённых проблем event_not_emitted у потребляющих фичи и системы и stream_event_unknown у ждущего этапа; удаление одного из двух источников не вносит ни одной
+          _source:
+            requirements:
+              R3:
+                text: 7bf2aa4f
+              R4:
+                text: 309ea435
+            acceptance:
+              A2:
+                text: a8769449
+              A3:
+                text: b71f8c0d
+description: The design check reports an event that a feature, an external system or a stream stage consumes while nothing live emits it (features, workflows, systems, runtime events of services); validate_plan reports such consumers when a plan deletes the only emitter.
+tickets:
+  - PRODUCTCREATOR-54
+created: '2026-12-10T06:15:10Z'
+updated: '2026-12-10T06:19:34Z'
+i18n:
+  ru:
+    name: События, которые потребляются, но никем не порождаются, отмечаются, в том числе после удаления
+    description: Проверка проекта отмечает событие, которое потребляет фича, внешняя система или этап потока, а не порождает ничто живое (фичи, workflow, системы, события выполнения сервисов); validate_plan сообщает о таких потребителях, когда план удаляет единственный источник.
+    _source:
+      name: 9cb7574e
+      description: fe2833a6
