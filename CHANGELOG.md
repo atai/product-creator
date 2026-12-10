@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.2] - 2026-12-10
+
+### Changed
+- PRODUCTCREATOR-68 The npm package is @atai-ecooz/product-creator and is published through Trusted Publishing ([069ea00](https://github.com/atai/product-creator/commit/069ea00f1ff8e415f8064e5bdf15f1d29a5944bc))
+
 ## [0.11.1] - 2026-12-10
 
 ### Changed
