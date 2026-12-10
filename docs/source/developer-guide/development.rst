@@ -112,7 +112,9 @@ projects) and runs a second script; its result is ``evalAfterReload``.
 breadcrumbs, Back / Forward and the saved screen state (PRODUCTCREATOR-50) on a ``git clone --local`` of
 this repository with a temporary app data folder and prints PASS / FAIL per check (exit code 1 on a
 failure). It needs a build (``pnpm desktop:build``); ``PC_SMOKE_APP_DIR=<folder with package.json and
-out/>`` runs another build.
+out/>`` runs another build. The checks ``streams-list`` (the Streams list in a window 1280 px wide fits its
+container, en and ru) and ``project-form`` (headers of the external systems columns in en, ru and de; the Save
+button looks like the one of the service form) belong to PRODUCTCREATOR-48.
 
 ``PC_SMOKE_QUIT=1`` ends the smoke run through ``app.quit()`` (the path of Cmd+Q: ``will-quit`` →
 cleanup → ``app.exit``) instead of exiting directly; a run that does not end in time means quitting hangs.

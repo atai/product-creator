@@ -77,6 +77,11 @@
         "id": "R9",
         "text": "A stream lists the goals it serves (goals: [G1, …]); the stream form picks them from the goals of the product",
         "priority": "must"
+      },
+      {
+        "id": "R10",
+        "text": "The Streams list fits the width of the page in a window 1280 px wide: the columns id, name, lifecycle, changed, goal, stages, KPIs and the actions are visible without horizontal scrolling; a long goal and the KPIs are cut to one line with the full text on hover, so a row is one line high",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -123,6 +128,14 @@
         ],
         "text": "Saving a stream keeps its goals",
         "verify": "pnpm --filter @pc/core test streams"
+      },
+      {
+        "id": "A6",
+        "covers": [
+          "R10"
+        ],
+        "text": "In a window 1280 px wide the table of the Streams list of this repository is not wider than its container, every column header including KPIs and the actions is inside the visible area, and each row is at most twice the height of the header row, in en and ru",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs streams-list"
       }
     ],
     "decisions": [
@@ -167,10 +180,11 @@
       "PRODUCTCREATOR-43",
       "PRODUCTCREATOR-46",
       "PRODUCTCREATOR-7",
-      "PRODUCTCREATOR-66"
+      "PRODUCTCREATOR-66",
+      "PRODUCTCREATOR-48"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-12-08T09:46:19Z"
+    "updated": "2026-12-10T14:59:49Z"
   },
   "goals": [
     {

@@ -196,7 +196,8 @@ tracker, an issue tracker, the release host. The events a system emits count as 
 consumes as consumed in the event checks, so a stream can wait for "GlitchTip created an issue" without
 inventing a feature for it. A stream stage names systems (or actors) in ``performed_by``. Systems are
 edited in **Workspace → Edit project → External systems** and through MCP ``update_project``; their names
-and descriptions are translatable.
+and descriptions are translatable. The form has a header row over the columns (id, name, description,
+emits, consumes) in the language of the interface, so a filled row still says which field is which.
 
 ``docs/product/frontend/service.pc.yml``:
 

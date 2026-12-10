@@ -42,6 +42,9 @@ requirements:
   - id: R11
     text: A goal has an id (G1…), a name and an optional description; name and description are translatable. A goal written with `text` (the earlier format) is read with the text as its name
     priority: must
+  - id: R12
+    priority: must
+    text: In the Workspace project form the external systems have a header row that names their fields (id, name, description, emits, consumes) in the language of the interface, so a filled row still says which field is which; the Save button of the project form is the primary button, as in the service form
 acceptance:
   - id: A1
     covers:
@@ -90,6 +93,11 @@ acceptance:
       - R11
     text: updateProject saves the name and description of goals; a product-creator.yml with goals as text is read with the text as the name
     verify: pnpm --filter @pc/core test model
+  - id: A10
+    covers:
+      - R12
+    text: The project form of this repository shows the headers of the external systems columns in en, ru and de, and its Save button has the same look (class and background) as the Save button of the service form
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs project-form
 screens:
   - id: S1
     title: Workspace with the project and its components
@@ -115,10 +123,11 @@ tickets:
   - PRODUCTCREATOR-45
   - PRODUCTCREATOR-46
   - PRODUCTCREATOR-66
+  - PRODUCTCREATOR-48
 goals:
   - G2
 created: '2026-11-30T05:37:23Z'
-updated: '2026-12-08T10:09:35Z'
+updated: '2026-12-10T14:59:49Z'
 i18n:
   ru:
     name: Изменение контекста продукта
@@ -146,6 +155,8 @@ i18n:
         text: update_project сливает i18n по языкам и элементам (null удаляет); элементы целей, участников, систем и глоссария добавляются, меняются и удаляются по id (upsert, remove) без пересылки всего списка
       R11:
         text: У цели есть id (G1…), название и необязательное описание; название и описание переводятся. Цель, записанная с `text` (прежний формат), читается с этим текстом в качестве названия
+      R12:
+        text: В форме проекта на странице Workspace у внешних систем есть строка заголовков с названиями полей (id, название, описание, emits, consumes) на языке интерфейса, так что и заполненная строка говорит, какое поле какое; кнопка Save формы проекта — основная кнопка, как в форме сервиса
     acceptance:
       A1:
         text: updateProject сохраняет, сохраняет при других изменениях и очищает контекст, а неверные id отклоняет
@@ -165,6 +176,8 @@ i18n:
         text: Добавление ru-перевода одной системы и upsert одного участника сохраняют остальные переводы и участников
       A9:
         text: updateProject сохраняет название и описание целей; product-creator.yml с целями в виде text читается с текстом в качестве названия
+      A10:
+        text: Форма проекта этого репозитория показывает заголовки колонок внешних систем в en, ru и de, а её кнопка Save выглядит так же (класс и фон), как кнопка Save формы сервиса
     screens:
       S1:
         title: Рабочая область с проектом и его компонентами
@@ -194,6 +207,8 @@ i18n:
           text: 33e98e53
         R11:
           text: 4343cffb
+        R12:
+          text: f4840cd6
       acceptance:
         A1:
           text: ec454ca6
@@ -213,6 +228,8 @@ i18n:
           text: 7b99df5d
         A9:
           text: ab01d7e9
+        A10:
+          text: 6b8ec8da
       screens:
         S1:
           title: 715e12b8

@@ -94,7 +94,7 @@
           "R1"
         ],
         "text": "Each mode opens from its URL and shows its own content",
-        "verify": "PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=\"/graph?mode=events\" PC_SMOKE_SCREENSHOT=<png> (development.rst): mode tabs; /graph?mode=data|calls|unlinked open their mode"
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-diagram"
       },
       {
         "id": "A2",
@@ -103,7 +103,7 @@
           "R3"
         ],
         "text": "A click opens the entry; focus shows only the entry and its neighbours",
-        "verify": "PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=\"/graph?mode=events&focus=system:glitchtip\" PC_SMOKE_SCREENSHOT=<png> (development.rst): only GlitchTip and its neighbours remain"
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-diagram"
       },
       {
         "id": "A3",
@@ -112,7 +112,7 @@
           "R5"
         ],
         "text": "Filters change what is shown; the legend matches the styles used",
-        "verify": "PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=\"/graph?mode=events\" PC_SMOKE_SCREENSHOT=<png> (development.rst): legend matches the drawn styles; filters change the nodes"
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-diagram"
       },
       {
         "id": "A4",
@@ -120,7 +120,7 @@
           "R6"
         ],
         "text": "A feature with a design issue is marked and the mark names the issue",
-        "verify": "PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=\"/graph?mode=events\" PC_SMOKE_SCREENSHOT=<png> (development.rst): a node with issues has a red border and hover lists them"
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-diagram"
       },
       {
         "id": "A5",
@@ -128,7 +128,7 @@
           "R7"
         ],
         "text": "Exported SVG and PNG show the current view",
-        "verify": "PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=\"/graph?mode=events\" PC_SMOKE_SCREENSHOT=<png> (development.rst): Export PNG / SVG download the view"
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-diagram"
       }
     ],
     "decisions": [
@@ -148,10 +148,11 @@
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-51"
+      "PRODUCTCREATOR-51",
+      "PRODUCTCREATOR-75"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-11-30T06:03:04Z"
+    "updated": "2026-12-10T14:59:49Z"
   },
   "goals": [
     {

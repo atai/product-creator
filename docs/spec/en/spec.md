@@ -450,7 +450,7 @@ Pages for changes: the list with status and tickets, a change with the per-entry
 
 #### Show data through objects (`catalog.dataflow.show`)
 
-*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-12-10 14:59 UTC · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51), [PRODUCTCREATOR-75](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-75)
 
 Mode Data: which features write an object and which read it, feature → object → feature. Hub objects used by many features are collapsed so that the picture stays readable.
 
@@ -507,7 +507,7 @@ Builds the nodes and edges of a diagram mode from the model: events and streams,
 
 #### Show the catalog diagram in modes (`catalog.diagram.show`)
 
-*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-12-10 14:59 UTC · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51), [PRODUCTCREATOR-75](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-75)
 
 One diagram page with modes, each answering one question: events and streams, data through objects, calls and workflows, unlinked features. Shared interactions for every mode.
 
@@ -659,7 +659,7 @@ The app watches the root of every open project, so catalog files written, change
 
 #### Show events and streams (`catalog.flow.show`)
 
-*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-12-10 14:59 UTC · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51), [PRODUCTCREATOR-75](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-75)
 
 Mode Events and streams: who starts work and what follows. Emitters and consumers of every event: features, workflows, external systems and services (runtime events); streams as lanes of their stages.
 
@@ -836,7 +836,7 @@ The feature page shows references to items of other features as links and lists 
 
 #### Create and edit a stream (`catalog.stream.edit`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-08 09:46 UTC · Tickets: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-10 14:59 UTC · Tickets: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-48](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-48)
 
 Creates or changes a stream: a business process with stages, KPIs and workflows per stage.
 
@@ -855,6 +855,7 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 - **R7** Texts of a stream are translatable and checked for staleness
 - **R8** The stream form edits every field, keeps unknown ones, and has language tabs
 - **R9** A stream lists the goals it serves (goals: [G1, …]); the stream form picks them from the goals of the product
+- **R10** The Streams list fits the width of the page in a window 1280 px wide: the columns id, name, lifecycle, changed, goal, stages, KPIs and the actions are visible without horizontal scrolling; a long goal and the KPIs are cut to one line with the full text on hover, so a row is one line high
 
 **Acceptance criteria**
 
@@ -863,6 +864,7 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 - **A3** (covers R4): An agent applies a plan with a stream; a stream with an unknown feature is rejected
 - **A4** (covers R8): The stream form has no hard-coded texts and its catalogs are complete
 - **A5** (covers R9): Saving a stream keeps its goals
+- **A6** (covers R10): In a window 1280 px wide the table of the Streams list of this repository is not wider than its container, every column header including KPIs and the actions is inside the visible area, and each row is at most twice the height of the header row, in en and ru
 
 **Decisions**
 
@@ -917,7 +919,7 @@ For a language of the project, lists the translatable texts of the catalog and t
 
 #### Show unlinked features (`catalog.unlinked.show`)
 
-*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-12-10 14:59 UTC · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51), [PRODUCTCREATOR-75](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-75)
 
 Mode Unlinked: features that nothing links to the rest of the product and entities that are written but never read, as a list with the reason and a link to fix it, instead of nodes floating on the canvas.
 
@@ -1405,7 +1407,7 @@ Edits the project and its components in the app; the YAML files are the database
 
 #### Edit the product context (`project.context.edit`)
 
-*implemented* · Component: Core package · added 2026-11-30 05:37 UTC · changed 2026-12-08 10:09 UTC · Tickets: [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*implemented* · Component: Core package · added 2026-11-30 05:37 UTC · changed 2026-12-10 14:59 UTC · Tickets: [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-48](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-48)
 
 Vision, goals, actors, glossary and tracker of a project, stored in product-creator.yml: the first part of a spec.
 
@@ -1426,6 +1428,7 @@ Vision, goals, actors, glossary and tracker of a project, stored in product-crea
 - **R9** The spec lists the external systems in the product section
 - **R10** update_project merges i18n per language and item (null removes); goals, actors, systems and glossary items are upserted and removed by id (upsert, remove) without sending the whole list
 - **R11** A goal has an id (G1…), a name and an optional description; name and description are translatable. A goal written with `text` (the earlier format) is read with the text as its name
+- **R12** In the Workspace project form the external systems have a header row that names their fields (id, name, description, emits, consumes) in the language of the interface, so a filled row still says which field is which; the Save button of the project form is the primary button, as in the service form
 
 **Acceptance criteria**
 
@@ -1438,6 +1441,7 @@ Vision, goals, actors, glossary and tracker of a project, stored in product-crea
 - **A7** (covers R7, R9): The human spec lists the systems, translated in ru
 - **A8** (covers R10): Adding the ru translation of one system and upserting one actor keep the other translations and actors
 - **A9** (covers R11): updateProject saves the name and description of goals; a product-creator.yml with goals as text is read with the text as the name
+- **A10** (covers R12): The project form of this repository shows the headers of the external systems columns in en, ru and de, and its Save button has the same look (class and background) as the Save button of the service form
 
 **Decisions**
 
@@ -1665,7 +1669,7 @@ The spec shows the current state and the planned changes: people see what each c
 
 #### Diagrams in the spec (`spec.diagram.render`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-08 09:46 UTC · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-10 14:59 UTC · Tickets: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-75](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-75)
 
 The spec carries the diagrams: the human spec in every language gets the events-and-streams diagram of the product and one per stream, and the data diagram; the agent bundle gets the graph data of these modes.
 

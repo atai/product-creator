@@ -11,6 +11,9 @@ consumes: []
 apis: []
 description: 'Creates or changes a stream: a business process with stages, KPIs and workflows per stage.'
 source_file: http/routes/save-stream/route.ts
+calls:
+  - validation.model.validate
+  - validation.save.guard
 objects:
   - id: stream
     access: write
@@ -40,12 +43,16 @@ requirements:
   - id: R9
     text: 'A stream lists the goals it serves (goals: [G1, …]); the stream form picks them from the goals of the product'
     priority: must
+  - id: R10
+    priority: must
+    text: 'The Streams list fits the width of the page in a window 1280 px wide: the columns id, name, lifecycle, changed, goal, stages, KPIs and the actions are visible without horizontal scrolling; a long goal and the KPIs are cut to one line with the full text on hover, so a row is one line high'
 tickets:
   - PRODUCTCREATOR-34
   - PRODUCTCREATOR-43
   - PRODUCTCREATOR-46
   - PRODUCTCREATOR-7
   - PRODUCTCREATOR-66
+  - PRODUCTCREATOR-48
 code_refs:
   - component: desktop
     file: renderer/src/pages/streams-id.tsx
@@ -99,17 +106,19 @@ acceptance:
       - R9
     text: Saving a stream keeps its goals
     verify: pnpm --filter @pc/core test streams
+  - id: A6
+    covers:
+      - R10
+    text: In a window 1280 px wide the table of the Streams list of this repository is not wider than its container, every column header including KPIs and the actions is inside the visible area, and each row is at most twice the height of the header row, in en and ru
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs streams-list
 actors:
   - ai_agent
   - product_owner
 goals:
   - G2
 links_check: auto
-calls:
-  - validation.model.validate
-  - validation.save.guard
 created: '2026-11-30T06:03:04Z'
-updated: '2026-12-08T09:46:19Z'
+updated: '2026-12-10T14:59:49Z'
 i18n:
   ru:
     requirements:
@@ -127,6 +136,8 @@ i18n:
         text: Форма потока редактирует все поля, сохраняет неизвестные и имеет вкладки языков
       R9:
         text: 'Поток перечисляет цели, которым служит (goals: [G1, …]); форма потока выбирает их из целей продукта'
+      R10:
+        text: 'Список потоков помещается в ширину страницы в окне шириной 1280 px: колонки id, название, статус, изменено, цель, этапы, KPI и действия видны без горизонтальной прокрутки; длинная цель и KPI обрезаются до одной строки с полным текстом при наведении, так что строка — высотой в одну строку'
     acceptance:
       A2:
         text: Проверки схемы, ссылок, статусов и переводов потоков
@@ -136,6 +147,8 @@ i18n:
         text: В форме потока нет текстов, вписанных в код, а каталоги полны
       A5:
         text: Сохранение потока сохраняет его цели
+      A6:
+        text: В окне шириной 1280 px таблица списка потоков этого репозитория не шире своего контейнера, заголовок каждой колонки, включая KPI и действия, в видимой области, а каждая строка не выше двух высот строки заголовка, в en и ru
     decisions:
       D2:
         decision: Схема потока переписана без миграции; rules.unique_function_per_stage убран
@@ -156,6 +169,8 @@ i18n:
           text: ca0b4e96
         R9:
           text: 81ade5c1
+        R10:
+          text: e8727aa1
       acceptance:
         A2:
           text: 52c1a87f
@@ -165,6 +180,8 @@ i18n:
           text: 7e372038
         A5:
           text: 76d90c88
+        A6:
+          text: 8b0c7f2c
       decisions:
         D2:
           decision: 1f9ceaec

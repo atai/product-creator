@@ -100,7 +100,7 @@
           "R5"
         ],
         "text": "The Doc page renders the diagrams",
-        "verify": "PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/doc (development.rst): the Doc page draws the ```mermaid blocks as SVG"
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs doc-diagrams"
       }
     ],
     "decisions": [
@@ -136,10 +136,11 @@
     ],
     "tickets": [
       "PRODUCTCREATOR-51",
-      "PRODUCTCREATOR-66"
+      "PRODUCTCREATOR-66",
+      "PRODUCTCREATOR-75"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-12-08T09:46:19Z"
+    "updated": "2026-12-10T14:59:49Z"
   },
   "goals": [
     {

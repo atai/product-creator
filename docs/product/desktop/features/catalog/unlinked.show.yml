@@ -40,18 +40,19 @@ acceptance:
       - R1
       - R2
     text: An isolated feature appears with its reason; a click opens it
-    verify: 'PC_SMOKE_TEST=1 PC_SMOKE_ROUTE="/graph?mode=unlinked" PC_SMOKE_SCREENSHOT=<png> (development.rst): an isolated feature is listed with its reason and opens on click'
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-unlinked
   - id: A2
     covers:
       - R3
     text: The other modes do not draw it and show the count with a link to this mode
-    verify: 'PC_SMOKE_TEST=1 PC_SMOKE_ROUTE="/graph?mode=events" PC_SMOKE_SCREENSHOT=<png> (development.rst): the other modes show the count of left-out features with a link to Unlinked'
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-unlinked
 tickets:
   - PRODUCTCREATOR-51
+  - PRODUCTCREATOR-75
 goals:
   - G1
 created: '2026-11-30T06:03:04Z'
-updated: '2026-11-30T06:03:04Z'
+updated: '2026-12-10T14:59:49Z'
 i18n:
   ru:
     name: Несвязанные фичи

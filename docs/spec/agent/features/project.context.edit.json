@@ -69,6 +69,11 @@
         "id": "R11",
         "text": "A goal has an id (G1…), a name and an optional description; name and description are translatable. A goal written with `text` (the earlier format) is read with the text as its name",
         "priority": "must"
+      },
+      {
+        "id": "R12",
+        "text": "In the Workspace project form the external systems have a header row that names their fields (id, name, description, emits, consumes) in the language of the interface, so a filled row still says which field is which; the Save button of the project form is the primary button, as in the service form",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -145,6 +150,14 @@
         ],
         "text": "updateProject saves the name and description of goals; a product-creator.yml with goals as text is read with the text as the name",
         "verify": "pnpm --filter @pc/core test model"
+      },
+      {
+        "id": "A10",
+        "covers": [
+          "R12"
+        ],
+        "text": "The project form of this repository shows the headers of the external systems columns in en, ru and de, and its Save button has the same look (class and background) as the Save button of the service form",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs project-form"
       }
     ],
     "decisions": [
@@ -177,7 +190,8 @@
       "PRODUCTCREATOR-43",
       "PRODUCTCREATOR-45",
       "PRODUCTCREATOR-46",
-      "PRODUCTCREATOR-66"
+      "PRODUCTCREATOR-66",
+      "PRODUCTCREATOR-48"
     ],
     "screens": [
       {
@@ -187,7 +201,7 @@
       }
     ],
     "created": "2026-11-30T05:37:23Z",
-    "updated": "2026-12-08T10:09:35Z"
+    "updated": "2026-12-10T14:59:49Z"
   },
   "goals": [
     {

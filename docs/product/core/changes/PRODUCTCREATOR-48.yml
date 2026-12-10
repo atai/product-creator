@@ -1,0 +1,455 @@
+change: PRODUCTCREATOR-48
+name: Fixes from the visual check of streams and systems
+lifecycle: implemented
+entries:
+  - kind: feature
+    id: catalog.stream.edit
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: 08ae9fbe4215
+    data:
+      id: catalog.stream.edit
+      name: Create and edit a stream
+      bounded_context: catalog
+      entity: stream
+      action: edit
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Creates or changes a stream: a business process with stages, KPIs and workflows per stage.'
+      source_file: http/routes/save-stream/route.ts
+      calls:
+        - validation.model.validate
+        - validation.save.guard
+      objects:
+        - id: stream
+          access: write
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: project
+          access: read
+      requirements:
+        - id: R1
+          text: Streams are saved as YAML in streams/
+        - id: R2
+          text: A stage runs existing workflows and waits for events something emits
+        - id: R3
+          text: A stream has id like a workflow, name, goal, description, lifecycle, owner, tickets, KPIs (K1…) and stages (ST1…) with entry and exit events, features, workflows and performers (actor or system)
+        - id: R4
+          text: validate_plan and apply_plan take streams; a save that adds an error is rejected
+        - id: R5
+          text: Unknown stage features, workflows and performers, duplicate stream ids, repeated KPI or stage ids are reported
+        - id: R6
+          text: A stage using removed, draft or deprecated features or workflows is reported like a workflow step
+        - id: R7
+          text: Texts of a stream are translatable and checked for staleness
+        - id: R8
+          text: The stream form edits every field, keeps unknown ones, and has language tabs
+        - id: R9
+          text: 'A stream lists the goals it serves (goals: [G1, …]); the stream form picks them from the goals of the product'
+          priority: must
+        - id: R10
+          priority: must
+          text: 'The Streams list fits the width of the page in a window 1280 px wide: the columns id, name, lifecycle, changed, goal, stages, KPIs and the actions are visible without horizontal scrolling; a long goal and the KPIs are cut to one line with the full text on hover, so a row is one line high'
+      tickets:
+        - PRODUCTCREATOR-34
+        - PRODUCTCREATOR-43
+        - PRODUCTCREATOR-46
+        - PRODUCTCREATOR-7
+        - PRODUCTCREATOR-66
+        - PRODUCTCREATOR-48
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/streams-id.tsx
+          role: UI
+        - component: core
+          file: validation/model.ts
+          role: references
+        - component: core
+          file: validation/plan.ts
+          role: plans
+        - component: core
+          file: validation/design.ts
+          role: stream checks
+      decisions:
+        - id: D1
+          decision: 'Streams stay and are validated: schema, stage workflows, stage events'
+          reason: They describe the business process the workflows serve
+          date: '2026-11-28'
+        - id: D2
+          decision: The stream schema is rewritten without migration; rules.unique_function_per_stage is removed
+          reason: No project has streams; the rule was never checked
+          date: '2026-11-28'
+          status: accepted
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: Stream schema, unknown workflows and unknown stage events are reported
+          verify: pnpm --filter @pc/core test design
+        - id: A2
+          covers:
+            - R3
+            - R5
+            - R6
+            - R7
+          text: Schema, references, lifecycle and translation checks of streams
+          verify: pnpm --filter @pc/core test streams
+        - id: A3
+          covers:
+            - R4
+          text: An agent applies a plan with a stream; a stream with an unknown feature is rejected
+          verify: pnpm --filter @pc/mcp test server
+        - id: A4
+          covers:
+            - R8
+          text: The stream form has no hard-coded texts and its catalogs are complete
+          verify: pnpm --filter desktop test i18n
+        - id: A5
+          covers:
+            - R9
+          text: Saving a stream keeps its goals
+          verify: pnpm --filter @pc/core test streams
+        - id: A6
+          covers:
+            - R10
+          text: In a window 1280 px wide the table of the Streams list of this repository is not wider than its container, every column header including KPIs and the actions is inside the visible area, and each row is at most twice the height of the header row, in en and ru
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs streams-list
+      actors:
+        - ai_agent
+        - product_owner
+      goals:
+        - G2
+      links_check: auto
+      i18n:
+        ru:
+          requirements:
+            R3:
+              text: У потока есть id как у процесса, название, цель, описание, статус, владелец, задачи, KPI (K1…) и этапы (ST1…) с событиями входа и выхода, фичами, процессами и исполнителями (участник или система)
+            R4:
+              text: validate_plan и apply_plan принимают потоки; сохранение, которое добавляет ошибку, отклоняется
+            R5:
+              text: Неизвестные фичи, процессы и исполнители этапов, повторные id потоков, повторные id KPI и этапов обнаруживаются
+            R6:
+              text: Этап, использующий удалённые, черновые или устаревшие фичи и процессы, обнаруживается так же, как шаг процесса
+            R7:
+              text: Тексты потока переводятся и проверяются на устаревание
+            R8:
+              text: Форма потока редактирует все поля, сохраняет неизвестные и имеет вкладки языков
+            R9:
+              text: 'Поток перечисляет цели, которым служит (goals: [G1, …]); форма потока выбирает их из целей продукта'
+            R10:
+              text: 'Список потоков помещается в ширину страницы в окне шириной 1280 px: колонки id, название, статус, изменено, цель, этапы, KPI и действия видны без горизонтальной прокрутки; длинная цель и KPI обрезаются до одной строки с полным текстом при наведении, так что строка — высотой в одну строку'
+          acceptance:
+            A2:
+              text: Проверки схемы, ссылок, статусов и переводов потоков
+            A3:
+              text: Агент применяет план с потоком; поток с неизвестной фичей отклоняется
+            A4:
+              text: В форме потока нет текстов, вписанных в код, а каталоги полны
+            A5:
+              text: Сохранение потока сохраняет его цели
+            A6:
+              text: В окне шириной 1280 px таблица списка потоков этого репозитория не шире своего контейнера, заголовок каждой колонки, включая KPI и действия, в видимой области, а каждая строка не выше двух высот строки заголовка, в en и ru
+          decisions:
+            D2:
+              decision: Схема потока переписана без миграции; rules.unique_function_per_stage убран
+              reason: Ни в одном проекте нет потоков; правило никогда не проверялось
+          _source:
+            requirements:
+              R3:
+                text: aaddb554
+              R4:
+                text: 10a99507
+              R5:
+                text: 62ff011c
+              R6:
+                text: d92aa45a
+              R7:
+                text: 19b5f9c7
+              R8:
+                text: ca0b4e96
+              R9:
+                text: 81ade5c1
+              R10:
+                text: e8727aa1
+            acceptance:
+              A2:
+                text: 52c1a87f
+              A3:
+                text: 3e4bbac5
+              A4:
+                text: 7e372038
+              A5:
+                text: 76d90c88
+              A6:
+                text: 8b0c7f2c
+            decisions:
+              D2:
+                decision: 1f9ceaec
+                reason: 9202ba62
+  - kind: feature
+    id: project.context.edit
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: 8c74b3a06699
+    data:
+      id: project.context.edit
+      name: Edit the product context
+      bounded_context: project
+      entity: context
+      action: edit
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Vision, goals, actors, glossary and tracker of a project, stored in product-creator.yml: the first part of a spec.'
+      source_file: project/model.ts
+      objects:
+        - id: project
+          access: write
+      actors:
+        - ai_agent
+        - product_owner
+      requirements:
+        - id: R1
+          text: Vision, goals (G1…), actors, glossary and tracker are saved in product-creator.yml and survive other project edits
+        - id: R2
+          text: Goal ids, actor ids and glossary terms are unique; actor ids use a-z, 0-9, _; the tracker URL contains {id}
+        - id: R3
+          text: An agent reads the context with get_project and changes it with update_project
+        - id: R4
+          text: Ticket keys of entries link to the tracker
+        - id: R5
+          text: 'systems in product-creator.yml: id, name, description, emits, consumes; ids unique and different from actor ids'
+        - id: R6
+          text: Events a system emits count as emitted, events it consumes as consumed, in the event checks
+        - id: R7
+          text: Names and descriptions of systems are translatable like actors
+        - id: R8
+          text: Systems are edited in the Workspace project form and through MCP get_project / update_project
+        - id: R9
+          text: The spec lists the external systems in the product section
+        - id: R10
+          text: update_project merges i18n per language and item (null removes); goals, actors, systems and glossary items are upserted and removed by id (upsert, remove) without sending the whole list
+          priority: must
+        - id: R11
+          text: A goal has an id (G1…), a name and an optional description; name and description are translatable. A goal written with `text` (the earlier format) is read with the text as its name
+          priority: must
+        - id: R12
+          priority: must
+          text: In the Workspace project form the external systems have a header row that names their fields (id, name, description, emits, consumes) in the language of the interface, so a filled row still says which field is which; the Save button of the project form is the primary button, as in the service form
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: updateProject saves, keeps and clears the context and rejects bad ids
+          verify: pnpm --filter @pc/core test model
+        - id: A2
+          covers:
+            - R3
+          text: get_project returns what update_project wrote; a bad goal id is rejected
+          verify: pnpm --filter @pc/mcp test server
+        - id: A3
+          covers:
+            - R4
+          text: Ticket keys become tracker links (issueUrl with {id}) in the spec
+          verify: pnpm --filter @pc/core test spec model
+        - id: A4
+          covers:
+            - R5
+          text: updateProject saves systems and rejects duplicate ids, ids of actors and bad event names
+          verify: pnpm --filter @pc/core test model
+        - id: A5
+          covers:
+            - R6
+          text: A stream stage waiting for an event a system emits is not reported
+          verify: pnpm --filter @pc/core test streams
+        - id: A6
+          covers:
+            - R8
+          text: An agent adds a system with update_project and reads it with get_project
+          verify: pnpm --filter @pc/mcp test server
+        - id: A7
+          covers:
+            - R7
+            - R9
+          text: The human spec lists the systems, translated in ru
+          verify: pnpm --filter @pc/core test spec
+        - id: A8
+          covers:
+            - R10
+          text: Adding the ru translation of one system and upserting one actor keep the other translations and actors
+          verify: pnpm --filter @pc/core test model && pnpm --filter @pc/mcp test server
+        - id: A9
+          covers:
+            - R11
+          text: updateProject saves the name and description of goals; a product-creator.yml with goals as text is read with the text as the name
+          verify: pnpm --filter @pc/core test model
+        - id: A10
+          covers:
+            - R12
+          text: The project form of this repository shows the headers of the external systems columns in en, ru and de, and its Save button has the same look (class and background) as the Save button of the service form
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs project-form
+      screens:
+        - id: S1
+          title: Workspace with the project and its components
+          path: /workspace
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/workspace.tsx
+          role: UI
+        - component: mcp
+          file: tools.ts
+          role: MCP
+        - component: core
+          file: validation/design.ts
+          role: checks
+      decisions:
+        - id: D1
+          decision: External emitters are systems in the product context, apart from actors
+          reason: Actors are people and roles; a system has events. Found while planning PRODUCTCREATOR-26
+          date: '2026-11-28'
+          status: accepted
+      tickets:
+        - PRODUCTCREATOR-43
+        - PRODUCTCREATOR-45
+        - PRODUCTCREATOR-46
+        - PRODUCTCREATOR-66
+        - PRODUCTCREATOR-48
+      goals:
+        - G2
+      i18n:
+        ru:
+          name: Изменение контекста продукта
+          description: 'Видение, цели, участники, глоссарий и трекер проекта хранятся в product-creator.yml: это первая часть ТЗ.'
+          requirements:
+            R1:
+              text: Видение, цели (G1…), участники, глоссарий и трекер сохраняются в product-creator.yml и не теряются при других изменениях проекта
+            R2:
+              text: Id целей, id участников и термины глоссария уникальны; id участников — из a-z, 0-9, _; URL трекера содержит {id}
+            R3:
+              text: Агент читает контекст через get_project и меняет его через update_project
+            R4:
+              text: Ключи задач у записей становятся ссылками на трекер
+            R5:
+              text: 'systems в product-creator.yml: id, name, description, emits, consumes; id уникальны и не совпадают с id участников'
+            R6:
+              text: События, которые публикует система, считаются опубликованными, а которые она принимает — принятыми, в проверках событий
+            R7:
+              text: Названия и описания систем переводятся, как у участников
+            R8:
+              text: Системы редактируются в форме проекта в Workspace и через MCP get_project / update_project
+            R9:
+              text: ТЗ перечисляет внешние системы в разделе о продукте
+            R10:
+              text: update_project сливает i18n по языкам и элементам (null удаляет); элементы целей, участников, систем и глоссария добавляются, меняются и удаляются по id (upsert, remove) без пересылки всего списка
+            R11:
+              text: У цели есть id (G1…), название и необязательное описание; название и описание переводятся. Цель, записанная с `text` (прежний формат), читается с этим текстом в качестве названия
+            R12:
+              text: В форме проекта на странице Workspace у внешних систем есть строка заголовков с названиями полей (id, название, описание, emits, consumes) на языке интерфейса, так что и заполненная строка говорит, какое поле какое; кнопка Save формы проекта — основная кнопка, как в форме сервиса
+          acceptance:
+            A1:
+              text: updateProject сохраняет, сохраняет при других изменениях и очищает контекст, а неверные id отклоняет
+            A2:
+              text: get_project возвращает то, что записал update_project; неверный id цели отклоняется
+            A3:
+              text: Ключи задач становятся ссылками на трекер (issueUrl с {id}) в ТЗ
+            A4:
+              text: updateProject сохраняет системы и отклоняет повторные id, id участников и неверные имена событий
+            A5:
+              text: Этап потока, который ждёт событие системы, не считается ошибкой
+            A6:
+              text: Агент добавляет систему через update_project и читает её через get_project
+            A7:
+              text: ТЗ для людей перечисляет системы, на ru — в переводе
+            A8:
+              text: Добавление ru-перевода одной системы и upsert одного участника сохраняют остальные переводы и участников
+            A9:
+              text: updateProject сохраняет название и описание целей; product-creator.yml с целями в виде text читается с текстом в качестве названия
+            A10:
+              text: Форма проекта этого репозитория показывает заголовки колонок внешних систем в en, ru и de, а её кнопка Save выглядит так же (класс и фон), как кнопка Save формы сервиса
+          screens:
+            S1:
+              title: Рабочая область с проектом и его компонентами
+          _source:
+            name: 8027a8a9
+            description: f4cf54f1
+            requirements:
+              R1:
+                text: '25273840'
+              R2:
+                text: 19700ac2
+              R3:
+                text: 49cfd5db
+              R4:
+                text: ebb41fe9
+              R5:
+                text: 852ce12a
+              R6:
+                text: 7765bc50
+              R7:
+                text: fe17d019
+              R8:
+                text: b2a3af7f
+              R9:
+                text: ab8f1e82
+              R10:
+                text: 33e98e53
+              R11:
+                text: 4343cffb
+              R12:
+                text: f4840cd6
+            acceptance:
+              A1:
+                text: ec454ca6
+              A2:
+                text: 1ca6ecb3
+              A3:
+                text: 6287029c
+              A4:
+                text: cbdd6f34
+              A5:
+                text: 021dbdb5
+              A6:
+                text: b3933fdc
+              A7:
+                text: d8c7a6d3
+              A8:
+                text: 7b99df5d
+              A9:
+                text: ab01d7e9
+              A10:
+                text: 6b8ec8da
+            screens:
+              S1:
+                title: 715e12b8
+            decisions:
+              D1:
+                decision: 57a349a0
+                reason: c8227139
+          decisions:
+            D1:
+              decision: Внешние источники событий — системы в контексте продукта, отдельно от участников
+              reason: Участники — люди и роли; у системы есть события. Найдено при планировании PRODUCTCREATOR-26
+description: 'Defects found in the visual check of PRODUCTCREATOR-48: the Streams list is wider than the page (stages, KPIs and the actions are cut off and the KPIs make rows tall); the external systems of the project form have no column headers, so emits and consumes cannot be told apart once filled; the Save button of the project form has no button style (a language variable shadows the style).'
+tickets:
+  - PRODUCTCREATOR-48
+created: '2026-12-10T14:28:05Z'
+updated: '2026-12-10T14:59:49Z'
+i18n:
+  ru:
+    name: Исправления по визуальной проверке потоков и систем
+    description: 'Дефекты, найденные при визуальной проверке PRODUCTCREATOR-48: список потоков шире страницы (этапы, KPI и действия обрезаны, а KPI делают строки высокими); у внешних систем в форме проекта нет заголовков колонок, поэтому в заполненной строке emits и consumes не различить; у кнопки Save формы проекта нет стиля кнопки (переменная языка перекрывает стиль).'
+    _source:
+      name: fd3cf597
+      description: '91278158'

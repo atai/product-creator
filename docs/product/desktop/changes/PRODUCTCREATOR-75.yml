@@ -1,0 +1,670 @@
+change: PRODUCTCREATOR-75
+name: The screen criteria of the diagram and the spec diagrams are smoke commands
+lifecycle: implemented
+entries:
+  - kind: feature
+    id: catalog.diagram.show
+    op: upsert
+    component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+    base: 674aa1da26a0
+    data:
+      id: catalog.diagram.show
+      name: Show the catalog diagram in modes
+      bounded_context: catalog
+      entity: diagram
+      action: show
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'One diagram page with modes, each answering one question: events and streams, data through objects, calls and workflows, unlinked features. Shared interactions for every mode.'
+      source_file: renderer/src/pages/graph.tsx
+      calls:
+        - catalog.flow.show
+        - catalog.dataflow.show
+        - catalog.graph.show
+        - catalog.unlinked.show
+      objects:
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: project
+          access: read
+        - id: business_object
+          access: read
+        - id: validation_issue
+          access: read
+      actors:
+        - product_owner
+        - developer
+        - ai_agent
+      requirements:
+        - id: R1
+          text: The page has the modes Events and streams, Data, Calls and workflows and Unlinked; the mode is part of the URL
+          priority: must
+        - id: R2
+          text: A click on a node opens its entry (feature, object, workflow, stream, system, service)
+          priority: must
+        - id: R3
+          text: Focus on one entry shows it with its direct neighbours; the rest is hidden
+          priority: must
+        - id: R4
+          text: 'Filters: bounded context, component, lifecycle (drafts shown as drafts, removed hidden)'
+          priority: must
+        - id: R5
+          text: Every mode has a legend of its node and edge styles
+          priority: must
+        - id: R6
+          text: An entry with problems (validation issues) is marked on the diagram and the mark lists them
+          priority: should
+        - id: R7
+          text: The diagram exports to SVG and PNG
+          priority: should
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: Each mode opens from its URL and shows its own content
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-diagram
+        - id: A2
+          covers:
+            - R2
+            - R3
+          text: A click opens the entry; focus shows only the entry and its neighbours
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-diagram
+        - id: A3
+          covers:
+            - R4
+            - R5
+          text: Filters change what is shown; the legend matches the styles used
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-diagram
+        - id: A4
+          covers:
+            - R6
+          text: A feature with a design issue is marked and the mark names the issue
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-diagram
+        - id: A5
+          covers:
+            - R7
+          text: Exported SVG and PNG show the current view
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-diagram
+      tickets:
+        - PRODUCTCREATOR-51
+        - PRODUCTCREATOR-75
+      decisions:
+        - id: D1
+          decision: Settings of the diagram (mode, filters, focus, zoom) are saved by the screen state of PRODUCTCREATOR-50
+          reason: One place for screen state of all pages
+          date: '2026-11-29'
+          status: accepted
+      code_refs:
+        - component: desktop
+          file: renderer/src/pages/business-objects.tsx
+          role: open an object by ?id=
+      goals:
+        - G2
+      i18n:
+        ru:
+          name: Схема каталога в режимах
+          description: 'Одна страница схемы с режимами, каждый отвечает на свой вопрос: события и потоки, данные через объекты, вызовы и workflow, несвязанные фичи. Общие действия во всех режимах.'
+          requirements:
+            R1:
+              text: На странице есть режимы «События и потоки», «Данные», «Вызовы и workflow» и «Несвязанные»; режим — часть URL
+            R2:
+              text: Клик по узлу открывает его запись (фичу, объект, workflow, поток, систему, сервис)
+            R3:
+              text: Фокус на записи показывает её и прямых соседей; остальное скрыто
+            R4:
+              text: 'Фильтры: контекст, компонент, статус (черновики показаны как черновики, удалённые скрыты)'
+            R5:
+              text: У каждого режима есть легенда стилей узлов и связей
+            R6:
+              text: Запись с проблемами (замечаниями проверки) помечена на схеме, отметка их перечисляет
+            R7:
+              text: Схема экспортируется в SVG и PNG
+          acceptance:
+            A1:
+              text: Каждый режим открывается по своему URL и показывает своё содержимое
+            A2:
+              text: Клик открывает запись; фокус показывает только запись и её соседей
+            A3:
+              text: Фильтры меняют показанное; легенда соответствует используемым стилям
+            A4:
+              text: Фича с замечанием помечена, отметка называет замечание
+            A5:
+              text: SVG и PNG показывают текущий вид
+          _source:
+            name: f3700e6b
+            description: 92f9f556
+            requirements:
+              R1:
+                text: 5beebd25
+              R2:
+                text: 066242f0
+              R3:
+                text: 76388d92
+              R4:
+                text: 9012e8e7
+              R5:
+                text: 8d808cee
+              R6:
+                text: c46abeed
+              R7:
+                text: 40a87cef
+            acceptance:
+              A1:
+                text: 42f1befa
+              A2:
+                text: bbfbea2b
+              A3:
+                text: 37c9f9ff
+              A4:
+                text: 317da110
+              A5:
+                text: 22e9b31e
+  - kind: feature
+    id: catalog.flow.show
+    op: upsert
+    component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+    base: 7fc0c3ff534b
+    data:
+      id: catalog.flow.show
+      name: Show events and streams
+      bounded_context: catalog
+      entity: flow
+      action: show
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Mode Events and streams: who starts work and what follows. Emitters and consumers of every event: features, workflows, external systems and services (runtime events); streams as lanes of their stages.'
+      source_file: renderer/src/pages/graph.tsx
+      calls:
+        - catalog.diagram.build
+      objects:
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: project
+          access: read
+        - id: business_object
+          access: read
+      actors:
+        - product_owner
+        - developer
+        - ai_agent
+      requirements:
+        - id: R1
+          text: 'Nodes: features, workflows, external systems and services that emit runtime events, each with its own style'
+          priority: must
+        - id: R2
+          text: An edge goes from an emitter to a consumer of an event and is labelled with the event
+          priority: must
+        - id: R3
+          text: A stream is drawn as lanes of its stages in order; a stage holds its features, workflows and performers, its entry and exit events are visible
+          priority: must
+        - id: R4
+          text: An event nobody emits or nobody consumes is drawn as a dangling edge in the problem style
+          priority: must
+        - id: R5
+          text: Choosing a stream shows only that stream with its stages
+          priority: should
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: The error stream of this repo shows desktop → app.error.raised → app.error.report → app.error.reported → GlitchTip
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-flow
+        - id: A2
+          covers:
+            - R3
+            - R5
+          text: Choosing app.error_lifecycle shows its five stages in order with their work and events
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-flow
+        - id: A3
+          covers:
+            - R4
+          text: A consumed event without an emitter is drawn dangling and marked
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-flow
+      tickets:
+        - PRODUCTCREATOR-51
+        - PRODUCTCREATOR-75
+      goals:
+        - G2
+      i18n:
+        ru:
+          name: События и потоки
+          description: 'Режим «События и потоки»: кто запускает работу и что идёт дальше. Отправители и получатели каждого события: фичи, workflow, внешние системы и сервисы (события процесса); потоки — дорожки их этапов.'
+          requirements:
+            R1:
+              text: 'Узлы: фичи, workflow, внешние системы и сервисы, отправляющие события процесса, каждый своим стилем'
+            R2:
+              text: Связь идёт от отправителя к получателю события и подписана событием
+            R3:
+              text: Поток нарисован дорожками этапов по порядку; этап содержит свои фичи, workflow и исполнителей, видны события входа и выхода
+            R4:
+              text: Событие, которое никто не отправляет или не получает, нарисовано висящей связью в стиле проблемы
+            R5:
+              text: Выбор потока показывает только его с этапами
+          acceptance:
+            A1:
+              text: Поток ошибок этого репозитория показывает desktop → app.error.raised → app.error.report → app.error.reported → GlitchTip
+            A2:
+              text: Выбор app.error_lifecycle показывает пять этапов по порядку с их работой и событиями
+            A3:
+              text: Потребляемое событие без отправителя нарисовано висящим и помечено
+          _source:
+            name: 83107c1b
+            description: edd0f5bc
+            requirements:
+              R1:
+                text: 232b1f8a
+              R2:
+                text: 120685ad
+              R3:
+                text: fda0a560
+              R4:
+                text: ed931364
+              R5:
+                text: 6e55813e
+            acceptance:
+              A1:
+                text: cd1b977b
+              A2:
+                text: '55966433'
+              A3:
+                text: 25de1ee8
+  - kind: feature
+    id: catalog.dataflow.show
+    op: upsert
+    component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+    base: '833944702185'
+    data:
+      id: catalog.dataflow.show
+      name: Show data through objects
+      bounded_context: catalog
+      entity: dataflow
+      action: show
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Mode Data: which features write an object and which read it, feature → object → feature. Hub objects used by many features are collapsed so that the picture stays readable.'
+      source_file: renderer/src/pages/graph.tsx
+      calls:
+        - catalog.diagram.build
+      objects:
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: project
+          access: read
+        - id: business_object
+          access: read
+      actors:
+        - product_owner
+        - developer
+        - ai_agent
+      requirements:
+        - id: R1
+          text: 'Nodes: features and entities; a write edge goes from a feature to an object, a read edge from an object to a feature, in two styles'
+          priority: must
+        - id: R2
+          text: Value objects are shown inside the entity that holds them, not as nodes
+          priority: must
+        - id: R3
+          text: An object used by more features than a threshold is collapsed to one node with a count; a click expands it
+          priority: must
+        - id: R4
+          text: An entity written and never read, or read and never written, is marked
+          priority: must
+        - id: R5
+          text: Choosing an object shows its writers and readers only
+          priority: should
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: mcp_settings shows app.settings.edit writing it and mcp.server.serve, mcp.relay.connect reading it
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-dataflow
+        - id: A2
+          covers:
+            - R3
+            - R5
+          text: feature is collapsed by default; expanding it or choosing it shows all its writers and readers
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-dataflow
+        - id: A3
+          covers:
+            - R4
+          text: An object with object_never_read or object_never_written is marked
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-dataflow
+      tickets:
+        - PRODUCTCREATOR-51
+        - PRODUCTCREATOR-75
+      decisions:
+        - id: D1
+          decision: This mode shows data flow between features; the class diagram of objects (fields, relations, cardinality) is PRODUCTCREATOR-49
+          reason: 'Two different questions: who changes the data, and how the data is structured'
+          date: '2026-11-29'
+          status: accepted
+      goals:
+        - G2
+      i18n:
+        ru:
+          name: Данные через объекты
+          description: 'Режим «Данные»: какие фичи пишут объект и какие читают, фича → объект → фича. Объекты-хабы, которые использует много фич, свёрнуты, чтобы картинка оставалась читаемой.'
+          requirements:
+            R1:
+              text: 'Узлы: фичи и сущности; связь записи идёт от фичи к объекту, чтения — от объекта к фиче, двумя стилями'
+            R2:
+              text: Значения показаны внутри сущности, которая их содержит, а не отдельными узлами
+            R3:
+              text: Объект, который использует больше фич, чем порог, свёрнут в один узел со счётчиком; клик его разворачивает
+            R4:
+              text: Сущность, которую пишут и не читают или читают и не пишут, помечена
+            R5:
+              text: Выбор объекта показывает только его писателей и читателей
+          acceptance:
+            A1:
+              text: mcp_settings показывает, что его пишет app.settings.edit, а читают mcp.server.serve и mcp.relay.connect
+            A2:
+              text: feature по умолчанию свёрнут; разворот или выбор показывает всех его писателей и читателей
+            A3:
+              text: Объект с object_never_read или object_never_written помечен
+          _source:
+            name: 7af7a9be
+            description: 8c8d1b0b
+            requirements:
+              R1:
+                text: 9bdfe2b9
+              R2:
+                text: af3cad2d
+              R3:
+                text: 63168a99
+              R4:
+                text: 09ba9909
+              R5:
+                text: 52a68ecb
+            acceptance:
+              A1:
+                text: 2597cd56
+              A2:
+                text: 4d2c6a83
+              A3:
+                text: a8d6f661
+  - kind: feature
+    id: catalog.unlinked.show
+    op: upsert
+    component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+    base: 5baf6a46f30f
+    data:
+      id: catalog.unlinked.show
+      name: Show unlinked features
+      bounded_context: catalog
+      entity: unlinked
+      action: show
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'Mode Unlinked: features that nothing links to the rest of the product and entities that are written but never read, as a list with the reason and a link to fix it, instead of nodes floating on the canvas.'
+      source_file: renderer/src/pages/graph.tsx
+      calls:
+        - catalog.diagram.build
+      objects:
+        - id: feature
+          access: read
+        - id: business_object
+          access: read
+        - id: validation_issue
+          access: read
+      actors:
+        - product_owner
+        - developer
+        - ai_agent
+      requirements:
+        - id: R1
+          text: The list shows every feature with feature_unlinked and every entity with object_never_read or object_never_written, with the message of the check
+          priority: must
+        - id: R2
+          text: An item opens its entry for editing
+          priority: must
+        - id: R3
+          text: Unlinked features are not drawn as free nodes in the other modes; those modes say how many are left out and link to this list
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: An isolated feature appears with its reason; a click opens it
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-unlinked
+        - id: A2
+          covers:
+            - R3
+          text: The other modes do not draw it and show the count with a link to this mode
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs graph-unlinked
+      tickets:
+        - PRODUCTCREATOR-51
+        - PRODUCTCREATOR-75
+      goals:
+        - G1
+      i18n:
+        ru:
+          name: Несвязанные фичи
+          description: 'Режим «Несвязанные»: фичи, которые ничто не связывает с продуктом, и сущности, которые пишут, но не читают, — списком с причиной и ссылкой на исправление, а не узлами, висящими на полотне.'
+          requirements:
+            R1:
+              text: Список показывает каждую фичу с feature_unlinked и каждую сущность с object_never_read или object_never_written с сообщением проверки
+            R2:
+              text: Элемент открывает свою запись для правки
+            R3:
+              text: Несвязанные фичи не рисуются свободными узлами в других режимах; эти режимы показывают, сколько их пропущено, и ссылаются на этот список
+          acceptance:
+            A1:
+              text: Изолированная фича появляется с причиной; клик её открывает
+            A2:
+              text: Другие режимы её не рисуют и показывают счётчик со ссылкой на этот режим
+          _source:
+            name: '01948744'
+            description: 01d4eaf6
+            requirements:
+              R1:
+                text: e7af72a3
+              R2:
+                text: f5a83781
+              R3:
+                text: f6004047
+            acceptance:
+              A1:
+                text: 6fd1de44
+              A2:
+                text: 48a882db
+  - kind: feature
+    id: spec.diagram.render
+    op: upsert
+    component: 65b1a710-428c-4e33-baf7-b6047999dfad
+    base: 098affdb04d6
+    data:
+      id: spec.diagram.render
+      name: Diagrams in the spec
+      bounded_context: spec
+      entity: diagram
+      action: render
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'The spec carries the diagrams: the human spec in every language gets the events-and-streams diagram of the product and one per stream, and the data diagram; the agent bundle gets the graph data of these modes.'
+      source_file: spec/mermaid.ts
+      objects:
+        - id: feature
+          access: read
+        - id: workflow
+          access: read
+        - id: stream
+          access: read
+        - id: project
+          access: read
+        - id: business_object
+          access: read
+      calls: []
+      actors:
+        - client
+        - product_owner
+        - ai_agent
+      requirements:
+        - id: R1
+          text: The human spec has a diagram of events and streams of the product, one diagram per stream in its section and a data diagram in the objects section
+          priority: must
+        - id: R2
+          text: Diagram labels are in the language of the spec (names of entries translated, ids kept)
+          priority: must
+        - id: R3
+          text: The agent bundle has the nodes and edges of the event and data modes (ids, kinds, events, access), without layout
+          priority: must
+        - id: R4
+          text: The diagrams are generated from the model; generating twice gives the same output
+          priority: must
+        - id: R5
+          text: The Doc page shows the diagrams of the spec
+          priority: must
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+          text: The ru spec of this repo shows the error stream diagram with Russian names
+          verify: pnpm --filter @pc/core test diagram
+        - id: A2
+          covers:
+            - R3
+          text: The agent bundle has graph data that lists app.error.report → app.error.reported → glitchtip
+          verify: pnpm --filter @pc/core test diagram
+        - id: A3
+          covers:
+            - R4
+          text: Two generations give byte-identical files
+          verify: pnpm --filter @pc/core test diagram
+        - id: A4
+          covers:
+            - R5
+          text: The Doc page renders the diagrams
+          verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs doc-diagrams
+      tickets:
+        - PRODUCTCREATOR-51
+        - PRODUCTCREATOR-66
+        - PRODUCTCREATOR-75
+      decisions:
+        - id: D1
+          decision: Diagrams are Mermaid blocks inside the Markdown spec
+          reason: 'Text in the spec: drawn by GitHub and the Doc page, readable by agents, line diffs in git, no layout engine in Node'
+          date: '2026-11-29'
+          status: accepted
+      code_refs:
+        - component: core
+          file: spec/build.ts
+          role: diagrams of the spec
+        - component: core
+          file: spec/human.ts
+          role: human spec
+        - component: core
+          file: spec/agent.ts
+          role: agent bundle
+        - component: desktop
+          file: renderer/src/components/MermaidDiagram.tsx
+          role: Doc page
+      goals:
+        - G2
+      links_check: auto
+      i18n:
+        ru:
+          name: Схемы в ТЗ
+          description: 'ТЗ содержит схемы: ТЗ для людей на каждом языке получает схему событий и потоков продукта, по схеме на каждый поток и схему данных; пакет для агентов — данные графа этих режимов.'
+          requirements:
+            R1:
+              text: В ТЗ для людей есть схема событий и потоков продукта, по схеме на поток в его разделе и схема данных в разделе объектов
+            R2:
+              text: Подписи схем на языке ТЗ (имена записей переведены, id сохраняются)
+            R3:
+              text: В пакете для агентов есть узлы и связи режимов событий и данных (id, виды, события, доступ), без раскладки
+            R4:
+              text: Схемы строятся из модели; две генерации дают одинаковый результат
+            R5:
+              text: Страница Doc показывает схемы ТЗ
+          acceptance:
+            A1:
+              text: ru ТЗ этого репозитория показывает схему потока ошибок с русскими именами
+            A2:
+              text: В пакете для агентов есть данные графа с app.error.report → app.error.reported → glitchtip
+            A3:
+              text: Две генерации дают побайтно одинаковые файлы
+            A4:
+              text: Страница Doc отображает схемы
+          _source:
+            name: ad0713c9
+            description: e2ac7fd5
+            requirements:
+              R1:
+                text: 51d195df
+              R2:
+                text: 6f2847ff
+              R3:
+                text: 6259c630
+              R4:
+                text: e26a273a
+              R5:
+                text: 7f6f3c04
+            acceptance:
+              A1:
+                text: d74b5602
+              A2:
+                text: a50f6ce8
+              A3:
+                text: 5fd3d406
+              A4:
+                text: 277cb5b6
+            open_questions:
+              Q1:
+                question: f0de7138
+            decisions:
+              D1:
+                decision: 720db667
+                reason: 8b5cdee8
+          decisions:
+            D1:
+              decision: Схемы — блоки Mermaid внутри Markdown-ТЗ
+              reason: 'Текст в ТЗ: рисуется GitHub и страницей Doc, читается агентами, построчные изменения в git, без движка раскладки в Node'
+description: 'The screen acceptance criteria of catalog.diagram.show, catalog.flow.show, catalog.dataflow.show, catalog.unlinked.show and spec.diagram.render A4 are verified by smoke checks of the built app (smoke-screens.mjs graph-diagram, graph-flow, graph-dataflow, graph-unlinked, doc-diagrams) on a copy of this repository: each check asserts what its criterion says, names the criterion when it fails, and with PC_SMOKE_SHOT_DIR keeps a screenshot per criterion (<feature>.<criterion>.png), the evidence of the recorded result.'
+tickets:
+  - PRODUCTCREATOR-75
+created: '2026-12-10T14:17:56Z'
+updated: '2026-12-10T14:59:49Z'
+i18n:
+  ru:
+    name: Экранные критерии диаграммы и диаграмм спеки — smoke-команды
+    description: 'Экранные критерии приёмки catalog.diagram.show, catalog.flow.show, catalog.dataflow.show, catalog.unlinked.show и spec.diagram.render A4 проверяются smoke-проверками собранного приложения (smoke-screens.mjs graph-diagram, graph-flow, graph-dataflow, graph-unlinked, doc-diagrams) на копии этого репозитория: каждая проверка утверждает то, что говорит её критерий, при провале называет критерий, а с PC_SMOKE_SHOT_DIR сохраняет снимок на каждый критерий (<feature>.<criterion>.png) — доказательство записанного результата.'
+    _source:
+      name: 615f9129
+      description: 3893e4b1

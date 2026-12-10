@@ -2,7 +2,7 @@
 /**
  * Smoke checks of navigation and saved screen state (PRODUCTCREATOR-50) in the built desktop app:
  *
- *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits|links-check|goals|usage|usage-views|approval-gaps|matrix|spec-refs|translations|acceptance
+ *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits|links-check|goals|usage|usage-views|approval-gaps|matrix|spec-refs|translations|acceptance|graph-diagram|graph-flow|graph-dataflow|graph-unlinked|doc-diagrams
  *
  * - navigation: crumbs of the features list and of a feature; Back / Forward by the buttons, Cmd/Ctrl+[ ],
  *   the mouse buttons; after a reload of the window Back still works (app.page.navigate A2)
@@ -63,6 +63,22 @@
  *   recorded through the form shows accepted with the date, version and link (the result is in the acceptance file next to the catalog,
  *   the feature file untouched); a fail shows failed; an empty version is refused with the reason at the field and nothing is saved
  *   (catalog.acceptance.edit A1, PRODUCTCREATOR-55)
+ * - streams-list: the Streams list of this repository in a window 1280 px wide (en and ru): the table is not wider than its container, every
+ *   column header is inside the visible area, a row is at most twice the height of the header row (catalog.stream.edit A6, PRODUCTCREATOR-48)
+ * - project-form: the external systems of the project form have a header row (id, name, description, emits, consumes) in en, ru and de, and its
+ *   Save button has the class and background of the Save button of the service form (project.context.edit A10, PRODUCTCREATOR-48)
+ * - graph-diagram: the Graph page on a copy of this repository: each mode opens from its URL with its own content, a click opens the entry
+ *   and focus keeps the entry and its neighbours, filters change the nodes and the legend matches the styles drawn, a feature with a design
+ *   issue (added to the copy) is marked and the hover names the issue, the exported SVG and PNG show the current view
+ *   (catalog.diagram.show A1-A5, PRODUCTCREATOR-75)
+ * - graph-flow: the Events and streams mode: the error stream of this repository, the five stages of app.error_lifecycle in order with their work
+ *   and events, a consumed event without an emitter (added to the copy) drawn dangling and marked (catalog.flow.show A1-A3, PRODUCTCREATOR-75)
+ * - graph-dataflow: the Data mode: mcp_settings with its writer and readers, a folded object that expands on a click or on focus, objects
+ *   never read or never written (added to the copy) with their issue named (catalog.dataflow.show A1-A3, PRODUCTCREATOR-75)
+ * - graph-unlinked: the Unlinked mode lists the isolated features with their reason and a click opens one; the other modes do not draw them and
+ *   show the count with a link to this mode (catalog.unlinked.show A1, A2, PRODUCTCREATOR-75)
+ * - doc-diagrams: the Doc page draws every ```mermaid block of the spec as SVG (spec.diagram.render A4, PRODUCTCREATOR-75)
+ *   The five graph and doc checks keep one screenshot per criterion with PC_SMOKE_SHOT_DIR=<folder>, named <feature>.<criterion>.png
  *
  * The app is run with PC_SMOKE_TEST on a copy of this repository (`git clone --local`) and a temporary app data
  * folder; nothing of the repository or of the real app data is touched. It needs a build (`pnpm desktop:build`);
@@ -81,7 +97,7 @@ const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoDir = resolve(desktopDir, '../..');
 const appDir = resolve(process.env.PC_SMOKE_APP_DIR || desktopDir);
 const check = process.argv[2];
-const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'usage-views', 'approval-gaps', 'matrix', 'spec-refs', 'tracker', 'translations', 'acceptance'];
+const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'usage-views', 'approval-gaps', 'matrix', 'spec-refs', 'tracker', 'translations', 'acceptance', 'graph-diagram', 'graph-flow', 'graph-dataflow', 'graph-unlinked', 'doc-diagrams', 'streams-list', 'project-form'];
 if (!CHECKS.includes(check)) {
   console.error(`usage: smoke-screens.mjs ${CHECKS.join('|')}`);
   process.exit(2);
@@ -150,6 +166,53 @@ const uiLanguage = (language) => {
   mkdirSync(userData, { recursive: true });
   writeFileSync(join(userData, 'settings.json'), JSON.stringify({ uiLanguage: language }));
 };
+
+/** Graph page and Doc page checks (PRODUCTCREATOR-75): helpers defined in the renderer before their scripts */
+const GRAPH_HELPERS = `
+const nodes = () => cy().nodes().filter((n) => !n.data('lane') && !n.data('laneTitle'));
+const ids = () => nodes().map((n) => n.id()).sort();
+const ready = async () => { for (let i = 0; i < 80 && !(cy() && cy().nodes().length); i++) await sleep(250); await sleep(700); };
+const rgb = (c) => { c = String(c).trim(); return c[0] === '#' ? 'rgb(' + [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)).join(',') + ')' : c.replace(/\\s+/g, ''); };
+const hoverText = () => ($('[aria-live=polite]')?.innerText ?? '').replace(/\\s+/g, ' ').trim();
+const legendOf = () => $$('h3').find((h) => h.nextElementSibling?.classList.contains('flex-wrap'))?.nextElementSibling;
+const edgesOf = (kind) => cy().edges().filter((e) => e.data('kind') === kind).map((e) => e.data('source') + ' > ' + e.data('target') + ' | ' + e.data('label')).sort();
+const hasEdge = (kind, source, target, label) => cy().edges().some((e) => e.data('kind') === kind && e.data('source') === source && e.data('target') === target && (label === undefined || e.data('label') === label));
+const style = (n) => ({ problem: n.data('problem'), border: rgb(n.style('border-color')), width: n.style('border-width'), shape: n.style('shape') });
+`;
+const gscript = (body) => script(`${GRAPH_HELPERS} ${body}`);
+const PROBLEM_RGB = 'rgb(198,40,40)';
+
+/** One screenshot per criterion with PC_SMOKE_SHOT_DIR: <feature>.<criterion>.png */
+function graphShot(feature, criterion) {
+  const dir = process.env.PC_SMOKE_SHOT_DIR;
+  if (!dir) return {};
+  mkdirSync(dir, { recursive: true });
+  return { PC_SMOKE_SCREENSHOT: join(dir, `${feature}.${criterion}.png`) };
+}
+
+/** A run of the Graph or Doc page on its URL; a window that reloads itself while a script runs loses that run: it is run once again */
+function graphRun(name, route, body, shot) {
+  rmSync(join(userData, 'screen-state.json'), { force: true });
+  const env = { PC_SMOKE_ROUTE: route, PC_SMOKE_EVAL: gscript(body), ...(shot ? graphShot(...shot) : {}) };
+  try {
+    return run(name, env, 180_000).eval;
+  } catch (error) {
+    if (!String(error).includes('no PC_SMOKE_RESULT')) throw error;
+    console.log(`again: ${name}`);
+    return run(name, env, 180_000).eval;
+  }
+}
+
+/** A feature added to the copy: its file under docs/product/desktop/features/app */
+function probeFeature(id, extra) {
+  writeFileSync(
+    join(project, `docs/product/desktop/features/app/${id.replace(/^app\./, '')}.yml`),
+    [`id: ${id}`, `name: Probe ${id}`, 'bounded_context: app', 'entity: probe', `action: ${id.split('.').pop()}`, 'owner: atai', 'lifecycle: implemented', 'description: A probe of the smoke check.', ...extra, ''].join('\n')
+  );
+}
+function probeObject(id) {
+  writeFileSync(join(project, `docs/product/desktop/business-objects/${id}.yml`), [`id: ${id}`, `name: Probe ${id}`, 'owner: atai', 'lifecycle: implemented', 'fields:', '  - name: value', '    type: string', ''].join('\n'));
+}
 
 try {
   if (check === 'navigation') {
@@ -1376,6 +1439,361 @@ try {
     const stored = yaml.load(readFileSync(resultsFile, 'utf-8'));
     expect('the results are in the acceptance file next to the catalog, in order', stored.results.map((x) => `${x.criterion}:${x.way}:${x.outcome}`), [`${r.ids[0]}:manual:pass`, `${r.ids[1]}:manual:fail`]);
     expect('the feature file is byte-identical', readFileSync(featureFile, 'utf-8') === featureBefore, true);
+  }
+  if (check === 'graph-diagram') {
+    const F = 'catalog.diagram.show';
+    // A1: every mode opens from its URL; the last run keeps the screenshot
+    const modes = {
+      events: { tab: 'Events and streams', nodes: ['feature', 'service', 'stage', 'system'], edges: ['event', 'next', 'work'] },
+      data: { tab: 'Data', nodes: ['feature', 'hub', 'object'], edges: ['read', 'write'] },
+      unlinked: { tab: 'Unlinked' },
+      calls: { tab: 'Calls and workflows', nodes: ['feature'], edges: ['calls'] },
+    };
+    for (const [mode, want] of Object.entries(modes)) {
+      const r = graphRun(`graph-diagram-${mode}`, `/graph?mode=${mode}`, `
+        if (${JSON.stringify(mode)} === 'unlinked') await sleep(3500); else await ready();
+        const kinds = (items) => [...new Set(items)].sort();
+        return { hash: decodeURIComponent(location.hash), tab: tab(), canvas: Boolean(cy()),
+          nodeKinds: cy() ? kinds(nodes().map((n) => n.data('kind'))) : [], edgeKinds: cy() ? kinds(cy().edges().map((e) => e.data('kind'))) : [],
+          list: $$('main ul.divide-y li').length };`, mode === 'calls' ? [F, 'A1'] : undefined);
+      expect(`${F} A1: ${mode} opens from its URL with its tab selected`, [r.hash.includes(`mode=${mode}`), r.tab.startsWith(want.tab)], [true, true]);
+      if (mode === 'unlinked') {
+        expect(`${F} A1: unlinked mode lists the unlinked entries and draws no diagram`, [r.list > 0, r.canvas], [true, false]);
+      } else {
+        expect(`${F} A1: ${mode} mode draws its own kinds of nodes`, want.nodes.every((k) => r.nodeKinds.includes(k)), true);
+        expect(`${F} A1: ${mode} mode draws its own kinds of edges`, want.edges.every((k) => r.edgeKinds.includes(k)), true);
+        if (mode === 'calls') expect(`${F} A1: calls mode draws nothing of the events and data modes`, r.nodeKinds.filter((k) => k !== 'feature' && k !== 'workflow'), []);
+      }
+    }
+
+    // A2: a click opens the entry; focus keeps the entry and its neighbours
+    const tap = graphRun('graph-diagram-tap', '/graph?mode=events', `
+      await ready();
+      const node = cy().getElementById('feature:app.error.report');
+      const present = node.nonempty();
+      node.emit('tap'); await sleep(2000);
+      return { present, hash: decodeURIComponent(location.hash) };`);
+    expect(`${F} A2: a click on a feature node opens the feature`, [tap.present, tap.hash.split('?')[0]], [true, '#/features/app.error.report']);
+    const focus = graphRun('graph-diagram-focus', '/graph?mode=events', `
+      await ready();
+      const full = ids();
+      const around = new Set(['system:glitchtip']);
+      cy().edges().forEach((e) => { if (e.data('source') === 'system:glitchtip') around.add(e.data('target')); if (e.data('target') === 'system:glitchtip') around.add(e.data('source')); });
+      cy().getElementById('system:glitchtip').emit('cxttap'); await sleep(2500); await ready();
+      return { full: full.length, around: [...around].sort(), hash: decodeURIComponent(location.hash), after: ids(),
+        button: $$('main button').find((b) => b.innerText.startsWith('Focus:'))?.innerText ?? '' };`, [F, 'A2']);
+    expect(`${F} A2: a right click puts the node in the URL as the focus`, focus.hash.includes('focus=system:glitchtip'), true);
+    expect(`${F} A2: focus shows only the entry and its neighbours`, focus.after, focus.around);
+    expect(`${F} A2: focus shows fewer nodes than the whole diagram, and a button clears it`, [focus.after.length < focus.full, focus.button.includes('GlitchTip')], [true, true]);
+    const byUrl = graphRun('graph-diagram-focus-url', '/graph?mode=events&focus=system:glitchtip', `await ready(); return { after: ids() };`);
+    expect(`${F} A2: the focus from the URL shows the same nodes`, byUrl.after, focus.around);
+
+    // A3: filters change what is shown; the legend matches the styles used
+    const KIND_TITLE = { workflow: 'Workflow', system: 'External system', service: 'Service (runtime events)', stage: 'Stream stage (in its stream)', event: 'Event nobody emits or consumes' };
+    const EDGE_TITLE = { event: 'event', next: 'next stage', work: 'work of a stage' };
+    const legend = graphRun('graph-diagram-legend', '/graph?mode=events', `
+      await ready();
+      const KIND_TITLE = ${JSON.stringify(KIND_TITLE)}; const EDGE_TITLE = ${JSON.stringify(EDGE_TITLE)};
+      const items = [...legendOf().children].map((d) => ({ text: d.innerText.trim(), swatch: d.querySelector('div') ? rgb(getComputedStyle(d.querySelector('div')).backgroundColor) : '', stroke: d.querySelector('svg line') ? rgb(d.querySelector('svg line').getAttribute('stroke')) : '' }));
+      const out = { items: items.map((i) => i.text), before: nodes().length };
+      const swatch = (title) => items.find((i) => i.text === title)?.swatch;
+      const LIFE = ['draft', 'approved', 'implemented', 'deprecated'];
+      out.kindColors = [...new Set(nodes().map((n) => n.data('kind')))].filter((k) => k !== 'feature').map((k) => [k, swatch(KIND_TITLE[k]) === rgb(nodes().filter((n) => n.data('kind') === k)[0].style('background-color'))]);
+      out.lifecycleColors = nodes().filter((n) => n.data('kind') === 'feature').map((n) => items[LIFE.indexOf(n.data('lifecycle'))]?.swatch === rgb(n.style('background-color'))).filter((ok) => !ok).length;
+      out.edgeColors = [...new Set(cy().edges().map((e) => e.data('kind')))].map((k) => [k, items.find((i) => i.text === EDGE_TITLE[k])?.stroke === rgb(cy().edges().filter((e) => e.data('kind') === k)[0].style('line-color'))]);
+      select($('select[aria-label="Bounded context"]'), 'app'); await sleep(2500); await ready();
+      out.context = { count: nodes().length, features: nodes().filter((n) => n.data('kind') === 'feature').map((n) => n.id()), select: $('select[aria-label="Bounded context"]').value };
+      select($('select[aria-label="Bounded context"]'), ''); await sleep(1500);
+      select($('select[aria-label="Lifecycle"]'), 'implemented'); await sleep(2500); await ready();
+      out.lifecycle = nodes().filter((n) => n.data('kind') === 'feature').map((n) => n.data('lifecycle'));
+      legendOf().scrollIntoView({ block: 'end' }); await sleep(500);
+      return out;`, [F, 'A3']);
+    expect(`${F} A3: the legend of events mode lists the lifecycles, the kinds of nodes, the kinds of edges and the problem mark`, [legend.items.slice(0, 4).every((t) => t.startsWith('Feature: ')), legend.items.slice(4)], [true, [...Object.values(KIND_TITLE), ...Object.values(EDGE_TITLE), 'has problems']]);
+    expect(`${F} A3: every kind of node drawn has the colour of its legend entry`, legend.kindColors.filter(([, ok]) => !ok), []);
+    expect(`${F} A3: every feature drawn has the colour of its lifecycle in the legend`, legend.lifecycleColors, 0);
+    expect(`${F} A3: every kind of edge drawn has the colour of its legend entry`, legend.edgeColors.filter(([, ok]) => !ok), []);
+    expect(`${F} A3: the context filter changes the nodes and keeps the features of that context`, [legend.context.count < legend.before, legend.context.features.length > 0, legend.context.features.every((f) => f.startsWith('feature:app.'))], [true, true, true]);
+    expect(`${F} A3: the lifecycle filter keeps the features of that lifecycle`, [legend.lifecycle.length > 0, legend.lifecycle.every((l) => l === 'implemented')], [true, true]);
+
+    // A4: a feature with a design issue is marked and the mark names the issue (a probe with an unknown call is added to the copy)
+    probeFeature('app.probe.design', ['calls:', '  - app.settings.edit', '  - app.probe.missing']);
+    const issue = graphRun('graph-diagram-issue', '/graph?mode=calls', `
+      await ready();
+      const bad = cy().getElementById('feature:app.probe.design');
+      const good = cy().getElementById('feature:app.settings.edit');
+      const out = { bad: bad.nonempty() ? style(bad) : null, good: good.nonempty() ? style(good) : null };
+      bad.emit('mouseover'); await sleep(600);
+      out.hover = hoverText();
+      return out;`, [F, 'A4']);
+    expect(`${F} A4: the feature with an unknown call has a red border`, [issue.bad?.problem, issue.bad?.border, issue.bad?.width], ['yes', PROBLEM_RGB, '3px']);
+    expect(`${F} A4: a feature without issues has no mark`, issue.good?.problem, '');
+    expect(`${F} A4: the hover names the issue`, [issue.hover.includes('unknown_feature'), issue.hover.includes('app.probe.missing')], [true, true]);
+
+    // A5: the exported SVG and PNG show the current view (the context filter is set)
+    const exported = graphRun('graph-diagram-export', '/graph?mode=events', `
+      await ready();
+      const everything = nodes().map((n) => n.data('label'));
+      const caught = []; let last = null;
+      const create = URL.createObjectURL.bind(URL);
+      URL.createObjectURL = (blob) => { last = blob; return create(blob); };
+      HTMLAnchorElement.prototype.click = function () { caught.push({ name: this.download, blob: last }); };
+      select($('select[aria-label="Bounded context"]'), 'app'); await sleep(2500); await ready();
+      const view = nodes().map((n) => n.data('label'));
+      const box = cy().elements().boundingBox();
+      const button = (text) => $$('main button').find((b) => b.innerText.trim() === text);
+      button('Export SVG').click(); button('Export PNG').click(); await sleep(1500);
+      const svg = caught.find((c) => c.name === 'diagram-events.svg'); const png = caught.find((c) => c.name === 'diagram-events.png');
+      const out = { names: caught.map((c) => c.name).sort(), view: view.length, outside: everything.filter((l) => !view.includes(l)).length };
+      const text = await svg.blob.text();
+      const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+      const texts = [...doc.querySelectorAll('text')].map((t) => t.textContent);
+      out.svg = { type: svg.blob.type, valid: !doc.querySelector('parsererror'), root: doc.documentElement.nodeName, missing: view.filter((l) => !texts.includes(l)), foreign: everything.filter((l) => !view.includes(l) && texts.includes(l)) };
+      const bytes = new Uint8Array(await png.blob.arrayBuffer());
+      const dv = new DataView(bytes.buffer);
+      out.png = { type: png.blob.type, signature: [...bytes.slice(1, 4)].map((b) => String.fromCharCode(b)).join(''), width: dv.getUint32(16), height: dv.getUint32(20), boxWidth: box.w, boxHeight: box.h, ratio: window.devicePixelRatio };
+      return out;`, [F, 'A5']);
+    expect(`${F} A5: the two buttons export an SVG and a PNG named after the mode`, exported.names, ['diagram-events.png', 'diagram-events.svg']);
+    expect(`${F} A5: the context filter left out nodes`, [exported.view > 0, exported.outside > 0], [true, true]);
+    expect(`${F} A5: the SVG is valid and has the text of every node of the view`, [exported.svg.valid, exported.svg.root, exported.svg.missing], [true, 'svg', []]);
+    expect(`${F} A5: the SVG has the text of no node outside the view`, exported.svg.foreign, []);
+    expect(`${F} A5: the PNG is a PNG of the size of the view (scale 2, times the pixel ratio of the screen)`, [exported.png.type, exported.png.signature, Math.abs(exported.png.width - 2 * exported.png.ratio * exported.png.boxWidth) <= 6, Math.abs(exported.png.height - 2 * exported.png.ratio * exported.png.boxHeight) <= 6], ['image/png', 'PNG', true, true]);
+  }
+
+  if (check === 'graph-flow') {
+    const F = 'catalog.flow.show';
+    const flow = graphRun('graph-flow-error', '/graph?mode=events', `
+      await ready();
+      const label = (id) => cy().getElementById(id).data('label');
+      return { desktop: label('service:desktop'), report: label('feature:app.error.report'), glitchtip: label('system:glitchtip'),
+        raised: hasEdge('event', 'service:desktop', 'stage:app.error_lifecycle/ST1', 'app.error.raised'),
+        work: hasEdge('work', 'stage:app.error_lifecycle/ST1', 'feature:app.error.report'),
+        reported: hasEdge('event', 'feature:app.error.report', 'system:glitchtip', 'app.error.reported'),
+        reportedStage: hasEdge('event', 'feature:app.error.report', 'stage:app.error_lifecycle/ST2', 'app.error.reported'),
+        next: hasEdge('next', 'stage:app.error_lifecycle/ST1', 'stage:app.error_lifecycle/ST2', 'app.error.reported') };`, [F, 'A1']);
+    expect(`${F} A1: desktop emits app.error.raised into the first stage of the error stream`, [flow.desktop.includes('Desktop'), flow.raised], [true, true]);
+    expect(`${F} A1: that stage is done by app.error.report`, [Boolean(flow.report), flow.work], [true, true]);
+    expect(`${F} A1: app.error.report emits app.error.reported to GlitchTip and to the next stage`, [Boolean(flow.glitchtip), flow.reported, flow.reportedStage, flow.next], [true, true, true, true]);
+    expect(`${F} A1: GlitchTip is drawn as an external system`, /glitchtip/i.test(flow.glitchtip), true);
+
+    // A2: the stream app.error_lifecycle
+    const yaml = createRequire(join(repoDir, 'packages/core/package.json'))('js-yaml');
+    const stream = yaml.load(readFileSync(join(project, 'docs/product/desktop/streams/app.error_lifecycle.yml'), 'utf-8'));
+    const stages = stream.stages.map((s) => `stage:app.error_lifecycle/${s.id}`);
+    const stageLabels = stream.stages.map((s) => `${s.id} ${s.name}`);
+    const work = {
+      ST1: 'feature:app.error.report',
+      ST2: 'system:glitchtip',
+      ST3: 'system:youtrack',
+      ST4: 'system:github',
+      ST5: 'feature:app.update.install',
+    };
+    const lifecycle = graphRun('graph-flow-stream', '/graph?mode=events&stream=app.error_lifecycle', `
+      await ready();
+      const stage = nodes().filter((n) => n.data('kind') === 'stage').sort((a, b) => a.position('y') - b.position('y'));
+      return { stream: $('select[aria-label="Stream"]').value, stages: stage.map((n) => n.id()), labels: stage.map((n) => n.data('label')),
+        lanes: [...new Set(stage.map((n) => n.parent().id()))],
+        work: cy().edges().filter((e) => e.data('kind') === 'work').map((e) => e.data('source') + ' > ' + e.data('target')).sort(),
+        events: [...new Set(cy().edges().filter((e) => e.data('kind') === 'event' || e.data('kind') === 'next').map((e) => e.data('label')))].sort() };`, [F, 'A2']);
+    expect(`${F} A2: the stream is chosen in the filter`, lifecycle.stream, 'app.error_lifecycle');
+    expect(`${F} A2: the five stages are drawn from top to bottom in the order of the stream, in one box`, [lifecycle.stages, lifecycle.lanes.length], [stages, 1]);
+    expect(`${F} A2: every stage shows its id and name`, lifecycle.labels, stageLabels);
+    expect(`${F} A2: every stage is linked to its work`, lifecycle.work, stream.stages.map((s) => `stage:app.error_lifecycle/${s.id} > ${work[s.id]}`).sort());
+    expect(`${F} A2: the entry events of the stages are drawn as events of the stream`, stream.stages.flatMap((s) => s.entry_events).every((e) => lifecycle.events.includes(e)), true);
+
+    // A3: a consumed event nobody emits (a probe consumer is added to the copy)
+    probeFeature('app.probe.dangling', ['calls:', '  - app.settings.edit', 'consumes:', '  - probe.never.emitted']);
+    const dangling = graphRun('graph-flow-dangling', '/graph?mode=events', `
+      await ready();
+      const event = cy().getElementById('event:probe.never.emitted');
+      const out = { drawn: event.nonempty(), style: event.nonempty() ? style(event) : null, edge: hasEdge('event', 'event:probe.never.emitted', 'feature:app.probe.dangling', 'probe.never.emitted'),
+        others: nodes().filter((n) => n.data('kind') === 'event').length };
+      event.emit('mouseover'); await sleep(600);
+      out.hover = hoverText();
+      return out;`, [F, 'A3']);
+    expect(`${F} A3: the event nobody emits is drawn as a flag that ends in its consumer`, [dangling.drawn, dangling.style?.shape, dangling.edge], [true, 'tag', true]);
+    expect(`${F} A3: the flag has a red border`, [dangling.style?.problem, dangling.style?.border, dangling.style?.width], ['yes', PROBLEM_RGB, '3px']);
+    expect(`${F} A3: the hover says that nothing emits it`, dangling.hover.includes('Nothing emits this event.'), true);
+  }
+
+  if (check === 'graph-dataflow') {
+    const F = 'catalog.dataflow.show';
+    const data = graphRun('graph-dataflow-settings', '/graph?mode=data', `
+      await ready();
+      return { object: cy().getElementById('object:mcp_settings').data('label'),
+        write: edgesOf('write').filter((e) => e.includes('object:mcp_settings')), read: edgesOf('read').filter((e) => e.includes('object:mcp_settings')) };`, [F, 'A1']);
+    expect(`${F} A1: mcp_settings is drawn as an object`, data.object, 'MCP settings');
+    expect(`${F} A1: app.settings.edit writes it`, data.write, ['feature:app.settings.edit > object:mcp_settings | ']);
+    expect(`${F} A1: mcp.relay.connect and mcp.server.serve read it`, data.read, ['object:mcp_settings > feature:mcp.relay.connect | ', 'object:mcp_settings > feature:mcp.server.serve | ']);
+
+    // A2: a folded object (hub) expands on a click or on focus and then shows all its writers and readers
+    const hub = graphRun('graph-dataflow-hub', '/graph?mode=data', `
+      await ready();
+      const features = await (await fetch('/api/features')).json();
+      const users = features.filter((f) => f.lifecycle !== 'removed' && (f.objects ?? []).some((o) => o.id === 'feature')).map((f) => 'feature:' + f.id).sort();
+      const around = () => [...new Set(cy().edges().filter((e) => e.data('source') === 'object:feature' || e.data('target') === 'object:feature').map((e) => e.data('source') === 'object:feature' ? e.data('target') : e.data('source')))].sort();
+      const out = { users: users.length, folded: { hub: cy().getElementById('hub:feature').data('label'), object: cy().getElementById('object:feature').nonempty(), around: cy().getElementById('hub:feature').connectedEdges().length } };
+      cy().getElementById('hub:feature').emit('tap'); await sleep(2500); await ready();
+      out.expandedHash = decodeURIComponent(location.hash);
+      out.expanded = { hub: cy().getElementById('hub:feature').nonempty(), object: cy().getElementById('object:feature').nonempty(), around: around(), same: users.every((u) => around().includes(u)) && around().length === users.length, button: Boolean($$('main button').find((b) => b.innerText.startsWith('Fold'))) };
+      return out;`, [F, 'A2']);
+    expect(`${F} A2: the object used by many features is folded to a count`, [/^Feature \(\d+\)$/.test(hub.folded.hub), hub.folded.hub === `Feature (${hub.users})`, hub.folded.object], [true, true, false]);
+    expect(`${F} A2: a click expands it in the URL`, hub.expandedHash.includes('expand=feature'), true);
+    expect(`${F} A2: the expanded object shows every feature that uses it, and a button folds it again`, [hub.expanded.hub, hub.expanded.object, hub.expanded.same, hub.expanded.button], [false, true, true, true]);
+    const chosen = graphRun('graph-dataflow-choose', '/graph?mode=data', `
+      await ready();
+      cy().getElementById('hub:feature').emit('cxttap'); await sleep(2500); await ready();
+      return { hash: decodeURIComponent(location.hash), object: cy().getElementById('object:feature').nonempty(), hub: cy().getElementById('hub:feature').nonempty(), ids: ids() };`);
+    expect(`${F} A2: choosing the folded object shows it unfolded with its writers and readers`, [chosen.hash.includes('focus=hub:feature'), chosen.object, chosen.hub, chosen.ids.length > 2], [true, true, false, true]);
+
+    // A3: objects never read or never written (a probe that writes one and reads another is added to the copy)
+    probeObject('probe_orphan');
+    probeObject('probe_unwritten');
+    probeFeature('app.probe.objects', ['calls:', '  - app.settings.edit', 'objects:', '  - id: probe_orphan', '    access: write', '  - id: probe_unwritten', '    access: read']);
+    const marked = graphRun('graph-dataflow-marks', '/graph?mode=data', `
+      await ready();
+      const orphan = cy().getElementById('object:probe_orphan');
+      const unwritten = cy().getElementById('object:probe_unwritten');
+      const out = { orphan: orphan.nonempty(), unwritten: unwritten.nonempty(), clean: style(cy().getElementById('object:mcp_settings')).problem };
+      orphan.emit('mouseover'); await sleep(500); out.orphanHover = hoverText();
+      unwritten.emit('mouseover'); await sleep(500); out.unwrittenHover = hoverText();
+      return out;`, [F, 'A3']);
+    expect(`${F} A3: both objects are drawn`, [marked.orphan, marked.unwritten], [true, true]);
+    expect(`${F} A3: the hover of an object nobody reads names object_never_read`, marked.orphanHover.includes('object_never_read'), true);
+    expect(`${F} A3: the hover of an object nobody writes names object_never_written`, marked.unwrittenHover.includes('object_never_written'), true);
+    expect(`${F} A3: an object with both writers and readers has no mark`, marked.clean, '');
+  }
+
+  if (check === 'graph-unlinked') {
+    const F = 'catalog.unlinked.show';
+    const list = graphRun('graph-unlinked-list', '/graph?mode=unlinked', `
+      await sleep(3500);
+      const api = await (await fetch('/api/diagram?mode=calls')).json();
+      return { api: api.unlinked.map((u) => u.id + ' ' + u.code + ' ' + u.message), tab: tab(),
+        rows: $$('main ul.divide-y li').map((li) => ({ text: li.innerText.replace(/\\s+/g, ' ').trim(), href: li.querySelector('a')?.getAttribute('href') })) };`, [F, 'A1']);
+    expect(`${F} A1: the tab shows the count`, list.tab.trim(), `Unlinked (${list.api.length})`);
+    expect(`${F} A1: the list has an entry for every isolated feature and object`, [list.api.length > 0, list.rows.length], [true, list.api.length]);
+    expect(`${F} A1: every entry shows its name, id, code and reason`, list.api.every((line) => list.rows.some((r) => { const [id, code, ...message] = line.split(' '); return r.text.includes(id) && r.text.includes(code) && r.text.includes(message.join(' ')); })), true);
+    expect(`${F} A1: this repository has the isolated feature mcp.flow.accept with feature_unlinked`, list.rows.some((r) => r.text.includes('mcp.flow.accept') && r.text.includes('feature_unlinked')), true);
+    const open = graphRun('graph-unlinked-open', '/graph?mode=unlinked', `
+      await sleep(3500);
+      $$('main ul.divide-y li').find((li) => li.innerText.includes('mcp.flow.accept')).querySelector('a').click(); await sleep(2500);
+      return { hash: decodeURIComponent(location.hash) };`);
+    expect(`${F} A1: a click opens the feature`, open.hash.split('?')[0], '#/features/mcp.flow.accept');
+
+    for (const mode of ['events', 'data', 'calls']) {
+      const other = graphRun(`graph-unlinked-${mode}`, `/graph?mode=${mode}`, `
+        await ready();
+        const api = await (await fetch('/api/diagram?mode=${mode}')).json();
+        const p = $$('main p').find((x) => x.innerText.includes('have no link of this kind'));
+        const link = p?.querySelector('button');
+        return { unlinked: api.unlinked.filter((u) => u.kind === 'feature').map((u) => 'feature:' + u.id), count: api.unlinked.length, notShown: api.notShown,
+          drawn: ids(), text: p?.innerText.replace(/\\s+/g, ' ').trim() ?? '', link: link?.innerText.trim() ?? '' };`, mode === 'events' ? [F, 'A2'] : undefined);
+      expect(`${F} A2: ${mode} mode does not draw the unlinked features`, [other.unlinked.length > 0, other.unlinked.filter((id) => other.drawn.includes(id))], [true, []]);
+      expect(`${F} A2: ${mode} mode shows the count of features it does not draw and a link to Unlinked with its count`, [other.text.startsWith(`${other.notShown} feature(s)`), other.link], [true, `Unlinked: ${other.count}`]);
+    }
+    const follow = graphRun('graph-unlinked-follow', '/graph?mode=events', `
+      await ready();
+      $$('main p button').find((b) => b.innerText.startsWith('Unlinked:')).click(); await sleep(3000);
+      return { hash: decodeURIComponent(location.hash), tab: tab(), rows: $$('main ul.divide-y li').length };`);
+    expect(`${F} A2: the link opens the Unlinked mode`, [follow.hash.includes('mode=unlinked'), follow.tab.startsWith('Unlinked'), follow.rows > 0], [true, true, true]);
+  }
+
+  if (check === 'doc-diagrams') {
+    const F = 'spec.diagram.render';
+    const doc = graphRun('doc-diagrams', '/doc', `
+      const workspace = await (await fetch('/api/workspace')).json();
+      const spec = await (await fetch('/api/spec?project=' + workspace.projects[0].id)).json();
+      const fence = String.fromCharCode(96).repeat(3);
+      const expected = (spec.markdown.match(new RegExp('^' + fence + 'mermaid', 'gm')) ?? []).length;
+      const drawn = () => $$('article .overflow-x-auto > svg');
+      for (let i = 0; i < 120 && drawn().length < expected; i++) await sleep(500);
+      await sleep(500);
+      const svgs = drawn();
+      drawn()[0]?.scrollIntoView({ block: 'start' }); await sleep(500);
+      return { expected, drawn: svgs.length, texts: svgs.map((s) => s.querySelectorAll('text, foreignObject').length), sizes: svgs.map((s) => Math.round(s.getBoundingClientRect().width)),
+        errors: $$('article').filter((a) => a.innerText.includes('The diagram could not be drawn')).length, loading: $$('article').filter((a) => a.innerText.includes('Drawing the diagram')).length,
+        source: $$('article pre').filter((p) => p.innerText.includes('flowchart')).length };`, [F, 'A4']);
+    expect(`${F} A4: the spec of this repository has mermaid blocks`, doc.expected > 0, true);
+    expect(`${F} A4: the Doc page draws every mermaid block as an SVG`, doc.drawn, doc.expected);
+    expect(`${F} A4: every drawn diagram has text and a width`, [doc.texts.every((n) => n > 0), doc.sizes.every((w) => w > 0)], [true, true]);
+    expect(`${F} A4: no diagram shows an error, waits to be drawn or stays as source`, [doc.errors, doc.loading, doc.source], [0, 0, 0]);
+  }
+  if (check === 'streams-list') {
+    // the Streams list of this repository in a window 1280 px wide: the table fits its container, every column header is in the visible area,
+    // a row is at most twice as high as the header row (catalog.stream.edit A6, PRODUCTCREATOR-48)
+    for (const language of ['en', 'ru']) {
+      uiLanguage(language);
+      const r = run(`streams-list-${language}`, {
+        PC_SMOKE_ROUTE: '/streams',
+        PC_SMOKE_EVAL: script(`
+          const want = 1280;
+          window.resizeTo(want + (outerWidth - innerWidth), 900 + (outerHeight - innerHeight)); await sleep(1000);
+          for (let i = 0; i < 20 && !$('[data-testid=streams-table]'); i++) await sleep(500);
+          await sleep(500);
+          const table = $('[data-testid=streams-table]');
+          const box = table.parentElement.getBoundingClientRect();
+          const heads = $$('[data-testid=streams-table] thead th');
+          const rows = $$('[data-testid=streams-table] tbody tr');
+          const headHeight = heads[0].parentElement.getBoundingClientRect().height;
+          return {
+            innerWidth,
+            table: Math.round(table.getBoundingClientRect().width),
+            container: Math.round(box.width),
+            scroll: [table.parentElement.scrollWidth, table.parentElement.clientWidth],
+            headers: heads.length,
+            outside: heads.filter((h) => { const b = h.getBoundingClientRect(); return b.left < box.left - 1 || b.right > box.right + 1 || h.scrollWidth > h.clientWidth + 1; }).map((h) => h.innerText.trim()),
+            rows: rows.length,
+            cut: $$('[data-testid=streams-table] td').filter((td) => td.scrollWidth > td.clientWidth + 1 && getComputedStyle(td).textOverflow !== 'ellipsis').map((td) => td.innerText.trim().slice(0, 30)),
+            headHeight: Math.round(headHeight),
+            tallest: Math.round(Math.max(...rows.map((tr) => tr.getBoundingClientRect().height))),
+          };`),
+      }).eval;
+      expect(`${language}: the window is 1280 px wide`, r.innerWidth, 1280);
+      expect(`${language}: the table has the 8 columns and the repository has streams`, [r.headers, r.rows > 0], [8, true]);
+      expect(`${language}: the table is not wider than its container`, r.table <= r.container, true);
+      expect(`${language}: nothing of the container is cut off`, r.scroll[0] <= r.scroll[1], true);
+      expect(`${language}: every column header (KPIs and actions too) is inside the visible area`, r.outside, []);
+      expect(`${language}: no cell has content wider than the cell (or it is cut with an ellipsis)`, r.cut, []);
+      expect(`${language}: each row is at most twice the height of the header row`, r.tallest <= 2 * r.headHeight, true);
+    }
+  }
+
+  if (check === 'project-form') {
+    // the external systems of the project form have a header row in en, ru and de; its Save button looks like the one of the service form
+    // (project.context.edit A10, PRODUCTCREATOR-48)
+    const names = {
+      en: { edit: 'Edit project', add: 'Add service', headers: ['id', 'name', 'description', 'emits', 'consumes'] },
+      ru: { edit: 'Изменить проект', add: 'Добавить сервис', headers: ['id', 'название', 'описание', 'публикует', 'принимает'] },
+      de: { edit: 'Projekt bearbeiten', add: 'Dienst hinzufügen', headers: ['ID', 'Name', 'Beschreibung', 'sendet', 'empfängt'] },
+    };
+    for (const [language, n] of Object.entries(names)) {
+      uiLanguage(language);
+      const r = run(`project-form-${language}`, {
+        PC_SMOKE_ROUTE: '/workspace',
+        PC_SMOKE_EVAL: script(`
+          for (let i = 0; i < 20 && !$$('button').some((b) => b.innerText.trim() === ${JSON.stringify(n.edit)}); i++) await sleep(500);
+          const click = async (text) => { $$('button').find((b) => b.innerText.trim() === text).click(); await sleep(1000); };
+          const save = () => { const b = $('form button[type=submit]'); return { className: b.className, background: getComputedStyle(b).backgroundColor }; };
+          await click(${JSON.stringify(n.edit)});
+          const header = $('[data-testid=rows-header]');
+          const out = { headers: header ? [...header.querySelectorAll('[data-column]')].map((s) => s.innerText.trim()) : null, project: save() };
+          const firstRow = header?.parentElement.querySelector('[data-testid=rows-row]');
+          if (header && firstRow) {
+            const inputs = [...firstRow.querySelectorAll('input')];
+            out.offsets = [...header.querySelectorAll('[data-column]')].map((s, i) => Math.round(s.getBoundingClientRect().left - inputs[i].getBoundingClientRect().left));
+            out.gap = Math.round(firstRow.getBoundingClientRect().top - header.getBoundingClientRect().bottom);
+          }
+          await click($$('form button[type=button]')[0].innerText.trim());
+          await click(${JSON.stringify(n.add)});
+          out.service = save();
+          return out;`),
+      }).eval;
+      expect(`${language}: the external systems have their column headers`, r.headers, n.headers);
+      expect(`${language}: each header is above its column (left edge within 3 px of the input's)`, r.offsets?.every((d) => Math.abs(d) <= 3), true);
+      expect(`${language}: the header row sits directly above the first row (gap at most 8 px)`, r.gap !== undefined && r.gap >= 0 && r.gap <= 8, true);
+      expect(`${language}: the Save button of the project form is the primary button, as in the service form`, r.project, r.service);
+      expect(`${language}: the Save button has the accent background`, r.project.background !== 'rgba(0, 0, 0, 0)' && !r.project.className.split(' ').includes('en'), true);
+    }
   }
 } finally {
   rmSync(work, { recursive: true, force: true });

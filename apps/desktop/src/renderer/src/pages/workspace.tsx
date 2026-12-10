@@ -443,21 +443,35 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 type Row = Record<string, string>;
 
 /** Editable list of small records (goals, actors, glossary terms) */
-function RowsEditor({ rows, columns, onChange, addLabel, newRow }: { rows: Row[]; columns: { key: string; placeholder: string; width?: string }[]; onChange: (rows: Row[]) => void; addLabel: string; newRow: () => Row }) {
+/** Grid template shared by the header row and the rows, so the headers sit above their columns (w-N classes are N * 0.25rem) */
+const rowsTemplate = (columns: { width?: string }[]) =>
+  [...columns.map((c) => { const m = /^w-(\d+)$/.exec(c.width ?? ''); return m ? `${Number(m[1]) * 0.25}rem` : 'minmax(0, 1fr)'; }), '2.5rem'].join(' ');
+
+function RowsEditor({ rows, columns, onChange, addLabel, newRow }: { rows: Row[]; columns: { key: string; placeholder: string; width?: string; header?: string }[]; onChange: (rows: Row[]) => void; addLabel: string; newRow: () => Row }) {
   return (
     <div className="space-y-1">
+      {columns.some((c) => c.header) && (
+        <div className="grid gap-2 text-xs font-medium text-meta" style={{ gridTemplateColumns: rowsTemplate(columns) }} data-testid="rows-header">
+          {columns.map((c) => (
+            <span key={c.key} className="min-w-0 truncate px-2" data-column={c.key}>
+              {c.header}
+            </span>
+          ))}
+          <span aria-hidden="true" />
+        </div>
+      )}
       {rows.map((row, i) => (
-        <div key={i} className="flex gap-2">
+        <div key={i} className="grid gap-2" style={{ gridTemplateColumns: rowsTemplate(columns) }} data-testid="rows-row">
           {columns.map((c) => (
             <input
               key={c.key}
-              className={`${input} ${c.width ?? ''}`}
+              className={`${input} min-w-0`}
               placeholder={c.placeholder}
               value={row[c.key] ?? ''}
               onChange={(e) => onChange(rows.map((r, j) => (j === i ? { ...r, [c.key]: e.target.value } : r)))}
             />
           ))}
-          <button type="button" className={btn} onClick={() => onChange(rows.filter((_, j) => j !== i))}>
+          <button type="button" className={`${btn} px-0`} onClick={() => onChange(rows.filter((_, j) => j !== i))}>
             ✕
           </button>
         </div>
@@ -606,8 +620,8 @@ function ProjectForm({ project, onSave, onCancel }: { project: ProjectModel; onS
   const [i18n, setI18n] = useState<Record<string, unknown> | undefined>(project.i18n);
   const [language, setLanguage] = useState('');
   const languageList = languages.split(/[\s,]+/).filter(Boolean);
-  const primary = languageList[0] ?? 'en';
-  const translating = Boolean(language && language !== primary && languageList.includes(language));
+  const primaryLanguage = languageList[0] ?? 'en';
+  const translating = Boolean(language && language !== primaryLanguage && languageList.includes(language));
   const filled = (rows: Row[], keys: string[]) => rows.filter((r) => keys.every((k) => r[k]?.trim()));
   return (
     <form
@@ -642,7 +656,7 @@ function ProjectForm({ project, onSave, onCancel }: { project: ProjectModel; onS
       }}
     >
       <div className="col-span-2">
-        <LanguageTabs languages={languageList} value={translating ? language : primary} onChange={setLanguage} />
+        <LanguageTabs languages={languageList} value={translating ? language : primaryLanguage} onChange={setLanguage} />
       </div>
       {translating && (
         <div className="col-span-2">
@@ -651,7 +665,7 @@ function ProjectForm({ project, onSave, onCancel }: { project: ProjectModel; onS
             entry={{ description: v.description, vision, actors, systems, glossary }}
             i18n={i18n}
             language={language}
-            primary={primary}
+            primary={primaryLanguage}
             onChange={setI18n}
           />
         </div>
@@ -722,11 +736,11 @@ function ProjectForm({ project, onSave, onCancel }: { project: ProjectModel; onS
             addLabel={t('ws.addSystem')}
             newRow={() => ({ id: '', name: '', description: '', emits: '', consumes: '' })}
             columns={[
-              { key: 'id', placeholder: 'glitchtip', width: 'w-32' },
-              { key: 'name', placeholder: t('ws.systemName'), width: 'w-36' },
-              { key: 'description', placeholder: t('ws.actorWho') },
-              { key: 'emits', placeholder: t('ws.systemEmits') },
-              { key: 'consumes', placeholder: t('ws.systemConsumes') },
+              { key: 'id', placeholder: 'glitchtip', width: 'w-32', header: t('ws.systemColId') },
+              { key: 'name', placeholder: t('ws.systemName'), width: 'w-36', header: t('ws.systemColName') },
+              { key: 'description', placeholder: t('ws.actorWho'), header: t('ws.systemColDescription') },
+              { key: 'emits', placeholder: t('ws.systemEmits'), header: t('ws.systemColEmits') },
+              { key: 'consumes', placeholder: t('ws.systemConsumes'), header: t('ws.systemColConsumes') },
             ]}
           />
         </Field>

@@ -469,7 +469,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.dataflow.show.json",
-      "bytes": 7216,
+      "bytes": 7014,
       "issues": 0
     },
     {
@@ -489,7 +489,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.diagram.show.json",
-      "bytes": 8489,
+      "bytes": 8141,
       "issues": 0
     },
     {
@@ -539,7 +539,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.flow.show.json",
-      "bytes": 7069,
+      "bytes": 6783,
       "issues": 0
     },
     {
@@ -609,7 +609,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.stream.edit.json",
-      "bytes": 7098,
+      "bytes": 7834,
       "issues": 0
     },
     {
@@ -639,7 +639,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.unlinked.show.json",
-      "bytes": 4576,
+      "bytes": 4417,
       "issues": 0
     },
     {
@@ -829,7 +829,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/project.context.edit.json",
-      "bytes": 5322,
+      "bytes": 6014,
       "issues": 0
     },
     {
@@ -909,7 +909,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.diagram.render.json",
-      "bytes": 7314,
+      "bytes": 7310,
       "issues": 0
     },
     {

@@ -458,7 +458,9 @@ Views
 -----
 
 * **Features / Objects / Workflows / Streams** — search, filter, create and edit. A feature page
-  shows where it is implemented, the business objects it uses and what depends on it.
+  shows where it is implemented, the business objects it uses and what depends on it. The Streams
+  list fits the page: a long goal and the KPIs are cut to one line (the full text on hover), so a row
+  is one line high.
 * **Goals** — the goals of the product with the features, streams and business objects that serve them; goals are
   added, changed and deleted here (see :doc:`projects-and-services`). The lists of features and business objects have a
   *Goal* filter: a feature matches when it serves the goal (its own or through a stream), an object when a matching feature uses it.

@@ -452,7 +452,7 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Данные через объекты (`catalog.dataflow.show`)
 
-*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-10 14:59 UTC · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51), [PRODUCTCREATOR-75](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-75)
 
 Режим «Данные»: какие фичи пишут объект и какие читают, фича → объект → фича. Объекты-хабы, которые использует много фич, свёрнуты, чтобы картинка оставалась читаемой.
 
@@ -509,7 +509,7 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Схема каталога в режимах (`catalog.diagram.show`)
 
-*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-10 14:59 UTC · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51), [PRODUCTCREATOR-75](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-75)
 
 Одна страница схемы с режимами, каждый отвечает на свой вопрос: события и потоки, данные через объекты, вызовы и workflow, несвязанные фичи. Общие действия во всех режимах.
 
@@ -661,7 +661,7 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### События и потоки (`catalog.flow.show`)
 
-*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-10 14:59 UTC · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51), [PRODUCTCREATOR-75](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-75)
 
 Режим «События и потоки»: кто запускает работу и что идёт дальше. Отправители и получатели каждого события: фичи, workflow, внешние системы и сервисы (события процесса); потоки — дорожки их этапов.
 
@@ -838,7 +838,7 @@ Creates or changes a business object with its fields; field types are scalars or
 
 #### Create and edit a stream [EN] (`catalog.stream.edit`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-10 14:59 UTC · Задачи: [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-48](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-48)
 
 Creates or changes a stream: a business process with stages, KPIs and workflows per stage. [EN]
 
@@ -857,6 +857,7 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 - **R7** Тексты потока переводятся и проверяются на устаревание
 - **R8** Форма потока редактирует все поля, сохраняет неизвестные и имеет вкладки языков
 - **R9** Поток перечисляет цели, которым служит (goals: [G1, …]); форма потока выбирает их из целей продукта
+- **R10** Список потоков помещается в ширину страницы в окне шириной 1280 px: колонки id, название, статус, изменено, цель, этапы, KPI и действия видны без горизонтальной прокрутки; длинная цель и KPI обрезаются до одной строки с полным текстом при наведении, так что строка — высотой в одну строку
 
 **Критерии приёмки**
 
@@ -865,6 +866,7 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 - **A3** (покрывает R4): Агент применяет план с потоком; поток с неизвестной фичей отклоняется
 - **A4** (покрывает R8): В форме потока нет текстов, вписанных в код, а каталоги полны
 - **A5** (покрывает R9): Сохранение потока сохраняет его цели
+- **A6** (покрывает R10): В окне шириной 1280 px таблица списка потоков этого репозитория не шире своего контейнера, заголовок каждой колонки, включая KPI и действия, в видимой области, а каждая строка не выше двух высот строки заголовка, в en и ru
 
 **Решения**
 
@@ -919,7 +921,7 @@ Creates or changes a stream: a business process with stages, KPIs and workflows 
 
 #### Несвязанные фичи (`catalog.unlinked.show`)
 
-*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51)
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-10 14:59 UTC · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51), [PRODUCTCREATOR-75](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-75)
 
 Режим «Несвязанные»: фичи, которые ничто не связывает с продуктом, и сущности, которые пишут, но не читают, — списком с причиной и ссылкой на исправление, а не узлами, висящими на полотне.
 
@@ -1407,7 +1409,7 @@ Moves the old functions/ catalog folders to features/ without overwriting anythi
 
 #### Изменение контекста продукта (`project.context.edit`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 05:37 UTC · изменено 2026-12-08 10:09 UTC · Задачи: [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 05:37 UTC · изменено 2026-12-10 14:59 UTC · Задачи: [PRODUCTCREATOR-43](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-43), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-48](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-48)
 
 Видение, цели, участники, глоссарий и трекер проекта хранятся в product-creator.yml: это первая часть ТЗ.
 
@@ -1428,6 +1430,7 @@ Moves the old functions/ catalog folders to features/ without overwriting anythi
 - **R9** ТЗ перечисляет внешние системы в разделе о продукте
 - **R10** update_project сливает i18n по языкам и элементам (null удаляет); элементы целей, участников, систем и глоссария добавляются, меняются и удаляются по id (upsert, remove) без пересылки всего списка
 - **R11** У цели есть id (G1…), название и необязательное описание; название и описание переводятся. Цель, записанная с `text` (прежний формат), читается с этим текстом в качестве названия
+- **R12** В форме проекта на странице Workspace у внешних систем есть строка заголовков с названиями полей (id, название, описание, emits, consumes) на языке интерфейса, так что и заполненная строка говорит, какое поле какое; кнопка Save формы проекта — основная кнопка, как в форме сервиса
 
 **Критерии приёмки**
 
@@ -1440,6 +1443,7 @@ Moves the old functions/ catalog folders to features/ without overwriting anythi
 - **A7** (покрывает R7, R9): ТЗ для людей перечисляет системы, на ru — в переводе
 - **A8** (покрывает R10): Добавление ru-перевода одной системы и upsert одного участника сохраняют остальные переводы и участников
 - **A9** (покрывает R11): updateProject сохраняет название и описание целей; product-creator.yml с целями в виде text читается с текстом в качестве названия
+- **A10** (покрывает R12): Форма проекта этого репозитория показывает заголовки колонок внешних систем в en, ru и de, а её кнопка Save выглядит так же (класс и фон), как кнопка Save формы сервиса
 
 **Решения**
 
@@ -1667,7 +1671,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 #### Схемы в ТЗ (`spec.diagram.render`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-10 14:59 UTC · Задачи: [PRODUCTCREATOR-51](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-51), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-75](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-75)
 
 ТЗ содержит схемы: ТЗ для людей на каждом языке получает схему событий и потоков продукта, по схеме на каждый поток и схему данных; пакет для агентов — данные графа этих режимов.
 
