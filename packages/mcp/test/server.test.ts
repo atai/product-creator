@@ -1026,6 +1026,32 @@ describe('feature matrix (PRODUCTCREATOR-65, catalog.matrix.build A2)', () => {
   });
 });
 
+describe('list_translations (PRODUCTCREATOR-57, mcp.catalog.read A4)', () => {
+  it('returns the rows and totals of GET /api/translations, also with the read scope; the primary language is refused', async () => {
+    const { dispatch } = await import('@pc/core/http/router');
+    const { client } = await connect(bearer());
+    expect((await client.callTool({ name: 'update_project', arguments: { project: project.slug, languages: ['en', 'ru'] } })).isError).toBeFalsy();
+    const f = { id: 'tr.text.list', name: 'List texts', bounded_context: 'tr', entity: 'text', action: 'list', owner: 'team-a', lifecycle: 'draft', requirements: [{ id: 'R1', text: 'Texts are listed' }] };
+    expect((await client.callTool({ name: 'apply_plan', arguments: { project: project.slug, changes: [{ kind: 'feature', data: f, component: 'svc' }] } })).isError).toBeFalsy();
+    const viaApi = async (q: string) => (await (await dispatch(new Request(`http://pc.local/api/translations?project=${project.id}&${q}`))).json()) as { missing: number; rows: { id: string; path: string }[] };
+    const expected = await viaApi('language=ru&state=missing');
+    expect(expected.missing).toBeGreaterThan(0);
+    expect(expected.rows).toContainEqual(expect.objectContaining({ kind: 'feature', id: f.id, path: 'i18n.ru.requirements.R1.text', text: 'Texts are listed', state: 'missing' }));
+    expect(json(await client.callTool({ name: 'list_translations', arguments: { project: project.slug, language: 'ru', state: 'missing' } }))).toEqual(expected);
+    expect(json(await client.callTool({ name: 'list_translations', arguments: { project: project.slug, language: 'ru', limit: 1, offset: 1 } }))).toEqual(await viaApi('language=ru&limit=1&offset=1'));
+    const refused = await client.callTool({ name: 'list_translations', arguments: { project: project.slug, language: 'en' } });
+    expect(refused.isError).toBe(true);
+    expect(text(refused)).toContain('ru');
+    await client.close();
+
+    const relay = { authorization: `Bearer ${RELAY_KEY}`, [RELAY_HEADERS.token]: 'bot-translations', [RELAY_HEADERS.scope]: 'READ' };
+    const read = await connect(relay);
+    expect((await read.client.listTools()).tools.map((t) => t.name)).toContain('list_translations');
+    expect(json(await read.client.callTool({ name: 'list_translations', arguments: { project: project.slug, language: 'ru', state: 'missing' } }))).toEqual(expected);
+    await read.client.close();
+  });
+});
+
 describe('check_tickets (PRODUCTCREATOR-40, mcp.server.serve A3)', () => {
   it('returns the issues of POST /api/tracker/check, also with the read scope; the token is not in the answer', async () => {
     const asked: string[] = [];

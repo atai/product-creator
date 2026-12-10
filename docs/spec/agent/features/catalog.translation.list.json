@@ -1,0 +1,73 @@
+{
+  "kind": "feature",
+  "component": "core",
+  "feature": {
+    "id": "catalog.translation.list",
+    "name": "List texts that are not translated",
+    "bounded_context": "catalog",
+    "entity": "translation",
+    "action": "list",
+    "lifecycle": "implemented",
+    "description": "For a language of the project, lists the translatable texts of the catalog and the product context that have no translation (missing) or whose primary text changed after it was translated (stale): the entry, the field path and the primary text.",
+    "calls": [
+      "catalog.translation.edit",
+      "catalog.change.plan"
+    ],
+    "source_file": "i18n/list.ts",
+    "links_check": "agent",
+    "actors": [
+      "ai_agent",
+      "product_owner"
+    ],
+    "goals": [
+      "G2",
+      "G4"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "GET /api/translations?language=<tag>&state=missing|stale (both when state is absent) returns, for every translatable text of features, workflows, business objects, streams, changes and the product context, the entry (kind, id, component), the field path in the form apply_plan writes (i18n.<language>.<path>), the state, the primary text and, for a stale text, the current translation; paged with limit and offset and with the total of each state",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "The number of missing texts of a language equals the number of untranslated texts the spec in that language reports; the primary language and a language the project does not have are refused with the list of its translation languages",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2"
+        ],
+        "text": "On a project with languages en and ru: a feature with an untranslated requirement, a business object with a translated but changed field description and a product goal without a translation give two missing texts and one stale text with their paths and texts; the missing count equals untranslated of the ru spec; after the paths are written through apply_plan the list is empty; language en and de are refused",
+        "verify": "pnpm --filter @pc/core test translations"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-57"
+    ],
+    "created": "2026-12-10T08:36:26Z",
+    "updated": "2026-12-10T08:36:26Z"
+  },
+  "goals": [
+    {
+      "id": "G2",
+      "name": "One model, two specs"
+    },
+    {
+      "id": "G4",
+      "name": "Agents change the catalog safely"
+    }
+  ],
+  "objects": [],
+  "calledBy": [
+    "catalog.problems.show",
+    "mcp.catalog.read",
+    "mcp.server.serve"
+  ],
+  "workflows": [],
+  "issues": []
+}

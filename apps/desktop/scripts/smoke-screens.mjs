@@ -2,7 +2,7 @@
 /**
  * Smoke checks of navigation and saved screen state (PRODUCTCREATOR-50) in the built desktop app:
  *
- *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits|links-check|goals|usage|usage-views|approval-gaps|matrix|spec-refs
+ *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits|links-check|goals|usage|usage-views|approval-gaps|matrix|spec-refs|translations
  *
  * - navigation: crumbs of the features list and of a feature; Back / Forward by the buttons, Cmd/Ctrl+[ ],
  *   the mouse buttons; after a reload of the window Back still works (app.page.navigate A2)
@@ -55,6 +55,10 @@
  * - spec-refs: with a requirement in the copy that refines a requirement of another feature (and a reference in its text), the page of the
  *   feature shows the references as links that open the other feature at the item, the target item lists the referring one, and
  *   refines saved through the feature form is in the file (catalog.spec_refs.show A1, PRODUCTCREATOR-41)
+ * - translations: in a copy of this repository (languages en and ru) with a feature that has an untranslated requirement and a translation
+ *   into a language the project does not have (fr), the Problems page with ru chosen shows the missing ru texts, their count equal to the
+ *   untranslated of the ru spec, and no translation issue of another language; a link of a text opens the form of the feature in ru at the field
+ *   (catalog.problems.show A5, PRODUCTCREATOR-57)
  *
  * The app is run with PC_SMOKE_TEST on a copy of this repository (`git clone --local`) and a temporary app data
  * folder; nothing of the repository or of the real app data is touched. It needs a build (`pnpm desktop:build`);
@@ -73,7 +77,7 @@ const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoDir = resolve(desktopDir, '../..');
 const appDir = resolve(process.env.PC_SMOKE_APP_DIR || desktopDir);
 const check = process.argv[2];
-const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'usage-views', 'approval-gaps', 'matrix', 'spec-refs', 'tracker'];
+const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'usage-views', 'approval-gaps', 'matrix', 'spec-refs', 'tracker', 'translations'];
 if (!CHECKS.includes(check)) {
   console.error(`usage: smoke-screens.mjs ${CHECKS.join('|')}`);
   process.exit(2);
@@ -1267,6 +1271,51 @@ try {
     expect('the page shows the features of /api/matrix for the chosen context', [r.context, r.cells], ['app', apiFeatures]);
     expect('the grid has a cell for each action × entity of the API', r.grid, r.api.contexts.flatMap((c) => c.entities.flatMap((e) => e.actions)).length);
     expect('the planned feature is marked new with its change', r.planned && [r.planned.planned, r.planned.change, r.planned.text.includes('SMOKE-65')], ['new', 'SMOKE-65', true]);
+  }
+
+  if (check === 'translations') {
+    const probe = 'app.probe.translations';
+    writeFileSync(
+      join(project, 'docs/product/desktop/features/app/probe.translations.yml'),
+      [
+        `id: ${probe}`, 'name: Probe of translations', 'bounded_context: app', 'entity: probe', 'action: translations', 'owner: atai', 'lifecycle: draft',
+        'description: A draft with a requirement that has no translation.', 'goals:', '  - G1', 'requirements:', '  - id: R1', '    text: The probe has a requirement without a translation', '    priority: must',
+        'i18n:', '  fr:', '    name: Sonde', '',
+      ].join('\n')
+    );
+    const r = run('translations', {
+      PC_SMOKE_ROUTE: '/problems',
+      PC_SMOKE_EVAL: script(`
+        await sleep(3000);
+        await select($('main select'), 'info');
+        const info = await window.pc.workspace.get();
+        const id = info.projects.find((p) => p.project).project.id;
+        const languagesOf = () => [...new Set($$('[data-testid=validation-issues] li').flatMap((li) => [...li.innerText.matchAll(/i18n\\.([a-z]{2})/g)].map((m) => m[1])))].sort();
+        const out = { before: languagesOf(), options: $$('[data-testid=translations-language] option').map((o) => o.value) };
+        await select($('[data-testid=translations-language]'), 'ru'); await sleep(3000);
+        const count = $('[data-testid=missing-count]');
+        out.missing = Number(count.dataset.missing);
+        out.spec = (await (await fetch('/api/spec?project=' + encodeURIComponent(id) + '&language=ru')).json()).untranslated;
+        out.api = (await (await fetch('/api/translations?project=' + encodeURIComponent(id) + '&language=ru&state=missing&limit=1')).json()).missing;
+        out.after = languagesOf();
+        out.rows = $$('[data-testid=missing-translation]').length;
+        const wanted = () => $('[data-testid=missing-translation][data-path="i18n.ru.requirements.R1.text"] a[href*="${probe}"]');
+        for (let n = 0; n < 40 && !wanted() && $('[data-testid=missing-more]'); n++) { $('[data-testid=missing-more]').click(); await sleep(200); }
+        out.paths = $$('[data-testid=missing-translation]').every((li) => li.dataset.path.startsWith('i18n.ru.'));
+        const link = wanted();
+        out.link = Boolean(link);
+        link?.click(); await sleep(3000);
+        out.hash = decodeURIComponent(location.hash);
+        out.editor = Boolean($('[data-testid=translation-editor]'));
+        out.focus = Boolean($('[data-field=requirements]')?.classList.contains('ring-2'));
+        return out;`),
+    }).eval;
+    expect('problems: without a language the translation issues of fr are shown', r.before.includes('fr'), true);
+    expect('problems: the language filter offers the translation languages', r.options, ['', 'ru']);
+    expect('problems: the missing ru texts are counted as in the spec and in the API', [r.missing > 0, r.missing === r.spec, r.missing === r.api], [true, true, true]);
+    expect('problems: ru chosen shows only ru translation issues', r.after.every((l) => l === 'ru'), true);
+    expect('problems: the list shows at most a page, all of them ru texts', [r.rows <= 100, r.paths], [true, true]);
+    expect('problems: a link opens the feature in ru at the field', [r.link, r.hash.includes('field=requirements'), r.hash.includes('lang=ru'), r.editor, r.focus], [true, true, true, true, true]);
   }
 } finally {
   rmSync(work, { recursive: true, force: true });

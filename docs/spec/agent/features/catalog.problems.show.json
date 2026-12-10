@@ -12,7 +12,8 @@
     "calls": [
       "validation.code_links.compare",
       "validation.model.validate",
-      "tracker.ticket.check"
+      "tracker.ticket.check",
+      "catalog.translation.list"
     ],
     "source_file": "renderer/src/pages/problems.tsx",
     "links_check": "auto",
@@ -45,6 +46,11 @@
       {
         "id": "R4",
         "text": "The Problems page has a Check tickets button: it runs the tracker check and shows its issues with the others until the next check",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "The Problems page has a language filter for translations: for a chosen language it shows the stale and orphan translations of that language and the list of its missing texts with links to the entries and fields",
         "priority": "must"
       }
     ],
@@ -80,6 +86,14 @@
         ],
         "text": "On the same copy, Check tickets on the Problems page shows unknown_ticket for a key the fake tracker does not have",
         "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs tracker"
+      },
+      {
+        "id": "A5",
+        "covers": [
+          "R5"
+        ],
+        "text": "On a copy of this repository with languages en and ru, choosing ru on the Problems page shows the missing ru texts with their count equal to the spec and only ru translation issues; a link opens the field of the entry",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs translations"
       }
     ],
     "code_refs": [
@@ -94,7 +108,8 @@
       "PRODUCTCREATOR-34",
       "PRODUCTCREATOR-66",
       "PRODUCTCREATOR-53",
-      "PRODUCTCREATOR-40"
+      "PRODUCTCREATOR-40",
+      "PRODUCTCREATOR-57"
     ],
     "screens": [
       {
@@ -104,7 +119,7 @@
       }
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-12-09T14:29:14Z"
+    "updated": "2026-12-10T08:36:26Z"
   },
   "goals": [
     {

@@ -1,0 +1,66 @@
+id: catalog.translation.list
+name: List texts that are not translated
+bounded_context: catalog
+entity: translation
+action: list
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: 'For a language of the project, lists the translatable texts of the catalog and the product context that have no translation (missing) or whose primary text changed after it was translated (stale): the entry, the field path and the primary text.'
+source_file: i18n/list.ts
+objects: []
+links_check: agent
+code_refs: []
+calls:
+  - catalog.translation.edit
+  - catalog.change.plan
+actors:
+  - ai_agent
+  - product_owner
+goals:
+  - G2
+  - G4
+requirements:
+  - id: R1
+    priority: must
+    text: GET /api/translations?language=<tag>&state=missing|stale (both when state is absent) returns, for every translatable text of features, workflows, business objects, streams, changes and the product context, the entry (kind, id, component), the field path in the form apply_plan writes (i18n.<language>.<path>), the state, the primary text and, for a stale text, the current translation; paged with limit and offset and with the total of each state
+  - id: R2
+    priority: must
+    text: The number of missing texts of a language equals the number of untranslated texts the spec in that language reports; the primary language and a language the project does not have are refused with the list of its translation languages
+acceptance:
+  - id: A1
+    covers:
+      - R1
+      - R2
+    text: 'On a project with languages en and ru: a feature with an untranslated requirement, a business object with a translated but changed field description and a product goal without a translation give two missing texts and one stale text with their paths and texts; the missing count equals untranslated of the ru spec; after the paths are written through apply_plan the list is empty; language en and de are refused'
+    verify: pnpm --filter @pc/core test translations
+tickets:
+  - PRODUCTCREATOR-57
+created: '2026-12-10T08:36:26Z'
+updated: '2026-12-10T08:36:26Z'
+i18n:
+  ru:
+    name: Список непереведённых текстов
+    description: 'Для языка проекта перечисляет переводимые тексты каталога и контекста продукта, у которых нет перевода (missing) или основной текст изменился после перевода (stale): запись, путь поля и основной текст.'
+    requirements:
+      R1:
+        text: GET /api/translations?language=<тег>&state=missing|stale (оба, если state не задан) возвращает для каждого переводимого текста фич, workflow, бизнес-объектов, потоков, change и контекста продукта запись (вид, id, компонент), путь поля в том виде, в каком его пишет apply_plan (i18n.<язык>.<путь>), состояние, основной текст и для устаревшего текста текущий перевод; постранично через limit и offset и с итогом по каждому состоянию
+      R2:
+        text: Число отсутствующих переводов языка равно числу непереведённых текстов, о котором сообщает спека на этом языке; основной язык и язык, которого нет в проекте, отклоняются со списком языков перевода проекта
+    acceptance:
+      A1:
+        text: 'На проекте с языками en и ru: фича с непереведённым требованием, бизнес-объект с переведённым, но изменённым описанием поля и цель продукта без перевода дают два отсутствующих текста и один устаревший с путями и текстами; число отсутствующих равно untranslated спеки на ru; после записи путей через apply_plan список пуст; языки en и de отклоняются'
+    _source:
+      name: 5022848a
+      description: cfc6f79b
+      requirements:
+        R1:
+          text: 6a8344c4
+        R2:
+          text: '44076e13'
+      acceptance:
+        A1:
+          text: 5ffd0ffb

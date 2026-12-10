@@ -656,6 +656,8 @@ error*). Switch a project to the intended levels, or tune single checks, in ``pr
 
 The **Problems** page filters by level (errors / with warnings / everything) and can show design checks
 only. In the spec, errors and warnings appear next to the entry; ``info`` only in its *Problems* list.
+The *Translations* select chooses a language: its stale and orphan translations stay, those of other languages are
+hidden, and the texts that are not translated into it are listed with links (see :ref:`spec-languages`).
 
 A **draft** feature shows the gaps it will have once it is agreed: no description, no requirements, a requirement
 without an acceptance criterion, open questions, an acceptance criterion without ``verify``. They are marked

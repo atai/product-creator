@@ -478,6 +478,7 @@
   "calledBy": [
     "catalog.change.apply",
     "catalog.change.review",
+    "catalog.translation.list",
     "mcp.change.manage",
     "mcp.server.serve",
     "spec.output.check",

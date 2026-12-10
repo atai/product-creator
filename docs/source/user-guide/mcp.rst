@@ -200,6 +200,11 @@ name from ``list_projects``) as an argument.
      - The feature matrix (the Matrix page): bounded context, entity, actions with their features, and a summary
        (features per action, entities in several contexts). Features planned by a live change are included, marked
        ``new`` or ``removed`` with their change; ``context`` limits it to one bounded context
+   * - ``list_translations``
+     - read
+     - The texts of a language that need a translation (``language``, ``state`` missing or stale, ``limit``,
+       ``offset``): entry, field path ``i18n.<language>.<path>`` as ``apply_plan`` writes it, primary text, and
+       the totals; see :ref:`spec-languages`
    * - ``capture_screens``
      - read-write
      - Run the screenshot commands of the project (``screenshots``) for the screens features declare, wait

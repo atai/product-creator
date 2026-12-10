@@ -87,7 +87,7 @@ export function TranslationEditor({
         const value = getAt(block, path);
         const long = source.length > 80 || source.includes('\n');
         return (
-          <label key={path.join('.')} className="block">
+          <label key={path.join('.')} className="block" data-field={path[0]}>
             <span className="block text-sm font-medium text-fg-2">{label(path)}</span>
             <span className="mb-1 block whitespace-pre-wrap text-xs text-meta">{source}</span>
             {long ? (

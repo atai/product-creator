@@ -15,6 +15,7 @@ calls:
   - validation.code_links.compare
   - validation.model.validate
   - tracker.ticket.check
+  - catalog.translation.list
 objects:
   - id: validation_issue
     access: read
@@ -31,12 +32,16 @@ requirements:
   - id: R4
     priority: must
     text: 'The Problems page has a Check tickets button: it runs the tracker check and shows its issues with the others until the next check'
+  - id: R5
+    priority: must
+    text: 'The Problems page has a language filter for translations: for a chosen language it shows the stale and orphan translations of that language and the list of its missing texts with links to the entries and fields'
 tickets:
   - PRODUCTCREATOR-29
   - PRODUCTCREATOR-34
   - PRODUCTCREATOR-66
   - PRODUCTCREATOR-53
   - PRODUCTCREATOR-40
+  - PRODUCTCREATOR-57
 screens:
   - id: S1
     title: Problems of the catalog
@@ -62,6 +67,11 @@ acceptance:
       - R4
     text: On the same copy, Check tickets on the Problems page shows unknown_ticket for a key the fake tracker does not have
     verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs tracker
+  - id: A5
+    covers:
+      - R5
+    text: On a copy of this repository with languages en and ru, choosing ru on the Problems page shows the missing ru texts with their count equal to the spec and only ru translation issues; a link opens the field of the entry
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs translations
 goals:
   - G1
 links_check: auto
@@ -70,7 +80,7 @@ code_refs:
     file: renderer/src/pages/features-id.tsx
     role: approval gaps of the feature
 created: '2026-11-30T06:03:04Z'
-updated: '2026-12-09T14:29:14Z'
+updated: '2026-12-10T08:36:26Z'
 i18n:
   ru:
     name: Проблемы каталога
@@ -84,6 +94,8 @@ i18n:
         text: Страница «Проблемы» отмечает пробелы согласования и может показывать только их; страница черновика фичи перечисляет его пробелы согласования со ссылками на поля
       R4:
         text: 'На странице «Проблемы» есть кнопка «Проверить тикеты»: она запускает проверку в трекере и показывает её проблемы вместе с остальными до следующей проверки'
+      R5:
+        text: 'На странице «Проблемы» есть фильтр языка для переводов: для выбранного языка она показывает устаревшие и осиротевшие переводы этого языка и список его отсутствующих текстов со ссылками на записи и поля'
     acceptance:
       A1:
         text: /api/validation возвращает каждую проблему с записью, полем, уровнем, проверкой и уровнем в strict, а также счётчики
@@ -93,6 +105,8 @@ i18n:
         text: 'На копии этого репозитория с черновиком фичи, у которого непокрытое требование и открытый вопрос: страница «Проблемы» отмечает оба как пробелы согласования, и её фильтр показывает только их; страница фичи перечисляет оба, а ссылка открывает поле'
       A4:
         text: На той же копии «Проверить тикеты» на странице «Проблемы» показывает unknown_ticket для ключа, которого нет в поддельном трекере
+      A5:
+        text: На копии этого репозитория с языками en и ru выбор ru на странице «Проблемы» показывает отсутствующие тексты на ru с числом, равным спеке, и только проблемы перевода на ru; ссылка открывает поле записи
     screens:
       S1:
         title: Проблемы каталога
@@ -108,6 +122,8 @@ i18n:
           text: 4ef77bbd
         R4:
           text: 72d98c84
+        R5:
+          text: b8123a86
       acceptance:
         A1:
           text: 9a256c63
@@ -117,6 +133,8 @@ i18n:
           text: 1009d147
         A4:
           text: 4f8c7824
+        A5:
+          text: e5bdc455
       screens:
         S1:
           title: 9d1d5618

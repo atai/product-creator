@@ -26,11 +26,11 @@ Product Creator keeps the logic of a product (features, data, workflows) as YAML
 - **G1 Errors visible early** — Planning and design errors are visible to people and agents as soon as they are written: in the editor, through MCP and in CI
   *Served by:* Show the problems of the catalog (`catalog.problems.show`), Show unlinked features (`catalog.unlinked.show`), Review the links of an entry by an agent (`mcp.links.review`), Check plans through MCP (`mcp.plan.check`), Check that a document is ready (`spec.document.check`), Check that the committed spec is up to date (`spec.output.check`), Check sizes and decide go or no-go (`spec.size.check`), Check ticket keys in the issue tracker (`tracker.ticket.check`), YouTrack provider of the tracker check (`tracker.youtrack.query`), Lint the catalog from a terminal and CI (`validation.catalog.lint`), Check changes (`validation.change.check`), Compare links with the code (`validation.code_links.compare`), Follow HTTP calls in the comparison with the code (`validation.code_links.follow_http`), Check the design, strictness by lifecycle (`validation.design.check`), Find duplicates before creating (`validation.duplicates.find`), Find unlinked features and unread objects (`validation.link.check`), Validate the catalog (`validation.model.validate`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`)
 - **G2 One model, two specs** — Specs for people and for agents are generated from one model and never written twice
-  *Served by:* Show data through objects (`catalog.dataflow.show`), Build the diagram data of a mode (`catalog.diagram.build`), Show the catalog diagram in modes (`catalog.diagram.show`), Create and edit a feature (`catalog.feature.edit`), Show events and streams (`catalog.flow.show`), Show calls and workflows (`catalog.graph.show`), Show the entity × action matrix (`catalog.matrix.show`), Create and edit a business object (`catalog.object.edit`), Create and edit a stream (`catalog.stream.edit`), Translate the catalog content (`catalog.translation.edit`), Create and edit a workflow (`catalog.workflow.edit`), Edit the product context (`project.context.edit`), Generate the agent spec bundle (`spec.bundle.generate`), Changes in the spec (`spec.change.render`), Diagrams in the spec (`spec.diagram.render`), Split diagrams into an overview and details (`spec.diagram.split`), Check that a document is ready (`spec.document.check`), Compose a document from blocks (`spec.document.compose`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Lay out a document for print (`spec.document.layout`), Preview a document (`spec.document.preview`), Render the spec for people (`spec.document.render`), Check that the committed spec is up to date (`spec.output.check`), Resolve a document profile (`spec.profile.resolve`), Select the scope of a spec (`spec.scope.select`), Build the work package of a change or a feature (`spec.work_package.build`)
+  *Served by:* Show data through objects (`catalog.dataflow.show`), Build the diagram data of a mode (`catalog.diagram.build`), Show the catalog diagram in modes (`catalog.diagram.show`), Create and edit a feature (`catalog.feature.edit`), Show events and streams (`catalog.flow.show`), Show calls and workflows (`catalog.graph.show`), Show the entity × action matrix (`catalog.matrix.show`), Create and edit a business object (`catalog.object.edit`), Create and edit a stream (`catalog.stream.edit`), Translate the catalog content (`catalog.translation.edit`), List texts that are not translated (`catalog.translation.list`), Create and edit a workflow (`catalog.workflow.edit`), Edit the product context (`project.context.edit`), Generate the agent spec bundle (`spec.bundle.generate`), Changes in the spec (`spec.change.render`), Diagrams in the spec (`spec.diagram.render`), Split diagrams into an overview and details (`spec.diagram.split`), Check that a document is ready (`spec.document.check`), Compose a document from blocks (`spec.document.compose`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Lay out a document for print (`spec.document.layout`), Preview a document (`spec.document.preview`), Render the spec for people (`spec.document.render`), Check that the committed spec is up to date (`spec.output.check`), Resolve a document profile (`spec.profile.resolve`), Select the scope of a spec (`spec.scope.select`), Build the work package of a change or a feature (`spec.work_package.build`)
 - **G3 Traceable features** — Every feature is traceable to its code, tickets and tests
   *Served by:* Implement a change (`catalog.change.apply`), Show creation and change dates (`catalog.entry_date.show`), Stamp creation and change dates (`catalog.entry.stamp`), Create and edit a feature (`catalog.feature.edit`), References to spec items on the feature page (`catalog.spec_refs.show`), Generate OpenAPI specs (`interfaces.openapi.generate`), List interface operations (`interfaces.operation.list`), Review the links of an entry by an agent (`mcp.links.review`), Connect a repository from the command line (`project.repository.init`), Link code to features (`sync.code.link`), Import business objects from Prisma (`sync.schema.import`), Check ticket keys in the issue tracker (`tracker.ticket.check`), YouTrack provider of the tracker check (`tracker.youtrack.query`), Show what a change affects (`validation.change.impact`), Compare links with the code (`validation.code_links.compare`), References to spec items of other features (`validation.spec_refs.check`)
 - **G4 Agents change the catalog safely** — Agents plan and change the catalog safely through MCP
-  *Served by:* Implement a change (`catalog.change.apply`), Plan a change of existing entries (`catalog.change.plan`), Review and approve a change (`catalog.change.review`), Build the feature matrix (`catalog.matrix.build`), Log agent actions (`mcp.actions.log`), Read the catalog through MCP (`mcp.catalog.read`), Write the catalog through MCP (`mcp.catalog.write`), Work with changes through MCP (`mcp.change.manage`), Hand-over and acceptance rules of the PC flow (`mcp.flow.accept`), Planner rules of the PC flow (`mcp.flow.plan`), Reach the app remotely through the relay (`mcp.relay.connect`), Serve MCP to local agents (`mcp.server.serve`), Give agents the working method of Product Creator (`mcp.skill.serve`), Connect a repository from the command line (`project.repository.init`), Open projects (`project.workspace.open`), Select the scope of a spec (`spec.scope.select`), Check sizes and decide go or no-go (`spec.size.check`), Build the work package of a change or a feature (`spec.work_package.build`), Link code to features (`sync.code.link`), Check changes (`validation.change.check`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`), streams: The life of a catalog change (`catalog.change_lifecycle`)
+  *Served by:* Implement a change (`catalog.change.apply`), Plan a change of existing entries (`catalog.change.plan`), Review and approve a change (`catalog.change.review`), Build the feature matrix (`catalog.matrix.build`), List texts that are not translated (`catalog.translation.list`), Log agent actions (`mcp.actions.log`), Read the catalog through MCP (`mcp.catalog.read`), Write the catalog through MCP (`mcp.catalog.write`), Work with changes through MCP (`mcp.change.manage`), Hand-over and acceptance rules of the PC flow (`mcp.flow.accept`), Planner rules of the PC flow (`mcp.flow.plan`), Reach the app remotely through the relay (`mcp.relay.connect`), Serve MCP to local agents (`mcp.server.serve`), Give agents the working method of Product Creator (`mcp.skill.serve`), Connect a repository from the command line (`project.repository.init`), Open projects (`project.workspace.open`), Select the scope of a spec (`spec.scope.select`), Check sizes and decide go or no-go (`spec.size.check`), Build the work package of a change or a feature (`spec.work_package.build`), Link code to features (`sync.code.link`), Check changes (`validation.change.check`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`), streams: The life of a catalog change (`catalog.change_lifecycle`)
 - **G5 Convenient work in the app without an agent** — People plan, review and approve the catalog in the desktop app without an agent: navigation, forms, state of screens, changes
   *Served by:* Report app errors to GlitchTip (`app.error.report`), Navigate between pages (`app.page.navigate`), Restore the state of screens (`app.screen_state.restore`), Edit the app settings (`app.settings.edit`), Update the app (`app.update.install`), Review and approve a change (`catalog.change.review`), Move functions/ folders to features/ (`project.catalog.migrate`), Edit projects, services and libraries (`project.component.edit`), Goals of the product (`project.goals.edit`), Import services and libraries on first open (`project.layout.import`), Open projects (`project.workspace.open`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Preview a document (`spec.document.preview`), Tracker connection in the settings (`tracker.connection.edit`), streams: From an error to the fixed release (`app.error_lifecycle`)
 - **G6 Token spending control** — The tokens agents spend on changes and features are recorded when the agent reports them and summed by feature, change, ticket, role and model. A Token spent report under Presentation shows where they went; existing reports can mark the volume of each entry.
@@ -131,7 +131,7 @@ flowchart TB
 
 *Rounded: feature · hexagon: external system · parallelogram: service · flag: event nobody emits or consumes · arrow: event · dotted line: work of a stream stage · dashed: draft · red: has problems*
 
-*72 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
+*73 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
 
 ### Glossary
 
@@ -720,7 +720,7 @@ Creates or changes a business object with its fields; field types are scalars or
 
 #### Show the problems of the catalog (`catalog.problems.show`)
 
-*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-12-09 14:29 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53), [PRODUCTCREATOR-40](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-40)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-12-10 08:36 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-34](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-34), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53), [PRODUCTCREATOR-40](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-40), [PRODUCTCREATOR-57](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-57)
 
 The Problems page lists validation errors and warnings with links to the entries.
 
@@ -734,6 +734,7 @@ The Problems page lists validation errors and warnings with links to the entries
 - **R2** Issues can be filtered by level (errors, warnings, info) and to design checks only
 - **R3** The Problems page marks the approval gaps and can show only them; the page of a draft feature lists its approval gaps with links to the fields
 - **R4** The Problems page has a Check tickets button: it runs the tracker check and shows its issues with the others until the next check
+- **R5** The Problems page has a language filter for translations: for a chosen language it shows the stale and orphan translations of that language and the list of its missing texts with links to the entries and fields
 
 **Acceptance criteria**
 
@@ -741,6 +742,7 @@ The Problems page lists validation errors and warnings with links to the entries
 - **A2** (covers R2): The Problems page has a level filter and a design-checks-only switch (screenshot catalog.problems.show S1)
 - **A3** (covers R3): On a copy of this repository with a draft feature that has an uncovered requirement and an open question: the Problems page marks both as approval gaps and its filter shows only them; the feature page lists both, and a link opens the field
 - **A4** (covers R4): On the same copy, Check tickets on the Problems page shows unknown_ticket for a key the fake tracker does not have
+- **A5** (covers R5): On a copy of this repository with languages en and ru, choosing ru on the Problems page shows the missing ru texts with their count equal to the spec and only ru translation issues; a link opens the field of the entry
 
 **Screens**
 
@@ -830,6 +832,25 @@ Texts of features, business objects, workflows and the product context in the ot
 - **A3** (covers R1): An agent sets languages, writes a translation and reads the spec in that language
 
 **Business objects:** `feature` (write), `workflow` (write), `stream` (write), `business_object` (write), `project` (write)
+
+#### List texts that are not translated (`catalog.translation.list`)
+
+*implemented* · Component: Core package · added 2026-12-10 08:36 UTC · Tickets: [PRODUCTCREATOR-57](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-57)
+
+For a language of the project, lists the translatable texts of the catalog and the product context that have no translation (missing) or whose primary text changed after it was translated (stale): the entry, the field path and the primary text.
+
+**Actors:** AI agent, Product owner
+
+**Serves goals:** G2 One model, two specs, G4 Agents change the catalog safely
+
+**Requirements**
+
+- **R1** GET /api/translations?language=<tag>&state=missing\|stale (both when state is absent) returns, for every translatable text of features, workflows, business objects, streams, changes and the product context, the entry (kind, id, component), the field path in the form apply_plan writes (i18n.<language>.<path>), the state, the primary text and, for a stale text, the current translation; paged with limit and offset and with the total of each state
+- **R2** The number of missing texts of a language equals the number of untranslated texts the spec in that language reports; the primary language and a language the project does not have are refused with the list of its translation languages
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2): On a project with languages en and ru: a feature with an untranslated requirement, a business object with a translated but changed field description and a product goal without a translation give two missing texts and one stale text with their paths and texts; the missing count equals untranslated of the ru spec; after the paths are written through apply_plan the list is empty; language en and de are refused
 
 #### Show unlinked features (`catalog.unlinked.show`)
 
@@ -993,7 +1014,7 @@ Every tool call is recorded with compacted arguments and shown in the app.
 
 #### Read the catalog through MCP (`mcp.catalog.read`)
 
-*implemented* · Component: MCP server package · added 2026-11-30 05:37 UTC · changed 2026-11-30 18:14 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45)
+*implemented* · Component: MCP server package · added 2026-11-30 05:37 UTC · changed 2026-12-10 08:36 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-33](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-33), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45), [PRODUCTCREATOR-57](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-57)
 
 list_projects, get_project, list_components, list_catalog, get_catalog_entry, get_schema, get_object, list_interfaces.
 
@@ -1006,12 +1027,14 @@ list_projects, get_project, list_components, list_catalog, get_catalog_entry, ge
 - **R1** An agent can read the schema of a card before writing it
 - **R2** Lists are compact and paged
 - **R3** A list of one component never falls back to the whole catalog: a component the store does not know yet (just created) has no entries
+- **R4** The read tool list_translations (language, state, limit, offset) returns the texts of GET /api/translations, so an agent can translate them with apply_plan without reading every entry
 
 **Acceptance criteria**
 
 - **A1** (covers R1): get_schema(feature) lists the spec fields
 - **A2** (covers R2): list_catalog returns compact rows with total and offset, limited by limit
 - **A3** (covers R3): Lists of features, business objects, workflows and streams for an unknown component id are empty
+- **A4** (covers R4): list_translations with language ru and state missing returns the rows and totals of GET /api/translations with the read scope
 
 **Business objects:** `feature` (read), `business_object` (read), `workflow` (read), `stream` (read)
 
@@ -1200,7 +1223,7 @@ Remote agents reach the local MCP server through the Emperor relay; scope is the
 
 #### Serve MCP to local agents (`mcp.server.serve`)
 
-*implemented* · Component: MCP server package · added 2026-11-30 06:03 UTC · changed 2026-12-09 14:29 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65), [PRODUCTCREATOR-40](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-40)
+*implemented* · Component: MCP server package · added 2026-11-30 06:03 UTC · changed 2026-12-10 08:37 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65), [PRODUCTCREATOR-40](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-40)
 
 Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default.
 

@@ -54,6 +54,7 @@ import * as r_workflows from './routes/workflows/route';
 import * as r_workspace from './routes/workspace/route';
 import * as r_usage from './routes/usage/route';
 import * as r_matrix from './routes/matrix/route';
+import * as r_translations from './routes/translations/route';
 
 export type RouteHandler = (request: Request, context: { params: Promise<Record<string, string>> }) => Promise<Response> | Response;
 type RouteModule = Partial<Record<'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH', RouteHandler>>;
@@ -119,6 +120,8 @@ export const routes: RouteEntry[] = [
   compile('documents', r_documents as RouteModule),
   compile('screens', r_screens as RouteModule),
   compile('validation', r_validation as RouteModule),
+  // texts that are not translated (PRODUCTCREATOR-57)
+  compile('translations', r_translations as RouteModule),
   // tickets in the issue tracker (PRODUCTCREATOR-40)
   compile('tracker', r_tracker as RouteModule),
   compile('tracker/check', r_tracker_check as RouteModule),

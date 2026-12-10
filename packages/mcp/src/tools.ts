@@ -977,6 +977,27 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
   );
 
   define(
+    'list_translations',
+    {
+      title: 'List texts that are not translated',
+      description:
+        'The texts of a language that need a translation (GET /api/translations): `missing` (the spec shows the primary text, marked) and `stale` (the primary text changed after it was translated), of features, business objects, workflows, streams, changes and the product context. Each row has the entry (kind, id, component), the field path in the form apply_plan and update_catalog_entry write (`i18n.<language>.<path>`, e.g. i18n.ru.requirements.R1.text), the primary text and, for a stale one, the translation in use. The totals `missing` and `stale` count the whole project, `total` the rows of the chosen state; page with `limit` and `offset`. Translate the texts of a page, write them with apply_plan (a product context text with update_project), and the rows disappear. The primary language and a language the project does not have are refused with the languages to translate into. Nothing is written.',
+      input: {
+        project: projectArg,
+        language: z.string().describe('A language of the project other than the primary one (ru)'),
+        state: z.enum(['missing', 'stale']).optional().describe('Only these texts; omitted: both'),
+        limit: z.number().int().min(1).max(500).optional().describe('Rows per page (default 100)'),
+        offset: z.number().int().min(0).optional().describe('Rows to skip'),
+      },
+    },
+    async ({ project, language, state, limit, offset }) => {
+      const p = resolveProject(host, project);
+      const query = [`project=${encodeURIComponent(p.id)}`, `language=${encodeURIComponent(language)}`, ...(state ? [`state=${state}`] : []), ...(limit !== undefined ? [`limit=${limit}`] : []), ...(offset !== undefined ? [`offset=${offset}`] : [])].join('&');
+      return api(host, 'GET', `/api/translations?${query}`);
+    }
+  );
+
+  define(
     'update_project',
     {
       title: 'Update the product context',

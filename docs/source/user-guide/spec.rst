@@ -188,7 +188,21 @@ Translations are stored in the same file, in ``i18n``; list items are addressed 
 from. When the primary text changes, the translation is reported as stale (*Problems*,
 ``translation_stale``) until it is updated. A translation of an item that no longer exists
 (``translation_orphan``) and a language that is not in ``languages`` (``translation_unknown_language``)
-are reported too. A missing translation is not a problem.
+are reported too. A missing translation is not a problem of the model: it is listed apart (below).
+
+**Texts that are not translated.** For a language of the project the missing texts (no translation; the spec shows
+the primary text, marked) and the stale texts are listed with their entry, the field path and the primary text:
+
+* the **Problems** page has a *Translations* select. With a language chosen it shows the translation problems of
+  that language only (the stale and orphan translations of the others are hidden) and the list of the missing texts
+  with their count, which equals the number the spec of that language reports. The id of an entry opens it; for a
+  feature the form opens in that language at the field. The list shows a hundred texts at a time (*Show more*);
+* ``GET /api/translations?project=<id>&language=ru[&state=missing|stale][&limit=&offset=]`` and the MCP read tool
+  ``list_translations`` return the rows (``kind``, ``id``, ``component``, ``path``, ``state``, ``text`` and, for a stale
+  text, ``translation``) with the totals ``missing``, ``stale`` and ``total``. ``path`` is written as it is: an agent
+  translates the ``text`` and sends it in ``i18n.<language>.<path>`` of the entry with ``apply_plan`` or
+  ``update_catalog_entry``, and a text of the product context with ``update_project``. The primary language and a
+  language the project does not have are refused with the languages to translate into.
 
 **The spec per language.** ``product-creator spec`` writes ``<output>/<language>/spec.md`` for every
 language. Headings and labels exist in English, Russian and German; other languages get English labels.

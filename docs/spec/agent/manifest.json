@@ -181,6 +181,7 @@
         "catalog.object.edit",
         "catalog.stream.edit",
         "catalog.translation.edit",
+        "catalog.translation.list",
         "catalog.workflow.edit",
         "project.context.edit",
         "spec.bundle.generate",
@@ -234,6 +235,7 @@
         "catalog.change.plan",
         "catalog.change.review",
         "catalog.matrix.build",
+        "catalog.translation.list",
         "mcp.actions.log",
         "mcp.catalog.read",
         "mcp.catalog.write",
@@ -325,7 +327,7 @@
     "errors": 0,
     "warnings": 0,
     "infos": 3,
-    "features": 80,
+    "features": 81,
     "objects": 45,
     "workflows": 3,
     "streams": 2,
@@ -414,7 +416,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.change.plan.json",
-      "bytes": 8558,
+      "bytes": 8585,
       "issues": 1
     },
     {
@@ -544,7 +546,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.problems.show.json",
-      "bytes": 3270,
+      "bytes": 3912,
       "issues": 0
     },
     {
@@ -574,7 +576,17 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.translation.edit.json",
-      "bytes": 6448,
+      "bytes": 6475,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "catalog.translation.list",
+      "name": "List texts that are not translated",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "features/catalog.translation.list.json",
+      "bytes": 2262,
       "issues": 0
     },
     {
@@ -654,7 +666,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.catalog.read.json",
-      "bytes": 5213,
+      "bytes": 5691,
       "issues": 0
     },
     {
@@ -734,7 +746,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.server.serve.json",
-      "bytes": 2397,
+      "bytes": 2424,
       "issues": 0
     },
     {

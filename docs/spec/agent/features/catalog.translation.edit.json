@@ -432,6 +432,7 @@
   ],
   "calledBy": [
     "catalog.change.plan",
+    "catalog.translation.list",
     "mcp.server.serve",
     "spec.document.configure",
     "validation.model.validate",

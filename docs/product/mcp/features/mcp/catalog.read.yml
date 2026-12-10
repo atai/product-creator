@@ -13,6 +13,7 @@ description: list_projects, get_project, list_components, list_catalog, get_cata
 source_file: tools.ts
 calls:
   - interfaces.operation.list
+  - catalog.translation.list
 objects:
   - id: feature
     access: read
@@ -32,6 +33,9 @@ requirements:
   - id: R3
     text: 'A list of one component never falls back to the whole catalog: a component the store does not know yet (just created) has no entries'
     priority: must
+  - id: R4
+    priority: must
+    text: The read tool list_translations (language, state, limit, offset) returns the texts of GET /api/translations, so an agent can translate them with apply_plan without reading every entry
 acceptance:
   - id: A1
     covers:
@@ -48,27 +52,41 @@ acceptance:
       - R3
     text: Lists of features, business objects, workflows and streams for an unknown component id are empty
     verify: pnpm --filter @pc/core test features
+  - id: A4
+    covers:
+      - R4
+    text: list_translations with language ru and state missing returns the rows and totals of GET /api/translations with the read scope
+    verify: pnpm --filter @pc/mcp test server
 tickets:
   - PRODUCTCREATOR-18
   - PRODUCTCREATOR-32
   - PRODUCTCREATOR-33
   - PRODUCTCREATOR-45
+  - PRODUCTCREATOR-57
 goals:
   - G4
 created: '2026-11-30T05:37:23Z'
-updated: '2026-11-30T18:14:43Z'
+updated: '2026-12-10T08:36:26Z'
 i18n:
   ru:
     requirements:
       R3:
         text: 'Список одного компонента никогда не подменяется всем каталогом: у компонента, которого хранилище ещё не знает (только что создан), записей нет'
+      R4:
+        text: Инструмент чтения list_translations (language, state, limit, offset) возвращает тексты GET /api/translations, чтобы агент переводил их через apply_plan, не читая каждую запись
     acceptance:
       A3:
         text: Списки фич, бизнес-объектов, воркфлоу и потоков для неизвестного id компонента пусты
+      A4:
+        text: list_translations с языком ru и состоянием missing возвращает строки и итоги GET /api/translations в области чтения
     _source:
       requirements:
         R3:
           text: f861005b
+        R4:
+          text: 789f6542
       acceptance:
         A3:
           text: ad183ff9
+        A4:
+          text: 07e73e26

@@ -176,6 +176,8 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
     untranslated += l.untranslated;
     return l.data;
   };
+  // the versions a change proposes and the entries they are compared with show texts of entries that are counted once, as themselves
+  const view = <T,>(data: T, schema: object): T => localize(data, schema, language, primary, options.mark).data;
   const components = new Map<string, SpecComponent>(project.components.map((c) => [c.id, { id: c.id, slug: c.slug, name: c.name, kind: c.kind, ...(c.emits?.length ? { emits: c.emits } : {}) }]));
   // issues of the project's entries; duplicate ids carry files instead of a component
   const inProject = (i: ValidationIssue) => (i.component !== undefined && components.has(i.component)) || (!!i.file && path.resolve(i.file).startsWith(path.resolve(project.root) + path.sep));
@@ -302,8 +304,8 @@ export function buildSpec(project: ProjectModel, model: CatalogModel, options: B
     const entries: SpecChangeEntry[] = shown.map((e) => {
       const current = currentEntry(now, e.kind, e.id);
       const schema = catalogSchemas[e.kind];
-      const proposed = e.op === 'delete' || !e.data ? null : (tr(e.data, schema) as Record<string, unknown>);
-      const before = current ? (tr(current.data, schema) as Record<string, unknown>) : null;
+      const proposed = e.op === 'delete' || !e.data ? null : (view(e.data, schema) as Record<string, unknown>);
+      const before = current ? (view(current.data, schema) as Record<string, unknown>) : null;
       const forPeople = (v: Record<string, unknown> | null) => (v ? forAudience(v, schema, 'human') : null);
       const humanProposed = forPeople(proposed);
       return { kind: e.kind, id: e.id, op: e.op ?? 'upsert', isNew: !current, stale: Boolean(current && e.base && entryFingerprint(current.data) !== e.base), current: before, proposed, diff: entryDiff(before, proposed), humanProposed, humanDiff: entryDiff(forPeople(before), humanProposed) };

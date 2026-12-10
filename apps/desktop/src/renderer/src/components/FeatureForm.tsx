@@ -63,7 +63,8 @@ export default function FeatureForm({ existingCard, mode }: FeatureFormProps) {
   const [objectIds, setObjectIds] = useState<string[]>([]);
   const [selectedApp, setSelectedApp] = useState<string>('');
   const [i18n, setI18n] = useState<Feature['i18n']>(existingCard?.i18n);
-  const [language, setLanguage] = useState('');
+  // a link of a text that is not translated opens the form in that language (catalog.problems.show R5)
+  const [language, setLanguage] = useState(searchParams.get('field') ? (searchParams.get('lang') ?? '') : '');
 
   const {
     register,

@@ -87,7 +87,7 @@ export const PAGES: readonly Page[] = [
   { path: '/changes/:id', element: <ChangeView />, crumbs: [CHANGES, { entry: 'change' }] },
   { path: '/goals', element: <GoalsPage />, menu: { at: 'main', label: 'nav.goals' }, crumbs: [{ label: 'nav.goals', to: '/goals' }] },
   { path: '/interfaces', element: <InterfacesPage />, menu: { at: 'main', label: 'nav.interfaces' }, crumbs: [{ label: 'nav.interfaces', to: '/interfaces' }], state: ['app'] },
-  { path: '/problems', element: <ProblemsPage />, menu: { at: 'main', label: 'nav.problems' }, crumbs: [{ label: 'nav.problems', to: '/problems' }], state: ['app', 'level', 'design'] },
+  { path: '/problems', element: <ProblemsPage />, menu: { at: 'main', label: 'nav.problems' }, crumbs: [{ label: 'nav.problems', to: '/problems' }], state: ['app', 'level', 'design', 'translations'] },
   {
     path: '/graph',
     element: <Graph />,

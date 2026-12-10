@@ -195,6 +195,13 @@ HTTP handlers
        ``planned: new``, those a live change deletes ``planned: removed``, with ``change``. The summary has the
        features per action and the entities that are in several contexts. The Matrix page and MCP
        ``get_feature_matrix`` use this route only
+   * - ``GET /api/translations?project=&language=[&state=&limit=&offset=]``
+     - the texts of a language that are not translated (``src/i18n/list.ts``, ``listTranslations``): ``missing``
+       (no translation) and ``stale`` (the primary text changed), of features, business objects, workflows, streams,
+       live changes and the product context, with the field path ``i18n.<language>.<path>`` and the primary text;
+       paged, with the totals of both states. ``missing`` equals ``untranslated`` of the spec of the language (the
+       versions a change proposes are not counted again). The primary language and a language the project does
+       not have give 400 with ``languages``. The Problems page and MCP ``list_translations`` use this route only
    * - ``POST /api/change-lifecycle`` / ``POST /api/implement-change``
      - approve, back to draft or drop a change / write an approved change into its entries; the lifecycle an
        entry gets is one pure rule (``src/change/resulting.ts``, no Node modules, also used by the page of a
