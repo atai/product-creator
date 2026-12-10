@@ -1,0 +1,13 @@
+change: PRODUCTCREATOR-68-npm-page
+records:
+  - change: PRODUCTCREATOR-68-npm-page
+    features: []
+    role: implementer
+    agent: claude-code
+    model: claude-sonnet-5-5
+    run: aa0c7d3751981adae
+    total: 46004
+    sent_bytes: 14582
+    received_bytes: 2683
+    source: notification
+    recorded: '2026-12-10T14:15:25Z'

@@ -1564,7 +1564,7 @@ Opens one or several project folders, and closes them: from the command line, fr
 
 #### The CLI as an npm package (`release.npm.publish`)
 
-*implemented* · Component: npm package of the CLI · added 2026-12-10 09:16 UTC · changed 2026-12-10 10:50 UTC · Tickets: [PRODUCTCREATOR-68](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-68)
+*implemented* · Component: npm package of the CLI · added 2026-12-10 09:16 UTC · changed 2026-12-10 14:15 UTC · Tickets: [PRODUCTCREATOR-68](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-68)
 
 The command line of Product Creator is published to npmjs.org as @atai-ecooz/product-creator: Node only, without Electron, with the version of the app, so a project or a CI pins it and runs npx @atai-ecooz/product-creator spec --check .
 
@@ -1574,17 +1574,19 @@ The command line of Product Creator is published to npmjs.org as @atai-ecooz/pro
 
 **Requirements**
 
-- **R1** packages/cli builds the package @atai-ecooz/product-creator: bin product-creator, engines node >= 22, no dependency on Electron; the CLI of the desktop app, the core and the skill text are bundled into it (the core is not published on its own); package.json has description, keywords, homepage (the product docs), repository, license and a files whitelist
+- **R1** packages/cli builds the package @atai-ecooz/product-creator: bin product-creator, engines node >= 22, no dependency on Electron; the CLI of the desktop app, the core and the skill text are bundled into it (the core is not published on its own); package.json has a description for npm search (what Product Creator is and what the CLI does: feature catalog, product specification, CI, AI agents), keywords for these topics, homepage (the Product Creator page on ecooz.net, https://ecooz.net/support/docs/product-creator), repository and bugs (https://github.com/atai/product-creator), license and a files whitelist
 - **R2** The package runs lint, spec, spec --check, migrate, skill and init with the output and exit codes of the desktop CLI; spec skips the screenshots, which need the app, and says so; without a command it prints the usage and that the window needs the desktop app
 - **R3** The version of the package is the version of the app: pnpm version:* sets it with the other package.json files
 - **R4** On a release tag the release workflow builds the package, installs the packed file into an empty folder, runs it there, and publishes it to npmjs.org with --access public through npm Trusted Publishing (OIDC of GitHub Actions, npm 11.5.1 or later, provenance made by npm), with no token or secret; a version that is already on npm is not published again; a failed publish fails only this job, the installers and the GitHub Release go on
 - **R5** The user guide (installation, CLI), the README and the developer guide (releases) name npm (@atai-ecooz/product-creator) as the way to get the CLI for agents and CI and the release archive as the fallback; the developer guide names the Trusted Publisher settings of the package (atai, product-creator, release.yml) and that the first version was published by hand
+- **R6** The package has its own README, the page of the package on npmjs.com: what Product Creator is, links to the GitHub repository (https://github.com/atai/product-creator) and to the Product Creator page on ecooz.net (https://ecooz.net/support/docs/product-creator), a quick start with npx, the commands with their options, a CI example, the skill and MCP for AI agents and the desktop app; every link in it is absolute
 
 **Acceptance criteria**
 
 - **A1** (covers R1, R2, R3): The packed package @atai-ecooz/product-creator installed with npm into an empty temporary folder has no electron in its node_modules; there product-creator lint --warnings on this repository gives the counts and exit code of the desktop CLI, spec --check . reports the spec up to date, skill prints the skill, init --dry-run lists the files of a temporary workspace; the package.json fields are set and its version equals the version of the root package.json
 - **A2** (covers R4): The release workflow has a job that runs on the tag after the validation with the id-token permission, packs the package, runs the installed tarball in folders it creates, makes sure npm is 11.5.1 or later, and publishes with --access public only when the version is not on npm yet; it reads no token or secret (no NODE_AUTH_TOKEN, no NPMJS_TOKEN) and no other job waits for it
 - **A3** (covers R5): The docs build without warnings; the installation page names npx @atai-ecooz/product-creator and the release page the Trusted Publisher settings
+- **A4** (covers R1, R6): The README.md of the packed package is the README of the package, not the root README: it contains https://github.com/atai/product-creator and https://ecooz.net/support/docs/product-creator, the commands init, lint, spec, migrate and skill, and no relative link; package.json has homepage https://ecooz.net/support/docs/product-creator, repository and bugs on https://github.com/atai/product-creator, and a description that names the feature catalog and the specification
 
 ### spec
 

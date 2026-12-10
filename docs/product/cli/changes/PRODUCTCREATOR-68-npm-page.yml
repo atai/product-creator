@@ -1,0 +1,144 @@
+change: PRODUCTCREATOR-68-npm-page
+name: The npm page of the package describes Product Creator and links to GitHub and ecooz.net
+lifecycle: implemented
+entries:
+  - kind: feature
+    id: release.npm.publish
+    op: upsert
+    component: 141f9f11-425d-4c7e-bf4d-16bd30847557
+    base: 0680646e1dbd
+    data:
+      id: release.npm.publish
+      name: The CLI as an npm package
+      bounded_context: release
+      entity: npm
+      action: publish
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: 'The command line of Product Creator is published to npmjs.org as @atai-ecooz/product-creator: Node only, without Electron, with the version of the app, so a project or a CI pins it and runs npx @atai-ecooz/product-creator spec --check .'
+      source_file: package.json
+      calls:
+        - validation.catalog.lint
+        - project.repository.init
+      objects: []
+      links_check: agent
+      code_refs: []
+      actors:
+        - developer
+        - ai_agent
+        - ci
+      goals:
+        - G4
+        - G1
+      requirements:
+        - id: R1
+          priority: must
+          text: 'packages/cli builds the package @atai-ecooz/product-creator: bin product-creator, engines node >= 22, no dependency on Electron; the CLI of the desktop app, the core and the skill text are bundled into it (the core is not published on its own); package.json has a description for npm search (what Product Creator is and what the CLI does: feature catalog, product specification, CI, AI agents), keywords for these topics, homepage (the Product Creator page on ecooz.net, https://ecooz.net/support/docs/product-creator), repository and bugs (https://github.com/atai/product-creator), license and a files whitelist'
+        - id: R2
+          priority: must
+          text: The package runs lint, spec, spec --check, migrate, skill and init with the output and exit codes of the desktop CLI; spec skips the screenshots, which need the app, and says so; without a command it prints the usage and that the window needs the desktop app
+        - id: R3
+          priority: must
+          text: 'The version of the package is the version of the app: pnpm version:* sets it with the other package.json files'
+        - id: R4
+          priority: must
+          text: On a release tag the release workflow builds the package, installs the packed file into an empty folder, runs it there, and publishes it to npmjs.org with --access public through npm Trusted Publishing (OIDC of GitHub Actions, npm 11.5.1 or later, provenance made by npm), with no token or secret; a version that is already on npm is not published again; a failed publish fails only this job, the installers and the GitHub Release go on
+        - id: R5
+          priority: must
+          text: The user guide (installation, CLI), the README and the developer guide (releases) name npm (@atai-ecooz/product-creator) as the way to get the CLI for agents and CI and the release archive as the fallback; the developer guide names the Trusted Publisher settings of the package (atai, product-creator, release.yml) and that the first version was published by hand
+        - id: R6
+          priority: must
+          text: 'The package has its own README, the page of the package on npmjs.com: what Product Creator is, links to the GitHub repository (https://github.com/atai/product-creator) and to the Product Creator page on ecooz.net (https://ecooz.net/support/docs/product-creator), a quick start with npx, the commands with their options, a CI example, the skill and MCP for AI agents and the desktop app; every link in it is absolute'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+            - R3
+          text: The packed package @atai-ecooz/product-creator installed with npm into an empty temporary folder has no electron in its node_modules; there product-creator lint --warnings on this repository gives the counts and exit code of the desktop CLI, spec --check . reports the spec up to date, skill prints the skill, init --dry-run lists the files of a temporary workspace; the package.json fields are set and its version equals the version of the root package.json
+          verify: pnpm --filter @atai-ecooz/product-creator test
+        - id: A2
+          covers:
+            - R4
+          text: The release workflow has a job that runs on the tag after the validation with the id-token permission, packs the package, runs the installed tarball in folders it creates, makes sure npm is 11.5.1 or later, and publishes with --access public only when the version is not on npm yet; it reads no token or secret (no NODE_AUTH_TOKEN, no NPMJS_TOKEN) and no other job waits for it
+          verify: pnpm --filter @atai-ecooz/product-creator test release
+        - id: A3
+          covers:
+            - R5
+          text: The docs build without warnings; the installation page names npx @atai-ecooz/product-creator and the release page the Trusted Publisher settings
+          verify: pnpm run docs
+        - id: A4
+          covers:
+            - R1
+            - R6
+          text: 'The README.md of the packed package is the README of the package, not the root README: it contains https://github.com/atai/product-creator and https://ecooz.net/support/docs/product-creator, the commands init, lint, spec, migrate and skill, and no relative link; package.json has homepage https://ecooz.net/support/docs/product-creator, repository and bugs on https://github.com/atai/product-creator, and a description that names the feature catalog and the specification'
+          verify: pnpm --filter @atai-ecooz/product-creator test
+      tickets:
+        - PRODUCTCREATOR-68
+      i18n:
+        ru:
+          name: CLI как npm-пакет
+          description: 'Командная строка Product Creator публикуется на npmjs.org как @atai-ecooz/product-creator: только Node, без Electron, с версией приложения, чтобы проект или CI закреплял её и запускал npx @atai-ecooz/product-creator spec --check .'
+          requirements:
+            R1:
+              text: 'packages/cli собирает пакет @atai-ecooz/product-creator: bin product-creator, engines node >= 22, без зависимости от Electron; CLI десктоп-приложения, ядро и текст навыка входят в него (ядро отдельно не публикуется); в package.json есть описание для поиска npm (что такое Product Creator и что делает CLI: каталог фич, спецификация продукта, CI, AI-агенты), keywords по этим темам, homepage (страница Product Creator на ecooz.net, https://ecooz.net/support/docs/product-creator), repository и bugs (https://github.com/atai/product-creator), license и белый список files'
+            R2:
+              text: Пакет выполняет lint, spec, spec --check, migrate, skill и init с выводом и кодами выхода CLI десктоп-приложения; spec пропускает снимки экранов, которым нужно приложение, и сообщает об этом; без команды он печатает строку использования и то, что для окна нужно десктоп-приложение
+            R3:
+              text: 'Версия пакета — версия приложения: pnpm version:* выставляет её вместе с остальными package.json'
+            R4:
+              text: На теге релиза release-воркфлоу собирает пакет, ставит упакованный файл в пустую папку, запускает его там и публикует на npmjs.org с --access public через npm Trusted Publishing (OIDC GitHub Actions, npm 11.5.1 или новее, provenance делает npm), без токена и секрета; версия, уже опубликованная на npm, повторно не публикуется; неудачная публикация роняет только это задание, установщики и GitHub Release продолжаются
+            R5:
+              text: Руководство пользователя (установка, CLI), README и руководство разработчика (релизы) называют npm (@atai-ecooz/product-creator) способом получить CLI для агентов и CI, а архив релиза — запасным; руководство разработчика называет настройки Trusted Publisher пакета (atai, product-creator, release.yml) и то, что первая версия опубликована вручную
+            R6:
+              text: 'У пакета свой README — страница пакета на npmjs.com: что такое Product Creator, ссылки на репозиторий GitHub (https://github.com/atai/product-creator) и на страницу Product Creator на ecooz.net (https://ecooz.net/support/docs/product-creator), быстрый старт через npx, команды с их опциями, пример для CI, навык и MCP для AI-агентов и десктоп-приложение; все ссылки в нём абсолютные'
+          acceptance:
+            A1:
+              text: Упакованный пакет @atai-ecooz/product-creator, поставленный через npm в пустую временную папку, не имеет electron в своих node_modules; там product-creator lint --warnings на этом репозитории даёт счётчики и код выхода CLI десктоп-приложения, spec --check . сообщает, что спека актуальна, skill печатает навык, init --dry-run перечисляет файлы временного workspace; поля package.json заданы, а версия равна версии корневого package.json
+            A2:
+              text: В release-воркфлоу есть задание, которое идёт на теге после проверки с правом id-token, упаковывает пакет, запускает установленный архив в созданных им папках, обеспечивает npm 11.5.1 или новее и публикует с --access public, только если версии ещё нет на npm; оно не читает ни токена, ни секрета (ни NODE_AUTH_TOKEN, ни NPMJS_TOKEN), и ни одно другое задание его не ждёт
+            A3:
+              text: Документация собирается без предупреждений; страница установки называет npx @atai-ecooz/product-creator, а страница релизов — настройки Trusted Publisher
+            A4:
+              text: 'README.md упакованного пакета — README пакета, а не корневой README: в нём есть https://github.com/atai/product-creator и https://ecooz.net/support/docs/product-creator, команды init, lint, spec, migrate и skill и ни одной относительной ссылки; в package.json homepage https://ecooz.net/support/docs/product-creator, repository и bugs на https://github.com/atai/product-creator, а description называет каталог фич и спецификацию'
+          _source:
+            name: 3f222c8e
+            description: bc3e5e1b
+            requirements:
+              R1:
+                text: a6087589
+              R2:
+                text: e21d97b5
+              R3:
+                text: 43ecb419
+              R4:
+                text: 5b7562b4
+              R5:
+                text: '82037573'
+              R6:
+                text: 7e954aaa
+            acceptance:
+              A1:
+                text: c3deb096
+              A2:
+                text: 85d135e6
+              A3:
+                text: 4b56c2c7
+              A4:
+                text: 9772ce79
+description: The package gets its own README and a description and keywords for npm search, with links to the GitHub repository and to the Product Creator page on ecooz.net.
+tickets:
+  - PRODUCTCREATOR-68
+created: '2026-12-10T14:09:08Z'
+updated: '2026-12-10T14:15:26Z'
+i18n:
+  ru:
+    name: Страница пакета на npm описывает Product Creator и ведёт на GitHub и ecooz.net
+    description: У пакета свой README, описание и keywords для поиска npm, со ссылками на репозиторий GitHub и на страницу Product Creator на ecooz.net.
+    _source:
+      name: 7d2af605
+      description: 58447cdb

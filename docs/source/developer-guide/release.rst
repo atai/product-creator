@@ -150,7 +150,8 @@ The npm package
 ``dist/product-creator.mjs`` (the core is not published on its own). Packages from npm stay external; the
 build writes them, with the versions the workspace packages declare, into ``dependencies`` of
 ``packages/cli/package.json`` (commit that file when it changes). ``bin/product-creator.mjs`` starts the
-bundle; ``files`` lists only ``bin``, ``dist`` and ``README.md`` (a copy of the root README, not committed).
+bundle; ``files`` lists only ``bin``, ``dist`` and ``README.md`` (the README of the package, committed in
+``packages/cli``: the page of the package on npmjs.com, with absolute links only; it is not the root README).
 The package has the version of the app: ``pnpm version:*`` syncs it with the other ``package.json`` files.
 
 ``pnpm --filter @atai-ecooz/product-creator test`` builds the package, packs it with ``npm pack``, installs the

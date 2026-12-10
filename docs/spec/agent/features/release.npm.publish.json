@@ -27,7 +27,7 @@
     "requirements": [
       {
         "id": "R1",
-        "text": "packages/cli builds the package @atai-ecooz/product-creator: bin product-creator, engines node >= 22, no dependency on Electron; the CLI of the desktop app, the core and the skill text are bundled into it (the core is not published on its own); package.json has description, keywords, homepage (the product docs), repository, license and a files whitelist",
+        "text": "packages/cli builds the package @atai-ecooz/product-creator: bin product-creator, engines node >= 22, no dependency on Electron; the CLI of the desktop app, the core and the skill text are bundled into it (the core is not published on its own); package.json has a description for npm search (what Product Creator is and what the CLI does: feature catalog, product specification, CI, AI agents), keywords for these topics, homepage (the Product Creator page on ecooz.net, https://ecooz.net/support/docs/product-creator), repository and bugs (https://github.com/atai/product-creator), license and a files whitelist",
         "priority": "must"
       },
       {
@@ -48,6 +48,11 @@
       {
         "id": "R5",
         "text": "The user guide (installation, CLI), the README and the developer guide (releases) name npm (@atai-ecooz/product-creator) as the way to get the CLI for agents and CI and the release archive as the fallback; the developer guide names the Trusted Publisher settings of the package (atai, product-creator, release.yml) and that the first version was published by hand",
+        "priority": "must"
+      },
+      {
+        "id": "R6",
+        "text": "The package has its own README, the page of the package on npmjs.com: what Product Creator is, links to the GitHub repository (https://github.com/atai/product-creator) and to the Product Creator page on ecooz.net (https://ecooz.net/support/docs/product-creator), a quick start with npx, the commands with their options, a CI example, the skill and MCP for AI agents and the desktop app; every link in it is absolute",
         "priority": "must"
       }
     ],
@@ -77,13 +82,22 @@
         ],
         "text": "The docs build without warnings; the installation page names npx @atai-ecooz/product-creator and the release page the Trusted Publisher settings",
         "verify": "pnpm run docs"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R1",
+          "R6"
+        ],
+        "text": "The README.md of the packed package is the README of the package, not the root README: it contains https://github.com/atai/product-creator and https://ecooz.net/support/docs/product-creator, the commands init, lint, spec, migrate and skill, and no relative link; package.json has homepage https://ecooz.net/support/docs/product-creator, repository and bugs on https://github.com/atai/product-creator, and a description that names the feature catalog and the specification",
+        "verify": "pnpm --filter @atai-ecooz/product-creator test"
       }
     ],
     "tickets": [
       "PRODUCTCREATOR-68"
     ],
     "created": "2026-12-10T09:16:52Z",
-    "updated": "2026-12-10T10:50:21Z"
+    "updated": "2026-12-10T14:15:26Z"
   },
   "goals": [
     {

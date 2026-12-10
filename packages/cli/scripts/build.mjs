@@ -2,7 +2,7 @@
 // Packages from npm stay external and are the dependencies of the package; their versions come from the
 // package.json of the workspace package that declares them, so there is one source.
 import { build } from 'esbuild';
-import { readFileSync, writeFileSync, rmSync, mkdirSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -53,5 +53,4 @@ if (JSON.stringify(pkg.dependencies) !== JSON.stringify(dependencies)) {
   writeFileSync(file, `${JSON.stringify(pkg, null, 2)}\n`);
   console.log(`package.json: dependencies updated (${Object.keys(dependencies).join(', ')})`);
 }
-copyFileSync(resolve(repo, 'README.md'), resolve(root, 'README.md'));
 console.log(`dist/product-creator.mjs built; dependencies: ${Object.keys(dependencies).join(', ') || 'none'}`);

@@ -55,6 +55,22 @@ describe('@atai-ecooz/product-creator, packed and installed', () => {
     expect(fs.readdirSync(installed).sort()).toEqual(['README.md', 'bin', 'dist', 'package.json']);
   });
 
+  it('has its own README and the npm page fields', () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(installed, 'package.json'), 'utf8')) as { homepage: string; description: string; repository: { url: string }; bugs: { url: string } };
+    const readme = fs.readFileSync(path.join(installed, 'README.md'), 'utf8');
+    expect(readme).not.toBe(fs.readFileSync(path.join(repo, 'README.md'), 'utf8'));
+    expect(readme).toContain('https://github.com/atai/product-creator');
+    expect(readme).toContain('https://ecooz.net/support/docs/product-creator');
+    for (const cmd of ['init', 'lint', 'spec', 'migrate', 'skill']) expect(readme, cmd).toContain(`\`${cmd}`);
+    const links = [...readme.matchAll(/\]\(([^)\s]+)[^)]*\)/g)].map((m) => m[1]);
+    expect(links.filter((l) => !/^(https?:|mailto:)/.test(l))).toEqual([]);
+    expect(pkg.homepage).toBe('https://ecooz.net/support/docs/product-creator');
+    expect(pkg.repository.url).toContain('https://github.com/atai/product-creator');
+    expect(pkg.bugs.url).toContain('https://github.com/atai/product-creator');
+    expect(pkg.description).toMatch(/feature catalog/i);
+    expect(pkg.description).toMatch(/specification/i);
+  });
+
   it('has no electron in its node_modules', () => {
     const modules = path.join(tmp, 'empty/node_modules');
     expect(fs.existsSync(path.join(modules, 'electron'))).toBe(false);
