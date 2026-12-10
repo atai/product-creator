@@ -24,6 +24,9 @@ Repository layout
          src/code/, src/prisma/, src/sync/  # code & Prisma sync
          src/http/routes/**     # API handlers, src/http/router.ts — route table
          test/                  # vitest unit tests
+       cli/                     # @ecooz/product-creator — the CLI without Electron, published to npm
+         src/main.ts            # entry: the CLI of the desktop app + usage; scripts/build.mjs bundles it (esbuild)
+         test/                  # vitest: packs, installs and runs the tarball; the release job
        mcp/                     # @pc/mcp — MCP server (Streamable HTTP, tools, action log)
          src/server.ts, tools.ts, audit.ts, host.ts
          test/                  # vitest: real server + core on a temp project
@@ -32,7 +35,7 @@ Repository layout
      scripts/
        version-manager.mjs      # pnpm version:* — sync versions, CHANGELOG, release commit + tag
      product-creator.yml        # Product Creator's own project file
-     eslint.config.mjs          # ESLint for desktop, core and mcp
+     eslint.config.mjs          # ESLint for desktop, core, mcp and cli
      .github/workflows/ci.yml   # checks + distributables for macOS/Windows/Linux
      pnpm-workspace.yaml        # apps/*, packages/*, design-system
 

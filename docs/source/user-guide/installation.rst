@@ -76,6 +76,33 @@ Install from source
    pnpm install
    pnpm desktop:build          # builds apps/desktop into apps/desktop/out
 
+Command line from npm (agents and CI)
+-------------------------------------
+
+The command line of Product Creator is published to npmjs.org as ``@ecooz/product-creator``. It needs
+Node.js 22+ and nothing else: it does not contain Electron or the window. Agents and CI use it without
+the desktop app:
+
+.. code-block:: bash
+
+   npx @ecooz/product-creator lint . --warnings      # validate the catalogs
+   npx @ecooz/product-creator spec --check .         # is the spec in the repository up to date?
+   npx @ecooz/product-creator skill --out .claude/skills/product-creator/SKILL.md
+   npx @ecooz/product-creator init --dry-run .       # what connecting this repository would write
+
+A project or a CI job pins the version (``npx @ecooz/product-creator@0.10.0 ...`` or
+``npm install --save-dev @ecooz/product-creator``, then ``npx product-creator ...``). The version of the
+package is the version of the app, so the skill and the generated spec match the app of the same version.
+
+The package runs ``init``, ``migrate``, ``lint``, ``spec`` (also ``spec --check``) and ``skill`` with the
+output and exit codes of the desktop app. ``spec`` never captures screenshots, which need the app, and says
+so; the images that are there stay. Without a command it prints the usage and that the window needs the
+desktop app.
+
+The fallback is the release archive: the installer of the desktop app from
+https://github.com/atai/product-creator/releases/latest contains the same commands, and a source checkout
+builds them (below).
+
 Command line launcher
 ---------------------
 

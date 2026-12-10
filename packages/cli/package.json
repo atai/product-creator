@@ -1,0 +1,62 @@
+{
+  "name": "@ecooz/product-creator",
+  "version": "0.9.0",
+  "description": "Command line of Product Creator: lint, spec and spec --check, migrate, init and the agent skill for a feature catalog linked to code. Node only, without Electron.",
+  "keywords": [
+    "product-creator",
+    "feature-catalog",
+    "documentation",
+    "traceability",
+    "mcp",
+    "ai-agents",
+    "cli",
+    "ci"
+  ],
+  "homepage": "https://github.com/atai/product-creator#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/atai/product-creator.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/atai/product-creator/issues"
+  },
+  "license": "UNLICENSED",
+  "type": "module",
+  "bin": {
+    "product-creator": "bin/product-creator.mjs"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "pnpm run build && vitest run"
+  },
+  "dependencies": {
+    "ajv": "^8.20.0",
+    "chokidar": "^4.0.3",
+    "js-yaml": "^4.3.2",
+    "tinybase": "^6.7.1",
+    "typescript": "^5",
+    "winston": "^3.18.3"
+  },
+  "devDependencies": {
+    "@pc/core": "workspace:*",
+    "@pc/mcp": "workspace:*",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^20",
+    "esbuild": "0.28.2",
+    "js-yaml": "^4.3.2",
+    "vitest": "^4.1.12"
+  }
+}

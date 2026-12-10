@@ -148,6 +148,7 @@
         "catalog.unlinked.show",
         "mcp.links.review",
         "mcp.plan.check",
+        "release.npm.publish",
         "spec.document.check",
         "spec.output.check",
         "spec.size.check",
@@ -247,6 +248,7 @@
         "mcp.skill.serve",
         "project.repository.init",
         "project.workspace.open",
+        "release.npm.publish",
         "spec.scope.select",
         "spec.size.check",
         "spec.work_package.build",
@@ -301,6 +303,12 @@
   },
   "components": [
     {
+      "id": "141f9f11-425d-4c7e-bf4d-16bd30847557",
+      "slug": "cli",
+      "name": "npm package of the CLI",
+      "kind": "service"
+    },
+    {
       "id": "65b1a710-428c-4e33-baf7-b6047999dfad",
       "slug": "core",
       "name": "Core package",
@@ -327,7 +335,7 @@
     "errors": 0,
     "warnings": 0,
     "infos": 3,
-    "features": 81,
+    "features": 82,
     "objects": 45,
     "workflows": 3,
     "streams": 2,
@@ -816,7 +824,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/project.repository.init.json",
-      "bytes": 4868,
+      "bytes": 4889,
       "issues": 0
     },
     {
@@ -827,6 +835,16 @@
       "component": "desktop",
       "file": "features/project.workspace.open.json",
       "bytes": 4738,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "release.npm.publish",
+      "name": "The CLI as an npm package",
+      "lifecycle": "implemented",
+      "component": "cli",
+      "file": "features/release.npm.publish.json",
+      "bytes": 3425,
       "issues": 0
     },
     {
@@ -1046,7 +1064,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/validation.catalog.lint.json",
-      "bytes": 1596,
+      "bytes": 1617,
       "issues": 0
     },
     {

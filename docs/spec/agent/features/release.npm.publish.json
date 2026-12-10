@@ -1,0 +1,102 @@
+{
+  "kind": "feature",
+  "component": "cli",
+  "feature": {
+    "id": "release.npm.publish",
+    "name": "The CLI as an npm package",
+    "bounded_context": "release",
+    "entity": "npm",
+    "action": "publish",
+    "lifecycle": "implemented",
+    "description": "The command line of Product Creator is published to npmjs.org as @ecooz/product-creator: Node only, without Electron, with the version of the app, so a project or a CI pins it and runs npx @ecooz/product-creator spec --check .",
+    "calls": [
+      "validation.catalog.lint",
+      "project.repository.init"
+    ],
+    "source_file": "package.json",
+    "links_check": "agent",
+    "actors": [
+      "developer",
+      "ai_agent",
+      "ci"
+    ],
+    "goals": [
+      "G4",
+      "G1"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "packages/cli builds the package @ecooz/product-creator: bin product-creator, engines node >= 22, no dependency on Electron; the CLI of the desktop app, the core and the skill text are bundled into it (the core is not published on its own); package.json has description, keywords, homepage (the product docs), repository, license and a files whitelist",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "The package runs lint, spec, spec --check, migrate, skill and init with the output and exit codes of the desktop CLI; spec skips the screenshots, which need the app, and says so; without a command it prints the usage and that the window needs the desktop app",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "The version of the package is the version of the app: pnpm version:* sets it with the other package.json files",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "On a release tag the release workflow builds the package, installs the packed file into an empty folder, runs it there, and publishes it to npmjs.org with --access public and provenance, with the token from the GitHub secret NPMJS_TOKEN; without the secret the publish is skipped with a warning and the release goes on; a version that is already on npm is not published again",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "The user guide (installation, CLI), the README and the developer guide (releases) name npm as the way to get the CLI for agents and CI and the release archive as the fallback",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2",
+          "R3"
+        ],
+        "text": "The packed package installed with npm into an empty temporary folder has no electron in its node_modules; there product-creator lint --warnings on this repository gives the counts and exit code of the desktop CLI, spec --check . reports the spec up to date, skill prints the skill, init --dry-run lists the files of a temporary workspace; the package.json fields are set and its version equals the version of the root package.json",
+        "verify": "pnpm --filter @ecooz/product-creator test"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R4"
+        ],
+        "text": "The release workflow has a job that runs on the tag after the validation, packs the package, runs the installed tarball, and publishes with --access public and --provenance only when NPMJS_TOKEN is set and the version is not on npm yet; the job has the id-token permission",
+        "verify": "pnpm --filter @ecooz/product-creator test release"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R5"
+        ],
+        "text": "The docs build without warnings and the installation page names npx @ecooz/product-creator",
+        "verify": "pnpm run docs"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-68"
+    ],
+    "created": "2026-12-10T09:16:52Z",
+    "updated": "2026-12-10T09:16:52Z"
+  },
+  "goals": [
+    {
+      "id": "G4",
+      "name": "Agents change the catalog safely"
+    },
+    {
+      "id": "G1",
+      "name": "Errors visible early"
+    }
+  ],
+  "objects": [],
+  "calledBy": [],
+  "workflows": [],
+  "issues": []
+}

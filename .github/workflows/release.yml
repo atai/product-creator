@@ -4,6 +4,7 @@
 # Mirrors the proven Consolieri release workflow (atai/consolieri-desktop). Signing is optional:
 # without secrets the build falls back to unsigned and the run shows warnings listing what is missing
 # (set the repository variable PC_REQUIRE_SIGNING=true to fail instead). See Dev Docs → Releases.
+# The job `npm` (PRODUCTCREATOR-68) publishes the CLI as @ecooz/product-creator to npmjs.org with the same tag.
 name: Release
 
 on:
@@ -54,6 +55,83 @@ jobs:
             echo "::error::Tag $TAG does not match apps/desktop/package.json version ${VERSION} (electron-updater feeds use the package version)"
             exit 1
           fi
+
+  # The CLI without Electron as an npm package (PRODUCTCREATOR-68). Independent of the installers: a failing
+  # installer build does not hold it back. Without the secret NPMJS_TOKEN the publish is skipped with a warning.
+  npm:
+    name: Publish npm package
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm provenance
+    env:
+      PACKAGE: '@ecooz/product-creator'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.validate.outputs.tag }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - name: Package version matches the tag
+        env:
+          TAG: ${{ needs.validate.outputs.tag }}
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./packages/cli/package.json').version")"
+          if [[ "v${VERSION}" != "$TAG" ]]; then
+            echo "::error::Tag $TAG does not match packages/cli/package.json version ${VERSION}"
+            exit 1
+          fi
+      - name: Build and pack
+        run: |
+          set -euo pipefail
+          pnpm --filter @ecooz/product-creator build
+          mkdir -p "$RUNNER_TEMP/pack"
+          (cd packages/cli && npm pack --pack-destination "$RUNNER_TEMP/pack")
+          ls -la "$RUNNER_TEMP/pack"
+      - name: Install the packed file into an empty folder and run it
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/try" && cd "$RUNNER_TEMP/try"
+          npm init -y > /dev/null
+          npm install "$RUNNER_TEMP"/pack/*.tgz --no-audit --no-fund
+          if [ -e node_modules/electron ]; then echo "::error::electron is installed with the package"; exit 1; fi
+          npx --no-install product-creator skill | head -n 3
+          npx --no-install product-creator init --dry-run "$RUNNER_TEMP/try-workspace"
+      - name: Decide whether to publish
+        id: decide
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPMJS_TOKEN }}
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./packages/cli/package.json').version")"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          if [[ -z "${NODE_AUTH_TOKEN:-}" ]]; then
+            echo "::warning::NPMJS_TOKEN is not set: ${PACKAGE}@${VERSION} is not published to npm"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          elif npm view "${PACKAGE}@${VERSION}" version > /dev/null 2>&1; then
+            echo "::notice::${PACKAGE}@${VERSION} is already on npm: not published again"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish to npmjs.org
+        if: steps.decide.outputs.publish == 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPMJS_TOKEN }}
+          VERSION: ${{ steps.decide.outputs.version }}
+        run: |
+          set -euo pipefail
+          TAG_ARGS=()
+          # a prerelease must not become `latest`
+          if [[ "$VERSION" == *-* ]]; then TAG_ARGS=(--tag next); fi
+          npm publish "$RUNNER_TEMP"/pack/*.tgz --access public --provenance "${TAG_ARGS[@]}"
 
   build:
     name: Build (${{ matrix.target }})

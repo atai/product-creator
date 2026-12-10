@@ -125,6 +125,10 @@ A release version bump is done **only** through ``pnpm version:*``
    ``spctl``, ``stapler``) and publishes a GitHub Release with generated notes. Tags with a suffix
    (``v0.2.0-beta.1`` or a ``version:prerelease`` tag) become pre-releases.
 
+6. In the same run the job ``npm`` (needs only the validation, so a failing installer build does not hold
+   it back) publishes the CLI as ``@ecooz/product-creator`` to npmjs.org
+   (`PRODUCTCREATOR-68 <https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-68>`_); see :ref:`release-npm`.
+
 A release can be re-run for an existing tag with *Run workflow* (input ``tag``).
 
 Release assets:
@@ -135,6 +139,33 @@ Release assets:
 * Windows: ``product-creator-<v>-win-x64.exe`` (NSIS), ``.zip``, ``latest.yml`` — unsigned, the release
   notes tell users how to get past SmartScreen;
 * Linux: ``.AppImage``, ``.tar.gz``, ``latest-linux.yml``.
+
+.. _release-npm:
+
+The npm package
+---------------
+
+``packages/cli`` builds the command line without Electron (``pnpm --filter @ecooz/product-creator build``):
+``esbuild`` bundles ``apps/desktop/src/main/cli.ts``, ``@pc/core`` and the skill text of ``@pc/mcp`` into
+``dist/product-creator.mjs`` (the core is not published on its own). Packages from npm stay external; the
+build writes them, with the versions the workspace packages declare, into ``dependencies`` of
+``packages/cli/package.json`` (commit that file when it changes). ``bin/product-creator.mjs`` starts the
+bundle; ``files`` lists only ``bin``, ``dist`` and ``README.md`` (a copy of the root README, not committed).
+The package has the version of the app: ``pnpm version:*`` syncs it with the other ``package.json`` files.
+
+``pnpm --filter @ecooz/product-creator test`` builds the package, packs it with ``npm pack``, installs the
+tarball with npm into an empty folder and runs it there (no ``electron`` in ``node_modules``; ``lint``,
+``spec --check``, ``skill``, ``init --dry-run`` give what the desktop CLI gives); it needs the npm registry
+for the dependencies. ``... test release`` checks the workflow job.
+
+The job ``npm`` of ``release.yml`` (permissions ``contents: read`` and ``id-token: write``, the latter for
+the provenance statement) checks that the tag equals the package version, builds, packs, installs the tarball
+into an empty folder, runs it, and publishes with ``npm publish --access public --provenance``. A version with
+a suffix is published with ``--tag next``, so a prerelease never becomes ``latest``.
+
+* The token is the repository secret ``NPMJS_TOKEN`` (an npm automation token that may publish
+  ``@ecooz/product-creator``). Without it the publish is skipped with a warning and the release goes on.
+* A version that is already on npm is not published again, so a re-run of the release for the same tag is safe.
 
 Auto-update
 -----------

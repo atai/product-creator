@@ -1,0 +1,126 @@
+change: PRODUCTCREATOR-68
+name: The CLI is published to npm as @ecooz/product-creator
+lifecycle: implemented
+entries:
+  - kind: feature
+    id: release.npm.publish
+    op: upsert
+    component: 141f9f11-425d-4c7e-bf4d-16bd30847557
+    data:
+      bounded_context: release
+      entity: npm
+      action: publish
+      owner: atai
+      lifecycle: approved
+      objects: []
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      links_check: agent
+      code_refs: []
+      id: release.npm.publish
+      name: The CLI as an npm package
+      description: 'The command line of Product Creator is published to npmjs.org as @ecooz/product-creator: Node only, without Electron, with the version of the app, so a project or a CI pins it and runs npx @ecooz/product-creator spec --check .'
+      source_file: package.json
+      calls:
+        - validation.catalog.lint
+        - project.repository.init
+      actors:
+        - developer
+        - ai_agent
+        - ci
+      goals:
+        - G4
+        - G1
+      i18n:
+        ru:
+          name: CLI как npm-пакет
+          description: 'Командная строка Product Creator публикуется на npmjs.org как @ecooz/product-creator: только Node, без Electron, с версией приложения, чтобы проект или CI закреплял её и запускал npx @ecooz/product-creator spec --check .'
+          requirements:
+            R1:
+              text: 'packages/cli собирает пакет @ecooz/product-creator: bin product-creator, engines node >= 22, без зависимости от Electron; CLI десктоп-приложения, ядро и текст навыка входят в него (ядро отдельно не публикуется); в package.json есть description, keywords, homepage (документация продукта), repository, license и белый список files'
+            R2:
+              text: Пакет выполняет lint, spec, spec --check, migrate, skill и init с выводом и кодами выхода CLI десктоп-приложения; spec пропускает снимки экранов, которым нужно приложение, и сообщает об этом; без команды он печатает строку использования и то, что для окна нужно десктоп-приложение
+            R3:
+              text: 'Версия пакета — версия приложения: pnpm version:* выставляет её вместе с остальными package.json'
+            R4:
+              text: На теге релиза release-воркфлоу собирает пакет, ставит упакованный файл в пустую папку, запускает его там и публикует на npmjs.org с --access public и provenance, токеном из GitHub-секрета NPMJS_TOKEN; без секрета публикация пропускается с предупреждением, а релиз продолжается; версия, уже опубликованная на npm, повторно не публикуется
+            R5:
+              text: Руководство пользователя (установка, CLI), README и руководство разработчика (релизы) называют npm способом получить CLI для агентов и CI, а архив релиза — запасным
+          acceptance:
+            A1:
+              text: Упакованный пакет, поставленный через npm в пустую временную папку, не имеет electron в своих node_modules; там product-creator lint --warnings на этом репозитории даёт счётчики и код выхода CLI десктоп-приложения, spec --check . сообщает, что спека актуальна, skill печатает навык, init --dry-run перечисляет файлы временного workspace; поля package.json заданы, а версия равна версии корневого package.json
+            A2:
+              text: В release-воркфлоу есть задание, которое идёт на теге после проверки, упаковывает пакет, запускает установленный архив и публикует с --access public и --provenance, только если задан NPMJS_TOKEN и версии ещё нет на npm; у задания есть право id-token
+            A3:
+              text: Документация собирается без предупреждений, а страница установки называет npx @ecooz/product-creator
+          _source:
+            name: 3f222c8e
+            description: 0899942b
+            requirements:
+              R1:
+                text: ee4d6d01
+              R2:
+                text: e21d97b5
+              R3:
+                text: 43ecb419
+              R4:
+                text: 997392f3
+              R5:
+                text: 364a93e8
+            acceptance:
+              A1:
+                text: 7cd573f6
+              A2:
+                text: b6186901
+              A3:
+                text: 9fb76708
+      requirements:
+        - id: R1
+          priority: must
+          text: 'packages/cli builds the package @ecooz/product-creator: bin product-creator, engines node >= 22, no dependency on Electron; the CLI of the desktop app, the core and the skill text are bundled into it (the core is not published on its own); package.json has description, keywords, homepage (the product docs), repository, license and a files whitelist'
+        - id: R2
+          priority: must
+          text: The package runs lint, spec, spec --check, migrate, skill and init with the output and exit codes of the desktop CLI; spec skips the screenshots, which need the app, and says so; without a command it prints the usage and that the window needs the desktop app
+        - id: R3
+          priority: must
+          text: 'The version of the package is the version of the app: pnpm version:* sets it with the other package.json files'
+        - id: R4
+          priority: must
+          text: On a release tag the release workflow builds the package, installs the packed file into an empty folder, runs it there, and publishes it to npmjs.org with --access public and provenance, with the token from the GitHub secret NPMJS_TOKEN; without the secret the publish is skipped with a warning and the release goes on; a version that is already on npm is not published again
+        - id: R5
+          priority: must
+          text: The user guide (installation, CLI), the README and the developer guide (releases) name npm as the way to get the CLI for agents and CI and the release archive as the fallback
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+            - R2
+            - R3
+          text: The packed package installed with npm into an empty temporary folder has no electron in its node_modules; there product-creator lint --warnings on this repository gives the counts and exit code of the desktop CLI, spec --check . reports the spec up to date, skill prints the skill, init --dry-run lists the files of a temporary workspace; the package.json fields are set and its version equals the version of the root package.json
+          verify: pnpm --filter @ecooz/product-creator test
+        - id: A2
+          covers:
+            - R4
+          text: The release workflow has a job that runs on the tag after the validation, packs the package, runs the installed tarball, and publishes with --access public and --provenance only when NPMJS_TOKEN is set and the version is not on npm yet; the job has the id-token permission
+          verify: pnpm --filter @ecooz/product-creator test release
+        - id: A3
+          covers:
+            - R5
+          text: The docs build without warnings and the installation page names npx @ecooz/product-creator
+          verify: pnpm run docs
+      tickets:
+        - PRODUCTCREATOR-68
+description: packages/cli builds the CLI of Product Creator without Electron as @ecooz/product-creator with the version of the app; the release workflow tests the packed package and publishes it to npmjs.org on a release tag (token from the GitHub secret NPMJS_TOKEN); the docs name npm as the way to get the CLI for agents and CI.
+tickets:
+  - PRODUCTCREATOR-68
+created: '2026-12-10T08:26:32Z'
+updated: '2026-12-10T09:16:52Z'
+i18n:
+  ru:
+    name: CLI публикуется в npm как @ecooz/product-creator
+    description: packages/cli собирает CLI Product Creator без Electron как @ecooz/product-creator с версией приложения; release-воркфлоу проверяет упакованный пакет и публикует его на npmjs.org на теге релиза (токен из GitHub-секрета NPMJS_TOKEN); документация называет npm способом получить CLI для агентов и CI.
+    _source:
+      name: 2c97326e
+      description: 2122c92a

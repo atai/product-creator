@@ -230,7 +230,9 @@
       ]
     }
   ],
-  "calledBy": [],
+  "calledBy": [
+    "release.npm.publish"
+  ],
   "workflows": [],
   "issues": []
 }

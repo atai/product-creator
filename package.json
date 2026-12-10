@@ -13,7 +13,7 @@
     "test": "node --test scripts/version-manager.test.mjs && pnpm -r --if-present test",
     "sentry:check-release": "node apps/desktop/scripts/sentry-check-release.mjs",
     "docs": "make -C docs html SPHINXOPTS=-W",
-    "lint": "eslint apps/desktop packages/core packages/mcp",
+    "lint": "eslint apps/desktop packages/core packages/mcp packages/cli",
     "catalog:lint": "node apps/desktop/bin/product-creator.mjs lint . --warnings",
     "spec:check": "node apps/desktop/bin/product-creator.mjs spec --check .",
     "catalog:check": "node apps/desktop/bin/product-creator.mjs lint . --info",
