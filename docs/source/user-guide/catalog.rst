@@ -461,9 +461,15 @@ Views
   shows where it is implemented, the business objects it uses and what depends on it. The Streams
   list fits the page: a long goal and the KPIs are cut to one line (the full text on hover), so a row
   is one line high.
-* **Goals** — the goals of the product with the features, streams and business objects that serve them; goals are
-  added, changed and deleted here (see :doc:`projects-and-services`). The lists of features and business objects have a
-  *Goal* filter: a feature matches when it serves the goal (its own or through a stream), an object when a matching feature uses it.
+* **Goals** — the goals of the product with the features, streams and business objects that serve them (each one a link to
+  its page); goals are added, changed and deleted here (see :doc:`projects-and-services`). The lists of features and business
+  objects have a *Goal* filter: a feature matches when it serves the goal (its own or through a stream), an object when a
+  matching feature uses it.
+* **Goal page** — *Open* (or the name of a goal) on the Goals page shows the goal and how the product reaches it: the numbers
+  of features (how many are implemented, with a bar of their lifecycles), streams, business objects and bounded contexts;
+  the streams that name the goal with their stages and the features of each stage; the features that serve the goal by
+  bounded context, each marked whether it names the goal itself or serves it through a stream; the business objects those
+  features use. Every entry links to its page.
 * **Problems** — validation errors and warnings of the catalog (see below), with links to the entries.
 * **Presentation → Graph** — the diagram of the catalog in modes (PRODUCTCREATOR-51); the mode, filters and
   focus are part of the address:

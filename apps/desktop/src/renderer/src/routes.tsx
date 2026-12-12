@@ -19,6 +19,7 @@ const Matrix = lazy(() => import('@/pages/matrix'));
 const Doc = lazy(() => import('@/pages/doc'));
 const Projects = lazy(() => import('@/pages/projects'));
 const GoalsPage = lazy(() => import('@/pages/goals'));
+const GoalView = lazy(() => import('@/pages/goals-id'));
 const WorkspacePage = lazy(() => import('@/pages/workspace'));
 const InterfacesPage = lazy(() => import('@/pages/interfaces'));
 const SettingsPage = lazy(() => import('@/pages/settings'));
@@ -27,7 +28,7 @@ const ProblemsPage = lazy(() => import('@/pages/problems'));
 /** A crumb of the page table: a fixed text (a link when `to` is set), or the entry the page shows */
 export type CrumbSpec = { label: MessageKey; to?: string } | { entry: EntryKind };
 /** Entries a page can show: their name (and, for a feature, its bounded context) end the crumbs */
-export type EntryKind = 'feature' | 'workflow' | 'stream' | 'change';
+export type EntryKind = 'feature' | 'workflow' | 'stream' | 'change' | 'goal';
 
 /**
  * The pages of the app in one table (PRODUCTCREATOR-45, item 8): the router (main.tsx), the main menu, the
@@ -69,6 +70,7 @@ const WORKFLOWS: CrumbSpec = { label: 'nav.workflows', to: '/workflows' };
 const FEATURES: CrumbSpec = { label: 'nav.features', to: '/features' };
 const STREAMS: CrumbSpec = { label: 'nav.streams', to: '/streams' };
 const CHANGES: CrumbSpec = { label: 'nav.changes', to: '/changes' };
+const GOALS: CrumbSpec = { label: 'nav.goals', to: '/goals' };
 const LIST_STATE = ['app', 'q', 'sort'] as const;
 const ENTRY_STATE = ['lang'] as const;
 
@@ -85,7 +87,8 @@ export const PAGES: readonly Page[] = [
   { path: '/streams/:id', element: <StreamView />, crumbs: [STREAMS, { entry: 'stream' }], state: ENTRY_STATE },
   { path: '/changes', element: <Changes />, menu: { at: 'main', label: 'nav.changes' }, crumbs: [CHANGES], state: [...LIST_STATE, 'status'] },
   { path: '/changes/:id', element: <ChangeView />, crumbs: [CHANGES, { entry: 'change' }] },
-  { path: '/goals', element: <GoalsPage />, menu: { at: 'main', label: 'nav.goals' }, crumbs: [{ label: 'nav.goals', to: '/goals' }] },
+  { path: '/goals', element: <GoalsPage />, menu: { at: 'main', label: 'nav.goals' }, crumbs: [GOALS] },
+  { path: '/goals/:id', element: <GoalView />, crumbs: [GOALS, { entry: 'goal' }] },
   { path: '/interfaces', element: <InterfacesPage />, menu: { at: 'main', label: 'nav.interfaces' }, crumbs: [{ label: 'nav.interfaces', to: '/interfaces' }], state: ['app'] },
   { path: '/problems', element: <ProblemsPage />, menu: { at: 'main', label: 'nav.problems' }, crumbs: [{ label: 'nav.problems', to: '/problems' }], state: ['app', 'level', 'design', 'translations'] },
   {

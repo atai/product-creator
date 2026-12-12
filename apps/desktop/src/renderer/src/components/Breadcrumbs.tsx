@@ -95,12 +95,26 @@ function useHistoryNavigation() {
   return { canBack, canForward, back: () => navigate(-1), forward: () => navigate(1) };
 }
 
-const ENTRY_URL: Record<EntryKind, string> = {
+const ENTRY_URL: Record<Exclude<EntryKind, 'goal'>, string> = {
   feature: '/api/feature',
   workflow: '/api/workflow',
   stream: '/api/stream',
   change: '/api/change',
 };
+
+/** Name of the entry: a goal of the product comes from the open projects (first project wins), the others from the API */
+async function entryInfo(kind: EntryKind, id: string): Promise<EntryInfo | null> {
+  if (kind === 'goal') {
+    const info = await window.pc.workspace.get();
+    const goal = info.projects.flatMap((p) => p.project?.goals ?? []).find((g) => g.id === id);
+    return goal ? { name: goal.name } : null;
+  }
+  const r = await fetch(`${ENTRY_URL[kind]}?id=${encodeURIComponent(id)}`);
+  const body = (r.ok ? await r.json() : null) as { name?: string; bounded_context?: string; change?: { name?: string } } | null;
+  if (!body) return null;
+  const data = kind === 'change' ? body.change : body;
+  return { name: data?.name, context: kind === 'feature' ? body.bounded_context : undefined };
+}
 
 /** Name (and bounded context) of the entry the page shows */
 function useEntry(kind: EntryKind | undefined, id: string | undefined): EntryInfo | undefined {
@@ -109,12 +123,9 @@ function useEntry(kind: EntryKind | undefined, id: string | undefined): EntryInf
   useEffect(() => {
     if (!kind || !key || !id) return;
     let live = true;
-    fetch(`${ENTRY_URL[kind]}?id=${encodeURIComponent(id)}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((body: { name?: string; bounded_context?: string; change?: { name?: string } } | null) => {
-        if (!live || !body) return;
-        const data = kind === 'change' ? body.change : body;
-        setEntry({ key, info: { name: data?.name, context: kind === 'feature' ? body.bounded_context : undefined } });
+    entryInfo(kind, id)
+      .then((info) => {
+        if (live && info) setEntry({ key, info });
       })
       .catch(() => undefined);
     return () => {

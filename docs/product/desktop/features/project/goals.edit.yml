@@ -9,7 +9,7 @@ tags: []
 emits: []
 consumes: []
 apis: []
-description: 'The Goals page: the goals of the product, edited in place, with what serves each of them; a goal filter in the lists of features and business objects.'
+description: 'The Goals page: the goals of the product, edited in place, with what serves each of them as links; a goal page that shows a goal and how the product reaches it; a goal filter in the lists of features and business objects.'
 source_file: renderer/src/pages/goals.tsx
 calls:
   - project.context.edit
@@ -31,6 +31,12 @@ code_refs:
   - component: desktop
     file: renderer/src/pages/workspace.tsx
     role: project form without goals
+  - component: desktop
+    file: renderer/src/pages/goals-id.tsx
+    role: goal page
+  - component: desktop
+    file: renderer/src/goals.ts
+    role: 'goalPlan: what the goal page shows'
 requirements:
   - id: R1
     priority: must
@@ -44,6 +50,12 @@ requirements:
   - id: R4
     priority: must
     text: 'The lists of features and of business objects have a goal filter: a feature matches when it serves the goal (its own or through a stream), a business object when a matching feature uses it. The filter is part of the saved view of the screen; a goal on the Goals page links to both filtered lists'
+  - id: R5
+    priority: must
+    text: On the Goals page the features, streams and business objects of a goal are links to their pages (the name, the id as a tooltip), and the goal opens its goal page
+  - id: R6
+    priority: must
+    text: 'The goal page shows the goal (id, name, description) and how the product reaches it: the numbers of features (how many are implemented, with a bar of their lifecycles), streams, business objects and bounded contexts; the streams that name the goal with their stages and the features of each stage; the features that serve the goal by bounded context with name, id, lifecycle, description and whether the feature names the goal itself or serves it through a stream; the business objects those features use. Every entry links to its page; the crumbs are Goals › name of the goal'
 acceptance:
   - id: A1
     covers:
@@ -59,14 +71,26 @@ acceptance:
       - R4
     text: On a copy of this repository the app adds a goal, renames it and deletes it on the Goals page, and product-creator.yml changes accordingly; deleting a used goal shows its entries; the Workspace project form has no goals field; a goal link opens the features and the business objects lists filtered by it, and the filter survives a reload
     verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs goals
+  - id: A3
+    covers:
+      - R6
+    text: 'For a model with own goals, goals through a stream and a feature without goals: the goal page gets the expected streams with the features of their stages, features by bounded context (own or through a stream), business objects and lifecycle counts; a goal that nothing serves gets none'
+    verify: pnpm --filter desktop test goals
+  - id: A4
+    covers:
+      - R5
+      - R6
+    text: On a copy of this repository the features, streams and business objects of a goal on the Goals page open their pages; the goal opens its goal page with the crumbs Goals › name, the counts of the Goals page, a card per feature and the stream with the features of its stages; a feature card opens the feature; an unknown goal says so
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs goal-view
 tickets:
   - PRODUCTCREATOR-71
+  - PRODUCTCREATOR-78
 created: '2026-12-08T10:57:12Z'
-updated: '2026-12-08T10:57:12Z'
+updated: '2026-12-12T08:34:48Z'
 i18n:
   ru:
     name: Цели продукта
-    description: 'Страница «Цели»: цели продукта с правкой на месте и тем, что служит каждой из них; фильтр по цели в списках фич и бизнес-объектов.'
+    description: 'Страница «Цели»: цели продукта с правкой на месте и ссылками на то, что служит каждой из них; страница цели, которая показывает цель и то, как продукт её достигает; фильтр по цели в списках фич и бизнес-объектов.'
     requirements:
       R1:
         text: 'Страница «Цели» (в навигации) показывает цели проекта: id, название, описание и для каждой цели фичи и потоки, которые ей служат (фича в этапе потока служит и целям потока), и бизнес-объекты, которые эти фичи используют'
@@ -76,14 +100,22 @@ i18n:
         text: 'Страница «Цели» — единственное место приложения, где правятся цели: в форме проекта на странице Workspace целей нет, а подсказка для продукта без целей ведёт на страницу «Цели»'
       R4:
         text: 'В списках фич и бизнес-объектов есть фильтр по цели: фича подходит, если служит цели (своей или через поток), бизнес-объект — если его использует подходящая фича. Фильтр входит в сохранённый вид экрана; цель на странице «Цели» ссылается на оба отфильтрованных списка'
+      R5:
+        text: На странице «Цели» фичи, потоки и бизнес-объекты цели — ссылки на их страницы (название, id во всплывающей подсказке), а цель открывает свою страницу цели
+      R6:
+        text: 'Страница цели показывает цель (id, название, описание) и то, как продукт её достигает: число фич (сколько реализовано, с полосой их статусов), потоков, бизнес-объектов и ограниченных контекстов; потоки, которые называют цель, с этапами и фичами каждого этапа; фичи, которые служат цели, по ограниченным контекстам — с названием, id, статусом, описанием и тем, называет ли фича цель сама или служит ей через поток; бизнес-объекты, которые эти фичи используют. Каждая запись — ссылка на свою страницу; хлебные крошки — Цели › название цели'
     acceptance:
       A1:
         text: 'Для модели со своими целями, целями через поток и фичей без целей: фичи, потоки и бизнес-объекты каждой цели и результаты фильтра по цели обоих списков — ожидаемые'
       A2:
         text: На копии этого репозитория приложение добавляет цель, переименовывает и удаляет её на странице «Цели», и product-creator.yml меняется соответственно; удаление используемой цели показывает её записи; в форме проекта Workspace нет поля целей; ссылка цели открывает списки фич и бизнес-объектов с фильтром по ней, и фильтр переживает перезагрузку
+      A3:
+        text: 'Для модели со своими целями, целями через поток и фичей без целей: страница цели получает ожидаемые потоки с фичами их этапов, фичи по ограниченным контекстам (свои или через поток), бизнес-объекты и число фич по статусам; цель, которой ничто не служит, не получает ничего'
+      A4:
+        text: На копии этого репозитория фичи, потоки и бизнес-объекты цели на странице «Цели» открывают свои страницы; цель открывает свою страницу с крошками Цели › название, числами страницы «Цели», карточкой на каждую фичу и потоком с фичами его этапов; карточка фичи открывает фичу; для неизвестной цели это сказано
     _source:
       name: 5d43e92a
-      description: 41b4528c
+      description: d44d1c4d
       requirements:
         R1:
           text: e90dde94
@@ -93,8 +125,16 @@ i18n:
           text: 38963d55
         R4:
           text: 279ac30f
+        R5:
+          text: 199df1eb
+        R6:
+          text: ef03c4b3
       acceptance:
         A1:
           text: 5073debf
         A2:
           text: 2140f826
+        A3:
+          text: c01916be
+        A4:
+          text: 2a961be1

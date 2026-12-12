@@ -4,6 +4,7 @@
  * The Goals page and the goal filter of the lists of features and business objects read the same rules from here.
  */
 import type { BusinessObject, Feature, Stream } from '@pc/core/types';
+import { compareEn } from '@pc/core/utils/sort';
 
 type FeatureLike = Pick<Feature, 'id' | 'goals' | 'objects'>;
 type StreamLike = Pick<Stream, 'stream' | 'goals' | 'stages'>;
@@ -68,4 +69,54 @@ export function entriesNamingGoal(goal: string, features: readonly FeatureLike[]
 /** The next id of a new goal: G<n> after the highest number in use, so ids stay unique */
 export function nextGoalId(ids: readonly string[]): string {
   return `G${Math.max(0, ...ids.map((id) => Number(/^G(\d+)$/.exec(id)?.[1]) || 0)) + 1}`;
+}
+
+type PlanFeature = Pick<Feature, 'id' | 'name' | 'goals' | 'objects' | 'bounded_context' | 'lifecycle'>;
+type PlanStream = Pick<Stream, 'stream' | 'name' | 'goals' | 'stages'>;
+
+/** A feature on the goal page: does it name the goal itself, and through which streams it serves it */
+export interface PlanEntry<F> {
+  feature: F;
+  own: boolean;
+  /** Streams that name the goal and have the feature in a stage */
+  via: string[];
+}
+
+/** How a goal is reached (PRODUCTCREATOR-78, the goal page): streams with their stages, features by bounded context, business objects */
+export interface GoalPlan<F, S> {
+  streams: { stream: S; stages: { id: string; name: string; features: F[] }[] }[];
+  contexts: { context: string; entries: PlanEntry<F>[] }[];
+  objects: string[];
+  /** Features of the goal per lifecycle */
+  lifecycles: Record<string, number>;
+  total: number;
+}
+
+export function goalPlan<F extends PlanFeature, S extends PlanStream>(goal: string, features: readonly F[], streams: readonly S[]): GoalPlan<F, S> {
+  const byId = new Map(features.map((f) => [f.id, f]));
+  const ofGoal = streams.filter((s) => s.goals?.includes(goal));
+  const entries: PlanEntry<F>[] = featuresOfGoal(features, streams, goal).map((feature) => ({
+    feature,
+    own: Boolean(feature.goals?.includes(goal)),
+    via: ofGoal.filter((s) => s.stages?.some((st) => st.features?.includes(feature.id))).map((s) => s.stream),
+  }));
+  const contexts = new Map<string, PlanEntry<F>[]>();
+  for (const e of entries) {
+    const key = e.feature.bounded_context || '';
+    contexts.set(key, [...(contexts.get(key) ?? []), e]);
+  }
+  const lifecycles: Record<string, number> = {};
+  for (const e of entries) lifecycles[e.feature.lifecycle] = (lifecycles[e.feature.lifecycle] ?? 0) + 1;
+  return {
+    streams: ofGoal.map((stream) => ({
+      stream,
+      stages: (stream.stages ?? []).map((st) => ({ id: st.id, name: st.name, features: (st.features ?? []).map((id) => byId.get(id)).filter((f): f is F => Boolean(f)) })),
+    })),
+    contexts: [...contexts.entries()]
+      .sort(([a], [b]) => compareEn(a, b))
+      .map(([context, list]) => ({ context, entries: [...list].sort((a, b) => compareEn(a.feature.name || a.feature.id, b.feature.name || b.feature.id)) })),
+    objects: [...objectIdsOfGoal(features, streams, goal)].sort(compareEn),
+    lifecycles,
+    total: entries.length,
+  };
 }

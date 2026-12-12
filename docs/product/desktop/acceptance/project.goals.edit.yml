@@ -1,0 +1,18 @@
+feature: project.goals.edit
+results:
+  - criterion: A3
+    way: run
+    outcome: pass
+    version: b110a92 + PRODUCTCREATOR-78 (working tree)
+    recorded_by: claude-code
+    date: '2026-12-12T08:35:42Z'
+    fingerprint: 5059d185
+    note: 'pnpm --filter desktop test goals: 6 passed'
+  - criterion: A4
+    way: run
+    outcome: pass
+    version: b110a92 + PRODUCTCREATOR-78 (working tree)
+    recorded_by: claude-code
+    date: '2026-12-12T08:35:42Z'
+    fingerprint: e8cd593c
+    note: 'smoke-screens.mjs goal-view: 7 PASS (G4: 25 features, 1 stream, 13 business objects)'

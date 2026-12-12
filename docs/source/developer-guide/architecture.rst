@@ -49,6 +49,8 @@ Key decisions
   a business object through the features that use it) are in ``src/renderer/src/goals.ts``, read by the Goals page
   (``pages/goals.tsx``, the only editor of goals: it saves the whole list with ``editor.updateProject``) and by the
   ``goal`` filter of the features and business objects lists (``goal`` is in their ``state`` of the page table).
+  ``goalPlan`` there builds the goal page (``pages/goals-id.tsx``, ``/goals/:id``): streams with the features of their
+  stages, features by bounded context, business objects; its crumb (entry kind ``goal``) takes the name from the open projects.
 * **Screen state.** The view of a screen lives in its URL query (``useScreenParams`` in
   ``src/renderer/src/screenState.ts``); ``ScreenStateSync`` saves every URL of a screen and, when a screen
   is pushed without parameters of its own (only ``app``), restores the saved ones. Extra fields such as the

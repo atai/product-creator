@@ -34,6 +34,22 @@ CI (`.github/workflows/ci.yml`) runs typecheck → lint → test → desktop:bui
 
 Headless smoke test of the desktop app (`PC_SMOKE_TEST=1 ...`) is described in `docs/source/developer-guide/development.rst`.
 
+## PC flow: always, unless the owner explicitly says otherwise
+
+Every change of the product (code, catalog, docs, tests) goes through the Product Creator flow. The owner does not have
+to ask for it ("сделай тикет и бери в работу" means the flow); only an explicit "без PC flow" / "сделай сам" switches it off.
+
+1. Work through the MCP server of the running dev app (`http://127.0.0.1:47632/mcp`; read the skill: prompt `product-creator`).
+   If it cannot be reached, say so and stop. Never fall back to coding the change yourself.
+2. Plan: `validate_plan` → `apply_plan` with `change` = the ticket key. The catalog is changed **only through the MCP tools**:
+   never edit `docs/product/**` YAML by hand or by script.
+3. The owner approves the change. Never approve it yourself.
+4. Hand over: prompt `implement` → the brief, given whole to a **new sub-agent on a cheaper model** (Agent tool, e.g.
+   `model: sonnet`). Starting it is part of the flow and needs no extra request; this overrides the default "do not spawn
+   agents unless the user asks". The planner never writes the code of the change.
+5. Accept: rerun the verifies, do the detailed checks, `record_usage`; defects go back to the same implementer.
+6. `implement_change`, then set the verified entries to `implemented`, regenerate `docs/spec`, commit when the owner asks.
+
 ## Conventions
 
 - Every commit subject starts with the YouTrack ticket id: `PRODUCTCREATOR-<n> <summary>` (https://ecooz.youtrack.cloud, project PRODUCTCREATOR). The only exception is `chore(release): X.Y.Z`, which `pnpm version:*` produces. The version script finds the previous release by that subject.

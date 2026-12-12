@@ -25,15 +25,17 @@ const load = (url: string) =>
     .then((d) => (Array.isArray(d) ? d : []))
     .catch(() => []);
 
-/** A line of ids with the names as tooltips; a dash when there are none */
-function IdList({ label, ids, names }: { label: string; ids: string[]; names: Map<string, string> }) {
+/** A line of entries as links to their pages: the name, the id as a tooltip; a dash when there are none (PRODUCTCREATOR-78) */
+function IdList({ label, ids, names, href, testId }: { label: string; ids: string[]; names: Map<string, string>; href: (id: string) => string; testId: string }) {
   return (
     <div className="text-sm">
       <span className="text-meta">{label}: </span>
       {ids.length ? ids.map((id, i) => (
-        <span key={id} title={names.get(id)}>
+        <span key={id}>
           {i > 0 ? ', ' : ''}
-          <span className="font-mono text-xs">{id}</span>
+          <Link href={href(id)} className="text-accent hover:underline" title={id} data-testid={testId}>
+            {names.get(id) || id}
+          </Link>
         </span>
       )) : <span className="text-meta">-</span>}
     </div>
@@ -112,11 +114,18 @@ function GoalRow({ goal, isNew, usage, naming, names, languages, translations, o
           <div>
             <h2 className="text-lg font-semibold text-fg">
               <span className="font-mono text-sm text-meta mr-2">{goal.id}</span>
-              {goal.name}
+              {isNew ? goal.name : (
+                <Link href={`/goals/${encodeURIComponent(goal.id)}`} className="hover:text-accent-fg hover:underline" data-testid="goal-view-link">
+                  {goal.name}
+                </Link>
+              )}
             </h2>
             {goal.description && <p className="text-sm text-muted mt-1">{goal.description}</p>}
           </div>
           <div className="flex gap-2 shrink-0">
+            <Link href={`/goals/${encodeURIComponent(goal.id)}`} className={btn} data-testid="goal-open">
+              {t('goals.view.open')}
+            </Link>
             <button className={btn} data-testid="goal-edit" onClick={() => setMode('edit')}>
               {t('common.edit')}
             </button>
@@ -166,9 +175,9 @@ function GoalRow({ goal, isNew, usage, naming, names, languages, translations, o
       )}
       {!isNew && (
         <div className="space-y-1" data-testid="goal-serving">
-          <IdList label={t('goals.features')} ids={usage.features} names={names.features} />
-          <IdList label={t('goals.streams')} ids={usage.streams} names={names.streams} />
-          <IdList label={t('goals.objects')} ids={usage.objects} names={names.objects} />
+          <IdList label={t('goals.features')} ids={usage.features} names={names.features} href={(id) => `/features/${encodeURIComponent(id)}`} testId="goal-feature-link" />
+          <IdList label={t('goals.streams')} ids={usage.streams} names={names.streams} href={(id) => `/streams/${encodeURIComponent(id)}`} testId="goal-stream-link" />
+          <IdList label={t('goals.objects')} ids={usage.objects} names={names.objects} href={(id) => `/business-objects?id=${encodeURIComponent(id)}`} testId="goal-object-link" />
           <div className="flex gap-4 text-sm pt-1">
             <Link href={`/features${q}`} className="text-accent hover:underline" data-testid="goal-features-link">
               {t('goals.openFeatures')}

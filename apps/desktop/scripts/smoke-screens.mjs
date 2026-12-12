@@ -2,7 +2,7 @@
 /**
  * Smoke checks of navigation and saved screen state (PRODUCTCREATOR-50) in the built desktop app:
  *
- *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits|links-check|goals|usage|usage-views|approval-gaps|matrix|spec-refs|translations|acceptance|graph-diagram|graph-flow|graph-dataflow|graph-unlinked|doc-diagrams
+ *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits|links-check|goals|goal-view|usage|usage-views|approval-gaps|matrix|spec-refs|translations|acceptance|graph-diagram|graph-flow|graph-dataflow|graph-unlinked|doc-diagrams
  *
  * - navigation: crumbs of the features list and of a feature; Back / Forward by the buttons, Cmd/Ctrl+[ ],
  *   the mouse buttons; after a reload of the window Back still works (app.page.navigate A2)
@@ -36,6 +36,10 @@
  * - goals: the Goals page adds a goal, renames it and deletes it and product-creator.yml follows; deleting a goal that entries
  *   name shows them and asks first; the project form of the Workspace page has no goals field; a goal links to the features
  *   and business objects lists filtered by it, and the filter survives a reload (project.goals.edit A2, PRODUCTCREATOR-71)
+ * - goal-view: on the Goals page the features, streams and business objects of a goal (G4, which has a stream) are links that open
+ *   their pages; the goal opens its goal page with the crumbs Goals › name, the counts of the Goals page, a feature card per feature,
+ *   the stream with the features of its stages, links to the pages of the entries; an unknown goal says so (project.goals.edit A4,
+ *   PRODUCTCREATOR-78)
  * - usage: with usage records of two changes in the copy, the Token spent mode of the Graph page shows the totals of each
  *   grouping (feature with exact and shared tokens apart, change with a change without data, ticket, role, model), the
  *   grouping survives a reload, and an entry of the report opens its page (catalog.usage.show A1, PRODUCTCREATOR-64)
@@ -97,7 +101,7 @@ const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoDir = resolve(desktopDir, '../..');
 const appDir = resolve(process.env.PC_SMOKE_APP_DIR || desktopDir);
 const check = process.argv[2];
-const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'usage-views', 'approval-gaps', 'matrix', 'spec-refs', 'tracker', 'translations', 'acceptance', 'graph-diagram', 'graph-flow', 'graph-dataflow', 'graph-unlinked', 'doc-diagrams', 'streams-list', 'project-form'];
+const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'usage-views', 'approval-gaps', 'matrix', 'spec-refs', 'tracker', 'translations', 'acceptance', 'graph-diagram', 'graph-flow', 'graph-dataflow', 'graph-unlinked', 'doc-diagrams', 'streams-list', 'project-form', 'goal-view'];
 if (!CHECKS.includes(check)) {
   console.error(`usage: smoke-screens.mjs ${CHECKS.join('|')}`);
   process.exit(2);
@@ -1117,6 +1121,41 @@ try {
     const r = filtered.evalAfterReload;
     expect('filter: after a reload the objects filter stays', [r.filter, r.rows], [used, f.objectsRows]);
     expect('filter: the features list had its filter cleared and shows none', [r.features.filter], ['']);
+  }
+  if (check === 'goal-view') {
+    const yaml = createRequire(join(repoDir, 'packages/core/package.json'))('js-yaml');
+    const goal = yaml.load(readFileSync(join(project, 'product-creator.yml'), 'utf-8')).goals.find((g) => g.id === 'G4');
+    const r = run('goal-view', {
+      PC_SMOKE_ROUTE: '/goals',
+      PC_SMOKE_EVAL: script(`await sleep(2500);
+        const row = () => $('[data-testid=goal-G4]');
+        const links = (id) => [...row().querySelectorAll('[data-testid=' + id + ']')];
+        const out = { features: links('goal-feature-link').length, streams: links('goal-stream-link').length, objects: links('goal-object-link').length };
+        out.hrefs = { feature: links('goal-feature-link')[0]?.getAttribute('href'), stream: links('goal-stream-link')[0]?.getAttribute('href'), object: links('goal-object-link')[0]?.getAttribute('href'), name: row().querySelector('[data-testid=goal-view-link]')?.getAttribute('href') };
+        links('goal-feature-link')[0].click(); await sleep(1500);
+        out.featureHash = decodeURIComponent(location.hash);
+        location.hash = '#/goals'; await sleep(2000);
+        row().querySelector('[data-testid=goal-open]').click(); await sleep(2500);
+        const stat = (id) => Number($('[data-testid=goal-view-stat-' + id + '] .text-2xl')?.innerText);
+        out.view = {
+          hash: decodeURIComponent(location.hash), crumbs: crumbs(), name: $('[data-testid=goal-view-name]')?.innerText,
+          stats: [stat('features'), stat('streams'), stat('objects')], cards: $$('[data-testid=goal-view-feature]').length,
+          streams: $$('[data-testid=goal-view-stream]').length, stageLinks: $$('[data-testid=goal-view-stream] ol a[href*="/features/"]').length,
+          objects: $$('[data-testid=goal-view-objects] a').length, progress: Boolean($('[data-testid=goal-view-progress]')),
+        };
+        $('[data-testid=goal-view-feature] a').click(); await sleep(1500);
+        out.cardHash = decodeURIComponent(location.hash);
+        location.hash = '#/goals/G999'; await sleep(2000);
+        out.missing = Boolean($('[data-testid=goal-view-missing]'));
+        return out;`),
+    }).eval;
+    expect('goals page: G4 has features, a stream and business objects', [r.features > 0, r.streams > 0, r.objects > 0], [true, true, true]);
+    expect('goals page: they and the goal name are links to their pages', [r.hrefs.feature?.startsWith('#/features/'), r.hrefs.stream?.startsWith('#/streams/'), r.hrefs.object?.startsWith('#/business-objects?id='), r.hrefs.name], [true, true, true, '#/goals/G4']);
+    expect('goals page: a feature link opens the feature', r.featureHash.startsWith('#/features/'), true);
+    expect('goal page: opened from the Goals page, crumbs and name', [r.view.hash, r.view.crumbs, r.view.name], ['#/goals/G4', ['Goals', goal.name], goal.name]);
+    expect('goal page: the counts are those of the Goals page, a card per feature, the progress bar', [r.view.stats, r.view.cards, r.view.objects, r.view.progress], [[r.features, r.streams, r.objects], r.features, r.objects, true]);
+    expect('goal page: the stream with the features of its stages', [r.view.streams, r.view.stageLinks > 0], [r.streams, true]);
+    expect('goal page: a feature card opens the feature; an unknown goal says so', [r.cardHash.startsWith('#/features/'), r.missing], [true, true]);
   }
   if (check === 'usage') {
     const yaml = createRequire(join(repoDir, 'packages/core/package.json'))('js-yaml');

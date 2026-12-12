@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { entriesNamingGoal, featureGoalIds, featuresOfGoal, goalUsage, nextGoalId, objectsOfGoal } from '@/goals';
+import { entriesNamingGoal, featureGoalIds, featuresOfGoal, goalPlan, goalUsage, nextGoalId, objectsOfGoal } from '@/goals';
 
 /** project.goals.edit A1: own goals, goals through a stream, a feature without goals */
 const features = [
@@ -51,5 +51,25 @@ describe('goals of features and streams', () => {
     expect(entriesNamingGoal('G4', features, streams)).toEqual({ features: [], streams: [] });
     expect(nextGoalId([])).toBe('G1');
     expect(nextGoalId(['G1', 'G7', 'x'])).toBe('G8');
+  });
+
+  it('the goal page: streams with the features of their stages, features by bounded context with own/through-stream, objects, lifecycles', () => {
+    const named = [
+      { ...features[0], name: 'Own', bounded_context: 'sales', lifecycle: 'implemented' as const },
+      { ...features[1], name: 'Via stream', bounded_context: 'billing', lifecycle: 'draft' as const },
+      { ...features[2], name: 'Both', bounded_context: 'sales', lifecycle: 'implemented' as const },
+      { ...features[3], name: 'None', bounded_context: 'sales', lifecycle: 'draft' as const },
+    ];
+    const named_streams = streams.map((s) => ({ ...s, name: s.stream }));
+    const plan = goalPlan('G1', named, named_streams);
+    expect(plan.total).toBe(3);
+    expect(plan.lifecycles).toEqual({ implemented: 2, draft: 1 });
+    expect(plan.streams.map((s) => [s.stream.stream, s.stages.map((st) => st.features.map((f) => f.id))])).toEqual([['checkout', [['b.viaStream', 'c.both']]], ['empty', []]]);
+    expect(plan.contexts.map((c) => [c.context, c.entries.map((e) => [e.feature.id, e.own, e.via])])).toEqual([
+      ['billing', [['b.viaStream', false, ['checkout']]]],
+      ['sales', [['c.both', false, ['checkout']], ['a.own', true, []]]],
+    ]);
+    expect(plan.objects).toEqual(['customer', 'invoice', 'order']);
+    expect(goalPlan('G4', named, named_streams)).toMatchObject({ total: 0, streams: [], contexts: [], objects: [] });
   });
 });

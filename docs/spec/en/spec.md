@@ -1469,9 +1469,9 @@ Vision, goals, actors, glossary and tracker of a project, stored in product-crea
 
 #### Goals of the product (`project.goals.edit`)
 
-*implemented* · Component: Desktop app (Electron) · added 2026-12-08 10:57 UTC · Tickets: [PRODUCTCREATOR-71](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-71)
+*implemented* · Component: Desktop app (Electron) · added 2026-12-08 10:57 UTC · changed 2026-12-12 08:34 UTC · Tickets: [PRODUCTCREATOR-71](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-71), [PRODUCTCREATOR-78](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-78)
 
-The Goals page: the goals of the product, edited in place, with what serves each of them; a goal filter in the lists of features and business objects.
+The Goals page: the goals of the product, edited in place, with what serves each of them as links; a goal page that shows a goal and how the product reaches it; a goal filter in the lists of features and business objects.
 
 **Actors:** Product owner, Developer
 
@@ -1483,11 +1483,17 @@ The Goals page: the goals of the product, edited in place, with what serves each
 - **R2** Goals are added, changed and deleted in place on the Goals page and saved to product-creator.yml; a new goal gets the next id G<n>, ids stay unique; deleting a goal that entries name asks for confirmation and lists those entries
 - **R3** The Goals page is the only place of the app where goals are edited: the project form of the Workspace page has no goals, and the hint for a product without goals points to the Goals page
 - **R4** The lists of features and of business objects have a goal filter: a feature matches when it serves the goal (its own or through a stream), a business object when a matching feature uses it. The filter is part of the saved view of the screen; a goal on the Goals page links to both filtered lists
+- **R5** On the Goals page the features, streams and business objects of a goal are links to their pages (the name, the id as a tooltip), and the goal opens its goal page
+- **R6** The goal page shows the goal (id, name, description) and how the product reaches it: the numbers of features (how many are implemented, with a bar of their lifecycles), streams, business objects and bounded contexts; the streams that name the goal with their stages and the features of each stage; the features that serve the goal by bounded context with name, id, lifecycle, description and whether the feature names the goal itself or serves it through a stream; the business objects those features use. Every entry links to its page; the crumbs are Goals › name of the goal
 
 **Acceptance criteria**
 
+*2 of 4 criteria accepted*
+
 - **A1** (covers R1, R4): For a model with own goals, goals through a stream and a feature without goals: the features, streams and business objects of each goal, and the results of the goal filter of both lists, are the expected ones
 - **A2** (covers R1, R2, R3, R4): On a copy of this repository the app adds a goal, renames it and deletes it on the Goals page, and product-creator.yml changes accordingly; deleting a used goal shows its entries; the Workspace project form has no goals field; a goal link opens the features and the business objects lists filtered by it, and the filter survives a reload
+- **A3** (covers R6): For a model with own goals, goals through a stream and a feature without goals: the goal page gets the expected streams with the features of their stages, features by bounded context (own or through a stream), business objects and lifecycle counts; a goal that nothing serves gets none *(accepted 2026-12-12, version b110a92 + PRODUCTCREATOR-78 (working tree))*
+- **A4** (covers R5, R6): On a copy of this repository the features, streams and business objects of a goal on the Goals page open their pages; the goal opens its goal page with the crumbs Goals › name, the counts of the Goals page, a card per feature and the stream with the features of its stages; a feature card opens the feature; an unknown goal says so *(accepted 2026-12-12, version b110a92 + PRODUCTCREATOR-78 (working tree))*
 
 **Business objects:** `project` (write)
 
