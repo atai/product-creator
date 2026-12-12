@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.4] - 2026-12-12
+
+### Changed
+- PRODUCTCREATOR-78 Goal page: what a goal is and how the product reaches it; links on the Goals page ([2c37153](https://github.com/atai/product-creator/commit/2c37153eb5a0d95496e64c25b0aff29027f988e4))
+
 ## [0.11.3] - 2026-12-10
 
 ### Changed
