@@ -24,18 +24,67 @@ describe('product-creator migrate', () => {
     const project = openProject(root).project;
     const legacy = path.join(root, project.components[0].catalog, 'functions', 'orders', 'order.create.yml');
     fs.mkdirSync(path.dirname(legacy), { recursive: true });
-    fs.writeFileSync(legacy, 'id: orders.order.create\n');
+    fs.writeFileSync(
+      legacy,
+      'id: orders.order.create\nname: Create\nbounded_context: orders\nentity: order\naction: create\nowner: team\nlifecycle: draft\n'
+    );
 
     const dry = io();
     expect(await runCli(['migrate', '--dry-run'], dry.io)).toBe(0);
     expect(dry.out.join('\n')).toContain('would move 1');
+    expect(dry.out.join('\n')).toMatch(/Catalog validation: no errors/);
     expect(fs.existsSync(legacy)).toBe(true);
 
     const run = io();
     expect(await runCli(['migrate', root], run.io)).toBe(0);
     expect(run.out.join('\n')).toContain('moved 1');
+    expect(run.out.join('\n')).toMatch(/file moves succeeded/i);
     expect(fs.existsSync(path.join(root, project.components[0].catalog, 'features', 'orders', 'order.create.yml'))).toBe(true);
     expect(fs.existsSync(path.join(root, project.components[0].catalog, 'functions'))).toBe(false);
+  });
+
+  it('after migrate prints a compatibility report and exits 1 when the catalog still has errors (PRODUCTCREATOR-79)', async () => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-cli-'));
+    process.env.PC_LOG_DIR = path.join(root, '.logs-outside');
+    fs.writeFileSync(path.join(root, 'package.json'), '{"name":"legacy"}');
+    const project = openProject(root).project;
+    const catalog = path.join(root, project.components[0].catalog);
+    const write = (rel: string, body: string) => {
+      const file = path.join(catalog, rel);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, body);
+    };
+    // invalid id (brackets/hyphens), id_mismatch path, unknown_type on a BO, broken calls
+    write(
+      'functions/[id]/convert-to-project.route.yml',
+      'id: "[id].convert-to-project.route"\nname: Convert\nbounded_context: "[id]"\nentity: convert-to-project\naction: route\nowner: t\nlifecycle: draft\ncalls: [prisma.seed.projects]\n'
+    );
+    write(
+      'functions/lib/auth-headers.yml',
+      'id: lib.auth-headers\nname: Auth\nbounded_context: lib\nentity: auth\naction: headers\nowner: t\nlifecycle: draft\n'
+    );
+    write(
+      'business-objects/config.flags.yml',
+      'id: config.flags\nname: Flags\nowner: t\nlifecycle: implemented\nfields:\n  - { name: kind, type: LegacyStatusEnum }\n'
+    );
+
+    const dry = io();
+    expect(await runCli(['migrate', '--dry-run'], dry.io)).toBe(1);
+    expect(dry.out.join('\n')).toMatch(/would move/);
+    expect(dry.out.join('\n')).toMatch(/dry-run; files were not moved|File moves were a dry-run/);
+    expect(dry.out.join('\n')).toMatch(/id_pattern|id_mismatch|unknown_type|unknown_feature/);
+    expect(fs.existsSync(path.join(catalog, 'functions'))).toBe(true);
+
+    const run = io();
+    expect(await runCli(['migrate'], run.io)).toBe(1);
+    const text = run.out.join('\n');
+    expect(text).toContain('moved');
+    expect(text).toMatch(/File moves succeeded/);
+    expect(text).toMatch(/id_pattern/);
+    expect(text).toMatch(/hint:/);
+    expect(text).toMatch(/unknown_feature|unknown_type|id_mismatch/);
+    expect(fs.existsSync(path.join(catalog, 'features'))).toBe(true);
+    expect(fs.existsSync(path.join(catalog, 'functions'))).toBe(false);
   });
 
   it('lint reports model errors with exit code 1, also for a bare catalog folder', async () => {
@@ -442,5 +491,93 @@ describe('product-creator init (PRODUCTCREATOR-67, project.repository.init)', ()
     expect(usage.out.join('\n')).toContain('product-creator init');
     expect(skillFile('1.0.0')).toContain('product-creator init');
     expect(fs.readFileSync(path.join(__dirname, '../../bin/product-creator.mjs'), 'utf8')).toContain("'init'");
+  });
+});
+
+describe('subcommand --help and unknown options (PRODUCTCREATOR-79)', () => {
+  const outside = () => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-cli-help-'));
+    process.env.PC_LOG_DIR = path.join(root, '.logs-outside');
+  };
+
+  it('prints help and exits 0 for every subcommand outside a project; unknown flags exit 2 without writing', async () => {
+    outside();
+    for (const cmd of ['init', 'migrate', 'lint', 'spec', 'skill'] as const) {
+      const help = io();
+      expect(await runCli([cmd, '--help'], help.io), cmd).toBe(0);
+      expect(help.out.join('\n')).toMatch(new RegExp(`Usage: product-creator ${cmd}`));
+      const h = io();
+      expect(await runCli([cmd, '-h'], h.io), `${cmd} -h`).toBe(0);
+      const bad = io();
+      expect(await runCli([cmd, '--not-a-real-flag'], bad.io), `${cmd} unknown`).toBe(2);
+      expect(bad.out.join('\n')).toContain('Unknown option --not-a-real-flag');
+      expect(bad.out.join('\n')).toMatch(new RegExp(`Usage: product-creator ${cmd}`));
+    }
+    expect(fs.existsSync(path.join(root, PROJECT_FILE))).toBe(false);
+    expect(fs.existsSync(path.join(root, 'docs'))).toBe(false);
+  });
+
+  it('inside a project, spec/migrate/lint --help do not run the command; unknown flags exit 2', async () => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-cli-help-in-'));
+    process.env.PC_LOG_DIR = path.join(root, '.logs-outside');
+    fs.writeFileSync(path.join(root, 'package.json'), '{"name":"demo"}');
+    const project = openProject(root).project;
+    const feature = path.join(root, project.components[0].catalog, 'features', 'shop', 'order.create.yml');
+    fs.mkdirSync(path.dirname(feature), { recursive: true });
+    fs.writeFileSync(feature, 'id: shop.order.create\nname: Create\nbounded_context: shop\nentity: order\naction: create\nowner: t\nlifecycle: approved\n');
+    expect(await runCli(['spec', '--no-screens'], io().io)).toBe(0);
+    const before = fs.readFileSync(path.join(root, 'docs/spec/en/spec.md'), 'utf8');
+    const mtime = fs.statSync(path.join(root, 'docs/spec/en/spec.md')).mtimeMs;
+
+    for (const cmd of ['spec', 'migrate', 'lint'] as const) {
+      const help = io();
+      expect(await runCli([cmd, '--help'], help.io), cmd).toBe(0);
+      expect(help.out.join('\n')).toMatch(new RegExp(`Usage: product-creator ${cmd}`));
+      expect(help.out.join('\n')).not.toMatch(/up to date|moved |error\(s\)/);
+    }
+    expect(fs.readFileSync(path.join(root, 'docs/spec/en/spec.md'), 'utf8')).toBe(before);
+    expect(fs.statSync(path.join(root, 'docs/spec/en/spec.md')).mtimeMs).toBe(mtime);
+
+    const unknown = io();
+    expect(await runCli(['spec', '--nope'], unknown.io)).toBe(2);
+    expect(unknown.out.join('\n')).toContain('Unknown option --nope');
+    expect(fs.readFileSync(path.join(root, 'docs/spec/en/spec.md'), 'utf8')).toBe(before);
+  });
+});
+
+describe('spec --check --fail-untranslated (PRODUCTCREATOR-79)', () => {
+  it('default --check exits 0 with untranslated strings; --fail-untranslated exits 1; fully translated exits 0', async () => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-cli-untranslated-'));
+    process.env.PC_LOG_DIR = path.join(root, '.logs-outside');
+    fs.writeFileSync(path.join(root, 'package.json'), '{"name":"demo"}');
+    const project = openProject(root).project;
+    updateProject(root, { languages: ['en', 'ru'] });
+    const file = path.join(root, project.components[0].catalog, 'features', 'shop', 'order.create.yml');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(
+      file,
+      'id: shop.order.create\nname: Create order\nbounded_context: shop\nentity: order\naction: create\nowner: t\nlifecycle: approved\ndescription: Makes an order\n'
+    );
+    expect(await runCli(['spec', '--no-screens'], io().io)).toBe(0);
+
+    const plain = io();
+    expect(await runCli(['spec', '--check'], plain.io)).toBe(0);
+    expect(plain.out.join('\n')).toContain('up to date');
+
+    const fail = io();
+    expect(await runCli(['spec', '--check', '--fail-untranslated'], fail.io)).toBe(1);
+    expect(fail.out.join('\n')).toMatch(/untranslated/);
+
+    // translate the feature texts so nothing remains untranslated
+    fs.writeFileSync(
+      file,
+      'id: shop.order.create\nname: Create order\nbounded_context: shop\nentity: order\naction: create\nowner: t\nlifecycle: approved\ndescription: Makes an order\n' +
+        'i18n:\n  ru:\n    name: Создать заказ\n    description: Создаёт заказ\n'
+    );
+    expect(await runCli(['spec', '--no-screens'], io().io)).toBe(0);
+    const ok = io();
+    expect(await runCli(['spec', '--check', '--fail-untranslated'], ok.io)).toBe(0);
+    expect(ok.out.join('\n')).toContain('up to date');
+    expect(ok.out.join('\n')).not.toMatch(/untranslated text/);
   });
 });

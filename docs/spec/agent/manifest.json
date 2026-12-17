@@ -809,7 +809,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/project.catalog.migrate.json",
-      "bytes": 2446,
+      "bytes": 3002,
       "issues": 0
     },
     {
@@ -879,7 +879,7 @@
       "lifecycle": "implemented",
       "component": "cli",
       "file": "features/release.npm.publish.json",
-      "bytes": 5171,
+      "bytes": 5267,
       "issues": 0
     },
     {
@@ -999,7 +999,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/spec.output.check.json",
-      "bytes": 10091,
+      "bytes": 10554,
       "issues": 0
     },
     {
@@ -1179,7 +1179,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.model.validate.json",
-      "bytes": 5871,
+      "bytes": 6321,
       "issues": 0
     },
     {

@@ -30,7 +30,7 @@ requirements:
     text: 'packages/cli builds the package @atai-ecooz/product-creator: bin product-creator, engines node >= 22, no dependency on Electron; the CLI of the desktop app, the core and the skill text are bundled into it (the core is not published on its own); package.json has a description for npm search (what Product Creator is and what the CLI does: feature catalog, product specification, CI, AI agents), keywords for these topics, homepage (the Product Creator page on ecooz.net, https://ecooz.net/support/docs/product-creator), repository and bugs (https://github.com/atai/product-creator), license and a files whitelist'
   - id: R2
     priority: must
-    text: The package runs lint, spec, spec --check, migrate, skill and init with the output and exit codes of the desktop CLI; spec skips the screenshots, which need the app, and says so; without a command it prints the usage and that the window needs the desktop app
+    text: The package runs lint, spec, spec --check, migrate, skill and init with the output and exit codes of the desktop CLI; spec captures screenshots when the project configures them (same as the desktop CLI); --no-screens reuses images that are already there; without a command it prints the usage and that the window needs the desktop app
   - id: R3
     priority: must
     text: 'The version of the package is the version of the app: pnpm version:* sets it with the other package.json files'
@@ -69,8 +69,9 @@ acceptance:
     verify: pnpm --filter @atai-ecooz/product-creator test
 tickets:
   - PRODUCTCREATOR-68
+  - PRODUCTCREATOR-79
 created: '2026-12-10T09:16:52Z'
-updated: '2026-12-10T14:15:26Z'
+updated: '2026-12-17T10:00:00Z'
 i18n:
   ru:
     name: CLI как npm-пакет
@@ -79,7 +80,7 @@ i18n:
       R1:
         text: 'packages/cli собирает пакет @atai-ecooz/product-creator: bin product-creator, engines node >= 22, без зависимости от Electron; CLI десктоп-приложения, ядро и текст навыка входят в него (ядро отдельно не публикуется); в package.json есть описание для поиска npm (что такое Product Creator и что делает CLI: каталог фич, спецификация продукта, CI, AI-агенты), keywords по этим темам, homepage (страница Product Creator на ecooz.net, https://ecooz.net/support/docs/product-creator), repository и bugs (https://github.com/atai/product-creator), license и белый список files'
       R2:
-        text: Пакет выполняет lint, spec, spec --check, migrate, skill и init с выводом и кодами выхода CLI десктоп-приложения; spec пропускает снимки экранов, которым нужно приложение, и сообщает об этом; без команды он печатает строку использования и то, что для окна нужно десктоп-приложение
+        text: Пакет выполняет lint, spec, spec --check, migrate, skill и init с выводом и кодами выхода CLI десктоп-приложения; spec делает снимки экранов, когда проект их настроил (как CLI десктоп-приложения); --no-screens оставляет уже имеющиеся изображения; без команды он печатает строку использования и то, что для окна нужно десктоп-приложение
       R3:
         text: 'Версия пакета — версия приложения: pnpm version:* выставляет её вместе с остальными package.json'
       R4:
@@ -104,7 +105,7 @@ i18n:
         R1:
           text: a6087589
         R2:
-          text: e21d97b5
+          text: 6281243a
         R3:
           text: 43ecb419
         R4:

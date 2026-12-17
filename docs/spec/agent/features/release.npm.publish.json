@@ -32,7 +32,7 @@
       },
       {
         "id": "R2",
-        "text": "The package runs lint, spec, spec --check, migrate, skill and init with the output and exit codes of the desktop CLI; spec skips the screenshots, which need the app, and says so; without a command it prints the usage and that the window needs the desktop app",
+        "text": "The package runs lint, spec, spec --check, migrate, skill and init with the output and exit codes of the desktop CLI; spec captures screenshots when the project configures them (same as the desktop CLI); --no-screens reuses images that are already there; without a command it prints the usage and that the window needs the desktop app",
         "priority": "must"
       },
       {
@@ -94,10 +94,11 @@
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-68"
+      "PRODUCTCREATOR-68",
+      "PRODUCTCREATOR-79"
     ],
     "created": "2026-12-10T09:16:52Z",
-    "updated": "2026-12-10T14:15:26Z"
+    "updated": "2026-12-17T10:00:00Z"
   },
   "goals": [
     {

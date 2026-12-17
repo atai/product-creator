@@ -1368,7 +1368,7 @@ The skill an agent reads before working with Product Creator: the PC flow step b
 
 #### Move functions/ folders to features/ (`project.catalog.migrate`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-08 10:09 UTC · Tickets: [PRODUCTCREATOR-28](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-28), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-17 10:00 UTC · Tickets: [PRODUCTCREATOR-28](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-28), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-79](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-79)
 
 Moves the old functions/ catalog folders to features/ without overwriting anything (app banner and `product-creator migrate`).
 
@@ -1378,10 +1378,12 @@ Moves the old functions/ catalog folders to features/ without overwriting anythi
 
 - **R1** Files move from functions/ to features/ of every component
 - **R2** A file with different content in features/ is a conflict: it stays and is reported
+- **R3** After the move summary, migrate runs a read-only catalog validation and prints errors grouped by code with example paths and hints; exit code is non-zero when catalog problems remain (also with --dry-run); migrate only moves functions/ to features/ and does not rename ids or rewrite types
 
 **Acceptance criteria**
 
 - **A1** (covers R1, R2): migrate moves files, removes identical copies and reports conflicts
+- **A2** (covers R3): migrate moves files, removes identical copies, reports conflicts, then prints a catalog error report; exit is non-zero when catalog errors remain
 
 **Business objects:** `feature` (write)
 
@@ -1586,7 +1588,7 @@ Opens one or several project folders, and closes them: from the command line, fr
 
 #### The CLI as an npm package (`release.npm.publish`)
 
-*implemented* · Component: npm package of the CLI · added 2026-12-10 09:16 UTC · changed 2026-12-10 14:15 UTC · Tickets: [PRODUCTCREATOR-68](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-68)
+*implemented* · Component: npm package of the CLI · added 2026-12-10 09:16 UTC · changed 2026-12-17 10:00 UTC · Tickets: [PRODUCTCREATOR-68](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-68), [PRODUCTCREATOR-79](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-79)
 
 The command line of Product Creator is published to npmjs.org as @atai-ecooz/product-creator: Node only, without Electron, with the version of the app, so a project or a CI pins it and runs npx @atai-ecooz/product-creator spec --check .
 
@@ -1597,7 +1599,7 @@ The command line of Product Creator is published to npmjs.org as @atai-ecooz/pro
 **Requirements**
 
 - **R1** packages/cli builds the package @atai-ecooz/product-creator: bin product-creator, engines node >= 22, no dependency on Electron; the CLI of the desktop app, the core and the skill text are bundled into it (the core is not published on its own); package.json has a description for npm search (what Product Creator is and what the CLI does: feature catalog, product specification, CI, AI agents), keywords for these topics, homepage (the Product Creator page on ecooz.net, https://ecooz.net/support/docs/product-creator), repository and bugs (https://github.com/atai/product-creator), license and a files whitelist
-- **R2** The package runs lint, spec, spec --check, migrate, skill and init with the output and exit codes of the desktop CLI; spec skips the screenshots, which need the app, and says so; without a command it prints the usage and that the window needs the desktop app
+- **R2** The package runs lint, spec, spec --check, migrate, skill and init with the output and exit codes of the desktop CLI; spec captures screenshots when the project configures them (same as the desktop CLI); --no-screens reuses images that are already there; without a command it prints the usage and that the window needs the desktop app
 - **R3** The version of the package is the version of the app: pnpm version:* sets it with the other package.json files
 - **R4** On a release tag the release workflow builds the package, installs the packed file into an empty folder, runs it there, and publishes it to npmjs.org with --access public through npm Trusted Publishing (OIDC of GitHub Actions, npm 11.5.1 or later, provenance made by npm), with no token or secret; a version that is already on npm is not published again; a failed publish fails only this job, the installers and the GitHub Release go on
 - **R5** The user guide (installation, CLI), the README and the developer guide (releases) name npm (@atai-ecooz/product-creator) as the way to get the CLI for agents and CI and the release archive as the fallback; the developer guide names the Trusted Publisher settings of the package (atai, product-creator, release.yml) and that the first version was published by hand
@@ -2023,7 +2025,7 @@ The Doc page renders the human spec (ТЗ) from the model, per project language,
 
 #### Check that the committed spec is up to date (`spec.output.check`)
 
-*implemented* · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-12-10 10:01 UTC · Tickets: [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*implemented* · Component: Core package · added 2026-11-30 12:16 UTC · changed 2026-12-17 10:00 UTC · Tickets: [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-79](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-79)
 
 product-creator spec --check compares the spec in the repository with the one generated from the catalog. CI runs it on this repository.
 
@@ -2040,6 +2042,7 @@ product-creator spec --check compares the spec in the repository with the one ge
 - **R5** Line endings do not matter. Image content is not compared, but whether an image exists and the results in screens.json are, because the spec shows them
 - **R6** The same catalog gives the same bytes on any computer: the sort order is always en, whatever the system language, and there are no absolute paths or times of generation in the output
 - **R7** CI of this repository runs pnpm spec:check after the catalog lint, and the committed docs/spec is up to date
+- **R8** Optional --fail-untranslated with --check exits non-zero and prints the count when any translations are missing; default --check and --strict stay 0 when translations are missing
 
 **Acceptance criteria**
 
@@ -2047,6 +2050,7 @@ product-creator spec --check compares the spec in the repository with the one ge
 - **A2** (covers R2): Every exit code and forbidden combination of flags is as required, and a capture command in the project is never run
 - **A3** (covers R6): Processes with LC_ALL=en_US.UTF-8 and LC_ALL=cs_CZ.UTF-8, in different folders, give byte-identical files for this repository, and no file has an absolute path
 - **A4** (covers R7): pnpm spec:check passes on this repository, and a test finds its step after catalog:lint in ci.yml
+- **A5** (covers R8): spec --check exits 0 with untranslated texts; spec --check --fail-untranslated exits non-zero when any remain and 0 when everything is translated
 
 **Decisions**
 
@@ -2549,7 +2553,7 @@ Design checks that find planning gaps in the links of the catalog: a feature tha
 
 #### Validate the catalog (`validation.model.validate`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-10 10:01 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-17 10:00 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41), [PRODUCTCREATOR-79](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-79)
 
 Checks the whole model: schemas, ids, references, field types, duplicates, spec items. One implementation for the UI, MCP and CLI.
 
@@ -2562,11 +2566,13 @@ Checks the whole model: schemas, ids, references, field types, duplicates, spec 
 - **R1** References of calls, objects, steps and compensations resolve across all loaded projects
 - **R2** Every issue names the entry, the field and a message a person understands
 - **R3** Streams are validated too *(should)*
+- **R4** Schema errors for array items that must be objects (objects, open_questions) name the expected shape once (no duplicated field path) when a string or other primitive is given
 
 **Acceptance criteria**
 
 - **A1** (covers R1, R2): A catalog with unknown references, types and duplicates reports each with code and field
 - **A2** (covers R3): A stream is checked against its schema and its stage workflows must exist
+- **A3** (covers R4): String items and missing required fields in objects and open_questions produce a single field path and the expected object shape
 
 **Constraints**
 

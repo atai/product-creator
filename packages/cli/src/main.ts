@@ -6,20 +6,21 @@ import { runCli, CLI_COMMANDS } from '../../../apps/desktop/src/main/cli';
 /**
  * Entry of the npm package @atai-ecooz/product-creator (PRODUCTCREATOR-68, release.npm.publish): the command line of
  * the desktop app (apps/desktop/src/main/cli.ts) without Electron. The output and the exit codes are those of
- * the desktop CLI; two things differ because there is no app: `spec` never captures screenshots, and without
- * a command the usage is printed (the window needs the desktop app).
+ * the desktop CLI. Screenshot capture uses the project's own commands (same as the desktop CLI); pass `--no-screens`
+ * to reuse images that are already there. Without a command the usage is printed (the window needs the desktop app).
  */
 export const NO_WINDOW = 'The window needs the Product Creator desktop app (https://github.com/atai/product-creator/releases/latest).';
-export const NO_SCREENS = 'screenshots are skipped: capturing them needs the Product Creator desktop app (the images there are stay as they are)';
 
 export function usage(): string[] {
   return [
     `Usage: product-creator ${CLI_COMMANDS.join(' | ')} [folder...] [options]`,
     '  init [folder]        connect a repository (writes product-creator.yml and the catalogs)',
-    '  migrate [folder...]  move functions/ to features/',
+    '  migrate [folder...]  move functions/ to features/ (then reports catalog errors; exit 1 if any remain)',
     '  lint [folder...]     validate the catalogs (--warnings, --info, --json, --tracker)',
     '  spec [folder...]     write the spec; spec --check compares it with the repository',
+    '                       (--no-screens skips capture; --fail-untranslated with --check fails on missing translations)',
     '  skill [--out <file>] write the agent skill as SKILL.md',
+    "  <command> --help     print that subcommand's usage and exit 0",
     NO_WINDOW,
   ];
 }
@@ -45,12 +46,7 @@ export async function main(argv: string[], io: { log(l: string): void; error(l: 
     for (const line of usage()) io.error(line);
     return 2;
   }
-  let args = argv;
-  if (command === 'spec' && !argv.includes('--check') && !argv.includes('--no-screens')) {
-    args = [...argv, '--no-screens'];
-    io.error(`product-creator: ${NO_SCREENS}`);
-  }
-  return runCli(args, io);
+  return runCli(argv, io);
 }
 
 if (process.env.PC_CLI_NO_RUN !== '1') {

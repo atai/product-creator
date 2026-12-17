@@ -30,6 +30,10 @@ export interface FreshnessResult {
   broken: { folder: string; reason: string }[];
   /** Errors of the model (the CLI exits with 1 for them with --strict) */
   modelErrors: number;
+  /** Untranslated texts across languages of the whole spec (PRODUCTCREATOR-79: `spec --check --fail-untranslated`) */
+  untranslated: number;
+  /** Per-language untranslated counts of the whole spec */
+  untranslatedByLanguage: { language: string; file: string; count: number }[];
   /** The command that updates the spec */
   update: string;
 }
@@ -145,6 +149,10 @@ export function checkSpec(project: ProjectModel, model: CatalogModel, options: {
   missing.sort(compareEn);
   different.sort((a, b) => compareEn(a.file, b.file));
   const update = options.update ?? 'product-creator spec';
+  const untranslatedByLanguage = whole.languages
+    .filter((l) => l.untranslated > 0)
+    .map((l) => ({ language: l.language, file: l.file, count: l.untranslated }));
+  const untranslated = whole.languages.reduce((n, l) => n + l.untranslated, 0);
   return {
     upToDate: !missing.length && !different.length && !extra.length && !broken.length,
     missing,
@@ -152,6 +160,8 @@ export function checkSpec(project: ProjectModel, model: CatalogModel, options: {
     extra: [...new Set(extra)],
     broken,
     modelErrors: whole.spec.counts.errors,
+    untranslated,
+    untranslatedByLanguage,
     update,
   };
 }

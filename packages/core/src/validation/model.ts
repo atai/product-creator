@@ -121,14 +121,45 @@ export function entriesOf(model: CatalogModel, kind: EntityKind): ModelEntry<unk
 /** Data as it is written to YAML (the registry knows the UI-only fields) */
 const plain = (kind: EntityKind, data: unknown): unknown => writable(kind, data);
 
+/** Expected `{ key: … }` shape from an object schema (PRODUCTCREATOR-79: clearer errors for objects / open_questions) */
+function expectedObjectShape(schema: { required?: string[]; properties?: Record<string, { enum?: unknown[]; type?: string; description?: string; pattern?: string; minLength?: number }> }): string | undefined {
+  const required = schema.required ?? [];
+  const props = schema.properties ?? {};
+  if (!required.length || !Object.keys(props).length) return undefined;
+  const parts = required.map((key) => {
+    const p = props[key];
+    if (!p) return key;
+    if (p.enum?.length) return `${key}: ${(p.enum as string[]).join('|')}`;
+    if (key === 'id' && p.pattern === '^Q[1-9][0-9]*$') return 'id: Q1';
+    if (key === 'question') return 'question: "..."';
+    if (key === 'id' && (p.description ?? '').toLowerCase().includes('business object')) return 'id: <business object id>';
+    if (p.type === 'string') return `${key}: <string>`;
+    return key;
+  });
+  return `{ ${parts.join(', ')} }`;
+}
+
 /** Human message for one schema error: anyOf of `required` → "needs one of …", pattern → the field's description */
 function schemaMessage(e: ErrorObject): string {
-  const parent = (e.parentSchema ?? {}) as { description?: string; anyOf?: { required?: string[] }[] };
+  const parent = (e.parentSchema ?? {}) as {
+    description?: string;
+    anyOf?: { required?: string[] }[];
+    required?: string[];
+    properties?: Record<string, { enum?: unknown[]; type?: string; description?: string; pattern?: string; minLength?: number }>;
+  };
   if (e.keyword === 'anyOf' && parent.anyOf?.every((b) => b.required?.length)) {
     return `needs one of: ${parent.anyOf.map((b) => (b.required ?? []).join(' + ')).join(', ')}`;
   }
   if (e.keyword === 'pattern' && parent.description) return `${e.message}. ${parent.description}`;
   if (e.keyword === 'enum') return `must be one of: ${((e.params as { allowedValues?: unknown[] }).allowedValues ?? []).join(', ')}`;
+  // array item given as a string/primitive instead of an object (e.g. objects / open_questions)
+  if (e.keyword === 'type' && e.schema === 'object') {
+    const shape = expectedObjectShape(parent);
+    if (shape) {
+      const got = e.data === undefined ? 'undefined' : e.data === null ? 'null' : Array.isArray(e.data) ? 'array' : typeof e.data;
+      return `must be an object ${shape}, not ${got}`;
+    }
+  }
   return e.message ?? 'is invalid';
 }
 
@@ -142,6 +173,7 @@ function schemaIssues(kind: EntityKind, entry: ModelEntry<unknown>): ValidationI
     const field = e.instancePath.replace(/^\//, '').replace(/\//g, '.') || undefined;
     const isIdPattern = e.keyword === 'pattern' && (field === 'id' || field === 'workflow' || field === 'stream');
     const extra = e.keyword === 'additionalProperties' ? ` (${(e.params as { additionalProperty?: string }).additionalProperty})` : '';
+    // message has no field prefix: callers (lint, UI) print `field` separately (PRODUCTCREATOR-79)
     return {
       severity: 'error' as const,
       code: isIdPattern ? ('id_pattern' as const) : ('schema' as const),
@@ -152,7 +184,7 @@ function schemaIssues(kind: EntityKind, entry: ModelEntry<unknown>): ValidationI
         ? kind === 'workflow' || kind === 'stream'
           ? `${kind === 'workflow' ? 'Workflow' : 'Stream'} key "${id}" must match <context>.<name> (lowercase letters, digits, _)`
           : `Id "${id}" must match ${kind === 'feature' ? '<bounded_context>.<entity>.<action>' : 'the id pattern'} (${String((e.params as { pattern?: string }).pattern)})`
-        : `${field ?? kind}: ${schemaMessage(e)}${extra}`,
+        : `${schemaMessage(e)}${extra}`,
       file: entry.file,
       component: entry.component,
     };

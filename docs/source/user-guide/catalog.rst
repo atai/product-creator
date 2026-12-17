@@ -46,7 +46,7 @@ functions in code.
        path: /api/crm/contacts
    calls: [database.database.getuserfromsession]   # features it uses
    source_file: app/api/crm/contacts/route.ts   # trace to the implementation
-   objects:                     # business objects it reads or writes
+   objects:                     # business objects it reads or writes ({ id, access }, not bare strings)
      - id: contact
        access: write            # read | write
    code_refs:                   # other places of the implementation (UI, API, CLI), any component
@@ -283,7 +283,7 @@ agents. All spec fields are optional; fill them as the feature matures.
        reason: Agencies manage several clients with the same contacts
        date: 2026-11-28
        status: accepted         # accepted | superseded
-   open_questions:              # not answered yet; an answered question becomes a decision
+   open_questions:              # not answered yet ({ id, question }, not bare strings); an answered question becomes a decision
      - id: Q1
        question: Merge duplicates automatically on import?
        owner: product
@@ -385,8 +385,12 @@ card stays in the folder it came from. To move the files to ``features/``:
   folder;
 * or in a terminal: ``product-creator migrate [project-folder] [--dry-run]``. The command moves the
   files of every component of the project and prints how many were moved; nothing changes inside
-  the files. If ``features/`` already has a file with the same name and content, the old copy is
-  removed; a file with different content is a conflict: it stays in ``functions/`` and is reported.
+  the files (ids and field types are not rewritten). If ``features/`` already has a file with the
+  same name and content, the old copy is removed; a file with different content is a conflict: it
+  stays in ``functions/`` and is reported. After the move summary it runs a read-only catalog
+  validation and prints remaining errors grouped by code (with a few example paths and a short
+  hint). The exit code is non-zero when catalog problems remain, including with ``--dry-run``; the
+  message says whether file moves succeeded or were only a dry-run.
 
 Business objects, workflows, streams
 ------------------------------------

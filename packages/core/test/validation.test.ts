@@ -179,6 +179,42 @@ describe('validateModel (PRODUCTCREATOR-29)', () => {
     expect(issues.map((i) => i.id).sort()).toEqual(['orders.empty', 'x']);
   });
 
+  it('reports clear schema errors for string items and missing fields in objects and open_questions (PRODUCTCREATOR-79)', () => {
+    const m = model();
+    m.features[0] = {
+      ...m.features[0],
+      data: {
+        ...m.features[0].data,
+        // strings instead of { id, access } / { id, question }
+        objects: ['order'] as unknown as Feature['objects'],
+        open_questions: ['What about refunds?'] as unknown as Feature['open_questions'],
+      },
+    };
+    const stringItems = validateModel(m).filter((i) => i.code === 'schema' && i.id === 'orders.order.create');
+    const stringText = stringItems.map((i) => `${i.field}: ${i.message}`);
+    expect(stringText.some((t) => /^objects\.0: must be an object \{ id: <business object id>, access: read\|write \}, not string$/.test(t))).toBe(true);
+    expect(stringText.some((t) => /^open_questions\.0: must be an object \{ id: Q1, question: "\.\.\." \}, not string$/.test(t))).toBe(true);
+    // field is not duplicated in the message (lint prints `field: message`)
+    for (const i of stringItems) expect(i.message.startsWith(`${i.field}:`)).toBe(false);
+
+    const missing = model();
+    missing.features[0] = {
+      ...missing.features[0],
+      data: {
+        ...missing.features[0].data,
+        objects: [{ id: 'order' }] as Feature['objects'],
+        open_questions: [{ id: 'Q1' }] as Feature['open_questions'],
+      },
+    };
+    const missingFields = validateModel(missing).filter((i) => i.code === 'schema' && i.id === 'orders.order.create');
+    const missingText = missingFields.map((i) => `${i.field ?? ''}: ${i.message}`).join('\n');
+    expect(missingText).toMatch(/access/);
+    expect(missingText).toMatch(/question/);
+    for (const i of missingFields) {
+      if (i.field) expect(i.message.startsWith(`${i.field}:`)).toBe(false);
+    }
+  });
+
   it('treats scalars, parameters and optional/list suffixes as scalars', () => {
     for (const t of ['string', 'String?', 'varchar(255)', 'double precision', 'DateTime', 'Json', 'int[]', 'enum<a|b>']) expect(referencedType(t)).toBeNull();
     expect(referencedType('Budget[]')).toBe('Budget');

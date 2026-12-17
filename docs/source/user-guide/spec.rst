@@ -139,9 +139,11 @@ Is the committed spec up to date?
 ``product-creator spec --check`` generates the whole spec and every scope in memory and compares them with the
 files in the output folder. It writes nothing, captures no screenshots and runs no project command. Exit code
 ``0``: up to date; ``1``: out of date or never written (with ``--strict`` also when the model has errors);
-``2``: usage or project error. It lists every missing, different (with its first different line) and extra
-file, names a manifest that cannot be read, and shows the command that updates the spec. Line endings do not
-matter; images are not compared, but whether an image exists is. Only files the generator owns are compared.
+``2``: usage or project error. Missing translations do **not** fail the default check; pass
+``--fail-untranslated`` to exit ``1`` and print the count when any texts are still untranslated. It lists every
+missing, different (with its first different line) and extra file, names a manifest that cannot be read, and
+shows the command that updates the spec. Line endings do not matter; images are not compared, but whether an
+image exists is. Only files the generator owns are compared.
 
 The same catalog gives the same bytes on any computer: the sort order is always English, and the output has
 no absolute paths and no times. This repository runs ``pnpm spec:check`` in CI after the catalog lint.
