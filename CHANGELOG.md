@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.5] - 2026-12-17
+
+### Fixed
+- PRODUCTCREATOR-79 CLI `--help`/`-h` for every subcommand and exit 2 on unknown flags; clearer `objects`/`open_questions` schema errors; `migrate` grouped compatibility report with non-zero exit on catalog errors; npm CLI screenshot capture enabled (`--no-screens` opt-out); optional `spec --check --fail-untranslated` ([ce4543b](https://github.com/atai/product-creator/commit/ce4543b9080f73ff9b60ec0a8ad796fbc81f6a8f))
+
 ## [0.11.4] - 2026-12-12
 
 ### Changed

@@ -67,7 +67,7 @@ What exists
    * - Reject invalid writes
      - Save routes (``rejectInvalidSave``), MCP ``create/update_catalog_entry``
    * - CI / terminal
-     - ``product-creator lint`` (exit 1 on errors), ``product-creator migrate``
+     - ``product-creator lint`` (exit 1 on errors), ``product-creator migrate`` (moves ``functions/`` → ``features/`` only, then reports remaining catalog errors and exits non-zero when any remain)
    * - Link to code
      - Code sync statuses ``linked`` / ``proposed`` / ``candidate`` / ``stale``; Prisma sync for
        business objects

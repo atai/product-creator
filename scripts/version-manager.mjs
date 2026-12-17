@@ -244,6 +244,8 @@ function resolveRemoteUrl(remoteUrl) {
   if (url.startsWith('git@')) {
     url = url.replace(':', '/').replace('git@', 'https://')
   }
+  // Strip credentials from https remotes (e.g. x-access-token:…@github.com) so CHANGELOG never embeds them
+  url = url.replace(/^(https?:\/\/)[^/@]+@/i, '$1')
   return url.replace(/\.git$/, '')
 }
 

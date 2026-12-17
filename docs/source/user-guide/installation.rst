@@ -95,9 +95,9 @@ A project or a CI job pins the version (``npx @atai-ecooz/product-creator@0.10.0
 package is the version of the app, so the skill and the generated spec match the app of the same version.
 
 The package runs ``init``, ``migrate``, ``lint``, ``spec`` (also ``spec --check``) and ``skill`` with the
-output and exit codes of the desktop app. ``spec`` never captures screenshots, which need the app, and says
-so; the images that are there stay. Without a command it prints the usage and that the window needs the
-desktop app.
+output and exit codes of the desktop app. ``spec`` captures screenshots the same way as the desktop CLI when
+the project configures them; pass ``--no-screens`` to reuse images that are already there. Without a command
+it prints the usage and that the window needs the desktop app. Every subcommand accepts ``--help`` / ``-h``.
 
 The fallback is the release archive: the installer of the desktop app from
 https://github.com/atai/product-creator/releases/latest contains the same commands, and a source checkout

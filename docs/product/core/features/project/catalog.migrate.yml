@@ -19,6 +19,8 @@ requirements:
     text: Files move from functions/ to features/ of every component
   - id: R2
     text: 'A file with different content in features/ is a conflict: it stays and is reported'
+  - id: R3
+    text: After the move summary, migrate runs a read-only catalog validation and prints errors grouped by code with example paths and hints; exit code is non-zero when catalog problems remain (also with --dry-run); migrate only moves functions/ to features/ and does not rename ids or rewrite types
 acceptance:
   - id: A1
     covers:
@@ -26,9 +28,15 @@ acceptance:
       - R2
     text: migrate moves files, removes identical copies and reports conflicts
     verify: pnpm --filter desktop test cli
+  - id: A2
+    covers:
+      - R3
+    text: migrate moves files, removes identical copies, reports conflicts, then prints a catalog error report; exit is non-zero when catalog errors remain
+    verify: pnpm --filter desktop test cli
 tickets:
   - PRODUCTCREATOR-28
   - PRODUCTCREATOR-66
+  - PRODUCTCREATOR-79
 code_refs:
   - component: desktop
     file: main/cli.ts
@@ -36,7 +44,35 @@ code_refs:
 goals:
   - G5
 created: '2026-11-30T06:03:04Z'
-updated: '2026-12-08T10:09:35Z'
+updated: '2026-12-17T10:00:00Z'
 i18n:
   ru:
-    _source: {}
+    name: Перенос папок functions/ в features/
+    description: Переносит старые папки каталога functions/ в features/ без перезаписи (баннер приложения и `product-creator migrate`).
+    requirements:
+      R1:
+        text: Файлы переносятся из functions/ в features/ каждого компонента
+      R2:
+        text: 'Файл с другим содержимым в features/ — конфликт: он остаётся и сообщается'
+      R3:
+        text: После сводки переноса migrate запускает проверку каталога только для чтения и печатает ошибки, сгруппированные по коду, с примерами путей и подсказками; код выхода ненулевой, пока в каталоге остаются проблемы (в том числе с --dry-run); migrate только переносит functions/ в features/ и не переименовывает id и не переписывает типы
+    acceptance:
+      A1:
+        text: migrate переносит файлы, удаляет одинаковые копии и сообщает о конфликтах
+      A2:
+        text: migrate переносит файлы, удаляет одинаковые копии, сообщает о конфликтах, затем печатает отчёт об ошибках каталога; код выхода ненулевой, пока ошибки каталога остаются
+    _source:
+      name: 9349aca4
+      description: a9cfa4cc
+      requirements:
+        R1:
+          text: b9270fe1
+        R2:
+          text: 994d027a
+        R3:
+          text: 07f22e91
+      acceptance:
+        A1:
+          text: 9b1c0fcb
+        A2:
+          text: 14ec5e25

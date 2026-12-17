@@ -27,6 +27,10 @@
       {
         "id": "R2",
         "text": "A file with different content in features/ is a conflict: it stays and is reported"
+      },
+      {
+        "id": "R3",
+        "text": "After the move summary, migrate runs a read-only catalog validation and prints errors grouped by code with example paths and hints; exit code is non-zero when catalog problems remain (also with --dry-run); migrate only moves functions/ to features/ and does not rename ids or rewrite types"
       }
     ],
     "acceptance": [
@@ -37,6 +41,14 @@
           "R2"
         ],
         "text": "migrate moves files, removes identical copies and reports conflicts",
+        "verify": "pnpm --filter desktop test cli"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R3"
+        ],
+        "text": "migrate moves files, removes identical copies, reports conflicts, then prints a catalog error report; exit is non-zero when catalog errors remain",
         "verify": "pnpm --filter desktop test cli"
       }
     ],
@@ -49,10 +61,11 @@
     ],
     "tickets": [
       "PRODUCTCREATOR-28",
-      "PRODUCTCREATOR-66"
+      "PRODUCTCREATOR-66",
+      "PRODUCTCREATOR-79"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-12-08T10:09:35Z"
+    "updated": "2026-12-17T10:00:00Z"
   },
   "goals": [
     {

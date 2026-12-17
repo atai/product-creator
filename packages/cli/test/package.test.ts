@@ -93,17 +93,31 @@ describe('@atai-ecooz/product-creator, packed and installed', () => {
     expect(mine.code).toBe(theirs.code);
   });
 
-  it('spec writes the spec without screenshots, says so, and spec --check reports it up to date', () => {
+  it('spec writes the spec (screenshots only when configured; --no-screens is opt-out) and spec --check reports it up to date', () => {
     const ws = path.join(tmp, 'workspace');
     fs.mkdirSync(ws);
     fs.writeFileSync(path.join(ws, 'package.json'), '{"name":"demo"}');
     expect(run(['init', ws, '--name', 'Demo'], tmp).code).toBe(0);
     const written = run(['spec', ws], tmp);
     expect(written.code).toBe(0);
-    expect(written.err).toContain('screenshots are skipped');
+    expect(written.err).not.toContain('screenshots are skipped');
+    expect(written.err).not.toContain('capturing them needs the Product Creator desktop app');
     const check = run(['spec', '--check', ws], tmp);
     expect(check.code).toBe(0);
     expect(check.out).toMatch(/up to date/);
+    const noScreens = run(['spec', ws, '--no-screens'], tmp);
+    expect(noScreens.code).toBe(0);
+  });
+
+  it('subcommand --help exits 0 outside a project; unknown options exit 2 (PRODUCTCREATOR-79)', () => {
+    for (const cmd of ['init', 'migrate', 'lint', 'spec', 'skill']) {
+      const help = run([cmd, '--help'], tmp);
+      expect(help.code, cmd).toBe(0);
+      expect(help.out + help.err).toMatch(new RegExp(`Usage: product-creator ${cmd}`));
+      const bad = run([cmd, '--not-a-real-flag'], tmp);
+      expect(bad.code, cmd).toBe(2);
+      expect(bad.err + bad.out).toContain('Unknown option --not-a-real-flag');
+    }
   });
 
   it('skill prints the skill', () => {

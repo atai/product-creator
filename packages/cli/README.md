@@ -23,11 +23,11 @@ Requires Node.js 22 or later.
 | --- | --- |
 | `init [folder]` | Connect a repository: writes `product-creator.yml` and the catalogs (`--dry-run` lists the files) |
 | `lint [folder...]` | Validate the catalogs: broken references, unknown types, duplicates and design problems (`--warnings`, `--info`, `--json`, `--tracker`) |
-| `spec [folder...]` | Generate the specification (`spec.md` for people, JSON for agents); `spec --check` compares it with the repository |
-| `migrate [folder...]` | Move `functions/` folders to `features/` |
+| `spec [folder...]` | Generate the specification (`spec.md` for people, JSON for agents); captures screenshots when configured (`--no-screens` to skip); `spec --check` compares with the repository (`--fail-untranslated` fails on missing translations) |
+| `migrate [folder...]` | Move `functions/` folders to `features/`, then report remaining catalog errors (non-zero exit if any remain) |
 | `skill [--out <file>]` | Write the agent skill as `SKILL.md` for Claude Code, Cursor and other AI agents |
 
-The exit code is non-zero when there are errors, so every command works as a CI gate.
+Every subcommand accepts `--help` / `-h`. The exit code is non-zero when there are errors, so every command works as a CI gate.
 
 ## In CI
 

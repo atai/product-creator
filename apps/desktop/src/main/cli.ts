@@ -15,7 +15,9 @@ import { checkTickets, isTrackerCode } from '@pc/core/tracker/check';
 
 /**
  * Command-line mode without Electron (bin/product-creator.mjs runs it with node):
- *   product-creator migrate [folder...] [--dry-run]   move functions/ → features/ in all catalogs (PRODUCTCREATOR-28)
+ *   product-creator migrate [folder...] [--dry-run]   move functions/ → features/ in all catalogs (PRODUCTCREATOR-28);
+ *                                                     then a read-only catalog validation report; exit 1 when the catalog
+ *                                                     still has errors (PRODUCTCREATOR-79)
  *   product-creator lint [folder...] [--warnings] [--info] [--json]   model validation of the catalogs (PRODUCTCREATOR-29);
  *                                                     design checks (PRODUCTCREATOR-34) are advisory by default: warnings and info
  *   product-creator lint --catalog <dir> [...]        validate one catalog folder of a repo without product-creator.yml (read only)
@@ -26,9 +28,10 @@ import { checkTickets, isTrackerCode } from '@pc/core/tracker/check';
  *                                                     --strict: exit 1 when the model has errors (the spec is written anyway)
  *                                                     a scope (a saved one, or the filters) is written to <output>/scopes/<id> or
  *                                                     <output>/scopes/_<name>, with no capture; --scope with a filter is a usage error
- *   product-creator spec --check [folder...] [--strict]   compares the spec in the repository with the one the catalog gives (the whole
+ *   product-creator spec --check [folder...] [--strict] [--fail-untranslated]   compares the spec in the repository with the one the catalog gives (the whole
  *                                                     spec and every scope), writes nothing, captures nothing: 0 up to date,
- *                                                     1 out of date or never written (PRODUCTCREATOR-38)
+ *                                                     1 out of date or never written (PRODUCTCREATOR-38);
+ *                                                     --fail-untranslated: also 1 when translations are missing (PRODUCTCREATOR-79)
  *   product-creator skill [--out <file>]              the agent skill as SKILL.md (PRODUCTCREATOR-61): to stdout, or written
  *                                                     to <file> (e.g. .claude/skills/product-creator/SKILL.md)
  *   product-creator lint --tracker                    adds the check of the ticket keys in the issue tracker of the project (PRODUCTCREATOR-40):
@@ -40,7 +43,8 @@ import { checkTickets, isTrackerCode } from '@pc/core/tracker/check';
  *                                                     --language repeats (the first is the source language); --dry-run writes nothing;
  *                                                     exit 1 for an existing project, a missing folder, the home directory, the filesystem
  *                                                     root and invalid options
- * Exit code: 0 ok, 1 problems found (conflicts, model errors), 2 usage error.
+ * Every subcommand accepts --help / -h (and `help`) before any project lookup (PRODUCTCREATOR-79). Unknown options exit 2.
+ * Exit code: 0 ok, 1 problems found (conflicts, model errors, catalog problems after migrate), 2 usage error.
  */
 export const CLI_COMMANDS = ['init', 'migrate', 'lint', 'spec', 'skill'] as const;
 export type CliCommand = (typeof CLI_COMMANDS)[number];
@@ -59,16 +63,164 @@ export interface CliIo {
   fetch?: typeof fetch;
 }
 
+/** Subcommand usage lines (PRODUCTCREATOR-79): printed for --help / -h and after an unknown option */
+export const COMMAND_USAGE: Record<CliCommand, string> = {
+  init: 'Usage: product-creator init [folder] [--name <name>] [--slug <slug>] [--catalog-root <dir>] [--language <tag>]... [--issue-url <url with {id}>] [--dry-run]',
+  migrate:
+    'Usage: product-creator migrate [folder...] [--dry-run]\n' +
+    '  Move functions/ to features/ only (ids and types are not rewritten).\n' +
+    '  After the move summary, prints a read-only catalog validation report grouped by error code.\n' +
+    '  Exit 1 when the catalog still has errors (also with --dry-run); exit 0 when the catalog is clean.',
+  lint: 'Usage: product-creator lint [folder...] [--catalog <dir>] [--warnings] [--info] [--json] [--tracker]',
+  spec:
+    'Usage: product-creator spec [folder...] [--strict] [--no-screens] [--language <tag>] [--scope <id> | --component <a,b> --tickets <k,k> --lifecycle <l> --feature <id,id>]\n' +
+    '       product-creator spec --check [folder...] [--strict] [--fail-untranslated]\n' +
+    '  --check compares the committed spec with the catalog (writes nothing).\n' +
+    '  --fail-untranslated with --check exits 1 when any translation is missing (default --check stays 0).',
+  skill: 'Usage: product-creator skill [--out <file>]',
+};
+
+/** Flags that take a following value (not themselves treated as unknown options) */
+const COMMAND_VALUE_FLAGS: Record<CliCommand, readonly string[]> = {
+  init: ['--name', '--slug', '--catalog-root', '--language', '--issue-url'],
+  migrate: [],
+  lint: ['--catalog'],
+  spec: ['--language', '--scope', '--component', '--components', '--tickets', '--ticket', '--lifecycle', '--lifecycles', '--feature', '--features'],
+  skill: ['--out'],
+};
+
+/** Boolean / switch flags allowed per subcommand (PRODUCTCREATOR-79) */
+const COMMAND_SWITCH_FLAGS: Record<CliCommand, readonly string[]> = {
+  init: ['--dry-run'],
+  migrate: ['--dry-run'],
+  lint: ['--warnings', '--info', '--json', '--tracker'],
+  spec: ['--check', '--strict', '--no-screens', '--fail-untranslated'],
+  skill: [],
+};
+
 function projectsOf(folders: string[], io: CliIo) {
   const roots = (folders.length ? folders : [io.cwd]).map((f) => path.resolve(io.cwd, f));
   return roots.map((root) => ({ root, project: readProject(root) }));
 }
 
+/** `--help` / `-h` / bare `help`, never a value of a flag such as `--out help` (PRODUCTCREATOR-79) */
+function wantsHelp(command: CliCommand, args: string[]): boolean {
+  const valueFlags = new Set(COMMAND_VALUE_FLAGS[command]);
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (valueFlags.has(arg)) {
+      i++;
+      continue;
+    }
+    if (arg === '--help' || arg === '-h' || arg === 'help') return true;
+  }
+  return false;
+}
+
+/** First unknown option in args for the subcommand, or undefined */
+export function unknownCommandOption(command: CliCommand, args: string[]): string | undefined {
+  const valueFlags = new Set(COMMAND_VALUE_FLAGS[command]);
+  const allowed = new Set([...COMMAND_SWITCH_FLAGS[command], ...COMMAND_VALUE_FLAGS[command]]);
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (!arg.startsWith('-')) continue;
+    if (arg === '--help' || arg === '-h') continue;
+    if (!allowed.has(arg)) return arg;
+    if (valueFlags.has(arg)) i++;
+  }
+  return undefined;
+}
+
+function printCommandUsage(command: CliCommand, io: CliIo, toError = false): void {
+  const write = toError ? io.error.bind(io) : io.log.bind(io);
+  for (const line of COMMAND_USAGE[command].split('\n')) write(line);
+}
+
+/** Short actionable hints for migrate's post-move catalog report (PRODUCTCREATOR-79) */
+const MIGRATE_HINTS: Record<string, string> = {
+  id_pattern: 'Rename the id to <context>.<entity>.<action> (lowercase letters, digits and underscores only).',
+  id_mismatch: 'Make the file path and bounded_context/entity/action match the id.',
+  unknown_type: 'Use a scalar type or an existing business-object id (legacy enum-like types must become string or a real object).',
+  unknown_feature: 'Fix or remove calls/steps that name missing or renamed features.',
+  unknown_object: 'Point objects[].id at an existing business object, or add that object.',
+  unknown_workflow: 'Point stream stages at workflows that exist in the catalog.',
+  schema: 'Fix the YAML shape of the field (see the message); lists of strings are not valid for objects/open_questions.',
+  duplicate_id: 'Keep one file per id, or rename the duplicate.',
+  duplicate_item_id: 'Give each requirements/acceptance/… item its own id.',
+  unknown_requirement: 'Make acceptance.covers name requirement ids that exist on the feature.',
+  unknown_spec_ref: 'Fix references of the form <featureId>#R1 / #A1 / #D1 to items that exist.',
+};
+
+const MIGRATE_EXAMPLE_LIMIT = 5;
+
+/** Load projects into storage and return model validation issues (errors only for the migrate report) */
+async function catalogErrorsFor(projects: NonNullable<ReturnType<typeof readProject>>[], io: CliIo): Promise<ValidationIssue[]> {
+  for (const t of logger.transports) t.silent = true;
+  await resetStorage();
+  configureStorage({ manifest: { ...toStorageEntities(projects), source: PROJECT_FILE }, watch: false });
+  const snapshot = (await getStorage()).modelSnapshot();
+  const all = validateWithCode(snapshot);
+  await resetStorage();
+  void io;
+  return all.filter((i) => i.severity === 'error');
+}
+
+function printMigrateCompatibilityReport(errors: ValidationIssue[], io: CliIo, opts: { dryRun: boolean; movesOk: boolean }): void {
+  if (!errors.length) {
+    io.log(`  Catalog validation: no errors (${opts.dryRun ? 'dry-run; files were not moved' : opts.movesOk ? 'file moves succeeded' : 'file moves had conflicts'}).`);
+    return;
+  }
+  const byCode = new Map<string, ValidationIssue[]>();
+  for (const i of errors) byCode.set(i.code, [...(byCode.get(i.code) ?? []), i]);
+  const codes = [...byCode.keys()].sort((a, b) => a.localeCompare(b, 'en'));
+  io.log(`  Catalog validation: ${errors.length} error(s) in ${codes.length} group(s)`);
+  io.log(
+    opts.dryRun
+      ? '  File moves were a dry-run (nothing was moved). Fix the catalog problems below (migrate does not rename ids or rewrite types).'
+      : opts.movesOk
+        ? '  File moves succeeded. Fix the catalog problems below (migrate does not rename ids or rewrite types).'
+        : '  File moves finished with conflicts. Fix the catalog problems below (migrate does not rename ids or rewrite types).'
+  );
+  for (const code of codes) {
+    const list = byCode.get(code) ?? [];
+    io.log(`  ${code} (${list.length})`);
+    const hint = MIGRATE_HINTS[code];
+    if (hint) io.log(`    hint: ${hint}`);
+    const seen = new Set<string>();
+    const examples: string[] = [];
+    for (const i of list) {
+      const loc = i.file ? (path.isAbsolute(i.file) ? path.relative(io.cwd, i.file) || i.file : i.file) : `(${i.kind} ${i.id})`;
+      if (seen.has(loc)) continue;
+      seen.add(loc);
+      examples.push(loc);
+      if (examples.length >= MIGRATE_EXAMPLE_LIMIT) break;
+    }
+    for (const ex of examples) io.log(`    - ${ex}`);
+    if (seen.size > examples.length) io.log(`    … and ${seen.size - examples.length} more`);
+  }
+}
+
 export async function runCli(argv: string[], io: CliIo): Promise<number> {
   const [command, ...rest] = argv;
-  const flags = new Set(rest.filter((a) => a.startsWith('-')));
-  const folders = rest.filter((a) => !a.startsWith('-'));
-  if (command === 'migrate') {
+  if (!(CLI_COMMANDS as readonly string[]).includes(command ?? '')) {
+    io.error(`Usage: product-creator [folder...] | ${CLI_COMMANDS.map((c) => `product-creator ${c} [folder...]`).join(' | ')}`);
+    return 2;
+  }
+  const cmd = command as CliCommand;
+  // --help / -h / help before any project lookup or file operations (PRODUCTCREATOR-79)
+  if (wantsHelp(cmd, rest)) {
+    printCommandUsage(cmd, io);
+    return 0;
+  }
+  const unknown = unknownCommandOption(cmd, rest);
+  if (unknown) {
+    io.error(`Unknown option ${unknown}`);
+    printCommandUsage(cmd, io, true);
+    return 2;
+  }
+  if (cmd === 'migrate') {
+    const flags = new Set(rest.filter((a) => a.startsWith('-')));
+    const folders = rest.filter((a) => !a.startsWith('-'));
     let exit = 0;
     for (const { root, project } of projectsOf(folders, io)) {
       if (!project) {
@@ -78,18 +230,28 @@ export async function runCli(argv: string[], io: CliIo): Promise<number> {
       }
       const dryRun = flags.has('--dry-run');
       const results = migrateProject(project, { dryRun });
+      const movesOk = !results.some((r) => r.conflicts.length);
       io.log(`${project.name} (${root})`);
       io.log(`  ${summarizeMigration(results, { dryRun }).replace(/\n/g, '\n  ')}`);
-      if (results.some((r) => r.conflicts.length)) exit = Math.max(exit, 1);
+      if (!movesOk) exit = Math.max(exit, 1);
+      // read-only catalog validation after the move summary (PRODUCTCREATOR-79)
+      const errors = await catalogErrorsFor([project], io);
+      printMigrateCompatibilityReport(errors, io, { dryRun, movesOk });
+      if (errors.length) exit = Math.max(exit, 1);
     }
     return exit;
   }
-  if (command === 'init') return init(rest, io);
-  if (command === 'lint') return lint(rest, io);
-  if (command === 'spec') {
+  if (cmd === 'init') return init(rest, io);
+  if (cmd === 'lint') return lint(rest, io);
+  if (cmd === 'spec') {
     const parsed = parseSpecArgs(rest);
     if (typeof parsed === 'string') {
       io.error(parsed);
+      return 2;
+    }
+    if (parsed.flags.has('--fail-untranslated') && !parsed.flags.has('--check')) {
+      io.error('--fail-untranslated is only valid with --check');
+      printCommandUsage('spec', io, true);
       return 2;
     }
     if (parsed.flags.has('--check')) {
@@ -102,15 +264,15 @@ export async function runCli(argv: string[], io: CliIo): Promise<number> {
     }
     return spec(parsed.folders, parsed.flags, io, parsed.language, parsed.scope);
   }
-  if (command === 'skill') {
+  if (cmd === 'skill') {
     const text = skillFile(io.version ?? 'dev');
     const at = rest.indexOf('--out');
     if (at < 0) {
       io.log(text);
       return 0;
     }
-    if (!rest[at + 1]) {
-      io.error('Usage: product-creator skill [--out <file>]');
+    if (!rest[at + 1] || rest[at + 1].startsWith('-')) {
+      io.error(COMMAND_USAGE.skill);
       return 2;
     }
     const file = path.resolve(io.cwd, rest[at + 1]);
@@ -124,7 +286,7 @@ export async function runCli(argv: string[], io: CliIo): Promise<number> {
 }
 
 const INIT_VALUE_FLAGS = ['--name', '--slug', '--catalog-root', '--language', '--issue-url'];
-const INIT_USAGE = 'Usage: product-creator init [folder] [--name <name>] [--slug <slug>] [--catalog-root <dir>] [--language <tag>]... [--issue-url <url with {id}>] [--dry-run]';
+const INIT_USAGE = COMMAND_USAGE.init;
 
 /** `init` (PRODUCTCREATOR-67, project.repository.init): 0 written (or listed with --dry-run), 1 refused, 2 usage error */
 async function init(args: string[], io: CliIo): Promise<number> {
@@ -271,7 +433,7 @@ export function parseSpecArgs(args: string[]): { folders: string[]; flags: Set<s
   return { folders, flags, ...(language ? { language } : {}), ...(saved ? { scope: { scope: saved } } : hasFilter ? { scope: { filter } } : {}) };
 }
 
-/** `spec --check` (PRODUCTCREATOR-38, spec.output.check): 0 up to date, 1 out of date or never written (also model errors with --strict), 2 usage or project error */
+/** `spec --check` (PRODUCTCREATOR-38, spec.output.check): 0 up to date, 1 out of date or never written (also model errors with --strict; untranslated with --fail-untranslated), 2 usage or project error */
 async function specCheck(folders: string[], flags: Set<string>, io: CliIo): Promise<number> {
   const projects = [];
   for (const { root, project } of projectsOf(folders, io)) {
@@ -302,6 +464,12 @@ async function specCheck(folders: string[], flags: Set<string>, io: CliIo): Prom
       }
       if (result.modelErrors && flags.has('--strict')) {
         io.log(`  the model has ${result.modelErrors} error(s)`);
+        exit = Math.max(exit, 1);
+      }
+      // optional: fail when translations are missing (PRODUCTCREATOR-79); default --check stays 0
+      if (flags.has('--fail-untranslated') && result.untranslated > 0) {
+        for (const l of result.untranslatedByLanguage) io.log(`  ${l.file}: ${l.count} text(s) not translated`);
+        io.log(`  ${result.untranslated} untranslated text(s) (--fail-untranslated)`);
         exit = Math.max(exit, 1);
       }
     } catch (error) {

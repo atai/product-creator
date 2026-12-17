@@ -4,7 +4,7 @@
 
 *Сгенерировано из каталога Product Creator. Не редактируйте этот файл: измените каталог и сгенерируйте заново.*
 
-*292 текст(ов) ещё не переведены и показаны на основном языке (en), с пометкой EN.*
+*279 текст(ов) ещё не переведены и показаны на основном языке (en), с пометкой EN.*
 
 ## Содержание
 
@@ -26,7 +26,7 @@ Product Creator хранит логику продукта (фичи, данны
 ### Цели
 
 - **G1 Ошибки видны сразу** — Ошибки планирования и проектирования видны людям и агентам сразу, как только они записаны: в редакторе, через MCP и в CI
-  *Служат:* Проблемы каталога (`catalog.problems.show`), Несвязанные фичи (`catalog.unlinked.show`), Проверка связей записи агентом (`mcp.links.review`), Check plans through MCP [EN] (`mcp.plan.check`), CLI как npm-пакет (`release.npm.publish`), Проверка готовности документа (`spec.document.check`), Проверка актуальности записанного ТЗ (`spec.output.check`), Проверка размеров и решение go или no-go (`spec.size.check`), Проверка ключей тикетов в трекере (`tracker.ticket.check`), Провайдер YouTrack для проверки в трекере (`tracker.youtrack.query`), Lint the catalog from a terminal and CI [EN] (`validation.catalog.lint`), Проверка изменений (`validation.change.check`), Сверка связей с кодом (`validation.code_links.compare`), Прослеживание HTTP-вызовов при сверке с кодом (`validation.code_links.follow_http`), Check the design, strictness by lifecycle [EN] (`validation.design.check`), Find duplicates before creating [EN] (`validation.duplicates.find`), Поиск несвязанных фич и непрочитанных объектов (`validation.link.check`), Validate the catalog [EN] (`validation.model.validate`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`)
+  *Служат:* Проблемы каталога (`catalog.problems.show`), Несвязанные фичи (`catalog.unlinked.show`), Проверка связей записи агентом (`mcp.links.review`), Check plans through MCP [EN] (`mcp.plan.check`), CLI как npm-пакет (`release.npm.publish`), Проверка готовности документа (`spec.document.check`), Проверка актуальности записанного ТЗ (`spec.output.check`), Проверка размеров и решение go или no-go (`spec.size.check`), Проверка ключей тикетов в трекере (`tracker.ticket.check`), Провайдер YouTrack для проверки в трекере (`tracker.youtrack.query`), Lint the catalog from a terminal and CI [EN] (`validation.catalog.lint`), Проверка изменений (`validation.change.check`), Сверка связей с кодом (`validation.code_links.compare`), Прослеживание HTTP-вызовов при сверке с кодом (`validation.code_links.follow_http`), Check the design, strictness by lifecycle [EN] (`validation.design.check`), Find duplicates before creating [EN] (`validation.duplicates.find`), Поиск несвязанных фич и непрочитанных объектов (`validation.link.check`), Проверка каталога (`validation.model.validate`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`)
 - **G2 Одна модель — два ТЗ** — ТЗ для людей и для агентов строятся из одной модели и никогда не пишутся дважды
   *Служат:* Данные через объекты (`catalog.dataflow.show`), Построение данных схемы (`catalog.diagram.build`), Схема каталога в режимах (`catalog.diagram.show`), Создание и изменение фичи (`catalog.feature.edit`), События и потоки (`catalog.flow.show`), Вызовы и workflow (`catalog.graph.show`), Матрица «сущность × действие» (`catalog.matrix.show`), Create and edit a business object [EN] (`catalog.object.edit`), Create and edit a stream [EN] (`catalog.stream.edit`), Перевод содержимого каталога (`catalog.translation.edit`), Список непереведённых текстов (`catalog.translation.list`), Создание и изменение процесса (`catalog.workflow.edit`), Изменение контекста продукта (`project.context.edit`), Generate the agent spec bundle [EN] (`spec.bundle.generate`), Изменения в ТЗ (`spec.change.render`), Схемы в ТЗ (`spec.diagram.render`), Деление схем на обзор и подробные (`spec.diagram.split`), Проверка готовности документа (`spec.document.check`), Сборка документа из блоков (`spec.document.compose`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Вёрстка документа для печати (`spec.document.layout`), Просмотр документа (`spec.document.preview`), ТЗ для людей (`spec.document.render`), Проверка актуальности записанного ТЗ (`spec.output.check`), Профили документов (`spec.profile.resolve`), Выбор скоупа ТЗ (`spec.scope.select`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`)
 - **G3 Фичи прослеживаются** — Каждая фича прослеживается до кода, задач и тестов
@@ -34,7 +34,7 @@ Product Creator хранит логику продукта (фичи, данны
 - **G4 Агенты меняют каталог безопасно** — Агенты безопасно планируют и меняют каталог через MCP
   *Служат:* Запись результатов приёмки критериев (`catalog.acceptance.record`), Реализация изменения (`catalog.change.apply`), Планирование изменения существующих записей (`catalog.change.plan`), Просмотр и согласование изменения (`catalog.change.review`), Построение матрицы фич (`catalog.matrix.build`), Список непереведённых текстов (`catalog.translation.list`), Log agent actions [EN] (`mcp.actions.log`), Read the catalog through MCP [EN] (`mcp.catalog.read`), Write the catalog through MCP [EN] (`mcp.catalog.write`), Работа с изменениями через MCP (`mcp.change.manage`), Правила передачи и приёмки в потоке PC (`mcp.flow.accept`), Правила планировщика в потоке PC (`mcp.flow.plan`), Reach the app remotely through the relay [EN] (`mcp.relay.connect`), Serve MCP to local agents [EN] (`mcp.server.serve`), Дать агентам метод работы с Product Creator (`mcp.skill.serve`), Подключение репозитория из командной строки (`project.repository.init`), Open projects [EN] (`project.workspace.open`), CLI как npm-пакет (`release.npm.publish`), Выбор скоупа ТЗ (`spec.scope.select`), Проверка размеров и решение go или no-go (`spec.size.check`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`), Link code to features [EN] (`sync.code.link`), Проверка изменений (`validation.change.check`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`), потоки: Жизнь изменения каталога (`catalog.change_lifecycle`)
 - **G5 С каталогом удобно работать в приложении без агента** — Люди планируют, просматривают и согласуют каталог в приложении без агента: навигация, формы, состояние экранов, изменения
-  *Служат:* Отправка ошибок приложения в GlitchTip (`app.error.report`), Переходить между страницами (`app.page.navigate`), Восстанавливать состояние экранов (`app.screen_state.restore`), Edit the app settings [EN] (`app.settings.edit`), Update the app [EN] (`app.update.install`), Результаты приёмки на странице фичи (`catalog.acceptance.edit`), Просмотр и согласование изменения (`catalog.change.review`), Подхват файлов каталога, изменённых вне приложения (`catalog.files.watch`), Move functions/ folders to features/ [EN] (`project.catalog.migrate`), Изменение проектов, сервисов и библиотек (`project.component.edit`), Цели продукта (`project.goals.edit`), Import services and libraries on first open [EN] (`project.layout.import`), Open projects [EN] (`project.workspace.open`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Просмотр документа (`spec.document.preview`), Подключение трекера в настройках (`tracker.connection.edit`), потоки: От ошибки до исправленного релиза (`app.error_lifecycle`)
+  *Служат:* Отправка ошибок приложения в GlitchTip (`app.error.report`), Переходить между страницами (`app.page.navigate`), Восстанавливать состояние экранов (`app.screen_state.restore`), Edit the app settings [EN] (`app.settings.edit`), Update the app [EN] (`app.update.install`), Результаты приёмки на странице фичи (`catalog.acceptance.edit`), Просмотр и согласование изменения (`catalog.change.review`), Подхват файлов каталога, изменённых вне приложения (`catalog.files.watch`), Перенос папок functions/ в features/ (`project.catalog.migrate`), Изменение проектов, сервисов и библиотек (`project.component.edit`), Цели продукта (`project.goals.edit`), Import services and libraries on first open [EN] (`project.layout.import`), Open projects [EN] (`project.workspace.open`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Просмотр документа (`spec.document.preview`), Подключение трекера в настройках (`tracker.connection.edit`), потоки: От ошибки до исправленного релиза (`app.error_lifecycle`)
 - **G6 Контроль расхода токенов** — Токены, которые агенты тратят на change и фичи, записываются, когда агент их сообщает, и суммируются по фиче, change, тикету, роли и модели. Отчёт «Расход токенов» в разделе «Презентация» показывает, куда они ушли; существующие отчёты могут отмечать объём каждой записи.
   *Служат:* Запись и суммы расхода токенов (`catalog.usage.record`), Отчёт о расходе токенов (`catalog.usage.show`)
 
@@ -1368,22 +1368,24 @@ Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write sc
 
 ### project
 
-#### Move functions/ folders to features/ [EN] (`project.catalog.migrate`)
+#### Перенос папок functions/ в features/ (`project.catalog.migrate`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-08 10:09 UTC · Задачи: [PRODUCTCREATOR-28](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-28), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-17 10:00 UTC · Задачи: [PRODUCTCREATOR-28](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-28), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-79](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-79)
 
-Moves the old functions/ catalog folders to features/ without overwriting anything (app banner and `product-creator migrate`). [EN]
+Переносит старые папки каталога functions/ в features/ без перезаписи (баннер приложения и `product-creator migrate`).
 
 **Служит целям:** G5 С каталогом удобно работать в приложении без агента
 
 **Требования**
 
-- **R1** Files move from functions/ to features/ of every component [EN]
-- **R2** A file with different content in features/ is a conflict: it stays and is reported [EN]
+- **R1** Файлы переносятся из functions/ в features/ каждого компонента
+- **R2** Файл с другим содержимым в features/ — конфликт: он остаётся и сообщается
+- **R3** После сводки переноса migrate запускает проверку каталога только для чтения и печатает ошибки, сгруппированные по коду, с примерами путей и подсказками; код выхода ненулевой, пока в каталоге остаются проблемы (в том числе с --dry-run); migrate только переносит functions/ в features/ и не переименовывает id и не переписывает типы
 
 **Критерии приёмки**
 
-- **A1** (покрывает R1, R2): migrate moves files, removes identical copies and reports conflicts [EN]
+- **A1** (покрывает R1, R2): migrate переносит файлы, удаляет одинаковые копии и сообщает о конфликтах
+- **A2** (покрывает R3): migrate переносит файлы, удаляет одинаковые копии, сообщает о конфликтах, затем печатает отчёт об ошибках каталога; код выхода ненулевой, пока ошибки каталога остаются
 
 **Бизнес-объекты:** `feature` (запись)
 
@@ -1588,7 +1590,7 @@ Opens one or several project folders, and closes them: from the command line, fr
 
 #### CLI как npm-пакет (`release.npm.publish`)
 
-*реализовано* · Компонент: npm package of the CLI · добавлено 2026-12-10 09:16 UTC · изменено 2026-12-10 14:15 UTC · Задачи: [PRODUCTCREATOR-68](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-68)
+*реализовано* · Компонент: npm package of the CLI · добавлено 2026-12-10 09:16 UTC · изменено 2026-12-17 10:00 UTC · Задачи: [PRODUCTCREATOR-68](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-68), [PRODUCTCREATOR-79](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-79)
 
 Командная строка Product Creator публикуется на npmjs.org как @atai-ecooz/product-creator: только Node, без Electron, с версией приложения, чтобы проект или CI закреплял её и запускал npx @atai-ecooz/product-creator spec --check .
 
@@ -1599,7 +1601,7 @@ Opens one or several project folders, and closes them: from the command line, fr
 **Требования**
 
 - **R1** packages/cli собирает пакет @atai-ecooz/product-creator: bin product-creator, engines node >= 22, без зависимости от Electron; CLI десктоп-приложения, ядро и текст навыка входят в него (ядро отдельно не публикуется); в package.json есть описание для поиска npm (что такое Product Creator и что делает CLI: каталог фич, спецификация продукта, CI, AI-агенты), keywords по этим темам, homepage (страница Product Creator на ecooz.net, https://ecooz.net/support/docs/product-creator), repository и bugs (https://github.com/atai/product-creator), license и белый список files
-- **R2** Пакет выполняет lint, spec, spec --check, migrate, skill и init с выводом и кодами выхода CLI десктоп-приложения; spec пропускает снимки экранов, которым нужно приложение, и сообщает об этом; без команды он печатает строку использования и то, что для окна нужно десктоп-приложение
+- **R2** Пакет выполняет lint, spec, spec --check, migrate, skill и init с выводом и кодами выхода CLI десктоп-приложения; spec делает снимки экранов, когда проект их настроил (как CLI десктоп-приложения); --no-screens оставляет уже имеющиеся изображения; без команды он печатает строку использования и то, что для окна нужно десктоп-приложение
 - **R3** Версия пакета — версия приложения: pnpm version:* выставляет её вместе с остальными package.json
 - **R4** На теге релиза release-воркфлоу собирает пакет, ставит упакованный файл в пустую папку, запускает его там и публикует на npmjs.org с --access public через npm Trusted Publishing (OIDC GitHub Actions, npm 11.5.1 или новее, provenance делает npm), без токена и секрета; версия, уже опубликованная на npm, повторно не публикуется; неудачная публикация роняет только это задание, установщики и GitHub Release продолжаются
 - **R5** Руководство пользователя (установка, CLI), README и руководство разработчика (релизы) называют npm (@atai-ecooz/product-creator) способом получить CLI для агентов и CI, а архив релиза — запасным; руководство разработчика называет настройки Trusted Publisher пакета (atai, product-creator, release.yml) и то, что первая версия опубликована вручную
@@ -2025,7 +2027,7 @@ Manifest and small chunks per feature, component and interface group, with ids, 
 
 #### Проверка актуальности записанного ТЗ (`spec.output.check`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-10 10:01 UTC · Задачи: [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 12:16 UTC · изменено 2026-12-17 10:00 UTC · Задачи: [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-79](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-79)
 
 product-creator spec --check сравнивает ТЗ в репозитории с тем, что получается из каталога. CI запускает эту проверку для этого репозитория.
 
@@ -2042,6 +2044,7 @@ product-creator spec --check сравнивает ТЗ в репозитории
 - **R5** Окончания строк не важны. Содержимое изображений не сравнивается, но важны наличие изображения и результаты в screens.json, потому что их показывает ТЗ
 - **R6** Один и тот же каталог даёт одинаковые байты на любом компьютере: порядок сортировки всегда en, независимо от языка системы, в выводе нет абсолютных путей и времени сборки
 - **R7** CI этого репозитория запускает pnpm spec:check после проверки каталога, а закоммиченный docs/spec актуален
+- **R8** Необязательный --fail-untranslated с --check завершается ненулевым кодом и печатает число, когда переводы ещё не сделаны; обычный --check и --strict остаются с кодом 0 при отсутствующих переводах
 
 **Критерии приёмки**
 
@@ -2049,6 +2052,7 @@ product-creator spec --check сравнивает ТЗ в репозитории
 - **A2** (покрывает R2): Все коды завершения и запрещённые сочетания флагов соответствуют требованиям, команда снимков в проекте ни разу не запускается
 - **A3** (покрывает R6): Процессы с LC_ALL=en_US.UTF-8 и LC_ALL=cs_CZ.UTF-8 в разных папках дают для этого репозитория побайтно одинаковые файлы, абсолютных путей в файлах нет
 - **A4** (покрывает R7): pnpm spec:check проходит для этого репозитория, а тест находит этот шаг после catalog:lint в ci.yml
+- **A5** (покрывает R8): spec --check завершается с 0 при непереведённых текстах; spec --check --fail-untranslated — с ненулевым кодом, пока что-то не переведено, и с 0, когда всё переведено
 
 **Решения**
 
@@ -2549,11 +2553,11 @@ Finds entries with the same or a similar name or id. [EN]
 
 **Бизнес-объекты:** `feature` (чтение), `business_object` (чтение), `workflow` (чтение), `stream` (чтение), `project` (чтение)
 
-#### Validate the catalog [EN] (`validation.model.validate`)
+#### Проверка каталога (`validation.model.validate`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-10 10:01 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-17 10:00 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41), [PRODUCTCREATOR-79](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-79)
 
-Checks the whole model: schemas, ids, references, field types, duplicates, spec items. One implementation for the UI, MCP and CLI. [EN]
+Проверяет всю модель: схемы, id, ссылки, типы полей, дубликаты, элементы спецификации. Одна реализация для UI, MCP и CLI.
 
 **Участники:** ИИ-агент, CI, Владелец продукта
 
@@ -2561,18 +2565,20 @@ Checks the whole model: schemas, ids, references, field types, duplicates, spec 
 
 **Требования**
 
-- **R1** References of calls, objects, steps and compensations resolve across all loaded projects [EN]
-- **R2** Every issue names the entry, the field and a message a person understands [EN]
-- **R3** Streams are validated too [EN] *(желательно)*
+- **R1** Ссылки calls, objects, steps и compensations разрешаются по всем загруженным проектам
+- **R2** Каждая проблема называет запись, поле и понятное человеку сообщение
+- **R3** Потоки тоже проверяются *(желательно)*
+- **R4** Ошибки схемы для элементов массива, которые должны быть объектами (objects, open_questions), один раз называют ожидаемую форму (без дублирования пути поля), когда вместо объекта передана строка или другой примитив
 
 **Критерии приёмки**
 
-- **A1** (покрывает R1, R2): A catalog with unknown references, types and duplicates reports each with code and field [EN]
-- **A2** (покрывает R3): A stream is checked against its schema and its stage workflows must exist [EN]
+- **A1** (покрывает R1, R2): Каталог с неизвестными ссылками, типами и дубликатами сообщает о каждом с кодом и полем
+- **A2** (покрывает R3): Поток проверяется по своей схеме, а workflow его стадий должны существовать
+- **A3** (покрывает R4): Строковые элементы и отсутствующие обязательные поля в objects и open_questions дают один путь поля и ожидаемую форму объекта
 
 **Ограничения**
 
-- **C1** *performance* Validating a catalog of 1000 entries takes under 1 s [EN]
+- **C1** *performance* Проверка каталога из 1000 записей занимает меньше 1 с
 
 **Бизнес-объекты:** `feature` (чтение), `business_object` (чтение), `workflow` (чтение), `stream` (чтение)
 
@@ -2803,7 +2809,7 @@ A data entity of the product: business-objects/<id>.yml [EN]
 | created | `datetime?` | when the entry was added (set by the storage) [EN] |
 | updated | `datetime?` | when its content last changed (set by the storage) [EN] |
 
-**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), Показ дат добавления и изменения (чтение), Простановка дат добавления и изменения (запись), События и потоки (чтение), Create and edit a business object [EN] (запись), Перевод содержимого каталога (запись), Несвязанные фичи (чтение), Read the catalog through MCP [EN] (чтение), Работа с изменениями через MCP (чтение), Проверка связей записи агентом (чтение), Generate the agent spec bundle [EN] (чтение), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), Деление схем на обзор и подробные (чтение), Сборка документа из блоков (чтение), ТЗ для людей (чтение), Проверка актуальности записанного ТЗ (чтение), Выбор скоупа ТЗ (чтение), Собрать рабочий пакет изменения или фичи (чтение), Import business objects from Prisma [EN] (запись), Проверка изменений (чтение), Show what a change affects [EN] (чтение), Сверка связей с кодом (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Validate the catalog [EN] (чтение)
+**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), Показ дат добавления и изменения (чтение), Простановка дат добавления и изменения (запись), События и потоки (чтение), Create and edit a business object [EN] (запись), Перевод содержимого каталога (запись), Несвязанные фичи (чтение), Read the catalog through MCP [EN] (чтение), Работа с изменениями через MCP (чтение), Проверка связей записи агентом (чтение), Generate the agent spec bundle [EN] (чтение), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), Деление схем на обзор и подробные (чтение), Сборка документа из блоков (чтение), ТЗ для людей (чтение), Проверка актуальности записанного ТЗ (чтение), Выбор скоупа ТЗ (чтение), Собрать рабочий пакет изменения или фичи (чтение), Import business objects from Prisma [EN] (запись), Проверка изменений (чтение), Show what a change affects [EN] (чтение), Сверка связей с кодом (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Проверка каталога (чтение)
 
 ### Field [EN] (`business_object.field`)
 
@@ -3054,7 +3060,7 @@ A business capability: features/<context>/<entity>.<action>.yml [EN]
 | created | `datetime?` | when the entry was added (set by the storage) [EN] |
 | updated | `datetime?` | when its content last changed (set by the storage) [EN] |
 
-**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), Показ дат добавления и изменения (чтение), Простановка дат добавления и изменения (запись), Создание и изменение фичи (запись), События и потоки (чтение), Вызовы и workflow (чтение), Построение матрицы фич (чтение), Матрица «сущность × действие» (чтение), Create and edit a stream [EN] (чтение), Перевод содержимого каталога (запись), Несвязанные фичи (чтение), Read the catalog through MCP [EN] (чтение), Работа с изменениями через MCP (чтение), Проверка связей записи агентом (чтение), Move functions/ folders to features/ [EN] (запись), Generate the agent spec bundle [EN] (чтение), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), Деление схем на обзор и подробные (чтение), Сборка документа из блоков (чтение), ТЗ для людей (чтение), Проверка актуальности записанного ТЗ (чтение), Выбор скоупа ТЗ (чтение), Собрать рабочий пакет изменения или фичи (чтение), Link code to features [EN] (запись), Проверка изменений (чтение), Show what a change affects [EN] (чтение), Сверка связей с кодом (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Validate the catalog [EN] (чтение)
+**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), Показ дат добавления и изменения (чтение), Простановка дат добавления и изменения (запись), Создание и изменение фичи (запись), События и потоки (чтение), Вызовы и workflow (чтение), Построение матрицы фич (чтение), Матрица «сущность × действие» (чтение), Create and edit a stream [EN] (чтение), Перевод содержимого каталога (запись), Несвязанные фичи (чтение), Read the catalog through MCP [EN] (чтение), Работа с изменениями через MCP (чтение), Проверка связей записи агентом (чтение), Перенос папок functions/ в features/ (запись), Generate the agent spec bundle [EN] (чтение), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), Деление схем на обзор и подробные (чтение), Сборка документа из блоков (чтение), ТЗ для людей (чтение), Проверка актуальности записанного ТЗ (чтение), Выбор скоупа ТЗ (чтение), Собрать рабочий пакет изменения или фичи (чтение), Link code to features [EN] (запись), Проверка изменений (чтение), Show what a change affects [EN] (чтение), Сверка связей с кодом (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Проверка каталога (чтение)
 
 ### Acceptance criterion [EN] (`feature.acceptance`)
 
@@ -3405,7 +3411,7 @@ screen-state.json в папке данных приложения: настро�
 | created | `datetime?` | when the entry was added (set by the storage) [EN] |
 | updated | `datetime?` | when its content last changed (set by the storage) [EN] |
 
-**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), Показ дат добавления и изменения (чтение), Простановка дат добавления и изменения (запись), События и потоки (чтение), Create and edit a stream [EN] (запись), Перевод содержимого каталога (запись), Read the catalog through MCP [EN] (чтение), Работа с изменениями через MCP (чтение), Generate the agent spec bundle [EN] (чтение), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), Деление схем на обзор и подробные (чтение), Сборка документа из блоков (чтение), ТЗ для людей (чтение), Проверка актуальности записанного ТЗ (чтение), Выбор скоупа ТЗ (чтение), Собрать рабочий пакет изменения или фичи (чтение), Проверка изменений (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Validate the catalog [EN] (чтение)
+**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), Показ дат добавления и изменения (чтение), Простановка дат добавления и изменения (запись), События и потоки (чтение), Create and edit a stream [EN] (запись), Перевод содержимого каталога (запись), Read the catalog through MCP [EN] (чтение), Работа с изменениями через MCP (чтение), Generate the agent spec bundle [EN] (чтение), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), Деление схем на обзор и подробные (чтение), Сборка документа из блоков (чтение), ТЗ для людей (чтение), Проверка актуальности записанного ТЗ (чтение), Выбор скоупа ТЗ (чтение), Собрать рабочий пакет изменения или фичи (чтение), Проверка изменений (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Проверка каталога (чтение)
 
 ### KPI потока (`stream.kpi`)
 
@@ -3478,7 +3484,7 @@ screen-state.json в папке данных приложения: настро�
 
 *реализовано* · вычисляемый (не хранится) · Компонент: Core package
 
-**Вычисляется в:** Поиск несвязанных фич и непрочитанных объектов (`validation.link.check`), Validate the catalog [EN] (`validation.model.validate`)
+**Вычисляется в:** Поиск несвязанных фич и непрочитанных объектов (`validation.link.check`), Проверка каталога (`validation.model.validate`)
 
 A problem of the model found by validation (not stored; computed) [EN]
 
@@ -3537,7 +3543,7 @@ An ordered sequence of features: workflows/<key>.yml [EN]
 | created | `datetime?` | when the entry was added (set by the storage) [EN] |
 | updated | `datetime?` | when its content last changed (set by the storage) [EN] |
 
-**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), Показ дат добавления и изменения (чтение), Простановка дат добавления и изменения (запись), События и потоки (чтение), Create and edit a stream [EN] (чтение), Перевод содержимого каталога (запись), Создание и изменение процесса (запись), Read the catalog through MCP [EN] (чтение), Работа с изменениями через MCP (чтение), Generate the agent spec bundle [EN] (чтение), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), Деление схем на обзор и подробные (чтение), Сборка документа из блоков (чтение), ТЗ для людей (чтение), Проверка актуальности записанного ТЗ (чтение), Выбор скоупа ТЗ (чтение), Собрать рабочий пакет изменения или фичи (чтение), Проверка изменений (чтение), Show what a change affects [EN] (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Validate the catalog [EN] (чтение)
+**Используется в:** Реализация изменения (запись), Планирование изменения существующих записей (чтение), Просмотр и согласование изменения (чтение), Данные через объекты (чтение), Построение данных схемы (чтение), Схема каталога в режимах (чтение), Показ дат добавления и изменения (чтение), Простановка дат добавления и изменения (запись), События и потоки (чтение), Create and edit a stream [EN] (чтение), Перевод содержимого каталога (запись), Создание и изменение процесса (запись), Read the catalog through MCP [EN] (чтение), Работа с изменениями через MCP (чтение), Generate the agent spec bundle [EN] (чтение), Изменения в ТЗ (чтение), Схемы в ТЗ (чтение), Деление схем на обзор и подробные (чтение), Сборка документа из блоков (чтение), ТЗ для людей (чтение), Проверка актуальности записанного ТЗ (чтение), Выбор скоупа ТЗ (чтение), Собрать рабочий пакет изменения или фичи (чтение), Проверка изменений (чтение), Show what a change affects [EN] (чтение), Поиск несвязанных фич и непрочитанных объектов (чтение), Проверка каталога (чтение)
 
 ## 4. Процессы
 
@@ -3570,7 +3576,7 @@ A repository is opened, its components imported, code and Prisma linked, and the
 2. Import services and libraries on first open [EN] (`project.layout.import`)
 3. Link code to features [EN] (`sync.code.link`)
 4. Import business objects from Prisma [EN] (`sync.schema.import`)
-5. Validate the catalog [EN] (`validation.model.validate`)
+5. Проверка каталога (`validation.model.validate`)
 
 ### Release a spec [EN] (`spec.release`)
 
