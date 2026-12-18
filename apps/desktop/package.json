@@ -25,7 +25,7 @@
     "@prisma/prisma-schema-wasm": "6.19.0-26.2ba551f319ab1df4bc874a89965d8b3641056773",
     "@sentry/electron": "8.4.0",
     "ajv": "^8.20.0",
-    "chokidar": "^4.0.3",
+    "chokidar": "^6.0.1",
     "cytoscape-dagre": "2.5.0",
     "electron-updater": "^6.8.11",
     "js-yaml": "^4.3.2",
