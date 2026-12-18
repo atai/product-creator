@@ -32,7 +32,7 @@
     "pdfjs-dist": "6.4.299",
     "react-markdown": "9.0.1",
     "remark-gfm": "4.0.0",
-    "tinybase": "^6.7.1",
+    "tinybase": "^10.1.0",
     "typescript": "^5.9.3",
     "winston": "^3.18.3",
     "ws": "^8.23.0",
