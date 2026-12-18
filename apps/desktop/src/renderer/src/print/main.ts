@@ -89,7 +89,7 @@ async function run(): Promise<void> {
     return `@font-face{font-family:'${family}';font-weight:${weight};font-style:normal;src:url(${data}) format('woff2');unicode-range:${range}}`;
   });
 
-  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'neutral', maxTextSize: 1_000_000, maxEdges: 5000, flowchart: { htmlLabels: false, useMaxWidth: false, wrappingWidth: 420 }, themeVariables: { fontSize: '16px' } });
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'neutral', maxTextSize: 1_000_000, maxEdges: 5000, flowchart: { useMaxWidth: false, wrappingWidth: 420 }, themeVariables: { fontSize: '16px' } });
   const paper = job.page.size === 'Letter' ? 'Letter' : 'A';
   const optionsOf = (kind: 'overview' | 'detail'): PlaceOptions => ({
     paper,

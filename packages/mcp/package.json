@@ -18,8 +18,8 @@
   },
   "devDependencies": {
     "@pc/core": "workspace:*",
-    "@types/node": "^20",
+    "@types/node": "^22",
     "@types/ws": "^8.18.1",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   }
 }

@@ -8,7 +8,7 @@ import type { CatalogModel } from '../src/validation/model';
 import { generateSpec, specOutputDir, writeSpec } from '../src/spec/index';
 import { messagesFor } from '../src/spec/messages';
 import { criterionFingerprint, type AcceptanceResult } from '../src/acceptance/store';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import { setProblemReporter, type CoreProblem } from '../src/problems';
 
 let root: string;

@@ -20,7 +20,7 @@ export function linkPolicy(url: string, appUrl: string): LinkDecision {
   try {
     app = new URL(appUrl);
   } catch {
-    app = null;
+    // keep app = null: the app link is then treated as unresolvable
   }
   if (app && documentOf(app) === documentOf(target)) return 'app';
   if (target.protocol === 'mailto:') return 'external';

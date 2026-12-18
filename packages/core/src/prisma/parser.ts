@@ -68,7 +68,7 @@ export async function parsePrismaSchema(schemaPath: string): Promise<PrismaModel
   try {
     dmmf = JSON.parse(getDmmf(JSON.stringify({ prismaSchema: withDatasourceUrl(schemaContent) })));
   } catch (error) {
-    throw new Error(`Failed to parse Prisma schema ${schemaPath}: ${prismaErrorMessage(error)}`);
+    throw new Error(`Failed to parse Prisma schema ${schemaPath}: ${prismaErrorMessage(error)}`, { cause: error });
   }
 
   if (!dmmf || !dmmf.datamodel || !dmmf.datamodel.models) {

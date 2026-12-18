@@ -9,7 +9,7 @@ import { t } from '@/i18n';
 let loaded: Promise<typeof import('mermaid').default> | null = null;
 function mermaid() {
   loaded ??= import('mermaid').then(({ default: m }) => {
-    m.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'neutral', flowchart: { htmlLabels: false, useMaxWidth: false } });
+    m.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'neutral', flowchart: { useMaxWidth: false } });
     return m;
   });
   return loaded;

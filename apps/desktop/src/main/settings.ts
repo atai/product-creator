@@ -82,7 +82,7 @@ export class SettingsStore {
     try {
       raw = JSON.parse(fs.readFileSync(this.file, 'utf-8')) as Partial<AppSettings>;
     } catch {
-      raw = {};
+      // missing or broken file: start from the empty partial, defaults fill the rest
     }
     const mcp: Partial<McpSettings> = raw.mcp ?? {};
     const settings: AppSettings = {

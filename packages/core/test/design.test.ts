@@ -5,7 +5,7 @@ import { validateModel, type CatalogModel, type ValidationIssue } from '../src/v
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import { criterionFingerprint, type AcceptanceResult } from '../src/acceptance/store';
 import { cycles, operationKey } from '../src/validation/design';
 import { planIssues } from '../src/validation/plan';

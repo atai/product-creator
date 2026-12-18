@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import type { SavedScope } from '../spec/scope';
 import * as os from 'os';
 import * as path from 'path';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import type { AppEntity, Project } from '../types';
 import { discoverComponents, guessKind, isDir, readJson, readYaml, slugify, type DiscoveredComponent } from './discovery';
 import { stampTranslations } from '../i18n';

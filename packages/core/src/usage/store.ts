@@ -6,7 +6,7 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import type { FunctionStorage as CatalogStorage } from '../storage';
 import type { Change } from '../types';
 import { writeFileAtomic } from '../repository/atomic';

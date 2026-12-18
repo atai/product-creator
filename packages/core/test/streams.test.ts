@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { openProject, toStorageEntities, updateProject, PROJECT_FILE, readProject, type ProjectModel } from '../src/project/model';
 import { configureStorage, getStorage, resetStorage } from '../src/storage';
