@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import { openProject, toStorageEntities, PROJECT_FILE, type ProjectModel } from '../src/project/model';
 import { configureStorage, getStorage, resetStorage } from '../src/storage';
 import { dispatch } from '../src/http/router';

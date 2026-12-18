@@ -11,7 +11,7 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import type { Feature, FeatureAcceptance } from '../types';
 import type { ProjectModel } from '../project/model';
 import type { CatalogModel, ModelEntry } from '../validation/model';

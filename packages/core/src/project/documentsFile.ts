@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 
 /** File of documents, parties and brands, next to product-creator.yml (spec.document.configure R1) */
 export const DOCUMENTS_FILE = 'product-creator.documents.yml';
