@@ -59,13 +59,13 @@
     "fuse.js": "^7.1.0",
     "mermaid": "13.0.0",
     "png2icons": "^2.0.1",
-    "react": "19.1.0",
-    "react-dom": "19.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "react-hook-form": "^7.65.0",
     "react-router-dom": "^7.18.7",
     "tailwindcss": "^4.1.14",
     "vite": "^8.3.8",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   },
   "author": "Rustam Atai",
   "homepage": "https://github.com/atai/product-creator"
