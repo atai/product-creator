@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.6] - 2026-12-18
+
+### Changed
+- PRODUCTCREATOR-80 Workspace: the services and libraries tables fit the page width ([8693a70](https://github.com/atai/product-creator/commit/8693a708f834df28751d62aa4128c157f107d983))
+- PRODUCTCREATOR-79 CLI help/flags, migrate report, schema messages, npm screens, fail-untranslated ([ce4543b](https://github.com/atai/product-creator/commit/ce4543b9080f73ff9b60ec0a8ad796fbc81f6a8f))
+
 ## [0.11.5] - 2026-12-17
 
 ### Fixed
