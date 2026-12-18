@@ -593,7 +593,7 @@ class FunctionStorage {
       const keys = new Set<string>();
       for (const rel of specs) {
         const file = path.resolve(project.root, rel);
-        let mtime = -1;
+        let mtime: number;
         try {
           mtime = fs.statSync(file).mtimeMs;
         } catch {
