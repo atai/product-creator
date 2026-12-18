@@ -15,3 +15,9 @@ allowBuilds:
   electron-winstaller: false
   # the binary comes from the platform package (@sentry/cli-<os>); its postinstall download is not needed
   '@sentry/cli': false
+
+# tinybase 10 ships an agent skill; pnpm >= 12.30 asks about it on every install.
+# Denied on purpose; set true explicitly if the team wants the skill.
+permissions:
+  tinybase:
+    skills: false
