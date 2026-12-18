@@ -42,6 +42,11 @@
         "id": "R4",
         "text": "A component that still has catalog entries is not deleted through MCP: the agent is told how many entries are left and to move or delete them first",
         "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "The services and libraries tables fit the width of the page in a window 1280 px wide: the columns name, path, catalog, Prisma/OpenAPI, depends on and the actions of a row are visible without horizontal scrolling, and long texts (component names, paths, dependency names) wrap inside their columns",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -76,6 +81,14 @@
         ],
         "text": "delete_component of a service with features is refused with the count of its entries",
         "verify": "pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A5",
+        "covers": [
+          "R5"
+        ],
+        "text": "In a window 1280 px wide the services and libraries tables of this repository are not wider than their container, every column header and the actions of every row are inside the visible area, and no cell has content wider than the cell; the check adds components with long unbroken texts (name, path, catalog folder, dependency names) to the copy of the repository, so the wrapping of long texts is exercised, in en and ru",
+        "verify": "node apps/desktop/scripts/smoke-screens.mjs services-table"
       }
     ],
     "code_refs": [
@@ -106,7 +119,8 @@
       "PRODUCTCREATOR-12",
       "PRODUCTCREATOR-14",
       "PRODUCTCREATOR-45",
-      "PRODUCTCREATOR-66"
+      "PRODUCTCREATOR-66",
+      "PRODUCTCREATOR-80"
     ],
     "screens": [
       {
@@ -116,7 +130,7 @@
       }
     ],
     "created": "2026-11-30T05:37:23Z",
-    "updated": "2026-12-08T10:09:35Z"
+    "updated": "2026-12-18T05:00:14Z"
   },
   "goals": [
     {

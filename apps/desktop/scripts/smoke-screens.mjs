@@ -2,7 +2,7 @@
 /**
  * Smoke checks of navigation and saved screen state (PRODUCTCREATOR-50) in the built desktop app:
  *
- *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits|links-check|goals|goal-view|usage|usage-views|approval-gaps|matrix|spec-refs|translations|acceptance|graph-diagram|graph-flow|graph-dataflow|graph-unlinked|doc-diagrams
+ *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits|links-check|goals|goal-view|usage|usage-views|approval-gaps|matrix|spec-refs|translations|acceptance|graph-diagram|graph-flow|graph-dataflow|graph-unlinked|doc-diagrams|services-table
  *
  * - navigation: crumbs of the features list and of a feature; Back / Forward by the buttons, Cmd/Ctrl+[ ],
  *   the mouse buttons; after a reload of the window Back still works (app.page.navigate A2)
@@ -71,6 +71,9 @@
  *   column header is inside the visible area, a row is at most twice the height of the header row (catalog.stream.edit A6, PRODUCTCREATOR-48)
  * - project-form: the external systems of the project form have a header row (id, name, description, emits, consumes) in en, ru and de, and its
  *   Save button has the class and background of the Save button of the service form (project.context.edit A10, PRODUCTCREATOR-48)
+ * - services-table: the services and libraries tables of the Workspace page of this repository in a window 1280 px wide (en and ru):
+ *   each table is not wider than its container, every column header and the actions of every row are inside the visible area, and no
+ *   cell has content wider than the cell (project.component.edit A5, PRODUCTCREATOR-80)
  * - graph-diagram: the Graph page on a copy of this repository: each mode opens from its URL with its own content, a click opens the entry
  *   and focus keeps the entry and its neighbours, filters change the nodes and the legend matches the styles drawn, a feature with a design
  *   issue (added to the copy) is marked and the hover names the issue, the exported SVG and PNG show the current view
@@ -101,7 +104,7 @@ const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoDir = resolve(desktopDir, '../..');
 const appDir = resolve(process.env.PC_SMOKE_APP_DIR || desktopDir);
 const check = process.argv[2];
-const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'usage-views', 'approval-gaps', 'matrix', 'spec-refs', 'tracker', 'translations', 'acceptance', 'graph-diagram', 'graph-flow', 'graph-dataflow', 'graph-unlinked', 'doc-diagrams', 'streams-list', 'project-form', 'goal-view'];
+const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'usage-views', 'approval-gaps', 'matrix', 'spec-refs', 'tracker', 'translations', 'acceptance', 'graph-diagram', 'graph-flow', 'graph-dataflow', 'graph-unlinked', 'doc-diagrams', 'streams-list', 'services-table', 'project-form', 'goal-view'];
 if (!CHECKS.includes(check)) {
   console.error(`usage: smoke-screens.mjs ${CHECKS.join('|')}`);
   process.exit(2);
@@ -1794,6 +1797,61 @@ try {
       expect(`${language}: every column header (KPIs and actions too) is inside the visible area`, r.outside, []);
       expect(`${language}: no cell has content wider than the cell (or it is cut with an ellipsis)`, r.cut, []);
       expect(`${language}: each row is at most twice the height of the header row`, r.tallest <= 2 * r.headHeight, true);
+    }
+  }
+
+  if (check === 'services-table') {
+    // the services and libraries tables of the Workspace page of this repository in a window 1280 px wide: each table fits its
+    // container, every column header and the actions of every row are inside the visible area, and no cell has content wider
+    // than the cell (project.component.edit A5, PRODUCTCREATOR-80). The copy gets two probe components with long unbroken
+    // texts (a name, a path, a catalog folder and a dependency name), so the wrapping of long texts is really exercised.
+    const yaml = createRequire(join(repoDir, 'packages/core/package.json'))('js-yaml');
+    const long = 'smoke' + 'longtextname'.repeat(6);
+    const lib = '0d3b5a41-2e64-4f0d-9a35-21ea2f6b7001';
+    const svc = '0d3b5a41-2e64-4f0d-9a35-21ea2f6b7002';
+    mkdirSync(join(project, `docs/product/${long}-lib-catalog`), { recursive: true });
+    writeFileSync(join(project, `docs/product/${long}-lib-catalog/library.pc.yml`), yaml.dump({ id: lib, slug: `${long}-lib`, name: `Smoke library ${long}`, path: `packages/${long}-lib` }));
+    mkdirSync(join(project, `docs/product/${long}-catalog`), { recursive: true });
+    writeFileSync(join(project, `docs/product/${long}-catalog/service.pc.yml`), yaml.dump({ id: svc, slug: long, name: `Smoke service ${long}`, path: `packages/${long}/src/nested`, dependsOn: [lib] }));
+    const measure = (id) => `
+      const table = $('[data-testid=${id}]');
+      if (!table) return null;
+      const box = table.parentElement.getBoundingClientRect();
+      const heads = $$('[data-testid=${id}] thead th');
+      const inside = (el) => { const b = el.getBoundingClientRect(); return b.left >= box.left - 1 && b.right <= box.right + 1 && el.scrollWidth <= el.clientWidth + 1; };
+      return {
+        table: Math.round(table.getBoundingClientRect().width),
+        container: Math.round(box.width),
+        scroll: [table.parentElement.scrollWidth, table.parentElement.clientWidth],
+        headers: heads.length,
+        headersOutside: heads.filter((h) => !inside(h)).map((h) => h.innerText.trim()),
+        actions: $$('[data-testid=${id}] tbody td:last-child').length,
+        actionsOutside: $$('[data-testid=${id}] tbody td:last-child').filter((td) => !inside(td)).length,
+        cut: $$('[data-testid=${id}] tbody td').filter((td) => td.scrollWidth > td.clientWidth + 1 && getComputedStyle(td).textOverflow !== 'ellipsis').map((td) => td.innerText.trim().slice(0, 30)),
+      };`;
+    for (const language of ['en', 'ru']) {
+      uiLanguage(language);
+      const r = run(`services-table-${language}`, {
+        PC_SMOKE_ROUTE: '/workspace',
+        PC_SMOKE_EVAL: script(`
+          const want = 1280;
+          window.resizeTo(want + (outerWidth - innerWidth), 900 + (outerHeight - innerHeight)); await sleep(1000);
+          for (let i = 0; i < 20 && !($('[data-testid=services-table]') && $('[data-testid=libraries-table]')); i++) await sleep(500);
+          await sleep(500);
+          return { innerWidth, found: [!!$('[data-testid=services-table]'), !!$('[data-testid=libraries-table]')], services: (() => { ${measure('services-table')} })(), libraries: (() => { ${measure('libraries-table')} })() };`),
+      }).eval;
+      expect(`${language}: the window is 1280 px wide`, r.innerWidth, 1280);
+      expect(`${language}: both tables (services and libraries) are on the page`, r.found, [true, true]);
+      for (const kind of ['services', 'libraries']) {
+        expect(`${language}: the ${kind} table is found on the page`, r[kind] !== null, true);
+        if (r[kind] === null) continue;
+        expect(`${language}: the ${kind} table has the 6 columns and the repository has rows of it`, [r[kind].headers, r[kind].actions > 0], [6, true]);
+        expect(`${language}: the ${kind} table is not wider than its container`, r[kind].table <= r[kind].container, true);
+        expect(`${language}: the ${kind} table has nothing cut off by its container`, r[kind].scroll[0] <= r[kind].scroll[1], true);
+        expect(`${language}: every column header of the ${kind} table is inside the visible area`, r[kind].headersOutside, []);
+        expect(`${language}: the actions of every row of the ${kind} table are inside the visible area`, r[kind].actionsOutside, 0);
+        expect(`${language}: no cell of the ${kind} table has content wider than the cell (or it is cut with an ellipsis)`, r[kind].cut, []);
+      }
     }
   }
 

@@ -1389,7 +1389,7 @@ Moves the old functions/ catalog folders to features/ without overwriting anythi
 
 #### Edit projects, services and libraries (`project.component.edit`)
 
-*implemented* · Component: Core package · added 2026-11-30 05:37 UTC · changed 2026-12-08 10:09 UTC · Tickets: [PRODUCTCREATOR-12](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-12), [PRODUCTCREATOR-14](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-14), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*implemented* · Component: Core package · added 2026-11-30 05:37 UTC · changed 2026-12-18 05:00 UTC · Tickets: [PRODUCTCREATOR-12](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-12), [PRODUCTCREATOR-14](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-14), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-80](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-80)
 
 Edits the project and its components in the app; the YAML files are the database.
 
@@ -1401,6 +1401,7 @@ Edits the project and its components in the app; the YAML files are the database
 - **R2** Saving keeps the UUID of the component
 - **R3** Components are created, changed (name, description, path, catalog, codeBasePath, dbSchemaPath, OpenAPI command, dependsOn, runtime events) and removed through MCP (create_component, update_component, delete_component) with the checks of the app
 - **R4** A component that still has catalog entries is not deleted through MCP: the agent is told how many entries are left and to move or delete them first
+- **R5** The services and libraries tables fit the width of the page in a window 1280 px wide: the columns name, path, catalog, Prisma/OpenAPI, depends on and the actions of a row are visible without horizontal scrolling, and long texts (component names, paths, dependency names) wrap inside their columns
 
 **Acceptance criteria**
 
@@ -1408,6 +1409,7 @@ Edits the project and its components in the app; the YAML files are the database
 - **A2** (covers R1): Name, slug, kind, dependencies and the OpenAPI command are saved in the component's *.pc.yml
 - **A3** (covers R3): An agent creates a library, sets its paths and the dependency of a service on it, and deletes it
 - **A4** (covers R4): delete_component of a service with features is refused with the count of its entries
+- **A5** (covers R5): In a window 1280 px wide the services and libraries tables of this repository are not wider than their container, every column header and the actions of every row are inside the visible area, and no cell has content wider than the cell; the check adds components with long unbroken texts (name, path, catalog folder, dependency names) to the copy of the repository, so the wrapping of long texts is exercised, in en and ru
 
 **Screens**
 

@@ -1391,7 +1391,7 @@ Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write sc
 
 #### Изменение проектов, сервисов и библиотек (`project.component.edit`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 05:37 UTC · изменено 2026-12-08 10:09 UTC · Задачи: [PRODUCTCREATOR-12](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-12), [PRODUCTCREATOR-14](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-14), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 05:37 UTC · изменено 2026-12-18 05:00 UTC · Задачи: [PRODUCTCREATOR-12](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-12), [PRODUCTCREATOR-14](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-14), [PRODUCTCREATOR-45](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-45), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-80](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-80)
 
 Меняет проект и его компоненты в приложении; YAML-файлы — это база данных.
 
@@ -1403,6 +1403,7 @@ Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write sc
 - **R2** При сохранении UUID компонента не меняется
 - **R3** Компоненты создаются, меняются (имя, описание, path, catalog, codeBasePath, dbSchemaPath, команда OpenAPI, зависимости, события процесса) и удаляются через MCP (create_component, update_component, delete_component) с проверками приложения
 - **R4** Компонент, в котором остались записи каталога, через MCP не удаляется: агенту сообщается, сколько записей осталось, и что их нужно сначала перенести или удалить
+- **R5** Таблицы сервисов и библиотек умещаются в ширину страницы в окне шириной 1280 px: колонки «Название», «Путь», «Каталог», «Prisma/OpenAPI», «Зависимости» и действия строки видны без горизонтальной прокрутки, а длинные тексты (имена компонентов, пути, имена зависимостей) переносятся внутри своих колонок
 
 **Критерии приёмки**
 
@@ -1410,6 +1411,7 @@ Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write sc
 - **A2** (покрывает R1): Название, slug, вид, зависимости и команда OpenAPI сохраняются в *.pc.yml компонента
 - **A3** (покрывает R3): Агент создаёт библиотеку, задаёт её пути и зависимость сервиса от неё и удаляет её
 - **A4** (покрывает R4): delete_component сервиса с фичами отклоняется с числом его записей
+- **A5** (покрывает R5): В окне шириной 1280 px таблицы сервисов и библиотек этого репозитория не шире своего контейнера, заголовок каждой колонки и действия каждой строки в видимой области, ни в одной ячейке нет содержимого шире ячейки; проверка добавляет в копию репозитория компоненты с длинными неразрывными текстами (имя, путь, папка каталога, имена зависимостей), так что перенос длинных текстов проверяется, в en и ru
 
 **Экраны**
 

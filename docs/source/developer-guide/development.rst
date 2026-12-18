@@ -114,7 +114,9 @@ this repository with a temporary app data folder and prints PASS / FAIL per chec
 failure). It needs a build (``pnpm desktop:build``); ``PC_SMOKE_APP_DIR=<folder with package.json and
 out/>`` runs another build. The checks ``streams-list`` (the Streams list in a window 1280 px wide fits its
 container, en and ru) and ``project-form`` (headers of the external systems columns in en, ru and de; the Save
-button looks like the one of the service form) belong to PRODUCTCREATOR-48.
+button looks like the one of the service form) belong to PRODUCTCREATOR-48. The check ``services-table``
+(the services and libraries tables of the Workspace page in a window 1280 px wide fit their container with
+the probe components with long unbroken texts added to the copy, en and ru) belongs to PRODUCTCREATOR-80.
 
 ``PC_SMOKE_QUIT=1`` ends the smoke run through ``app.quit()`` (the path of Cmd+Q: ``will-quit`` →
 cleanup → ``app.exit``) instead of exiting directly; a run that does not end in time means quitting hangs.

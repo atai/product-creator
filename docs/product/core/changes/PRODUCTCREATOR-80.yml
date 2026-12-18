@@ -1,0 +1,155 @@
+change: PRODUCTCREATOR-80
+name: PRODUCTCREATOR-80
+lifecycle: implemented
+entries:
+  - kind: feature
+    id: project.component.edit
+    op: upsert
+    base: 09d27b828673
+    data:
+      id: project.component.edit
+      name: Edit projects, services and libraries
+      bounded_context: project
+      entity: component
+      action: edit
+      owner: atai
+      lifecycle: implemented
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Edits the project and its components in the app; the YAML files are the database.
+      source_file: project/model.ts
+      objects:
+        - id: project
+          access: write
+        - id: component
+          access: write
+      requirements:
+        - id: R1
+          text: Name, paths, dependencies and the OpenAPI command of a component can be edited
+        - id: R2
+          text: Saving keeps the UUID of the component
+        - id: R3
+          text: Components are created, changed (name, description, path, catalog, codeBasePath, dbSchemaPath, OpenAPI command, dependsOn, runtime events) and removed through MCP (create_component, update_component, delete_component) with the checks of the app
+          priority: must
+        - id: R4
+          text: 'A component that still has catalog entries is not deleted through MCP: the agent is told how many entries are left and to move or delete them first'
+          priority: must
+        - id: R5
+          priority: must
+          text: 'The services and libraries tables fit the width of the page in a window 1280 px wide: the columns name, path, catalog, Prisma/OpenAPI, depends on and the actions of a row are visible without horizontal scrolling, and long texts (component names, paths, dependency names) wrap inside their columns'
+      acceptance:
+        - id: A1
+          covers:
+            - R2
+          text: Renaming a component keeps its id
+          verify: pnpm --filter @pc/core test model
+        - id: A2
+          covers:
+            - R1
+          text: Name, slug, kind, dependencies and the OpenAPI command are saved in the component's *.pc.yml
+          verify: pnpm --filter @pc/core test model generator
+        - id: A3
+          covers:
+            - R3
+          text: An agent creates a library, sets its paths and the dependency of a service on it, and deletes it
+          verify: pnpm --filter @pc/mcp test server
+        - id: A4
+          covers:
+            - R4
+          text: delete_component of a service with features is refused with the count of its entries
+          verify: pnpm --filter @pc/mcp test server
+        - id: A5
+          covers:
+            - R5
+          text: In a window 1280 px wide the services and libraries tables of this repository are not wider than their container, every column header and the actions of every row are inside the visible area, and no cell has content wider than the cell, in en and ru
+          verify: node apps/desktop/scripts/smoke-screens.mjs services-table
+      tickets:
+        - PRODUCTCREATOR-12
+        - PRODUCTCREATOR-14
+        - PRODUCTCREATOR-45
+        - PRODUCTCREATOR-66
+        - PRODUCTCREATOR-80
+      code_refs:
+        - component: core
+          file: project/model.ts
+          symbol: saveComponent
+          role: storage
+        - component: core
+          file: project/model.ts
+          symbol: deleteComponent
+          role: storage
+        - component: desktop
+          file: renderer/src/pages/workspace.tsx
+          role: UI
+        - component: mcp
+          file: tools.ts
+          role: MCP
+      screens:
+        - id: S1
+          title: Projects, services and libraries in the workspace
+          path: /workspace
+      goals:
+        - G5
+      links_check: auto
+      calls: []
+      i18n:
+        ru:
+          name: Изменение проектов, сервисов и библиотек
+          description: Меняет проект и его компоненты в приложении; YAML-файлы — это база данных.
+          requirements:
+            R1:
+              text: Можно менять название, пути, зависимости и команду OpenAPI компонента
+            R2:
+              text: При сохранении UUID компонента не меняется
+            R3:
+              text: Компоненты создаются, меняются (имя, описание, path, catalog, codeBasePath, dbSchemaPath, команда OpenAPI, зависимости, события процесса) и удаляются через MCP (create_component, update_component, delete_component) с проверками приложения
+            R4:
+              text: 'Компонент, в котором остались записи каталога, через MCP не удаляется: агенту сообщается, сколько записей осталось, и что их нужно сначала перенести или удалить'
+            R5:
+              text: 'Таблицы сервисов и библиотек умещаются в ширину страницы в окне шириной 1280 px: колонки «Название», «Путь», «Каталог», «Prisma/OpenAPI», «Зависимости» и действия строки видны без горизонтальной прокрутки, а длинные тексты (имена компонентов, пути, имена зависимостей) переносятся внутри своих колонок'
+          acceptance:
+            A1:
+              text: При переименовании компонента его id сохраняется
+            A2:
+              text: Название, slug, вид, зависимости и команда OpenAPI сохраняются в *.pc.yml компонента
+            A3:
+              text: Агент создаёт библиотеку, задаёт её пути и зависимость сервиса от неё и удаляет её
+            A4:
+              text: delete_component сервиса с фичами отклоняется с числом его записей
+            A5:
+              text: В окне шириной 1280 px таблицы сервисов и библиотек этого репозитория не шире своего контейнера, заголовок каждой колонки и действия каждой строки в видимой области, ни в одной ячейке нет содержимого шире ячейки, в en и ru
+          screens:
+            S1:
+              title: Проекты, сервисы и библиотеки в рабочей области
+          _source:
+            name: 81a8fe96
+            description: 686548a2
+            requirements:
+              R1:
+                text: 003641d8
+              R2:
+                text: e08c8d4a
+              R3:
+                text: d8309f87
+              R4:
+                text: 96b9e9d8
+              R5:
+                text: c24ce562
+            acceptance:
+              A1:
+                text: 3f1f92de
+              A2:
+                text: 9646bb57
+              A3:
+                text: '81324633'
+              A4:
+                text: 687733ca
+              A5:
+                text: '25475808'
+            screens:
+              S1:
+                title: d2115ecb
+created: '2026-12-17T09:55:58Z'
+updated: '2026-12-17T10:21:25Z'

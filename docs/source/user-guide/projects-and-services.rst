@@ -88,6 +88,10 @@ Open the **Workspace** page (gear icon in the header). For every project:
   to it from other components;
 * **Import new from folder** — adds components found in the layout that are not in the model.
 
+The services and libraries tables fit the width of the page: in a window 1280 px wide all columns
+(name, path, catalog, Prisma/OpenAPI, depends on) and the actions of a row are visible without
+horizontal scrolling, and long texts wrap inside their columns.
+
 Every save writes the YAML files first; the app then re-reads the workspace.
 
 Stable ids (UUID)

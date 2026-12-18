@@ -187,16 +187,16 @@ function OpenApiCell({ component: c, info, log, onGenerate, onCancel }: OpenApiC
   const running = status?.state === 'running';
   return (
     <div data-testid="openapi-cell">
-      {c.dbSchemaPath && <div className="font-mono text-xs">{c.dbSchemaPath}</div>}
+      {c.dbSchemaPath && <div className="font-mono text-xs break-words">{c.dbSchemaPath}</div>}
       {info?.specs.map((sp) => (
-        <div key={sp.path} className="text-xs">
+        <div key={sp.path} className="text-xs break-words">
           <span className="font-mono">{sp.path}</span>{' '}
           <span className="text-meta">
             {sp.exists ? `${sp.operations ?? '?'} ops · ${formatTime(sp.mtime)}` : 'not generated'}
           </span>
         </div>
       ))}
-      {!info && c.openapi?.map((sp) => <div key={sp} className="font-mono text-xs">{sp}</div>)}
+      {!info && c.openapi?.map((sp) => <div key={sp} className="font-mono text-xs break-words">{sp}</div>)}
       {!c.dbSchemaPath && !c.openapi?.length && '—'}
       {c.openapiGenerate && (
         <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -357,7 +357,17 @@ function ProjectCard({ info, editing, setEditing, run }: CardProps) {
               {list.length === 0 ? (
                 <p className="text-sm text-meta mt-1">{t('common.none')}</p>
               ) : (
-                <table className="mt-2 w-full text-sm">
+                // Fixed layout so the table never grows wider than the page: long texts wrap inside their columns
+                // (project.component.edit R5, PRODUCTCREATOR-80)
+                <table className="mt-2 w-full table-fixed text-sm" data-testid={kind === 'service' ? 'services-table' : 'libraries-table'}>
+                  <colgroup>
+                    <col className="w-[16%]" />
+                    <col className="w-[22%]" />
+                    <col className="w-[18%]" />
+                    <col className="w-[20%]" />
+                    <col className="w-[12%]" />
+                    <col />
+                  </colgroup>
                   <thead>
                     <tr className="text-left text-meta border-b">
                       <th className="py-1 pr-3">{t('common.name')}</th>
@@ -383,13 +393,13 @@ function ProjectCard({ info, editing, setEditing, run }: CardProps) {
                         </tr>
                       ) : (
                         <tr key={c.id} className="border-b last:border-0 align-top">
-                          <td className="py-1 pr-3">
+                          <td className="py-1 pr-3 break-words">
                             <div className="font-medium">{c.name}</div>
                             <div className="text-xs text-meta font-mono">{c.slug}</div>
                             <div className="text-[10px] text-meta font-mono">{c.id}</div>
                           </td>
-                          <td className="py-1 pr-3 font-mono text-xs">{c.path}</td>
-                          <td className="py-1 pr-3 font-mono text-xs">{c.catalog}</td>
+                          <td className="py-1 pr-3 font-mono text-xs break-words">{c.path}</td>
+                          <td className="py-1 pr-3 font-mono text-xs break-words">{c.catalog}</td>
                           <td className="py-1 pr-3">
                             <OpenApiCell
                               component={c}
@@ -399,7 +409,7 @@ function ProjectCard({ info, editing, setEditing, run }: CardProps) {
                               onCancel={() => void openapi.cancel(c.id)}
                             />
                           </td>
-                          <td className="py-1 pr-3 text-xs">
+                          <td className="py-1 pr-3 text-xs break-words">
                             {c.dependsOn?.map((d) => project.components.find((x) => x.id === d)?.name ?? d).join(', ') || '—'}
                           </td>
                           <td className="py-1 whitespace-nowrap text-right">
