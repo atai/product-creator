@@ -64,7 +64,7 @@
     "@pc/core": "workspace:*",
     "@pc/mcp": "workspace:*",
     "@types/js-yaml": "^4.0.9",
-    "@types/node": "^20",
+    "@types/node": "^22",
     "esbuild": "0.28.2",
     "js-yaml": "^4.3.2",
     "vitest": "^4.1.12"
