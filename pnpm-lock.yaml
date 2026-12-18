@@ -209,8 +209,8 @@ importers:
         specifier: ^6.0.1
         version: 6.0.1
       cytoscape-dagre:
-        specifier: 2.5.0
-        version: 2.5.0(cytoscape@3.35.1)
+        specifier: 4.1.0
+        version: 4.1.0(cytoscape@3.35.1)
       electron-updater:
         specifier: ^6.8.11
         version: 6.8.11(supports-color@7.2.0)
@@ -261,8 +261,8 @@ importers:
         specifier: ^3.31.0
         version: 3.31.0
       '@types/cytoscape-dagre':
-        specifier: 2.3.3
-        version: 2.3.3
+        specifier: 2.3.4
+        version: 2.3.4
       '@types/js-yaml':
         specifier: ^4.0.9
         version: 4.0.9
@@ -1549,8 +1549,8 @@ packages:
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
 
-  '@types/cytoscape-dagre@2.3.3':
-    resolution: {integrity: sha512-FJBsNMbBZpqNwT6rp5leVYMevWUjnyD1QS8erNMAMWoBifvaVUklXIjE+bllLDSowjM3abXuRvljliSXUU+d1A==}
+  '@types/cytoscape-dagre@2.3.4':
+    resolution: {integrity: sha512-uOGXuPfPLFoKZaegjHl9oj4tqONNJuhUl180FiJgRZ35rVijBs6J4UP1Ah6mA6S46h+7pv4ICqpgfdC3EADZlw==}
 
   '@types/cytoscape@3.31.0':
     resolution: {integrity: sha512-EXHOHxqQjGxLDEh5cP4te6J0bi7LbCzmZkzsR6f703igUac8UGMdEohMyU3GHAayCTZrLQOMnaE/lqB2Ekh8Ww==}
@@ -2174,8 +2174,8 @@ packages:
     peerDependencies:
       cytoscape: ^3.2.0
 
-  cytoscape-dagre@2.5.0:
-    resolution: {integrity: sha512-VG2Knemmshop4kh5fpLO27rYcyUaaDkRw+6PiX4bstpB+QFt0p2oauMrsjVbUamGWQ6YNavh7x2em2uZlzV44g==}
+  cytoscape-dagre@4.1.0:
+    resolution: {integrity: sha512-wZYva0KmkIeCrUIy6u/SJgwEFHtWUuu4UqVOjJ6thtvmiNcjS9hY/4AXiIDx8k/zleVxrYCPb7TGlAyNjZ627Q==}
     peerDependencies:
       cytoscape: ^3.2.22
 
@@ -2329,9 +2329,6 @@ packages:
 
   dagre-d3-es@7.0.14:
     resolution: {integrity: sha512-P4rFMVq9ESWqmOgK+dlXvOtLwYg0i7u0HBGJER0LZDJT2VHIPAMZ/riPxqJceWMStH5+E61QxFra9kIS3AqdMg==}
-
-  dagre@0.8.5:
-    resolution: {integrity: sha512-/aTqmnRta7x7MCCpExk7HQL2O4owCT2h8NT//9I1OQ9vt29Pa0BzSAkR5lwFUcQ7491yVi/3CXU9jQ5o0Mn2Sw==}
 
   dayjs@1.11.23:
     resolution: {integrity: sha512-QDTCU0M0MxR3hQfnlDJfwekQiaanm1ubOD231u73WBckQ/fsamwRLiE2GBz6D3a/xF1NgfiDLJjXBa1hYOYTtQ==}
@@ -2791,9 +2788,6 @@ packages:
 
   graceful-fs@4.2.12:
     resolution: {integrity: sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw==}
-
-  graphlib@2.1.8:
-    resolution: {integrity: sha512-jcLLfkpoVGmH7/InMC/1hIvOPSUh38oJtGhvrOFGzioE1DZ+0YW16RgmOJhHiuWTvGiJQ9Z1Ik43JvkRPRvE+A==}
 
   hachure-fill@0.5.2:
     resolution: {integrity: sha512-3GKBOn+m2LX9iq+JC1064cSFprJY4jL1jCXTcpnfER5HYE2l/4EfWSGzkPa/ZDBmYI0ZOEj5VHV/eKnPGkHuOg==}
@@ -5338,9 +5332,9 @@ snapshots:
       '@types/deep-eql': 4.0.2
       assertion-error: 2.0.1
 
-  '@types/cytoscape-dagre@2.3.3':
+  '@types/cytoscape-dagre@2.3.4':
     dependencies:
-      '@types/cytoscape': 3.31.0
+      cytoscape: 3.35.1
 
   '@types/cytoscape@3.31.0':
     dependencies:
@@ -6039,10 +6033,9 @@ snapshots:
       cose-base: 1.0.3
       cytoscape: 3.35.1
 
-  cytoscape-dagre@2.5.0(cytoscape@3.35.1):
+  cytoscape-dagre@4.1.0(cytoscape@3.35.1):
     dependencies:
       cytoscape: 3.35.1
-      dagre: 0.8.5
 
   cytoscape-fcose@2.2.0(cytoscape@3.35.1):
     dependencies:
@@ -6223,11 +6216,6 @@ snapshots:
     dependencies:
       d3: 7.9.2
       lodash-es: 4.18.1
-
-  dagre@0.8.5:
-    dependencies:
-      graphlib: 2.1.8
-      lodash: 4.18.1
 
   dayjs@1.11.23: {}
 
@@ -6815,10 +6803,6 @@ snapshots:
       responselike: 2.0.1
 
   graceful-fs@4.2.12: {}
-
-  graphlib@2.1.8:
-    dependencies:
-      lodash: 4.18.1
 
   hachure-fill@0.5.2: {}
 
