@@ -42,7 +42,7 @@
     "@pc/core": "workspace:*",
     "@pc/design-system": "workspace:*",
     "@pc/mcp": "workspace:*",
-    "@sentry/cli": "4.8.0",
+    "@sentry/cli": "3.8.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/cytoscape": "^3.31.0",
     "@types/cytoscape-dagre": "2.3.4",
