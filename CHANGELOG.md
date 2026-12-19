@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.8] - 2026-12-19
+
+### Changed
+- PRODUCTCREATOR-84 pin @sentry/cli back to 3.8.2 (GlitchTip rejects v4 chunk upload) ([0cbe97a](https://github.com/atai/product-creator/commit/0cbe97aa9fd34bcdf292c1034875cdbaa6ae8ef9))
+
 ## [0.11.7] - 2026-12-19
 
 ### Changed
