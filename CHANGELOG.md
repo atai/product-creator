@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.7] - 2026-12-19
+
+### Changed
+- PRODUCTCREATOR-82 Scope filter: project and component ([1898242](https://github.com/atai/product-creator/commit/18982422a909cbf798b478cd54a8fdaaf1ae2199))
+- move exact pins within their majors; @sentry/cli 4; pnpm 12.30.1 ([12fd7bd](https://github.com/atai/product-creator/commit/12fd7bd2445ba8c902ad29558e51f3ead9515778))
+- eslint 9 -> 10, @eslint/js 10.0.1, globals 17, react-hooks 7 ([71a0783](https://github.com/atai/product-creator/commit/71a07831c7501a7790029d48d323ebf773b72787))
+- vitest 4 -> 5; react/react-dom 19.1.0 -> 19.3.1 ([5c4a90d](https://github.com/atai/product-creator/commit/5c4a90db2176c337840480dbcb1c6124d6fb626e))
+- mermaid 12 -> 13 ([50b5caa](https://github.com/atai/product-creator/commit/50b5caa18995c12ceb575d416ca26c2dc9c4f67a))
+- react-markdown 9 -> 10 ([1f49a66](https://github.com/atai/product-creator/commit/1f49a6602393df5be7c1a69fe36b63649a85c79e))
+- cytoscape-dagre 2 -> 4 (+ types 2.3.4) ([8e41066](https://github.com/atai/product-creator/commit/8e410663c7b3fb7a550f0cb5f1f17c3d9242e171))
+- tinybase 6 -> 10 ([d48be76](https://github.com/atai/product-creator/commit/d48be7645810b2a9edf8e981e4d6266bc7d78b22))
+- js-yaml 4 -> 5 ([c430e94](https://github.com/atai/product-creator/commit/c430e9447efa0ce2858f3e354b105e24c5873234))
+- chokidar 4 -> 6 ([d9adadb](https://github.com/atai/product-creator/commit/d9adadb0d399aed9a5de046b7e0f4ef74650d508))
+- @types/node 20 -> 22 (floor of engines node >=22) ([e018821](https://github.com/atai/product-creator/commit/e0188211f124228314d87be4c02db867e18cb1ea))
+- PRODUCTCREATOR-81 Update dependencies within declared ranges ([7ce20a1](https://github.com/atai/product-creator/commit/7ce20a1f9ed5deaa8150148678674b75d7e54b2b))
+- Bump tar from 7.5.23 to 7.5.24 ([c006eeb](https://github.com/atai/product-creator/commit/c006eeb3c7a9d2f6221df7c67e6b74ab40ad9746))
+- Bump semver from 7.7.3 to 7.8.6 ([0316811](https://github.com/atai/product-creator/commit/031681163584af177563e17313a1dbb9d7f6a2fc))
+- Bump cross-spawn from 7.0.6 to 7.1.2 ([5f4c9f7](https://github.com/atai/product-creator/commit/5f4c9f799abbb85ce97a4ce874086d622b4f008d))
+- Bump flatted from 3.3.3 to 3.4.4 ([ec321db](https://github.com/atai/product-creator/commit/ec321db194f35d716ab8510000e4f85dffaf0703))
+
 ## [0.11.6] - 2026-12-18
 
 ### Changed
