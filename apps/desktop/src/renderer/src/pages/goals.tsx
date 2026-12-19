@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import type { BusinessObject, Feature, Stream } from '@pc/core/types';
 import type { ProductGoal } from '@pc/core/project/model';
 import type { WorkspaceProjectInfo } from '../../../shared/ipc';
@@ -9,6 +10,7 @@ import CatalogPageLayout from '@/components/CatalogPageLayout';
 import { t } from '@/i18n';
 import { isRec, setAt, unsetAt, getAt, type Rec } from '@pc/core/i18n/text';
 import { entriesNamingGoal, goalUsage, nextGoalId } from '@/goals';
+import { projectOfScope, type ScopeApp } from '@/scope';
 
 const input = 'w-full rounded border border-border-strong px-2 py-1 text-sm bg-surface text-fg';
 const btn = 'px-3 py-1.5 rounded border border-border-strong bg-surface text-sm hover:bg-bg';
@@ -57,18 +59,20 @@ interface RowProps {
   /** Languages other than the primary one: the name and the description are translated in each (PRODUCTCREATOR-71) */
   languages: string[];
   translations: Record<string, Tr>;
+  /** The chosen scope, kept by the links to the lists of features and business objects (app.scope.choose) */
+  scope: string;
   onSave: (goal: ProductGoal, translations: Record<string, Tr>) => Promise<void>;
   onDelete: () => Promise<void>;
   onCancelNew?: () => void;
 }
 
-function GoalRow({ goal, isNew, usage, naming, names, languages, translations, onSave, onDelete, onCancelNew }: RowProps) {
+function GoalRow({ goal, isNew, usage, naming, names, languages, translations, scope, onSave, onDelete, onCancelNew }: RowProps) {
   const [mode, setMode] = useState<'view' | 'edit' | 'delete'>(isNew ? 'edit' : 'view');
   const [name, setName] = useState(goal.name);
   const [description, setDescription] = useState(goal.description ?? '');
   const [tr, setTr] = useState<Record<string, Tr>>(translations);
   const used = naming.features.length + naming.streams.length > 0;
-  const q = `?goal=${encodeURIComponent(goal.id)}`;
+  const q = `?goal=${encodeURIComponent(goal.id)}${scope ? `&app=${encodeURIComponent(scope)}` : ''}`;
   const cancel = () => {
     if (isNew) onCancelNew?.();
     setName(goal.name);
@@ -192,7 +196,7 @@ function GoalRow({ goal, isNew, usage, naming, names, languages, translations, o
   );
 }
 
-function ProjectGoals({ info, catalog, many, onInfo }: { info: WorkspaceProjectInfo; catalog: Catalog; many: boolean; onInfo: (projects: WorkspaceProjectInfo[]) => void }) {
+function ProjectGoals({ info, catalog, many, scope, onInfo }: { info: WorkspaceProjectInfo; catalog: Catalog; many: boolean; scope: string; onInfo: (projects: WorkspaceProjectInfo[]) => void }) {
   const project = info.project!;
   const goals = useMemo(() => project.goals ?? [], [project.goals]);
   const [adding, setAdding] = useState<ProductGoal | null>(null);
@@ -255,6 +259,7 @@ function ProjectGoals({ info, catalog, many, onInfo }: { info: WorkspaceProjectI
             names={names}
             languages={languages}
             translations={trOf(g.id)}
+            scope={scope}
             onSave={(next, translations) => write(goals.map((x) => (x.id === g.id ? next : x)), undefined, { id: g.id, translations })}
             onDelete={() => swallow(write(goals.filter((x) => x.id !== g.id), g.id))}
           />
@@ -269,6 +274,7 @@ function ProjectGoals({ info, catalog, many, onInfo }: { info: WorkspaceProjectI
             names={names}
             languages={languages}
             translations={{}}
+            scope={scope}
             onSave={(next, translations) => write([...goals, next], undefined, { id: next.id, translations })}
             onDelete={async () => undefined}
             onCancelNew={() => setAdding(null)}
@@ -285,16 +291,26 @@ function ProjectGoals({ info, catalog, many, onInfo }: { info: WorkspaceProjectI
 }
 
 export default function GoalsPage() {
+  // The chosen scope (app.scope.choose): all projects, one project, or one component; the Goals page honors it (project.goals.edit R7)
+  const scope = useSearchParams().get('app') ?? '';
   const [projects, setProjects] = useState<WorkspaceProjectInfo[] | null>(null);
+  const [apps, setApps] = useState<ScopeApp[]>([]);
   const [catalog, setCatalog] = useState<Catalog>({ features: [], streams: [], objects: [] });
   const refresh = useCallback(() => {
-    void Promise.all([load('/api/features'), load('/api/streams'), load('/api/business-objects')]).then(([features, streams, objects]) => setCatalog({ features, streams, objects }));
-  }, []);
+    const q = scope ? `?app=${encodeURIComponent(scope)}` : '';
+    void Promise.all([load(`/api/features${q}`), load(`/api/streams${q}`), load(`/api/business-objects${q}`)]).then(([features, streams, objects]) => setCatalog({ features, streams, objects }));
+  }, [scope]);
   useEffect(() => {
     void window.pc.workspace.get().then((info) => setProjects(info.projects));
+    void fetch('/api/apps')
+      .then((r) => r.json())
+      .then((d) => setApps(d.apps ?? []))
+      .catch(() => setApps([]));
     refresh();
   }, [refresh]);
-  const open = (projects ?? []).filter((p) => p.project);
+  // Goals belong to a project: with a project or a component chosen only the sections of that project stay (R4, A5)
+  const scopeProject = projectOfScope(apps, scope);
+  const open = (projects ?? []).filter((p) => p.project && (!scopeProject || p.project.id === scopeProject));
 
   return (
     <CatalogPageLayout title={t('goals.title')} description={t('goals.description')}>
@@ -306,7 +322,7 @@ export default function GoalsPage() {
       ) : (
         <div className="space-y-8">
           {open.map((p) => (
-            <ProjectGoals key={p.root} info={p} catalog={catalog} many={open.length > 1} onInfo={(next) => { setProjects(next); refresh(); }} />
+            <ProjectGoals key={p.root} info={p} catalog={catalog} many={open.length > 1} scope={scope} onInfo={(next) => { setProjects(next); refresh(); }} />
           ))}
         </div>
       )}

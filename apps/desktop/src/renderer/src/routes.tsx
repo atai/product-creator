@@ -87,7 +87,7 @@ export const PAGES: readonly Page[] = [
   { path: '/streams/:id', element: <StreamView />, crumbs: [STREAMS, { entry: 'stream' }], state: ENTRY_STATE },
   { path: '/changes', element: <Changes />, menu: { at: 'main', label: 'nav.changes' }, crumbs: [CHANGES], state: [...LIST_STATE, 'status'] },
   { path: '/changes/:id', element: <ChangeView />, crumbs: [CHANGES, { entry: 'change' }] },
-  { path: '/goals', element: <GoalsPage />, menu: { at: 'main', label: 'nav.goals' }, crumbs: [GOALS] },
+  { path: '/goals', element: <GoalsPage />, menu: { at: 'main', label: 'nav.goals' }, crumbs: [GOALS], state: ['app'] },
   { path: '/goals/:id', element: <GoalView />, crumbs: [GOALS, { entry: 'goal' }] },
   { path: '/interfaces', element: <InterfacesPage />, menu: { at: 'main', label: 'nav.interfaces' }, crumbs: [{ label: 'nav.interfaces', to: '/interfaces' }], state: ['app'] },
   { path: '/problems', element: <ProblemsPage />, menu: { at: 'main', label: 'nav.problems' }, crumbs: [{ label: 'nav.problems', to: '/problems' }], state: ['app', 'level', 'design', 'translations'] },

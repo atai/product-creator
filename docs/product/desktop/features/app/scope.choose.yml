@@ -1,0 +1,114 @@
+id: app.scope.choose
+name: Choose the scope of the screens
+bounded_context: app
+entity: scope
+action: choose
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: 'The select in the header chooses what the screens show: everything, one project (all its components), or one component. The choice follows the menu links and is saved per screen.'
+source_file: renderer/src/components/Header.tsx
+calls:
+  - app.screen_state.restore
+component: desktop
+actors:
+  - product_owner
+  - developer
+goals:
+  - G5
+tickets:
+  - PRODUCTCREATOR-82
+requirements:
+  - id: R1
+    priority: must
+    text: 'The header has one select of the scope: «All projects» and, per open project, a group with a whole-project entry and the entries of its components; the select shows the current scope'
+  - id: R2
+    priority: must
+    text: 'The scope is part of the address of the screen and of its saved view: every menu page keeps it when another page opens, and a screen reopened or restored after a restart shows its saved scope'
+  - id: R3
+    priority: must
+    text: 'Whole project chosen: every screen shows only the content of that project — the list pages (features, streams, workflows, business objects, changes, problems, interfaces, matrix, graph) the entries of all its components, the Goals page the goals of that project'
+  - id: R4
+    priority: must
+    text: 'One component chosen: the list pages show only the entries of that component''s catalog folder; the Goals page keeps all goals of the project (a goal belongs to the project, not to a component) and shows on each goal card only the features, streams and business objects of that component'
+  - id: R5
+    priority: must
+    text: «All projects» shows the content of every open project; a scope that no longer exists (a project or component removed from the workspace) is dropped and the screen falls back to all projects; a goal without entries of the chosen component stays on the screen with empty lists (dashes)
+acceptance:
+  - id: A1
+    covers:
+      - R1
+      - R2
+    text: The header select lists the projects in groups with a whole-project entry and their components; a chosen scope survives opening another menu page, a reload and a restart (restored with the screen)
+    verify: pnpm --filter desktop test scope && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs scope
+  - id: A2
+    covers:
+      - R3
+    text: With a project chosen the list pages show only that project's entries and the Goals page only its goals
+    verify: pnpm --filter desktop test scope && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs scope
+  - id: A3
+    covers:
+      - R4
+    text: With a component chosen the Goals page shows all goals of its project and each card lists only that component's features, streams and business objects; a goal with no entries of the component stays with dashes
+    verify: pnpm --filter desktop test goals && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs scope
+  - id: A4
+    covers:
+      - R5
+    text: A saved scope of a project or component that no longer exists resets that screen to all projects
+    verify: pnpm --filter desktop test scope && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs stale
+code_refs:
+  - component: desktop
+    file: renderer/src/routes.tsx
+    role: 'page table: app-aware paths and saved state'
+created: '2026-12-19T11:07:31Z'
+updated: '2026-12-19T11:07:42Z'
+i18n:
+  ru:
+    name: Выбирать охват экранов
+    description: 'Селект в шапке выбирает, что показывают экраны: всё, один проект (все его компоненты) или один компонент. Выбор переживает переход по меню и сохраняется на экран.'
+    requirements:
+      R1:
+        text: 'В шапке один селект охвата: «Все проекты» и по каждому открытому проекту группа с пунктом «весь проект» и пунктами его компонентов; селект показывает текущий охват'
+      R2:
+        text: 'Охват — часть адреса экрана и его сохранённого вида: каждая страница меню хранит его при переходе на другую страницу, а заново открытый или восстановленный после перезапуска экран показывает сохранённый охват'
+      R3:
+        text: 'Выбран весь проект: каждый экран показывает только содержимое этого проекта — страницы списков (фичи, стримы, воркфлоу, бизнес-объекты, изменения, проблемы, интерфейсы, матрица, граф) — записи всех его компонентов, страница Goals — цели этого проекта'
+      R4:
+        text: 'Выбран один компонент: страницы списков показывают только записи папки каталога этого компонента; страница Goals хранит все цели проекта (цель принадлежит проекту, а не компоненту) и показывает на карточке каждой цели только фичи, стримы и бизнес-объекты этого компонента'
+      R5:
+        text: «Все проекты» показывает содержимое всех открытых проектов; несуществующий охват (проект или компонент, удалённые из workspace) отбрасывается, и экран возвращается ко всем проектам; цель без записей выбранного компонента остаётся на экране с пустыми списками (тире)
+    acceptance:
+      A1:
+        text: Селект в шапке показывает проекты группами с пунктом «весь проект» и их компонентами; выбранный охват переживает переход на другую страницу меню, перезагрузку и перезапуск (восстанавливается с экраном)
+      A2:
+        text: При выбранном проекте страницы списков показывают только его записи, а Goals — только его цели
+      A3:
+        text: При выбранном компоненте Goals показывает все цели его проекта, и каждая карточка содержит только фичи, стримы и бизнес-объекты этого компонента; цель без записей компонента остаётся с тире
+      A4:
+        text: Сохранённый охват несуществующего проекта или компонента сбрасывает экран ко всем проектам
+    _source:
+      name: 086f51f1
+      description: 0d6e9ca9
+      requirements:
+        R1:
+          text: dd31c8a9
+        R2:
+          text: 6515bc33
+        R3:
+          text: cd44777d
+        R4:
+          text: 197d6cea
+        R5:
+          text: 8f268749
+      acceptance:
+        A1:
+          text: 7bdb1366
+        A2:
+          text: fe79e1dd
+        A3:
+          text: d0b59e58
+        A4:
+          text: d22114e7

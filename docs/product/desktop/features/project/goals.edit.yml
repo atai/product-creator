@@ -13,6 +13,7 @@ description: 'The Goals page: the goals of the product, edited in place, with wh
 source_file: renderer/src/pages/goals.tsx
 calls:
   - project.context.edit
+  - app.scope.choose
 objects:
   - id: project
     access: write
@@ -56,6 +57,9 @@ requirements:
   - id: R6
     priority: must
     text: 'The goal page shows the goal (id, name, description) and how the product reaches it: the numbers of features (how many are implemented, with a bar of their lifecycles), streams, business objects and bounded contexts; the streams that name the goal with their stages and the features of each stage; the features that serve the goal by bounded context with name, id, lifecycle, description and whether the feature names the goal itself or serves it through a stream; the business objects those features use. Every entry links to its page; the crumbs are Goals › name of the goal'
+  - id: R7
+    priority: must
+    text: 'The Goals page honors the scope chosen in the header (app.scope.choose): with a component chosen all goals of the project stay and each goal card shows only the features, streams and business objects of that component; with a project chosen only the goals of that project are shown'
 acceptance:
   - id: A1
     covers:
@@ -82,11 +86,16 @@ acceptance:
       - R6
     text: On a copy of this repository the features, streams and business objects of a goal on the Goals page open their pages; the goal opens its goal page with the crumbs Goals › name, the counts of the Goals page, a card per feature and the stream with the features of its stages; a feature card opens the feature; an unknown goal says so
     verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs goal-view
+  - id: A5
+    covers:
+      - R7
+    text: 'In a workspace of several projects: with a component chosen the Goals page keeps every goal of its project and the cards list only that component''s entries; with a project chosen only its goals are shown'
+    verify: pnpm --filter desktop test goals && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs scope
 tickets:
   - PRODUCTCREATOR-71
   - PRODUCTCREATOR-78
 created: '2026-12-08T10:57:12Z'
-updated: '2026-12-12T08:34:48Z'
+updated: '2026-12-19T11:07:31Z'
 i18n:
   ru:
     name: Цели продукта
@@ -104,6 +113,8 @@ i18n:
         text: На странице «Цели» фичи, потоки и бизнес-объекты цели — ссылки на их страницы (название, id во всплывающей подсказке), а цель открывает свою страницу цели
       R6:
         text: 'Страница цели показывает цель (id, название, описание) и то, как продукт её достигает: число фич (сколько реализовано, с полосой их статусов), потоков, бизнес-объектов и ограниченных контекстов; потоки, которые называют цель, с этапами и фичами каждого этапа; фичи, которые служат цели, по ограниченным контекстам — с названием, id, статусом, описанием и тем, называет ли фича цель сама или служит ей через поток; бизнес-объекты, которые эти фичи используют. Каждая запись — ссылка на свою страницу; хлебные крошки — Цели › название цели'
+      R7:
+        text: 'Страница Goals учитывает охват, выбранный в шапке (app.scope.choose): при выбранном компоненте остаются все цели проекта, и на карточке каждой цели показаны только фичи, стримы и бизнес-объекты этого компонента; при выбранном проекте показываются только цели этого проекта'
     acceptance:
       A1:
         text: 'Для модели со своими целями, целями через поток и фичей без целей: фичи, потоки и бизнес-объекты каждой цели и результаты фильтра по цели обоих списков — ожидаемые'
@@ -113,6 +124,8 @@ i18n:
         text: 'Для модели со своими целями, целями через поток и фичей без целей: страница цели получает ожидаемые потоки с фичами их этапов, фичи по ограниченным контекстам (свои или через поток), бизнес-объекты и число фич по статусам; цель, которой ничто не служит, не получает ничего'
       A4:
         text: На копии этого репозитория фичи, потоки и бизнес-объекты цели на странице «Цели» открывают свои страницы; цель открывает свою страницу с крошками Цели › название, числами страницы «Цели», карточкой на каждую фичу и потоком с фичами его этапов; карточка фичи открывает фичу; для неизвестной цели это сказано
+      A5:
+        text: 'В workspace из нескольких проектов: при выбранном компоненте Goals сохраняет все цели его проекта, и карточки содержат только записи этого компонента; при выбранном проекте — только его цели'
     _source:
       name: 5d43e92a
       description: d44d1c4d
@@ -129,6 +142,8 @@ i18n:
           text: 199df1eb
         R6:
           text: ef03c4b3
+        R7:
+          text: 330186a7
       acceptance:
         A1:
           text: 5073debf
@@ -138,3 +153,5 @@ i18n:
           text: c01916be
         A4:
           text: 2a961be1
+        A5:
+          text: f96a4724

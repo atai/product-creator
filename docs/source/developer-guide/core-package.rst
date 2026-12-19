@@ -51,8 +51,10 @@ One place per concept (PRODUCTCREATOR-45):
   ``createSaveHandler`` (``src/http/handlers.ts``): target component, model check, save, 201 for a new entry.
 * Product context lists (``CONTEXT_LISTS`` in ``project/model.ts``): goals, actors, systems and glossary are
   read, checked (id rule, uniqueness, extra rules) and updated through one descriptor each.
-* Lists of one component: ``storage.entriesOf(kind, appId)``. Every list route (``index``,
-  ``business-objects``, ``workflows``, ``streams``, ``graph``) uses it; a component the store does not know yet
+* Lists of one scope (a component, or a project for all its components — ``app.scope.choose``):
+  ``storage.entriesOf(kind, scope)`` builds on ``storage.appsOfScope(scope)``. Every list route (``index``,
+  ``business-objects``, ``workflows``, ``streams``, ``graph``, ``changes``, ``validation``, ``interfaces``,
+  ``matrix``, ``diagram``) uses them; a scope the store does not know yet
   has no entries (it never falls back to the whole catalog).
 * Partial updates: ``src/utils/merge-patch.ts`` is RFC 7386. ``update_catalog_entry`` applies it to the
   stored card. ``mergeProjectPatch(current, patch)`` turns a patch with ``upsert`` / ``remove`` of list items

@@ -38,7 +38,7 @@ tickets:
 requirements:
   - id: R1
     priority: must
-    text: 'Saved per screen: filters, search, sorting, the selected tabs (content language) and the chosen component of the list pages and of the Problems page; on the diagram the mode, the filters, the expanded streams, the zoom and the position'
+    text: 'Saved per screen: filters, search, sorting, the selected tabs (content language) and the chosen scope — a project or a component — of the list pages and of the Problems page; on the diagram the mode, the filters, the expanded streams, the zoom and the position'
   - id: R2
     priority: must
     text: The state is kept in the app data folder (screen-state.json) per project; with several projects open, per set of open projects. Nothing is written into the project folder
@@ -79,14 +79,14 @@ goals:
 links_check: auto
 calls: []
 created: '2026-11-30T05:41:55Z'
-updated: '2026-12-08T09:46:19Z'
+updated: '2026-12-19T11:07:31Z'
 i18n:
   ru:
     name: Восстанавливать состояние экранов
     description: Фильтры, сортировка, вкладки и настройки схемы каждого экрана хранятся в профиле приложения по проекту и восстанавливаются при повторном открытии экрана или перезапуске.
     requirements:
       R1:
-        text: 'Для каждого экрана сохраняются: фильтры, поиск, сортировка, выбранные вкладки (язык содержимого) и выбранный компонент списков и страницы «Проблемы»; на схеме — режим, фильтры, раскрытые потоки, масштаб и положение'
+        text: 'Сохраняется на экран: фильтры, поиск, сортировка, выбранные вкладки (язык контента) и выбранный охват — проект или компонент — страниц списков и страницы Problems; на диаграмме — режим, фильтры, развёрнутые стримы, масштаб и положение'
       R2:
         text: Состояние хранится в папке данных приложения (screen-state.json) по проекту; при нескольких открытых проектах — по набору открытых проектов. В папку проекта ничего не пишется
       R3:
@@ -109,7 +109,7 @@ i18n:
       description: 541d4092
       requirements:
         R1:
-          text: c268b12c
+          text: fb658f32
         R2:
           text: 3fa904da
         R3:

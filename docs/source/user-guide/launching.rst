@@ -41,9 +41,10 @@ run from source uses a separate ``Product Creator Dev`` folder, see :doc:`/devel
   the editor of the project model and lets you close a project.
 * Running ``product-creator <folder>`` while the app is open adds the folder to the running window.
 
-The **Apps** selector in the header lists all components of all opened projects as
-``<project>: <name>`` (libraries are marked ``(lib)``); catalog pages are filtered by the selected
-component.
+The **Scope** selector in the header chooses what the screens show: *All projects*, or — in a group per
+project — the whole project (all its components) or one component (libraries are marked ``(lib)``).
+Catalog pages show only the entries of the chosen scope; the choice is part of the address of every
+menu page, so following the menu keeps it.
 
 Navigation and saved screens
 ----------------------------
@@ -56,7 +57,8 @@ Windows and Linux; ``Alt+←`` / ``Alt+→`` outside text fields) and the back /
 The history survives a reload of the window (a change of the open projects or of the interface language).
 
 Every screen remembers its **view**: filters, search and sorting of the lists (Features, Objects,
-Workflows, Streams, Problems, Matrix), the chosen component, the content language tab of an entry, and on
+Workflows, Streams, Problems, Matrix), the chosen scope (a project or a component), the content language
+tab of an entry, and on
 the diagram the mode, the filters, the focus, the expanded objects, the zoom and the position. A screen
 opened again, or after a restart, shows its saved view. A link that carries its own filters (a crumb, a
 link from another page) wins and becomes the saved view; Back / Forward show the page as it was.
@@ -66,7 +68,8 @@ link from another page) wins and becomes the saved view; Back / Forward show the
 
 The view is kept in the application data folder (``screen-state.json`` next to ``workspace.json``), per
 project, or per set of projects when several are open; nothing is written into the project folder. A saved
-view that no longer fits the catalog (a component, context or stream that is gone, a diagram position
+view that no longer fits the catalog (a scope — a project or component — that is gone, a context or stream
+that is gone, a diagram position
 outside the diagram) is dropped and the screen opens with its defaults; the view of projects not opened
 for 90 days is removed.
 

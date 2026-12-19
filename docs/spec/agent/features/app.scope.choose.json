@@ -1,0 +1,111 @@
+{
+  "kind": "feature",
+  "component": "desktop",
+  "feature": {
+    "id": "app.scope.choose",
+    "name": "Choose the scope of the screens",
+    "bounded_context": "app",
+    "entity": "scope",
+    "action": "choose",
+    "lifecycle": "implemented",
+    "description": "The select in the header chooses what the screens show: everything, one project (all its components), or one component. The choice follows the menu links and is saved per screen.",
+    "calls": [
+      "app.screen_state.restore"
+    ],
+    "source_file": "renderer/src/components/Header.tsx",
+    "actors": [
+      "product_owner",
+      "developer"
+    ],
+    "goals": [
+      "G5"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "The header has one select of the scope: «All projects» and, per open project, a group with a whole-project entry and the entries of its components; the select shows the current scope",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "The scope is part of the address of the screen and of its saved view: every menu page keeps it when another page opens, and a screen reopened or restored after a restart shows its saved scope",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "Whole project chosen: every screen shows only the content of that project — the list pages (features, streams, workflows, business objects, changes, problems, interfaces, matrix, graph) the entries of all its components, the Goals page the goals of that project",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "One component chosen: the list pages show only the entries of that component's catalog folder; the Goals page keeps all goals of the project (a goal belongs to the project, not to a component) and shows on each goal card only the features, streams and business objects of that component",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "«All projects» shows the content of every open project; a scope that no longer exists (a project or component removed from the workspace) is dropped and the screen falls back to all projects; a goal without entries of the chosen component stays on the screen with empty lists (dashes)",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2"
+        ],
+        "text": "The header select lists the projects in groups with a whole-project entry and their components; a chosen scope survives opening another menu page, a reload and a restart (restored with the screen)",
+        "verify": "pnpm --filter desktop test scope && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs scope"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R3"
+        ],
+        "text": "With a project chosen the list pages show only that project's entries and the Goals page only its goals",
+        "verify": "pnpm --filter desktop test scope && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs scope"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R4"
+        ],
+        "text": "With a component chosen the Goals page shows all goals of its project and each card lists only that component's features, streams and business objects; a goal with no entries of the component stays with dashes",
+        "verify": "pnpm --filter desktop test goals && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs scope"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R5"
+        ],
+        "text": "A saved scope of a project or component that no longer exists resets that screen to all projects",
+        "verify": "pnpm --filter desktop test scope && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs stale"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "desktop",
+        "file": "renderer/src/routes.tsx",
+        "role": "page table: app-aware paths and saved state"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-82"
+    ],
+    "created": "2026-12-19T11:07:31Z",
+    "updated": "2026-12-19T11:07:42Z",
+    "component": "desktop"
+  },
+  "goals": [
+    {
+      "id": "G5",
+      "name": "Convenient work in the app without an agent"
+    }
+  ],
+  "objects": [],
+  "calledBy": [
+    "project.goals.edit"
+  ],
+  "workflows": [],
+  "issues": []
+}

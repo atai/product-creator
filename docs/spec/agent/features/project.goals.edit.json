@@ -10,7 +10,8 @@
     "lifecycle": "implemented",
     "description": "The Goals page: the goals of the product, edited in place, with what serves each of them as links; a goal page that shows a goal and how the product reaches it; a goal filter in the lists of features and business objects.",
     "calls": [
-      "project.context.edit"
+      "project.context.edit",
+      "app.scope.choose"
     ],
     "source_file": "renderer/src/pages/goals.tsx",
     "objects": [
@@ -56,6 +57,11 @@
         "id": "R6",
         "text": "The goal page shows the goal (id, name, description) and how the product reaches it: the numbers of features (how many are implemented, with a bar of their lifecycles), streams, business objects and bounded contexts; the streams that name the goal with their stages and the features of each stage; the features that serve the goal by bounded context with name, id, lifecycle, description and whether the feature names the goal itself or serves it through a stream; the business objects those features use. Every entry links to its page; the crumbs are Goals › name of the goal",
         "priority": "must"
+      },
+      {
+        "id": "R7",
+        "text": "The Goals page honors the scope chosen in the header (app.scope.choose): with a component chosen all goals of the project stay and each goal card shows only the features, streams and business objects of that component; with a project chosen only the goals of that project are shown",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -95,6 +101,14 @@
         ],
         "text": "On a copy of this repository the features, streams and business objects of a goal on the Goals page open their pages; the goal opens its goal page with the crumbs Goals › name, the counts of the Goals page, a card per feature and the stream with the features of its stages; a feature card opens the feature; an unknown goal says so",
         "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs goal-view"
+      },
+      {
+        "id": "A5",
+        "covers": [
+          "R7"
+        ],
+        "text": "In a workspace of several projects: with a component chosen the Goals page keeps every goal of its project and the cards list only that component's entries; with a project chosen only its goals are shown",
+        "verify": "pnpm --filter desktop test goals && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs scope"
       }
     ],
     "code_refs": [
@@ -129,7 +143,7 @@
       "PRODUCTCREATOR-78"
     ],
     "created": "2026-12-08T10:57:12Z",
-    "updated": "2026-12-12T08:34:48Z"
+    "updated": "2026-12-19T11:07:31Z"
   },
   "goals": [
     {
@@ -246,6 +260,10 @@
         "fingerprint": "e8cd593c",
         "note": "smoke-screens.mjs goal-view: 7 PASS (G4: 25 features, 1 stream, 13 business objects)"
       }
+    },
+    {
+      "id": "A5",
+      "state": "not_accepted"
     }
   ],
   "accepted": 2,

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { t } from '@/i18n';
 import { APP_AWARE_PATHS, menuPages } from '@/routes';
+import { scopeGroups } from '@/scope';
 import Breadcrumbs from './Breadcrumbs';
 
 export default function Header() {
@@ -63,14 +64,8 @@ export default function Header() {
     loadData();
   }, []);
 
-  // Create a map of project IDs to project names for quick lookup
-  const projectMap = useMemo(() => {
-    const map = new Map<string, string>();
-    projects.forEach((project) => {
-      map.set(project.id, project.name);
-    });
-    return map;
-  }, [projects]);
+  // The groups of the scope select (app.scope.choose R1): per project its whole-project entry and its components
+  const scope = useMemo(() => scopeGroups(apps, projects), [apps, projects]);
 
   const handleAppChange = (newApp: string) => {
     setSelectedApp(newApp);
@@ -163,21 +158,26 @@ export default function Header() {
 
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2">
-              <label className="text-sm font-medium text-fg-2">{t('nav.apps')}</label>
+              <label className="text-sm font-medium text-fg-2" htmlFor="scope-select">{t('nav.scope')}</label>
+              {/* The scope: all projects, a whole project, or one component (app.scope.choose) */}
               <select
+                id="scope-select"
+                data-testid="scope-select"
                 value={selectedApp}
                 onChange={(e) => handleAppChange(e.target.value)}
                 className="px-3 py-1.5 border border-border-strong rounded bg-surface text-fg text-sm min-w-[200px]"
               >
-                <option value="">{t('nav.allApps')}</option>
-                {apps.map((app) => {
-                  const projectName = projectMap.get(app.projectId) || app.projectId;
-                  return (
-                    <option key={app.id} value={app.id}>
-                      {projectName}: {app.name}
-                    </option>
-                  );
-                })}
+                <option value="">{t('nav.allProjects')}</option>
+                {scope.map(({ project, apps: components }) => (
+                  <optgroup key={project.id} label={project.name}>
+                    <option value={project.id}>{project.name}</option>
+                    {components.map((app) => (
+                      <option key={app.id} value={app.id}>
+                        {app.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
               </select>
             </div>
 

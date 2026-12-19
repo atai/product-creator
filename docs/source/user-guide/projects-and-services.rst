@@ -99,7 +99,8 @@ Stable ids (UUID)
 
 Projects and components are identified by a **UUID** generated once (on import or creation). It never
 changes; ``name`` and ``slug`` can be renamed freely. All references use the UUID: ``dependsOn``, the
-**Apps** selector and URLs (``?app=<uuid>``), and interface references
+**Scope** selector of the header and URLs (``?app=<uuid>`` — a component, or a project for all its
+components), and interface references
 (``<componentId>#<METHOD> <path>``, see :doc:`interfaces`).
 
 File format

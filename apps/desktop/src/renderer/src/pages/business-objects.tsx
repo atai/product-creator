@@ -120,7 +120,7 @@ export default function BusinessObjectsPage() {
       actions={
         <div className="flex flex-col gap-2 text-right">
           <div className="text-sm text-meta">
-            {selectedApp ? `App: ${selectedApp}` : t('nav.allApps')}
+            {selectedApp ? `${t('nav.scope')} ${selectedApp}` : t('nav.allProjects')}
           </div>
           <a
             className="inline-flex items-center gap-2 px-4 py-2 bg-accent text-on text-sm font-medium rounded-md hover:bg-accent-hover"

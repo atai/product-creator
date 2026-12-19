@@ -1,7 +1,7 @@
 /**
  * Saved state of the screens (PRODUCTCREATOR-50, app.screen_state.restore). The view settings of a screen are
  * the query parameters its page declares in the page table (`state`: filters, search, sorting, tabs, the chosen
- * component) plus fields a page saves itself (the diagram viewport). They are kept by the main process in
+ * scope — a component or a project) plus fields a page saves itself (the diagram viewport). They are kept by the main process in
  * screen-state.json of the app data folder, per set of open projects, and cached here: loaded once before the
  * first render, written back (debounced) on every change.
  *
@@ -13,12 +13,13 @@ import { useCallback, useEffect, useMemo } from 'react';
 import { useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router-dom';
 import type { ScreenStates, ScreenStateValue } from '../../shared/ipc';
 import { matchPage } from '@/routes';
+import { validScopes } from '@/scope';
 
 let cache: ScreenStates = {};
 const pending = new Map<string, ReturnType<typeof setTimeout>>();
 const WRITE_DELAY_MS = 300;
 
-/** Load the saved screens of the open projects; a screen whose saved component no longer exists is reset (R5) */
+/** Load the saved screens of the open projects; a screen whose saved scope (a component or a project) no longer exists is reset (R5, app.scope.choose) */
 export async function loadScreenStates(): Promise<void> {
   try {
     cache = await window.pc.screenState.get();
@@ -28,8 +29,11 @@ export async function loadScreenStates(): Promise<void> {
   const withApp = Object.entries(cache).filter(([, state]) => typeof state.app === 'string' && state.app);
   if (!withApp.length) return;
   try {
-    const res = await fetch('/api/apps');
-    const ids = new Set(((await res.json()) as { apps?: { id: string }[] }).apps?.map((a) => a.id) ?? []);
+    const [appsRes, projectsRes] = await Promise.all([fetch('/api/apps'), fetch('/api/projects')]);
+    const ids = validScopes(
+      ((await appsRes.json()) as { apps?: { id: string }[] }).apps ?? [],
+      ((await projectsRes.json()) as { projects?: { id: string }[] }).projects ?? []
+    );
     for (const [screen, state] of withApp) if (!ids.has(String(state.app))) resetScreen(screen);
   } catch {
     /* the apps are unknown: keep the state, the page shows what it can */

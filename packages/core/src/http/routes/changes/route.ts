@@ -3,15 +3,16 @@ import logger from '../../../logger';
 import { validateModel } from '../../../validation/model';
 import { compareEn } from '../../../utils/sort';
 
-/** GET /api/changes?app=<component id>: planned changes with status, tickets, entries and issue counts (PRODUCTCREATOR-44) */
+/** GET /api/changes?app=<component or project id>: planned changes with status, tickets, entries and issue counts (PRODUCTCREATOR-44) */
 export async function GET(request: Request) {
   try {
     const appId = new URL(request.url).searchParams.get('app');
     const storage = await getStorage();
+    const components = appId ? new Set(storage.appsOfScope(appId).map((a) => a.id)) : null;
     const model = storage.modelSnapshot();
     const issues = validateModel(model).filter((i) => i.kind === 'change');
     const changes = (model.changes ?? [])
-      .filter((c) => !appId || c.component === appId)
+      .filter((c) => !components || (c.component !== undefined && components.has(c.component)))
       .map((c) => {
         const own = issues.filter((i) => i.id === c.data.change);
         return {

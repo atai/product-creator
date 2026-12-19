@@ -32,7 +32,7 @@ Product Creator keeps the logic of a product (features, data, workflows) as YAML
 - **G4 Agents change the catalog safely** — Agents plan and change the catalog safely through MCP
   *Served by:* Record acceptance results of criteria (`catalog.acceptance.record`), Implement a change (`catalog.change.apply`), Plan a change of existing entries (`catalog.change.plan`), Review and approve a change (`catalog.change.review`), Build the feature matrix (`catalog.matrix.build`), List texts that are not translated (`catalog.translation.list`), Log agent actions (`mcp.actions.log`), Read the catalog through MCP (`mcp.catalog.read`), Write the catalog through MCP (`mcp.catalog.write`), Work with changes through MCP (`mcp.change.manage`), Hand-over and acceptance rules of the PC flow (`mcp.flow.accept`), Planner rules of the PC flow (`mcp.flow.plan`), Reach the app remotely through the relay (`mcp.relay.connect`), Serve MCP to local agents (`mcp.server.serve`), Give agents the working method of Product Creator (`mcp.skill.serve`), Connect a repository from the command line (`project.repository.init`), Open projects (`project.workspace.open`), The CLI as an npm package (`release.npm.publish`), Select the scope of a spec (`spec.scope.select`), Check sizes and decide go or no-go (`spec.size.check`), Build the work package of a change or a feature (`spec.work_package.build`), Link code to features (`sync.code.link`), Check changes (`validation.change.check`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`), streams: The life of a catalog change (`catalog.change_lifecycle`)
 - **G5 Convenient work in the app without an agent** — People plan, review and approve the catalog in the desktop app without an agent: navigation, forms, state of screens, changes
-  *Served by:* Report app errors to GlitchTip (`app.error.report`), Navigate between pages (`app.page.navigate`), Restore the state of screens (`app.screen_state.restore`), Edit the app settings (`app.settings.edit`), Update the app (`app.update.install`), Acceptance results on the feature page (`catalog.acceptance.edit`), Review and approve a change (`catalog.change.review`), Pick up catalog files changed outside the app (`catalog.files.watch`), Move functions/ folders to features/ (`project.catalog.migrate`), Edit projects, services and libraries (`project.component.edit`), Goals of the product (`project.goals.edit`), Import services and libraries on first open (`project.layout.import`), Open projects (`project.workspace.open`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Preview a document (`spec.document.preview`), Tracker connection in the settings (`tracker.connection.edit`), streams: From an error to the fixed release (`app.error_lifecycle`)
+  *Served by:* Report app errors to GlitchTip (`app.error.report`), Navigate between pages (`app.page.navigate`), Choose the scope of the screens (`app.scope.choose`), Restore the state of screens (`app.screen_state.restore`), Edit the app settings (`app.settings.edit`), Update the app (`app.update.install`), Acceptance results on the feature page (`catalog.acceptance.edit`), Review and approve a change (`catalog.change.review`), Pick up catalog files changed outside the app (`catalog.files.watch`), Move functions/ folders to features/ (`project.catalog.migrate`), Edit projects, services and libraries (`project.component.edit`), Goals of the product (`project.goals.edit`), Import services and libraries on first open (`project.layout.import`), Open projects (`project.workspace.open`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Preview a document (`spec.document.preview`), Tracker connection in the settings (`tracker.connection.edit`), streams: From an error to the fixed release (`app.error_lifecycle`)
 - **G6 Token spending control** — The tokens agents spend on changes and features are recorded when the agent reports them and summed by feature, change, ticket, role and model. A Token spent report under Presentation shows where they went; existing reports can mark the volume of each entry.
   *Served by:* Record and sum token usage (`catalog.usage.record`), Token spent report (`catalog.usage.show`)
 
@@ -131,7 +131,7 @@ flowchart TB
 
 *Rounded: feature · hexagon: external system · parallelogram: service · flag: event nobody emits or consumes · arrow: event · dotted line: work of a stream stage · dashed: draft · red: has problems*
 
-*77 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
+*78 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
 
 ### Glossary
 
@@ -226,9 +226,34 @@ Breadcrumbs on every page and Back / Forward through the pages visited.
 
 *S1 — Breadcrumbs and Back / Forward on a feature page*
 
+#### Choose the scope of the screens (`app.scope.choose`)
+
+*implemented* · Component: Desktop app (Electron) · added 2026-12-19 11:07 UTC · changed 2026-12-19 11:07 UTC · Tickets: [PRODUCTCREATOR-82](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-82)
+
+The select in the header chooses what the screens show: everything, one project (all its components), or one component. The choice follows the menu links and is saved per screen.
+
+**Actors:** Product owner, Developer
+
+**Serves goals:** G5 Convenient work in the app without an agent
+
+**Requirements**
+
+- **R1** The header has one select of the scope: «All projects» and, per open project, a group with a whole-project entry and the entries of its components; the select shows the current scope
+- **R2** The scope is part of the address of the screen and of its saved view: every menu page keeps it when another page opens, and a screen reopened or restored after a restart shows its saved scope
+- **R3** Whole project chosen: every screen shows only the content of that project — the list pages (features, streams, workflows, business objects, changes, problems, interfaces, matrix, graph) the entries of all its components, the Goals page the goals of that project
+- **R4** One component chosen: the list pages show only the entries of that component's catalog folder; the Goals page keeps all goals of the project (a goal belongs to the project, not to a component) and shows on each goal card only the features, streams and business objects of that component
+- **R5** «All projects» shows the content of every open project; a scope that no longer exists (a project or component removed from the workspace) is dropped and the screen falls back to all projects; a goal without entries of the chosen component stays on the screen with empty lists (dashes)
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2): The header select lists the projects in groups with a whole-project entry and their components; a chosen scope survives opening another menu page, a reload and a restart (restored with the screen)
+- **A2** (covers R3): With a project chosen the list pages show only that project's entries and the Goals page only its goals
+- **A3** (covers R4): With a component chosen the Goals page shows all goals of its project and each card lists only that component's features, streams and business objects; a goal with no entries of the component stays with dashes
+- **A4** (covers R5): A saved scope of a project or component that no longer exists resets that screen to all projects
+
 #### Restore the state of screens (`app.screen_state.restore`)
 
-*implemented* · Component: Desktop app (Electron) · added 2026-11-30 05:41 UTC · changed 2026-12-08 09:46 UTC · Tickets: [PRODUCTCREATOR-50](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-50), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 05:41 UTC · changed 2026-12-19 11:07 UTC · Tickets: [PRODUCTCREATOR-50](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-50), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
 
 Filters, sorting, tabs and diagram settings of every screen are kept in the app profile per project and restored when the screen is opened again or the app restarts.
 
@@ -238,7 +263,7 @@ Filters, sorting, tabs and diagram settings of every screen are kept in the app 
 
 **Requirements**
 
-- **R1** Saved per screen: filters, search, sorting, the selected tabs (content language) and the chosen component of the list pages and of the Problems page; on the diagram the mode, the filters, the expanded streams, the zoom and the position
+- **R1** Saved per screen: filters, search, sorting, the selected tabs (content language) and the chosen scope — a project or a component — of the list pages and of the Problems page; on the diagram the mode, the filters, the expanded streams, the zoom and the position
 - **R2** The state is kept in the app data folder (screen-state.json) per project; with several projects open, per set of open projects. Nothing is written into the project folder
 - **R3** A screen opened again, or after a restart, shows its saved state; a link with its own parameters (a crumb, a link from another page) wins over the saved state and becomes the saved state
 - **R4** Reset view on a screen returns it to the defaults; Settings has Reset all screens
@@ -1473,7 +1498,7 @@ Vision, goals, actors, glossary and tracker of a project, stored in product-crea
 
 #### Goals of the product (`project.goals.edit`)
 
-*implemented* · Component: Desktop app (Electron) · added 2026-12-08 10:57 UTC · changed 2026-12-12 08:34 UTC · Tickets: [PRODUCTCREATOR-71](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-71), [PRODUCTCREATOR-78](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-78)
+*implemented* · Component: Desktop app (Electron) · added 2026-12-08 10:57 UTC · changed 2026-12-19 11:07 UTC · Tickets: [PRODUCTCREATOR-71](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-71), [PRODUCTCREATOR-78](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-78)
 
 The Goals page: the goals of the product, edited in place, with what serves each of them as links; a goal page that shows a goal and how the product reaches it; a goal filter in the lists of features and business objects.
 
@@ -1489,15 +1514,17 @@ The Goals page: the goals of the product, edited in place, with what serves each
 - **R4** The lists of features and of business objects have a goal filter: a feature matches when it serves the goal (its own or through a stream), a business object when a matching feature uses it. The filter is part of the saved view of the screen; a goal on the Goals page links to both filtered lists
 - **R5** On the Goals page the features, streams and business objects of a goal are links to their pages (the name, the id as a tooltip), and the goal opens its goal page
 - **R6** The goal page shows the goal (id, name, description) and how the product reaches it: the numbers of features (how many are implemented, with a bar of their lifecycles), streams, business objects and bounded contexts; the streams that name the goal with their stages and the features of each stage; the features that serve the goal by bounded context with name, id, lifecycle, description and whether the feature names the goal itself or serves it through a stream; the business objects those features use. Every entry links to its page; the crumbs are Goals › name of the goal
+- **R7** The Goals page honors the scope chosen in the header (app.scope.choose): with a component chosen all goals of the project stay and each goal card shows only the features, streams and business objects of that component; with a project chosen only the goals of that project are shown
 
 **Acceptance criteria**
 
-*2 of 4 criteria accepted*
+*2 of 5 criteria accepted*
 
 - **A1** (covers R1, R4): For a model with own goals, goals through a stream and a feature without goals: the features, streams and business objects of each goal, and the results of the goal filter of both lists, are the expected ones
 - **A2** (covers R1, R2, R3, R4): On a copy of this repository the app adds a goal, renames it and deletes it on the Goals page, and product-creator.yml changes accordingly; deleting a used goal shows its entries; the Workspace project form has no goals field; a goal link opens the features and the business objects lists filtered by it, and the filter survives a reload
 - **A3** (covers R6): For a model with own goals, goals through a stream and a feature without goals: the goal page gets the expected streams with the features of their stages, features by bounded context (own or through a stream), business objects and lifecycle counts; a goal that nothing serves gets none *(accepted 2026-12-12, version b110a92 + PRODUCTCREATOR-78 (working tree))*
 - **A4** (covers R5, R6): On a copy of this repository the features, streams and business objects of a goal on the Goals page open their pages; the goal opens its goal page with the crumbs Goals › name, the counts of the Goals page, a card per feature and the stream with the features of its stages; a feature card opens the feature; an unknown goal says so *(accepted 2026-12-12, version b110a92 + PRODUCTCREATOR-78 (working tree))*
+- **A5** (covers R7): In a workspace of several projects: with a component chosen the Goals page keeps every goal of its project and the cards list only that component's entries; with a project chosen only its goals are shown
 
 **Business objects:** `project` (write)
 

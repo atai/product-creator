@@ -466,7 +466,11 @@ Views
   list fits the page: a long goal and the KPIs are cut to one line (the full text on hover), so a row
   is one line high.
 * **Goals** — the goals of the product with the features, streams and business objects that serve them (each one a link to
-  its page); goals are added, changed and deleted here (see :doc:`projects-and-services`). The lists of features and business
+  its page); goals are added, changed and deleted here (see :doc:`projects-and-services`). The page honors the **Scope**
+  selector of the header (see :doc:`launching`): with a project chosen only the goals of that project are shown; with a
+  component chosen every goal of its project stays (a goal belongs to the project, not to a component) and each card lists
+  only the features, streams and business objects of that component — a goal without entries of the component stays on the
+  screen with dashes. The lists of features and business
   objects have a *Goal* filter: a feature matches when it serves the goal (its own or through a stream), an object when a
   matching feature uses it.
 * **Goal page** — *Open* (or the name of a goal) on the Goals page shows the goal and how the product reaches it: the numbers

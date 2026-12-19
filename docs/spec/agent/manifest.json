@@ -271,6 +271,7 @@
       "features": [
         "app.error.report",
         "app.page.navigate",
+        "app.scope.choose",
         "app.screen_state.restore",
         "app.settings.edit",
         "app.update.install",
@@ -340,7 +341,7 @@
     "errors": 0,
     "warnings": 0,
     "infos": 3,
-    "features": 85,
+    "features": 86,
     "objects": 45,
     "workflows": 3,
     "streams": 2,
@@ -384,12 +385,22 @@
     },
     {
       "kind": "feature",
+      "id": "app.scope.choose",
+      "name": "Choose the scope of the screens",
+      "lifecycle": "implemented",
+      "component": "desktop",
+      "file": "features/app.scope.choose.json",
+      "bytes": 3611,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
       "id": "app.screen_state.restore",
       "name": "Restore the state of screens",
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/app.screen_state.restore.json",
-      "bytes": 4573,
+      "bytes": 4621,
       "issues": 0
     },
     {
@@ -839,7 +850,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/project.goals.edit.json",
-      "bytes": 6491,
+      "bytes": 7226,
       "issues": 0
     },
     {

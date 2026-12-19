@@ -435,17 +435,31 @@ class FunctionStorage {
   }
 
   /**
-   * Entries of a kind; with a component id only those in its catalog folder (PRODUCTCREATOR-45). A component the
-   * store does not know (yet) has none: a list for it never falls back to the whole catalog.
+   * Components of a scope (app.scope.choose): the component itself, or — when the id is a project — all the
+   * components of that project. A scope that does not exist has none.
+   */
+  appsOfScope(scope: string): AppEntity[] {
+    const app = this.getAppById(scope);
+    if (app) return [app];
+    if (!this.getProjectById(scope)) return [];
+    return this.getAllApps().filter((a) => a.projectId === scope && a.directory);
+  }
+
+  /**
+   * Entries of a kind; with a scope (a component id, or a project id for all its components,
+   * app.scope.choose R3) only those in the catalog folders of the scope (PRODUCTCREATOR-45). A scope the store
+   * does not know (yet) has none: a list for it never falls back to the whole catalog.
    */
   entriesOf<K extends EntityKind>(kind: K, appId?: string | null): EntryOf[K][] {
     const all = this.repositories()[kind].getAll();
     if (!appId) return all;
-    const directory = this.getAppById(appId)?.directory;
-    if (!directory) return [];
+    const directories = new Set(this.appsOfScope(appId).map((a) => a.directory));
+    if (!directories.size) return [];
     return all.filter((entry) => {
       const file = this.getFilePath(tableOf(kind), idOf(kind, entry));
-      return file ? this.getRootForFilePath(file) === directory : false;
+      if (!file) return false;
+      const root = this.getRootForFilePath(file);
+      return root !== null && directories.has(root);
     });
   }
 

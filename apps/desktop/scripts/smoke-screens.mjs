@@ -2,7 +2,7 @@
 /**
  * Smoke checks of navigation and saved screen state (PRODUCTCREATOR-50) in the built desktop app:
  *
- *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|change-diff|limits|links-check|goals|goal-view|usage|usage-views|approval-gaps|matrix|spec-refs|translations|acceptance|graph-diagram|graph-flow|graph-dataflow|graph-unlinked|doc-diagrams|services-table
+ *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|scope|change-diff|limits|links-check|goals|goal-view|usage|usage-views|approval-gaps|matrix|spec-refs|translations|acceptance|graph-diagram|graph-flow|graph-dataflow|graph-unlinked|doc-diagrams|services-table
  *
  * - navigation: crumbs of the features list and of a feature; Back / Forward by the buttons, Cmd/Ctrl+[ ],
  *   the mouse buttons; after a reload of the window Back still works (app.page.navigate A2)
@@ -16,8 +16,15 @@
  * - restore: filters of Features and the mode of the diagram survive a restart; a link with ?mode= opens that
  *   mode and keeps it (app.screen_state.restore A2)
  * - reset: Reset view returns the Features filters to the defaults; Settings → Reset all screens (A3)
- * - stale: a saved filter for a component that no longer exists and a diagram position outside the diagram
- *   reset that screen to its defaults (A4)
+ * - stale: a saved filter for a component that no longer exists, a saved scope of a project that no longer exists
+ *   and a diagram position outside the diagram reset that screen to its defaults (A4, app.scope.choose R5)
+ * - scope: the header scope select (a workspace of two copies of this repository, app.scope.choose A1-A3,
+ *   project.goals.edit A5): one select with «All projects» and, per project, a group with the whole-project entry
+ *   and its components; with the project chosen the Features list shows only that project's entries (a probe
+ *   feature of the second copy is not there) and the Goals page only its goals (a goal of the second copy is not
+ *   there); with a component chosen the Goals page keeps the goals of that component's project and each card lists
+ *   only that component's entries, a goal without entries of the component stays with dashes; the scope survives
+ *   another menu page, a reload and a restart (restored with the screen)
  * - change-diff: the page of a change shows a 5000-character description (folded with the hidden count, then open
  *   in place, complete), a nested stage and reordered steps in full (catalog.change.review A6, PRODUCTCREATOR-19);
  *   an added item of a plain list (a ticket) is shown once, not twice (catalog.change.review R7);
@@ -104,7 +111,7 @@ const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoDir = resolve(desktopDir, '../..');
 const appDir = resolve(process.env.PC_SMOKE_APP_DIR || desktopDir);
 const check = process.argv[2];
-const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'usage-views', 'approval-gaps', 'matrix', 'spec-refs', 'tracker', 'translations', 'acceptance', 'graph-diagram', 'graph-flow', 'graph-dataflow', 'graph-unlinked', 'doc-diagrams', 'streams-list', 'services-table', 'project-form', 'goal-view'];
+const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'scope', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'usage-views', 'approval-gaps', 'matrix', 'spec-refs', 'tracker', 'translations', 'acceptance', 'graph-diagram', 'graph-flow', 'graph-dataflow', 'graph-unlinked', 'doc-diagrams', 'streams-list', 'services-table', 'project-form', 'goal-view'];
 if (!CHECKS.includes(check)) {
   console.error(`usage: smoke-screens.mjs ${CHECKS.join('|')}`);
   process.exit(2);
@@ -135,9 +142,10 @@ const tab = () => $$('[role=tab]').find((b) => b.getAttribute('aria-selected') =
 `;
 const script = (body) => `(async () => { ${HELPERS} ${body} })()`;
 
-function run(name, env, timeout = 120_000) {
+function run(name, env, timeout = 120_000, extraProjects = []) {
   const electron = require(join(appDir, 'node_modules/electron'));
-  const result = spawnSync(electron, [appDir, '--project', project], {
+  const projectArgs = ['--project', project, ...extraProjects.flatMap((p) => ['--project', p])];
+  const result = spawnSync(electron, [appDir, ...projectArgs], {
     env: { ...process.env, PC_SMOKE_TEST: '1', PC_USER_DATA_DIR: userData, PC_SMOKE_EVAL_WAIT: '800', ...env },
     encoding: 'utf-8',
     timeout,
@@ -413,7 +421,7 @@ try {
       PC_SMOKE_ROUTE: '/',
       PC_SMOKE_EVAL: script(`
         await menu('/features');
-        const [context, , lifecycle, sort] = featureSelects();
+        const [context, , lifecycle, , sort] = featureSelects();
         await select(context, 'app'); await select(lifecycle, 'approved'); await select(sort, 'changed');
         await presentation(0);
         $$('[role=tab]')[1].click(); await sleep(2000);
@@ -439,7 +447,7 @@ try {
         return out;`),
     });
     const e = second.eval;
-    expect('after a restart: Features filters restored', e.features, ['app', '', 'approved', 'changed']);
+    expect('after a restart: Features filters restored', e.features, ['app', '', 'approved', '', 'changed']);
     expect('after a restart: the diagram mode restored', e.graph, 'Data');
     expect('after a restart: the zoom and position of the diagram restored', e.viewport, { zoom: 1.7, pan: { x: 40, y: 60 } });
     expect('a link with ?mode= opens that mode', e.link, 'Calls and workflows');
@@ -465,10 +473,10 @@ try {
         return out;`),
     });
     const e = r.eval;
-    expect('filters set', e.before, ['app', '', 'approved', 'default']);
-    expect('Reset view: defaults', e.after, ['', '', '', 'default']);
+    expect('filters set', e.before, ['app', '', 'approved', '', 'default']);
+    expect('Reset view: defaults', e.after, ['', '', '', '', 'default']);
     expect('Reset view: no filter in the URL', e.hash, '#/features');
-    expect('Reset all screens: defaults when opened again', e.afterResetAll, ['', '', '', 'default']);
+    expect('Reset all screens: defaults when opened again', e.afterResetAll, ['', '', '', '', 'default']);
   }
 
   if (check === 'stale') {
@@ -484,6 +492,7 @@ try {
             usedAt: new Date().toISOString(),
             screens: {
               '/features': { app: 'no-such-component', context: 'app' },
+              '/streams': { app: 'no-such-project' },
               '/problems': { level: 'info' },
               '/graph': { mode: 'calls', viewport: { key: 'calls||||||', zoom: 1, pan: { x: -1e6, y: -1e6 } } },
             },
@@ -496,6 +505,8 @@ try {
       PC_SMOKE_EVAL: script(`
         await menu('/features');
         const out = { features: decodeURIComponent(location.hash), selects: featureSelects().map((s) => s.value) };
+        await menu('/streams');
+        out.streams = decodeURIComponent(location.hash);
         await menu('/problems');
         out.problems = decodeURIComponent(location.hash);
         await presentation(0); await sleep(1500);
@@ -504,11 +515,126 @@ try {
         return out;`),
     });
     const e = r.eval;
-    expect('a saved component that no longer exists: Features at its defaults', [e.features, e.selects], ['#/features', ['', '', '', 'default']]);
+    expect('a saved component that no longer exists: Features at its defaults', [e.features, e.selects], ['#/features', ['', '', '', '', 'default']]);
+    expect('a saved project that no longer exists: Streams at its defaults', e.streams, '#/streams');
     expect('another screen keeps its state', e.problems, '#/problems?level=info');
     expect('a diagram position outside the diagram: the diagram at its defaults', e.graph, { hash: '#/graph', tab: 'Events and streams' });
     const screens = Object.values(saved().projects)[0].screens;
-    expect('the reset screens are dropped from screen-state.json', [screens['/features'], screens['/graph']?.viewport], [undefined, undefined]);
+    expect('the reset screens are dropped from screen-state.json', [screens['/features'], screens['/streams'], screens['/graph']?.viewport], [undefined, undefined, undefined]);
+  }
+  if (check === 'scope') {
+    // A workspace of two projects: this copy and a second one with its own id, name, goal and a probe feature
+    const yaml = createRequire(join(repoDir, 'packages/core/package.json'))('js-yaml');
+    const project2 = join(work, 'project2');
+    execFileSync('git', ['clone', '-q', '--local', repoDir, project2]);
+    const cfgFile = (root) => join(root, 'product-creator.yml');
+    const cfg = (root) => yaml.load(readFileSync(cfgFile(root), 'utf-8'));
+    writeFileSync(cfgFile(project2), yaml.dump({ ...cfg(project2), id: '11111111-1111-4111-8111-111111111111', name: 'Smoke copy 2', goals: [...cfg(project2).goals, { id: 'GP2', name: 'Copy goal' }] }, { lineWidth: -1 }));
+    writeFileSync(cfgFile(project), yaml.dump({ ...cfg(project), goals: [...cfg(project).goals, { id: 'GP1', name: 'Probe goal' }] }, { lineWidth: -1 }));
+    // the clone shares the entry ids of the original (the store keeps one file per id): the copy keeps only its
+    // own probe entry, and its components get their own ids, so a scope names one component of one project
+    const idMap = new Map();
+    let fresh = 0;
+    for (const dir of readdirSync(join(project2, 'docs/product'))) {
+      for (const file of ['service.pc.yml', 'library.pc.yml']) {
+        const f = join(project2, 'docs/product', dir, file);
+        if (!existsSync(f)) continue;
+        const id = yaml.load(readFileSync(f, 'utf-8')).id;
+        idMap.set(id, `22222222-2222-4222-8222-2222222222${String(++fresh).padStart(2, '0')}`);
+      }
+    }
+    for (const dir of readdirSync(join(project2, 'docs/product'))) {
+      for (const file of ['service.pc.yml', 'library.pc.yml']) {
+        const f = join(project2, 'docs/product', dir, file);
+        if (!existsSync(f)) continue;
+        let text = readFileSync(f, 'utf-8');
+        for (const [oldId, newId] of idMap) text = text.split(oldId).join(newId);
+        writeFileSync(f, text);
+      }
+      for (const sub of ['features', 'streams', 'workflows', 'business-objects', 'changes', 'usage']) {
+        rmSync(join(project2, 'docs/product', dir, sub), { recursive: true, force: true });
+      }
+    }
+    mkdirSync(join(project2, 'docs/product/core/features/catalog'), { recursive: true });
+    writeFileSync(
+      join(project2, 'docs/product/core/features/catalog/smoke.scope.probe.yml'),
+      ['id: smoke.scope.probe', 'name: Smoke scope probe', 'bounded_context: catalog', 'entity: scope', 'action: probe', 'owner: atai', 'lifecycle: implemented', 'description: A probe of the scope smoke check.', 'goals:', '  - GP2', ''].join('\n')
+    );
+    const projectId = cfg(project).id;
+    const componentId = (root, dir, file) => yaml.load(readFileSync(join(root, dir, file), 'utf-8')).id;
+    const mcpId = componentId(project, 'docs/product/mcp', 'library.pc.yml');
+    const common = `
+      const pid = ${JSON.stringify(projectId)};
+      const mid = ${JSON.stringify(mcpId)};
+      const sel = () => $('[data-testid=scope-select]');
+      const groups = () => $$('[data-testid=scope-select] optgroup').map((g) => [g.label, [...g.querySelectorAll('option')].map((o) => o.value)]);
+      const topOptions = () => [...sel().options].filter((o) => !o.parentElement.label).map((o) => o.innerText);
+      const featureRows = () => $$('main a[href*="/features/"]').filter((a) => !a.getAttribute('href').endsWith('/new')).length;
+      const sections = () => $$('[data-testid=goals-project]').length;
+      const row = (id) => $('[data-testid=goal-' + id + ']');
+      const links = (el, kind) => [...el.querySelectorAll('[data-testid=goal-' + kind + '-link]')].map((a) => a.innerText);
+      const dashes = (el) => [...el.querySelectorAll('[data-testid=goal-serving] span')].filter((s) => s.textContent === '-').length;
+      const waitFor = async (found, ms = 10000) => { for (let i = 0; i < ms / 250 && !found(); i++) await sleep(250); };
+      const featureLinks = (el) => el.querySelectorAll('[data-testid=goal-feature-link]').length;`;
+
+    // run 1: the groups of the select, project scope on the list pages and on the Goals page, component scope on the Goals page
+    const first = run('scope-select', {
+      PC_SMOKE_ROUTE: '/features',
+      PC_SMOKE_EVAL: script(`${common}
+        await waitFor(() => sel() && groups().length === 2); await sleep(500);
+        const out = { top: topOptions(), groups: groups() };
+        await select(sel(), pid); await sleep(1500);
+        out.projectHash = decodeURIComponent(location.hash);
+        out.projectValue = sel().value;
+        await waitFor(() => featureRows() > 0); await sleep(500);
+        out.featuresProject = { rows: featureRows(), probe: document.body.innerText.includes('Smoke scope probe') };
+        await menu('/problems');
+        out.problemsHash = decodeURIComponent(location.hash);
+        out.problemsValue = sel().value;
+        location.hash = '#/goals'; await waitFor(() => document.body.innerText.includes('Smoke scope probe') && row('GP1') && row('GP2')); await sleep(500);
+        const g1all = row('G1');
+        out.goalsAll = { sections: sections(), gp1: Boolean(row('GP1')), gp2: Boolean(row('GP2')), probe: document.body.innerText.includes('Smoke scope probe'), g1: { features: g1all.querySelectorAll('[data-testid=goal-feature-link]').length, streams: g1all.querySelectorAll('[data-testid=goal-stream-link]').length } };
+        location.hash = '#/goals?app=' + pid; await waitFor(() => sections() === 1 && row('GP1') && row('G1')?.querySelector('[data-testid=goal-feature-link]')); await sleep(500);
+        out.goalsProject = { sections: sections(), heading: $$('[data-testid=goals-project] h2').some((h) => h.innerText === 'Product Creator'), gp1: Boolean(row('GP1')), gp2: Boolean(row('GP2')) };
+        location.hash = '#/goals?app=' + mid; await waitFor(() => sections() === 1 && row('GP1') && row('G5') && row('G1')?.querySelector('[data-testid=goal-feature-link]')); await sleep(500);
+        const gp1 = row('GP1');
+        const g5 = row('G5');
+        const g1 = row('G1');
+        out.goalsComponent = {
+          sections: sections(),
+          gp2: Boolean(row('GP2')),
+          gp1: { features: gp1.querySelectorAll('[data-testid=goal-feature-link]').length, streams: gp1.querySelectorAll('[data-testid=goal-stream-link]').length, objects: gp1.querySelectorAll('[data-testid=goal-object-link]').length, dashes: dashes(gp1) },
+          g5: { features: g5.querySelectorAll('[data-testid=goal-feature-link]').length, streams: g5.querySelectorAll('[data-testid=goal-stream-link]').length, objects: g5.querySelectorAll('[data-testid=goal-object-link]').length, dashes: dashes(g5) },
+          g1: { features: featureLinks(g1), streams: g1.querySelectorAll('[data-testid=goal-stream-link]').length, names: links(g1, 'feature') },
+        };
+        return out;`),
+    }, 240_000, [project2]);
+    const e1 = first.eval;
+    expect('the select has one entry above the groups: «All projects»', e1.top, ['All projects']);
+    expect('the select has a group per project, the whole-project entry first, then its components', [e1.groups.length, e1.groups.map((g) => g[0])], [2, ['Product Creator', 'Smoke copy 2']]);
+    expect('the group of the first project has the whole-project entry and its components', [e1.groups[0][1][0], e1.groups[0][1].length > 3], [projectId, true]);
+    expect('the group of the second project has its whole-project entry', e1.groups[1][1][0], '11111111-1111-4111-8111-111111111111');
+    expect('with the project chosen: the URL and the select show it', [e1.projectHash, e1.projectValue], [`#/features?app=${projectId}`, projectId]);
+    expect('project scope: the Features list has no entry of the other project', [e1.featuresProject.probe, e1.featuresProject.rows > 0], [false, true]);
+    expect('the scope follows another menu page', [e1.problemsHash, e1.problemsValue], [`#/problems?app=${projectId}`, projectId]);
+    expect('all projects: the Goals page shows both projects, their goals and the probe feature of the other project', [e1.goalsAll.sections, e1.goalsAll.gp1, e1.goalsAll.gp2, e1.goalsAll.probe], [2, true, true, true]);
+    expect('project scope: the Goals page shows only the goals of that project, without per-project headings', [e1.goalsProject.sections, e1.goalsProject.heading, e1.goalsProject.gp1, e1.goalsProject.gp2], [1, false, true, false]);
+    expect(`component scope: the Goals page keeps the goals of that component's project only`, [e1.goalsComponent.sections, e1.goalsComponent.gp2], [1, false]);
+    expect('component scope: a goal without entries of the component stays with three dashes', [e1.goalsComponent.gp1.features, e1.goalsComponent.gp1.streams, e1.goalsComponent.gp1.objects, e1.goalsComponent.gp1.dashes], [0, 0, 0, 3]);
+    expect('component scope: a goal of other components stays with dashes too', [e1.goalsComponent.g5.features, e1.goalsComponent.g5.streams, e1.goalsComponent.g5.objects, e1.goalsComponent.g5.dashes], [0, 0, 0, 3]);
+    expect('component scope: a goal of the component lists only its entries, fewer than all projects show', [e1.goalsComponent.g1.features > 0, e1.goalsComponent.g1.features < e1.goalsAll.g1.features, e1.goalsComponent.g1.streams <= e1.goalsAll.g1.streams, e1.goalsComponent.g1.names.every((n) => !n.includes('Smoke scope probe'))], [true, true, true, true]);
+
+    // run 2, a restart: the screen restores its saved scope
+    const second = run('scope-restart', {
+      PC_SMOKE_ROUTE: '/',
+      PC_SMOKE_EVAL: script(`${common}
+        await menu('/features'); await sleep(1500);
+        return { hash: decodeURIComponent(location.hash), value: sel().value, probe: document.body.innerText.includes('Smoke scope probe') };`),
+      PC_SMOKE_EVAL_AFTER_RELOAD: script(`${common} await sleep(2000); return { hash: decodeURIComponent(location.hash), value: sel().value };`),
+    }, 240_000, [project2]);
+    const e2 = second.eval;
+    expect('after a restart the screen restores its saved scope', [e2.hash, e2.value, e2.probe], [`#/features?app=${projectId}`, projectId, false]);
+    expect('after a reload the scope stays', second.evalAfterReload, { hash: `#/features?app=${projectId}`, value: projectId });
   }
   if (check === 'change-diff') {
     // a change of three entries of the copy: a 5000-character description, a nested stage, reordered steps
