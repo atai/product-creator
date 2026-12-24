@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.9] - 2026-12-24
+
+### Changed
+- PRODUCTCREATOR-86 Warn when a change touches a feature without its ticket key ([e44ef03](https://github.com/atai/product-creator/commit/e44ef036432cabbccd2218560b6c0f4a5bcbe8d2))
+- PRODUCTCREATOR-87 Brief proof size counts the handed-over bytes ([7cf17ed](https://github.com/atai/product-creator/commit/7cf17edab9cf5c6cce54b931d2213e58f6c876fd))
+- PRODUCTCREATOR-85 Skill rule: requirements and criteria describe the current state ([b31546c](https://github.com/atai/product-creator/commit/b31546ca0741b2a1cba96528ad3e2c104db40e74))
+
 ## [0.11.8] - 2026-12-19
 
 ### Changed
