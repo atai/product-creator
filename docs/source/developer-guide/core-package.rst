@@ -176,9 +176,10 @@ HTTP handlers
    * - ``POST /api/validate``
      - JSON Schema validation of a feature
    * - ``GET /api/validation?app=`` / ``POST /api/validate-plan``
-     - model validation of the catalog / of proposed changes (``change``: into that change)
+     - model validation of the catalog / of proposed changes (``change``: into that change; with ``change``
+       it also warns ``change_ticket_key`` for a touched feature whose tickets lack the key of the change)
    * - ``POST /api/apply-plan``
-     - write a plan atomically, or into a change with ``change`` (``src/change/write.ts``)
+     - write a plan atomically, or into a change with ``change`` (``src/change/write.ts``; the same ticket key warning)
    * - ``GET /api/work-package?project=&change=|feature=``
      - the work of a change or a feature (``src/spec/work.ts``): ``handOver`` builds the package whole, checks it
        and measures it against the limits of the project (``src/spec/limits.ts``); with no-go the answer is 409

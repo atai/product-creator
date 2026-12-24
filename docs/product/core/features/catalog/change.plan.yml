@@ -49,6 +49,9 @@ requirements:
   - id: R6
     text: 'A plan written into an approved change that changes its entries sets the change back to draft: an approved scope never changes without a new approval. A plan that proposes the same versions again keeps the approval'
     priority: must
+  - id: R7
+    priority: must
+    text: 'Planning into a change warns (a warning, never an error) when the ticket key of the change is absent from the tickets of a touched feature: the work stays traceable (G3). The match also accepts a change id that extends the key with a suffix; working without a ticket stays possible.'
 acceptance:
   - id: A1
     covers:
@@ -76,10 +79,16 @@ acceptance:
       - R6
     text: apply_plan with a new requirement into an approved change leaves it a draft; the same plan into an approved change keeps it approved
     verify: pnpm --filter @pc/core test changes
+  - id: A6
+    covers:
+      - R7
+    text: validate_plan and apply_plan with a change return a warning for a touched feature whose tickets lack the key of the change; a change id with a suffix after the key warns nothing; the warning never fails the plan
+    verify: pnpm --filter @pc/core test validation
 tickets:
   - PRODUCTCREATOR-44
   - PRODUCTCREATOR-47
   - PRODUCTCREATOR-66
+  - PRODUCTCREATOR-86
 decisions:
   - id: D1
     decision: A change is a file of its own with full proposed versions of the entries, one change per task (decision of the product owner, 2026-11-29)
@@ -100,7 +109,7 @@ goals:
   - G4
 links_check: auto
 created: '2026-11-30T05:38:18Z'
-updated: '2026-12-08T09:46:19Z'
+updated: '2026-12-24T12:56:08Z'
 i18n:
   ru:
     name: Планирование изменения существующих записей
@@ -118,6 +127,8 @@ i18n:
         text: Тексты предлагаемых записей получают отметки перевода, как сами записи (i18n _source)
       R6:
         text: 'План, записанный в согласованное изменение и меняющий его записи, возвращает изменение в черновик: согласованный объём не меняется без нового согласования. План, повторно предлагающий те же версии, согласование сохраняет'
+      R7:
+        text: 'Планирование в изменение предупреждает (warning, никогда не ошибка), когда ключ тикета изменения отсутствует в tickets затронутой фичи: работа остаётся прослеживаемой (G3). Совпадение допускает id изменения с суффиксом после ключа; работа без тикета остаётся возможной.'
     acceptance:
       A1:
         text: Сохранение изменения сохраняет все поля; upsert существующей записи хранит её отпечаток как base
@@ -129,6 +140,8 @@ i18n:
         text: Переведённый текст предлагаемой записи после плана не считается устаревшим
       A5:
         text: apply_plan с новым требованием в согласованное изменение оставляет его черновиком; тот же план в согласованное изменение сохраняет согласование
+      A6:
+        text: validate_plan и apply_plan с изменением возвращают warning для затронутой фичи, в чьих tickets нет ключа изменения; id изменения с суффиксом после ключа не даёт предупреждения; предупреждение никогда не валит план
     decisions:
       D1:
         decision: Изменение — отдельный файл с полными предлагаемыми версиями записей, одно изменение на задачу (решение владельца продукта, 2026-11-29)
@@ -149,6 +162,8 @@ i18n:
           text: 4fc31113
         R6:
           text: 7a40d8c1
+        R7:
+          text: 26e9f788
       acceptance:
         A1:
           text: b85e6663
@@ -160,6 +175,8 @@ i18n:
           text: 71ea2f2e
         A5:
           text: 18d4a250
+        A6:
+          text: 08f67e86
       decisions:
         D1:
           decision: 7b983ae6

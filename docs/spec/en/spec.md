@@ -405,7 +405,7 @@ When the work of a change is done, implementing it writes the proposed versions 
 
 #### Plan a change of existing entries (`catalog.change.plan`)
 
-*implemented* · Component: Core package · added 2026-11-30 05:38 UTC · changed 2026-12-08 09:46 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*implemented* · Component: Core package · added 2026-11-30 05:38 UTC · changed 2026-12-24 12:56 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-86](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-86)
 
 A change holds proposed versions of entries without touching them: an implemented feature stays implemented while its change is drafted and approved. Plans can write into a change instead of the entries.
 
@@ -421,6 +421,7 @@ A change holds proposed versions of entries without touching them: an implemente
 - **R4** The planned model is the current model with the draft and approved changes applied; an entry new in a change exists only there
 - **R5** Texts of proposed entries are stamped for translation like the entries (i18n _source) *(should)*
 - **R6** A plan written into an approved change that changes its entries sets the change back to draft: an approved scope never changes without a new approval. A plan that proposes the same versions again keeps the approval
+- **R7** Planning into a change warns (a warning, never an error) when the ticket key of the change is absent from the tickets of a touched feature: the work stays traceable (G3). The match also accepts a change id that extends the key with a suffix; working without a ticket stays possible.
 
 **Acceptance criteria**
 
@@ -429,6 +430,7 @@ A change holds proposed versions of entries without touching them: an implemente
 - **A3** (covers R4): The planned model has the proposed version and the new entries; the current model does not
 - **A4** (covers R5): A translated text of a proposed entry is not reported stale after the plan
 - **A5** (covers R6): apply_plan with a new requirement into an approved change leaves it a draft; the same plan into an approved change keeps it approved
+- **A6** (covers R7): validate_plan and apply_plan with a change return a warning for a touched feature whose tickets lack the key of the change; a change id with a suffix after the key warns nothing; the warning never fails the plan
 
 **Decisions**
 
@@ -1356,7 +1358,7 @@ Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write sc
 
 #### Give agents the working method of Product Creator (`mcp.skill.serve`)
 
-*implemented* · Component: MCP server package · added 2026-11-30 06:05 UTC · changed 2026-12-24 10:57 UTC · Tickets: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-85](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-85)
+*implemented* · Component: MCP server package · added 2026-11-30 06:05 UTC · changed 2026-12-24 12:55 UTC · Tickets: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-85](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-85), [PRODUCTCREATOR-87](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-87)
 
 The skill an agent reads before working with Product Creator: the PC flow step by step, its rules and the tools of each step. Served by the MCP server and exported as SKILL.md.
 
@@ -1372,7 +1374,7 @@ The skill an agent reads before working with Product Creator: the PC flow step b
 - **R4** The MCP server offers the skill as a prompt (product-creator) and a resource (product-creator://skill); the server instructions summarise the flow and point to it; one source in the mcp package, versioned with the app
 - **R5** product-creator skill --out <file> writes the same text as SKILL.md (frontmatter name and description) for Claude Code and Cursor; the file says it is generated and how to regenerate it
 - **R7** One call gives the brief of an implementer: the MCP prompt implement (change or feature) returns the implementer role, the work package and the report format, ready to start a new agent with
-- **R11** The brief starts with its size, its number of entries and criteria and a code, and ends with a line with the same code. The implementer reads all of it, in parts if needed, and checks the counts and the last line before any code; if something is missing or cut, it stops and reports. The report starts with the code and the counts; without them the planner does not accept it
+- **R11** The brief starts with its size, its number of entries and criteria and a code, and ends with a line with the same code. The implementer reads all of it, in parts if needed, and checks the counts and the last line before any code; if something is missing or cut, it stops and reports. The report starts with the code and the counts; without them the planner does not accept it The stated size is the bytes of the brief as handed over, with the final line break.
 - **R12** The skill requires the texts of requirements, criteria and descriptions to describe the current state of the product: no transition wording ("was removed", "removed", "until", "former", "now", «удалён», «раньше», «бывший»); what a change removes simply stops being mentioned, and history lives in git and the changelog
 
 **Acceptance criteria**
@@ -1383,7 +1385,7 @@ The skill an agent reads before working with Product Creator: the PC flow step b
 - **A4** (covers R5): product-creator skill --out writes SKILL.md with frontmatter, equal to the resource text
 - **A5** (covers R1, R3): An agent connected to this repo follows the skill on PRODUCTCREATOR-50 without being told the flow (plan, approval, work package, code, verify, implement)
 - **A7** (covers R7): prompts/get implement with a change returns one message with the implementer role, the work package of the change and the report format; an unknown change is an error
-- **A11** (covers R11): The size, counts and both codes fit the brief, and the code changes with any change of its content; a brief cut at any place fails the check described in it; the implementer part says to stop, and the report form asks for the code and the counts
+- **A11** (covers R11): The size, counts and both codes fit the brief as it is handed over (the stated size equals its byte count), and the code changes with any change of its content; a brief cut at any place fails the check described in it; the implementer part says to stop, and the report form asks for the code and the counts
 - **A12** (covers R12): The skill states the current-state rule in the planner part (step 2) and in Rules: texts of requirements, criteria and descriptions describe the current state of the product, transition wording is left to history (git, changelog)
 
 **Decisions**

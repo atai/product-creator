@@ -78,6 +78,11 @@
         "id": "R6",
         "text": "A plan written into an approved change that changes its entries sets the change back to draft: an approved scope never changes without a new approval. A plan that proposes the same versions again keeps the approval",
         "priority": "must"
+      },
+      {
+        "id": "R7",
+        "text": "Planning into a change warns (a warning, never an error) when the ticket key of the change is absent from the tickets of a touched feature: the work stays traceable (G3). The match also accepts a change id that extends the key with a suffix; working without a ticket stays possible.",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -121,6 +126,14 @@
         ],
         "text": "apply_plan with a new requirement into an approved change leaves it a draft; the same plan into an approved change keeps it approved",
         "verify": "pnpm --filter @pc/core test changes"
+      },
+      {
+        "id": "A6",
+        "covers": [
+          "R7"
+        ],
+        "text": "validate_plan and apply_plan with a change return a warning for a touched feature whose tickets lack the key of the change; a change id with a suffix after the key warns nothing; the warning never fails the plan",
+        "verify": "pnpm --filter @pc/core test validation"
       }
     ],
     "decisions": [
@@ -152,10 +165,11 @@
     "tickets": [
       "PRODUCTCREATOR-44",
       "PRODUCTCREATOR-47",
-      "PRODUCTCREATOR-66"
+      "PRODUCTCREATOR-66",
+      "PRODUCTCREATOR-86"
     ],
     "created": "2026-11-30T05:38:18Z",
-    "updated": "2026-12-08T09:46:19Z"
+    "updated": "2026-12-24T12:56:08Z"
   },
   "goals": [
     {

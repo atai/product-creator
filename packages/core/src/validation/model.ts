@@ -80,6 +80,8 @@ export type IssueCode =
   | 'unknown_workflow'
   /** changes (PRODUCTCREATOR-44) */
   | ChangeCode
+  /** PRODUCTCREATOR-86 (catalog.change.plan R7): the tickets of a touched feature lack the key of the change (warning only) */
+  | 'change_ticket_key'
   | DesignCode
   /** the check in the issue tracker (PRODUCTCREATOR-40), on demand only */
   | TrackerCode;

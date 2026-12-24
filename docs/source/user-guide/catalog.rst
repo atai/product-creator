@@ -221,7 +221,10 @@ usually the ticket key.
   *planned model*: the catalog with the other draft and approved changes applied.
   A plan that changes the entries of an **approved** change makes it a draft again: an agreed scope never
   changes without a new approval (the answer of ``apply_plan`` says so). Proposing the same versions again
-  keeps the approval.
+  keeps the approval. A plan into a change also warns (``change_ticket_key``, never an error) for a touched
+  feature whose ``tickets`` do not carry the key of the change — a change id that extends a ticket with a
+  suffix (``PRODUCTCREATOR-86-detail``) carries the ticket, so it warns nothing; the ticket stays the way the
+  work is traced back from the feature.
 * **Checks** (shown on the change, in *Problems* and in the spec): what the change brings to the planned
   model (the same model and design checks, at most warnings while the change is a draft);
   ``change_stale`` — the entry was edited after the proposal (the proposal would overwrite the edit:

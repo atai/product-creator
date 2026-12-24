@@ -127,7 +127,9 @@ name from ``list_projects``) as an argument.
        ``approval_gaps`` (entry, field, code, message, level): what a draft feature of the plan still lacks to
        be agreed; they never make ``ok`` false. With ``change``: as
        written into that change, against the planned model, and the answer has ``size``, the report of the
-       sizes of the whole change as it would be stored (:ref:`size-limits`). ``list_catalog`` and
+       sizes of the whole change as it would be stored (:ref:`size-limits`); it warns
+       (``change_ticket_key``) for a touched feature whose tickets lack the key of the change — a warning,
+       never an error (see :ref:`changes`). ``list_catalog`` and
        ``get_catalog_entry`` name the pending changes of an entry (``pendingChanges``)
    * - ``validate_catalog``
      - read
@@ -174,7 +176,9 @@ name from ``list_projects``) as an argument.
        ``change`` (an id, or id, name, description, tickets) the plan goes into that change instead of the
        entries — the way to plan new work on approved or implemented entries (see :ref:`changes`). With
        ``change`` the answer has ``size``, the same report as ``validate_plan`` and the stored change; a plan
-       that makes the change no-go is written as a draft all the same
+       that makes the change no-go is written as a draft all the same. A touched feature whose tickets lack
+       the key of the change is reported in ``warnings`` (``change_ticket_key``); the change is written all
+       the same
    * - ``list_changes`` / ``get_change``
      - read
      - Planned changes with status, tickets, entries and issue counts / one change with the current and the

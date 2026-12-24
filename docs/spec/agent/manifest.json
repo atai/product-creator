@@ -460,7 +460,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.change.plan.json",
-      "bytes": 8585,
+      "bytes": 9226,
       "issues": 1
     },
     {
@@ -810,7 +810,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.skill.serve.json",
-      "bytes": 6271,
+      "bytes": 6437,
       "issues": 0
     },
     {

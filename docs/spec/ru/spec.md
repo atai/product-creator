@@ -407,7 +407,7 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 
 #### Планирование изменения существующих записей (`catalog.change.plan`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 05:38 UTC · изменено 2026-12-08 09:46 UTC · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 05:38 UTC · изменено 2026-12-24 12:56 UTC · Задачи: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-86](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-86)
 
 Изменение хранит предлагаемые версии записей, не трогая их: реализованная фича остаётся реализованной, пока её изменение готовится и согласуется. План может записывать в изменение вместо самих записей.
 
@@ -423,6 +423,7 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 - **R4** Планируемая модель — текущая модель с применёнными изменениями draft и approved; новая запись изменения существует только в ней
 - **R5** Тексты предлагаемых записей получают отметки перевода, как сами записи (i18n _source) *(желательно)*
 - **R6** План, записанный в согласованное изменение и меняющий его записи, возвращает изменение в черновик: согласованный объём не меняется без нового согласования. План, повторно предлагающий те же версии, согласование сохраняет
+- **R7** Планирование в изменение предупреждает (warning, никогда не ошибка), когда ключ тикета изменения отсутствует в tickets затронутой фичи: работа остаётся прослеживаемой (G3). Совпадение допускает id изменения с суффиксом после ключа; работа без тикета остаётся возможной.
 
 **Критерии приёмки**
 
@@ -431,6 +432,7 @@ Signed releases update automatically; a check can be started from the menu. [EN]
 - **A3** (покрывает R4): В планируемой модели есть предлагаемая версия и новые записи; в текущей — нет
 - **A4** (покрывает R5): Переведённый текст предлагаемой записи после плана не считается устаревшим
 - **A5** (покрывает R6): apply_plan с новым требованием в согласованное изменение оставляет его черновиком; тот же план в согласованное изменение сохраняет согласование
+- **A6** (покрывает R7): validate_plan и apply_plan с изменением возвращают warning для затронутой фичи, в чьих tickets нет ключа изменения; id изменения с суффиксом после ключа не даёт предупреждения; предупреждение никогда не валит план
 
 **Решения**
 
@@ -1358,7 +1360,7 @@ Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write sc
 
 #### Дать агентам метод работы с Product Creator (`mcp.skill.serve`)
 
-*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:05 UTC · изменено 2026-12-24 10:57 UTC · Задачи: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-85](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-85)
+*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:05 UTC · изменено 2026-12-24 12:55 UTC · Задачи: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-85](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-85), [PRODUCTCREATOR-87](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-87)
 
 Скилл, который агент читает перед работой с Product Creator: PC flow по шагам, его правила и инструменты каждого шага. Его отдаёт MCP-сервер, он же выгружается как SKILL.md.
 
@@ -1374,7 +1376,7 @@ Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write sc
 - **R4** MCP-сервер отдаёт скилл как prompt (product-creator) и resource (product-creator://skill); инструкции сервера кратко описывают flow и ссылаются на него; один источник в пакете mcp, версия — вместе с приложением
 - **R5** product-creator skill --out <file> пишет тот же текст как SKILL.md (frontmatter name и description) для Claude Code и Cursor; в файле сказано, что он сгенерирован и как его обновить
 - **R7** Один вызов даёт брифинг исполнителя: MCP prompt implement (изменение или фича) возвращает роль исполнителя, рабочий пакет и формат отчёта, готовые для запуска нового агента
-- **R11** В начале брифа указаны его размер, число записей и критериев и код, а в конце стоит строка с тем же кодом. Исполнитель читает его целиком, при необходимости по частям, и до начала работы сверяет числа и последнюю строку; если чего-то не хватает или текст обрезан, он останавливается и сообщает об этом. Отчёт начинается с кода и чисел; без них планировщик его не принимает
+- **R11** В начале брифа указаны его размер, число записей и критериев и код, а в конце стоит строка с тем же кодом. Исполнитель читает его целиком, при необходимости по частям, и до начала работы сверяет числа и последнюю строку; если чего-то не хватает или текст обрезан, он останавливается и сообщает об этом. Отчёт начинается с кода и чисел; без них планировщик его не принимает Указанный размер — байты брифа как переданного, включая завершающий перевод строки.
 - **R12** Скилл требует, чтобы тексты требований, критериев и описаний описывали текущее состояние продукта: без переходных формулировок («удалён», «раньше», «бывший», "was removed", "until", "former"); то, что изменение удаляет, просто перестаёт упоминаться, история живёт в git и changelog
 
 **Критерии приёмки**
@@ -1385,7 +1387,7 @@ Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write sc
 - **A4** (покрывает R5): product-creator skill --out пишет SKILL.md с frontmatter, совпадающий с текстом resource
 - **A5** (покрывает R1, R3): Агент, подключённый к этому репозиторию, работает по скиллу над PRODUCTCREATOR-50, не получая описания flow (план, согласование, рабочий пакет, код, verify, реализация)
 - **A7** (покрывает R7): prompts/get implement с изменением возвращает одно сообщение с ролью исполнителя, рабочим пакетом изменения и форматом отчёта; неизвестное изменение — ошибка
-- **A11** (покрывает R11): Размер, числа и оба кода соответствуют брифу, код меняется при любом изменении содержания; бриф, обрезанный в любом месте, не проходит описанную в нём проверку; в части исполнителя сказано остановиться, а форма отчёта требует код и числа
+- **A11** (покрывает R11): Размер, числа и оба кода соответствуют брифу как переданному (указанный размер равен числу его байт), код меняется при любом изменении содержания; бриф, обрезанный в любом месте, не проходит описанную в нём проверку; в части исполнителя сказано остановиться, а форма отчёта требует код и числа
 - **A12** (покрывает R12): Скилл задаёт правило текущего состояния в части планировщика (шаг 2) и в Rules: тексты требований, критериев и описаний описывают текущее состояние продукта, переходные формулировки остаются истории (git, changelog)
 
 **Решения**

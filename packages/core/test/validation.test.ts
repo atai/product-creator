@@ -1,10 +1,17 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, beforeEach, afterEach } from 'vitest';
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
 import type { BusinessObject, Feature, Workflow } from '../src/types';
 import { referencedType, validateModel, type CatalogModel } from '../src/validation/model';
 import { findDuplicates, impactOf, planIssues } from '../src/validation/plan';
 import { matchPrismaToBusinessObjects } from '../src/sync/matcher';
 import { asSaved } from '../src/catalog/save';
 import type { SyncMapping } from '../src/sync/mappingStorage';
+import { openProject, toStorageEntities, PROJECT_FILE, type ProjectModel } from '../src/project/model';
+import { configureStorage, getStorage, resetStorage } from '../src/storage';
+import { dispatch } from '../src/http/router';
+import type { ValidationIssue } from '../src/validation/model';
 
 const feature = (id: string, extra: Partial<Feature> = {}): Feature => {
   const [bounded_context, entity, action] = id.split('.');
@@ -279,5 +286,88 @@ describe('plan checks', () => {
     const two = model();
     two.features.push({ data: feature('web.order.create'), component: 'web' });
     expect(findDuplicates(two, { kind: 'feature', name: 'order create' }).matches.map((m) => `${m.id}@${m.component}`)).toEqual(expect.arrayContaining(['orders.order.create@svc', 'web.order.create@web']));
+  });
+});
+
+// catalog.change.plan R7 (PRODUCTCREATOR-86): planning into a change warns when the tickets of a touched
+// feature lack the key of the change; a warning never fails the plan
+describe('plan into a change warns about the ticket key (PRODUCTCREATOR-86)', () => {
+  let root: string;
+  let catalog: string;
+  let project: ProjectModel;
+
+  const card = (id: string, extra = '') => {
+    const [ctx, entity, action] = id.split('.');
+    return `id: ${id}\nname: ${id}\nbounded_context: ${ctx}\nentity: ${entity}\naction: ${action}\nowner: team\nlifecycle: implemented\n${extra}`;
+  };
+  const write = (rel: string, content: string) => {
+    const file = path.join(root, rel);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, content);
+  };
+  const post = async (url: string, body: unknown) => {
+    const response = await dispatch(new Request(`http://pc.local${url}`, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json' } }));
+    return { status: response.status, body: (await response.json()) as Record<string, unknown> };
+  };
+  /** The stored feature as a plan proposes it */
+  const proposal = async (id: string) => ({ kind: 'feature', data: { ...(await getStorage()).getFeatureById(id) } });
+  const ticketWarnings = (body: Record<string, unknown>) => ((body.introduced ?? body.warnings ?? []) as ValidationIssue[]).filter((i) => i.code === 'change_ticket_key');
+
+  beforeEach(async () => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-validation-'));
+    process.env.PC_LOG_DIR = path.join(root, '.logs-outside');
+    write('package.json', JSON.stringify({ name: 'demo', private: true }));
+    project = openProject(root).project;
+    catalog = path.join(root, project.components[0].catalog);
+    const features = path.relative(root, path.join(catalog, 'features/orders'));
+    write(path.join(features, 'order.create.yml'), card('orders.order.create', 'tickets: [PRJ-47]\n'));
+    write(path.join(features, 'order.notify.yml'), card('orders.order.notify'));
+    await resetStorage();
+    configureStorage({ manifest: { ...toStorageEntities([project]), source: PROJECT_FILE }, watch: false });
+  });
+
+  afterEach(async () => {
+    await resetStorage();
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+
+  it('A6: validate_plan with a change warns for a touched feature whose tickets lack the key, and the warning never fails the plan', async () => {
+    const checked = await post('/api/validate-plan', { change: 'PRJ-50', changes: [await proposal('orders.order.notify')] });
+    expect(checked.status).toBe(200);
+    expect(checked.body.ok).toBe(true);
+    expect(ticketWarnings(checked.body)).toEqual([expect.objectContaining({ severity: 'warning', kind: 'feature', id: 'orders.order.notify', field: 'tickets' })]);
+    // a delete touches the feature too: the warning uses its stored tickets
+    const removed = await post('/api/validate-plan', { change: 'PRJ-50', changes: [{ kind: 'feature', op: 'delete', id: 'orders.order.notify' }] });
+    expect(removed.status).toBe(200);
+    expect(ticketWarnings(removed.body)).toEqual([expect.objectContaining({ code: 'change_ticket_key', id: 'orders.order.notify' })]);
+  });
+
+  it('A6: apply_plan with a change returns the warning and still writes the change', async () => {
+    const applied = await post('/api/apply-plan', { change: 'PRJ-51', changes: [await proposal('orders.order.notify')] });
+    expect(applied.status).toBe(200);
+    expect(applied.body.ok).toBe(true);
+    expect(ticketWarnings(applied.body)).toEqual([expect.objectContaining({ code: 'change_ticket_key', id: 'orders.order.notify' })]);
+    expect(fs.existsSync(path.join(catalog, 'changes/PRJ-51.yml'))).toBe(true);
+  });
+
+  it('A6: a feature that carries the key warns nothing', async () => {
+    const checked = await post('/api/validate-plan', { change: 'PRJ-47', changes: [await proposal('orders.order.create')] });
+    expect(checked.status).toBe(200);
+    expect(ticketWarnings(checked.body)).toEqual([]);
+    const applied = await post('/api/apply-plan', { change: 'PRJ-47', changes: [await proposal('orders.order.create')] });
+    expect(applied.status).toBe(200);
+    expect(ticketWarnings(applied.body)).toEqual([]);
+  });
+
+  it('A6: a change id that extends the key with a suffix warns nothing; a similar key that only shares a prefix still warns', async () => {
+    const suffixed = await post('/api/validate-plan', { change: 'PRJ-47-detail', changes: [await proposal('orders.order.create')] });
+    expect(ticketWarnings(suffixed.body)).toEqual([]);
+    const longer = await post('/api/validate-plan', { change: 'PRJ-470', changes: [await proposal('orders.order.create')] });
+    expect(ticketWarnings(longer.body)).toEqual([expect.objectContaining({ code: 'change_ticket_key', id: 'orders.order.create' })]);
+  });
+
+  it('a plan without a change warns nothing', async () => {
+    const checked = await post('/api/validate-plan', { changes: [await proposal('orders.order.notify')] });
+    expect(ticketWarnings(checked.body)).toEqual([]);
   });
 });

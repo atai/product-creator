@@ -3,6 +3,7 @@
  *
  * - writeEntries: the plan is checked as a whole and written all or nothing (the files of this write are put back if a write fails);
  * - planIntoChange (catalog.change.plan): the plan goes into a change file, the entries stay as they are;
+ *   a touched feature whose tickets lack the key of the change warns, never fails (R7);
  * - implementChange (catalog.change.apply): an approved change is written into its entries, then marked implemented.
  */
 import type { FunctionStorage as CatalogStorage } from '../storage';
@@ -14,6 +15,7 @@ import { changeSize } from '../spec/work';
 import { journaled, WriteJournal } from '../repository/journal';
 import { idOf, type CatalogModel, type ValidationIssue } from '../validation/model';
 import { planIssues, type PlanChange, type PlanResult } from '../validation/plan';
+import type { Feature } from '../types';
 import { changeIssues } from './check';
 import { mergeIntoChange, planChangesOf, plannedModel } from './model';
 import { approvedEntriesOf, changeWhenImplemented } from './resulting';
@@ -31,6 +33,40 @@ export interface ChangeTarget {
   tickets?: string[];
   /** Translations of name and description: { ru: { name, description } } (PRODUCTCREATOR-37) */
   i18n?: Record<string, { name?: string; description?: string }>;
+}
+
+/** Does a ticket of a feature carry the id of the change? The change id may extend the ticket with a suffix (`PRJ-47-detail` carries `PRJ-47`; `PRJ-470` does not carry `PRJ-47`). */
+export const ticketCarriesChange = (ticket: string, changeId: string): boolean => {
+  if (ticket === changeId) return true;
+  const next = changeId[ticket.length];
+  return changeId.startsWith(ticket) && next !== undefined && !/[A-Za-z0-9]/.test(next);
+};
+
+/**
+ * catalog.change.plan R7: planning into a change warns — never an error, it never fails the plan — when the
+ * ticket key of the change is absent from the tickets of a touched feature, so the work stays traceable (G3).
+ * A change id that extends a ticket with a suffix carries it; a plan without a change warns nothing.
+ */
+export function ticketKeyIssues(model: CatalogModel, target: ChangeTarget, changes: PlanChange[]): ValidationIssue[] {
+  const issues: ValidationIssue[] = [];
+  for (const c of changes) {
+    if (c.kind !== 'feature') continue;
+    const id = c.op === 'delete' ? String(c.id ?? '') : idOf('feature', c.data);
+    const tickets = c.op === 'delete'
+      ? model.features.find((f) => idOf('feature', f.data) === id)?.data.tickets
+      : (c.data as Partial<Feature> | undefined)?.tickets;
+    const list = Array.isArray(tickets) ? tickets.filter((t): t is string => typeof t === 'string') : [];
+    if (list.some((t) => ticketCarriesChange(t, target.id))) continue;
+    issues.push({
+      severity: 'warning',
+      code: 'change_ticket_key',
+      kind: 'feature',
+      id,
+      field: 'tickets',
+      message: `Change "${target.id}" touches feature "${id}" whose tickets (${list.length ? list.join(', ') : 'none'}) do not carry the key of the change. Add "${target.id}" to the tickets of the feature so the work stays traceable.`,
+    });
+  }
+  return issues;
 }
 
 export function parseChangeTarget(body: unknown): { target: ChangeTarget | null } | { error: string } {
@@ -173,7 +209,9 @@ export function checkPlanIntoChange(storage: CatalogStorage, project: ProjectMod
   const model = storage.modelSnapshot();
   const proposed = proposedChange(storage, model, target, changes);
   if ('error' in proposed) return proposed;
-  return { ...planIssues(plannedModel(model, { except: target.id }), planChangesOf(proposed.change)), size: proposedSize(storage, project, model, proposed.change) };
+  const plan = planIssues(plannedModel(model, { except: target.id }), planChangesOf(proposed.change));
+  // catalog.change.plan R7: the ticket key warnings are added to the report; a warning never makes ok false
+  return { ...plan, introduced: [...plan.introduced, ...ticketKeyIssues(model, target, changes)], size: proposedSize(storage, project, model, proposed.change) };
 }
 
 /**
@@ -188,6 +226,8 @@ export async function planIntoChange(storage: CatalogStorage, project: ProjectMo
   if ('error' in proposed) return { status: 400, body: { error: proposed.error } };
   const plan = planIssues(plannedModel(model, { except: target.id }), planChangesOf(proposed.change));
   if (!plan.ok) return rejected(plan);
+  // catalog.change.plan R7: a touched feature whose tickets lack the key of the change warns (never fails)
+  const warnings = [...plan.introduced.filter((i) => i.severity === 'warning'), ...ticketKeyIssues(model, target, resolved.steps.map((s) => s.change))];
   const root = storage.getChangeRoot(target.id) ?? resolved.steps.find((s) => s.root)?.root ?? resolved.steps[0]?.previousRoot;
   if (!root) return { status: 400, body: { error: 'no component to store the change in' } };
   const saved = await storage.saveChange(proposed.change, root);
@@ -202,7 +242,7 @@ export async function planIntoChange(storage: CatalogStorage, project: ProjectMo
       // mcp.change.manage R6: the agent is told that the owner has to approve again
       ...(saved.approvalReset ? { note: `The entries of approved change "${target.id}" changed: it is a draft again and needs a new approval of the product owner` } : {}),
       proposed: resolved.steps.map((s) => ({ kind: s.change.kind, op: s.change.op ?? 'upsert', id: s.id })),
-      warnings: plan.introduced.filter((i) => i.severity === 'warning'),
+      warnings,
       approval_gaps: plan.approval_gaps,
       // a draft that is no-go is written all the same: the report says what to split (spec.size.check R5)
       size: proposedSize(storage, project, model, proposed.change),
