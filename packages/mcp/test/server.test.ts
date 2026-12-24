@@ -663,7 +663,7 @@ describe('tools (read-write token)', () => {
     expect(proof).toMatchObject({ ok: true, differs: [] });
     expect(proof.first).toMatch(/^Brief proof: size=\d+ entries=1 criteria=1 code=[0-9a-f]{16}$/);
     expect(brief.trimEnd().split('\n').at(-1)).toBe(`End of the brief: code=${proof.first.replace(/.*code=/, '')}`);
-    expect(Buffer.byteLength(brief.trimEnd())).toBe(Number(/size=(\d+)/.exec(proof.first)?.[1]));
+    expect(Buffer.byteLength(brief)).toBe(Number(/size=(\d+)/.exec(proof.first)?.[1])); // the size counts the line break at the end
     expect(checkBrief(brief.slice(0, brief.length - 50)).ok).toBe(false); // the end of the brief lost
     expect(checkBrief(brief.slice(0, 200) + brief.slice(600)).ok).toBe(false); // a part of the middle lost
     expect(brief).toMatch(/Check that you have all of the brief, before any code/);

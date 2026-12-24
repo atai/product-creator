@@ -331,14 +331,14 @@ can start one.
 **The proof that the brief was read.** An agent that gets a cut text builds the wrong thing without noticing, so
 the brief proves its own size. Its first line states the size, the number of entries and criteria and a code
 (``Brief proof: size=13971 entries=1 criteria=5 code=6192aea560569dd3``); its last line is
-``End of the brief: code=`` and the same code. The size is the number of UTF-8 bytes of the whole text, from its
-first character to the end of its last line, without the line break at the end. The code is the first 16 characters
+``End of the brief: code=`` and the same code. The size is the number of UTF-8 bytes of the brief as it is handed
+over, with the line break at the end. The code is the first 16 characters
 of the SHA-256 of the whole text with both codes set to zeros: any change of the text, also of the role and the
 report form, changes it, and the same text always gives the same code. The implementer saves the brief to a file
 and runs the short script that its role shows (``head``, ``wc -c``, ``grep -c``, ``shasum -a 256``, ``tail``): it
 prints the first line, the same line made from the text it got, and the last line. If they differ, the implementer
-stops and reports; it writes no code. A cut anywhere (the end, or a part lost from the middle) is found; only a
-missing line break at the very end is not, because all the content is there. The report starts with the line
+stops and reports; it writes no code. A cut anywhere is found, also the line break at the very end, which the size
+counts, and a part lost from the middle. The report starts with the line
 that the script made; the planner takes no report without it or with other values. The script proves that the
 file is complete, not that the implementer read it: the role also tells it to read all of the file to its last line
 and to make sure the tool did not cut long lines (the package is one very long line: read it in pieces by bytes, or

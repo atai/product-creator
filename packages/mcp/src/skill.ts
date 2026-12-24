@@ -40,7 +40,8 @@ You build an approved change. Everything you need is in the brief; the plan was 
 and you do not talk to the product owner.
 
 1. **Check that you have all of the brief, before any code.** Its first line states its size in bytes, its number
-   of entries and of criteria, and a code; its last line has the same code. Save it to a file exactly as you got
+   of entries and of criteria, and a code; its last line has the same code. The size is the byte count of the brief
+   as it is handed over, with the line break at the end. Save it to a file exactly as you got
    it (use the file if it came as one; never retype, shorten or summarise it), and in the folder of the file run
    this (the file is \`brief.md\` here; on a system without \`shasum\` use \`sha256sum\`):
 
@@ -48,7 +49,7 @@ and you do not talk to the product owner.
    f=brief.md
    head -n 1 "$f"
    code=$(head -n 1 "$f" | sed 's/.*code=//')
-   echo "${PROOF_PREFIX} size=$(printf '%s' "$(cat "$f")" | wc -c | tr -d ' ') entries=$(grep -c '^- entry: ' "$f") criteria=$(grep -c '^  verify: ' "$f") code=$(printf '%s' "$(sed -e "1s/$code/0000000000000000/" -e "\\$s/$code/0000000000000000/" "$f")" | shasum -a 256 | cut -c1-16)"
+   echo "${PROOF_PREFIX} size=$(wc -c < "$f" | tr -d ' ') entries=$(grep -c '^- entry: ' "$f") criteria=$(grep -c '^  verify: ' "$f") code=$(printf '%s' "$(sed -e "1s/$code/0000000000000000/" -e "\\$s/$code/0000000000000000/" "$f")" | shasum -a 256 | cut -c1-16)"
    grep . "$f" | tail -n 1 | cut -c1-120
    \`\`\`
 
@@ -107,17 +108,17 @@ const ZERO_CODE = '0'.repeat(16);
 
 /**
  * Puts the proof around the body of a brief (mcp.skill.serve R11). The first line states the size, the number of
- * entries and of criteria, and a code; the last line has the same code. The size is the UTF-8 bytes of the whole
- * text from its first character to the last one, without the line break at the end (the size is inside the text,
- * so the digits are counted: the size is found by repeating until it is stable). The code is the first 16 characters
- * of the SHA-256 of that text with both codes set to zeros, so any change of the text changes the code. The
- * same text always gives the same code: nothing in it is random or from the clock.
+ * entries and of criteria, and a code; the last line has the same code. The size is the UTF-8 bytes of the brief
+ * as it is handed over, with the line break at the end (the size is inside the text, so the digits are counted:
+ * the size is found by repeating until it is stable). The code is the first 16 characters of the SHA-256 of the
+ * text without the line break at the end, with both codes set to zeros, so any change of the content changes the
+ * code. The same text always gives the same code: nothing in it is random or from the clock.
  */
 export function sealBrief(body: string, entries: number, criteria: number): string {
   const build = (size: number, code: string) => `${PROOF_PREFIX} size=${size} entries=${entries} criteria=${criteria} code=${code}\n\n${body}\n\n${END_PREFIX} code=${code}`;
   let size = 0;
   for (let i = 0; ; i++) {
-    const next = utf8(build(size, ZERO_CODE));
+    const next = utf8(build(size, ZERO_CODE)) + 1; // + 1: the line break at the end of the handed-over brief
     if (next === size) break;
     if (i > 20) throw new Error('The size of the brief does not settle');
     size = next;

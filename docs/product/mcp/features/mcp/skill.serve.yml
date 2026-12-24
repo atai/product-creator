@@ -24,6 +24,7 @@ tickets:
   - PRODUCTCREATOR-66
   - PRODUCTCREATOR-64
   - PRODUCTCREATOR-85
+  - PRODUCTCREATOR-87
 actors:
   - ai_agent
   - developer
@@ -64,7 +65,7 @@ requirements:
     priority: must
   - id: R11
     priority: must
-    text: The brief starts with its size, its number of entries and criteria and a code, and ends with a line with the same code. The implementer reads all of it, in parts if needed, and checks the counts and the last line before any code; if something is missing or cut, it stops and reports. The report starts with the code and the counts; without them the planner does not accept it
+    text: The brief starts with its size, its number of entries and criteria and a code, and ends with a line with the same code. The implementer reads all of it, in parts if needed, and checks the counts and the last line before any code; if something is missing or cut, it stops and reports. The report starts with the code and the counts; without them the planner does not accept it The stated size is the bytes of the brief as handed over, with the final line break.
   - id: R12
     priority: must
     text: 'The skill requires the texts of requirements, criteria and descriptions to describe the current state of the product: no transition wording ("was removed", "removed", "until", "former", "now", «удалён», «раньше», «бывший»); what a change removes simply stops being mentioned, and history lives in git and the changelog'
@@ -104,7 +105,7 @@ acceptance:
   - id: A11
     covers:
       - R11
-    text: The size, counts and both codes fit the brief, and the code changes with any change of its content; a brief cut at any place fails the check described in it; the implementer part says to stop, and the report form asks for the code and the counts
+    text: The size, counts and both codes fit the brief as it is handed over (the stated size equals its byte count), and the code changes with any change of its content; a brief cut at any place fails the check described in it; the implementer part says to stop, and the report form asks for the code and the counts
     verify: pnpm --filter @pc/mcp test skill && pnpm --filter @pc/mcp test server
   - id: A12
     covers:
@@ -123,7 +124,7 @@ decisions:
     date: '2026-12-01'
     status: accepted
 created: '2026-11-30T06:05:17Z'
-updated: '2026-12-24T10:57:51Z'
+updated: '2026-12-24T12:55:18Z'
 i18n:
   ru:
     name: Дать агентам метод работы с Product Creator
@@ -142,7 +143,7 @@ i18n:
       R7:
         text: 'Один вызов даёт брифинг исполнителя: MCP prompt implement (изменение или фича) возвращает роль исполнителя, рабочий пакет и формат отчёта, готовые для запуска нового агента'
       R11:
-        text: В начале брифа указаны его размер, число записей и критериев и код, а в конце стоит строка с тем же кодом. Исполнитель читает его целиком, при необходимости по частям, и до начала работы сверяет числа и последнюю строку; если чего-то не хватает или текст обрезан, он останавливается и сообщает об этом. Отчёт начинается с кода и чисел; без них планировщик его не принимает
+        text: В начале брифа указаны его размер, число записей и критериев и код, а в конце стоит строка с тем же кодом. Исполнитель читает его целиком, при необходимости по частям, и до начала работы сверяет числа и последнюю строку; если чего-то не хватает или текст обрезан, он останавливается и сообщает об этом. Отчёт начинается с кода и чисел; без них планировщик его не принимает Указанный размер — байты брифа как переданного, включая завершающий перевод строки.
       R12:
         text: 'Скилл требует, чтобы тексты требований, критериев и описаний описывали текущее состояние продукта: без переходных формулировок («удалён», «раньше», «бывший», "was removed", "until", "former"); то, что изменение удаляет, просто перестаёт упоминаться, история живёт в git и changelog'
     acceptance:
@@ -159,7 +160,7 @@ i18n:
       A7:
         text: prompts/get implement с изменением возвращает одно сообщение с ролью исполнителя, рабочим пакетом изменения и форматом отчёта; неизвестное изменение — ошибка
       A11:
-        text: Размер, числа и оба кода соответствуют брифу, код меняется при любом изменении содержания; бриф, обрезанный в любом месте, не проходит описанную в нём проверку; в части исполнителя сказано остановиться, а форма отчёта требует код и числа
+        text: Размер, числа и оба кода соответствуют брифу как переданному (указанный размер равен числу его байт), код меняется при любом изменении содержания; бриф, обрезанный в любом месте, не проходит описанную в нём проверку; в части исполнителя сказано остановиться, а форма отчёта требует код и числа
       A12:
         text: 'Скилл задаёт правило текущего состояния в части планировщика (шаг 2) и в Rules: тексты требований, критериев и описаний описывают текущее состояние продукта, переходные формулировки остаются истории (git, changelog)'
     _source:
@@ -187,7 +188,7 @@ i18n:
         R10:
           text: f5176d4b
         R11:
-          text: 678f82d4
+          text: c3470385
         R12:
           text: e9f59381
         R13:
@@ -224,7 +225,7 @@ i18n:
         A10:
           text: d1ef846b
         A11:
-          text: c49ed0be
+          text: bbc93e92
         A12:
           text: 94bddbbf
         A13:

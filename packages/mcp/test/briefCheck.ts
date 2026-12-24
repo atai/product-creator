@@ -5,6 +5,7 @@ import { IMPLEMENTER_ROLE } from '../src/skill';
 /**
  * What the implementer role tells an implementer to do with the brief (step 1), done on bytes: the same four things
  * as the shell script of the role (first line, size / entries / criteria / hash made from the text, last line).
+ * The size is the number of bytes of the brief as handed over, with the line break at the end (`wc -c` of the file).
  * The text is handled as bytes (latin1), so a cut inside a letter of two bytes is a cut of one byte, as in `wc -c`.
  */
 export interface BriefCheck {
@@ -23,7 +24,7 @@ export function checkBrief(brief: Buffer | string): BriefCheck {
   const first = lines[0] ?? ''; // head -n 1
   const last = lines.filter((l) => l !== '').at(-1) ?? ''; // grep . | tail -n 1
   const code = first.replace(/.*code=/, '');
-  const text = raw.replace(/\n+$/, ''); // "$(cat file)" drops the line breaks at the end
+  const text = raw.replace(/\n+$/, ''); // "$(cat file)" drops the line breaks at the end: the hash is over the content
   const zero = '0'.repeat(16);
   const fix = (line: string) => (code ? line.replace(code, zero) : line);
   const zeroed = (() => {
@@ -34,7 +35,7 @@ export function checkBrief(brief: Buffer | string): BriefCheck {
   })();
   const hash = createHash('sha256').update(Buffer.from(zeroed, 'latin1')).digest('hex').slice(0, 16);
   const count = (prefix: string) => raw.split('\n').filter((l) => l.startsWith(prefix)).length;
-  const made = `Brief proof: size=${text.length} entries=${count('- entry: ')} criteria=${count('  verify: ')} code=${hash}`;
+  const made = `Brief proof: size=${raw.length} entries=${count('- entry: ')} criteria=${count('  verify: ')} code=${hash}`;
   const stated = /^Brief proof: size=(\d+) entries=(\d+) criteria=(\d+) code=(\S*)$/.exec(first);
   const madeParts = /^Brief proof: size=(\d+) entries=(\d+) criteria=(\d+) code=(\S*)$/.exec(made);
   const differs: string[] = [];

@@ -23,14 +23,13 @@ describe('the proof of the brief (PRODUCTCREATOR-19-skill, mcp.skill.serve R11, 
       expect(m, lines[0]).not.toBeNull();
       expect(lines[lines.length - 1]).toBe('');
       expect(lines[lines.length - 2]).toBe(`End of the brief: code=${m?.[4]}`);
-      // the size covers the whole text from the first character to the end of the last line, in bytes
-      expect(Number(m?.[1])).toBe(Buffer.byteLength(brief.replace(/\n+$/, ''), 'utf8'));
+      // the size is the brief as it is handed over, with the line break at the end, in bytes
+      expect(Number(m?.[1])).toBe(Buffer.byteLength(brief, 'utf8'));
       expect(checkBrief(brief)).toMatchObject({ ok: true, differs: [] });
     }
     // Cyrillic is two bytes a letter: the size is not the number of characters
-    const text = smallRu.replace(/\n+$/, '');
-    expect(Buffer.byteLength(text)).toBeGreaterThan(text.length);
-    expect(Number(/size=(\d+)/.exec(smallRu)?.[1])).toBe(Buffer.byteLength(text));
+    expect(Buffer.byteLength(smallRu)).toBeGreaterThan(smallRu.length);
+    expect(Number(/size=(\d+)/.exec(smallRu)?.[1])).toBe(Buffer.byteLength(smallRu));
     // counts: the stated numbers are those of the package
     expect(small.split('\n')[0]).toMatch(/entries=2 criteria=3 code=/);
     expect(feature.split('\n').filter((l) => l.startsWith('- entry: '))).toEqual(['- entry: feature shop.order.create0 (upsert)']);
@@ -101,17 +100,17 @@ describe('the proof of the brief (PRODUCTCREATOR-19-skill, mcp.skill.serve R11, 
     expect(checkBrief(smallRu.replace(/size=\d+/, `size=${chars}`)).differs).toContain('size');
   });
 
-  it('a brief cut at EVERY byte is found; only the line break at the very end can be missing (the content is whole then)', () => {
+  it('a brief cut at EVERY byte is found, also the line break at the very end (the size counts it)', () => {
     for (const [name, brief] of [['small', small], ['cyrillic', smallRu], ['feature', feature], ['warn', warned]] as const) {
       const bytes = Buffer.from(brief, 'utf8');
       expect(brief.endsWith('\n'), name).toBe(true);
       for (let keep = 0; keep <= bytes.length; keep++) {
         const got = checkBrief(bytes.subarray(0, keep));
-        // keep = length - 1: only the final line break is lost: all of the content arrived
-        expect(got.ok, `${name} cut to ${keep} of ${bytes.length}`).toBe(keep >= bytes.length - 1);
+        // the final line break counts in the size: without it the stated size does not fit the file
+        expect(got.ok, `${name} cut to ${keep} of ${bytes.length}`).toBe(keep >= bytes.length);
       }
-      // more line breaks at the end do not matter either
-      expect(checkBrief(`${brief}\n\n`).ok).toBe(true);
+      // extra line breaks at the end change the size of the file too
+      expect(checkBrief(`${brief}\n\n`).differs).toContain('size');
     }
   });
 
@@ -122,7 +121,7 @@ describe('the proof of the brief (PRODUCTCREATOR-19-skill, mcp.skill.serve R11, 
     for (let k = 0; k < 400; k++) places.add(k);
     for (let k = 0; k <= 300; k++) places.add(bytes.length - k);
     for (let k = 0; k < bytes.length; k += 199) places.add(k); // a stride that meets every kind of byte
-    for (const keep of places) expect(checkBrief(bytes.subarray(0, keep)).ok, `cut to ${keep} of ${bytes.length}`).toBe(keep >= bytes.length - 1);
+    for (const keep of places) expect(checkBrief(bytes.subarray(0, keep)).ok, `cut to ${keep} of ${bytes.length}`).toBe(keep >= bytes.length);
     // characters, not bytes: cut at a character (the cut text is valid UTF-8)
     for (let c = 0; c < large.length; c += 997) expect(checkBrief(large.slice(0, c)).ok).toBe(false);
     expect(checkBrief(large).ok).toBe(true);
@@ -144,7 +143,7 @@ describe('the proof of the brief (PRODUCTCREATOR-19-skill, mcp.skill.serve R11, 
           expect(got.differs, `lost ${lost} bytes at ${at}`).toContain('size');
           expect(got.differs).toContain('hash');
           expect(got.ok).toBe(false);
-          expect(cut.length - 1).toBeLessThan(size);
+          expect(cut.length).toBeLessThan(size);
           tried++;
         }
       }
@@ -202,7 +201,7 @@ describe('the proof of the brief (PRODUCTCREATOR-19-skill, mcp.skill.serve R11, 
         const whole = run(bytes);
         expect(whole.ok).toBe(true);
         expect(whole.made).toBe(checkBrief(bytes).made); // the function of the test does what the script does
-        expect(run(bytes.subarray(0, bytes.length - 1)).ok).toBe(true); // the final line break only
+        expect(run(bytes.subarray(0, bytes.length - 1)).ok).toBe(false); // the final line break counts in the size
         expect(run(bytes.subarray(0, bytes.length - 2)).ok).toBe(false);
         expect(run(bytes.subarray(0, Math.floor(bytes.length / 2))).ok).toBe(false);
         expect(run(bytes.subarray(0, 200)).ok).toBe(false);
