@@ -238,6 +238,10 @@ ${write ? '- New entries and changes are written as a plan: `validate_plan`, the
   \`verify\` command that really checks it; \`goals\`; \`objects\` it reads or writes; \`tickets\`; \`source_file\`
   and \`code_refs\` where the code will be.
 - Criteria name boundary examples: a case at the edge where the rule applies, and one where it must **not** apply.
+- **Describe the current state.** The texts of requirements, criteria and descriptions describe the product as it
+  is, not how it changes: no transition wording ("was removed", "removed", "until", "former", "now",
+  «удалён», «раньше», «бывший»). What a change removes simply stops being mentioned; history lives in git and the
+  changelog.
 - Compare each new requirement with the requirements of the other features for the same screen, document or file
   (\`list_catalog\`, \`get_catalog_entry\`). Resolve each contradiction in the plan before the approval, and write into
   the criteria what must **not** appear there.
@@ -369,6 +373,8 @@ ${write ? '- `implement_change` writes the proposed versions of an approved chan
 - The catalog is changed only through the tools; their checks are the point.
 - Never approve anything yourself; never mark work implemented that you did not verify.
 - Every feature and stream serves a goal of the product; a gap you notice is not a task by itself.
+- The texts of requirements, criteria and descriptions describe the current state of the product; transition
+  wording («удалён», «раньше», «бывший») belongs to git and the changelog, not to the catalog.
 - Keep the primary language and the translations in step.
 - The implementer never changes the plan; the planner never takes a report on trust.
 

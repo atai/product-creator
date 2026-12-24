@@ -69,6 +69,10 @@ const PLANNER_RULES: Rule[] = [
   R('serve R11', 'handover', /starts with its size, its number of entries and criteria and a code, and ends with a line with the same code: the\s+implementer checks them before any code/),
   R('serve R11', 'handover', /Give it the brief whole, as the prompt returned it \(best as a file:\s+never retyped, shortened or summarised\)/),
   R('serve R11', 'accept', /The report starts with the line `Brief proof: size=… entries=… criteria=… code=…`\. Take the report only if that line\s+is the first line of the brief/),
+  R('serve R12', 'plan', /\*\*Describe the current state\.\*\* The texts of requirements, criteria and descriptions describe the product as it\s+is, not how it changes: no transition wording/),
+  R('serve R12', 'plan', /What a change removes simply stops being mentioned; history lives in git and the\s+changelog/),
+  R('serve R12', 'rules', /The texts of requirements, criteria and descriptions describe the current state of the product; transition/),
+  R('serve R12', 'rules', /belongs to git and the changelog, not to the catalog/),
 ];
 
 /** The rules of the implementer (the brief): the role and the report form */

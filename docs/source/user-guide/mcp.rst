@@ -363,6 +363,9 @@ The planner part of the skill has the rules learned in real work, each at its st
 - *Plan*: before adding or renaming a feature the planner compares its action and its split with similar entities in
   ``get_feature_matrix``. A difference is a question: the planner explains it to the owner or corrects the plan before
   the approval, and never adds a feature only to fill an empty cell.
+- *Plan*: the texts of requirements, criteria and descriptions describe the product as it is, not how it changes:
+  no transition wording (``was removed``, ``removed``, ``until``, ``former``, ``now``, «удалён», «раньше»,
+  «бывший»). What a change removes simply stops being mentioned; history lives in git and the changelog.
 - *Plan*: ``validate_plan`` and ``apply_plan`` with a ``change`` return the report ``size`` (:ref:`size-limits`).
   At *warn* the planner splits the work or tells the owner before the approval; at *no-go* it splits the plan, never
   hands the work over another way (a brief of its own, ``get_change``, files) and never edits the limits. Criteria

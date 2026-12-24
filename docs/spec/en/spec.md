@@ -1356,7 +1356,7 @@ Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write sc
 
 #### Give agents the working method of Product Creator (`mcp.skill.serve`)
 
-*implemented* · Component: MCP server package · added 2026-11-30 06:05 UTC · changed 2026-12-09 10:11 UTC · Tickets: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
+*implemented* · Component: MCP server package · added 2026-11-30 06:05 UTC · changed 2026-12-24 10:57 UTC · Tickets: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-85](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-85)
 
 The skill an agent reads before working with Product Creator: the PC flow step by step, its rules and the tools of each step. Served by the MCP server and exported as SKILL.md.
 
@@ -1373,6 +1373,7 @@ The skill an agent reads before working with Product Creator: the PC flow step b
 - **R5** product-creator skill --out <file> writes the same text as SKILL.md (frontmatter name and description) for Claude Code and Cursor; the file says it is generated and how to regenerate it
 - **R7** One call gives the brief of an implementer: the MCP prompt implement (change or feature) returns the implementer role, the work package and the report format, ready to start a new agent with
 - **R11** The brief starts with its size, its number of entries and criteria and a code, and ends with a line with the same code. The implementer reads all of it, in parts if needed, and checks the counts and the last line before any code; if something is missing or cut, it stops and reports. The report starts with the code and the counts; without them the planner does not accept it
+- **R12** The skill requires the texts of requirements, criteria and descriptions to describe the current state of the product: no transition wording ("was removed", "removed", "until", "former", "now", «удалён», «раньше», «бывший»); what a change removes simply stops being mentioned, and history lives in git and the changelog
 
 **Acceptance criteria**
 
@@ -1383,6 +1384,7 @@ The skill an agent reads before working with Product Creator: the PC flow step b
 - **A5** (covers R1, R3): An agent connected to this repo follows the skill on PRODUCTCREATOR-50 without being told the flow (plan, approval, work package, code, verify, implement)
 - **A7** (covers R7): prompts/get implement with a change returns one message with the implementer role, the work package of the change and the report format; an unknown change is an error
 - **A11** (covers R11): The size, counts and both codes fit the brief, and the code changes with any change of its content; a brief cut at any place fails the check described in it; the implementer part says to stop, and the report form asks for the code and the counts
+- **A12** (covers R12): The skill states the current-state rule in the planner part (step 2) and in Rules: texts of requirements, criteria and descriptions describe the current state of the product, transition wording is left to history (git, changelog)
 
 **Decisions**
 

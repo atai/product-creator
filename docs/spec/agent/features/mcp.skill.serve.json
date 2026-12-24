@@ -55,6 +55,11 @@
         "id": "R11",
         "text": "The brief starts with its size, its number of entries and criteria and a code, and ends with a line with the same code. The implementer reads all of it, in parts if needed, and checks the counts and the last line before any code; if something is missing or cut, it stops and reports. The report starts with the code and the counts; without them the planner does not accept it",
         "priority": "must"
+      },
+      {
+        "id": "R12",
+        "text": "The skill requires the texts of requirements, criteria and descriptions to describe the current state of the product: no transition wording (\"was removed\", \"removed\", \"until\", \"former\", \"now\", «удалён», «раньше», «бывший»); what a change removes simply stops being mentioned, and history lives in git and the changelog",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -115,6 +120,14 @@
         ],
         "text": "The size, counts and both codes fit the brief, and the code changes with any change of its content; a brief cut at any place fails the check described in it; the implementer part says to stop, and the report form asks for the code and the counts",
         "verify": "pnpm --filter @pc/mcp test skill && pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A12",
+        "covers": [
+          "R12"
+        ],
+        "text": "The skill states the current-state rule in the planner part (step 2) and in Rules: texts of requirements, criteria and descriptions describe the current state of the product, transition wording is left to history (git, changelog)",
+        "verify": "pnpm --filter @pc/mcp test skill"
       }
     ],
     "decisions": [
@@ -165,10 +178,11 @@
       "PRODUCTCREATOR-19",
       "PRODUCTCREATOR-38",
       "PRODUCTCREATOR-66",
-      "PRODUCTCREATOR-64"
+      "PRODUCTCREATOR-64",
+      "PRODUCTCREATOR-85"
     ],
     "created": "2026-11-30T06:05:17Z",
-    "updated": "2026-12-09T10:11:54Z"
+    "updated": "2026-12-24T10:57:51Z"
   },
   "goals": [
     {
