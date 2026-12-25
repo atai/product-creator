@@ -10,7 +10,9 @@
     "lifecycle": "implemented",
     "description": "The skill an agent reads before working with Product Creator: the PC flow step by step, its rules and the tools of each step. Served by the MCP server and exported as SKILL.md.",
     "calls": [
-      "spec.work_package.build"
+      "spec.work_package.build",
+      "mcp.flow.accept",
+      "mcp.flow.plan"
     ],
     "source_file": "skill.ts",
     "actors": [
@@ -172,18 +174,19 @@
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-61",
-      "PRODUCTCREATOR-63",
-      "PRODUCTCREATOR-52",
       "PRODUCTCREATOR-19",
       "PRODUCTCREATOR-38",
-      "PRODUCTCREATOR-66",
+      "PRODUCTCREATOR-52",
+      "PRODUCTCREATOR-61",
+      "PRODUCTCREATOR-63",
       "PRODUCTCREATOR-64",
+      "PRODUCTCREATOR-66",
       "PRODUCTCREATOR-85",
-      "PRODUCTCREATOR-87"
+      "PRODUCTCREATOR-87",
+      "PRODUCTCREATOR-88"
     ],
     "created": "2026-11-30T06:05:17Z",
-    "updated": "2026-12-24T12:55:18Z"
+    "updated": "2026-12-25T09:47:54Z"
   },
   "goals": [
     {

@@ -9,7 +9,7 @@
     "action": "isolate",
     "lifecycle": "implemented",
     "description": "Every catalog entry belongs to its project: entries of different projects stay separate even with equal ids, references resolve inside the project, and a lookup by id finds the project's own entry.",
-    "source_file": "storage.ts",
+    "source_file": "repository/BaseRepository.ts",
     "objects": [
       {
         "id": "feature",
@@ -122,10 +122,11 @@
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-83"
+      "PRODUCTCREATOR-83",
+      "PRODUCTCREATOR-88"
     ],
     "created": "2026-12-24T19:57:15Z",
-    "updated": "2026-12-24T19:57:21Z",
+    "updated": "2026-12-25T09:47:54Z",
     "component": "core"
   },
   "goals": [
@@ -400,9 +401,7 @@
       ]
     }
   ],
-  "calledBy": [
-    "validation.model.validate"
-  ],
+  "calledBy": [],
   "workflows": [],
   "issues": []
 }

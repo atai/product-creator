@@ -701,17 +701,6 @@
       "label": ""
     }
   ],
-  "unlinked": [
-    {
-      "kind": "feature",
-      "id": "mcp.flow.accept",
-      "code": "feature_unlinked"
-    },
-    {
-      "kind": "feature",
-      "id": "mcp.flow.plan",
-      "code": "feature_unlinked"
-    }
-  ],
+  "unlinked": [],
   "notShown": 59
 }

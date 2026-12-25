@@ -342,7 +342,7 @@
   "counts": {
     "errors": 0,
     "warnings": 0,
-    "infos": 3,
+    "infos": 1,
     "features": 87,
     "objects": 45,
     "workflows": 3,
@@ -612,7 +612,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.project.isolate.json",
-      "bytes": 7208,
+      "bytes": 7219,
       "issues": 0
     },
     {
@@ -762,8 +762,8 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.flow.accept.json",
-      "bytes": 6222,
-      "issues": 1
+      "bytes": 5795,
+      "issues": 0
     },
     {
       "kind": "feature",
@@ -772,8 +772,8 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.flow.plan.json",
-      "bytes": 5056,
-      "issues": 1
+      "bytes": 4631,
+      "issues": 0
     },
     {
       "kind": "feature",
@@ -822,7 +822,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.skill.serve.json",
-      "bytes": 6437,
+      "bytes": 6491,
       "issues": 0
     },
     {
@@ -1202,7 +1202,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.model.validate.json",
-      "bytes": 6899,
+      "bytes": 6893,
       "issues": 0
     },
     {
@@ -1742,7 +1742,7 @@
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/events.json",
-      "bytes": 9111,
+      "bytes": 8978,
       "issues": 1
     },
     {
@@ -1752,7 +1752,7 @@
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/data.json",
-      "bytes": 14324,
+      "bytes": 14191,
       "issues": 0
     }
   ],
@@ -1764,20 +1764,6 @@
       "id": "catalog.change.plan",
       "field": "calls",
       "message": "Features call each other in a cycle: catalog.change.plan → validation.change.check → validation.model.validate → validation.plan.check → catalog.change.plan. Check that the cycle is intended (e.g. recursion) or split a feature."
-    },
-    {
-      "severity": "info",
-      "code": "feature_unlinked",
-      "kind": "feature",
-      "id": "mcp.flow.accept",
-      "message": "Nothing links this feature to the rest of the product: no call, workflow step, stream stage, event shared with someone else or object shared with another feature. Add the link that is missing (objects, events, calls), or check that the feature belongs here."
-    },
-    {
-      "severity": "info",
-      "code": "feature_unlinked",
-      "kind": "feature",
-      "id": "mcp.flow.plan",
-      "message": "Nothing links this feature to the rest of the product: no call, workflow step, stream stage, event shared with someone else or object shared with another feature. Add the link that is missing (objects, events, calls), or check that the feature belongs here."
     }
   ]
 }

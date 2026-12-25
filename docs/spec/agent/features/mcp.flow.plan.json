@@ -120,18 +120,9 @@
     }
   ],
   "objects": [],
-  "calledBy": [],
+  "calledBy": [
+    "mcp.skill.serve"
+  ],
   "workflows": [],
-  "issues": [
-    {
-      "severity": "info",
-      "intended": "warning",
-      "check": "design",
-      "code": "feature_unlinked",
-      "kind": "feature",
-      "id": "mcp.flow.plan",
-      "message": "Nothing links this feature to the rest of the product: no call, workflow step, stream stage, event shared with someone else or object shared with another feature. Add the link that is missing (objects, events, calls), or check that the feature belongs here.",
-      "component": "5b6d1c0e-8d0f-4a52-9e0b-7d3c1b8f2a64"
-    }
-  ]
+  "issues": []
 }

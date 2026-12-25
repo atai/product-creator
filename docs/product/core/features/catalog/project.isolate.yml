@@ -10,7 +10,7 @@ emits: []
 consumes: []
 apis: []
 description: 'Every catalog entry belongs to its project: entries of different projects stay separate even with equal ids, references resolve inside the project, and a lookup by id finds the project''s own entry.'
-source_file: storage.ts
+source_file: repository/BaseRepository.ts
 objects:
   - access: read
     id: feature
@@ -81,8 +81,9 @@ requirements:
     text: A catalog file that changes outside the app is reloaded into its project's namespace; a workspace change that adds or removes a project adds or removes exactly that project's entries
 tickets:
   - PRODUCTCREATOR-83
+  - PRODUCTCREATOR-88
 created: '2026-12-24T19:57:15Z'
-updated: '2026-12-24T19:57:21Z'
+updated: '2026-12-25T09:47:54Z'
 i18n:
   ru:
     acceptance:

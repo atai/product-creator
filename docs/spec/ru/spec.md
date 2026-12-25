@@ -1,6 +1,6 @@
 # Product Creator: Техническое задание
 
-Ошибок и предупреждений нет; 3 подсказ(ок) по проектированию в разделе «Проблемы».
+Ошибок и предупреждений нет; 1 подсказ(ок) по проектированию в разделе «Проблемы».
 
 *Сгенерировано из каталога Product Creator. Не редактируйте этот файл: измените каталог и сгенерируйте заново.*
 
@@ -852,7 +852,7 @@ Creates or changes a business object with its fields; field types are scalars or
 
 #### Изолировать каталоги проектов (`catalog.project.isolate`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-12-24 19:57 UTC · изменено 2026-12-24 19:57 UTC · Задачи: [PRODUCTCREATOR-83](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-83)
+*реализовано* · Компонент: Core package · добавлено 2026-12-24 19:57 UTC · изменено 2026-12-25 09:47 UTC · Задачи: [PRODUCTCREATOR-83](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-83), [PRODUCTCREATOR-88](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-88)
 
 Каждая запись каталога принадлежит своему проекту: записи разных проектов остаются раздельными даже с одинаковыми id, ссылки разрешаются внутри проекта, а поиск по id находит запись своего проекта.
 
@@ -1387,7 +1387,7 @@ Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write sc
 
 #### Дать агентам метод работы с Product Creator (`mcp.skill.serve`)
 
-*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:05 UTC · изменено 2026-12-24 12:55 UTC · Задачи: [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-85](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-85), [PRODUCTCREATOR-87](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-87)
+*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:05 UTC · изменено 2026-12-25 09:47 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-85](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-85), [PRODUCTCREATOR-87](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-87), [PRODUCTCREATOR-88](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-88)
 
 Скилл, который агент читает перед работой с Product Creator: PC flow по шагам, его правила и инструменты каждого шага. Его отдаёт MCP-сервер, он же выгружается как SKILL.md.
 
@@ -2615,7 +2615,7 @@ Finds entries with the same or a similar name or id. [EN]
 
 #### Проверка каталога (`validation.model.validate`)
 
-*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-24 19:57 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41), [PRODUCTCREATOR-79](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-79), [PRODUCTCREATOR-83](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-83)
+*реализовано* · Компонент: Core package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-25 09:47 UTC · Задачи: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-79](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-79), [PRODUCTCREATOR-83](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-83), [PRODUCTCREATOR-88](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-88)
 
 Проверяет всю модель: схемы, id, ссылки, типы полей, дубликаты, элементы спецификации. Одна реализация для UI, MCP и CLI.
 
@@ -3784,5 +3784,3 @@ flowchart TB
 | Уровень | Запись | Поле | Сообщение |
 | --- | --- | --- | --- |
 | подсказка | `catalog.change.plan` | `calls` | Features call each other in a cycle: catalog.change.plan → validation.change.check → validation.model.validate → validation.plan.check → catalog.change.plan. Check that the cycle is intended (e.g. recursion) or split a feature. |
-| подсказка | `mcp.flow.accept` |  | Nothing links this feature to the rest of the product: no call, workflow step, stream stage, event shared with someone else or object shared with another feature. Add the link that is missing (objects, events, calls), or check that the feature belongs here. |
-| подсказка | `mcp.flow.plan` |  | Nothing links this feature to the rest of the product: no call, workflow step, stream stage, event shared with someone else or object shared with another feature. Add the link that is missing (objects, events, calls), or check that the feature belongs here. |

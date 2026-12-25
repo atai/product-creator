@@ -13,18 +13,21 @@ description: 'The skill an agent reads before working with Product Creator: the 
 source_file: skill.ts
 calls:
   - spec.work_package.build
+  - mcp.flow.accept
+  - mcp.flow.plan
 goals:
   - G4
 tickets:
-  - PRODUCTCREATOR-61
-  - PRODUCTCREATOR-63
-  - PRODUCTCREATOR-52
   - PRODUCTCREATOR-19
   - PRODUCTCREATOR-38
-  - PRODUCTCREATOR-66
+  - PRODUCTCREATOR-52
+  - PRODUCTCREATOR-61
+  - PRODUCTCREATOR-63
   - PRODUCTCREATOR-64
+  - PRODUCTCREATOR-66
   - PRODUCTCREATOR-85
   - PRODUCTCREATOR-87
+  - PRODUCTCREATOR-88
 actors:
   - ai_agent
   - developer
@@ -124,7 +127,7 @@ decisions:
     date: '2026-12-01'
     status: accepted
 created: '2026-11-30T06:05:17Z'
-updated: '2026-12-24T12:55:18Z'
+updated: '2026-12-25T09:47:54Z'
 i18n:
   ru:
     name: Дать агентам метод работы с Product Creator
