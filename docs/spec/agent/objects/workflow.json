@@ -95,6 +95,10 @@
       "access": "read"
     },
     {
+      "id": "catalog.project.isolate",
+      "access": "read"
+    },
+    {
       "id": "catalog.stream.edit",
       "access": "read"
     },

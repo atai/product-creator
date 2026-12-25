@@ -1,125 +1,145 @@
-id: validation.model.validate
-name: Validate the catalog
-bounded_context: validation
-entity: model
-action: validate
-owner: atai
-lifecycle: implemented
-tags: []
-emits: []
-consumes: []
-apis: []
-description: 'Checks the whole model: schemas, ids, references, field types, duplicates, spec items. One implementation for the UI, MCP and CLI.'
-source_file: validation/model.ts
-calls:
-  - catalog.translation.edit
-  - validation.change.check
-  - validation.code_links.compare
-  - validation.spec_refs.check
-  - catalog.acceptance.record
-objects:
-  - id: feature
-    access: read
-  - id: business_object
-    access: read
-  - id: workflow
-    access: read
-  - id: stream
-    access: read
+acceptance:
+  - covers:
+      - R1
+      - R2
+    id: A1
+    text: A catalog with unknown references, types and duplicates reports each with code and field; a reference that only another project defines is an unknown-reference error
+    verify: pnpm --filter @pc/core test validation
+  - covers:
+      - R3
+    id: A2
+    text: A stream is checked against its schema and its stage workflows must exist
+    verify: pnpm --filter @pc/core test validation
+  - covers:
+      - R4
+    id: A3
+    text: String items and missing required fields in objects and open_questions produce a single field path and the expected object shape
+    verify: pnpm --filter @pc/core test validation
+  - covers:
+      - R5
+    id: A4
+    text: Two projects that define the same object id each get their warning, and no false unknown_object appears in either project
+    verify: pnpm --filter @pc/core test validation
 actors:
   - ai_agent
   - ci
   - product_owner
-requirements:
-  - id: R1
-    text: References of calls, objects, steps and compensations resolve across all loaded projects
-  - id: R2
-    text: Every issue names the entry, the field and a message a person understands
-  - id: R3
-    text: Streams are validated too
-    priority: should
-  - id: R4
-    text: Schema errors for array items that must be objects (objects, open_questions) name the expected shape once (no duplicated field path) when a string or other primitive is given
-    priority: must
-acceptance:
-  - id: A1
-    covers:
-      - R1
-      - R2
-    text: A catalog with unknown references, types and duplicates reports each with code and field
-    verify: pnpm --filter @pc/core test validation
-  - id: A2
-    covers:
-      - R3
-    text: A stream is checked against its schema and its stage workflows must exist
-    verify: pnpm --filter @pc/core test validation
-  - id: A3
-    covers:
-      - R4
-    text: String items and missing required fields in objects and open_questions produce a single field path and the expected object shape
-    verify: pnpm --filter @pc/core test validation
+action: validate
+apis: []
+bounded_context: validation
+code_refs:
+  - component: core
+    file: http/routes/validation/route.ts
+    role: API
+component: core
+consumes: []
 constraints:
   - id: C1
     kind: performance
     text: Validating a catalog of 1000 entries takes under 1 s
+description: 'Checks the whole model: schemas, ids, references, field types, duplicates, spec items. One implementation for the UI, MCP and CLI.'
+emits: []
+entity: model
+goals:
+  - G1
+id: validation.model.validate
+lifecycle: implemented
+links_check: auto
+name: Validate the catalog
+objects:
+  - access: read
+    id: feature
+  - access: read
+    id: business_object
+  - access: read
+    id: workflow
+  - access: read
+    id: stream
+owner: atai
+requirements:
+  - id: R1
+    priority: must
+    text: References of calls, objects, steps and compensations resolve within the entry's own project
+  - id: R2
+    priority: must
+    text: Every issue names the entry, the field and a message a person understands
+  - id: R3
+    priority: should
+    text: Streams are validated too
+  - id: R4
+    priority: must
+    text: Schema errors for array items that must be objects (objects, open_questions) name the expected shape once (no duplicated field path) when a string or other primitive is given
+  - id: R5
+    priority: must
+    text: The same id defined by two different projects is one warning `duplicate_id` in each of the two projects; equal ids inside one project stay an error
+source_file: validation/model.ts
+tags: []
 tickets:
   - PRODUCTCREATOR-29
   - PRODUCTCREATOR-32
   - PRODUCTCREATOR-66
   - PRODUCTCREATOR-41
   - PRODUCTCREATOR-79
-code_refs:
-  - component: core
-    file: http/routes/validation/route.ts
-    role: API
-goals:
-  - G1
-links_check: auto
+  - PRODUCTCREATOR-83
+calls:
+  - catalog.translation.edit
+  - validation.change.check
+  - validation.code_links.compare
+  - validation.spec_refs.check
+  - catalog.acceptance.record
+  - catalog.project.isolate
 created: '2026-11-30T06:03:04Z'
-updated: '2026-12-17T10:00:00Z'
+updated: '2026-12-24T19:57:15Z'
 i18n:
   ru:
-    name: Проверка каталога
+    acceptance:
+      A1:
+        text: Каталог с неизвестными ссылками, типами и дубликатами сообщает о каждом с кодом и полем; ссылка, которую определяет только другой проект, — ошибка неизвестной ссылки
+      A2:
+        text: Поток проверяется по своей схеме, а workflow его стадий должны существовать
+      A3:
+        text: Строковые элементы и отсутствующие обязательные поля в objects и open_questions дают один путь поля и ожидаемую форму объекта
+      A4:
+        text: Два проекта, определяющие один и тот же id объекта, получают своё предупреждение каждый, и ни в одном не появляется ложная ошибка unknown_object
+    constraints:
+      C1:
+        text: Проверка каталога из 1000 записей занимает меньше 1 с
     description: 'Проверяет всю модель: схемы, id, ссылки, типы полей, дубликаты, элементы спецификации. Одна реализация для UI, MCP и CLI.'
+    name: Проверка каталога
     requirements:
       R1:
-        text: Ссылки calls, objects, steps и compensations разрешаются по всем загруженным проектам
+        text: Ссылки calls, objects, steps и compensations разрешаются внутри проекта самой записи
       R2:
         text: Каждая проблема называет запись, поле и понятное человеку сообщение
       R3:
         text: Потоки тоже проверяются
       R4:
         text: Ошибки схемы для элементов массива, которые должны быть объектами (objects, open_questions), один раз называют ожидаемую форму (без дублирования пути поля), когда вместо объекта передана строка или другой примитив
-    acceptance:
-      A1:
-        text: Каталог с неизвестными ссылками, типами и дубликатами сообщает о каждом с кодом и полем
-      A2:
-        text: Поток проверяется по своей схеме, а workflow его стадий должны существовать
-      A3:
-        text: Строковые элементы и отсутствующие обязательные поля в objects и open_questions дают один путь поля и ожидаемую форму объекта
-    constraints:
-      C1:
-        text: Проверка каталога из 1000 записей занимает меньше 1 с
+      R5:
+        text: Один и тот же id, определённый двумя разными проектами, — одно предупреждение `duplicate_id` в каждом из двух проектов; одинаковые id внутри одного проекта остаются ошибкой
     _source:
       name: 4797c9a8
       description: 84b52fb5
       requirements:
         R1:
-          text: f4d75522
+          text: 5d946ff1
         R2:
           text: fb7823d8
         R3:
           text: 04fe68ca
         R4:
           text: 44d7e750
+        R5:
+          text: b4de52e0
       acceptance:
         A1:
-          text: e10da0b4
+          text: 7b36eb3c
         A2:
           text: bb2e7166
         A3:
           text: df4205f1
+        A4:
+          text: 0441b106
       constraints:
         C1:
           text: 396c0c3d
-

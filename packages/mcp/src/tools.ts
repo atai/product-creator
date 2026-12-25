@@ -735,7 +735,8 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       if (name) q.set('name', name);
       if (id) q.set('id', id);
       const res = (await api(host, 'GET', `/api/duplicates?${q}`)) as { issues: Issue[]; matches: { component?: string }[] };
-      return { matches: projectView(p, res.matches, true), issues: projectView(p, res.issues) };
+      // matches of the queried project only: what a new entry of this project would duplicate (PRODUCTCREATOR-83)
+      return { matches: projectView(p, res.matches), issues: projectView(p, res.issues) };
     }
   );
 
@@ -941,8 +942,9 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       },
     },
     async ({ project, ...record }) => {
-      resolveProject(host, project);
-      const res = (await api(host, 'POST', '/api/usage', record)) as Rec;
+      const p = resolveProject(host, project);
+      // the change is looked up in its project (PRODUCTCREATOR-83)
+      const res = (await api(host, 'POST', `/api/usage?project=${encodeURIComponent(p.id)}`, record)) as Rec;
       await host.changed?.();
       return res;
     }
@@ -957,8 +959,11 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       input: { project: projectArg, change: z.string().optional() },
     },
     async ({ project, change }) => {
-      resolveProject(host, project);
-      return api(host, 'GET', `/api/usage${change ? `?change=${encodeURIComponent(change)}` : ''}`);
+      const p = resolveProject(host, project);
+      // the changes of one project (PRODUCTCREATOR-83)
+      const q = new URLSearchParams({ project: p.id });
+      if (change) q.set('change', change);
+      return api(host, 'GET', `/api/usage?${q}`);
     }
   );
 

@@ -165,6 +165,8 @@ export interface GraphNode {
   label: string;
   bounded_context: string;
   lifecycle: string;
+  /** Project of the feature, when the same id is defined by more than one open project (PRODUCTCREATOR-83) */
+  project?: string;
 }
 
 /** Edge of the feature graph: a feature calls another, a workflow goes from one step to the next, or an event links emitter and consumer */

@@ -94,6 +94,18 @@ horizontal scrolling, and long texts wrap inside their columns.
 
 Every save writes the YAML files first; the app then re-reads the workspace.
 
+Isolated catalogs
+-----------------
+
+When several projects are open, every catalog entry belongs to its project (PRODUCTCREATOR-83): the
+same entry id in two projects is kept twice, one entry per project, and never mixes. A lookup by id
+returns the project's own entry, lists and pages show a project only its own entries, and a change
+that adds or removes a project adds or removes exactly that project's entries. References (``calls``,
+business objects, workflow steps, field types) resolve within the entry's own project: a reference to
+an entry that only another project defines is an unknown-reference error. The same id defined by two
+different projects is one ``duplicate_id`` warning in each of the two projects; equal ids inside one
+project stay an error.
+
 Stable ids (UUID)
 -----------------
 

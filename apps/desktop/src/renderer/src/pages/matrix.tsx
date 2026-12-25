@@ -14,6 +14,8 @@ interface MatrixFeature {
   name: string;
   planned?: 'new' | 'removed';
   change?: string;
+  /** The project of the row, when another open project defines the same id (PRODUCTCREATOR-83) */
+  projectName?: string;
 }
 
 interface MatrixResponse {
@@ -171,16 +173,17 @@ export default function MatrixPage() {
                             <div className="flex flex-col gap-1">
                               {list.map((f) => (
                                 <a
-                                  key={f.id}
+                                  key={`${f.id}|${f.projectName ?? ''}`}
                                   data-testid="matrix-feature"
                                   data-feature={f.id}
                                   data-planned={f.planned ?? ''}
                                   data-change={f.change ?? ''}
                                   href={`#/features/${f.id}`}
                                   className={`text-xs hover:underline ${f.planned === 'removed' ? 'text-danger-fg line-through' : 'text-success hover:text-success-strong'}`}
-                                  title={f.id}
+                                  title={f.projectName ? `${f.id} · ${f.projectName}` : f.id}
                                 >
                                   ✓
+                                  {f.projectName && <span className="ml-1 text-meta">{f.projectName}</span>}
                                   {f.planned && (
                                     <span className="ml-1 no-underline">
                                       {t(f.planned === 'new' ? 'matrix.planned.new' : 'matrix.planned.removed')} · {f.change}

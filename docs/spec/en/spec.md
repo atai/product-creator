@@ -24,13 +24,13 @@ Product Creator keeps the logic of a product (features, data, workflows) as YAML
 ### Goals
 
 - **G1 Errors visible early** — Planning and design errors are visible to people and agents as soon as they are written: in the editor, through MCP and in CI
-  *Served by:* Show the problems of the catalog (`catalog.problems.show`), Show unlinked features (`catalog.unlinked.show`), Review the links of an entry by an agent (`mcp.links.review`), Check plans through MCP (`mcp.plan.check`), The CLI as an npm package (`release.npm.publish`), Check that a document is ready (`spec.document.check`), Check that the committed spec is up to date (`spec.output.check`), Check sizes and decide go or no-go (`spec.size.check`), Check ticket keys in the issue tracker (`tracker.ticket.check`), YouTrack provider of the tracker check (`tracker.youtrack.query`), Lint the catalog from a terminal and CI (`validation.catalog.lint`), Check changes (`validation.change.check`), Compare links with the code (`validation.code_links.compare`), Follow HTTP calls in the comparison with the code (`validation.code_links.follow_http`), Check the design, strictness by lifecycle (`validation.design.check`), Find duplicates before creating (`validation.duplicates.find`), Find unlinked features and unread objects (`validation.link.check`), Validate the catalog (`validation.model.validate`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`)
+  *Served by:* Show the problems of the catalog (`catalog.problems.show`), Keep the catalogs of projects isolated (`catalog.project.isolate`), Show unlinked features (`catalog.unlinked.show`), Review the links of an entry by an agent (`mcp.links.review`), Check plans through MCP (`mcp.plan.check`), The CLI as an npm package (`release.npm.publish`), Check that a document is ready (`spec.document.check`), Check that the committed spec is up to date (`spec.output.check`), Check sizes and decide go or no-go (`spec.size.check`), Check ticket keys in the issue tracker (`tracker.ticket.check`), YouTrack provider of the tracker check (`tracker.youtrack.query`), Lint the catalog from a terminal and CI (`validation.catalog.lint`), Check changes (`validation.change.check`), Compare links with the code (`validation.code_links.compare`), Follow HTTP calls in the comparison with the code (`validation.code_links.follow_http`), Check the design, strictness by lifecycle (`validation.design.check`), Find duplicates before creating (`validation.duplicates.find`), Find unlinked features and unread objects (`validation.link.check`), Validate the catalog (`validation.model.validate`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`)
 - **G2 One model, two specs** — Specs for people and for agents are generated from one model and never written twice
   *Served by:* Show data through objects (`catalog.dataflow.show`), Build the diagram data of a mode (`catalog.diagram.build`), Show the catalog diagram in modes (`catalog.diagram.show`), Create and edit a feature (`catalog.feature.edit`), Show events and streams (`catalog.flow.show`), Show calls and workflows (`catalog.graph.show`), Show the entity × action matrix (`catalog.matrix.show`), Create and edit a business object (`catalog.object.edit`), Create and edit a stream (`catalog.stream.edit`), Translate the catalog content (`catalog.translation.edit`), List texts that are not translated (`catalog.translation.list`), Create and edit a workflow (`catalog.workflow.edit`), Edit the product context (`project.context.edit`), Generate the agent spec bundle (`spec.bundle.generate`), Changes in the spec (`spec.change.render`), Diagrams in the spec (`spec.diagram.render`), Split diagrams into an overview and details (`spec.diagram.split`), Check that a document is ready (`spec.document.check`), Compose a document from blocks (`spec.document.compose`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Lay out a document for print (`spec.document.layout`), Preview a document (`spec.document.preview`), Render the spec for people (`spec.document.render`), Check that the committed spec is up to date (`spec.output.check`), Resolve a document profile (`spec.profile.resolve`), Select the scope of a spec (`spec.scope.select`), Build the work package of a change or a feature (`spec.work_package.build`)
 - **G3 Traceable features** — Every feature is traceable to its code, tickets and tests
   *Served by:* Acceptance results on the feature page (`catalog.acceptance.edit`), Record acceptance results of criteria (`catalog.acceptance.record`), Implement a change (`catalog.change.apply`), Show creation and change dates (`catalog.entry_date.show`), Stamp creation and change dates (`catalog.entry.stamp`), Create and edit a feature (`catalog.feature.edit`), References to spec items on the feature page (`catalog.spec_refs.show`), Generate OpenAPI specs (`interfaces.openapi.generate`), List interface operations (`interfaces.operation.list`), Review the links of an entry by an agent (`mcp.links.review`), Connect a repository from the command line (`project.repository.init`), Link code to features (`sync.code.link`), Import business objects from Prisma (`sync.schema.import`), Check ticket keys in the issue tracker (`tracker.ticket.check`), YouTrack provider of the tracker check (`tracker.youtrack.query`), Show what a change affects (`validation.change.impact`), Compare links with the code (`validation.code_links.compare`), References to spec items of other features (`validation.spec_refs.check`)
 - **G4 Agents change the catalog safely** — Agents plan and change the catalog safely through MCP
-  *Served by:* Record acceptance results of criteria (`catalog.acceptance.record`), Implement a change (`catalog.change.apply`), Plan a change of existing entries (`catalog.change.plan`), Review and approve a change (`catalog.change.review`), Build the feature matrix (`catalog.matrix.build`), List texts that are not translated (`catalog.translation.list`), Log agent actions (`mcp.actions.log`), Read the catalog through MCP (`mcp.catalog.read`), Write the catalog through MCP (`mcp.catalog.write`), Work with changes through MCP (`mcp.change.manage`), Hand-over and acceptance rules of the PC flow (`mcp.flow.accept`), Planner rules of the PC flow (`mcp.flow.plan`), Reach the app remotely through the relay (`mcp.relay.connect`), Serve MCP to local agents (`mcp.server.serve`), Give agents the working method of Product Creator (`mcp.skill.serve`), Connect a repository from the command line (`project.repository.init`), Open projects (`project.workspace.open`), The CLI as an npm package (`release.npm.publish`), Select the scope of a spec (`spec.scope.select`), Check sizes and decide go or no-go (`spec.size.check`), Build the work package of a change or a feature (`spec.work_package.build`), Link code to features (`sync.code.link`), Check changes (`validation.change.check`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`), streams: The life of a catalog change (`catalog.change_lifecycle`)
+  *Served by:* Record acceptance results of criteria (`catalog.acceptance.record`), Implement a change (`catalog.change.apply`), Plan a change of existing entries (`catalog.change.plan`), Review and approve a change (`catalog.change.review`), Build the feature matrix (`catalog.matrix.build`), Keep the catalogs of projects isolated (`catalog.project.isolate`), List texts that are not translated (`catalog.translation.list`), Log agent actions (`mcp.actions.log`), Read the catalog through MCP (`mcp.catalog.read`), Write the catalog through MCP (`mcp.catalog.write`), Work with changes through MCP (`mcp.change.manage`), Hand-over and acceptance rules of the PC flow (`mcp.flow.accept`), Planner rules of the PC flow (`mcp.flow.plan`), Reach the app remotely through the relay (`mcp.relay.connect`), Serve MCP to local agents (`mcp.server.serve`), Give agents the working method of Product Creator (`mcp.skill.serve`), Connect a repository from the command line (`project.repository.init`), Open projects (`project.workspace.open`), The CLI as an npm package (`release.npm.publish`), Select the scope of a spec (`spec.scope.select`), Check sizes and decide go or no-go (`spec.size.check`), Build the work package of a change or a feature (`spec.work_package.build`), Link code to features (`sync.code.link`), Check changes (`validation.change.check`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`), streams: The life of a catalog change (`catalog.change_lifecycle`)
 - **G5 Convenient work in the app without an agent** — People plan, review and approve the catalog in the desktop app without an agent: navigation, forms, state of screens, changes
   *Served by:* Report app errors to GlitchTip (`app.error.report`), Navigate between pages (`app.page.navigate`), Choose the scope of the screens (`app.scope.choose`), Restore the state of screens (`app.screen_state.restore`), Edit the app settings (`app.settings.edit`), Update the app (`app.update.install`), Acceptance results on the feature page (`catalog.acceptance.edit`), Review and approve a change (`catalog.change.review`), Pick up catalog files changed outside the app (`catalog.files.watch`), Move functions/ folders to features/ (`project.catalog.migrate`), Edit projects, services and libraries (`project.component.edit`), Goals of the product (`project.goals.edit`), Import services and libraries on first open (`project.layout.import`), Open projects (`project.workspace.open`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Preview a document (`spec.document.preview`), Tracker connection in the settings (`tracker.connection.edit`), streams: From an error to the fixed release (`app.error_lifecycle`)
 - **G6 Token spending control** — The tokens agents spend on changes and features are recorded when the agent reports them and summed by feature, change, ticket, role and model. A Token spent report under Presentation shows where they went; existing reports can mark the volume of each entry.
@@ -131,7 +131,7 @@ flowchart TB
 
 *Rounded: feature · hexagon: external system · parallelogram: service · flag: event nobody emits or consumes · arrow: event · dotted line: work of a stream stage · dashed: draft · red: has problems*
 
-*78 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
+*79 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
 
 ### Glossary
 
@@ -847,6 +847,33 @@ The Problems page lists validation errors and warnings with links to the entries
 *S1 — Problems of the catalog*
 
 **Business objects:** `validation_issue` (read)
+
+#### Keep the catalogs of projects isolated (`catalog.project.isolate`)
+
+*implemented* · Component: Core package · added 2026-12-24 19:57 UTC · changed 2026-12-24 19:57 UTC · Tickets: [PRODUCTCREATOR-83](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-83)
+
+Every catalog entry belongs to its project: entries of different projects stay separate even with equal ids, references resolve inside the project, and a lookup by id finds the project's own entry.
+
+**Actors:** AI agent, Developer, Product owner
+
+**Serves goals:** G1 Errors visible early, G4 Agents change the catalog safely
+
+**Requirements**
+
+- **R1** Every catalog entry belongs to the project of its catalog file (or of its component); the store keeps the entries of different projects separate, also when their ids are equal
+- **R2** A reference of an entry (calls, workflow steps and compensations, business objects, field types, computedBy, stream stages, spec refs) resolves within the entry's own project
+- **R3** A lookup by id (a card, an entry page, a read tool, save and change operations) happens within a project: it finds the project's own entry and never the same-id entry of another project
+- **R4** Lists and reports of the whole workspace (the «All projects» view, the graph, the matrix, the problems) show the entries of every project with their project, so equal ids never mix
+- **R5** A catalog file that changes outside the app is reloaded into its project's namespace; a workspace change that adds or removes a project adds or removes exactly that project's entries
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R3): In a workspace of two projects that define the same entry ids, a lookup by id (storage getters, the card route, get_catalog_entry) returns the project's own entry for each project
+- **A2** (covers R2): With the same business object defined differently in the two projects, each project's validation resolves its references to its own object, and a reference to an entry that only the other project has is an unknown-reference error
+- **A3** (covers R4): In the app a workspace of two projects with equal entry ids: every list, page and scope filter shows each project only its own entries (the two-project smoke scenario defines equal ids in both projects)
+- **A4** (covers R5): A catalog file changed outside the app and a workspace change that removes a project keep the namespaces correct
+
+**Business objects:** `feature` (read), `business_object` (read), `workflow` (read), `stream` (read)
 
 #### References to spec items on the feature page (`catalog.spec_refs.show`)
 
@@ -2586,7 +2613,7 @@ Design checks that find planning gaps in the links of the catalog: a feature tha
 
 #### Validate the catalog (`validation.model.validate`)
 
-*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-17 10:00 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41), [PRODUCTCREATOR-79](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-79)
+*implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-24 19:57 UTC · Tickets: [PRODUCTCREATOR-29](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-29), [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-41](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-41), [PRODUCTCREATOR-79](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-79), [PRODUCTCREATOR-83](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-83)
 
 Checks the whole model: schemas, ids, references, field types, duplicates, spec items. One implementation for the UI, MCP and CLI.
 
@@ -2596,16 +2623,18 @@ Checks the whole model: schemas, ids, references, field types, duplicates, spec 
 
 **Requirements**
 
-- **R1** References of calls, objects, steps and compensations resolve across all loaded projects
+- **R1** References of calls, objects, steps and compensations resolve within the entry's own project
 - **R2** Every issue names the entry, the field and a message a person understands
 - **R3** Streams are validated too *(should)*
 - **R4** Schema errors for array items that must be objects (objects, open_questions) name the expected shape once (no duplicated field path) when a string or other primitive is given
+- **R5** The same id defined by two different projects is one warning `duplicate_id` in each of the two projects; equal ids inside one project stay an error
 
 **Acceptance criteria**
 
-- **A1** (covers R1, R2): A catalog with unknown references, types and duplicates reports each with code and field
+- **A1** (covers R1, R2): A catalog with unknown references, types and duplicates reports each with code and field; a reference that only another project defines is an unknown-reference error
 - **A2** (covers R3): A stream is checked against its schema and its stage workflows must exist
 - **A3** (covers R4): String items and missing required fields in objects and open_questions produce a single field path and the expected object shape
+- **A4** (covers R5): Two projects that define the same object id each get their warning, and no false unknown_object appears in either project
 
 **Constraints**
 
@@ -2716,13 +2745,13 @@ flowchart TB
   n26("Select the scope of a spec")
   n27("Check sizes and decide go or no-go")
   n28("Link code to features")
-  n29[("Business object (30)")]
+  n29[("Business object (31)")]
   n30[("Change (16)")]
   n31[("Document (8)")]
-  n32[("Feature (35)")]
+  n32[("Feature (36)")]
   n33[("Project (23)")]
-  n34[("Stream (25)")]
-  n35[("Workflow (27)")]
+  n34[("Stream (26)")]
+  n35[("Workflow (28)")]
   n36[("Action log entry")]
   n37[("Brand")]
   n38[("Code link")]
@@ -2840,7 +2869,7 @@ A data entity of the product: business-objects/<id>.yml
 | created | `datetime?` | when the entry was added (set by the storage) |
 | updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Show events and streams (read), Create and edit a business object (write), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Review the links of an entry by an agent (read), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Build the work package of a change or a feature (read), Import business objects from Prisma (write), Check changes (read), Show what a change affects (read), Compare links with the code (read), Find unlinked features and unread objects (read), Validate the catalog (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Show events and streams (read), Create and edit a business object (write), Keep the catalogs of projects isolated (read), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Review the links of an entry by an agent (read), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Build the work package of a change or a feature (read), Import business objects from Prisma (write), Check changes (read), Show what a change affects (read), Compare links with the code (read), Find unlinked features and unread objects (read), Validate the catalog (read)
 
 ### Field (`business_object.field`)
 
@@ -3091,7 +3120,7 @@ A business capability: features/<context>/<entity>.<action>.yml
 | created | `datetime?` | when the entry was added (set by the storage) |
 | updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Create and edit a feature (write), Show events and streams (read), Show calls and workflows (read), Build the feature matrix (read), Show the entity × action matrix (read), Create and edit a stream (read), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Review the links of an entry by an agent (read), Move functions/ folders to features/ (write), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Build the work package of a change or a feature (read), Link code to features (write), Check changes (read), Show what a change affects (read), Compare links with the code (read), Find unlinked features and unread objects (read), Validate the catalog (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Create and edit a feature (write), Show events and streams (read), Show calls and workflows (read), Build the feature matrix (read), Show the entity × action matrix (read), Keep the catalogs of projects isolated (read), Create and edit a stream (read), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Review the links of an entry by an agent (read), Move functions/ folders to features/ (write), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Build the work package of a change or a feature (read), Link code to features (write), Check changes (read), Show what a change affects (read), Compare links with the code (read), Find unlinked features and unread objects (read), Validate the catalog (read)
 
 ### Acceptance criterion (`feature.acceptance`)
 
@@ -3442,7 +3471,7 @@ A value stream from a start event to an outcome, in stages: streams/<context>.<n
 | created | `datetime?` | when the entry was added (set by the storage) |
 | updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Show events and streams (read), Create and edit a stream (write), Translate the catalog content (write), Read the catalog through MCP (read), Work with changes through MCP (read), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Build the work package of a change or a feature (read), Check changes (read), Find unlinked features and unread objects (read), Validate the catalog (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Show events and streams (read), Keep the catalogs of projects isolated (read), Create and edit a stream (write), Translate the catalog content (write), Read the catalog through MCP (read), Work with changes through MCP (read), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Build the work package of a change or a feature (read), Check changes (read), Find unlinked features and unread objects (read), Validate the catalog (read)
 
 ### Stream KPI (`stream.kpi`)
 
@@ -3574,7 +3603,7 @@ An ordered sequence of features: workflows/<key>.yml
 | created | `datetime?` | when the entry was added (set by the storage) |
 | updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Show events and streams (read), Create and edit a stream (read), Translate the catalog content (write), Create and edit a workflow (write), Read the catalog through MCP (read), Work with changes through MCP (read), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Build the work package of a change or a feature (read), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
+**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Show events and streams (read), Keep the catalogs of projects isolated (read), Create and edit a stream (read), Translate the catalog content (write), Create and edit a workflow (write), Read the catalog through MCP (read), Work with changes through MCP (read), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Build the work package of a change or a feature (read), Check changes (read), Show what a change affects (read), Find unlinked features and unread objects (read), Validate the catalog (read)
 
 ## 4. Workflows
 

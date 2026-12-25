@@ -15,6 +15,10 @@ export interface MatrixFeature {
   planned?: 'new' | 'removed';
   /** The live change that plans it */
   change?: string;
+  /** Project of the feature, when the same id is defined by more than one open project (PRODUCTCREATOR-83, R4) */
+  project?: string;
+  /** The name of that project, for the row label */
+  projectName?: string;
 }
 
 export interface MatrixAction {
@@ -49,6 +53,10 @@ export interface MatrixOptions {
   context?: string;
   /** Only existing features with these ids (the catalog of a component); features planned as new stay */
   only?: Set<string>;
+  /** The project of the scope: rows of the other projects stay out, also with the same id (PRODUCTCREATOR-83) */
+  onlyProject?: string;
+  /** The project of a feature; rows are attributed to it when the id is defined by more than one project */
+  projectOf?: (f: Feature) => { id: string; name?: string } | undefined;
 }
 
 interface Placed {
@@ -83,10 +91,30 @@ export function buildMatrix(features: Feature[], changes: Change[], options: Mat
     }
   }
 
+  // the ids that more than one project defines get their project on the row (PRODUCTCREATOR-83, R4)
+  const projectOf = (f: Feature): { id: string; name?: string } | undefined => {
+    const project = options.projectOf?.(f);
+    if (!project) return undefined;
+    if (options.onlyProject !== undefined && project.id !== options.onlyProject) return undefined;
+    return project;
+  };
+  const projectsOfId = new Map<string, Set<string>>();
+  if (options.projectOf) {
+    for (const f of features) {
+      if (options.only && !options.only.has(f.id)) continue;
+      const project = options.projectOf(f);
+      if (project) projectsOfId.set(f.id, (projectsOfId.get(f.id) ?? new Set()).add(project.id));
+    }
+  }
+  const shared = (id: string) => (projectsOfId.get(id)?.size ?? 0) > 1;
+
   for (const f of features) {
     if (options.only && !options.only.has(f.id)) continue;
+    const project = projectOf(f);
+    if (options.onlyProject !== undefined && (project?.id ?? '') !== options.onlyProject) continue;
     const mark = marks.get(f.id);
-    placed.push({ context: f.bounded_context, entity: f.entity, action: f.action, feature: { id: f.id, name: f.name, ...(mark ?? {}) } });
+    const attributed = project && shared(f.id) ? { project: project.id, ...(project.name ? { projectName: project.name } : {}) } : {};
+    placed.push({ context: f.bounded_context, entity: f.entity, action: f.action, feature: { id: f.id, name: f.name, ...attributed, ...(mark ?? {}) } });
   }
   placed.push(...planned);
 

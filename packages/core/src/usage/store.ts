@@ -110,13 +110,14 @@ const byTime = (a: UsageRecord, b: UsageRecord) => compareEn(a.recorded, b.recor
 
 export type SaveUsageResult = { status: 200; body: { ok: true; record: UsageRecord; file: string; records: number } } | { status: number; body: { error: string; field?: string } };
 
-/** Saves a record: a record of the same change and run replaces the earlier one; the other files are not touched */
-export function saveUsage(storage: CatalogStorage, body: unknown, now: Date = new Date()): SaveUsageResult {
+/** Saves a record: a record of the same change and run replaces the earlier one; the other files are not touched.
+ * The lookup happens in the given project (PRODUCTCREATOR-83); without one, an id of one project only is found. */
+export function saveUsage(storage: CatalogStorage, body: unknown, now: Date = new Date(), project?: string): SaveUsageResult {
   const id = typeof (body as { change?: unknown } | null)?.change === 'string' ? (body as { change: string }).change : '';
-  const change = id ? storage.getChangeById(id) : null;
+  const change = id ? storage.getChangeById(id, project) : null;
   const parsed = parseUsage(body, change);
   if ('error' in parsed) return { status: 400, body: { error: `${parsed.error.field}: ${parsed.error.message}`, field: parsed.error.field } };
-  const root = storage.getChangeRoot(parsed.record.change);
+  const root = storage.getChangeRoot(parsed.record.change, project);
   if (!root) return { status: 400, body: { error: `change: change "${parsed.record.change}" has no catalog folder`, field: 'change' } };
   const record: UsageRecord = { ...parsed.record, recorded: isoNow(now) };
   const records = [...readUsage(root, record.change).filter((r) => r.run !== record.run), record].sort(byTime);
@@ -167,14 +168,14 @@ function groupBy<T extends string>(records: UsageRecord[], key: (r: UsageRecord)
   return [...groups.entries()].map(([k, rs]) => ({ key: k, usage: sumUsage(rs) as UsageSum })).sort((a, b) => b.usage.total - a.usage.total || compareEn(a.key, b.key));
 }
 
-/** The totals of the records of `changes` (all, or the one named) */
-export function usageTotals(storage: CatalogStorage, only?: string): UsageTotals {
-  const changes = storage.getAllChanges().filter((c) => !only || c.change === only).sort((a, b) => compareEn(a.change, b.change));
+/** The totals of the records of `changes` (all, or the one named) of one project (PRODUCTCREATOR-83) */
+export function usageTotals(storage: CatalogStorage, only?: string, project?: string): UsageTotals {
+  const changes = storage.getAllChanges(project).filter((c) => !only || c.change === only).sort((a, b) => compareEn(a.change, b.change));
   const all: UsageRecord[] = [];
   const rows: UsageTotals['changes'] = [];
   const featuresOf = new Map<string, Set<string>>();
   for (const c of changes) {
-    const root = storage.getChangeRoot(c.change);
+    const root = storage.getChangeRoot(c.change, project);
     const records = root ? readUsage(root, c.change) : [];
     all.push(...records);
     featuresOf.set(c.change, new Set(c.entries.filter((e) => e.kind === 'feature').map((e) => e.id)));

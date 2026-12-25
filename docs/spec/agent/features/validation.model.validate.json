@@ -14,7 +14,8 @@
       "validation.change.check",
       "validation.code_links.compare",
       "validation.spec_refs.check",
-      "catalog.acceptance.record"
+      "catalog.acceptance.record",
+      "catalog.project.isolate"
     ],
     "source_file": "validation/model.ts",
     "links_check": "auto",
@@ -47,11 +48,13 @@
     "requirements": [
       {
         "id": "R1",
-        "text": "References of calls, objects, steps and compensations resolve across all loaded projects"
+        "text": "References of calls, objects, steps and compensations resolve within the entry's own project",
+        "priority": "must"
       },
       {
         "id": "R2",
-        "text": "Every issue names the entry, the field and a message a person understands"
+        "text": "Every issue names the entry, the field and a message a person understands",
+        "priority": "must"
       },
       {
         "id": "R3",
@@ -62,6 +65,11 @@
         "id": "R4",
         "text": "Schema errors for array items that must be objects (objects, open_questions) name the expected shape once (no duplicated field path) when a string or other primitive is given",
         "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "The same id defined by two different projects is one warning `duplicate_id` in each of the two projects; equal ids inside one project stay an error",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -71,7 +79,7 @@
           "R1",
           "R2"
         ],
-        "text": "A catalog with unknown references, types and duplicates reports each with code and field",
+        "text": "A catalog with unknown references, types and duplicates reports each with code and field; a reference that only another project defines is an unknown-reference error",
         "verify": "pnpm --filter @pc/core test validation"
       },
       {
@@ -88,6 +96,14 @@
           "R4"
         ],
         "text": "String items and missing required fields in objects and open_questions produce a single field path and the expected object shape",
+        "verify": "pnpm --filter @pc/core test validation"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R5"
+        ],
+        "text": "Two projects that define the same object id each get their warning, and no false unknown_object appears in either project",
         "verify": "pnpm --filter @pc/core test validation"
       }
     ],
@@ -110,10 +126,12 @@
       "PRODUCTCREATOR-32",
       "PRODUCTCREATOR-66",
       "PRODUCTCREATOR-41",
-      "PRODUCTCREATOR-79"
+      "PRODUCTCREATOR-79",
+      "PRODUCTCREATOR-83"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-12-17T10:00:00Z"
+    "updated": "2026-12-24T19:57:15Z",
+    "component": "core"
   },
   "goals": [
     {

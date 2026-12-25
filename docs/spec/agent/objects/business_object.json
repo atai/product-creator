@@ -102,6 +102,10 @@
       "access": "write"
     },
     {
+      "id": "catalog.project.isolate",
+      "access": "read"
+    },
+    {
       "id": "catalog.translation.edit",
       "access": "write"
     },

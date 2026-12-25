@@ -1,0 +1,408 @@
+{
+  "kind": "feature",
+  "component": "core",
+  "feature": {
+    "id": "catalog.project.isolate",
+    "name": "Keep the catalogs of projects isolated",
+    "bounded_context": "catalog",
+    "entity": "project",
+    "action": "isolate",
+    "lifecycle": "implemented",
+    "description": "Every catalog entry belongs to its project: entries of different projects stay separate even with equal ids, references resolve inside the project, and a lookup by id finds the project's own entry.",
+    "source_file": "storage.ts",
+    "objects": [
+      {
+        "id": "feature",
+        "access": "read"
+      },
+      {
+        "id": "business_object",
+        "access": "read"
+      },
+      {
+        "id": "workflow",
+        "access": "read"
+      },
+      {
+        "id": "stream",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "ai_agent",
+      "developer",
+      "product_owner"
+    ],
+    "goals": [
+      "G1",
+      "G4"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Every catalog entry belongs to the project of its catalog file (or of its component); the store keeps the entries of different projects separate, also when their ids are equal",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "A reference of an entry (calls, workflow steps and compensations, business objects, field types, computedBy, stream stages, spec refs) resolves within the entry's own project",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "A lookup by id (a card, an entry page, a read tool, save and change operations) happens within a project: it finds the project's own entry and never the same-id entry of another project",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "Lists and reports of the whole workspace (the «All projects» view, the graph, the matrix, the problems) show the entries of every project with their project, so equal ids never mix",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "A catalog file that changes outside the app is reloaded into its project's namespace; a workspace change that adds or removes a project adds or removes exactly that project's entries",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R3"
+        ],
+        "text": "In a workspace of two projects that define the same entry ids, a lookup by id (storage getters, the card route, get_catalog_entry) returns the project's own entry for each project",
+        "verify": "pnpm --filter @pc/core test isolation && pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R2"
+        ],
+        "text": "With the same business object defined differently in the two projects, each project's validation resolves its references to its own object, and a reference to an entry that only the other project has is an unknown-reference error",
+        "verify": "pnpm --filter @pc/core test validation"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R4"
+        ],
+        "text": "In the app a workspace of two projects with equal entry ids: every list, page and scope filter shows each project only its own entries (the two-project smoke scenario defines equal ids in both projects)",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs scope"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R5"
+        ],
+        "text": "A catalog file changed outside the app and a workspace change that removes a project keep the namespaces correct",
+        "verify": "pnpm --filter @pc/core test isolation"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "core",
+        "file": "repository/BaseRepository.ts",
+        "role": "store keyed per project"
+      },
+      {
+        "component": "core",
+        "file": "validation/model.ts",
+        "role": "reference resolution within the project"
+      },
+      {
+        "component": "core",
+        "file": "http/routes/validation/route.ts",
+        "role": "per-project issues"
+      },
+      {
+        "component": "desktop",
+        "file": "../scripts/smoke-screens.mjs",
+        "role": "two-project fixture with equal ids"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-83"
+    ],
+    "created": "2026-12-24T19:57:15Z",
+    "updated": "2026-12-24T19:57:21Z",
+    "component": "core"
+  },
+  "goals": [
+    {
+      "id": "G1",
+      "name": "Errors visible early"
+    },
+    {
+      "id": "G4",
+      "name": "Agents change the catalog safely"
+    }
+  ],
+  "objects": [
+    {
+      "id": "feature",
+      "access": "read",
+      "name": "Feature",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "<bounded_context>.<entity>.<action>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "calls",
+          "type": "feature[]"
+        },
+        {
+          "name": "objects",
+          "type": "feature.object_ref[]",
+          "description": "With access read | write"
+        },
+        {
+          "name": "source_file",
+          "type": "string?"
+        },
+        {
+          "name": "actors",
+          "type": "string[]"
+        },
+        {
+          "name": "requirements",
+          "type": "feature.requirement[]"
+        },
+        {
+          "name": "acceptance",
+          "type": "feature.acceptance[]"
+        },
+        {
+          "name": "constraints",
+          "type": "feature.constraint[]"
+        },
+        {
+          "name": "decisions",
+          "type": "feature.decision[]"
+        },
+        {
+          "name": "open_questions",
+          "type": "feature.question[]"
+        },
+        {
+          "name": "code_refs",
+          "type": "feature.code_ref[]",
+          "description": "component, file, symbol, role"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "screens",
+          "type": "feature.screen[]",
+          "description": "screenshots for the spec"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    },
+    {
+      "id": "business_object",
+      "access": "read",
+      "name": "Business object",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "fields",
+          "type": "business_object.field[]",
+          "description": "name, type, description"
+        },
+        {
+          "name": "tables",
+          "type": "json?",
+          "description": "Physical tables (from Prisma)"
+        },
+        {
+          "name": "kind",
+          "type": "enum<entity|value|computed>?",
+          "description": "default entity"
+        },
+        {
+          "name": "computedBy",
+          "type": "feature[]",
+          "description": "features that produce a computed object"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "access": "read",
+      "name": "Workflow",
+      "fields": [
+        {
+          "name": "workflow",
+          "type": "string",
+          "description": "<context>.<name>"
+        },
+        {
+          "name": "name",
+          "type": "string?"
+        },
+        {
+          "name": "steps",
+          "type": "feature[]"
+        },
+        {
+          "name": "compensations",
+          "type": "json?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    },
+    {
+      "id": "stream",
+      "access": "read",
+      "name": "Stream",
+      "fields": [
+        {
+          "name": "stream",
+          "type": "string",
+          "description": "<context>.<name>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "goal",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "owner",
+          "type": "string?"
+        },
+        {
+          "name": "kpis",
+          "type": "stream.kpi[]"
+        },
+        {
+          "name": "stages",
+          "type": "stream.stage[]"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    }
+  ],
+  "calledBy": [
+    "validation.model.validate"
+  ],
+  "workflows": [],
+  "issues": []
+}

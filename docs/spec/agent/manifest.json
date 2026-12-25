@@ -145,6 +145,7 @@
       "description": "Planning and design errors are visible to people and agents as soon as they are written: in the editor, through MCP and in CI",
       "features": [
         "catalog.problems.show",
+        "catalog.project.isolate",
         "catalog.unlinked.show",
         "mcp.links.review",
         "mcp.plan.check",
@@ -239,6 +240,7 @@
         "catalog.change.plan",
         "catalog.change.review",
         "catalog.matrix.build",
+        "catalog.project.isolate",
         "catalog.translation.list",
         "mcp.actions.log",
         "mcp.catalog.read",
@@ -341,7 +343,7 @@
     "errors": 0,
     "warnings": 0,
     "infos": 3,
-    "features": 86,
+    "features": 87,
     "objects": 45,
     "workflows": 3,
     "streams": 2,
@@ -601,6 +603,16 @@
       "component": "desktop",
       "file": "features/catalog.problems.show.json",
       "bytes": 3912,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "catalog.project.isolate",
+      "name": "Keep the catalogs of projects isolated",
+      "lifecycle": "implemented",
+      "component": "core",
+      "file": "features/catalog.project.isolate.json",
+      "bytes": 7208,
       "issues": 0
     },
     {
@@ -1190,7 +1202,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/validation.model.validate.json",
-      "bytes": 6321,
+      "bytes": 6899,
       "issues": 0
     },
     {
@@ -1250,7 +1262,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/business_object.json",
-      "bytes": 2429,
+      "bytes": 2478,
       "issues": 0
     },
     {
@@ -1380,7 +1392,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/feature.json",
-      "bytes": 3235,
+      "bytes": 3284,
       "issues": 0
     },
     {
@@ -1600,7 +1612,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/stream.json",
-      "bytes": 2275,
+      "bytes": 2324,
       "issues": 0
     },
     {
@@ -1670,7 +1682,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/workflow.json",
-      "bytes": 2109,
+      "bytes": 2158,
       "issues": 0
     },
     {

@@ -19,6 +19,8 @@ const RELAY_KEY = 'internal-relay-key';
 
 let root: string;
 let project: ProjectModel;
+/** A second open project that defines the same entry ids (PRODUCTCREATOR-83, catalog.project.isolate) */
+let second: ProjectModel;
 let server: McpHttpServer;
 let audit: ActionLog;
 let scope: 'read' | 'write' = 'write';
@@ -42,12 +44,23 @@ beforeAll(async () => {
   write('svc/package.json', { name: 'svc' });
   write('packages/lib/package.json', { name: 'lib' });
   project = openProject(root).project;
+  // a second project that defines the same feature id as the first one (PRODUCTCREATOR-83)
+  const secondRoot = path.join(root, 'second');
+  write('second/package.json', { name: 'second', private: true });
+  write('second/pnpm-workspace.yaml', 'packages:\n  - svc\n');
+  write('second/svc/package.json', { name: 'svc' });
+  second = openProject(secondRoot).project;
+  const secondCatalog = path.join(secondRoot, second.components[0].catalog);
+  write(
+    path.relative(root, path.join(secondCatalog, 'features/billing/invoice.create.yml')),
+    'id: billing.invoice.create\nname: Second invoice\nbounded_context: billing\nentity: invoice\naction: create\nowner: team-b\nlifecycle: draft\nsource_file: svc/src/invoice.ts\n'
+  );
   await resetStorage();
-  configureStorage({ manifest: { ...toStorageEntities([project]), source: PROJECT_FILE } });
+  configureStorage({ manifest: { ...toStorageEntities([project, second]), source: PROJECT_FILE } });
   const generation = new OpenApiGenerationManager();
   const host: McpHost = {
     // like the desktop host: a fresh read of the YAML model
-    projects: () => [readProject(root) ?? project, ...opened],
+    projects: () => [readProject(root) ?? project, second, ...opened],
     workspace: {
       open: async (folder, seconds) => {
         asked.push(`open ${folder}`);
@@ -677,9 +690,9 @@ describe('tools (read-write token)', () => {
     expect(embedded).toEqual(pkg);
     expect(embedded.entries[0].decisions.added).toEqual([{ id: 'D1', decision: 'Moves are atomic', reason: 'No half-moved stock' }]);
     expect(brief).toContain('`pnpm test atomic`');
-    // the only open project may be left out
-    expect((await client.getPrompt({ name: 'implement', arguments: { change: 'STK-3' } })).messages).toHaveLength(1);
-    await expect(client.getPrompt({ name: 'implement', arguments: { change: 'NOPE-9' } })).rejects.toThrow(/not found/);
+    // two projects are open, so the prompt names them and asks for the project (with one open project it is the default)
+    await expect(client.getPrompt({ name: 'implement', arguments: { change: 'STK-3' } })).rejects.toThrow(/Pass project: open projects are demo, second/);
+    await expect(client.getPrompt({ name: 'implement', arguments: { change: 'NOPE-9', project: project.slug } })).rejects.toThrow(/not found/);
     await expect(client.getPrompt({ name: 'implement', arguments: {} })).rejects.toThrow(/change or feature/);
     expect(audit.recent().some((e) => e.action === 'prompt:implement' && e.outcome === 'error')).toBe(true);
     await client.close();
@@ -1189,5 +1202,29 @@ describe('scope and callers', () => {
     expect((await rawRequest(bearer())).status).toBe(401);
     server.configure({ token: TOKEN });
     await client.close().catch(() => undefined);
+  });
+});
+
+// PRODUCTCREATOR-83 (catalog.project.isolate A1): two open projects that define the same entry ids — a lookup
+// by id returns the project's own entry, never the same-id entry of the other project
+describe('the catalogs of projects are isolated (PRODUCTCREATOR-83)', () => {
+  it('get_catalog_entry returns each project its own entry for the same id', async () => {
+    const { client } = await connect(bearer());
+    const mine = json(await client.callTool({ name: 'get_catalog_entry', arguments: { project: project.slug, kind: 'feature', id: FN.id } }));
+    expect(mine).toMatchObject({ component: 'svc', entry: { id: FN.id, name: 'Create invoice', owner: 'team-a' } });
+    const theirs = json(await client.callTool({ name: 'get_catalog_entry', arguments: { project: second.slug, kind: 'feature', id: FN.id } }));
+    expect(theirs).toMatchObject({ entry: { id: FN.id, name: 'Second invoice', owner: 'team-b' } });
+    await client.close();
+  });
+
+  it('list_catalog of a project lists only its own entries', async () => {
+    const { client } = await connect(bearer());
+    // the earlier tests have created features v1-v3, so the query narrows this project to its own invoice.create
+    const mine = json(await client.callTool({ name: 'list_catalog', arguments: { project: project.slug, kind: 'feature', query: 'Create invoice' } }));
+    expect(mine.items.map((i: { id: string }) => i.id)).toEqual([FN.id]);
+    expect(mine.items[0].name).toBe('Create invoice');
+    const theirs = json(await client.callTool({ name: 'list_catalog', arguments: { project: second.slug, kind: 'feature' } }));
+    expect(theirs.items.map((i: { id: string; name: string }) => `${i.id}:${i.name}`)).toEqual([`${FN.id}:Second invoice`]);
+    await client.close();
   });
 });

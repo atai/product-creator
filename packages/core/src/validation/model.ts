@@ -5,7 +5,7 @@ import { FEATURE_SPEC_LISTS, type BusinessObject, type Change, type Feature, typ
 import type { ProjectModel } from '../project/model';
 import { designIssues, type DesignCode } from './design';
 import type { TrackerCode } from '../tracker/config';
-import { collectRefs, specRefIssues } from './specRefs';
+import { collectRefs, specRefIssues, type FoundRef } from './specRefs';
 
 /**
  * Model validation (PRODUCTCREATOR-29): the catalog must not describe something that cannot be implemented.
@@ -15,9 +15,11 @@ import { collectRefs, specRefIssues } from './specRefs';
  *             workflow steps / compensations and feature calls → unknown feature,
  *             feature objects → unknown business object, business-object field type → unknown type,
  *             spec items (requirements, acceptance, …) with the same id, acceptance covering an unknown requirement
- *   warnings  duplicate names (features of one component, business objects of one component)
+ *   warnings  duplicate names (features of one component, business objects of one component),
+ *             the same id defined by two different projects (one warning per project, PRODUCTCREATOR-83)
  *
- * References are resolved across all loaded projects.
+ * References are resolved within the entry's own project (PRODUCTCREATOR-83): a reference to an entry that only
+ * another project defines is an unknown-reference error, and equal ids of two projects never resolve across.
  *
  * Design checks (PRODUCTCREATOR-34, design.ts) run when the model carries a context (projects, OpenAPI): they
  * are advisory by default — their intended severity is shifted one level down (error → warning → info).
@@ -34,6 +36,8 @@ export interface ModelEntry<T> {
   file?: string;
   /** Component (app) id the file belongs to */
   component?: string;
+  /** Project id the catalog file belongs to (PRODUCTCREATOR-83); absent when it belongs to no open project */
+  project?: string;
 }
 
 /** What design checks need besides the catalog (PRODUCTCREATOR-34) */
@@ -55,8 +59,8 @@ export interface CatalogModel {
   changes?: ModelEntry<Change>[];
   /** Set by storage.modelSnapshot(); without it design checks do not run */
   context?: DesignContext;
-  /** Ids defined by more than one file (only one of them is in the lists above) */
-  duplicates?: { kind: EntityKind | 'change'; id: string; files: string[] }[];
+  /** Ids defined by more than one file of one project (only one of them is in the lists above) */
+  duplicates?: { kind: EntityKind | 'change'; id: string; files: string[]; project?: string; component?: string }[];
 }
 
 export type IssueCode =
@@ -222,15 +226,6 @@ export function referencedType(type: string): string | null {
   return base;
 }
 
-function objectKeys(objects: ModelEntry<BusinessObject>[]): Set<string> {
-  const keys = new Set<string>();
-  for (const o of objects) {
-    keys.add(typeKey(o.data.id ?? ''));
-    if (o.data.name) keys.add(typeKey(o.data.name));
-  }
-  return keys;
-}
-
 const normName = (name: unknown) => String(name ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
 
 function duplicateNames(kind: EntityKind, entries: ModelEntry<{ name?: string; id?: string }>[]): ValidationIssue[] {
@@ -261,21 +256,84 @@ function duplicateNames(kind: EntityKind, entries: ModelEntry<{ name?: string; i
   return issues;
 }
 
-function duplicateIds(model: CatalogModel): ValidationIssue[] {
+/** Namespace of an entry: its project, or the project of its component, or '' (PRODUCTCREATOR-83) */
+export function namespaceOf(e: ModelEntry<unknown>, componentProjects?: Map<string, string>): string {
+  if (e.project) return e.project;
+  return (e.component && componentProjects?.get(e.component)) || '';
+}
+
+/** A reference set per project: what ids every project defines (PRODUCTCREATOR-83) */
+function idsByProject<T>(entries: ModelEntry<T>[], idOfEntry: (e: ModelEntry<T>) => string, componentProjects?: Map<string, string>): Map<string, Set<string>> {
+  const map = new Map<string, Set<string>>();
+  for (const e of entries) {
+    const ns = namespaceOf(e, componentProjects);
+    const set = map.get(ns) ?? new Set<string>();
+    set.add(idOfEntry(e));
+    map.set(ns, set);
+  }
+  return map;
+}
+
+function duplicateIds(model: CatalogModel, componentProjects?: Map<string, string>): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const reported = new Set<string>();
+  // two files of one project with the same id: an error, only one of them is in the lists
   for (const d of model.duplicates ?? []) {
-    reported.add(`${d.kind}|${d.id}`);
-    issues.push({ severity: 'error', code: 'duplicate_id', kind: d.kind, id: d.id, message: `Id "${d.id}" is defined in ${d.files.length} files: ${d.files.join(', ')}`, file: d.files[0] });
+    const ns = d.project ?? namespaceOf({ data: undefined as unknown, component: d.component }, componentProjects);
+    reported.add(`${ns}|${d.kind}|${d.id}`);
+    issues.push({
+      severity: 'error',
+      code: 'duplicate_id',
+      kind: d.kind,
+      id: d.id,
+      message: `Id "${d.id}" is defined in ${d.files.length} files: ${d.files.join(', ')}`,
+      file: d.files[0],
+      ...(d.component ? { component: d.component } : {}),
+    });
   }
+  // the same entry id twice in the lists of one project: an error, as it always was inside one catalog
   for (const kind of ENTRY_KINDS) {
     const entries = entriesOf(model, kind);
-    const byId = new Map<string, ModelEntry<unknown>[]>();
-    for (const e of entries) byId.set(idOf(kind, e.data), [...(byId.get(idOf(kind, e.data)) ?? []), e]);
-    for (const [id, group] of byId) {
-      if (group.length < 2 || reported.has(`${kind}|${id}`)) continue;
+    const byKey = new Map<string, ModelEntry<unknown>[]>();
+    for (const e of entries) {
+      const key = `${namespaceOf(e, componentProjects)}|${idOf(kind, e.data)}`;
+      byKey.set(key, [...(byKey.get(key) ?? []), e]);
+    }
+    for (const [key, group] of byKey) {
+      if (group.length < 2 || reported.has(key)) continue;
+      const id = key.slice(key.indexOf('|') + 1);
       const where = group.map((e) => e.file ?? e.component ?? '(new)').join(', ');
       issues.push({ severity: 'error', code: 'duplicate_id', kind, id, message: `Id "${id}" is defined ${group.length} times: ${where}`, file: group[0].file, component: group[0].component });
+    }
+  }
+  // the same id defined by two different projects: one warning in each of the two projects (PRODUCTCREATOR-83)
+  for (const kind of ENTRY_KINDS) {
+    const byId = new Map<string, ModelEntry<unknown>[]>();
+    for (const e of entriesOf(model, kind)) {
+      const id = idOf(kind, e.data);
+      byId.set(id, [...(byId.get(id) ?? []), e]);
+    }
+    for (const [id, group] of byId) {
+      const namespaces = new Map<string, ModelEntry<unknown>[]>();
+      for (const e of group) {
+        const ns = namespaceOf(e, componentProjects);
+        namespaces.set(ns, [...(namespaces.get(ns) ?? []), e]);
+      }
+      if (namespaces.size < 2) continue;
+      for (const [ns, own] of namespaces) {
+        const rest = [...namespaces.keys()].filter((other) => other !== ns && other);
+        if (!rest.length) continue; // the other entries belong to no open project: nothing to name
+        const first = own[0];
+        issues.push({
+          severity: 'warning',
+          code: 'duplicate_id',
+          kind,
+          id,
+          message: `Id "${id}" is also defined in ${rest.length === 1 ? `project "${rest[0]}"` : `projects ${rest.map((r) => `"${r}"`).join(', ')}`}`,
+          file: first.file,
+          ...(first.component ? { component: first.component } : {}),
+        });
+      }
     }
   }
   return issues;
@@ -311,9 +369,21 @@ function specIssues(e: ModelEntry<Feature>): ValidationIssue[] {
 
 export function validateModel(model: CatalogModel): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
-  const featureIds = new Set(model.features.map((f) => f.data.id));
-  const objectIds = new Set(model.objects.map((o) => o.data.id));
-  const objectTypeKeys = objectKeys(model.objects);
+  // component → project, for entries that carry no project of their own (planned entries, PRODUCTCREATOR-83)
+  const componentProjects = new Map<string, string>();
+  for (const p of model.context?.projects ?? []) for (const c of p.components) componentProjects.set(c.id, p.id);
+  const ns = (e: ModelEntry<unknown>) => namespaceOf(e, componentProjects);
+  // reference sets per project: references resolve within the entry's own project (PRODUCTCREATOR-83)
+  const featureIds = idsByProject(model.features, (f) => f.data.id, componentProjects);
+  const objectIds = idsByProject(model.objects, (o) => o.data.id, componentProjects);
+  // field types match business objects by id or name, within the project of the object (PRODUCTCREATOR-83)
+  const typeKeys = new Map<string, Set<string>>();
+  for (const o of model.objects) {
+    const set = typeKeys.get(ns(o)) ?? new Set<string>();
+    set.add(typeKey(o.data.id ?? ''));
+    if (o.data.name) set.add(typeKey(o.data.name));
+    typeKeys.set(ns(o), set);
+  }
   const at = (e: ModelEntry<unknown>) => ({ file: e.file, component: e.component });
 
   for (const e of model.features) {
@@ -323,61 +393,75 @@ export function validateModel(model: CatalogModel): ValidationIssue[] {
     if (f.id && f.bounded_context && f.entity && f.action && f.id !== `${f.bounded_context}.${f.entity}.${f.action}`) {
       issues.push({ severity: 'error', code: 'id_mismatch', kind: 'feature', id: f.id, field: 'id', message: `Id "${f.id}" must be ${f.bounded_context}.${f.entity}.${f.action} (<bounded_context>.<entity>.<action>)`, ...at(e) });
     }
+    const ownFeatures = featureIds.get(ns(e)) ?? new Set<string>();
+    const ownObjects = objectIds.get(ns(e)) ?? new Set<string>();
     (Array.isArray(f.calls) ? f.calls : []).forEach((call, i) => {
-      if (!featureIds.has(call)) issues.push({ severity: 'error', code: 'unknown_feature', kind: 'feature', id: f.id, field: `calls[${i}]`, message: `Calls unknown feature "${call}"`, ...at(e) });
+      if (!ownFeatures.has(call)) issues.push({ severity: 'error', code: 'unknown_feature', kind: 'feature', id: f.id, field: `calls[${i}]`, message: `Calls unknown feature "${call}"`, ...at(e) });
     });
     (Array.isArray(f.objects) ? f.objects : []).forEach((ref, i) => {
-      if (ref && typeof ref.id === 'string' && !objectIds.has(ref.id)) {
+      if (ref && typeof ref.id === 'string' && !ownObjects.has(ref.id)) {
         issues.push({ severity: 'error', code: 'unknown_object', kind: 'feature', id: f.id, field: `objects[${i}].id`, message: `Uses unknown business object "${ref.id}"`, ...at(e) });
       }
     });
   }
 
-  const refs = collectRefs(model.features.map((f) => f.data));
-  issues.push(...specRefIssues(model.features, refs));
+  // spec refs resolve within the project of the referring feature (PRODUCTCREATOR-83)
+  const featureNamespaces = [...new Set(model.features.map(ns))];
+  const refs: FoundRef[] = [];
+  for (const project of featureNamespaces) {
+    const own = model.features.filter((e) => ns(e) === project);
+    const ownRefs = collectRefs(own.map((f) => f.data));
+    refs.push(...ownRefs);
+    issues.push(...specRefIssues(own, ownRefs));
+  }
 
   for (const e of model.workflows) {
     const w = e.data;
     issues.push(...schemaIssues('workflow', e));
+    const ownFeatures = featureIds.get(ns(e)) ?? new Set<string>();
     const steps = Array.isArray(w.steps) ? w.steps : [];
     steps.forEach((step, i) => {
-      if (!featureIds.has(step)) issues.push({ severity: 'error', code: 'unknown_feature', kind: 'workflow', id: w.workflow, field: `steps[${i}]`, message: `Step "${step}" is not a feature of the catalog`, ...at(e) });
+      if (!ownFeatures.has(step)) issues.push({ severity: 'error', code: 'unknown_feature', kind: 'workflow', id: w.workflow, field: `steps[${i}]`, message: `Step "${step}" is not a feature of the catalog`, ...at(e) });
     });
     for (const [step, compensation] of Object.entries(w.compensations ?? {})) {
-      if (!featureIds.has(step)) issues.push({ severity: 'error', code: 'unknown_feature', kind: 'workflow', id: w.workflow, field: `compensations.${step}`, message: `Compensated step "${step}" is not a feature of the catalog`, ...at(e) });
+      if (!ownFeatures.has(step)) issues.push({ severity: 'error', code: 'unknown_feature', kind: 'workflow', id: w.workflow, field: `compensations.${step}`, message: `Compensated step "${step}" is not a feature of the catalog`, ...at(e) });
       else if (!steps.includes(step)) issues.push({ severity: 'warning', code: 'compensation_not_in_steps', kind: 'workflow', id: w.workflow, field: `compensations.${step}`, message: `Compensation for "${step}", which is not a step of the workflow`, ...at(e) });
-      if (!featureIds.has(compensation)) issues.push({ severity: 'error', code: 'unknown_feature', kind: 'workflow', id: w.workflow, field: `compensations.${step}`, message: `Compensation "${compensation}" is not a feature of the catalog`, ...at(e) });
+      if (!ownFeatures.has(compensation)) issues.push({ severity: 'error', code: 'unknown_feature', kind: 'workflow', id: w.workflow, field: `compensations.${step}`, message: `Compensation "${compensation}" is not a feature of the catalog`, ...at(e) });
     }
   }
 
   for (const e of model.objects) {
     const o = e.data;
     issues.push(...schemaIssues('business_object', e));
+    const ownFeatures = featureIds.get(ns(e)) ?? new Set<string>();
+    const ownTypeKeys = typeKeys.get(ns(e)) ?? new Set<string>();
     // computed objects name the features that produce them (PRODUCTCREATOR-39)
     (Array.isArray(o.computedBy) ? o.computedBy : []).forEach((fid, i) => {
-      if (typeof fid === 'string' && !featureIds.has(fid)) issues.push({ severity: 'error', code: 'unknown_feature', kind: 'business_object', id: o.id, field: `computedBy[${i}]`, message: `Computed by unknown feature "${fid}"`, ...at(e) });
+      if (typeof fid === 'string' && !ownFeatures.has(fid)) issues.push({ severity: 'error', code: 'unknown_feature', kind: 'business_object', id: o.id, field: `computedBy[${i}]`, message: `Computed by unknown feature "${fid}"`, ...at(e) });
     });
     (Array.isArray(o.fields) ? o.fields : []).forEach((field) => {
       if (!field || typeof field.type !== 'string') return;
       const ref = referencedType(field.type);
-      if (ref && !objectTypeKeys.has(typeKey(ref))) {
+      if (ref && !ownTypeKeys.has(typeKey(ref))) {
         issues.push({ severity: 'error', code: 'unknown_type', kind: 'business_object', id: o.id, field: `fields.${field.name}.type`, message: `Field "${field.name}" has type "${field.type}", which is neither a scalar nor a business object`, ...at(e) });
       }
     });
   }
 
-  const workflowKeys = new Set(model.workflows.map((w) => w.data.workflow));
+  const workflowKeys = idsByProject(model.workflows, (w) => w.data.workflow, componentProjects);
   for (const e of model.streams ?? []) {
     const st = e.data;
     issues.push(...schemaIssues('stream', e));
+    const ownFeatures = featureIds.get(ns(e)) ?? new Set<string>();
+    const ownWorkflows = workflowKeys.get(ns(e)) ?? new Set<string>();
     const stages = Array.isArray(st.stages) ? st.stages : [];
     stages.forEach((stage, i) => {
       (Array.isArray(stage?.workflows) ? stage.workflows : []).forEach((wf, j) => {
-        if (!workflowKeys.has(wf)) issues.push({ severity: 'error', code: 'unknown_workflow', kind: 'stream', id: st.stream, field: `stages[${i}].workflows[${j}]`, message: `Stage "${stage.name}" runs unknown workflow "${wf}"`, ...at(e) });
+        if (!ownWorkflows.has(wf)) issues.push({ severity: 'error', code: 'unknown_workflow', kind: 'stream', id: st.stream, field: `stages[${i}].workflows[${j}]`, message: `Stage "${stage.name}" runs unknown workflow "${wf}"`, ...at(e) });
       });
       // PRODUCTCREATOR-43: a stage names the features that do its work
       (Array.isArray(stage?.features) ? stage.features : []).forEach((f, j) => {
-        if (!featureIds.has(f)) issues.push({ severity: 'error', code: 'unknown_feature', kind: 'stream', id: st.stream, field: `stages[${i}].features[${j}]`, message: `Stage "${stage.name}" names unknown feature "${f}"`, ...at(e) });
+        if (!ownFeatures.has(f)) issues.push({ severity: 'error', code: 'unknown_feature', kind: 'stream', id: st.stream, field: `stages[${i}].features[${j}]`, message: `Stage "${stage.name}" names unknown feature "${f}"`, ...at(e) });
       });
     });
     // ids of stages and KPIs are the keys of translations and references: unique in the stream
@@ -392,7 +476,8 @@ export function validateModel(model: CatalogModel): ValidationIssue[] {
     }
   }
 
-  issues.push(...duplicateIds(model));
+  issues.push(...duplicateIds(model, componentProjects));
+  // names duplicate within one component, as before: one project per component keeps them apart
   for (const kind of ENTRY_KINDS.filter((k) => KIND_INFO[k].uniqueName)) issues.push(...duplicateNames(kind, entriesOf(model, kind) as ModelEntry<{ name?: string; id?: string }>[]));
   if (model.context) issues.push(...designIssues(model, model.context, refs));
   // planned changes (PRODUCTCREATOR-44): checked on models without changes, so this does not recurse

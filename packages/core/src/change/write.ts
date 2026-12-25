@@ -103,15 +103,18 @@ function resolveSteps(storage: CatalogStorage, changes: PlanChange[]): { steps: 
   const steps: Step[] = [];
   for (const [i, change] of changes.entries()) {
     const id = change.op === 'delete' ? String(change.id) : idOf(change.kind, change.data);
-    const previous = storage.getEntry(change.kind, id);
-    const previousRoot = previous ? storage.getEntryRoot(change.kind, id) : null;
+    // the lookup happens in the project of the target component, so the same id of another project never
+    // answers for it (PRODUCTCREATOR-83, catalog.project.isolate R3)
+    const app = change.component ? storage.getAppById(change.component) : null;
+    if (change.component && !app?.directory) return { error: `changes[${i}]: component "${change.component}" not found` };
+    const project = app?.directory ? storage.projectForFilePath(app.directory) : undefined;
+    const previous = storage.getEntry(change.kind, id, project);
+    const previousRoot = previous ? storage.getEntryRoot(change.kind, id, project) : null;
     if (change.op === 'delete') {
       if (!previous) return { error: `changes[${i}]: ${change.kind} "${id}" does not exist` };
       steps.push({ change, id, root: null, previous, previousRoot });
       continue;
     }
-    const app = change.component ? storage.getAppById(change.component) : null;
-    if (change.component && !app?.directory) return { error: `changes[${i}]: component "${change.component}" not found` };
     const root = app?.directory ?? previousRoot;
     if (!root) return { error: `changes[${i}]: component is required for the new ${change.kind} "${id}"` };
     steps.push({ change: { ...change, component: change.component ?? storage.getAppIdForFilePath(root) }, id, root, previous, previousRoot });

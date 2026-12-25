@@ -145,7 +145,7 @@ const MIGRATE_HINTS: Record<string, string> = {
   unknown_object: 'Point objects[].id at an existing business object, or add that object.',
   unknown_workflow: 'Point stream stages at workflows that exist in the catalog.',
   schema: 'Fix the YAML shape of the field (see the message); lists of strings are not valid for objects/open_questions.',
-  duplicate_id: 'Keep one file per id, or rename the duplicate.',
+  duplicate_id: 'Keep one file per id within the project, or rename the duplicate; the same id in another project is only a warning.',
   duplicate_item_id: 'Give each requirements/acceptance/… item its own id.',
   unknown_requirement: 'Make acceptance.covers name requirement ids that exist on the feature.',
   unknown_spec_ref: 'Fix references of the form <featureId>#R1 / #A1 / #D1 to items that exist.',

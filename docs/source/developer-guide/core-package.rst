@@ -11,7 +11,10 @@ Storage
 features, workflows, streams, business_objects, projects, apps, events, edges). Feature methods:
 ``getAllFeatures``, ``getFeatureById``, ``saveFeature``, ``getFeaturesOfApp``; the old
 ``getAll``/``getById``/``save`` remain as deprecated aliases. ``modelSnapshot()`` feeds validation;
-``configureStorage({ watch: false })`` disables the watcher (CLI).
+``configureStorage({ watch: false })`` disables the watcher (CLI). The catalog rows are keyed by the
+project of their catalog file and the entry id (``BaseRepository``, row key ``<projectId>|<id>``,
+PRODUCTCREATOR-83), so equal ids of different projects never shadow each other; the getters by id take
+the project (or fall back to an id that only one project defines).
 
 * **Manifest mode** (desktop): ``configureStorage({ manifest: toStorageEntities(projects) })`` — projects
   and components come from the project models; project/app CRUD over HTTP returns an error (the
@@ -169,10 +172,12 @@ HTTP handlers
    * - ``GET /api/streams`` / ``/api/stream?id=`` / ``POST /api/save-stream``
      - streams
    * - ``GET /api/graph``
-     - event graph
+     - event graph; an id that several open projects define gets one node per project (PRODUCTCREATOR-83)
    * - ``GET /api/diagram?mode=events|data|calls&bounded_context=&app=&lifecycle=&focus=&expand=``
      - diagram modes (``src/diagram/build.ts``): nodes, edges, unlinked entries; the spec uses the same
-       builder for its Mermaid diagrams (``src/spec/mermaid.ts``)
+       builder for its Mermaid diagrams (``src/spec/mermaid.ts``). An id that several open projects define is
+       drawn once per project: the node id carries it (``feature:<projectId>|<id>``), the label names the
+       project, references resolve within the entry's own project (PRODUCTCREATOR-83)
    * - ``POST /api/validate``
      - JSON Schema validation of a feature
    * - ``GET /api/validation?app=`` / ``POST /api/validate-plan``
@@ -215,8 +220,9 @@ HTTP handlers
      - the feature matrix and its summary (``src/catalog/matrix.ts``, ``buildMatrix``): bounded context → entity →
        action → features, no empty cells; features of live changes (draft, approved) that are not in the catalog are
        ``planned: new``, those a live change deletes ``planned: removed``, with ``change``. The summary has the
-       features per action and the entities that are in several contexts. The Matrix page and MCP
-       ``get_feature_matrix`` use this route only
+       features per action and the entities that are in several contexts. When several projects define the same
+       feature id, the rows carry ``project``/``projectName`` and a scope keeps only its own project's rows
+       (PRODUCTCREATOR-83). The Matrix page and MCP ``get_feature_matrix`` use this route only
    * - ``GET /api/translations?project=&language=[&state=&limit=&offset=]``
      - the texts of a language that are not translated (``src/i18n/list.ts``, ``listTranslations``): ``missing``
        (no translation) and ``stale`` (the primary text changed), of features, business objects, workflows, streams,

@@ -5,13 +5,16 @@ export async function GET(request: Request) {
   try {
     const searchParams = new URL(request.url).searchParams;
     const id = searchParams.get('id');
+    const app = searchParams.get('app');
 
     if (!id) {
       return Response.json({ error: 'Missing id parameter' }, { status: 400 });
     }
 
     const storage = await getStorage();
-    const filePath = storage.getFilePathById(id);
+    // the lookup happens within the project of the component or project scope (PRODUCTCREATOR-83)
+    const project = app ? storage.appsOfScope(app)[0]?.projectId ?? undefined : undefined;
+    const filePath = storage.getFilePathById(id, project);
 
     if (!filePath) {
       return Response.json({ error: 'Card not found' }, { status: 404 });

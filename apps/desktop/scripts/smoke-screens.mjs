@@ -531,8 +531,9 @@ try {
     const cfg = (root) => yaml.load(readFileSync(cfgFile(root), 'utf-8'));
     writeFileSync(cfgFile(project2), yaml.dump({ ...cfg(project2), id: '11111111-1111-4111-8111-111111111111', name: 'Smoke copy 2', goals: [...cfg(project2).goals, { id: 'GP2', name: 'Copy goal' }] }, { lineWidth: -1 }));
     writeFileSync(cfgFile(project), yaml.dump({ ...cfg(project), goals: [...cfg(project).goals, { id: 'GP1', name: 'Probe goal' }] }, { lineWidth: -1 }));
-    // the clone shares the entry ids of the original (the store keeps one file per id): the copy keeps only its
-    // own probe entry, and its components get their own ids, so a scope names one component of one project
+    // the clone shares every entry id of the original (PRODUCTCREATOR-83: the catalogs of projects are isolated,
+    // equal ids never shadow each other); its components get their own ids, so a scope names one component of
+    // one project. Both projects define the same probe id with their own name and goal.
     const idMap = new Map();
     let fresh = 0;
     for (const dir of readdirSync(join(project2, 'docs/product'))) {
@@ -551,15 +552,13 @@ try {
         for (const [oldId, newId] of idMap) text = text.split(oldId).join(newId);
         writeFileSync(f, text);
       }
-      for (const sub of ['features', 'streams', 'workflows', 'business-objects', 'changes', 'usage']) {
-        rmSync(join(project2, 'docs/product', dir, sub), { recursive: true, force: true });
-      }
     }
+    const probe = (name, goal) =>
+      ['id: smoke.scope.probe', `name: ${name}`, 'bounded_context: catalog', 'entity: scope', 'action: probe', 'owner: atai', 'lifecycle: implemented', 'description: A probe of the scope smoke check.', 'goals:', `  - ${goal}`, ''].join('\n');
+    mkdirSync(join(project, 'docs/product/core/features/catalog'), { recursive: true });
+    writeFileSync(join(project, 'docs/product/core/features/catalog/smoke.scope.probe.yml'), probe('Smoke scope probe', 'GP1'));
     mkdirSync(join(project2, 'docs/product/core/features/catalog'), { recursive: true });
-    writeFileSync(
-      join(project2, 'docs/product/core/features/catalog/smoke.scope.probe.yml'),
-      ['id: smoke.scope.probe', 'name: Smoke scope probe', 'bounded_context: catalog', 'entity: scope', 'action: probe', 'owner: atai', 'lifecycle: implemented', 'description: A probe of the scope smoke check.', 'goals:', '  - GP2', ''].join('\n')
-    );
+    writeFileSync(join(project2, 'docs/product/core/features/catalog/smoke.scope.probe.yml'), probe('Copy scope probe', 'GP2'));
     const projectId = cfg(project).id;
     const componentId = (root, dir, file) => yaml.load(readFileSync(join(root, dir, file), 'utf-8')).id;
     const mcpId = componentId(project, 'docs/product/mcp', 'library.pc.yml');
@@ -587,13 +586,13 @@ try {
         out.projectHash = decodeURIComponent(location.hash);
         out.projectValue = sel().value;
         await waitFor(() => featureRows() > 0); await sleep(500);
-        out.featuresProject = { rows: featureRows(), probe: document.body.innerText.includes('Smoke scope probe') };
+        out.featuresProject = { rows: featureRows(), probe: document.body.innerText.includes('Smoke scope probe'), copy: document.body.innerText.includes('Copy scope probe') };
         await menu('/problems');
         out.problemsHash = decodeURIComponent(location.hash);
         out.problemsValue = sel().value;
-        location.hash = '#/goals'; await waitFor(() => document.body.innerText.includes('Smoke scope probe') && row('GP1') && row('GP2')); await sleep(500);
+        location.hash = '#/goals'; await waitFor(() => document.body.innerText.includes('Smoke scope probe') && document.body.innerText.includes('Copy scope probe') && row('GP1') && row('GP2')); await sleep(500);
         const g1all = row('G1');
-        out.goalsAll = { sections: sections(), gp1: Boolean(row('GP1')), gp2: Boolean(row('GP2')), probe: document.body.innerText.includes('Smoke scope probe'), g1: { features: g1all.querySelectorAll('[data-testid=goal-feature-link]').length, streams: g1all.querySelectorAll('[data-testid=goal-stream-link]').length } };
+        out.goalsAll = { sections: sections(), gp1: Boolean(row('GP1')), gp2: Boolean(row('GP2')), probe: document.body.innerText.includes('Smoke scope probe'), copy: document.body.innerText.includes('Copy scope probe'), g1: { features: g1all.querySelectorAll('[data-testid=goal-feature-link]').length, streams: g1all.querySelectorAll('[data-testid=goal-stream-link]').length } };
         location.hash = '#/goals?app=' + pid; await waitFor(() => sections() === 1 && row('GP1') && row('G1')?.querySelector('[data-testid=goal-feature-link]')); await sleep(500);
         out.goalsProject = { sections: sections(), heading: $$('[data-testid=goals-project] h2').some((h) => h.innerText === 'Product Creator'), gp1: Boolean(row('GP1')), gp2: Boolean(row('GP2')) };
         location.hash = '#/goals?app=' + mid; await waitFor(() => sections() === 1 && row('GP1') && row('G5') && row('G1')?.querySelector('[data-testid=goal-feature-link]')); await sleep(500);
@@ -607,6 +606,17 @@ try {
           g5: { features: g5.querySelectorAll('[data-testid=goal-feature-link]').length, streams: g5.querySelectorAll('[data-testid=goal-stream-link]').length, objects: g5.querySelectorAll('[data-testid=goal-object-link]').length, dashes: dashes(g5) },
           g1: { features: featureLinks(g1), streams: g1.querySelectorAll('[data-testid=goal-stream-link]').length, names: links(g1, 'feature') },
         };
+        // the matrix of the whole workspace: one row per project for the same id, the row naming its project (PRODUCTCREATOR-83)
+        const probeRows = () => $$('[data-testid=matrix-feature]').filter((a) => a.getAttribute('data-feature') === 'smoke.scope.probe');
+        const ctxSel = () => $$('select').find((s) => [...s.options].some((o) => o.value === 'catalog'));
+        location.hash = '#/matrix'; await waitFor(() => ctxSel()); await sleep(500);
+        await select(ctxSel(), 'catalog'); await sleep(1000);
+        await waitFor(() => probeRows().length >= 2); await sleep(500);
+        out.matrixAll = { probes: probeRows().length, named: probeRows().filter((a) => a.innerText.includes('Product Creator') || a.innerText.includes('Smoke copy 2')).length };
+        location.hash = '#/matrix?app=' + pid; await waitFor(() => ctxSel()); await sleep(500);
+        await select(ctxSel(), 'catalog'); await sleep(1000);
+        await waitFor(() => probeRows().length === 1); await sleep(500);
+        out.matrixProject = { probes: probeRows().length, named: probeRows().filter((a) => a.innerText.includes('Smoke copy 2')).length };
         return out;`),
     }, 240_000, [project2]);
     const e1 = first.eval;
@@ -615,21 +625,23 @@ try {
     expect('the group of the first project has the whole-project entry and its components', [e1.groups[0][1][0], e1.groups[0][1].length > 3], [projectId, true]);
     expect('the group of the second project has its whole-project entry', e1.groups[1][1][0], '11111111-1111-4111-8111-111111111111');
     expect('with the project chosen: the URL and the select show it', [e1.projectHash, e1.projectValue], [`#/features?app=${projectId}`, projectId]);
-    expect('project scope: the Features list has no entry of the other project', [e1.featuresProject.probe, e1.featuresProject.rows > 0], [false, true]);
+    expect('project scope: the Features list shows the own probe and none of the other project (equal ids)', [e1.featuresProject.probe, e1.featuresProject.copy, e1.featuresProject.rows > 0], [true, false, true]);
     expect('the scope follows another menu page', [e1.problemsHash, e1.problemsValue], [`#/problems?app=${projectId}`, projectId]);
-    expect('all projects: the Goals page shows both projects, their goals and the probe feature of the other project', [e1.goalsAll.sections, e1.goalsAll.gp1, e1.goalsAll.gp2, e1.goalsAll.probe], [2, true, true, true]);
+    expect('all projects: the Goals page shows both projects, their goals and both probes of the same id', [e1.goalsAll.sections, e1.goalsAll.gp1, e1.goalsAll.gp2, e1.goalsAll.probe, e1.goalsAll.copy], [2, true, true, true, true]);
     expect('project scope: the Goals page shows only the goals of that project, without per-project headings', [e1.goalsProject.sections, e1.goalsProject.heading, e1.goalsProject.gp1, e1.goalsProject.gp2], [1, false, true, false]);
     expect(`component scope: the Goals page keeps the goals of that component's project only`, [e1.goalsComponent.sections, e1.goalsComponent.gp2], [1, false]);
     expect('component scope: a goal without entries of the component stays with three dashes', [e1.goalsComponent.gp1.features, e1.goalsComponent.gp1.streams, e1.goalsComponent.gp1.objects, e1.goalsComponent.gp1.dashes], [0, 0, 0, 3]);
     expect('component scope: a goal of other components stays with dashes too', [e1.goalsComponent.g5.features, e1.goalsComponent.g5.streams, e1.goalsComponent.g5.objects, e1.goalsComponent.g5.dashes], [0, 0, 0, 3]);
-    expect('component scope: a goal of the component lists only its entries, fewer than all projects show', [e1.goalsComponent.g1.features > 0, e1.goalsComponent.g1.features < e1.goalsAll.g1.features, e1.goalsComponent.g1.streams <= e1.goalsAll.g1.streams, e1.goalsComponent.g1.names.every((n) => !n.includes('Smoke scope probe'))], [true, true, true, true]);
+    expect('component scope: a goal of the component lists only its entries, fewer than all projects show', [e1.goalsComponent.g1.features > 0, e1.goalsComponent.g1.features < e1.goalsAll.g1.features, e1.goalsComponent.g1.streams <= e1.goalsAll.g1.streams, e1.goalsComponent.g1.names.every((n) => !n.includes('scope probe'))], [true, true, true, true]);
+    expect('all projects: the Matrix keeps one row per project for the same id and names the project', [e1.matrixAll.probes, e1.matrixAll.named], [2, 2]);
+    expect('project scope: the Matrix shows only the own row, without the other project name', [e1.matrixProject.probes, e1.matrixProject.named], [1, 0]);
 
     // run 2, a restart: the screen restores its saved scope
     const second = run('scope-restart', {
       PC_SMOKE_ROUTE: '/',
       PC_SMOKE_EVAL: script(`${common}
         await menu('/features'); await sleep(1500);
-        return { hash: decodeURIComponent(location.hash), value: sel().value, probe: document.body.innerText.includes('Smoke scope probe') };`),
+        return { hash: decodeURIComponent(location.hash), value: sel().value, probe: document.body.innerText.includes('Copy scope probe') };`),
       PC_SMOKE_EVAL_AFTER_RELOAD: script(`${common} await sleep(2000); return { hash: decodeURIComponent(location.hash), value: sel().value };`),
     }, 240_000, [project2]);
     const e2 = second.eval;

@@ -261,7 +261,7 @@
       "label": "Business object",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 30
+      "count": 31
     },
     {
       "id": "hub:change",
@@ -288,7 +288,7 @@
       "label": "Feature",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 35
+      "count": 36
     },
     {
       "id": "hub:project",
@@ -306,7 +306,7 @@
       "label": "Stream",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 25
+      "count": 26
     },
     {
       "id": "hub:workflow",
@@ -315,7 +315,7 @@
       "label": "Workflow",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 27
+      "count": 28
     },
     {
       "id": "object:action_log_entry",
@@ -713,5 +713,5 @@
       "code": "feature_unlinked"
     }
   ],
-  "notShown": 58
+  "notShown": 59
 }

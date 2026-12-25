@@ -196,11 +196,18 @@ function GoalRow({ goal, isNew, usage, naming, names, languages, translations, s
   );
 }
 
-function ProjectGoals({ info, catalog, many, scope, onInfo }: { info: WorkspaceProjectInfo; catalog: Catalog; many: boolean; scope: string; onInfo: (projects: WorkspaceProjectInfo[]) => void }) {
+function ProjectGoals({ info, many, scope, catalogScope, onInfo }: { info: WorkspaceProjectInfo; many: boolean; scope: string; catalogScope: string; onInfo: (projects: WorkspaceProjectInfo[]) => void }) {
   const project = info.project!;
   const goals = useMemo(() => project.goals ?? [], [project.goals]);
   const [adding, setAdding] = useState<ProductGoal | null>(null);
   const [error, setError] = useState('');
+  // the catalog of this project (or of the chosen component of it) only (catalog.project.isolate R4): with
+  // equal ids of two projects every section shows its own names, never the same-id entry of another project
+  const [catalog, setCatalog] = useState<Catalog>({ features: [], streams: [], objects: [] });
+  useEffect(() => {
+    const q = `?app=${encodeURIComponent(catalogScope)}`;
+    void Promise.all([load(`/api/features${q}`), load(`/api/streams${q}`), load(`/api/business-objects${q}`)]).then(([features, streams, objects]) => setCatalog({ features, streams, objects }));
+  }, [catalogScope]);
   const usage = useMemo(() => goalUsage(goals.map((g) => g.id), catalog.features, catalog.streams), [goals, catalog]);
   const names = useMemo(
     () => ({
@@ -295,13 +302,10 @@ export default function GoalsPage() {
   const scope = useSearchParams().get('app') ?? '';
   const [projects, setProjects] = useState<WorkspaceProjectInfo[] | null>(null);
   const [apps, setApps] = useState<ScopeApp[]>([]);
-  const [catalog, setCatalog] = useState<Catalog>({ features: [], streams: [], objects: [] });
   const refresh = useCallback(() => {
-    const q = scope ? `?app=${encodeURIComponent(scope)}` : '';
-    void Promise.all([load(`/api/features${q}`), load(`/api/streams${q}`), load(`/api/business-objects${q}`)]).then(([features, streams, objects]) => setCatalog({ features, streams, objects }));
-  }, [scope]);
-  useEffect(() => {
     void window.pc.workspace.get().then((info) => setProjects(info.projects));
+  }, [setProjects]);
+  useEffect(() => {
     void fetch('/api/apps')
       .then((r) => r.json())
       .then((d) => setApps(d.apps ?? []))
@@ -322,7 +326,15 @@ export default function GoalsPage() {
       ) : (
         <div className="space-y-8">
           {open.map((p) => (
-            <ProjectGoals key={p.root} info={p} catalog={catalog} many={open.length > 1} scope={scope} onInfo={(next) => { setProjects(next); refresh(); }} />
+            <ProjectGoals
+              key={p.root}
+              info={p}
+              many={open.length > 1}
+              // the scope stays when it names this project, otherwise the section shows the whole project
+              scope={scope}
+              catalogScope={scopeProject === p.project!.id ? scope : p.project!.id}
+              onInfo={(next) => { setProjects(next); refresh(); }}
+            />
           ))}
         </div>
       )}

@@ -1,0 +1,132 @@
+id: catalog.project.isolate
+name: Keep the catalogs of projects isolated
+bounded_context: catalog
+entity: project
+action: isolate
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: 'Every catalog entry belongs to its project: entries of different projects stay separate even with equal ids, references resolve inside the project, and a lookup by id finds the project''s own entry.'
+source_file: storage.ts
+objects:
+  - access: read
+    id: feature
+  - access: read
+    id: business_object
+  - access: read
+    id: workflow
+  - access: read
+    id: stream
+acceptance:
+  - covers:
+      - R1
+      - R3
+    id: A1
+    text: In a workspace of two projects that define the same entry ids, a lookup by id (storage getters, the card route, get_catalog_entry) returns the project's own entry for each project
+    verify: pnpm --filter @pc/core test isolation && pnpm --filter @pc/mcp test server
+  - covers:
+      - R2
+    id: A2
+    text: With the same business object defined differently in the two projects, each project's validation resolves its references to its own object, and a reference to an entry that only the other project has is an unknown-reference error
+    verify: pnpm --filter @pc/core test validation
+  - covers:
+      - R4
+    id: A3
+    text: 'In the app a workspace of two projects with equal entry ids: every list, page and scope filter shows each project only its own entries (the two-project smoke scenario defines equal ids in both projects)'
+    verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs scope
+  - covers:
+      - R5
+    id: A4
+    text: A catalog file changed outside the app and a workspace change that removes a project keep the namespaces correct
+    verify: pnpm --filter @pc/core test isolation
+actors:
+  - ai_agent
+  - developer
+  - product_owner
+code_refs:
+  - component: core
+    file: repository/BaseRepository.ts
+    role: store keyed per project
+  - component: core
+    file: validation/model.ts
+    role: reference resolution within the project
+  - component: core
+    file: http/routes/validation/route.ts
+    role: per-project issues
+  - component: desktop
+    file: ../scripts/smoke-screens.mjs
+    role: two-project fixture with equal ids
+component: core
+goals:
+  - G1
+  - G4
+requirements:
+  - id: R1
+    priority: must
+    text: Every catalog entry belongs to the project of its catalog file (or of its component); the store keeps the entries of different projects separate, also when their ids are equal
+  - id: R2
+    priority: must
+    text: A reference of an entry (calls, workflow steps and compensations, business objects, field types, computedBy, stream stages, spec refs) resolves within the entry's own project
+  - id: R3
+    priority: must
+    text: 'A lookup by id (a card, an entry page, a read tool, save and change operations) happens within a project: it finds the project''s own entry and never the same-id entry of another project'
+  - id: R4
+    priority: must
+    text: Lists and reports of the whole workspace (the «All projects» view, the graph, the matrix, the problems) show the entries of every project with their project, so equal ids never mix
+  - id: R5
+    priority: must
+    text: A catalog file that changes outside the app is reloaded into its project's namespace; a workspace change that adds or removes a project adds or removes exactly that project's entries
+tickets:
+  - PRODUCTCREATOR-83
+created: '2026-12-24T19:57:15Z'
+updated: '2026-12-24T19:57:21Z'
+i18n:
+  ru:
+    acceptance:
+      A1:
+        text: В workspace из двух проектов с одинаковыми id записей поиск по id (геттеры хранилища, маршрут карточки, get_catalog_entry) возвращает каждому проекту его собственную запись
+      A2:
+        text: Когда один и тот же бизнес-объект определён в двух проектах по-разному, проверка каждого проекта разрешает его ссылки в свой объект, а ссылка на запись, которая есть только у другого проекта, — ошибка неизвестной ссылки
+      A3:
+        text: 'В приложении workspace из двух проектов с одинаковыми id записей: каждый список, страница и фильтр охвата показывает каждому проекту только его записи (сценарий smoke для двух проектов задаёт одинаковые id в обоих проектах)'
+      A4:
+        text: Файл каталога, изменённый вне приложения, и изменение workspace, убирающее проект, сохраняют корректность пространств имён
+    description: 'Каждая запись каталога принадлежит своему проекту: записи разных проектов остаются раздельными даже с одинаковыми id, ссылки разрешаются внутри проекта, а поиск по id находит запись своего проекта.'
+    name: Изолировать каталоги проектов
+    requirements:
+      R1:
+        text: Каждая запись каталога принадлежит проекту своего файла каталога (или своего компонента); хранилище хранит записи разных проектов раздельно, даже когда их id совпадают
+      R2:
+        text: Ссылка записи (calls, шаги и компенсации workflow, бизнес-объекты, типы полей, computedBy, стадии stream, ссылки спецификации) разрешается внутри проекта самой записи
+      R3:
+        text: 'Поиск по id (карточка, страница записи, инструмент чтения, операции сохранения и изменений) происходит внутри проекта: он находит запись своего проекта и никогда — запись другого проекта с тем же id'
+      R4:
+        text: Списки и отчёты всего workspace (вид «Все проекты», граф, матрица, проблемы) показывают записи каждого проекта с его проектом, поэтому одинаковые id не смешиваются
+      R5:
+        text: Файл каталога, изменённый вне приложения, перечитывается в пространство имён своего проекта; изменение workspace, добавляющее или убирающее проект, добавляет или убирает ровно записи этого проекта
+    _source:
+      name: ad743910
+      description: 87ab980f
+      requirements:
+        R1:
+          text: 7d8abb77
+        R2:
+          text: ed0c3adb
+        R3:
+          text: 57b8d68d
+        R4:
+          text: 57336e2f
+        R5:
+          text: 3c367424
+      acceptance:
+        A1:
+          text: 14fc17ff
+        A2:
+          text: 7f63d597
+        A3:
+          text: 712088bd
+        A4:
+          text: 28575b69

@@ -2,7 +2,7 @@ import type { BusinessObject, Feature, Workflow } from '../types';
 import { ENTRY_KINDS, KIND_INFO } from '../catalog/kinds';
 import { asSaved } from '../catalog/save';
 import { itemReferrers, itemIds, KIND_LIST, type ItemReferrers } from './specRefs';
-import { entriesOf, idOf, normalizeKind, referencedType, typeKey, validateModel, type CatalogModel, type EntityKind, type ModelEntry, type ValidationIssue } from './model';
+import { entriesOf, idOf, namespaceOf, normalizeKind, referencedType, typeKey, validateModel, type CatalogModel, type EntityKind, type ModelEntry, type ValidationIssue } from './model';
 
 /**
  * Plan checks (PRODUCTCREATOR-29): what a proposed change would break, without writing anything.
@@ -98,6 +98,9 @@ export function parsePlanChanges(body: unknown): { changes: PlanChange[] } | { e
 
 /** The model after the changes (a copy) */
 export function applyPlan(model: CatalogModel, changes: PlanChange[]): CatalogModel {
+  // component → project, for entries that carry no project of their own (PRODUCTCREATOR-83)
+  const componentProjects = new Map<string, string>();
+  for (const p of model.context?.projects ?? []) for (const c of p.components) componentProjects.set(c.id, p.id);
   const next: CatalogModel = {
     // context (design checks) stays as it is
     ...model,
@@ -115,12 +118,20 @@ export function applyPlan(model: CatalogModel, changes: PlanChange[]): CatalogMo
       next.duplicates = next.duplicates?.filter((d) => !(d.kind === change.kind && d.id === id));
       continue;
     }
-    // ids are unique per kind: an upsert replaces the entry wherever it is; another component = a move (PRODUCTCREATOR-34)
-    const index = list.findIndex((e) => idOf(change.kind, e.data) === id);
+    // an upsert replaces the entry in the project of its component (PRODUCTCREATOR-83); without a component the
+    // first entry with the id is replaced, and another component = a move (PRODUCTCREATOR-34)
+    const targetNs = change.component ? componentProjects.get(change.component) ?? '' : undefined;
+    const matches = list.map((entry, i) => ({ entry, i })).filter(({ entry }) => idOf(change.kind, entry.data) === id);
+    const hit = targetNs !== undefined ? matches.find(({ entry }) => namespaceOf(entry, componentProjects) === targetNs) : matches[0];
+    const index = hit ? hit.i : -1;
     // translations are stamped as the save does, so a plan is checked as it will be written (PRODUCTCREATOR-37)
     const data = asSaved(change.kind, index >= 0 ? list[index].data : null, change.data, { dates: false });
-    if (index >= 0) list[index] = { ...list[index], data, component: change.component ?? list[index].component };
-    else list.push({ data, component: change.component });
+    if (index >= 0) {
+      const moved = change.component !== undefined && change.component !== list[index].component;
+      // an entry that moves to another component of another project resolves in the project of the new component
+      const { project: _was, ...rest } = list[index];
+      list[index] = moved ? { ...rest, data, component: change.component } : { ...list[index], data, component: change.component ?? list[index].component };
+    } else list.push({ data, component: change.component });
   }
   return next;
 }

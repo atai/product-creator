@@ -5,13 +5,42 @@ import { FileSystemAdapter } from './FileSystemAdapter';
 import { IRepository, SaveResult, EntityConfig } from './types';
 
 /**
+ * Separator of a row key: `<project>|<id>` when the entry belongs to a project, the plain id when it does not
+ * (PRODUCTCREATOR-83). Ids of catalog entries never contain `|` (id patterns: letters, digits, `_ . -`), so the
+ * first `|` always separates the project.
+ */
+const SEP = '|';
+
+/** Splits a row key into its project namespace ('' when the entry belongs to no project) and its id */
+export function splitRowKey(key: string): { project: string; id: string } {
+  const at = key.indexOf(SEP);
+  return at < 0 ? { project: '', id: key } : { project: key.slice(0, at), id: key.slice(at + 1) };
+}
+
+/** The row key of an entry of a project ('' project: the plain id, like before the isolation) */
+export function rowKey(project: string, id: string): string {
+  return project ? `${project}${SEP}${id}` : id;
+}
+
+/** One entry as it is in the store, with its file and project (PRODUCTCREATOR-83) */
+export interface StoredEntry<T> {
+  data: T;
+  /** YAML file (absolute) */
+  file: string;
+  /** Project id of the catalog file ('' when the file belongs to no open project) */
+  project: string;
+}
+
+/**
  * Generic repository for any entity type
  * Implements common CRUD operations following DRY principle
  */
 export class BaseRepository<T> implements IRepository<T> {
   /**
-   * Catalog entities: every file that defines an id (PRODUCTCREATOR-29). Two files with the same id are a duplicate
-   * (e.g. a card in both functions/ and features/); the store keeps the last one read, validation reports both.
+   * Catalog entities: every file that defines an id (PRODUCTCREATOR-29). Two files of one project with the same id
+   * are a duplicate (e.g. a card in both functions/ and features/); the store keeps the last one read, validation
+   * reports both. Files of different projects with the same id are kept separate: the store keys every entry by its
+   * project and id, so one project never shadows another (PRODUCTCREATOR-83).
    */
   private sources = new Map<string, Set<string>>();
 
@@ -20,27 +49,32 @@ export class BaseRepository<T> implements IRepository<T> {
     private fileSystem: FileSystemAdapter,
     private config: EntityConfig<T>,
     private productRoots: string[],
-    private options: { trackSources?: boolean } = {}
+    private options: { trackSources?: boolean; namespace?: (filePath: string) => string } = {}
   ) {}
 
-  /** Ids defined by more than one file, with those files */
+  /** Project namespace of a file: the project of its catalog folder ('' when it belongs to no open project) */
+  private namespaceOf(filePath: string): string {
+    return this.options.namespace?.(filePath) ?? '';
+  }
+
+  /** The id defined by more than one file of one project, with those files; the key is the row key (`<project>|<id>`) */
   getDuplicateSources(): Record<string, string[]> {
     const out: Record<string, string[]> = {};
-    for (const [id, files] of this.sources) if (files.size > 1) out[id] = [...files].sort();
+    for (const [key, files] of this.sources) if (files.size > 1) out[key] = [...files].sort();
     return out;
   }
 
-  /** A file no longer defines `exceptId`'s siblings: drop it from the sources and from the store, re-read a remaining duplicate */
-  private forgetFile(filePath: string, exceptId?: string): void {
-    for (const [id, files] of [...this.sources]) {
-      if (id === exceptId || !files.delete(filePath)) continue;
-      const row = this.store.getRow(this.config.tableName, id);
+  /** A file no longer defines `exceptKey`'s siblings: drop it from the sources and from the store, re-read a remaining duplicate */
+  private forgetFile(filePath: string, exceptKey?: string): void {
+    for (const [key, files] of [...this.sources]) {
+      if (key === exceptKey || !files.delete(filePath)) continue;
+      const row = this.store.getRow(this.config.tableName, key);
       const shown = row?.filePath === filePath;
       if (files.size === 0) {
-        this.sources.delete(id);
-        if (shown) this.store.delRow(this.config.tableName, id);
+        this.sources.delete(key);
+        if (shown) this.store.delRow(this.config.tableName, key);
       } else if (shown) {
-        this.store.delRow(this.config.tableName, id);
+        this.store.delRow(this.config.tableName, key);
         const [other] = files;
         const data = this.fileSystem.loadYamlFile<T>(other);
         if (data) this.loadData(data, other);
@@ -111,38 +145,70 @@ export class BaseRepository<T> implements IRepository<T> {
       return;
     }
 
-    // Store in TinyBase
+    // Store in TinyBase, keyed by the project of the file and the entry id (PRODUCTCREATOR-83)
     const id = this.config.getIdField(data);
+    const key = rowKey(this.namespaceOf(filePath), id);
     const row = this.config.toRow(data, filePath);
     if (this.options.trackSources) {
-      this.forgetFile(filePath, id);
-      const files = this.sources.get(id) ?? new Set<string>();
+      this.forgetFile(filePath, key);
+      const files = this.sources.get(key) ?? new Set<string>();
       files.add(filePath);
-      this.sources.set(id, files);
-      if (files.size > 1) logger.warn(`Duplicate ${this.config.tableName} id`, { id, files: [...files] });
+      this.sources.set(key, files);
+      if (files.size > 1) logger.warn(`Duplicate ${this.config.tableName} id`, { id, key, files: [...files] });
     }
 
-    this.store.setRow(this.config.tableName, id, row as Record<string, string | number | boolean>);
+    this.store.setRow(this.config.tableName, key, row as Record<string, string | number | boolean>);
 
     logger.debug(`Loaded ${this.config.tableName}`, { id, filePath });
   }
 
-  /**
-   * Get all entities
-   */
-  getAll(): T[] {
-    const table = this.store.getTable(this.config.tableName);
-    return Object.values(table).map((row) => this.config.fromRow(row));
+  /** Every entry in the store, with the file and project of each; with a project, only its entries */
+  entries(project?: string): StoredEntry<T>[] {
+    const out: StoredEntry<T>[] = [];
+    for (const [key, row] of Object.entries(this.store.getTable(this.config.tableName))) {
+      const { project: ns, id } = splitRowKey(key);
+      if (project !== undefined && ns !== project) continue;
+      const data = this.config.fromRow(row as Record<string, unknown>);
+      if (id !== this.config.getIdField(data)) continue; // never happens; keeps the types honest
+      const file = row.filePath as string;
+      if (!file) continue;
+      out.push({ data, file, project: ns });
+    }
+    return out;
   }
 
   /**
-   * Get entity by ID
+   * Get all entities (of one project, when its id is given)
    */
-  getById(id: string): T | null {
-    const row = this.store.getRow(this.config.tableName, id);
-    if (!row || !row[Object.keys(row)[0]]) return null;
+  getAll(project?: string): T[] {
+    return this.entries(project).map((e) => e.data);
+  }
 
-    return this.config.fromRow(row);
+  /**
+   * Get entity by ID. With a project, the lookup stays in that project (PRODUCTCREATOR-83); without one, an id
+   * defined by exactly one project is found, an id defined by several is not (the caller must name the project).
+   */
+  getById(id: string, project?: string): T | null {
+    if (project !== undefined) {
+      const row = this.store.getRow(this.config.tableName, rowKey(project, id));
+      return row && row[Object.keys(row)[0]] ? this.config.fromRow(row) : null;
+    }
+    const hits = this.entries().filter((e) => this.config.getIdField(e.data) === id);
+    if (hits.length === 1) return hits[0].data;
+    if (hits.length > 1) {
+      logger.warn(`Id "${id}" is defined by ${hits.length} projects; name the project to look it up`, { id });
+    }
+    return null;
+  }
+
+  /** File of an entry (of one project, when its id is given); null when the store does not have it */
+  getFileOf(id: string, project?: string): string | null {
+    if (project !== undefined) {
+      const row = this.store.getRow(this.config.tableName, rowKey(project, id));
+      return row && row.filePath ? (row.filePath as string) : null;
+    }
+    const hits = this.entries().filter((e) => this.config.getIdField(e.data) === id);
+    return hits.length === 1 ? hits[0].file : null;
   }
 
   /**
@@ -178,9 +244,10 @@ export class BaseRepository<T> implements IRepository<T> {
         ? this.config.getFilePath(data, targetRoot, this.config.subdirectory)
         : path.resolve(targetRoot, this.config.subdirectory, this.config.getFileName(data));
 
-      // Check for duplicate ID with different path
+      // Check for duplicate ID with different path (within the project of the target, PRODUCTCREATOR-83)
       const id = this.config.getIdField(data);
-      const existing = this.store.getRow(this.config.tableName, id);
+      const key = rowKey(this.namespaceOf(targetRoot), id);
+      const existing = this.store.getRow(this.config.tableName, key);
 
       if (existing && existing.filePath) {
         // Normalize both paths for proper comparison
@@ -190,7 +257,7 @@ export class BaseRepository<T> implements IRepository<T> {
 
         // Compare paths (case-insensitive on case-insensitive file systems like macOS/Windows)
         // On case-sensitive systems (Linux), this will still work correctly
-        const pathsMatch = 
+        const pathsMatch =
           existingFilePath === normalizedNewPath ||
           existingFilePath.toLowerCase() === normalizedNewPath.toLowerCase();
 
@@ -205,13 +272,13 @@ export class BaseRepository<T> implements IRepository<T> {
             oldPath: existingFilePath,
             newPath: normalizedNewPath,
           });
-          
+
           // Delete the old file since we're migrating to the new path
           this.fileSystem.deleteFile(existingFilePath);
-          if (this.options.trackSources) this.sources.get(id)?.delete(existing.filePath as string);
-          
+          if (this.options.trackSources) this.sources.get(key)?.delete(existing.filePath as string);
+
           // Remove the old entry from store (it will be reloaded with new path after save)
-          this.store.delRow(this.config.tableName, id);
+          this.store.delRow(this.config.tableName, key);
         } else {
           // Paths match - this is an update to the same file, allow it
           logger.debug(`Updating existing ${this.config.tableName}`, {
@@ -250,10 +317,10 @@ export class BaseRepository<T> implements IRepository<T> {
     }
     const table = this.store.getTable(this.config.tableName);
 
-    for (const [id, data] of Object.entries(table)) {
+    for (const [key, data] of Object.entries(table)) {
       if (data.filePath === filePath) {
-        this.store.delRow(this.config.tableName, id);
-        logger.debug(`Removed ${this.config.tableName}`, { id, filePath });
+        this.store.delRow(this.config.tableName, key);
+        logger.debug(`Removed ${this.config.tableName}`, { key, filePath });
         return true;
       }
     }

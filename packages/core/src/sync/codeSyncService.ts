@@ -255,9 +255,11 @@ export class CodeSyncService {
       });
 
       const storage = await getStorage();
-      const existingFunctions = storage.getAllFeatures().filter((func) => {
+      // the features of this component's project: the lookup by id stays in the project (PRODUCTCREATOR-83)
+      const projectId = storage.getAppById(this.appId)?.projectId;
+      const existingFunctions = storage.getAllFeatures(projectId).filter((func) => {
         // Filter by app directory
-        const filePath = storage.getFilePathById(func.id);
+        const filePath = storage.getFilePathById(func.id, projectId);
         if (!filePath) return false;
         const root = storage.getRootForFilePath(filePath);
         return root === this.functionsDirectory;
@@ -285,7 +287,6 @@ export class CodeSyncService {
         existingFunctionsCount: existingFunctions.length,
       });
 
-      const projectId = storage.getAppById(this.appId)?.projectId;
       const matched = matchCodeToFunctions(
         analysisResult.allExportedFunctions,
         existingFunctions,
@@ -329,6 +330,8 @@ export class CodeSyncService {
     try {
       const storage = await getStorage();
       const total = matchedFunctions.length;
+      // the lookups by id stay in the project of this component (PRODUCTCREATOR-83)
+      const projectId = storage.getAppById(this.appId)?.projectId;
       const keyOf = (m: MatchedFunction) => `${m.exportedFunction.relativePath}:${m.exportedFunction.name}`;
       const actionOf = (m: MatchedFunction) => normalizeCodeAction(actions.get(keyOf(m)) || m.action);
 
@@ -359,7 +362,7 @@ export class CodeSyncService {
             updateMappingEntry(this.functionsDirectory, mappingKey, f.id, 'link');
           } else if (action === 'create' && !matched.functionCard) {
             const feature = this.featureFromCode(matched.exportedFunction, callsOf(matched.exportedFunction, suggestFeatureId(matched.exportedFunction).id));
-            if (storage.getFeatureById(feature.id)) throw new Error(`Feature ${feature.id} already exists; link it instead`);
+            if (storage.getFeatureById(feature.id, projectId)) throw new Error(`Feature ${feature.id} already exists; link it instead`);
             await this.saveFeature(storage, feature);
             updateMappingEntry(this.functionsDirectory, mappingKey, feature.id, 'create');
           } else if (action === 'unlink' && matched.functionCard) {

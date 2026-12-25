@@ -515,7 +515,10 @@ Views
   its neighbours, hovering lists its problems (red border). **Export PNG / SVG** saves the current view.
 * **Presentation → Matrix** — entity × action coverage per bounded context. A feature that is only planned in a live
   change (draft or approved) is in the grid too, marked *new* or *removed* with the id of its change. Agents read
-  the same matrix with the MCP tool ``get_feature_matrix`` (see :doc:`mcp`).
+  the same matrix with the MCP tool ``get_feature_matrix`` (see :doc:`mcp`). When several projects are open and
+  the same feature id is defined in more than one of them, the workspace-wide matrix and graph keep one row and
+  one node per project and name the project (PRODUCTCREATOR-83); a scope shows only its own project's rows,
+  without the labels.
 * **Presentation → Doc** — the specification (ТЗ) generated from the catalog, see :doc:`spec`.
 
 .. _validation:

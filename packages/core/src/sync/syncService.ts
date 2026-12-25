@@ -133,13 +133,11 @@ export class SchemaSyncService {
       });
 
       const storage = await getStorage();
-      const existingObjects = storage.getAllBusinessObjects().filter((obj) => {
-        // Filter by app directory
-        const table = storage['store'].getTable('business_objects');
-        const row = table[obj.id];
-        if (!row || !row.filePath) return false;
-        const root = storage.getRootForFilePath(row.filePath as string);
-        return root === this.businessObjectsDirectory;
+      // the objects of this component's project: the lookup by id stays in the project (PRODUCTCREATOR-83)
+      const projectId = storage.getAppById(this.appId)?.projectId;
+      const existingObjects = storage.getAllBusinessObjects(projectId).filter((obj) => {
+        // Filter by catalog folder
+        return storage.getEntryRoot('business_object', obj.id, projectId) === this.businessObjectsDirectory;
       });
 
       progressCallback?.({

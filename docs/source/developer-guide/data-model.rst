@@ -108,14 +108,22 @@ Model validation
 ``packages/core/src/validation`` checks the whole model, beyond the per-file JSON Schema:
 
 * ``model.ts`` — ``validateModel(snapshot)`` returns issues
-  ``{severity, code, kind, id, field, message, file, component}``: schema (Ajv, ``allErrors``),
-  ``id_pattern``, ``id_mismatch``, ``duplicate_id`` (from ``BaseRepository.getDuplicateSources()``,
-  repositories created with ``trackSources``), ``duplicate_name``, ``unknown_feature`` (steps,
+  ``{severity, code, kind, id, field, message, file, component, project}``: schema (Ajv, ``allErrors``),
+  ``id_pattern``, ``id_mismatch``, ``duplicate_id`` (two files of one project: from ``BaseRepository.getDuplicateSources()``,
+  repositories created with ``trackSources``; the same id defined by two different projects: one warning per
+  project, each with the ``component`` of that project, PRODUCTCREATOR-83), ``duplicate_name``,
+  ``unknown_feature`` (steps,
   compensations, ``calls``), ``unknown_object`` (``objects``), ``unknown_type`` (BO field types: the
   ``SCALARS`` list of generic, SQL and Prisma types, with parameters, ``?``/``[]`` and ``enum<…>``, or
   a business object id/name), ``compensation_not_in_steps``, ``duplicate_item_id`` and ``unknown_requirement`` (spec lists of a
   feature), ``unknown_spec_ref`` and ``superseded_not_marked`` (``specRefs.ts``: references to items of other features). Schema messages summarise ``anyOf`` and quote the field description for patterns. Streams:
   ``unknown_workflow`` / ``unknown_feature`` of stages, ``duplicate_id`` of stage and KPI ids.
+
+  References resolve within the entry's own project (PRODUCTCREATOR-83): the store keys every catalog entry
+  by its project and id (``BaseRepository``, row key ``<projectId>|<id>``), the reference sets of
+  ``validateModel`` are per project, and a lookup by id without a project finds an id that exactly one project
+  defines. A reference to an entry that only another project defines is an unknown-reference error; entries
+  without a project of their own (planned entries) resolve in the project of their component.
 * ``plan.ts`` — ``applyPlan`` (upsert/delete on a copy of the snapshot), ``planIssues`` →
   ``{ok, introduced, existing, approval_gaps, spec_refs?}`` (``spec_refs``: referred items that the plan removes or edits, with the items that refer to them; issues with ``approval_gap`` are reported only in ``approval_gaps``, never in ``introduced`` or ``existing``), ``impactOf(kind, id)`` (a feature also has ``spec_refs`` per item), ``findDuplicates``.
 * ``guard.ts`` — ``rejectInvalidSave`` used by the save routes: 400 with ``issues`` if the save

@@ -232,6 +232,91 @@ describe('validateModel (PRODUCTCREATOR-29)', () => {
     m.duplicates = [{ kind: 'feature', id: 'orders.order.create', files: ['/c/functions/a.yml', '/c/features/a.yml'] }];
     expect(validateModel(m).filter((i) => i.code === 'duplicate_id')).toHaveLength(1);
   });
+
+  it('a duplicate file set of one project is an error in that project, and a component names it', () => {
+    const m = model();
+    m.duplicates = [{ kind: 'feature', id: 'orders.order.create', files: ['/a/features/a.yml', '/a/features/b.yml'], project: 'alpha', component: 'svc-a' }];
+    const duplicates = validateModel(m).filter((i) => i.code === 'duplicate_id');
+    expect(duplicates).toEqual([expect.objectContaining({ severity: 'error', id: 'orders.order.create', component: 'svc-a' })]);
+  });
+});
+
+// PRODUCTCREATOR-83 (catalog.project.isolate, validation.model.validate): the catalogs of projects are isolated.
+// References resolve within the entry's own project; the same id in two projects warns in both.
+describe('projects are isolated (PRODUCTCREATOR-83)', () => {
+  /** Two projects that define the same entry ids (the `project` object collision of the workspace) */
+  function two(): CatalogModel {
+    return {
+      features: [
+        { data: feature('orders.order.create', { objects: [{ id: 'order', access: 'write' }] }), component: 'svc-a', project: 'alpha' },
+        { data: feature('orders.order.create', { objects: [{ id: 'order', access: 'read' }] }), component: 'svc-b', project: 'beta' },
+      ],
+      workflows: [{ data: workflow('orders.checkout', ['orders.order.create']), component: 'svc-a', project: 'alpha' }],
+      objects: [
+        { data: object('order', [{ name: 'lines', type: 'order_line[]' }]), component: 'svc-a', project: 'alpha' },
+        { data: object('order', [{ name: 'title', type: 'string' }]), component: 'svc-b', project: 'beta' },
+        // order_line is defined by alpha only
+        { data: object('order_line', [{ name: 'order', type: 'order' }]), component: 'svc-a', project: 'alpha' },
+      ],
+    };
+  }
+
+  it('A2: with the same object defined differently, each project resolves its references to its own object', () => {
+    // alpha's order has fields (order_line[]), beta's has none: the type of alpha's field resolves in alpha
+    expect(validateModel(two()).filter((i) => i.code === 'unknown_type')).toEqual([]);
+    expect(validateModel(two()).filter((i) => i.code === 'unknown_object')).toEqual([]);
+    expect(validateModel(two()).filter((i) => i.code === 'unknown_feature')).toEqual([]);
+  });
+
+  it('validation.model.validate A4: the same object id gives one warning per project, and no false unknown_object', () => {
+    const duplicates = validateModel(two()).filter((i) => i.code === 'duplicate_id' && i.id === 'order');
+    expect(duplicates).toEqual([
+      expect.objectContaining({ severity: 'warning', kind: 'business_object', id: 'order', component: 'svc-a' }),
+      expect.objectContaining({ severity: 'warning', kind: 'business_object', id: 'order', component: 'svc-b' }),
+    ]);
+    expect(duplicates[0].message).toContain('beta');
+    expect(duplicates[1].message).toContain('alpha');
+    // equal ids inside one project stay an error
+    const m = two();
+    m.objects.push({ data: object('order', [{ name: 'again', type: 'string' }]), component: 'svc-a2', project: 'alpha' });
+    const within = validateModel(m).filter((i) => i.code === 'duplicate_id' && i.id === 'order' && i.severity === 'error');
+    expect(within.length).toBe(1);
+  });
+
+  it('A2, validation.model.validate A1: a reference that only the other project defines is an unknown-reference error', () => {
+    const m = two();
+    // alpha calls a feature that only beta defines
+    m.features.push({ data: feature('orders.order.link', { calls: ['beta.only.feature'] }), component: 'svc-a', project: 'alpha' });
+    m.features.push({ data: feature('beta.only.feature'), component: 'svc-b', project: 'beta' });
+    const unknown = validateModel(m).filter((i) => i.code === 'unknown_feature');
+    expect(unknown).toEqual([expect.objectContaining({ severity: 'error', id: 'orders.order.link', field: 'calls[0]' })]);
+    // alpha uses an object that only beta defines
+    m.features[0].data.objects = [{ id: 'beta_only', access: 'write' }];
+    m.objects.push({ data: object('beta_only'), component: 'svc-b', project: 'beta' });
+    expect(validateModel(m).filter((i) => i.code === 'unknown_object')).toEqual([
+      expect.objectContaining({ severity: 'error', id: 'orders.order.create', field: 'objects[0].id', component: 'svc-a' }),
+    ]);
+  });
+
+  it('an entry without a project resolves in the project of its component (a planned entry)', () => {
+    const m = two();
+    m.context = {
+      projects: [
+        { id: 'alpha', components: [{ id: 'svc-a' }, { id: 'svc-a2' }] },
+        { id: 'beta', components: [{ id: 'svc-b' }] },
+      ] as unknown as ProjectModel[],
+    };
+    // a plan proposes a feature for a component of alpha: its references resolve within alpha
+    m.features.push({ data: feature('orders.order.plan', { calls: ['orders.order.create'] }), component: 'svc-a' });
+    expect(validateModel(m).filter((i) => i.code === 'unknown_feature')).toEqual([]);
+    // the component of another project resolves there
+    m.features.push({ data: feature('orders.order.plan2', { calls: ['orders.order.create'] }), component: 'svc-b' });
+    expect(validateModel(m).filter((i) => i.code === 'unknown_feature')).toEqual([]);
+    // without the context there is nothing to map the components with
+    m.context = undefined;
+    const without = validateModel(m).filter((i) => i.code === 'unknown_feature');
+    expect(without.map((i) => i.id)).toEqual(['orders.order.plan', 'orders.order.plan2']);
+  });
 });
 
 describe('plan checks', () => {

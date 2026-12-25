@@ -13,11 +13,10 @@ import { stampTranslations } from './i18n';
 import { sameContent, stampDates } from './repository/dates';
 import { asSaved } from './catalog/save';
 import { changeSchema } from './validation/schemas';
-import { assertNever, idOf, isEntityKind, KIND_INFO, type AnyEntry, type EntryOf } from './catalog/kinds';
+import { assertNever, isEntityKind, type AnyEntry, type EntryOf } from './catalog/kinds';
 
 /** Store table of each catalog kind: the registry (PRODUCTCREATOR-45) */
-const tableOf = (kind: EntityKind): string => KIND_INFO[kind].table;
-import { BaseRepository } from './repository/BaseRepository';
+import { BaseRepository, rowKey, splitRowKey, type StoredEntry } from './repository/BaseRepository';
 import { FileSystemAdapter } from './repository/FileSystemAdapter';
 import type { RollbackReport, WriteJournal } from './repository/journal';
 import {
@@ -108,40 +107,19 @@ class FunctionStorage {
     const CONFIG_ROOTS = this.manifest ? [] : [this.configRoot];
     this.fileSystem = new FileSystemAdapter();
 
-    // Product repositories don't need roots - they use app.directory from config
-    this.featureRepo = new BaseRepository(
-      this.store,
-      this.fileSystem,
-      featureConfig,
-      [],
-      { trackSources: true }
-    );
+    // Product repositories don't need roots - they use app.directory from config.
+    // Every catalog entry is keyed by the project of its catalog file (PRODUCTCREATOR-83), so equal ids of
+    // different projects never shadow each other.
+    const perProject = { trackSources: true, namespace: (filePath: string) => this.projectForFilePath(filePath) };
+    this.featureRepo = new BaseRepository(this.store, this.fileSystem, featureConfig, [], perProject);
 
-    this.workflowRepo = new BaseRepository(
-      this.store,
-      this.fileSystem,
-      workflowConfig,
-      [],
-      { trackSources: true }
-    );
+    this.workflowRepo = new BaseRepository(this.store, this.fileSystem, workflowConfig, [], perProject);
 
-    this.streamRepo = new BaseRepository(
-      this.store,
-      this.fileSystem,
-      streamConfig,
-      [],
-      { trackSources: true }
-    );
+    this.streamRepo = new BaseRepository(this.store, this.fileSystem, streamConfig, [], perProject);
 
-    this.changeRepo = new BaseRepository(this.store, this.fileSystem, changeConfig, [], { trackSources: true });
+    this.changeRepo = new BaseRepository(this.store, this.fileSystem, changeConfig, [], perProject);
 
-    this.businessObjectRepo = new BaseRepository(
-      this.store,
-      this.fileSystem,
-      businessObjectConfig,
-      [],
-      { trackSources: true }
-    );
+    this.businessObjectRepo = new BaseRepository(this.store, this.fileSystem, businessObjectConfig, [], perProject);
 
     this.projectRepo = new BaseRepository(
       this.store,
@@ -250,47 +228,41 @@ class FunctionStorage {
   }
 
   /**
-   * Index events from functions
+   * Index events from features, per project (PRODUCTCREATOR-83): an event of one project is not the event of
+   * another, even when the names are equal.
    */
   private indexEvents() {
-    const functions = this.store.getTable('features');
+    for (const { data, project } of this.featureRepo.entries()) {
+      const emits = (data as Feature).emits ?? [];
+      const consumes = (data as Feature).consumes ?? [];
 
-    for (const funcData of Object.values(functions)) {
-      const emits = JSON.parse((funcData.emits as string) || '[]') as string[];
-      const consumes = JSON.parse((funcData.consumes as string) || '[]') as string[];
-
-      for (const event of emits) {
-        this.store.setRow('events', event, { name: event });
-      }
-
-      for (const event of consumes) {
-        this.store.setRow('events', event, { name: event });
+      for (const event of [...emits, ...consumes]) {
+        this.store.setRow('events', rowKey(project, event), { name: event });
       }
     }
   }
 
   /**
-   * Build edges between functions based on events
+   * Build edges between features based on events, within each project (PRODUCTCREATOR-83): an event is consumed
+   * only by features of the same project.
    */
   private buildEdges() {
     // Clear existing edges
     this.store.delTable('edges');
 
-    const functions = this.store.getTable('features');
+    const features = this.featureRepo.entries();
 
-    for (const [funcId, funcData] of Object.entries(functions)) {
-      const emits = JSON.parse((funcData.emits as string) || '[]') as string[];
-
-      for (const event of emits) {
-        // Find all functions that consume this event
-        for (const [targetId, targetData] of Object.entries(functions)) {
-          const consumes = JSON.parse((targetData.consumes as string) || '[]') as string[];
-
+    for (const { data: source, project } of features) {
+      const sourceId = (source as Feature).id;
+      for (const event of (source as Feature).emits ?? []) {
+        // Find all features of the same project that consume this event
+        for (const { data: target } of features) {
+          if (target === source) continue;
+          const consumes = (target as Feature).consumes ?? [];
           if (consumes.includes(event)) {
-            const edgeId = `${funcId}:${event}:${targetId}`;
-            this.store.setRow('edges', edgeId, {
-              source: funcId,
-              target: targetId,
+            this.store.setRow('edges', rowKey(project, `${sourceId}:${event}:${target.id}`), {
+              source: sourceId,
+              target: target.id,
               event,
             });
           }
@@ -386,19 +358,38 @@ class FunctionStorage {
 
   // ===== Public API =====
 
-  // Features (PRODUCTCREATOR-28; getAll/getById/save keep their old names for existing callers)
-  getAllFeatures(): Feature[] {
-    return this.featureRepo.getAll();
+  /**
+   * Project of a catalog file: the project of the component whose catalog folder holds it (PRODUCTCREATOR-83),
+   * '' when the file belongs to no open project. The catalog folder itself (a save target) counts as its file too.
+   */
+  projectForFilePath(filePath: string): string {
+    const resolved = path.resolve(filePath);
+    const app = this.getAllApps().find(
+      (a) => a.directory && (resolved === path.resolve(a.directory) || this.getRootForFilePath(resolved) === path.resolve(a.directory))
+    );
+    return app?.projectId ?? '';
   }
 
-  getFeatureById(id: string): Feature | null {
-    return this.featureRepo.getById(id);
+  /** Project of a component; undefined when the component is unknown (PRODUCTCREATOR-83) */
+  projectForComponent(appId?: string): string | undefined {
+    if (!appId) return undefined;
+    return this.getAppById(appId)?.projectId;
+  }
+
+  // Features (PRODUCTCREATOR-28; getAll/getById/save keep their old names for existing callers)
+  getAllFeatures(project?: string): Feature[] {
+    return this.featureRepo.getAll(project);
+  }
+
+  /** A lookup by id happens within a project (catalog.project.isolate R3); without one an id defined by several projects is not found */
+  getFeatureById(id: string, project?: string): Feature | null {
+    return this.featureRepo.getById(id, project);
   }
 
   async saveFeature(data: Feature, targetRoot?: string) {
     // translations get the fingerprint of the primary text they were made from (PRODUCTCREATOR-37)
     // dates: created / updated are the storage's (PRODUCTCREATOR-59)
-    const previous = this.getFeatureById(data.id);
+    const previous = this.getFeatureById(data.id, this.projectForFilePath(targetRoot ?? ''));
     const result = await this.featureRepo.save(asSaved('feature', previous, data), targetRoot!);
     if (result.success) {
       this.buildEdges();
@@ -422,16 +413,24 @@ class FunctionStorage {
     return this.saveFeature(data, targetRoot);
   }
 
-  /** File of a feature (in features/ or the old functions/ folder) */
-  getFilePathById(id: string): string | null {
-    const row = this.store.getRow('features', id);
-    if (!row || !row.filePath) return null;
-    return row.filePath as string;
+  /** File of a feature (in features/ or the old functions/ folder); with a project, in that project */
+  getFilePathById(id: string, project?: string): string | null {
+    return this.featureRepo.getFileOf(id, project);
   }
 
   /** Features stored in the catalog folder of one app (component) */
   getFeaturesOfApp(appId: string): Feature[] {
     return this.entriesOf('feature', appId);
+  }
+
+  /** Features with the project of their catalog file (PRODUCTCREATOR-83: the matrix and the graph attribute rows) */
+  featuresWithProject(): { feature: Feature; project: string }[] {
+    return this.featureRepo.entries().map(({ data, project }) => ({ feature: data, project }));
+  }
+
+  /** Workflows with the project of their catalog file (PRODUCTCREATOR-83) */
+  workflowsWithProject(): { workflow: Workflow; project: string }[] {
+    return this.workflowRepo.entries().map(({ data, project }) => ({ workflow: data, project }));
   }
 
   /**
@@ -451,53 +450,53 @@ class FunctionStorage {
    * does not know (yet) has none: a list for it never falls back to the whole catalog.
    */
   entriesOf<K extends EntityKind>(kind: K, appId?: string | null): EntryOf[K][] {
-    const all = this.repositories()[kind].getAll();
-    if (!appId) return all;
+    const all = this.repositories()[kind].entries();
+    if (!appId) return all.map((e) => e.data);
     const directories = new Set(this.appsOfScope(appId).map((a) => a.directory));
     if (!directories.size) return [];
-    return all.filter((entry) => {
-      const file = this.getFilePath(tableOf(kind), idOf(kind, entry));
-      if (!file) return false;
-      const root = this.getRootForFilePath(file);
-      return root !== null && directories.has(root);
-    });
+    return all
+      .filter(({ file }) => {
+        const root = this.getRootForFilePath(file);
+        return root !== null && directories.has(root);
+      })
+      .map((e) => e.data);
   }
 
   // Workflows
-  getAllWorkflows(): Workflow[] {
-    return this.workflowRepo.getAll();
+  getAllWorkflows(project?: string): Workflow[] {
+    return this.workflowRepo.getAll(project);
   }
 
-  getWorkflowById(id: string): Workflow | null {
-    return this.workflowRepo.getById(id);
+  getWorkflowById(id: string, project?: string): Workflow | null {
+    return this.workflowRepo.getById(id, project);
   }
 
   async saveWorkflow(data: Workflow, targetRoot?: string) {
-    const previous = this.getWorkflowById(data.workflow);
+    const previous = this.getWorkflowById(data.workflow, this.projectForFilePath(targetRoot ?? ''));
     return await this.workflowRepo.save(asSaved('workflow', previous, data), targetRoot!);
   }
 
   // Streams
-  getAllStreams(): Stream[] {
-    return this.streamRepo.getAll();
+  getAllStreams(project?: string): Stream[] {
+    return this.streamRepo.getAll(project);
   }
 
-  getStreamById(id: string): Stream | null {
-    return this.streamRepo.getById(id);
+  getStreamById(id: string, project?: string): Stream | null {
+    return this.streamRepo.getById(id, project);
   }
 
   // Changes (PRODUCTCREATOR-44)
-  getAllChanges(): Change[] {
-    return this.changeRepo.getAll();
+  getAllChanges(project?: string): Change[] {
+    return this.changeRepo.getAll(project);
   }
 
-  getChangeById(id: string): Change | null {
-    return this.changeRepo.getById(id);
+  getChangeById(id: string, project?: string): Change | null {
+    return this.changeRepo.getById(id, project);
   }
 
-  /** Catalog folder a change is stored in */
-  getChangeRoot(id: string): string | null {
-    const file = this.getFilePath('changes', id);
+  /** Catalog folder a change is stored in; with a project, in that project */
+  getChangeRoot(id: string, project?: string): string | null {
+    const file = this.changeRepo.getFileOf(id, project);
     return file ? this.getRootForFilePath(file) : null;
   }
 
@@ -505,8 +504,8 @@ class FunctionStorage {
    * A change as saveChange would store it (entries written like a save, an approved change whose entries changed
    * back to a draft), without writing: validate_plan reports the sizes of exactly what apply_plan writes.
    */
-  prepareChange(data: Change): { change: Change; approvalReset: boolean; previous: Change | null } {
-    const previous = this.getChangeById(data.change);
+  prepareChange(data: Change, project?: string): { change: Change; approvalReset: boolean; previous: Change | null } {
+    const previous = this.getChangeById(data.change, project);
     const entries = data.entries.map((entry) => {
       if (entry.op === 'delete' || !entry.data || !isEntityKind(entry.kind)) return entry;
       // a proposal is written like a save, without dates: implementing the change stamps the entry (PRODUCTCREATOR-59)
@@ -520,31 +519,35 @@ class FunctionStorage {
 
   /** Saves a change; its own texts and the texts of its proposed entries get translation stamps (PRODUCTCREATOR-37) */
   async saveChange(data: Change, targetRoot: string) {
-    const { change: next, approvalReset, previous } = this.prepareChange(data);
+    const { change: next, approvalReset, previous } = this.prepareChange(data, this.projectForFilePath(targetRoot));
     const saved = await this.changeRepo.save(stampDates(previous, stampTranslations(previous, next, changeSchema)), targetRoot);
     return { ...saved, lifecycle: next.lifecycle, approvalReset };
   }
 
-  deleteChange(id: string): boolean {
-    return this.deleteRowFile('changes', id);
+  deleteChange(id: string, project?: string): boolean {
+    const filePath = this.changeRepo.getFileOf(id, project);
+    if (!filePath) return false;
+    const deleted = this.fileSystem.deleteFile(filePath);
+    if (deleted) this.changeRepo.removeByFilePath(filePath);
+    return deleted;
   }
 
   async saveStream(data: Stream, targetRoot?: string) {
-    const previous = this.getStreamById(data.stream);
+    const previous = this.getStreamById(data.stream, this.projectForFilePath(targetRoot ?? ''));
     return await this.streamRepo.save(asSaved('stream', previous, data), targetRoot!);
   }
 
   // Business Objects
-  getAllBusinessObjects(): BusinessObject[] {
-    return this.businessObjectRepo.getAll();
+  getAllBusinessObjects(project?: string): BusinessObject[] {
+    return this.businessObjectRepo.getAll(project);
   }
 
-  getBusinessObjectById(id: string): BusinessObject | null {
-    return this.businessObjectRepo.getById(id);
+  getBusinessObjectById(id: string, project?: string): BusinessObject | null {
+    return this.businessObjectRepo.getById(id, project);
   }
 
   async saveBusinessObject(data: BusinessObject, targetRoot?: string) {
-    const previous = this.getBusinessObjectById(data.id);
+    const previous = this.getBusinessObjectById(data.id, this.projectForFilePath(targetRoot ?? ''));
     return await this.businessObjectRepo.save(asSaved('business_object', previous, data), targetRoot!);
   }
 
@@ -559,25 +562,34 @@ class FunctionStorage {
     return { feature: this.featureRepo, business_object: this.businessObjectRepo, workflow: this.workflowRepo, stream: this.streamRepo };
   }
 
-  /** Catalog as plain entries with their file and component, for validation and plan checks (PRODUCTCREATOR-29) */
+  /** Catalog as plain entries with their file, component and project, for validation and plan checks (PRODUCTCREATOR-29) */
   modelSnapshot(): CatalogModel {
-    const entries = <T,>(table: string, items: T[], idOf: (item: T) => string): ModelEntry<T>[] =>
-      items.map((data) => {
-        const file = this.getFilePath(table, idOf(data)) ?? undefined;
-        return { data, file, component: file ? this.getAppIdForFilePath(file) : undefined };
-      });
+    const entries = <T,>(stored: StoredEntry<T>[]): ModelEntry<T>[] =>
+      stored.map(({ data, file, project }) => ({
+        data,
+        file,
+        component: file ? this.getAppIdForFilePath(file) : undefined,
+        // '' is "no open project" (config entities, tests): the model leaves it undefined
+        ...(project ? { project } : {}),
+      }));
     const duplicates: CatalogModel['duplicates'] = [];
     const repos = Object.entries(this.repositories()) as [EntityKind, BaseRepository<AnyEntry>][];
-    for (const [id, files] of Object.entries(this.changeRepo.getDuplicateSources())) duplicates.push({ kind: 'change', id, files });
+    for (const [key, files] of Object.entries(this.changeRepo.getDuplicateSources())) {
+      const { project, id } = splitRowKey(key);
+      duplicates.push({ kind: 'change', id, files, ...(project ? { project } : {}) });
+    }
     for (const [kind, repo] of repos) {
-      for (const [id, files] of Object.entries(repo.getDuplicateSources())) duplicates.push({ kind, id, files });
+      for (const [key, files] of Object.entries(repo.getDuplicateSources())) {
+        const { project, id } = splitRowKey(key);
+        duplicates.push({ kind, id, files, ...(project ? { project } : {}) });
+      }
     }
     return {
-      features: entries('features', this.getAllFeatures(), (f) => f.id),
-      workflows: entries('workflows', this.getAllWorkflows(), (w) => w.workflow),
-      objects: entries('business_objects', this.getAllBusinessObjects(), (o) => o.id),
-      streams: entries('streams', this.getAllStreams(), (st) => st.stream),
-      changes: entries('changes', this.getAllChanges(), (c) => c.change),
+      features: entries(this.featureRepo.entries()),
+      workflows: entries(this.workflowRepo.entries()),
+      objects: entries(this.businessObjectRepo.entries()),
+      streams: entries(this.streamRepo.entries()),
+      changes: entries(this.changeRepo.entries()),
       duplicates,
       context: this.designContext(),
     };
@@ -646,12 +658,12 @@ class FunctionStorage {
   getRootForFilePath(filePath: string): string | null {
     const resolved = path.resolve(filePath);
     const subdirectories = CATALOG_DIRS;
-    
+
     // Check all app directories
     const apps = this.getAllApps();
     for (const app of apps) {
       if (!app.directory) continue;
-      
+
       for (const subdirectory of subdirectories) {
         const targetPath = path.resolve(app.directory, subdirectory);
         if (resolved.startsWith(targetPath)) {
@@ -662,33 +674,25 @@ class FunctionStorage {
     return null;
   }
 
-  private getFilePath(tableName: string, id: string): string | null {
-    const row = this.store.getRow(tableName, id);
-    if (!row || !row.filePath) {
-      return null;
-    }
-    return row.filePath as string;
-  }
-
-  /** Catalog entry by kind (PRODUCTCREATOR-33: apply-plan) */
-  getEntry(kind: EntityKind, id: string): Feature | Workflow | BusinessObject | Stream | null {
+  /** Catalog entry by kind (PRODUCTCREATOR-33: apply-plan); the lookup happens within a project (PRODUCTCREATOR-83) */
+  getEntry(kind: EntityKind, id: string, project?: string): Feature | Workflow | BusinessObject | Stream | null {
     switch (kind) {
       case 'feature':
-        return this.getFeatureById(id);
+        return this.getFeatureById(id, project);
       case 'workflow':
-        return this.getWorkflowById(id);
+        return this.getWorkflowById(id, project);
       case 'business_object':
-        return this.getBusinessObjectById(id);
+        return this.getBusinessObjectById(id, project);
       case 'stream':
-        return this.getStreamById(id);
+        return this.getStreamById(id, project);
       default:
         return assertNever(kind);
     }
   }
 
-  /** Catalog folder (component directory) an entry is stored in */
-  getEntryRoot(kind: EntityKind, id: string): string | null {
-    const file = this.getFilePath(tableOf(kind), id);
+  /** Catalog folder (component directory) an entry is stored in; with a project, in that project */
+  getEntryRoot(kind: EntityKind, id: string, project?: string): string | null {
+    const file = this.repositories()[kind].getFileOf(id, project);
     return file ? this.getRootForFilePath(file) : null;
   }
 
@@ -733,8 +737,16 @@ class FunctionStorage {
   }
 
   /** Removes the file of a catalog entry; false if it does not exist */
-  deleteEntry(kind: EntityKind, id: string): boolean {
-    const deleted = this.deleteRowFile(tableOf(kind), id);
+  deleteEntry(kind: EntityKind, id: string, project?: string): boolean {
+    const repo = this.repositories()[kind];
+    const filePath = repo.getFileOf(id, project);
+    if (!filePath) {
+      return false;
+    }
+    const deleted = this.fileSystem.deleteFile(filePath);
+    if (deleted) {
+      repo.removeByFilePath(filePath);
+    }
     if (deleted && kind === 'feature') {
       this.buildEdges();
       this.indexEvents();
@@ -743,13 +755,14 @@ class FunctionStorage {
   }
 
   private deleteRowFile(tableName: string, id: string): boolean {
-    const filePath = this.getFilePath(tableName, id);
+    const repo = ({ changes: this.changeRepo, projects: this.projectRepo, apps: this.appRepo } as Record<string, BaseRepository<unknown>>)[tableName];
+    const filePath = repo?.getFileOf(id) ?? null;
     if (!filePath) {
       return false;
     }
     const deleted = this.fileSystem.deleteFile(filePath);
     if (deleted) {
-      this.store.delRow(tableName, id);
+      repo?.removeByFilePath(filePath);
     }
     return deleted;
   }
