@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.10] - 2026-12-25
+
+### Changed
+- PRODUCTCREATOR-88 Clean the link-comparison log ([c5b3775](https://github.com/atai/product-creator/commit/c5b3775bcd699389222102b850ebaa1d624d36bb))
+- PRODUCTCREATOR-83 Isolate the catalogs of projects ([0c6fc01](https://github.com/atai/product-creator/commit/0c6fc011ee0c6ea80b1e9acc8574667b55e56882))
+
 ## [0.11.9] - 2026-12-24
 
 ### Changed
