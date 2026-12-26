@@ -106,6 +106,10 @@
   },
   "usedBy": [
     {
+      "id": "app.ui.primitives",
+      "access": "read"
+    },
+    {
       "id": "catalog.change.apply",
       "access": "write"
     },
@@ -138,8 +142,16 @@
       "access": "write"
     },
     {
+      "id": "catalog.feature.claim",
+      "access": "read"
+    },
+    {
       "id": "catalog.feature.edit",
       "access": "write"
+    },
+    {
+      "id": "catalog.feature.review",
+      "access": "read"
     },
     {
       "id": "catalog.flow.show",

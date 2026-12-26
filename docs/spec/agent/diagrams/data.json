@@ -288,7 +288,7 @@
       "label": "Feature",
       "lifecycle": "implemented",
       "component": "65b1a710-428c-4e33-baf7-b6047999dfad",
-      "count": 36
+      "count": 39
     },
     {
       "id": "hub:project",
@@ -702,5 +702,5 @@
     }
   ],
   "unlinked": [],
-  "notShown": 59
+  "notShown": 62
 }

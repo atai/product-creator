@@ -37,6 +37,7 @@ Repository layout
      product-creator.yml        # Product Creator's own project file
      eslint.config.mjs          # ESLint for desktop, core, mcp and cli
      .github/workflows/ci.yml   # checks + distributables for macOS/Windows/Linux
+     design-system/              # @pc/design-system — tokens, Tailwind bridge, chrome, typography.css
      pnpm-workspace.yaml        # apps/*, packages/*, design-system
 
 Product Creator documents itself: ``product-creator.yml`` plus ``docs/product/desktop/service.pc.yml``

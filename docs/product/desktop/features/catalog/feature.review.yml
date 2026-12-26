@@ -1,0 +1,202 @@
+id: catalog.feature.review
+name: Review a feature on its detail page
+bounded_context: catalog
+entity: feature
+action: review
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: 'The feature detail page is a reading and review surface: a sticky header with status, dates, section tabs and
+  Edit/Approve; on wide screens a three-column layout (outline, ~72ch reading column, metadata rail); requirement rows with
+  coverage and a local reviewed toggle; acceptance cards with covers, verify and latest result.'
+source_file: renderer/src/pages/features-id.tsx
+calls:
+- app.ui.primitives
+- catalog.acceptance.edit
+- catalog.spec_refs.show
+- catalog.entry_date.show
+objects:
+- id: feature
+  access: read
+actors:
+- product_owner
+- client
+- developer
+requirements:
+- id: R1
+  priority: must
+  text: A sticky review header shows the feature id, lifecycle badge, created and updated dates, section tabs with item counts
+    (Overview, Requirements, Acceptance Criteria, Decisions, Links), and always-reachable Edit and Approve actions
+- id: R2
+  priority: must
+  text: 'On wide screens the page uses three columns: a left outline (On this page) with section jump links, a local reviewed-requirements
+    progress bar and quick health checks (criteria without verify, requirements without acceptance coverage); a center reading
+    column constrained to about 72ch with comfortable line-height; a right metadata rail with properties (status, context,
+    entity, action, owner, actors, goals), business objects, tickets and code files. Narrower widths fall back gracefully
+    without losing actions or content'
+- id: R3
+  priority: must
+  text: Metadata that belongs in the rail is not repeated as a dense grid at the top of the reading column
+- id: R4
+  priority: must
+  text: Each requirement row shows an ID badge, SpecText with a bold lead-in and chips for code spans and cross-references
+    (R9, feature ids, tickets), coverage chips (covered by A…), and a per-requirement reviewed toggle
+- id: R5
+  priority: must
+  text: The reviewed state of requirements is kept in local UI state and localStorage keyed by feature id plus a content fingerprint;
+    it survives reloads and never mutates the YAML catalog
+- id: R6
+  priority: must
+  text: Each acceptance criterion is a card with covers R… chips in the header, formatted criterion text, a VerifyChip for
+    the verify command, and the latest acceptance result badge from catalog.acceptance.edit
+- id: R7
+  priority: must
+  text: Existing edit, approve, pending-change banners, approval gaps, language tabs, print/export links and deep links (?item=,
+    ?field=) keep working on the redesigned page
+- id: R8
+  priority: must
+  text: All new UI strings of this page exist in every locale of the renderer (en, ru, de); Russian and English match the
+    Pass 1 mockup wording
+acceptance:
+- id: A1
+  covers:
+  - R1
+  - R2
+  - R3
+  text: On a built app, the page of spec.document.layout shows the sticky header with tabs and counts, three columns at 1280px
+    (outline, reading column ≤72ch, metadata rail), and no property grid above the description in the reading column
+  verify: 'pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs feature-review'
+- id: A2
+  covers:
+  - R4
+  - R6
+  text: Requirement rows show ID, coverage chips and SpecText; acceptance cards show covers, VerifyChip and the acceptance
+    badge
+  verify: 'pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs feature-review'
+- id: A3
+  covers:
+  - R5
+  text: Marking a requirement reviewed, reloading the page, keeps it reviewed for the same feature content and clears it when
+    the requirement text fingerprint changes; no catalog YAML file is written
+  verify: pnpm --filter desktop test useReviewedItems
+- id: A4
+  covers:
+  - R7
+  - R8
+  text: Edit and Approve remain reachable; ?item=R1 scrolls to the requirement; new strings exist in en, ru and de
+  verify: 'pnpm --filter desktop test i18n && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs feature-review'
+constraints:
+- id: C1
+  kind: usability
+  text: The center reading column stays near 72ch so long agent prose stays scannable
+tickets:
+- PRODUCTCREATOR-89
+code_refs:
+- component: desktop
+  file: renderer/src/components/FeatureSpecView.tsx
+  symbol: FeatureSpecView
+  role: UI
+- component: desktop
+  file: renderer/src/components/FeatureReviewLayout.tsx
+  symbol: FeatureReviewLayout
+  role: UI
+- component: desktop
+  file: renderer/src/hooks/useReviewedItems.ts
+  symbol: useReviewedItems
+  role: local state
+- component: desktop
+  file: renderer/src/hooks/useReviewedItems.test.ts
+  role: test
+- component: desktop
+  file: ../scripts/smoke-screens.mjs
+  role: smoke test
+goals:
+- G5
+- G2
+links_check: auto
+created: '2026-12-26T12:27:49Z'
+updated: '2026-12-26T12:27:49Z'
+i18n:
+  ru:
+    name: Ревью фичи на её странице
+    description: 'Страница фичи — поверхность чтения и ревью: липкий заголовок со статусом, датами, вкладками секций и кнопками
+      «Изменить»/«Согласовать»; на широких экранах — три колонки (оглавление, колонка чтения ~72ch, рельс метаданных); строки
+      требований с покрытием и локальным переключателем «просмотрено»; карточки критериев с covers, verify и последним результатом.'
+    requirements:
+      R1:
+        text: Липкий заголовок ревью показывает id фичи, бейдж жизненного цикла, даты создания и изменения, вкладки секций
+          со счётчиками пунктов (Обзор, Требования, Критерии приёмки, Решения, Связи) и всегда доступные «Изменить» и «Согласовать»
+      R2:
+        text: 'На широких экранах страница в три колонки: слева оглавление («На странице») со ссылками на секции, локальной
+          полосой прогресса просмотренных требований и быстрыми проверками здоровья (критерии без verify, требования без покрытия
+          критериями); по центру колонка чтения около 72ch с удобным межстрочным; справа рельс метаданных со свойствами (статус,
+          контекст, сущность, действие, владелец, участники, цели), бизнес-объектами, задачами и файлами кода. На узких ширинах
+          раскладка деградирует без потери действий и содержимого'
+      R3:
+        text: Метаданные, которые относятся к рельсу, не дублируются плотной сеткой вверху колонки чтения
+      R4:
+        text: Каждая строка требования показывает бейдж id, SpecText с жирным lead-in и чипами для кода и перекрёстных ссылок
+          (R9, id фич, тикеты), чипы покрытия (покрыто A…) и переключатель «просмотрено»
+      R5:
+        text: Состояние «просмотрено» у требований хранится в локальном UI-состоянии и localStorage с ключом feature id плюс
+          отпечаток содержимого; оно переживает перезагрузку и никогда не меняет YAML каталога
+      R6:
+        text: Каждый критерий приёмки — карточка с чипами covers R… в заголовке, отформатированным текстом, VerifyChip для
+          команды verify и бейджем последнего результата из catalog.acceptance.edit
+      R7:
+        text: Редактирование, согласование, баннеры ожидающих изменений, пробелы согласования, вкладки языка, ссылки печати/экспорта
+          и глубокие ссылки (?item=, ?field=) продолжают работать на обновлённой странице
+      R8:
+        text: Все новые UI-строки этой страницы есть в каждой локали рендерера (en, ru, de); русские и английские формулировки
+          соответствуют макету Pass 1
+    acceptance:
+      A1:
+        text: В собранном приложении страница spec.document.layout показывает липкий заголовок со вкладками и счётчиками,
+          три колонки при 1280px (оглавление, колонка чтения ≤72ch, рельс метаданных) и нет сетки свойств над описанием в
+          колонке чтения
+      A2:
+        text: Строки требований показывают id, чипы покрытия и SpecText; карточки критериев — covers, VerifyChip и бейдж приёмки
+      A3:
+        text: Отметка требования как просмотренного после перезагрузки страницы сохраняется для того же содержимого фичи и
+          сбрасывается при смене отпечатка текста требования; YAML каталога не пишется
+      A4:
+        text: «Изменить» и «Согласовать» остаются доступны; ?item=R1 прокручивает к требованию; новые строки есть в en, ru
+          и de
+    constraints:
+      C1:
+        text: Центральная колонка чтения остаётся около 72ch, чтобы длинная проза агента оставалась удобной для сканирования
+    _source:
+      name: e945753f
+      description: deae54e7
+      requirements:
+        R1:
+          text: 25eee08a
+        R2:
+          text: 5d0d0aaa
+        R3:
+          text: 6174c383
+        R4:
+          text: fbf65b20
+        R5:
+          text: e5eb1ad3
+        R6:
+          text: e5aefb7f
+        R7:
+          text: 1cc7554c
+        R8:
+          text: ae5e4d19
+      acceptance:
+        A1:
+          text: 9f5f6b18
+        A2:
+          text: '60202678'
+        A3:
+          text: 621bb4b8
+        A4:
+          text: c9815d24
+      constraints:
+        C1:
+          text: 01603c35

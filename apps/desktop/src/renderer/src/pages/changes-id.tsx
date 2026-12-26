@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { describe, entryDiff, itemText, type EntryDiff } from '@pc/core/change/diff';
@@ -9,10 +9,16 @@ import FormHelpHint from '@/components/FormHelpHint';
 import EntryDates from '@/components/EntryDates';
 import type { SizeReport } from '@pc/core/spec/limits';
 import { invalidText } from '@/components/limitText';
+import ChangeReviewLayout from '@/components/ChangeReviewLayout';
+import { diffWords } from '@/components/changeDiffWords';
+import SpecText from '@/components/ui/SpecText';
+import IdBadge from '@/components/ui/IdBadge';
+import VerifyChip from '@/components/ui/VerifyChip';
+import { useReviewedEntries } from '@/hooks/useReviewedEntries';
 
 /**
- * A change of the catalog (PRODUCTCREATOR-44, catalog.change.review R2, R3): per entry the difference between
- * the current and the proposed version, the issues of the change; approve, back to draft, drop, implement.
+ * A change of the catalog (PRODUCTCREATOR-44, catalog.change.review): structured review of new entries,
+ * before/after word diffs of modified ones, approve, back to draft, drop, implement.
  */
 type Lifecycle = 'draft' | 'approved' | 'implemented' | 'removed';
 type Kind = 'feature' | 'business_object' | 'workflow' | 'stream';
@@ -29,16 +35,14 @@ interface ChangeView {
   change: { change: string; name: string; description?: string; lifecycle: Lifecycle; tickets?: string[]; entries: Entry[]; created?: string; updated?: string };
   component?: string;
   issues: Issue[];
-  /** The sizes of the plan against the limits (spec.size.check R5): shown next to Approve above warn */
   size?: SizeReport;
 }
 
 const KIND_TITLE: Record<Kind, MessageKey> = { feature: 'changes.kind.feature', business_object: 'changes.kind.business_object', workflow: 'changes.kind.workflow', stream: 'changes.kind.stream' };
 
-/** A value longer than this is folded; the fold says how much is hidden and opens in place (catalog.change.review R7) */
 const FOLD_AT = 400;
+const HIDDEN_EMPTY = new Set(['tags', 'emits', 'consumes', 'apis', 'i18n', 'created', 'updated']);
 
-/** The text of a value in full: new lines kept; a long one folded, never cut */
 function Value({ text, tone }: { text: string; tone?: string }) {
   const [open, setOpen] = useState(false);
   if (!text) return <span className="text-meta">—</span>;
@@ -58,7 +62,45 @@ function Value({ text, tone }: { text: string; tone?: string }) {
   );
 }
 
-/** The report of the sizes next to Approve: warn, or no-go with what is over, its size, the limit and what to split */
+function HighlightSide({ before, after, side }: { before: string; after: string; side: 'before' | 'after' }) {
+  const ops = diffWords(before, after);
+  return (
+    <span className="whitespace-pre-wrap break-words">
+      {ops
+        .filter((op) => (side === 'before' ? op.kind !== 'insert' : op.kind !== 'delete'))
+        .map((op, i) => (
+          <span
+            key={i}
+            data-diff={op.kind}
+            className={op.kind === 'insert' ? 'bg-success-muted text-success-fg' : op.kind === 'delete' ? 'bg-danger-soft text-danger-fg' : undefined}
+          >
+            {op.text}
+          </span>
+        ))}
+    </span>
+  );
+}
+
+function AfterValue({ before, after }: { before: string; after: string }) {
+  const [open, setOpen] = useState(false);
+  if (!after) return <span className="text-meta">—</span>;
+  const folded = after.length > FOLD_AT && !open;
+  const shown = folded ? after.slice(0, FOLD_AT) : after;
+  return (
+    <span className="whitespace-pre-wrap break-words text-success-fg" data-testid="diff-value" data-folded={folded ? 'true' : 'false'}>
+      {folded ? shown : <HighlightSide before={before} after={after} side="after" />}
+      {after.length > FOLD_AT && (
+        <>
+          {folded && <span aria-hidden> …</span>}{' '}
+          <button type="button" className="text-accent-fg underline text-xs" data-testid="diff-fold" onClick={() => setOpen(!open)}>
+            {open ? t('changes.fold') : t('changes.unfold', { count: after.length - FOLD_AT })}
+          </button>
+        </>
+      )}
+    </span>
+  );
+}
+
 function SizeNotice({ size }: { size: SizeReport }) {
   if (size.verdict === 'go') return null;
   const noGo = size.verdict === 'no-go';
@@ -123,19 +165,25 @@ function DiffList({ diff }: { diff: EntryDiff }) {
           </li>
         );
       })}
-      {diff.changed.map((d) => (
-        <li key={`~|${d.field}|${d.key}`} className="text-fg">
-          {head('~', '', d.field, d.key)}:
-          <div className="ml-4 border-l-2 border-danger-border pl-2">
-            <span className="mr-1 text-danger-fg">−</span>
-            <Value text={describe(d.from, d.key)} tone="text-danger-fg" />
-          </div>
-          <div className="ml-4 border-l-2 border-border-strong pl-2">
-            <span className="mr-1 text-success-fg">+</span>
-            <Value text={describe(d.to, d.key)} tone="text-success-fg" />
-          </div>
-        </li>
-      ))}
+      {diff.changed.map((d) => {
+        const from = describe(d.from, d.key);
+        const to = describe(d.to, d.key);
+        return (
+          <li key={`~|${d.field}|${d.key}`} className="text-fg" data-testid="change-before-after">
+            {head('~', '', d.field, d.key)}
+            <div className="mt-1 grid gap-2 md:grid-cols-2">
+              <div className="rounded border border-danger-border bg-danger-soft p-2">
+                <p className="text-xs font-semibold text-danger-fg">{t('changeReview.before')}</p>
+                <Value text={from} tone="text-danger-fg" />
+              </div>
+              <div className="rounded border border-success-border bg-success-muted p-2">
+                <p className="text-xs font-semibold text-success-fg">{t('changeReview.after')}</p>
+                <AfterValue before={from} after={to} />
+              </div>
+            </div>
+          </li>
+        );
+      })}
       {diff.reordered.map((d) => (
         <li key={`r|${d.field}`} className="text-fg">
           {head('↕', '', d.field)} <span className="text-fg-2">{t('changes.reordered')}:</span>
@@ -153,11 +201,90 @@ function DiffList({ diff }: { diff: EntryDiff }) {
   );
 }
 
+function asRecord(v: unknown): Record<string, unknown> {
+  return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
+}
+
+function listOf(v: unknown): Record<string, unknown>[] {
+  return Array.isArray(v) ? v.filter((x): x is Record<string, unknown> => Boolean(x) && typeof x === 'object') : [];
+}
+
+function NewFeatureSpec({ data }: { data: Record<string, unknown> }) {
+  const chips = Object.entries(data).filter(([k, v]) => {
+    if (HIDDEN_EMPTY.has(k) && (v === undefined || v === '' || (Array.isArray(v) && !v.length))) return false;
+    if (['description', 'requirements', 'acceptance', 'constraints', 'decisions', 'open_questions', 'name', 'id'].includes(k)) return false;
+    if (v === undefined || v === null || v === '') return false;
+    if (Array.isArray(v) && !v.length) return false;
+    return true;
+  });
+  const requirements = listOf(data.requirements);
+  const acceptance = listOf(data.acceptance);
+  return (
+    <div className="space-y-3" data-testid="change-new-feature">
+      {typeof data.description === 'string' && data.description && (
+        <section data-testid="change-section-description">
+          <h4 className="text-xs font-semibold uppercase text-meta">{t('common.description')}</h4>
+          <SpecText text={data.description} />
+          <Value text={data.description} />
+        </section>
+      )}
+      <section data-testid="change-section-properties">
+        <h4 className="text-xs font-semibold uppercase text-meta">{t('review.properties')}</h4>
+        <div className="mt-1 flex flex-wrap gap-1">
+          {chips.map(([k, v]) => (
+            <span key={k} className="rounded bg-surface-muted px-2 py-0.5 text-xs" data-testid="change-property-chip">
+              {k} {typeof v === 'string' || typeof v === 'number' ? String(v) : describe(v)}
+            </span>
+          ))}
+        </div>
+      </section>
+      {requirements.length > 0 && (
+        <section data-testid="change-section-requirements">
+          <h4 className="text-xs font-semibold uppercase text-meta">{t('spec.requirements')}</h4>
+          <ul className="mt-1 space-y-1">
+            {requirements.map((r) => (
+              <li key={String(r.id)} className="text-sm">
+                <IdBadge id={String(r.id)} /> <SpecText text={String(r.text ?? '')} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {acceptance.length > 0 && (
+        <section data-testid="change-section-acceptance">
+          <h4 className="text-xs font-semibold uppercase text-meta">{t('spec.acceptance')}</h4>
+          <ul className="mt-1 space-y-2">
+            {acceptance.map((a) => (
+              <li key={String(a.id)} className="text-sm">
+                <IdBadge id={String(a.id)} /> {typeof a.text === 'string' && <SpecText text={a.text} />}
+                {typeof a.verify === 'string' && a.verify && (
+                  <div className="mt-1">
+                    <VerifyChip command={a.verify} />
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function deltaOf(entry: Entry, shown: Record<string, unknown> | undefined): string {
+  const diff = entryDiff(entry.current, shown);
+  const r = diff.added.filter((d) => d.field === 'requirements').length;
+  const a = diff.added.filter((d) => d.field === 'acceptance').length;
+  return t('changeReview.delta', { r, a });
+}
+
 export default function ChangePage() {
   const id = String(useParams().id ?? '');
   const [view, setView] = useState<ChangeView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [focus, setFocus] = useState(0);
+  const review = useReviewedEntries(id);
 
   const load = useCallback(() => {
     fetch(`/api/change?id=${encodeURIComponent(id)}`)
@@ -183,33 +310,134 @@ export default function ChangePage() {
     }
   };
 
+  const summary = useMemo(() => {
+    if (!view) return null;
+    const waiting = view.change.lifecycle === 'draft' || view.change.lifecycle === 'approved';
+    let addedR = 0;
+    let addedA = 0;
+    let created = 0;
+    let modified = 0;
+    for (const e of view.change.entries) {
+      if (!e.current) created++;
+      else modified++;
+      const shown = waiting ? entryWhenImplemented(e).data : e.data;
+      const diff = entryDiff(e.current, shown);
+      addedR += diff.added.filter((d) => d.field === 'requirements').length;
+      addedA += diff.added.filter((d) => d.field === 'acceptance').length;
+    }
+    return {
+      entries: view.change.entries.length,
+      created,
+      modified,
+      addedRequirements: addedR,
+      addedAcceptance: addedA,
+      issues: view.issues.length,
+      verdict: view.size?.verdict ?? 'go',
+      reviewed: review.reviewed.length,
+    };
+  }, [view, review.reviewed.length]);
+
   if (!view)
     return (
       <div className="min-h-full bg-bg">
         <div className="max-w-4xl mx-auto px-8 py-8">{error ? <div className="text-danger-fg">{error}</div> : <p className="text-muted">{t('common.loading')}</p>}</div>
       </div>
     );
+
   const c = view.change;
   const button = 'px-4 py-2 rounded text-sm disabled:opacity-50';
+  const waiting = c.lifecycle === 'draft' || c.lifecycle === 'approved';
+  const keys = c.entries.map((e) => `${e.kind}|${e.id}`);
+  const staleCount = c.entries.filter((e) => e.stale).length;
+  const noVerify = c.entries.reduce((n, e) => {
+    const shown = waiting ? entryWhenImplemented(e).data : e.data;
+    const currentA = new Set(listOf(e.current?.acceptance).map((a) => String(a.id)));
+    return n + listOf(asRecord(shown).acceptance).filter((a) => !currentA.has(String(a.id)) && !a.verify).length;
+  }, 0);
+
+  const nextUnreviewed = () => {
+    const at = keys.findIndex((k, i) => i > focus && !review.reviewed.includes(k));
+    const first = keys.findIndex((k) => !review.reviewed.includes(k));
+    const next = at >= 0 ? at : first;
+    if (next >= 0) {
+      setFocus(next);
+      document.getElementById(`change-entry-${next}`)?.scrollIntoView({ block: 'start' });
+    }
+  };
+
+  const renderEntry = (e: Entry, index: number, collapsed: boolean) => {
+    const name = String(e.data?.name ?? e.current?.name ?? e.id);
+    const becomesApproved = waiting && approvedByImplementing(e);
+    const shown = waiting ? entryWhenImplemented(e).data : e.data;
+    const state = e.op === 'delete' ? t('changes.stateRemoved') : !e.current ? t('changes.stateNew') : t('changes.stateChanged');
+    const key = `${e.kind}|${e.id}`;
+    const isNewFeature = e.kind === 'feature' && !e.current && e.op !== 'delete';
+    return (
+      <article
+        key={key}
+        id={`change-entry-${index}`}
+        data-collapsed={collapsed ? 'true' : 'false'}
+        className={`rounded-lg border border-border bg-surface p-4 ${collapsed ? 'opacity-90' : ''}`}
+      >
+        <h3 className="font-semibold text-fg">
+          {t(KIND_TITLE[e.kind])}{' '}
+          {e.current ? (
+            <Link href={entryHref(e.kind, e.id)} className="text-accent-fg underline">
+              {name}
+            </Link>
+          ) : (
+            name
+          )}{' '}
+          <code className="text-xs text-meta">{e.id}</code> <span className="ml-1 text-sm font-normal text-fg-2">— {state}</span>
+        </h3>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button type="button" className="rounded border border-border-strong px-2 py-0.5 text-xs" data-testid={`entry-reviewed-${e.id}`} onClick={() => review.toggleReviewed(key)}>
+            {review.reviewed.includes(key) ? t('changeReview.reviewed') : t('review.markReviewed')}
+          </button>
+          <button type="button" className="rounded border border-border-strong px-2 py-0.5 text-xs" data-testid={`entry-question-${e.id}`} onClick={() => review.toggleQuestion(key)}>
+            {t('changeReview.question')}
+          </button>
+          <button type="button" className="text-xs text-accent-fg underline" onClick={() => setFocus(index)}>
+            {t('changeReview.focus')}
+          </button>
+        </div>
+        {e.stale && <p className="mt-2 rounded bg-warn-soft px-2 py-1 text-sm text-warn-fg">{t('changes.stale')}</p>}
+        <div className="mt-2">
+          {e.op === 'delete' ? null : c.lifecycle === 'implemented' ? (
+            <p className="text-sm text-meta">{t('changes.implementedEntry')}</p>
+          ) : (
+            <>
+              {becomesApproved && (
+                <p className="mb-2 text-sm text-fg" data-testid="lifecycle-after" data-lifecycle={String(shown?.lifecycle)}>
+                  <span className="text-fg-2">{t('changes.lifecycleAfter')}</span> <b>{t(`changes.lifecycle.${String(shown?.lifecycle)}` as MessageKey)}</b>
+                  <span className="block text-fg-2">{t('changes.lifecycleApproves')}</span>
+                </p>
+              )}
+              {isNewFeature && shown ? <NewFeatureSpec data={asRecord(shown)} /> : <DiffList diff={entryDiff(e.current, shown)} />}
+            </>
+          )}
+        </div>
+      </article>
+    );
+  };
+
   return (
     <div className="min-h-full bg-bg">
-      {/* laid out like the other entry pages (workflow, stream): title with help, dates; the way back is the breadcrumbs */}
-      <div className="max-w-4xl mx-auto px-8 py-8">
-        <div className="mb-6 flex items-center">
+      <div className="mx-auto max-w-7xl px-6 py-6">
+        <div className="mb-4 flex items-center">
           <h1 className="text-3xl font-bold text-fg">
             {c.change}: {c.name}
           </h1>
           <FormHelpHint hintKey="changeDetail" />
         </div>
-        <EntryDates entry={c} className="-mt-4 mb-2" />
+        <EntryDates entry={c} className="-mt-2 mb-2" />
         <p className="mt-1 text-sm text-fg-2">
           {t(`changes.lifecycle.${c.lifecycle}`)}
           {c.tickets?.length ? ` · ${c.tickets.join(', ')}` : ''}
         </p>
         {c.description && <p className="mt-3 text-fg-2">{c.description}</p>}
 
-        <div className="mt-4">
-        <div className="flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           {c.lifecycle === 'draft' && (
             <button disabled={busy} className={`${button} bg-accent text-on hover:bg-accent-hover`} onClick={() => act('/api/change-lifecycle', { id, lifecycle: 'approved' })}>
               {t('changes.approve')}
@@ -225,7 +453,6 @@ export default function ChangePage() {
               </button>
             </>
           )}
-          {/* a dropped change can be taken back to work (as a draft: it needs approval again) */}
           {c.lifecycle === 'removed' && (
             <button disabled={busy} className={`${button} border border-border-strong bg-surface text-fg`} onClick={() => act('/api/change-lifecycle', { id, lifecycle: 'draft' })}>
               {t('changes.restore')}
@@ -238,57 +465,80 @@ export default function ChangePage() {
           )}
         </div>
         {view.size && (c.lifecycle === 'draft' || c.lifecycle === 'approved') && <SizeNotice size={view.size} />}
-        </div>
-        {error && <div className="mt-4 rounded border border-danger-border bg-danger-soft p-3 text-sm text-danger-fg" role="alert">{error}</div>}
+        {error && (
+          <div className="mt-4 rounded border border-danger-border bg-danger-soft p-3 text-sm text-danger-fg" role="alert">
+            {error}
+          </div>
+        )}
 
         {view.issues.length > 0 && (
-          <section className="mt-6 bg-surface rounded shadow p-4">
-            <h2 className="font-semibold mb-2">{t('changes.issues')}</h2>
+          <section className="mt-6 rounded-lg border border-border bg-surface p-4">
+            <h2 className="mb-2 font-semibold">{t('changes.issues')}</h2>
             <ValidationIssues issues={view.issues} showEntry={false} />
           </section>
         )}
 
-        <section className="mt-6 space-y-4">
-          {c.entries.map((e) => {
-            const name = String(e.data?.name ?? e.current?.name ?? e.id);
-            // catalog.change.review R8: a draft or approved change shows the entry as it is after implementing (no Node code: the rule is shared with the core)
-            const waiting = c.lifecycle === 'draft' || c.lifecycle === 'approved';
-            const becomesApproved = waiting && approvedByImplementing(e);
-            const shown = waiting ? entryWhenImplemented(e).data : e.data;
-            const state = e.op === 'delete' ? t('changes.stateRemoved') : !e.current ? t('changes.stateNew') : t('changes.stateChanged');
-            return (
-              <article key={`${e.kind}|${e.id}`} className="bg-surface rounded shadow p-4">
-                <h3 className="font-semibold text-fg">
-                  {t(KIND_TITLE[e.kind])}{' '}
-                  {e.current ? (
-                    <Link href={entryHref(e.kind, e.id)} className="text-accent-fg underline">
-                      {name}
-                    </Link>
-                  ) : (
-                    name
-                  )}{' '}
-                  <code className="text-xs text-meta">{e.id}</code> <span className="ml-1 text-sm font-normal text-fg-2">— {state}</span>
-                </h3>
-                {e.stale && <p className="mt-2 rounded bg-warn-soft px-2 py-1 text-sm text-warn-fg">{t('changes.stale')}</p>}
-                <div className="mt-2">
-                  {e.op === 'delete' ? null : c.lifecycle === 'implemented' ? (
-                    <p className="text-sm text-meta">{t('changes.implementedEntry')}</p>
-                  ) : (
-                    <>
-                      {becomesApproved && (
-                        <p className="mb-2 text-sm text-fg" data-testid="lifecycle-after" data-lifecycle={String(shown?.lifecycle)}>
-                          <span className="text-fg-2">{t('changes.lifecycleAfter')}</span> <b>{t(`changes.lifecycle.${String(shown?.lifecycle)}` as MessageKey)}</b>
-                          <span className="block text-fg-2">{t('changes.lifecycleApproves')}</span>
-                        </p>
-                      )}
-                      <DiffList diff={entryDiff(e.current, shown)} />
-                    </>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </section>
+        {summary && (
+          <div className="mt-6">
+            <ChangeReviewLayout
+              summary={summary}
+              sidebar={c.entries.map((e, i) => {
+                const shown = waiting ? entryWhenImplemented(e).data : e.data;
+                return {
+                  key: keys[i],
+                  id: e.id,
+                  name: String(e.data?.name ?? e.current?.name ?? e.id),
+                  status: e.op === 'delete' ? t('changes.stateRemoved') : !e.current ? t('changes.stateNew') : t('changes.stateChanged'),
+                  delta: deltaOf(e, shown),
+                  reviewed: review.reviewed.includes(keys[i]),
+                };
+              })}
+              checklist={
+                <ul className="space-y-1 text-xs text-fg-2">
+                  <li>
+                    {t('changeReview.checklistIssues')}: {view.issues.length}
+                  </li>
+                  <li>
+                    {t('changeReview.checklistStale')}: {staleCount}
+                  </li>
+                  <li>
+                    {t('changeReview.checklistVerify')}: {noVerify}
+                  </li>
+                  <li>
+                    {t('changeReview.checklistSize')}: {view.size?.verdict ?? 'go'}
+                  </li>
+                </ul>
+              }
+              focused={renderEntry(c.entries[focus] ?? c.entries[0], focus, false)}
+              collapsed={c.entries.map((e, i) => (i === focus ? null : renderEntry(e, i, true)))}
+              bar={
+                <>
+                  <span data-testid="change-review-bar-progress">{t('changeReview.progress', { done: review.reviewed.length, total: c.entries.length })}</span>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" className={`${button} border border-border-strong bg-surface`} data-testid="change-next-unreviewed" onClick={nextUnreviewed}>
+                      {t('changeReview.nextUnreviewed')}
+                    </button>
+                    {(c.lifecycle === 'draft' || c.lifecycle === 'approved') && (
+                      <button disabled={busy} className={`${button} border border-danger-border bg-surface text-danger-fg`} onClick={() => window.confirm(t('changes.dropConfirm')) && act('/api/change-lifecycle', { id, lifecycle: 'removed' })}>
+                        {t('changes.drop')}
+                      </button>
+                    )}
+                    {c.lifecycle === 'draft' && (
+                      <button disabled={busy} className={`${button} bg-accent text-on hover:bg-accent-hover`} data-testid="change-approve" onClick={() => act('/api/change-lifecycle', { id, lifecycle: 'approved' })}>
+                        {t('changeReview.approveChange')}
+                      </button>
+                    )}
+                    {c.lifecycle === 'approved' && (
+                      <button disabled={busy} className={`${button} bg-accent text-on hover:bg-accent-hover`} onClick={() => window.confirm(t('changes.implementConfirm', { count: c.entries.length })) && act('/api/implement-change', { id })}>
+                        {t('changes.implement')}
+                      </button>
+                    )}
+                  </div>
+                </>
+              }
+            />
+          </div>
+        )}
       </div>
     </div>
   );

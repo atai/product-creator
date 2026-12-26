@@ -177,6 +177,7 @@
         "catalog.diagram.build",
         "catalog.diagram.show",
         "catalog.feature.edit",
+        "catalog.feature.review",
         "catalog.flow.show",
         "catalog.graph.show",
         "catalog.matrix.show",
@@ -276,9 +277,12 @@
         "app.scope.choose",
         "app.screen_state.restore",
         "app.settings.edit",
+        "app.ui.primitives",
         "app.update.install",
         "catalog.acceptance.edit",
         "catalog.change.review",
+        "catalog.feature.claim",
+        "catalog.feature.review",
         "catalog.files.watch",
         "project.catalog.migrate",
         "project.component.edit",
@@ -343,7 +347,7 @@
     "errors": 0,
     "warnings": 0,
     "infos": 1,
-    "features": 87,
+    "features": 90,
     "objects": 45,
     "workflows": 3,
     "streams": 2,
@@ -417,6 +421,16 @@
     },
     {
       "kind": "feature",
+      "id": "app.ui.primitives",
+      "name": "Format agent prose and shared UI primitives",
+      "lifecycle": "implemented",
+      "component": "desktop",
+      "file": "features/app.ui.primitives.json",
+      "bytes": 5745,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
       "id": "app.update.install",
       "name": "Update the app",
       "lifecycle": "implemented",
@@ -432,7 +446,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.acceptance.edit.json",
-      "bytes": 1790,
+      "bytes": 1814,
       "issues": 0
     },
     {
@@ -472,7 +486,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.change.review.json",
-      "bytes": 8969,
+      "bytes": 12192,
       "issues": 0
     },
     {
@@ -512,7 +526,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.entry_date.show.json",
-      "bytes": 5514,
+      "bytes": 5538,
       "issues": 0
     },
     {
@@ -527,12 +541,32 @@
     },
     {
       "kind": "feature",
+      "id": "catalog.feature.claim",
+      "name": "Review a feature claim by claim",
+      "lifecycle": "implemented",
+      "component": "desktop",
+      "file": "features/catalog.feature.claim.json",
+      "bytes": 5429,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
       "id": "catalog.feature.edit",
       "name": "Create and edit a feature",
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.feature.edit.json",
       "bytes": 4818,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "catalog.feature.review",
+      "name": "Review a feature on its detail page",
+      "lifecycle": "implemented",
+      "component": "desktop",
+      "file": "features/catalog.feature.review.json",
+      "bytes": 6415,
       "issues": 0
     },
     {
@@ -622,7 +656,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.spec_refs.show.json",
-      "bytes": 1586,
+      "bytes": 1610,
       "issues": 0
     },
     {
@@ -1392,7 +1426,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "objects/feature.json",
-      "bytes": 3284,
+      "bytes": 3422,
       "issues": 0
     },
     {

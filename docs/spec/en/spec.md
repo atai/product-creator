@@ -26,13 +26,13 @@ Product Creator keeps the logic of a product (features, data, workflows) as YAML
 - **G1 Errors visible early** — Planning and design errors are visible to people and agents as soon as they are written: in the editor, through MCP and in CI
   *Served by:* Show the problems of the catalog (`catalog.problems.show`), Keep the catalogs of projects isolated (`catalog.project.isolate`), Show unlinked features (`catalog.unlinked.show`), Review the links of an entry by an agent (`mcp.links.review`), Check plans through MCP (`mcp.plan.check`), The CLI as an npm package (`release.npm.publish`), Check that a document is ready (`spec.document.check`), Check that the committed spec is up to date (`spec.output.check`), Check sizes and decide go or no-go (`spec.size.check`), Check ticket keys in the issue tracker (`tracker.ticket.check`), YouTrack provider of the tracker check (`tracker.youtrack.query`), Lint the catalog from a terminal and CI (`validation.catalog.lint`), Check changes (`validation.change.check`), Compare links with the code (`validation.code_links.compare`), Follow HTTP calls in the comparison with the code (`validation.code_links.follow_http`), Check the design, strictness by lifecycle (`validation.design.check`), Find duplicates before creating (`validation.duplicates.find`), Find unlinked features and unread objects (`validation.link.check`), Validate the catalog (`validation.model.validate`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`)
 - **G2 One model, two specs** — Specs for people and for agents are generated from one model and never written twice
-  *Served by:* Show data through objects (`catalog.dataflow.show`), Build the diagram data of a mode (`catalog.diagram.build`), Show the catalog diagram in modes (`catalog.diagram.show`), Create and edit a feature (`catalog.feature.edit`), Show events and streams (`catalog.flow.show`), Show calls and workflows (`catalog.graph.show`), Show the entity × action matrix (`catalog.matrix.show`), Create and edit a business object (`catalog.object.edit`), Create and edit a stream (`catalog.stream.edit`), Translate the catalog content (`catalog.translation.edit`), List texts that are not translated (`catalog.translation.list`), Create and edit a workflow (`catalog.workflow.edit`), Edit the product context (`project.context.edit`), Generate the agent spec bundle (`spec.bundle.generate`), Changes in the spec (`spec.change.render`), Diagrams in the spec (`spec.diagram.render`), Split diagrams into an overview and details (`spec.diagram.split`), Check that a document is ready (`spec.document.check`), Compose a document from blocks (`spec.document.compose`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Lay out a document for print (`spec.document.layout`), Preview a document (`spec.document.preview`), Render the spec for people (`spec.document.render`), Check that the committed spec is up to date (`spec.output.check`), Resolve a document profile (`spec.profile.resolve`), Select the scope of a spec (`spec.scope.select`), Build the work package of a change or a feature (`spec.work_package.build`)
+  *Served by:* Show data through objects (`catalog.dataflow.show`), Build the diagram data of a mode (`catalog.diagram.build`), Show the catalog diagram in modes (`catalog.diagram.show`), Create and edit a feature (`catalog.feature.edit`), Review a feature on its detail page (`catalog.feature.review`), Show events and streams (`catalog.flow.show`), Show calls and workflows (`catalog.graph.show`), Show the entity × action matrix (`catalog.matrix.show`), Create and edit a business object (`catalog.object.edit`), Create and edit a stream (`catalog.stream.edit`), Translate the catalog content (`catalog.translation.edit`), List texts that are not translated (`catalog.translation.list`), Create and edit a workflow (`catalog.workflow.edit`), Edit the product context (`project.context.edit`), Generate the agent spec bundle (`spec.bundle.generate`), Changes in the spec (`spec.change.render`), Diagrams in the spec (`spec.diagram.render`), Split diagrams into an overview and details (`spec.diagram.split`), Check that a document is ready (`spec.document.check`), Compose a document from blocks (`spec.document.compose`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Lay out a document for print (`spec.document.layout`), Preview a document (`spec.document.preview`), Render the spec for people (`spec.document.render`), Check that the committed spec is up to date (`spec.output.check`), Resolve a document profile (`spec.profile.resolve`), Select the scope of a spec (`spec.scope.select`), Build the work package of a change or a feature (`spec.work_package.build`)
 - **G3 Traceable features** — Every feature is traceable to its code, tickets and tests
   *Served by:* Acceptance results on the feature page (`catalog.acceptance.edit`), Record acceptance results of criteria (`catalog.acceptance.record`), Implement a change (`catalog.change.apply`), Show creation and change dates (`catalog.entry_date.show`), Stamp creation and change dates (`catalog.entry.stamp`), Create and edit a feature (`catalog.feature.edit`), References to spec items on the feature page (`catalog.spec_refs.show`), Generate OpenAPI specs (`interfaces.openapi.generate`), List interface operations (`interfaces.operation.list`), Review the links of an entry by an agent (`mcp.links.review`), Connect a repository from the command line (`project.repository.init`), Link code to features (`sync.code.link`), Import business objects from Prisma (`sync.schema.import`), Check ticket keys in the issue tracker (`tracker.ticket.check`), YouTrack provider of the tracker check (`tracker.youtrack.query`), Show what a change affects (`validation.change.impact`), Compare links with the code (`validation.code_links.compare`), References to spec items of other features (`validation.spec_refs.check`)
 - **G4 Agents change the catalog safely** — Agents plan and change the catalog safely through MCP
   *Served by:* Record acceptance results of criteria (`catalog.acceptance.record`), Implement a change (`catalog.change.apply`), Plan a change of existing entries (`catalog.change.plan`), Review and approve a change (`catalog.change.review`), Build the feature matrix (`catalog.matrix.build`), Keep the catalogs of projects isolated (`catalog.project.isolate`), List texts that are not translated (`catalog.translation.list`), Log agent actions (`mcp.actions.log`), Read the catalog through MCP (`mcp.catalog.read`), Write the catalog through MCP (`mcp.catalog.write`), Work with changes through MCP (`mcp.change.manage`), Hand-over and acceptance rules of the PC flow (`mcp.flow.accept`), Planner rules of the PC flow (`mcp.flow.plan`), Reach the app remotely through the relay (`mcp.relay.connect`), Serve MCP to local agents (`mcp.server.serve`), Give agents the working method of Product Creator (`mcp.skill.serve`), Connect a repository from the command line (`project.repository.init`), Open projects (`project.workspace.open`), The CLI as an npm package (`release.npm.publish`), Select the scope of a spec (`spec.scope.select`), Check sizes and decide go or no-go (`spec.size.check`), Build the work package of a change or a feature (`spec.work_package.build`), Link code to features (`sync.code.link`), Check changes (`validation.change.check`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`), streams: The life of a catalog change (`catalog.change_lifecycle`)
 - **G5 Convenient work in the app without an agent** — People plan, review and approve the catalog in the desktop app without an agent: navigation, forms, state of screens, changes
-  *Served by:* Report app errors to GlitchTip (`app.error.report`), Navigate between pages (`app.page.navigate`), Choose the scope of the screens (`app.scope.choose`), Restore the state of screens (`app.screen_state.restore`), Edit the app settings (`app.settings.edit`), Update the app (`app.update.install`), Acceptance results on the feature page (`catalog.acceptance.edit`), Review and approve a change (`catalog.change.review`), Pick up catalog files changed outside the app (`catalog.files.watch`), Move functions/ folders to features/ (`project.catalog.migrate`), Edit projects, services and libraries (`project.component.edit`), Goals of the product (`project.goals.edit`), Import services and libraries on first open (`project.layout.import`), Open projects (`project.workspace.open`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Preview a document (`spec.document.preview`), Tracker connection in the settings (`tracker.connection.edit`), streams: From an error to the fixed release (`app.error_lifecycle`)
+  *Served by:* Report app errors to GlitchTip (`app.error.report`), Navigate between pages (`app.page.navigate`), Choose the scope of the screens (`app.scope.choose`), Restore the state of screens (`app.screen_state.restore`), Edit the app settings (`app.settings.edit`), Format agent prose and shared UI primitives (`app.ui.primitives`), Update the app (`app.update.install`), Acceptance results on the feature page (`catalog.acceptance.edit`), Review and approve a change (`catalog.change.review`), Review a feature claim by claim (`catalog.feature.claim`), Review a feature on its detail page (`catalog.feature.review`), Pick up catalog files changed outside the app (`catalog.files.watch`), Move functions/ folders to features/ (`project.catalog.migrate`), Edit projects, services and libraries (`project.component.edit`), Goals of the product (`project.goals.edit`), Import services and libraries on first open (`project.layout.import`), Open projects (`project.workspace.open`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Preview a document (`spec.document.preview`), Tracker connection in the settings (`tracker.connection.edit`), streams: From an error to the fixed release (`app.error_lifecycle`)
 - **G6 Token spending control** — The tokens agents spend on changes and features are recorded when the agent reports them and summed by feature, change, ticket, role and model. A Token spent report under Presentation shows where they went; existing reports can mark the volume of each entry.
   *Served by:* Record and sum token usage (`catalog.usage.record`), Token spent report (`catalog.usage.show`)
 
@@ -131,7 +131,7 @@ flowchart TB
 
 *Rounded: feature · hexagon: external system · parallelogram: service · flag: event nobody emits or consumes · arrow: event · dotted line: work of a stream stage · dashed: draft · red: has problems*
 
-*79 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
+*82 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
 
 ### Glossary
 
@@ -300,6 +300,37 @@ Settings: run the MCP server, its scope, port and token; remote access through t
 
 **Business objects:** `mcp_settings` (write), `action_log_entry` (read)
 
+#### Format agent prose and shared UI primitives (`app.ui.primitives`)
+
+*implemented* · Component: Desktop app (Electron) · added 2026-12-26 12:27 UTC · Tickets: [PRODUCTCREATOR-89](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-89)
+
+The desktop renderer formats agent-written catalog prose for reading and reuses compact UI primitives for review screens: typography measure, ID badges, verify chips, section cards, metadata rails and review bars, all on design-system semantic tokens.
+
+**Actors:** Product owner, Developer
+
+**Serves goals:** G5 Convenient work in the app without an agent
+
+**Requirements**
+
+- **R1** design-system ships typography.css with a .pc-prose component class: reading measure about 72ch, line-height about 1.6, comfortable spacing for long agent prose; the desktop globals import it through @pc/design-system
+- **R2** SpecText renders agent-written text safely: splits paragraphs, bolds the first clause or sentence where appropriate, turns backtick spans and known identifiers (R3, A1, feature slugs, ticket keys) into chips or links, and engages full Markdown only when Markdown syntax is present
+- **R3** Reusable React primitives live under renderer/src/components/ui/: SpecText, SectionCard, ItemRow, IdBadge, VerifyChip, MetaRail, ReviewBar; they use only design-system semantic utilities and chrome/typography classes, never raw Tailwind palette classes or !important
+- **R4** VerifyChip shows a verify command in a dark monospace chip; IdBadge shows a stable item id (R1, A2) as a compact badge
+- **R5** USAGE.md of @pc/design-system documents typography.css and the rule to prefer .pc-prose for long catalog prose
+
+**Acceptance criteria**
+
+- **A1** (covers R2): formatSpecText turns a plain sentence with `code` and R9 into a bold lead-in plus chips, and leaves a Markdown list as Markdown
+- **A2** (covers R1, R5): typography.css defines .pc-prose with max-width ~72ch and line-height ~1.6; package exports include typography; USAGE.md names typography.css
+- **A3** (covers R3, R4): The ui primitives module exports SpecText, SectionCard, ItemRow, IdBadge, VerifyChip, MetaRail and ReviewBar; a snapshot of their class strings has no raw gray-/blue-/red- palette utilities and no !important
+- **A4** (covers R1, R3): pnpm typecheck and pnpm lint stay green with the new design-system export and ui components
+
+**Decisions**
+
+- **D1** Typography CSS lives in @pc/design-system; React primitives stay in the desktop renderer — USAGE.md: behaviour stays in the app; tokens and component classes ship from the design-system package (2026-12-26)
+
+**Business objects:** `feature` (read)
+
 #### Update the app (`app.update.install`)
 
 *implemented* · Component: Desktop app (Electron) · added 2026-11-30 06:03 UTC · changed 2026-12-08 09:46 UTC · Tickets: [PRODUCTCREATOR-21](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-21), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
@@ -442,9 +473,9 @@ A change holds proposed versions of entries without touching them: an implemente
 
 #### Review and approve a change (`catalog.change.review`)
 
-*implemented* · Component: Desktop app (Electron) · added 2026-11-30 05:37 UTC · changed 2026-12-08 09:46 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
+*implemented* · Component: Desktop app (Electron) · added 2026-11-30 05:37 UTC · changed 2026-12-26 12:27 UTC · Tickets: [PRODUCTCREATOR-44](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-44), [PRODUCTCREATOR-47](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-47), [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-89](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-89)
 
-Pages for changes: the list with status and tickets, a change with the per-entry difference to the current state, approve and implement; an entry with a pending change shows it.
+Pages for changes: the list with status and tickets; a change page with a summary strip, an entry sidebar with deltas and a pre-approval checklist, structured new-entry specs, before/after word-level diffs for modified entries, per-entry Reviewed/Question toggles, and a sticky approval bar; an entry with a pending change shows it.
 
 **Actors:** Product owner, Developer
 
@@ -460,6 +491,12 @@ Pages for changes: the list with status and tickets, a change with the per-entry
 - **R6** A draft feature, business object, workflow or stream is approved from its page (objects: from their row) with Approve, and an approved one is set back to draft, without opening the form; the save checks apply, unsaved edits of the form are not dropped silently
 - **R7** The change page shows the full old and new value of everything that changes, including nested properties and order. A long value can be folded, but it says how much is hidden and opens in place; nothing is cut
 - **R8** The page of a draft or approved change shows the lifecycle that an entry gets when the change is implemented: approved for an entry proposed as draft, with a note that approving the change also approves the entry. Other lifecycles are shown as proposed and without the note. Work packages and the stored proposals are not changed for this
+- **R9** The change page has a top summary strip with chips for total entries, new vs modified counts, added requirements and criteria counts, validation issues count, size verdict (go / warn / no-go), and reviewed-entries progress
+- **R10** A left sidebar lists each entry with status (new / modified), a delta summary (+N R · +M A), a reviewed indicator, and a pre-approval checklist (validation issues, stale proposals, new criteria without verify, size limits)
+- **R11** A new entry is rendered as a structured specification grouped by section (Description, Properties as compact chips with empty service fields such as tags: [] and emits: [] hidden, Requirements, Acceptance Criteria), not as a flat green + field dump
+- **R12** A modified entry is rendered as a two-column Before / After comparison with word-level highlighting of only the changed words; long values stay foldable and complete as in R7
+- **R13** Entries other than the focused one collapse into compact summary rows showing their delta; each entry has Reviewed and Question toggles kept in local UI state
+- **R14** A sticky bottom approval bar shows reviewed progress, a Next unreviewed jump, Drop, and Approve change; existing Implement, Back to draft and size notices keep working
 
 **Acceptance criteria**
 
@@ -470,6 +507,9 @@ Pages for changes: the list with status and tickets, a change with the per-entry
 - **A5** (covers R6): /api/entry-lifecycle approves a draft feature and sets it back to draft; implemented and unknown entries are refused; the feature page shows Approve for a draft
 - **A6** (covers R7): A 5000-character description, a nested stage and reordered steps are complete on the page of their change
 - **A7** (covers R8): On the page of a change, a new entry proposed as draft shows approved with the note, in en, ru and de, and no draft as its lifecycle; an implemented entry that stays implemented has no note
+- **A8** (covers R9, R10): On a built app, a change with new and modified features shows the summary strip chips (counts, size verdict, reviewed progress) and a sidebar entry list with status, delta and the pre-approval checklist
+- **A9** (covers R11, R12): A new feature entry shows Description / Properties chips / Requirements / Acceptance sections without empty tags or emits chips; a modified description shows Before/After with only changed words highlighted; diffWords unit tests cover insert, delete and replace
+- **A10** (covers R13, R14): Marking an entry Reviewed updates the sticky bar progress; Next unreviewed jumps to the next one; Drop and Approve remain available for a draft change; new strings exist in en, ru and de
 
 **Business objects:** `change` (write), `feature` (read), `workflow` (read), `stream` (read), `business_object` (read)
 
@@ -626,6 +666,38 @@ Every catalog entry carries when it was added and when its content last changed.
 
 **Business objects:** `feature` (write), `business_object` (write), `workflow` (write), `stream` (write), `change` (write)
 
+#### Review a feature claim by claim (`catalog.feature.claim`)
+
+*implemented* · Component: Desktop app (Electron) · added 2026-12-26 12:27 UTC · Tickets: [PRODUCTCREATOR-89](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-89)
+
+An experimental, toggleable review mode on the feature detail page splits a long requirement into numbered claims highlighted in the source text. The reviewer marks each claim Correct or Question (with an inline note), jumps with keyboard shortcuts, and can export a structured feedback summary for the agent. The mode is clearly marked as an experiment and exits back to the normal feature review.
+
+**Actors:** Product owner, Developer
+
+**Serves goals:** G5 Convenient work in the app without an agent
+
+**Requirements**
+
+- **R1** The feature detail page offers a toggle into claim-by-claim mode, marked with a subtle experiment badge, and a control that exits back to the normal review view
+- **R2** In claim-by-claim mode a long requirement is split into numbered checkable claims; the same numbers highlight the matching spans in the original requirement text so the source context stays visible
+- **R3** When an automatic split is awkward, the reviewer can merge claims or show the requirement as a whole
+- **R4** A left review queue lists the requirements of the feature with progress; each claim has Correct (Y) and Question (Q) actions, and J advances to the next claim
+- **R5** A Question on a claim opens an inline note attached to that exact claim; the page offers a copyable structured feedback summary for the agent (feature id, requirement id, claim index, note)
+- **R6** Claim review state is local UI state only (localStorage allowed); it does not mutate the catalog YAML. New strings exist in en, ru and de
+- **R7** The right rail of the experiment view states the hypothesis, why it may work, why it may not, and how it will be verified *(should)*
+
+**Acceptance criteria**
+
+- **A1** (covers R2, R3): splitRequirementClaims turns a multi-clause requirement into ordered claims with source spans; merge/show-whole returns one claim covering the full text
+- **A2** (covers R1, R4, R5): On a built app, opening claim mode on a feature shows the experiment badge, highlighted source spans, Correct/Question actions and a feedback summary that includes the feature id, R id and claim index
+- **A3** (covers R6, R7): Claim mode strings exist in en, ru and de; toggling mode writes no catalog YAML; the hypothesis rail is visible in the experiment view
+
+**Decisions**
+
+- **D1** Claim-by-claim review stays behind an experiment toggle, off by default, for Pass 1; promotion or removal is decided after real review usage — Product owner: keep the experiment isolated until review practice shows whether claim splitting helps or adds click cost (2026-12-26)
+
+**Business objects:** `feature` (read)
+
 #### Create and edit a feature (`catalog.feature.edit`)
 
 *implemented* · Component: Core package · added 2026-11-30 06:03 UTC · changed 2026-12-08 09:46 UTC · Tickets: [PRODUCTCREATOR-32](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-32), [PRODUCTCREATOR-46](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-46), [PRODUCTCREATOR-7](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-7), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66)
@@ -665,6 +737,40 @@ Creates or changes a feature card with its spec; the save is validated before wr
 *S2 — A feature page with its spec, tickets and impact*
 
 **Business objects:** `feature` (write)
+
+#### Review a feature on its detail page (`catalog.feature.review`)
+
+*implemented* · Component: Desktop app (Electron) · added 2026-12-26 12:27 UTC · Tickets: [PRODUCTCREATOR-89](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-89)
+
+The feature detail page is a reading and review surface: a sticky header with status, dates, section tabs and Edit/Approve; on wide screens a three-column layout (outline, ~72ch reading column, metadata rail); requirement rows with coverage and a local reviewed toggle; acceptance cards with covers, verify and latest result.
+
+**Actors:** Product owner, Client, Developer
+
+**Serves goals:** G5 Convenient work in the app without an agent, G2 One model, two specs
+
+**Requirements**
+
+- **R1** A sticky review header shows the feature id, lifecycle badge, created and updated dates, section tabs with item counts (Overview, Requirements, Acceptance Criteria, Decisions, Links), and always-reachable Edit and Approve actions
+- **R2** On wide screens the page uses three columns: a left outline (On this page) with section jump links, a local reviewed-requirements progress bar and quick health checks (criteria without verify, requirements without acceptance coverage); a center reading column constrained to about 72ch with comfortable line-height; a right metadata rail with properties (status, context, entity, action, owner, actors, goals), business objects, tickets and code files. Narrower widths fall back gracefully without losing actions or content
+- **R3** Metadata that belongs in the rail is not repeated as a dense grid at the top of the reading column
+- **R4** Each requirement row shows an ID badge, SpecText with a bold lead-in and chips for code spans and cross-references (R9, feature ids, tickets), coverage chips (covered by A…), and a per-requirement reviewed toggle
+- **R5** The reviewed state of requirements is kept in local UI state and localStorage keyed by feature id plus a content fingerprint; it survives reloads and never mutates the YAML catalog
+- **R6** Each acceptance criterion is a card with covers R… chips in the header, formatted criterion text, a VerifyChip for the verify command, and the latest acceptance result badge from catalog.acceptance.edit
+- **R7** Existing edit, approve, pending-change banners, approval gaps, language tabs, print/export links and deep links (?item=, ?field=) keep working on the redesigned page
+- **R8** All new UI strings of this page exist in every locale of the renderer (en, ru, de); Russian and English match the Pass 1 mockup wording
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2, R3): On a built app, the page of spec.document.layout shows the sticky header with tabs and counts, three columns at 1280px (outline, reading column ≤72ch, metadata rail), and no property grid above the description in the reading column
+- **A2** (covers R4, R6): Requirement rows show ID, coverage chips and SpecText; acceptance cards show covers, VerifyChip and the acceptance badge
+- **A3** (covers R5): Marking a requirement reviewed, reloading the page, keeps it reviewed for the same feature content and clears it when the requirement text fingerprint changes; no catalog YAML file is written
+- **A4** (covers R7, R8): Edit and Approve remain reachable; ?item=R1 scrolls to the requirement; new strings exist in en, ru and de
+
+**Constraints**
+
+- **C1** *usability* The center reading column stays near 72ch so long agent prose stays scannable
+
+**Business objects:** `feature` (read)
 
 #### Pick up catalog files changed outside the app (`catalog.files.watch`)
 
@@ -2748,7 +2854,7 @@ flowchart TB
   n29[("Business object (31)")]
   n30[("Change (16)")]
   n31[("Document (8)")]
-  n32[("Feature (36)")]
+  n32[("Feature (39)")]
   n33[("Project (23)")]
   n34[("Stream (26)")]
   n35[("Workflow (28)")]
@@ -3120,7 +3226,7 @@ A business capability: features/<context>/<entity>.<action>.yml
 | created | `datetime?` | when the entry was added (set by the storage) |
 | updated | `datetime?` | when its content last changed (set by the storage) |
 
-**Used by:** Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Create and edit a feature (write), Show events and streams (read), Show calls and workflows (read), Build the feature matrix (read), Show the entity × action matrix (read), Keep the catalogs of projects isolated (read), Create and edit a stream (read), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Review the links of an entry by an agent (read), Move functions/ folders to features/ (write), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Build the work package of a change or a feature (read), Link code to features (write), Check changes (read), Show what a change affects (read), Compare links with the code (read), Find unlinked features and unread objects (read), Validate the catalog (read)
+**Used by:** Format agent prose and shared UI primitives (read), Implement a change (write), Plan a change of existing entries (read), Review and approve a change (read), Show data through objects (read), Build the diagram data of a mode (read), Show the catalog diagram in modes (read), Show creation and change dates (read), Stamp creation and change dates (write), Review a feature claim by claim (read), Create and edit a feature (write), Review a feature on its detail page (read), Show events and streams (read), Show calls and workflows (read), Build the feature matrix (read), Show the entity × action matrix (read), Keep the catalogs of projects isolated (read), Create and edit a stream (read), Translate the catalog content (write), Show unlinked features (read), Read the catalog through MCP (read), Work with changes through MCP (read), Review the links of an entry by an agent (read), Move functions/ folders to features/ (write), Generate the agent spec bundle (read), Changes in the spec (read), Diagrams in the spec (read), Split diagrams into an overview and details (read), Compose a document from blocks (read), Render the spec for people (read), Check that the committed spec is up to date (read), Select the scope of a spec (read), Build the work package of a change or a feature (read), Link code to features (write), Check changes (read), Show what a change affects (read), Compare links with the code (read), Find unlinked features and unread objects (read), Validate the catalog (read)
 
 ### Acceptance criterion (`feature.acceptance`)
 

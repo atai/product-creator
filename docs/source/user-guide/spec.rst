@@ -356,7 +356,7 @@ Once the change is made smaller, dropped or implemented, or the limit is raised,
 (``get_change``, ``get_catalog_entry``, the change page, ``apply_plan``) is not a hand-over and works as always,
 so a too large plan can be seen and fixed; ``validate_plan`` and ``apply_plan`` with a ``change`` return the
 report of the whole change as it will be stored, and a no-go draft is written all the same. The **change page**
-shows the report right under *Approve*: warn as a notice, no-go with the words that the work cannot be handed
+shows the report with the size verdict in the summary strip and next to *Approve*: warn as a notice, no-go with the words that the work cannot be handed
 over.
 
 The limits are in ``product-creator.yml`` and **only people change them**: *Edit project* has a table *Size

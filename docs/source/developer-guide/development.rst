@@ -117,6 +117,9 @@ container, en and ru) and ``project-form`` (headers of the external systems colu
 button looks like the one of the service form) belong to PRODUCTCREATOR-48. The check ``services-table``
 (the services and libraries tables of the Workspace page in a window 1280 px wide fit their container with
 the probe components with long unbroken texts added to the copy, en and ru) belongs to PRODUCTCREATOR-80.
+The checks ``feature-review``, ``feature-claim`` and ``change-review`` cover the Pass 1 review UI
+(PRODUCTCREATOR-89): the feature page at 1280 px, the experimental claim-by-claim mode, and the structured
+change page.
 
 ``PC_SMOKE_QUIT=1`` ends the smoke run through ``app.quit()`` (the path of Cmd+Q: ``will-quit`` →
 cleanup → ``app.exit``) instead of exiting directly; a run that does not end in time means quitting hangs.
