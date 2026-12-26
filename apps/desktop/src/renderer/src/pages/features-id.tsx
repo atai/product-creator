@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { Feature } from '@pc/core/types';
+import { useOnCatalogRefresh } from '@/catalogRefresh';
 import FeatureForm from '@/components/FeatureForm';
 import Link from 'next/link';
 import FormHelpHint from '@/components/FormHelpHint';
@@ -55,7 +56,9 @@ export default function FeatureDetail() {
     if (wantedField) setEditMode(true);
   }, [wantedField]);
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    // the open form keeps its input; the card is re-read when the screen shows it (app.ui.refresh R1)
+    if (editMode) return;
     fetch(`/api/feature?id=${id}`)
       .then((res) => {
         if (!res.ok) throw new Error(t('feature.notFound'));
@@ -69,7 +72,9 @@ export default function FeatureDetail() {
         setError(t('feature.notFound'));
         setLoading(false);
       });
-  }, [id]);
+  }, [id, editMode]);
+  useEffect(load, [load]);
+  useOnCatalogRefresh(load);
 
   if (loading) {
     return (

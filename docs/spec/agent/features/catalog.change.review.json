@@ -579,5 +579,50 @@
   ],
   "calledBy": [],
   "workflows": [],
-  "issues": []
+  "issues": [
+    {
+      "severity": "warning",
+      "intended": "error",
+      "check": "design",
+      "code": "code_ref_file_not_found",
+      "kind": "feature",
+      "id": "catalog.change.review",
+      "field": "code_refs[2].file",
+      "message": "renderer/src/components/changeDiffWords.ts does not exist in desktop (apps/desktop/src). Fix the path.",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
+    },
+    {
+      "severity": "warning",
+      "intended": "error",
+      "check": "design",
+      "code": "code_ref_file_not_found",
+      "kind": "feature",
+      "id": "catalog.change.review",
+      "field": "code_refs[3].file",
+      "message": "renderer/src/components/changeDiffWords.test.ts does not exist in desktop (apps/desktop/src). Fix the path.",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
+    },
+    {
+      "severity": "warning",
+      "intended": "error",
+      "check": "design",
+      "code": "code_ref_file_not_found",
+      "kind": "feature",
+      "id": "catalog.change.review",
+      "field": "code_refs[4].file",
+      "message": "renderer/src/components/ChangeReviewLayout.tsx does not exist in desktop (apps/desktop/src). Fix the path.",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
+    },
+    {
+      "severity": "warning",
+      "intended": "error",
+      "check": "design",
+      "code": "code_ref_file_not_found",
+      "kind": "feature",
+      "id": "catalog.change.review",
+      "field": "code_refs[5].file",
+      "message": "renderer/src/hooks/useReviewedEntries.ts does not exist in desktop (apps/desktop/src). Fix the path.",
+      "component": "ec457b8f-8d3a-4187-a38d-0e91adba0168"
+    }
+  ]
 }

@@ -112,8 +112,10 @@ Prisma schema, OpenAPI candidates filtered by ``git ls-files``, ``workspace:`` d
 
 The desktop main process exposes the editor operations over IPC (``pc:editor:*`` in
 ``apps/desktop/src/shared/ipc.ts``); after every successful write the workspace is re-read and the
-renderer reloads. Generation uses ``pc:openapi:info|generate|generate-all|cancel`` and pushes
-``pc:openapi:event`` (log chunks and status changes) to the renderer.
+workspace-changed event is sent. The renderer refreshes the subscribed screens in place
+(``renderer/src/catalogRefresh.ts``, app.ui.refresh); the window reloads only when the set of open
+projects or their components changes. Generation uses ``pc:openapi:info|generate|generate-all|cancel`` and
+pushes ``pc:openapi:event`` (log chunks and status changes) to the renderer.
 
 Issue tracker check
 -------------------

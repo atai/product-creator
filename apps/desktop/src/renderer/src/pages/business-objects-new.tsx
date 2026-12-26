@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useOnCatalogRefresh } from '@/catalogRefresh';
 import { BUSINESS_OBJECT_KINDS, LIFECYCLES, LINKS_CHECKS, type BusinessObject, type BusinessObjectField, type BusinessObjectKind, type BusinessObjectTable, type BusinessObjectTableColumn, type LinksCheck } from '@pc/core/types';
 import { BASE_FIELD_TYPES, buildTypeOptions } from '@pc/core/businessObjectTypeCatalog';
 import { t } from '@/i18n';
@@ -62,27 +63,29 @@ export default function NewBusinessObjectPage() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    const loadObjects = async () => {
-      try {
-        setLoadingTypes(true);
-        const endpoint = selectedApp
-          ? `/api/business-objects?app=${encodeURIComponent(selectedApp)}`
-          : '/api/business-objects';
-        const response = await fetch(endpoint);
-        if (response.ok) {
-          const data = await response.json();
-          setExistingObjects(data);
-        }
-      } catch (err) {
-        console.error('Failed to load business objects for type catalog', err);
-      } finally {
-        setLoadingTypes(false);
+  const loadObjects = useCallback(async () => {
+    try {
+      setLoadingTypes(true);
+      const endpoint = selectedApp
+        ? `/api/business-objects?app=${encodeURIComponent(selectedApp)}`
+        : '/api/business-objects';
+      const response = await fetch(endpoint);
+      if (response.ok) {
+        const data = await response.json();
+        setExistingObjects(data);
       }
-    };
-
-    loadObjects();
+    } catch (err) {
+      console.error('Failed to load business objects for type catalog', err);
+    } finally {
+      setLoadingTypes(false);
+    }
   }, [selectedApp]);
+
+  useEffect(() => {
+    void loadObjects();
+  }, [loadObjects]);
+  // a catalog write updates the type options in place (app.ui.refresh R1); the form keeps its input
+  useOnCatalogRefresh(loadObjects);
 
   const typeOptions = useMemo(
     () => buildTypeOptions(existingObjects, form.id.trim() || undefined),

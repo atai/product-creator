@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm, useFieldArray } from 'react-hook-form';
+import { useOnCatalogRefresh } from '@/catalogRefresh';
 import { LIFECYCLES, LINKS_CHECKS, Feature } from '@pc/core/types';
 import * as yaml from 'js-yaml';
 import FormHelpHint from './FormHelpHint';
@@ -103,7 +104,7 @@ export default function FeatureForm({ existingCard, mode }: FeatureFormProps) {
     name: 'objects',
   });
 
-  useEffect(() => {
+  const loadObjectIds = useCallback(() => {
     fetch('/api/business-objects')
       .then((r) => (r.ok ? r.json() : []))
       .then((list: { id: string; childObjects?: { id: string }[] }[]) =>
@@ -111,6 +112,9 @@ export default function FeatureForm({ existingCard, mode }: FeatureFormProps) {
       )
       .catch(() => setObjectIds([]));
   }, []);
+  useEffect(loadObjectIds, [loadObjectIds]);
+  // a catalog write updates the object options in place (app.ui.refresh R1); the form keeps its input
+  useOnCatalogRefresh(loadObjectIds);
 
   useEffect(() => {
     const appParam = searchParams.get('app');

@@ -1,8 +1,9 @@
 'use client';
 
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { useOnCatalogRefresh } from '@/catalogRefresh';
 import { LIFECYCLES, type BusinessObject, type Feature, type Stream } from '@pc/core/types';
 import type { ProductGoal } from '@pc/core/project/model';
 import LifecycleBadge from '@/components/LifecycleBadge';
@@ -87,7 +88,7 @@ export default function GoalViewPage() {
   const [streams, setStreams] = useState<Stream[]>([]);
   const [objects, setObjects] = useState<BusinessObject[]>([]);
 
-  useEffect(() => {
+  const reload = useCallback(() => {
     void window.pc.workspace.get().then((info) => {
       // first project wins on a clash of ids, as in the goal pickers
       const found = info.projects.flatMap((p) => p.project?.goals ?? []).find((g) => g.id === id);
@@ -99,6 +100,9 @@ export default function GoalViewPage() {
       setObjects(o);
     });
   }, [id]);
+  useEffect(reload, [reload]);
+  // a catalog write updates the goal page in place (app.ui.refresh R1)
+  useOnCatalogRefresh(reload);
 
   const plan = useMemo(() => goalPlan(id, features, streams), [id, features, streams]);
   const streamNames = useMemo(() => new Map(streams.map((s) => [s.stream, s.name])), [streams]);

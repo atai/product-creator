@@ -19,6 +19,13 @@ you can edit them by hand or review them in git.
 Files are validated with JSON Schemas (``packages/core/schema/*.schema.json``) and reloaded
 automatically when they change on disk.
 
+The open screens of the app follow the catalog without your help (PRODUCTCREATOR-91): a write —
+yours or an agent's over MCP — makes the open screens fetch their data again in place, so scroll
+position, focus and unsubmitted input are kept. An open form keeps its input: the editor screens
+(the feature, stream and workflow forms) re-read their entry only while the form has nothing
+unsaved. The window reloads only when the set of open projects or the components of a project
+changes, or the interface language changes.
+
 .. _features:
 
 Features

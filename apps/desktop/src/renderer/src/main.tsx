@@ -4,6 +4,7 @@ import './globals.css';
 import { StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HashRouter, Route, Routes } from 'react-router-dom';
+import { catalogRefresh } from '@/catalogRefresh';
 import Header from '@/components/Header';
 import { setUiLanguage } from '@/i18n';
 import { PAGES } from '@/routes';
@@ -11,8 +12,10 @@ import { loadScreenStates, ScreenStateSync } from '@/screenState';
 
 initRendererErrorReporting();
 
-// Header and pages read apps/projects once; reload when the set of opened projects changes
-window.pc.onWorkspaceChanged(() => window.location.reload());
+// A catalog write refreshes the open screens in place (app.ui.refresh, PRODUCTCREATOR-91); the window reloads
+// only when the set of projects or their components changes (or the interface language, which the main
+// process reloads itself)
+catalogRefresh();
 
 function render() {
   createRoot(document.getElementById('root')!).render(

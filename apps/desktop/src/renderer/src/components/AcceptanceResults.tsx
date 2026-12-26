@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { AcceptanceResult, CriterionState, CriterionView, FeatureAcceptanceView } from '@pc/core/acceptance/store';
+import { useOnCatalogRefresh } from '@/catalogRefresh';
 import { t, type MessageKey } from '@/i18n';
 
 /**
@@ -32,6 +33,8 @@ export function useAcceptance(featureId: string): Acceptance {
       alive = false;
     };
   }, [featureId, tick]);
+  // a catalog write updates the results in place (app.ui.refresh R1)
+  useOnCatalogRefresh(reload);
   return { ...state, reload };
 }
 

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { useOnCatalogRefresh } from '@/catalogRefresh';
 import type { TranslationList, TranslationRow } from '@pc/core/i18n/list';
 import CatalogPageLayout from '@/components/CatalogPageLayout';
 import ValidationIssues, { entryHref, type Issue } from '@/components/ValidationIssues';
@@ -43,18 +44,26 @@ export default function ProblemsPage() {
   const designOnly = view.design === '1';
   const gapsOnly = view.gaps === '1';
 
-  useEffect(() => {
+  const load = useCallback(() => {
     fetch(app ? `/api/validation?app=${encodeURIComponent(app)}` : '/api/validation')
       .then((r) => r.json())
       .then(setData)
       .catch(() => setData({ errors: 0, warnings: 0, infos: 0, issues: [] }));
   }, [app]);
+  useEffect(load, [load]);
 
-  useEffect(() => {
+  const loadProjects = useCallback(() => {
     void window.pc.workspace.get().then((info) =>
       setProjects(info.projects.flatMap((p) => (p.project ? [{ id: p.project.id, languages: p.project.languages?.length ? p.project.languages : [p.project.spec?.language ?? 'en'], components: p.project.components.map((c) => ({ id: c.id, slug: c.slug })) }] : [])))
     );
   }, []);
+  useEffect(loadProjects, [loadProjects]);
+  // a catalog write updates the issues in place (app.ui.refresh R1); the ticket check result stays until the next check
+  const reload = useCallback(() => {
+    load();
+    loadProjects();
+  }, [load, loadProjects]);
+  useOnCatalogRefresh(reload);
 
   // the texts of the chosen language that are not translated (GET /api/translations), of the projects that translate into it
   useEffect(() => {

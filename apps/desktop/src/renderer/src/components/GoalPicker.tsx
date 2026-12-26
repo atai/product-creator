@@ -1,17 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { ProductGoal } from '@pc/core/project/model';
+import { useOnCatalogRefresh } from '@/catalogRefresh';
 import { t } from '@/i18n';
 
 /** Goals of the open projects (first project wins on a clash of ids), PRODUCTCREATOR-46 */
 export function useProductGoals(): ProductGoal[] {
   const [goals, setGoals] = useState<ProductGoal[]>([]);
-  useEffect(() => {
+  const load = useCallback(() => {
     void window.pc.workspace.get().then((info) => {
       const byId = new Map<string, ProductGoal>();
       for (const p of info.projects) for (const g of p.project?.goals ?? []) if (!byId.has(g.id)) byId.set(g.id, g);
       setGoals([...byId.values()]);
     });
   }, []);
+  useEffect(load, [load]);
+  // a catalog write updates the goals (they live in the project model) in place (app.ui.refresh R1)
+  useOnCatalogRefresh(load);
   return goals;
 }
 

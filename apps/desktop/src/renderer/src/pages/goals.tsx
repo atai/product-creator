@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import type { BusinessObject, Feature, Stream } from '@pc/core/types';
 import type { ProductGoal } from '@pc/core/project/model';
 import type { WorkspaceProjectInfo } from '../../../shared/ipc';
+import { useOnCatalogRefresh } from '@/catalogRefresh';
 import CatalogPageLayout from '@/components/CatalogPageLayout';
 import { t } from '@/i18n';
 import { isRec, setAt, unsetAt, getAt, type Rec } from '@pc/core/i18n/text';
@@ -204,10 +205,13 @@ function ProjectGoals({ info, many, scope, catalogScope, onInfo }: { info: Works
   // the catalog of this project (or of the chosen component of it) only (catalog.project.isolate R4): with
   // equal ids of two projects every section shows its own names, never the same-id entry of another project
   const [catalog, setCatalog] = useState<Catalog>({ features: [], streams: [], objects: [] });
-  useEffect(() => {
+  const loadCatalog = useCallback(() => {
     const q = `?app=${encodeURIComponent(catalogScope)}`;
     void Promise.all([load(`/api/features${q}`), load(`/api/streams${q}`), load(`/api/business-objects${q}`)]).then(([features, streams, objects]) => setCatalog({ features, streams, objects }));
   }, [catalogScope]);
+  useEffect(loadCatalog, [loadCatalog]);
+  // a catalog write updates the usage and the names in place (app.ui.refresh R1); the rows keep their unsubmitted input
+  useOnCatalogRefresh(loadCatalog);
   const usage = useMemo(() => goalUsage(goals.map((g) => g.id), catalog.features, catalog.streams), [goals, catalog]);
   const names = useMemo(
     () => ({
@@ -305,13 +309,16 @@ export default function GoalsPage() {
   const refresh = useCallback(() => {
     void window.pc.workspace.get().then((info) => setProjects(info.projects));
   }, [setProjects]);
-  useEffect(() => {
+  const load = useCallback(() => {
     void fetch('/api/apps')
       .then((r) => r.json())
       .then((d) => setApps(d.apps ?? []))
       .catch(() => setApps([]));
     refresh();
   }, [refresh]);
+  useEffect(load, [load]);
+  // a catalog write updates the goals (they live in the project model) in place (app.ui.refresh R1)
+  useOnCatalogRefresh(load);
   // Goals belong to a project: with a project or a component chosen only the sections of that project stay (R4, A5)
   const scopeProject = projectOfScope(apps, scope);
   const open = (projects ?? []).filter((p) => p.project && (!scopeProject || p.project.id === scopeProject));

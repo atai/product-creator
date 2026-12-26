@@ -1,8 +1,9 @@
 'use client';
 
-import { Fragment, useState, useEffect, useMemo } from 'react';
+import { Fragment, useState, useEffect, useCallback, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { BusinessObject, Feature, Stream } from '@pc/core/types';
+import { useOnCatalogRefresh } from '@/catalogRefresh';
 import CatalogPageLayout from '@/components/CatalogPageLayout';
 import ImpactPanel from '@/components/ImpactPanel';
 import LifecycleBadge from '../components/LifecycleBadge';
@@ -36,33 +37,40 @@ export default function BusinessObjectsPage() {
   const goals = useProductGoals();
   const searchQuery = view.q || openId;
 
-  useEffect(() => {
-    const loadObjects = async () => {
-      try {
-        setLoading(true);
-        const endpoint = selectedApp
-          ? `/api/business-objects?app=${encodeURIComponent(selectedApp)}&hierarchical=true`
-          : '/api/business-objects?hierarchical=true';
-        const response = await fetch(endpoint);
-        if (response.ok) {
-          const data = await response.json();
-          setBusinessObjects(data);
-        }
-      } catch (error) {
-        console.error(t('objects.loadFailed'), error);
-      } finally {
-        setLoading(false);
+  const loadObjects = useCallback(async () => {
+    try {
+      setLoading(true);
+      const endpoint = selectedApp
+        ? `/api/business-objects?app=${encodeURIComponent(selectedApp)}&hierarchical=true`
+        : '/api/business-objects?hierarchical=true';
+      const response = await fetch(endpoint);
+      if (response.ok) {
+        const data = await response.json();
+        setBusinessObjects(data);
       }
-    };
-
-    loadObjects();
+    } catch (error) {
+      console.error(t('objects.loadFailed'), error);
+    } finally {
+      setLoading(false);
+    }
   }, [selectedApp]);
 
   useEffect(() => {
-    const list = (url: string) => fetch(url).then((r) => r.json()).then((d) => (Array.isArray(d) ? d : [])).catch(() => []);
+    void loadObjects();
+  }, [loadObjects]);
+
+  const list = useCallback((url: string) => fetch(url).then((r) => r.json()).then((d) => (Array.isArray(d) ? d : [])).catch(() => []), []);
+  const loadHelpers = useCallback(() => {
     void list('/api/features').then(setFeatures);
     void list('/api/streams').then(setStreams);
-  }, []);
+  }, [list]);
+  useEffect(loadHelpers, [loadHelpers]);
+  // a catalog write updates the list in place (app.ui.refresh R1); expanded rows and the search keep their state
+  const reload = useCallback(() => {
+    void loadObjects();
+    loadHelpers();
+  }, [loadObjects, loadHelpers]);
+  useOnCatalogRefresh(reload);
 
   const ofGoal = useMemo(() => (view.goal ? objectsOfGoal(businessObjects, features, streams, view.goal) : businessObjects), [businessObjects, features, streams, view.goal]);
 

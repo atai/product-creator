@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Fuse from 'fuse.js';
 import { LIFECYCLES, Feature, Stream } from '@pc/core/types';
+import { useOnCatalogRefresh } from '@/catalogRefresh';
 import CatalogPageLayout from '@/components/CatalogPageLayout';
 import LifecycleBadge from '../components/LifecycleBadge';
 import { byUpdated, formatDate } from '@/components/EntryDates';
@@ -31,15 +32,16 @@ export default function FeaturesPage() {
   // order of the list: as loaded, or the last changed first (PRODUCTCREATOR-59); an unknown value is the default
   const sortBy: 'default' | 'changed' = view.sort === 'changed' ? 'changed' : 'default';
 
-  useEffect(() => {
+  const loadStreams = useCallback(() => {
     fetch('/api/streams')
       .then((res) => res.json())
       .then((data) => setStreams(Array.isArray(data) ? data : []))
       .catch(() => setStreams([]));
   }, []);
+  useEffect(loadStreams, [loadStreams]);
 
   const appParam = searchParams.get('app');
-  useEffect(() => {
+  const load = useCallback(() => {
     // Load functions with app filter from URL
     const url = appParam ? `/api/features?app=${encodeURIComponent(appParam)}` : '/api/features';
 
@@ -55,6 +57,13 @@ export default function FeaturesPage() {
         setLoading(false);
       });
   }, [appParam]);
+  useEffect(load, [load]);
+  // a catalog write updates the list in place (app.ui.refresh R1)
+  const reload = useCallback(() => {
+    load();
+    loadStreams();
+  }, [load, loadStreams]);
+  useOnCatalogRefresh(reload);
 
   useEffect(() => {
     let result = functions;

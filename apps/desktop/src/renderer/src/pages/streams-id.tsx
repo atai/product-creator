@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useForm, useFieldArray, Controller, type Control } from 'react-hook-form';
+import { useOnCatalogRefresh } from '@/catalogRefresh';
 import { LIFECYCLES, type Feature, type Lifecycle, type Stream, type StreamStage, type Workflow } from '@pc/core/types';
 import streamSchema from '@pc/core/schema/stream.schema.json';
 import FormHelpHint from '@/components/FormHelpHint';
@@ -180,7 +181,7 @@ export default function StreamEditPage() {
   const stages = useFieldArray({ control, name: 'stages', keyName: 'key' });
 
   // what a stage can name: features and workflows of the catalog, actors and systems of the project
-  useEffect(() => {
+  const loadOptions = useCallback(() => {
     void fetch('/api/features').then((r) => r.json()).then((d: Feature[]) => setFeatures(Array.isArray(d) ? d.map((f) => ({ id: f.id, label: `${f.name} (${f.id})` })).sort((a, b) => a.id.localeCompare(b.id)) : []));
     void fetch('/api/workflows').then((r) => r.json()).then((d: Workflow[]) => setWorkflows(Array.isArray(d) ? d.map((w) => ({ id: w.workflow, label: `${w.name ?? w.workflow} (${w.workflow})` })) : []));
     void window.pc.workspace.get().then((info) => {
@@ -191,6 +192,7 @@ export default function StreamEditPage() {
       setPerformers([...new Map(all.map((o) => [o.id, o])).values()]);
     });
   }, []);
+  useEffect(loadOptions, [loadOptions]);
 
   const loadStream = useCallback(async () => {
     try {
@@ -225,6 +227,13 @@ export default function StreamEditPage() {
     if (appParam) setSelectedApp(appParam);
     if (!isNew) void loadStream();
   }, [isNew, loadStream, searchParams]);
+  // a catalog write updates the pickers at once; the entry itself only when the form has no unsaved input (app.ui.refresh R1)
+  useOnCatalogRefresh(
+    useCallback(() => {
+      loadOptions();
+      if (!isDirty && !isNew) void loadStream();
+    }, [loadOptions, isDirty, isNew, loadStream])
+  );
 
   /** Form values → the card as it is saved (and as the translation tab sees it) */
   const toStream = (data: StreamFormData): Stream => {

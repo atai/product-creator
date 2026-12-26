@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useOnCatalogRefresh } from '@/catalogRefresh';
 import FormHelpHint from '@/components/FormHelpHint';
 import cytoscape from 'cytoscape';
 import dagre from 'cytoscape-dagre';
@@ -268,7 +269,7 @@ export default function DiagramPage() {
     setParams(next);
   };
 
-  useEffect(() => {
+  const loadLists = useCallback(() => {
     fetch(app ? `/api/features?app=${encodeURIComponent(app)}` : '/api/features')
       .then((r) => r.json())
       .then((data: Feature[]) => setFeatures(data))
@@ -278,8 +279,10 @@ export default function DiagramPage() {
       .then((data: Stream[]) => setStreams(Array.isArray(data) ? data : []))
       .catch(() => setStreams([]));
   }, [app]);
+  useEffect(loadLists, [loadLists]);
+  useOnCatalogRefresh(loadLists);
 
-  useEffect(() => {
+  const loadDiagram = useCallback(() => {
     // the Token spent report has its own data; the drawn diagram of another mode is dropped
     if (mode === 'usage') {
       setDiagram(null);
@@ -301,6 +304,13 @@ export default function DiagramPage() {
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
   }, [mode, app, context, lifecycle, focus, stream, expand]);
+  useEffect(loadDiagram, [loadDiagram]);
+  // a catalog write redraws the diagram in place (app.ui.refresh R1); the saved zoom and position of the view stay
+  const reload = useCallback(() => {
+    loadLists();
+    loadDiagram();
+  }, [loadLists, loadDiagram]);
+  useOnCatalogRefresh(reload);
 
   useEffect(() => {
     cyInstance.current?.destroy();

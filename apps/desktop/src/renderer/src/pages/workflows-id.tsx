@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useForm, useFieldArray } from 'react-hook-form';
+import { useOnCatalogRefresh } from '@/catalogRefresh';
 import { LIFECYCLES, type Lifecycle, type Workflow } from '@pc/core/types';
 import FormHelpHint from '@/components/FormHelpHint';
 import PendingChanges from '@/components/PendingChanges';
@@ -140,6 +141,12 @@ export default function WorkflowEditPage() {
       void loadWorkflow();
     }
   }, [isNew, loadWorkflow, searchParams]);
+  // a catalog write re-reads the workflow when the form has no unsaved input (app.ui.refresh R1)
+  useOnCatalogRefresh(
+    useCallback(() => {
+      if (!isDirty && !isNew) void loadWorkflow();
+    }, [isDirty, isNew, loadWorkflow])
+  );
 
 
   const onSubmit = async (data: WorkflowFormData) => {

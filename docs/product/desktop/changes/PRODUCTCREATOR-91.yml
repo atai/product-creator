@@ -1,0 +1,115 @@
+change: PRODUCTCREATOR-91
+name: Refresh the screens on catalog writes
+lifecycle: implemented
+entries:
+  - kind: feature
+    id: app.ui.refresh
+    op: upsert
+    component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+    data:
+      acceptance:
+        - covers:
+            - R1
+            - R2
+          id: A1
+          text: 'The decision between refresh and reload is a pure function of the workspace info before and after the event: the same projects with the same components refresh, a project opened or closed or a component added or removed reloads'
+          verify: pnpm --filter desktop test catalogRefresh
+        - covers:
+            - R3
+          id: A2
+          text: With a fake bridge, a burst of three workspace-changed events with an unchanged workspace fires the refresh exactly once
+          verify: pnpm --filter desktop test catalogRefresh
+        - covers:
+            - R1
+            - R2
+          id: A3
+          text: A subscriber of the refresh event (the changes list) fetches its data again on the event; on a changed set of projects or components the window reloads instead
+          verify: pnpm --filter desktop test catalogRefresh
+      actors:
+        - product_owner
+        - ai_agent
+      apis: []
+      bounded_context: app
+      calls:
+        - project.workspace.open
+      consumes: []
+      decisions:
+        - decision: The reload decision is made in the renderer, from the workspace info the workspace-changed event already carries; the main process keeps sending that event for every catalog write
+          id: D1
+          reason: The renderer holds the previous workspace info of this window; the main process stays free of renderer state
+        - decision: Screens subscribe to one refresh event and fetch their data again; the event carries no payload about what was written
+          id: D2
+          reason: Which data a screen shows is its own knowledge; a payload would couple the main process to every screen
+      description: A write of catalog data — by a person in the app or by an agent through MCP — updates the data of the open screens in place. The window reloads only when the set of open projects or their components changes, or the interface language changes.
+      emits: []
+      entity: ui
+      goals:
+        - G4
+        - G5
+      id: app.ui.refresh
+      i18n:
+        ru:
+          acceptance:
+            A1:
+              text: 'Решение между обновлением и перезагрузкой — чистая функция от состояния рабочего пространства до и после события: те же проекты с теми же компонентами — обновление; открытый или закрытый проект, добавленный или удалённый компонент — перезагрузка'
+            A2:
+              text: 'С подменённым мостом: серия из трёх событий изменения рабочего пространства с неизменным пространством вызывает обновление ровно один раз'
+            A3:
+              text: Подписчик события обновления (список changes) снова запрашивает свои данные по событию; при изменившемся наборе проектов или компонентов окно перезагружается вместо обновления
+          description: Запись данных каталога — человеком в приложении или агентом через MCP — обновляет данные открытых экранов на месте. Окно перезагружается только при изменении набора открытых проектов или их компонентов либо языка интерфейса.
+          name: Обновление экранов при записях каталога
+          requirements:
+            R1:
+              text: 'Запись данных каталога обновляет данные каждого открытого экрана без перезагрузки окна: экран сохраняет положение прокрутки, фокус и несохранённый ввод'
+            R2:
+              text: Окно перезагружается при изменении набора открытых проектов или компонентов проекта; остальные записи каталога перезагрузки не вызывают
+            R3:
+              text: Серия записей подряд обновляет открытые экраны один раз, а не по разу на каждую запись
+          _source:
+            name: 4e2254fd
+            description: 78dfa46e
+            requirements:
+              R1:
+                text: a482cf1a
+              R2:
+                text: def567e1
+              R3:
+                text: 2a29db5d
+            acceptance:
+              A1:
+                text: 06aa2eb3
+              A2:
+                text: c1b48d85
+              A3:
+                text: 881e60d2
+      action: refresh
+      lifecycle: approved
+      links_check: auto
+      name: Refresh the screens on catalog writes
+      owner: atai
+      requirements:
+        - id: R1
+          priority: must
+          text: 'A write of catalog data updates the data shown by every open screen without reloading the window: the screen keeps its scroll position, focus and unsubmitted input'
+        - id: R2
+          priority: must
+          text: The window reloads when the set of open projects or the components of a project changes; other catalog writes cause no reload
+        - id: R3
+          priority: must
+          text: Writes that arrive as a burst update the open screens once, not once per write
+      source_file: renderer/src/catalogRefresh.ts
+      tags: []
+      tickets:
+        - PRODUCTCREATOR-91
+description: Catalog writes update the open screens in place; the window reloads only when the set of projects or components changes, or the language changes.
+tickets:
+  - PRODUCTCREATOR-91
+created: '2026-12-26T12:08:05Z'
+updated: '2026-12-26T13:14:36Z'
+i18n:
+  ru:
+    name: Обновление экранов при записях каталога
+    description: Записи каталога обновляют открытые экраны на месте; окно перезагружается только при изменении набора проектов или компонентов либо языка интерфейса.
+    _source:
+      name: 4e2254fd
+      description: '49070233'

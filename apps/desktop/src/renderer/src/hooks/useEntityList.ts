@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useOnCatalogRefresh } from '@/catalogRefresh';
 
 /**
  * Generic hook for entity list pages with search and filtering
@@ -39,6 +40,9 @@ export function useEntityList<T>(
   useEffect(() => {
     loadItems();
   }, [loadItems]);
+
+  // a catalog write updates the list in place (app.ui.refresh R1)
+  useOnCatalogRefresh(loadItems);
 
   // derived on every change of items, query or the field extractor (no state to keep in sync)
   const filteredItems = useMemo(() => {

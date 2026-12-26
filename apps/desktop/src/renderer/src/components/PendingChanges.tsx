@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useOnCatalogRefresh } from '@/catalogRefresh';
 import { t } from '@/i18n';
 
 /** A row of /api/changes (PRODUCTCREATOR-44) */
@@ -22,13 +23,16 @@ export interface ChangeRow {
  */
 export default function PendingChanges({ kind, id }: { kind: 'feature' | 'business_object' | 'workflow' | 'stream'; id: string }) {
   const [changes, setChanges] = useState<ChangeRow[]>([]);
-  useEffect(() => {
+  const load = useCallback(() => {
     if (!id || id === 'new') return;
     fetch('/api/changes')
       .then((r) => r.json())
       .then((rows: ChangeRow[]) => setChanges(rows.filter((c) => (c.lifecycle === 'draft' || c.lifecycle === 'approved') && c.entries.some((e) => e.kind === kind && e.id === id))))
       .catch(() => setChanges([]));
   }, [kind, id]);
+  useEffect(load, [load]);
+  // a catalog write updates the banner in place (app.ui.refresh R1)
+  useOnCatalogRefresh(load);
   if (!changes.length) return null;
   return (
     <div className="mb-4 rounded border border-accent-border bg-accent-soft px-4 py-2 text-sm text-fg" role="note">

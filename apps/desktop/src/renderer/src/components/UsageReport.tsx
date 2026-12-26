@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useOnCatalogRefresh } from '@/catalogRefresh';
 import { Link } from 'react-router-dom';
 import type { UsageSum, UsageTotals } from '@pc/core/usage/store';
 import { t, type MessageKey } from '@/i18n';
@@ -171,7 +172,7 @@ const BUBBLE_MAX = 160;
 export default function UsageReport({ group, view, sort, app, onGroup, onView, onSort }: Props) {
   const [totals, setTotals] = useState<UsageTotals | null>(null);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
+  const load = useCallback(() => {
     setError(null);
     fetch('/api/usage')
       .then(async (r) => {
@@ -181,6 +182,9 @@ export default function UsageReport({ group, view, sort, app, onGroup, onView, o
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
   }, []);
+  useEffect(load, [load]);
+  // a catalog write updates the usage in place (app.ui.refresh R1)
+  useOnCatalogRefresh(load);
 
   const built = totals ? rowsOf(group, totals, app) : { rows: [], without: [] };
   const rows = sortRows(built.rows, sort);

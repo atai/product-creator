@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { useOnCatalogRefresh } from '@/catalogRefresh';
 import { describe, entryDiff, itemText, type EntryDiff } from '@pc/core/change/diff';
 import { approvedByImplementing, entryWhenImplemented } from '@pc/core/change/resulting';
 import { t, type MessageKey } from '@/i18n';
 import ValidationIssues, { entryHref, type Issue } from '@/components/ValidationIssues';
 import FormHelpHint from '@/components/FormHelpHint';
 import EntryDates from '@/components/EntryDates';
+import { loadChange } from '@/pages/changesData';
 import type { SizeReport } from '@pc/core/spec/limits';
 import { invalidText } from '@/components/limitText';
 import ChangeReviewLayout from '@/components/ChangeReviewLayout';
@@ -287,15 +289,13 @@ export default function ChangePage() {
   const review = useReviewedEntries(id);
 
   const load = useCallback(() => {
-    fetch(`/api/change?id=${encodeURIComponent(id)}`)
-      .then(async (r) => {
-        const body = await r.json();
-        if (!r.ok) throw new Error(body.error ?? r.statusText);
-        setView(body as ChangeView);
-      })
+    loadChange<ChangeView>(id)
+      .then(setView)
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
   }, [id]);
   useEffect(load, [load]);
+  // a catalog write updates the change in place (app.ui.refresh R1)
+  useOnCatalogRefresh(load);
 
   const act = async (url: string, body: object) => {
     setBusy(true);

@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { useOnCatalogRefresh } from '@/catalogRefresh';
 import CatalogPageLayout from '@/components/CatalogPageLayout';
 import { byUpdated, ChangedHeader, formatDate } from '@/components/EntryDates';
 import type { ChangeRow } from '@/components/PendingChanges';
 import { t } from '@/i18n';
+import { loadChanges } from '@/pages/changesData';
 import { useScreenParams } from '@/screenState';
 
 /**
@@ -28,15 +30,16 @@ export default function ChangesPage() {
   const sortChanged = view.sort === 'changed';
   const [rows, setRows] = useState<ChangeRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    fetch(`/api/changes${app ? `?app=${encodeURIComponent(app)}` : ''}`)
-      .then(async (r) => {
-        const body = await r.json();
-        if (!r.ok) throw new Error(body.error ?? r.statusText);
-        setRows(body as ChangeRow[]);
-      })
+  const load = useCallback(() => {
+    loadChanges(app)
+      .then(setRows)
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
   }, [app]);
+  useEffect(() => {
+    load();
+  }, [load]);
+  // a catalog write updates the list in place (app.ui.refresh R1)
+  useOnCatalogRefresh(load);
 
   const shown = useMemo(() => {
     const q = view.q.trim().toLowerCase();

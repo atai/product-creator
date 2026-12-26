@@ -212,7 +212,9 @@
       ]
     }
   ],
-  "calledBy": [],
+  "calledBy": [
+    "app.ui.refresh"
+  ],
   "workflows": [
     "project.onboard"
   ],

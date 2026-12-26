@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { useOnCatalogRefresh } from '@/catalogRefresh';
 import FormHelpHint from '@/components/FormHelpHint';
 import { t } from '@/i18n';
 import { useScreenParams } from '@/screenState';
@@ -42,7 +43,7 @@ export default function MatrixPage() {
   };
 
   // the contexts come from the same matrix agents read (PRODUCTCREATOR-65)
-  useEffect(() => {
+  const loadContexts = useCallback(() => {
     fetch(query({}))
       .then((res) => res.json() as Promise<MatrixResponse>)
       .then((data) => {
@@ -55,8 +56,9 @@ export default function MatrixPage() {
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [appParam]);
+  useEffect(loadContexts, [loadContexts]);
 
-  useEffect(() => {
+  const loadCells = useCallback(() => {
     if (!selectedContext) {
       setCells({});
       setEntities([]);
@@ -90,6 +92,13 @@ export default function MatrixPage() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedContext, appParam]);
+  useEffect(loadCells, [loadCells]);
+  // a catalog write updates the matrix in place (app.ui.refresh R1); the chosen context stays
+  const reload = useCallback(() => {
+    loadContexts();
+    loadCells();
+  }, [loadContexts, loadCells]);
+  useOnCatalogRefresh(reload);
 
   if (loading) {
     return (

@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useOnCatalogRefresh } from '@/catalogRefresh';
 import type { Issue } from '@/components/ValidationIssues';
 import { t } from '@/i18n';
 
 /** What a draft feature still lacks to be agreed, each with a link that opens the field (catalog.problems.show R3, PRODUCTCREATOR-53) */
 export default function ApprovalGaps({ id, lifecycle }: { id: string; lifecycle: string }) {
   const [gaps, setGaps] = useState<Issue[]>([]);
-  useEffect(() => {
+  const load = useCallback(() => {
     if (lifecycle !== 'draft') {
       setGaps([]);
       return;
@@ -16,6 +17,9 @@ export default function ApprovalGaps({ id, lifecycle }: { id: string; lifecycle:
       .then((data: { issues?: Issue[] }) => setGaps((data.issues ?? []).filter((i) => i.kind === 'feature' && i.id === id && i.approval_gap)))
       .catch(() => setGaps([]));
   }, [id, lifecycle]);
+  useEffect(load, [load]);
+  // a catalog write updates the gaps in place (app.ui.refresh R1)
+  useOnCatalogRefresh(load);
   if (!gaps.length) return null;
   return (
     <div className="mb-6 p-4 bg-warn-soft rounded border border-warn-border-strong" data-testid="approval-gaps">

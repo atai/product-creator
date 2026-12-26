@@ -1,0 +1,229 @@
+{
+  "kind": "change",
+  "component": "mcp",
+  "change": {
+    "change": "PRODUCTCREATOR-90",
+    "name": "Stateless MCP server",
+    "lifecycle": "draft",
+    "description": "The MCP server keeps no session state: every request authenticates itself, so app restarts and client reconnections no longer break tool calls.",
+    "tickets": [
+      "PRODUCTCREATOR-90"
+    ],
+    "created": "2026-12-26T11:52:12Z",
+    "updated": "2026-12-26T13:21:09Z"
+  },
+  "entries": [
+    {
+      "kind": "feature",
+      "id": "mcp.server.serve",
+      "op": "upsert",
+      "component": "mcp",
+      "name": "Serve MCP to local agents",
+      "lifecycle": "implemented",
+      "requirements": {
+        "added": [
+          {
+            "id": "R5",
+            "text": "Requests are stateless: the server creates no sessions, keeps no caller state between requests, and answers a call the same way with a missing, stale or unknown Mcp-Session-Id header"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      },
+      "acceptance": {
+        "added": [
+          {
+            "covers": [
+              "R5"
+            ],
+            "id": "A4",
+            "text": "A tools/call POST without a prior initialize and without Mcp-Session-Id works; the same POST with an unknown Mcp-Session-Id gets the same answer",
+            "verify": "pnpm --filter @pc/mcp test server"
+          },
+          {
+            "covers": [
+              "R5"
+            ],
+            "id": "A5",
+            "text": "GET and DELETE on /mcp answer 405 Method Not Allowed",
+            "verify": "pnpm --filter @pc/mcp test server"
+          }
+        ],
+        "changed": [],
+        "removed": []
+      },
+      "fields": {
+        "added": [
+          {
+            "field": "tickets",
+            "key": "PRODUCTCREATOR-90",
+            "value": "PRODUCTCREATOR-90"
+          }
+        ],
+        "removed": [],
+        "changed": [
+          {
+            "field": "description",
+            "from": "Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default.",
+            "to": "Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; stateless: every request authenticates itself and the server keeps no session state between requests; off by default."
+          }
+        ],
+        "reordered": []
+      }
+    }
+  ],
+  "context": {
+    "goals": [
+      {
+        "id": "G4",
+        "name": "Agents change the catalog safely"
+      }
+    ],
+    "objects": [
+      {
+        "id": "mcp_settings",
+        "name": "MCP settings",
+        "access": [
+          "read"
+        ],
+        "fields": [
+          {
+            "name": "enabled",
+            "type": "boolean"
+          },
+          {
+            "name": "scope",
+            "type": "enum<read|write>"
+          },
+          {
+            "name": "port",
+            "type": "int"
+          },
+          {
+            "name": "token",
+            "type": "string",
+            "description": "Bearer token"
+          },
+          {
+            "name": "relayEnabled",
+            "type": "boolean"
+          }
+        ]
+      }
+    ],
+    "calls": [
+      {
+        "id": "catalog.change.apply",
+        "name": "Implement a change"
+      },
+      {
+        "id": "catalog.change.plan",
+        "name": "Plan a change of existing entries"
+      },
+      {
+        "id": "catalog.diagram.build",
+        "name": "Build the diagram data of a mode"
+      },
+      {
+        "id": "catalog.matrix.build",
+        "name": "Build the feature matrix"
+      },
+      {
+        "id": "catalog.translation.edit",
+        "name": "Translate the catalog content"
+      },
+      {
+        "id": "catalog.usage.record",
+        "name": "Record and sum token usage"
+      },
+      {
+        "id": "mcp.actions.log",
+        "name": "Log agent actions"
+      },
+      {
+        "id": "mcp.links.review",
+        "name": "Review the links of an entry by an agent"
+      },
+      {
+        "id": "mcp.skill.serve",
+        "name": "Give agents the working method of Product Creator"
+      },
+      {
+        "id": "project.component.edit",
+        "name": "Edit projects, services and libraries"
+      },
+      {
+        "id": "spec.bundle.generate",
+        "name": "Generate the agent spec bundle"
+      },
+      {
+        "id": "spec.change.render",
+        "name": "Changes in the spec"
+      },
+      {
+        "id": "spec.scope.select",
+        "name": "Select the scope of a spec"
+      },
+      {
+        "id": "spec.size.check",
+        "name": "Check sizes and decide go or no-go"
+      },
+      {
+        "id": "spec.work_package.build",
+        "name": "Build the work package of a change or a feature"
+      },
+      {
+        "id": "validation.model.validate",
+        "name": "Validate the catalog"
+      },
+      {
+        "id": "validation.plan.check",
+        "name": "Check a plan before writing"
+      },
+      {
+        "id": "validation.code_links.compare",
+        "name": "Compare links with the code"
+      },
+      {
+        "id": "tracker.ticket.check",
+        "name": "Check ticket keys in the issue tracker"
+      },
+      {
+        "id": "validation.spec_refs.check",
+        "name": "References to spec items of other features"
+      },
+      {
+        "id": "catalog.translation.list",
+        "name": "List texts that are not translated"
+      },
+      {
+        "id": "catalog.acceptance.record",
+        "name": "Record acceptance results of criteria"
+      }
+    ],
+    "code": [
+      {
+        "component": "mcp",
+        "file": "server.ts",
+        "path": "packages/mcp/src/server.ts",
+        "role": "source_file"
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "entry": "mcp.server.serve",
+      "id": "A4",
+      "text": "A tools/call POST without a prior initialize and without Mcp-Session-Id works; the same POST with an unknown Mcp-Session-Id gets the same answer",
+      "verify": "pnpm --filter @pc/mcp test server"
+    },
+    {
+      "entry": "mcp.server.serve",
+      "id": "A5",
+      "text": "GET and DELETE on /mcp answer 405 Method Not Allowed",
+      "verify": "pnpm --filter @pc/mcp test server"
+    }
+  ],
+  "stale": [],
+  "issues": []
+}

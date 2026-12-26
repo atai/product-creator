@@ -3,6 +3,7 @@ import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useSearchParams, useRouter } from 'next/navigation';
 import type { WorkspaceProjectInfo } from '../../../shared/ipc';
+import { useOnCatalogRefresh } from '@/catalogRefresh';
 import { t } from '@/i18n';
 import DocumentPreview, { markDocumentsChanged } from '@/components/DocumentPreview';
 import DocumentsSettings from '@/pages/documents';
@@ -165,6 +166,12 @@ function SpecTab({ projects, setProjects, projectId }: { projects: WorkspaceProj
   useEffect(() => {
     void loadScreens();
   }, [loadScreens]);
+  // a catalog write regenerates the spec view and the screen count in place (app.ui.refresh R1); the scope choice and the save-as inputs stay
+  const reload = useCallback(() => {
+    void load();
+    void loadScreens();
+  }, [load, loadScreens]);
+  useOnCatalogRefresh(reload);
 
   // poll while a capture runs; regenerate the spec when it ends
   useEffect(() => {
@@ -347,6 +354,9 @@ export default function DocPage() {
   useEffect(() => {
     void loadDocuments();
   }, [loadDocuments]);
+  // a catalog write updates the documents of the project in place (app.ui.refresh R1)
+  const reloadDocuments = useCallback(() => void loadDocuments(), [loadDocuments]);
+  useOnCatalogRefresh(reloadDocuments);
 
   const root = projects.find((p) => p.project?.id === projectId)?.root ?? '';
   const tab = params.get('tab') ?? 'spec';

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { useOnCatalogRefresh } from '@/catalogRefresh';
 import { t } from '@/i18n';
 import CatalogPageLayout from '@/components/CatalogPageLayout';
 
@@ -33,12 +34,15 @@ export default function InterfacesPage() {
   const [data, setData] = useState<ServiceInterfaces[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const load = useCallback(() => {
     fetch(`/api/interfaces${app ? `?app=${encodeURIComponent(app)}` : ''}`)
       .then((r) => r.json())
       .then((d) => (Array.isArray(d) ? setData(d) : setError(d.error ?? t('interfaces.loadFailed'))))
       .catch((e: unknown) => setError(String(e)));
   }, [app]);
+  useEffect(load, [load]);
+  // a catalog write updates the interfaces in place (app.ui.refresh R1)
+  useOnCatalogRefresh(load);
 
   return (
     <CatalogPageLayout title={t('interfaces.title')} description={t('interfaces.lead')} hintKey="interfaces">

@@ -58,5 +58,14 @@ Key decisions
   ``userData/screen-state.json`` per set of open project ids (``src/main/screenState.ts``,
   ``ScreenStateStore``): a broken file means defaults, projects not used for 90 days are dropped. Nothing
   goes into the project folder.
+* **Refresh on catalog writes** (PRODUCTCREATOR-91). The main process keeps sending the
+  workspace-changed event for every write; ``src/renderer/src/catalogRefresh.ts`` decides per window:
+  the same open projects with the same components fire the refresh event (once per burst of writes,
+  ``useOnCatalogRefresh``), and every screen that shows catalog data subscribes and fetches its data
+  again in place — the lists, the entry pages, the diagram, the matrix, the validation, the goal page,
+  and the shared pieces on entry pages (pending changes, approval gaps, impact, acceptance results).
+  An editor screen (feature, stream, workflow) re-reads its entry only while its form has nothing
+  unsaved. A project opened or closed or a component added or removed reloads the window (as does a
+  change of the interface language, which the main process reloads itself).
 * **Security.** ``contextIsolation`` is on; the renderer has no Node access, only the typed ``window.pc``
   bridge (``src/shared/ipc.ts``).

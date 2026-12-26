@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { getAt, isRec, primaryTexts, setAt, unsetAt, type Rec } from '@pc/core/i18n/text';
+import { useOnCatalogRefresh } from '@/catalogRefresh';
 import { t, type MessageKey } from '@/i18n';
 
 /**
@@ -12,7 +13,7 @@ import { t, type MessageKey } from '@/i18n';
 /** Languages of the project that holds `appId` (a component id or slug), or of the only/first open project */
 export function useProjectLanguages(appId?: string): string[] {
   const [languages, setLanguages] = useState<string[]>(['en']);
-  useEffect(() => {
+  const load = useCallback(() => {
     void window.pc.workspace.get().then((info) => {
       const projects = info.projects.flatMap((p) => (p.project ? [p.project] : []));
       const project = projects.find((p) => p.components.some((c) => c.id === appId || c.slug === appId)) ?? projects[0];
@@ -21,6 +22,9 @@ export function useProjectLanguages(appId?: string): string[] {
       setLanguages(list);
     });
   }, [appId]);
+  useEffect(load, [load]);
+  // a catalog write re-reads the languages of the project (they live in the project model) (app.ui.refresh R1)
+  useOnCatalogRefresh(load);
   return languages;
 }
 

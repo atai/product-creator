@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useOnCatalogRefresh } from '@/catalogRefresh';
 import { entryHref } from './ValidationIssues';
 import { t } from '@/i18n';
 
@@ -19,7 +20,7 @@ interface Impact {
 /** What changing a feature or business object affects (GET /api/impact, PRODUCTCREATOR-29) */
 export default function ImpactPanel({ kind, id, app }: { kind: 'feature' | 'business_object'; id: string; app?: string }) {
   const [impact, setImpact] = useState<Impact | null>(null);
-  useEffect(() => {
+  const load = useCallback(() => {
     let alive = true;
     fetch(`/api/impact?kind=${kind}&id=${encodeURIComponent(id)}`)
       .then((r) => (r.ok ? r.json() : null))
@@ -29,6 +30,9 @@ export default function ImpactPanel({ kind, id, app }: { kind: 'feature' | 'busi
       alive = false;
     };
   }, [kind, id]);
+  useEffect(load, [load]);
+  // a catalog write updates the impact in place (app.ui.refresh R1)
+  useOnCatalogRefresh(load);
   if (!impact) return null;
 
   const section = (title: string, refs: Ref[], target: 'feature' | 'workflow' | 'business_object') =>

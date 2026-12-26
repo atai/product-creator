@@ -1,0 +1,102 @@
+{
+  "kind": "feature",
+  "component": "desktop",
+  "feature": {
+    "id": "app.ui.refresh",
+    "name": "Refresh the screens on catalog writes",
+    "bounded_context": "app",
+    "entity": "ui",
+    "action": "refresh",
+    "lifecycle": "implemented",
+    "description": "A write of catalog data — by a person in the app or by an agent through MCP — updates the data of the open screens in place. The window reloads only when the set of open projects or their components changes, or the interface language changes.",
+    "calls": [
+      "project.workspace.open"
+    ],
+    "source_file": "renderer/src/catalogRefresh.ts",
+    "links_check": "auto",
+    "actors": [
+      "product_owner",
+      "ai_agent"
+    ],
+    "goals": [
+      "G4",
+      "G5"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "A write of catalog data updates the data shown by every open screen without reloading the window: the screen keeps its scroll position, focus and unsubmitted input",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "The window reloads when the set of open projects or the components of a project changes; other catalog writes cause no reload",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "Writes that arrive as a burst update the open screens once, not once per write",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2"
+        ],
+        "text": "The decision between refresh and reload is a pure function of the workspace info before and after the event: the same projects with the same components refresh, a project opened or closed or a component added or removed reloads",
+        "verify": "pnpm --filter desktop test catalogRefresh"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R3"
+        ],
+        "text": "With a fake bridge, a burst of three workspace-changed events with an unchanged workspace fires the refresh exactly once",
+        "verify": "pnpm --filter desktop test catalogRefresh"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R1",
+          "R2"
+        ],
+        "text": "A subscriber of the refresh event (the changes list) fetches its data again on the event; on a changed set of projects or components the window reloads instead",
+        "verify": "pnpm --filter desktop test catalogRefresh"
+      }
+    ],
+    "decisions": [
+      {
+        "id": "D1",
+        "decision": "The reload decision is made in the renderer, from the workspace info the workspace-changed event already carries; the main process keeps sending that event for every catalog write",
+        "reason": "The renderer holds the previous workspace info of this window; the main process stays free of renderer state"
+      },
+      {
+        "id": "D2",
+        "decision": "Screens subscribe to one refresh event and fetch their data again; the event carries no payload about what was written",
+        "reason": "Which data a screen shows is its own knowledge; a payload would couple the main process to every screen"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-91"
+    ],
+    "created": "2026-12-26T13:14:36Z",
+    "updated": "2026-12-26T13:14:38Z"
+  },
+  "goals": [
+    {
+      "id": "G4",
+      "name": "Agents change the catalog safely"
+    },
+    {
+      "id": "G5",
+      "name": "Convenient work in the app without an agent"
+    }
+  ],
+  "objects": [],
+  "calledBy": [],
+  "workflows": [],
+  "issues": []
+}
