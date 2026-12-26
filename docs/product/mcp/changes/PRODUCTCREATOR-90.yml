@@ -1,0 +1,142 @@
+change: PRODUCTCREATOR-90
+name: Stateless MCP server
+lifecycle: approved
+entries:
+  - kind: feature
+    id: mcp.server.serve
+    op: upsert
+    component: 5b6d1c0e-8d0f-4a52-9e0b-7d3c1b8f2a64
+    base: aa3562c62d07
+    data:
+      acceptance:
+        - covers:
+            - R2
+            - R3
+          id: A1
+          text: Wrong token → 401; write tool with read token → error
+          verify: pnpm --filter @pc/mcp test server
+        - covers:
+            - R1
+          id: A2
+          text: The server is not reachable on other network interfaces
+          verify: pnpm --filter @pc/mcp test server
+        - covers:
+            - R4
+          id: A3
+          text: check_tickets returns the issues of POST /api/tracker/check with the read scope
+          verify: pnpm --filter @pc/mcp test server
+        - covers:
+            - R5
+          id: A4
+          text: A tools/call POST without a prior initialize and without Mcp-Session-Id works; the same POST with an unknown Mcp-Session-Id gets the same answer
+          verify: pnpm --filter @pc/mcp test server
+        - covers:
+            - R5
+          id: A5
+          text: GET and DELETE on /mcp answer 405 Method Not Allowed
+          verify: pnpm --filter @pc/mcp test server
+      action: serve
+      actors:
+        - ai_agent
+      apis: []
+      bounded_context: mcp
+      calls:
+        - catalog.change.apply
+        - catalog.change.plan
+        - catalog.diagram.build
+        - catalog.matrix.build
+        - catalog.translation.edit
+        - catalog.usage.record
+        - mcp.actions.log
+        - mcp.links.review
+        - mcp.skill.serve
+        - project.component.edit
+        - spec.bundle.generate
+        - spec.change.render
+        - spec.scope.select
+        - spec.size.check
+        - spec.work_package.build
+        - validation.model.validate
+        - validation.plan.check
+        - validation.code_links.compare
+        - tracker.ticket.check
+        - validation.spec_refs.check
+        - catalog.translation.list
+        - catalog.acceptance.record
+      constraints:
+        - id: C1
+          kind: security
+          text: The token is stored only in the app data folder (mode 0600)
+      description: 'Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; stateless: every request authenticates itself and the server keeps no session state between requests; off by default.'
+      emits: []
+      entity: server
+      goals:
+        - G4
+      i18n:
+        ru:
+          _source:
+            acceptance:
+              A3:
+                text: '25302e24'
+              A4:
+                text: 58463f1c
+              A5:
+                text: cc61c271
+            requirements:
+              R4:
+                text: a707ef70
+              R5:
+                text: fec46167
+          acceptance:
+            A3:
+              text: check_tickets возвращает проблемы POST /api/tracker/check в области чтения
+            A4:
+              text: POST с вызовом инструмента работает без предварительного initialize и без Mcp-Session-Id; тот же POST с неизвестным Mcp-Session-Id получает тот же ответ
+            A5:
+              text: GET и DELETE на /mcp отвечают 405 Method Not Allowed
+          requirements:
+            R4:
+              text: Инструмент чтения check_tickets запускает проверку в трекере через POST /api/tracker/check
+            R5:
+              text: 'Запросы не сохраняют состояние: сервер не создаёт сессий, не хранит состояние вызывающего между запросами и отвечает на вызов одинаково при отсутствующем или неизвестном заголовке Mcp-Session-Id'
+      id: mcp.server.serve
+      links_check: auto
+      lifecycle: implemented
+      name: Serve MCP to local agents
+      objects:
+        - access: read
+          id: mcp_settings
+      owner: atai
+      requirements:
+        - id: R1
+          text: Only 127.0.0.1 is listened on
+        - id: R2
+          text: Requests without the token are rejected
+        - id: R3
+          text: Read scope cannot call write tools
+        - id: R4
+          priority: must
+          text: The read tool check_tickets runs the tracker check through POST /api/tracker/check
+        - id: R5
+          text: 'Requests are stateless: the server creates no sessions, keeps no caller state between requests, and answers a call the same way with a missing, stale or unknown Mcp-Session-Id header'
+      source_file: server.ts
+      tags: []
+      tickets:
+        - PRODUCTCREATOR-18
+        - PRODUCTCREATOR-66
+        - PRODUCTCREATOR-64
+        - PRODUCTCREATOR-65
+        - PRODUCTCREATOR-40
+        - PRODUCTCREATOR-90
+description: 'The MCP server keeps no session state: every request authenticates itself, so app restarts and client reconnections no longer break tool calls.'
+tickets:
+  - PRODUCTCREATOR-90
+created: '2026-12-26T11:52:12Z'
+updated: '2026-12-26T13:22:26Z'
+i18n:
+  ru:
+    name: Stateless-режим MCP-сервера
+    description: 'MCP-сервер не хранит состояние сессий: каждый запрос аутентифицирует себя сам, поэтому рестарты приложения и переподключения клиентов не ломают вызовы инструментов.'
+    _source:
+      name: bc68188d
+      description: 7334e55e
