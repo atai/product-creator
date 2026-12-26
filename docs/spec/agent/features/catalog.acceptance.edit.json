@@ -62,7 +62,9 @@
     }
   ],
   "objects": [],
-  "calledBy": [],
+  "calledBy": [
+    "catalog.feature.review"
+  ],
   "workflows": [],
   "issues": []
 }

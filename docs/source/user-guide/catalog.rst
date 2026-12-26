@@ -230,12 +230,16 @@ usually the ticket key.
   ``change_stale`` — the entry was edited after the proposal (the proposal would overwrite the edit:
   propose it again); ``change_conflict`` — two changes propose the same entry;
   ``change_unknown_entry`` — a removal or an edit of an entry that does not exist.
-* **Review**: **Changes** lists the changes; a change page shows per entry what is added, removed and
-  changed, and has *Approve*, *Back to draft*, *Drop* and *Implement*; a dropped change has *Back to work*,
-  which makes it a draft again (it needs a new approval). Under the buttons a notice shows the size of the
-  plan above warn, and with no-go says that the work cannot be handed over to an implementer and what is
-  too large (:ref:`size-limits`); approving is still possible. An entry with a pending change shows a banner
-  with a link.
+* **Review**: **Changes** lists the changes. A change page has a summary strip (entry counts, added
+  requirements and criteria, issues, size verdict, reviewed progress), a sidebar of entries with status,
+  delta and a pre-approval checklist, a structured specification for a new entry, and a Before / After
+  comparison with word-level highlighting for a modified entry. Long values stay foldable and complete.
+  Each entry has *Reviewed* and *Question* kept in the local UI state. A sticky bar shows reviewed
+  progress, *Next unreviewed*, *Drop* and *Approve change*; *Back to draft* and *Implement* stay
+  available. A dropped change has *Back to work*, which makes it a draft again (it needs a new approval).
+  Under the buttons a notice shows the size of the plan above warn, and with no-go says that the work
+  cannot be handed over to an implementer and what is too large (:ref:`size-limits`); approving is still
+  possible. An entry with a pending change shows a banner with a link.
 * **Implement** (when the code is done): the proposed versions are written into the entries at once (or
   nothing is written), and the change becomes ``implemented`` and stays as the record of what changed. A
   draft, stale or conflicting change is refused.
@@ -371,7 +375,8 @@ In the Markdown spec and the documents a reference is a link to the item; a refe
 is not in the scope of the document is the name of the feature as text. In the agent bundle the chunk of a
 feature has ``references`` per item: what it refers to (resolved, with the name of the feature) and what refers to it.
 
-The feature form has a **Spec** section for these lists, and the feature page shows them. A reference on the
+The feature form has a **Spec** section for these lists, and the feature page shows them as a review
+surface (outline, reading column, metadata). A reference on the
 page is a link that opens the other feature at the item, and each item lists the items of other features
 that refer to it. In the form ``refines`` of a requirement and ``supersedes`` of a decision are lists like
 ``covers`` (comma-separated). In the JSON
@@ -465,7 +470,13 @@ Views
 -----
 
 * **Features / Objects / Workflows / Streams** — search, filter, create and edit. A feature page
-  shows where it is implemented, the business objects it uses and what depends on it. The Streams
+  is a reading and review surface: a sticky header with status, dates, section tabs and *Edit* /
+  *Approve*; on a wide screen three columns (outline, a reading column of about 72 characters,
+  metadata rail). Requirement rows show the id, formatted text, coverage and a local *reviewed*
+  toggle that survives a reload and never writes the catalog. Acceptance cards show covers, the
+  verify command and the latest result. An experimental *claim-by-claim* mode, off by default,
+  splits a long requirement into numbered claims. The page still shows where the feature is
+  implemented, the business objects it uses and what depends on it. The Streams
   list fits the page: a long goal and the KPIs are cut to one line (the full text on hover), so a row
   is one line high.
 * **Goals** — the goals of the product with the features, streams and business objects that serve them (each one a link to

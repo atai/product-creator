@@ -1,0 +1,59 @@
+/* Reading measure for long catalog and agent prose. Tokens stay in tokens.css. */
+
+.pc-prose {
+  max-width: 72ch;
+  line-height: 1.6;
+  color: var(--fg-2);
+  font-size: 0.9375rem;
+}
+
+.pc-prose p + p {
+  margin-top: 0.75rem;
+}
+
+.pc-prose strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.pc-prose code,
+.pc-chip {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  background: var(--surface-muted);
+  color: var(--fg);
+  border-radius: var(--radius-sm);
+  padding: 0.05rem 0.3rem;
+}
+
+.pc-chip-id {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  background: var(--accent-muted);
+  color: var(--accent-fg);
+  border-radius: var(--radius-sm);
+  padding: 0.05rem 0.3rem;
+}
+
+.pc-verify-chip {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  background: var(--surface-inverse);
+  color: var(--fg-inverse);
+  border-radius: var(--radius-sm);
+  padding: 0.25rem 0.5rem;
+}
+
+.pc-id-badge {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--surface-muted);
+  color: var(--fg);
+  border-radius: var(--radius-sm);
+  padding: 0.1rem 0.4rem;
+}

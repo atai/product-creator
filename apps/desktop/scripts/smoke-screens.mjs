@@ -2,7 +2,7 @@
 /**
  * Smoke checks of navigation and saved screen state (PRODUCTCREATOR-50) in the built desktop app:
  *
- *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|scope|change-diff|limits|links-check|goals|goal-view|usage|usage-views|approval-gaps|matrix|spec-refs|translations|acceptance|graph-diagram|graph-flow|graph-dataflow|graph-unlinked|doc-diagrams|services-table
+ *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|scope|change-diff|limits|links-check|goals|goal-view|usage|usage-views|approval-gaps|matrix|spec-refs|translations|acceptance|graph-diagram|graph-flow|graph-dataflow|graph-unlinked|doc-diagrams|services-table|feature-review|feature-claim|change-review
  *
  * - navigation: crumbs of the features list and of a feature; Back / Forward by the buttons, Cmd/Ctrl+[ ],
  *   the mouse buttons; after a reload of the window Back still works (app.page.navigate A2)
@@ -93,6 +93,17 @@
  *   show the count with a link to this mode (catalog.unlinked.show A1, A2, PRODUCTCREATOR-75)
  * - doc-diagrams: the Doc page draws every ```mermaid block of the spec as SVG (spec.diagram.render A4, PRODUCTCREATOR-75)
  *   The five graph and doc checks keep one screenshot per criterion with PC_SMOKE_SHOT_DIR=<folder>, named <feature>.<criterion>.png
+ * - feature-review: the page of spec.document.layout shows the sticky header with tabs and counts, three columns at 1280px
+ *   (outline, reading column ≤72ch, metadata rail), no property grid above the description; requirement rows show ID, coverage
+ *   chips and SpecText; acceptance cards show covers, VerifyChip and the acceptance badge; Edit and Approve stay reachable;
+ *   ?item=R1 scrolls to the requirement (catalog.feature.review A1, A2, A4, PRODUCTCREATOR-89)
+ * - feature-claim: opening claim mode on a feature shows the experiment badge, highlighted source spans, Correct/Question
+ *   actions and a feedback summary with the feature id, R id and claim index; the hypothesis rail is visible; toggling writes
+ *   no catalog YAML (catalog.feature.claim A2, A3, PRODUCTCREATOR-89)
+ * - change-review: a change with new and modified features shows the summary strip, sidebar with status, delta and checklist;
+ *   a new feature shows Description / Properties / Requirements / Acceptance without empty tags or emits chips; a modified
+ *   description shows Before/After with changed words highlighted; Reviewed updates the sticky bar; Next unreviewed, Drop and
+ *   Approve stay available (catalog.change.review A8–A10, PRODUCTCREATOR-89)
  *
  * The app is run with PC_SMOKE_TEST on a copy of this repository (`git clone --local`) and a temporary app data
  * folder; nothing of the repository or of the real app data is touched. It needs a build (`pnpm desktop:build`);
@@ -111,7 +122,7 @@ const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoDir = resolve(desktopDir, '../..');
 const appDir = resolve(process.env.PC_SMOKE_APP_DIR || desktopDir);
 const check = process.argv[2];
-const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'scope', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'usage-views', 'approval-gaps', 'matrix', 'spec-refs', 'tracker', 'translations', 'acceptance', 'graph-diagram', 'graph-flow', 'graph-dataflow', 'graph-unlinked', 'doc-diagrams', 'streams-list', 'services-table', 'project-form', 'goal-view'];
+const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'scope', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'usage-views', 'approval-gaps', 'matrix', 'spec-refs', 'tracker', 'translations', 'acceptance', 'graph-diagram', 'graph-flow', 'graph-dataflow', 'graph-unlinked', 'doc-diagrams', 'streams-list', 'services-table', 'project-form', 'goal-view', 'feature-review', 'feature-claim', 'change-review'];
 if (!CHECKS.includes(check)) {
   console.error(`usage: smoke-screens.mjs ${CHECKS.join('|')}`);
   process.exit(2);
@@ -2029,6 +2040,220 @@ try {
       expect(`${language}: the Save button of the project form is the primary button, as in the service form`, r.project, r.service);
       expect(`${language}: the Save button has the accent background`, r.project.background !== 'rgba(0, 0, 0, 0)' && !r.project.className.split(' ').includes('en'), true);
     }
+  }
+
+  if (check === 'feature-review') {
+    uiLanguage('en');
+    const r = run('feature-review', {
+      PC_SMOKE_ROUTE: '/features/spec.document.layout',
+      PC_SMOKE_EVAL: script(`
+        const want = 1280;
+        window.resizeTo(want + (outerWidth - innerWidth), 900 + (outerHeight - innerHeight)); await sleep(1000);
+        for (let i = 0; i < 30 && !$('[data-testid=feature-review-header]'); i++) await sleep(400);
+        await sleep(800);
+        const header = $('[data-testid=feature-review-header]');
+        const tabs = $('[data-testid=feature-review-tabs]');
+        const outline = $('[data-testid=feature-review-outline]');
+        const reading = $('[data-testid=feature-review-reading]');
+        const rail = $('[data-testid=feature-review-rail]');
+        const probe = document.createElement('span');
+        probe.style.cssText = 'position:absolute;visibility:hidden;font:inherit';
+        probe.textContent = '0'.repeat(72);
+        reading?.appendChild(probe);
+        const ch72 = probe.getBoundingClientRect().width;
+        probe.remove();
+        const readingBox = reading?.getBoundingClientRect();
+        const cols = [outline, reading, rail].filter(Boolean).map((el) => Math.round(el.getBoundingClientRect().left));
+        const three = cols.length === 3 && cols[0] < cols[1] && cols[1] < cols[2];
+        const desc = $('[data-testid=section-card]');
+        const gridAbove = Boolean(reading && [...reading.querySelectorAll('.grid-cols-2')].some((g) => desc && g.compareDocumentPosition(desc) & Node.DOCUMENT_POSITION_FOLLOWING));
+        const req = $('[data-testid=feature-review-requirement]');
+        const acc = $('[data-testid=feature-review-acceptance]');
+        return {
+          innerWidth,
+          header: Boolean(header),
+          tabs: tabs ? tabs.innerText : '',
+          tabCount: tabs ? tabs.querySelectorAll('[role=tab]').length : 0,
+          three,
+          readingWidth: readingBox ? Math.round(readingBox.width) : 0,
+          ch72: Math.round(ch72),
+          rail: Boolean(rail && rail.innerText.length > 10),
+          outline: Boolean(outline),
+          gridAbove,
+          reqId: Boolean(req?.querySelector('[data-testid=id-badge]')),
+          reqSpec: Boolean(req?.querySelector('[data-testid=spec-text]')),
+          reqCover: Boolean(req?.querySelector('[data-testid=coverage-chips]') || document.body.innerText.includes('covered by')),
+          accCover: Boolean(acc && /covers/i.test(acc.innerText)),
+          accVerify: Boolean(acc?.querySelector('[data-testid=verify-chip]')),
+          accBadge: Boolean(acc?.querySelector('[data-testid=acceptance-state]')),
+          edit: Boolean($$('button').find((b) => b.innerText.trim() === 'Edit')),
+          approve: Boolean($$('button').find((b) => /Approve/.test(b.innerText))),
+        };`),
+    }).eval;
+    expect('the window is about 1280 px wide', r.innerWidth >= 1280 && r.innerWidth <= 1284, true);
+    expect('the sticky header and section tabs with counts are shown', [r.header, r.tabCount >= 5, /Requirements/.test(r.tabs), /\d/.test(r.tabs)], [true, true, true, true]);
+    expect('three columns: outline, reading column, metadata rail', [r.three, r.outline, r.rail], [true, true, true]);
+    expect('the reading column is at most 72ch', r.readingWidth <= r.ch72 + 8, true);
+    expect('no property grid above the description in the reading column', r.gridAbove, false);
+    expect('requirement rows show ID, coverage chips and SpecText', [r.reqId, r.reqCover, r.reqSpec], [true, true, true]);
+    expect('acceptance cards show covers, VerifyChip and the acceptance badge', [r.accCover, r.accVerify, r.accBadge], [true, true, true]);
+    expect('Edit remains reachable on the implemented feature page', r.edit, true);
+
+    const yaml = createRequire(join(repoDir, 'packages/core/package.json'))('js-yaml');
+    writeFileSync(
+      join(project, 'docs/product/desktop/features/app/smoke.review.draft.yml'),
+      yaml.dump({
+        id: 'smoke.review.draft',
+        name: 'Smoke review draft',
+        bounded_context: 'smoke',
+        entity: 'review',
+        action: 'draft',
+        owner: 'atai',
+        lifecycle: 'draft',
+        description: 'A draft feature for the review page.',
+        requirements: [{ id: 'R1', text: 'A draft requirement for the review page', priority: 'must' }],
+        acceptance: [{ id: 'A1', covers: ['R1'], text: 'Checked', verify: 'pnpm test' }],
+      }),
+    );
+    const draft = run('feature-review-draft', {
+      PC_SMOKE_ROUTE: '/features/smoke.review.draft',
+      PC_SMOKE_EVAL: script(`
+        for (let i = 0; i < 30 && !$('[data-testid=feature-review-header]'); i++) await sleep(400);
+        await sleep(600);
+        return {
+          edit: Boolean($$('button').find((b) => b.innerText.trim() === 'Edit')),
+          approve: Boolean($$('button').find((b) => /Approve/.test(b.innerText))),
+        };`),
+    }).eval;
+    expect('Edit and Approve remain reachable on a draft feature', [draft.edit, draft.approve], [true, true]);
+    void yaml;
+
+    const item = run('feature-review-item', {
+      PC_SMOKE_ROUTE: '/features/spec.document.layout?item=R1',
+      PC_SMOKE_EVAL: script(`
+        for (let i = 0; i < 30 && !$('#R1'); i++) await sleep(400);
+        await sleep(800);
+        const el = $('#R1');
+        const box = el?.getBoundingClientRect();
+        return { found: Boolean(el), marked: el?.className.includes('bg-warn-soft') ?? false, top: box ? Math.round(box.top) : null, inView: box ? box.top >= 0 && box.top < innerHeight : false };
+      `),
+    }).eval;
+    expect('?item=R1 scrolls to the requirement', [item.found, item.inView], [true, true]);
+  }
+
+  if (check === 'feature-claim') {
+    const yaml = createRequire(join(repoDir, 'packages/core/package.json'))('js-yaml');
+    const featureFile = join(project, 'docs/product/desktop/features/spec/document.layout.yml');
+    const before = readFileSync(featureFile, 'utf-8');
+    uiLanguage('en');
+    const r = run('feature-claim', {
+      PC_SMOKE_ROUTE: '/features/spec.document.layout',
+      PC_SMOKE_EVAL: script(`
+        for (let i = 0; i < 30 && !$('[data-testid=claim-mode-toggle]'); i++) await sleep(400);
+        $('[data-testid=claim-mode-toggle]').click(); await sleep(1200);
+        for (let i = 0; i < 20 && !$('[data-testid=claim-review-mode]'); i++) await sleep(300);
+        const reqButtons = $$('[data-testid=claim-queue] button');
+        const r8 = reqButtons.find((b) => b.innerText.includes('R8')) ?? reqButtons[7];
+        r8?.click(); await sleep(600);
+        const feedback = $('[data-testid=claim-feedback]')?.innerText ?? '';
+        return {
+          mode: Boolean($('[data-testid=claim-review-mode]')),
+          badge: $('[data-testid=claim-experiment-badge]')?.innerText ?? '',
+          spans: $$('[data-testid=claim-span]').length,
+          correct: Boolean($('[data-testid=claim-correct]')),
+          question: Boolean($('[data-testid=claim-question]')),
+          feedback,
+          hypothesis: Boolean($('[data-testid=claim-hypothesis]') && $('[data-testid=claim-hypothesis]').innerText.length > 20),
+          exit: Boolean($('[data-testid=claim-exit]')),
+        };`),
+    }).eval;
+    expect('claim mode shows the experiment badge', [r.mode, /Experiment/i.test(r.badge)], [true, true]);
+    expect('source spans are highlighted', r.spans >= 1, true);
+    expect('Correct and Question actions are shown', [r.correct, r.question], [true, true]);
+    expect('the feedback summary includes the feature id, R id and claim index', [r.feedback.includes('spec.document.layout'), /R\d+/.test(r.feedback), /claim\s+\d+/.test(r.feedback)], [true, true, true]);
+    expect('the hypothesis rail is visible and the mode can be left', [r.hypothesis, r.exit], [true, true]);
+    expect('toggling claim mode writes no catalog YAML', readFileSync(featureFile, 'utf-8') === before, true);
+    void yaml;
+  }
+
+  if (check === 'change-review') {
+    const yaml = createRequire(join(repoDir, 'packages/core/package.json'))('js-yaml');
+    const read = (file) => yaml.load(readFileSync(join(project, file), 'utf-8'));
+    const feature = read('docs/product/desktop/features/spec/document.layout.yml');
+    const modified = { ...feature, description: `${feature.description} Extra review sentence.` };
+    const created = {
+      id: 'smoke.review.entry',
+      name: 'Smoke review entry',
+      bounded_context: 'smoke',
+      entity: 'review',
+      action: 'entry',
+      owner: 'team',
+      lifecycle: 'draft',
+      tags: [],
+      emits: [],
+      description: 'A new feature for the structured change review.',
+      requirements: [{ id: 'R1', text: 'The smoke requirement is listed in the structured spec', priority: 'must' }],
+      acceptance: [{ id: 'A1', covers: ['R1'], text: 'The smoke criterion is listed', verify: 'pnpm test smoke' }],
+    };
+    writeFileSync(
+      join(project, 'docs/product/desktop/changes/SMOKE-REVIEW.yml'),
+      yaml.dump({
+        change: 'SMOKE-REVIEW',
+        name: 'Structured review',
+        lifecycle: 'draft',
+        entries: [
+          { kind: 'feature', id: created.id, op: 'upsert', component: 'desktop', data: created },
+          { kind: 'feature', id: feature.id, op: 'upsert', data: modified },
+        ],
+      }),
+    );
+    uiLanguage('en');
+    const r = run('change-review', {
+      PC_SMOKE_ROUTE: '/changes/SMOKE-REVIEW',
+      PC_SMOKE_EVAL: script(`
+        for (let i = 0; i < 30 && !$('[data-testid=change-review-summary]'); i++) await sleep(400);
+        await sleep(800);
+        const summary = $('[data-testid=change-review-summary]')?.innerText ?? '';
+        const sidebar = $('[data-testid=change-review-sidebar]')?.innerText ?? '';
+        const checklist = $('[data-testid=change-review-checklist]')?.innerText ?? '';
+        const articles = $$('article');
+        const fresh = articles.find((a) => a.querySelector('h3 code')?.textContent === 'smoke.review.entry');
+        if (fresh) { $$('button').find((b) => b.innerText.trim() === 'Focus' && fresh.contains(b))?.click(); await sleep(400); }
+        const freshNow = $$('article').find((a) => a.querySelector('h3 code')?.textContent === 'smoke.review.entry');
+        const freshText = freshNow?.innerText ?? '';
+        const chips = [...(freshNow?.querySelectorAll('[data-testid=change-property-chip]') ?? [])].map((c) => c.innerText);
+        const modified = $$('article').find((a) => a.querySelector('h3 code')?.textContent === 'spec.document.layout');
+        $$('button').find((b) => b.innerText.trim() === 'Focus' && modified?.contains(b))?.click(); await sleep(500);
+        const modifiedNow = $$('article').find((a) => a.querySelector('h3 code')?.textContent === 'spec.document.layout');
+        const beforeAfter = modifiedNow?.querySelector('[data-testid=change-before-after]');
+        const highlighted = Boolean(modifiedNow?.querySelector('[data-diff=insert], [data-diff=delete]'));
+        const reviewedBtn = $$('[data-testid^=entry-reviewed-]')[0];
+        reviewedBtn?.click(); await sleep(400);
+        const progress = $('[data-testid=change-review-bar-progress]')?.innerText ?? '';
+        $('[data-testid=change-next-unreviewed]')?.click(); await sleep(400);
+        return {
+          summary,
+          sidebar,
+          checklist,
+          chips,
+          freshHas: ['Description', 'Properties', 'Requirements', 'Acceptance'].every((x) => freshText.includes(x) || freshText.toLowerCase().includes(x.toLowerCase())),
+          emptyTags: chips.some((c) => /^tags\\s*$/.test(c) || c === 'tags' || /^tags\\s*\\[/.test(c)),
+          emptyEmits: chips.some((c) => /^emits\\s*$/.test(c) || c === 'emits'),
+          beforeAfter: Boolean(beforeAfter),
+          beforeWord: /Before/.test(modifiedNow?.innerText ?? ''),
+          afterWord: /After/.test(modifiedNow?.innerText ?? ''),
+          highlighted,
+          progress,
+          next: Boolean($('[data-testid=change-next-unreviewed]')),
+          drop: Boolean($$('button').find((b) => b.innerText.trim() === 'Drop')),
+          approve: Boolean($$('button').find((b) => /Approve/.test(b.innerText))),
+        };`),
+    }).eval;
+    expect('the summary strip shows counts, size verdict and reviewed progress', [/entries/.test(r.summary), /new/.test(r.summary), /modified/.test(r.summary), /Size:/.test(r.summary), /reviewed/.test(r.summary)], [true, true, true, true, true]);
+    expect('the sidebar lists entries with status and delta, and the pre-approval checklist', [/new|changed/.test(r.sidebar), /\+\d+ R/.test(r.sidebar), r.checklist.length > 10], [true, true, true]);
+    expect('a new feature shows structured sections without empty tags or emits chips', [r.freshHas, r.emptyTags, r.emptyEmits], [true, false, false]);
+    expect('a modified description shows Before/After with changed words highlighted', [r.beforeAfter, r.beforeWord, r.afterWord, r.highlighted], [true, true, true, true]);
+    expect('Reviewed updates the sticky bar; Next unreviewed, Drop and Approve remain', [/1 of/.test(r.progress) || /1/.test(r.progress), r.next, r.drop, r.approve], [true, true, true, true]);
   }
 } finally {
   rmSync(work, { recursive: true, force: true });

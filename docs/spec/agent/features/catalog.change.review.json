@@ -11,12 +11,13 @@
     "emits": [
       "catalog.change.approved"
     ],
-    "description": "Pages for changes: the list with status and tickets, a change with the per-entry difference to the current state, approve and implement; an entry with a pending change shows it.",
+    "description": "Pages for changes: the list with status and tickets; a change page with a summary strip, an entry sidebar with deltas and a pre-approval checklist, structured new-entry specs, before/after word-level diffs for modified entries, per-entry Reviewed/Question toggles, and a sticky approval bar; an entry with a pending change shows it.",
     "calls": [
       "catalog.change.apply",
       "catalog.change.plan",
       "spec.work_package.build",
-      "validation.model.validate"
+      "validation.model.validate",
+      "app.ui.primitives"
     ],
     "source_file": "renderer/src/pages/changes-id.tsx",
     "links_check": "auto",
@@ -90,6 +91,36 @@
         "id": "R8",
         "text": "The page of a draft or approved change shows the lifecycle that an entry gets when the change is implemented: approved for an entry proposed as draft, with a note that approving the change also approves the entry. Other lifecycles are shown as proposed and without the note. Work packages and the stored proposals are not changed for this",
         "priority": "must"
+      },
+      {
+        "id": "R9",
+        "text": "The change page has a top summary strip with chips for total entries, new vs modified counts, added requirements and criteria counts, validation issues count, size verdict (go / warn / no-go), and reviewed-entries progress",
+        "priority": "must"
+      },
+      {
+        "id": "R10",
+        "text": "A left sidebar lists each entry with status (new / modified), a delta summary (+N R · +M A), a reviewed indicator, and a pre-approval checklist (validation issues, stale proposals, new criteria without verify, size limits)",
+        "priority": "must"
+      },
+      {
+        "id": "R11",
+        "text": "A new entry is rendered as a structured specification grouped by section (Description, Properties as compact chips with empty service fields such as tags: [] and emits: [] hidden, Requirements, Acceptance Criteria), not as a flat green + field dump",
+        "priority": "must"
+      },
+      {
+        "id": "R12",
+        "text": "A modified entry is rendered as a two-column Before / After comparison with word-level highlighting of only the changed words; long values stay foldable and complete as in R7",
+        "priority": "must"
+      },
+      {
+        "id": "R13",
+        "text": "Entries other than the focused one collapse into compact summary rows showing their delta; each entry has Reviewed and Question toggles kept in local UI state",
+        "priority": "must"
+      },
+      {
+        "id": "R14",
+        "text": "A sticky bottom approval bar shows reviewed progress, a Next unreviewed jump, Drop, and Approve change; existing Implement, Back to draft and size notices keep working",
+        "priority": "must"
       }
     ],
     "acceptance": [
@@ -149,6 +180,33 @@
         ],
         "text": "On the page of a change, a new entry proposed as draft shows approved with the note, in en, ru and de, and no draft as its lifecycle; an implemented entry that stays implemented has no note",
         "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs change-diff"
+      },
+      {
+        "id": "A8",
+        "covers": [
+          "R9",
+          "R10"
+        ],
+        "text": "On a built app, a change with new and modified features shows the summary strip chips (counts, size verdict, reviewed progress) and a sidebar entry list with status, delta and the pre-approval checklist",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs change-review"
+      },
+      {
+        "id": "A9",
+        "covers": [
+          "R11",
+          "R12"
+        ],
+        "text": "A new feature entry shows Description / Properties chips / Requirements / Acceptance sections without empty tags or emits chips; a modified description shows Before/After with only changed words highlighted; diffWords unit tests cover insert, delete and replace",
+        "verify": "pnpm --filter desktop test changeDiffWords && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs change-review"
+      },
+      {
+        "id": "A10",
+        "covers": [
+          "R13",
+          "R14"
+        ],
+        "text": "Marking an entry Reviewed updates the sticky bar progress; Next unreviewed jumps to the next one; Drop and Approve remain available for a draft change; new strings exist in en, ru and de",
+        "verify": "pnpm --filter desktop test i18n && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs change-review"
       }
     ],
     "code_refs": [
@@ -161,6 +219,29 @@
         "component": "desktop",
         "file": "renderer/src/components/PendingChanges.tsx",
         "role": "banner"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/components/changeDiffWords.ts",
+        "symbol": "diffWords",
+        "role": "diff"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/components/changeDiffWords.test.ts",
+        "role": "test"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/components/ChangeReviewLayout.tsx",
+        "symbol": "ChangeReviewLayout",
+        "role": "UI"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/hooks/useReviewedEntries.ts",
+        "symbol": "useReviewedEntries",
+        "role": "local state"
       }
     ],
     "tickets": [
@@ -168,10 +249,11 @@
       "PRODUCTCREATOR-47",
       "PRODUCTCREATOR-19",
       "PRODUCTCREATOR-38",
-      "PRODUCTCREATOR-66"
+      "PRODUCTCREATOR-66",
+      "PRODUCTCREATOR-89"
     ],
     "created": "2026-11-30T05:37:23Z",
-    "updated": "2026-12-08T09:46:19Z"
+    "updated": "2026-12-26T12:27:49Z"
   },
   "goals": [
     {

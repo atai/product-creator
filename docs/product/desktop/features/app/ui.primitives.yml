@@ -1,0 +1,189 @@
+id: app.ui.primitives
+name: Format agent prose and shared UI primitives
+bounded_context: app
+entity: ui
+action: primitives
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: 'The desktop renderer formats agent-written catalog prose for reading and reuses compact UI primitives for review
+  screens: typography measure, ID badges, verify chips, section cards, metadata rails and review bars, all on design-system
+  semantic tokens.'
+source_file: renderer/src/components/ui/SpecText.tsx
+calls: []
+objects:
+- id: feature
+  access: read
+actors:
+- product_owner
+- developer
+requirements:
+- id: R1
+  priority: must
+  text: 'design-system ships typography.css with a .pc-prose component class: reading measure about 72ch, line-height about
+    1.6, comfortable spacing for long agent prose; the desktop globals import it through @pc/design-system'
+- id: R2
+  priority: must
+  text: 'SpecText renders agent-written text safely: splits paragraphs, bolds the first clause or sentence where appropriate,
+    turns backtick spans and known identifiers (R3, A1, feature slugs, ticket keys) into chips or links, and engages full
+    Markdown only when Markdown syntax is present'
+- id: R3
+  priority: must
+  text: 'Reusable React primitives live under renderer/src/components/ui/: SpecText, SectionCard, ItemRow, IdBadge, VerifyChip,
+    MetaRail, ReviewBar; they use only design-system semantic utilities and chrome/typography classes, never raw Tailwind
+    palette classes or !important'
+- id: R4
+  priority: must
+  text: VerifyChip shows a verify command in a dark monospace chip; IdBadge shows a stable item id (R1, A2) as a compact badge
+- id: R5
+  priority: must
+  text: 'USAGE.md of @pc/design-system documents typography.css and the rule to prefer .pc-prose for long catalog prose'
+acceptance:
+- id: A1
+  covers:
+  - R2
+  text: 'formatSpecText turns a plain sentence with `code` and R9 into a bold lead-in plus chips, and leaves a Markdown list
+    as Markdown'
+  verify: pnpm --filter desktop test specText
+- id: A2
+  covers:
+  - R1
+  - R5
+  text: typography.css defines .pc-prose with max-width ~72ch and line-height ~1.6; package exports include typography; USAGE.md
+    names typography.css
+  verify: pnpm --filter desktop test typographyCss
+- id: A3
+  covers:
+  - R3
+  - R4
+  text: 'The ui primitives module exports SpecText, SectionCard, ItemRow, IdBadge, VerifyChip, MetaRail and ReviewBar; a snapshot
+    of their class strings has no raw gray-/blue-/red- palette utilities and no !important'
+  verify: pnpm --filter desktop test uiPrimitives
+- id: A4
+  covers:
+  - R1
+  - R3
+  text: pnpm typecheck and pnpm lint stay green with the new design-system export and ui components
+  verify: 'pnpm typecheck && pnpm lint'
+decisions:
+- id: D1
+  decision: 'Typography CSS lives in @pc/design-system; React primitives stay in the desktop renderer'
+  reason: 'USAGE.md: behaviour stays in the app; tokens and component classes ship from the design-system package'
+  date: '2026-12-26'
+  status: accepted
+tickets:
+- PRODUCTCREATOR-89
+code_refs:
+- component: desktop
+  file: renderer/src/components/ui/SpecText.tsx
+  symbol: SpecText
+  role: UI
+- component: desktop
+  file: renderer/src/components/ui/specText.ts
+  symbol: formatSpecText
+  role: formatter
+- component: desktop
+  file: renderer/src/components/ui/IdBadge.tsx
+  symbol: IdBadge
+  role: UI
+- component: desktop
+  file: renderer/src/components/ui/VerifyChip.tsx
+  symbol: VerifyChip
+  role: UI
+- component: desktop
+  file: renderer/src/components/ui/SectionCard.tsx
+  symbol: SectionCard
+  role: UI
+- component: desktop
+  file: renderer/src/components/ui/ItemRow.tsx
+  symbol: ItemRow
+  role: UI
+- component: desktop
+  file: renderer/src/components/ui/MetaRail.tsx
+  symbol: MetaRail
+  role: UI
+- component: desktop
+  file: renderer/src/components/ui/ReviewBar.tsx
+  symbol: ReviewBar
+  role: UI
+- component: desktop
+  file: ../../../design-system/typography.css
+  role: styles
+- component: desktop
+  file: renderer/src/components/ui/specText.test.ts
+  role: test
+goals:
+- G5
+links_check: auto
+created: '2026-12-26T12:27:49Z'
+updated: '2026-12-26T12:27:49Z'
+i18n:
+  ru:
+    name: Форматировать текст агента и общие UI-примитивы
+    description: 'Рендерер десктопа форматирует написанную агентом прозу каталога для чтения и переиспользует компактные UI-примитивы
+      на экранах ревью: типографическая мера, бейджи id, чипы verify, карточки секций, рельс метаданных и панели ревью — только
+      на семантических токенах design-system.'
+    requirements:
+      R1:
+        text: 'design-system поставляет typography.css с классом компонента .pc-prose: мера чтения около 72ch, межстрочный
+          интервал около 1.6, удобные отступы для длинной прозы агента; globals десктопа подключают его через @pc/design-system'
+      R2:
+        text: 'SpecText безопасно показывает текст агента: делит абзацы, выделяет жирным первое предложение или клаузу где
+          уместно, превращает backtick-фрагменты и известные идентификаторы (R3, A1, слаги фич, ключи тикетов) в чипы или
+          ссылки и включает полный Markdown только когда в тексте есть синтаксис Markdown'
+      R3:
+        text: 'Переиспользуемые React-примитивы лежат в renderer/src/components/ui/: SpecText, SectionCard, ItemRow, IdBadge,
+          VerifyChip, MetaRail, ReviewBar; они используют только семантические утилиты design-system и классы chrome/typography,
+          без сырых palette-классов Tailwind и без !important'
+      R4:
+        text: VerifyChip показывает команду verify тёмным моноширинным чипом; IdBadge показывает стабильный id пункта (R1,
+          A2) компактным бейджем
+      R5:
+        text: 'USAGE.md пакета @pc/design-system описывает typography.css и правило предпочитать .pc-prose для длинной прозы
+          каталога'
+    acceptance:
+      A1:
+        text: 'formatSpecText превращает обычное предложение с `code` и R9 в жирный lead-in плюс чипы, а Markdown-список оставляет
+          Markdown'
+      A2:
+        text: typography.css задаёт .pc-prose с max-width ~72ch и line-height ~1.6; экспорты пакета включают typography; USAGE.md
+          называет typography.css
+      A3:
+        text: 'Модуль ui-примитивов экспортирует SpecText, SectionCard, ItemRow, IdBadge, VerifyChip, MetaRail и ReviewBar;
+          снимок их class-строк не содержит сырых gray-/blue-/red- palette-утилит и !important'
+      A4:
+        text: pnpm typecheck и pnpm lint остаются зелёными с новым экспортом design-system и ui-компонентами
+    decisions:
+      D1:
+        decision: 'CSS типографики живёт в @pc/design-system; React-примитивы остаются в рендерере десктопа'
+        reason: 'USAGE.md: поведение — в приложении; токены и классы компонентов — в пакете design-system'
+    _source:
+      name: 5dd740ce
+      description: 04f4f662
+      requirements:
+        R1:
+          text: 1ab70871
+        R2:
+          text: c92b58e1
+        R3:
+          text: 61379c59
+        R4:
+          text: 68d458e0
+        R5:
+          text: e700b2c7
+      acceptance:
+        A1:
+          text: c97f2479
+        A2:
+          text: c10e79f4
+        A3:
+          text: 51bbe1fe
+        A4:
+          text: c99ae33c
+      decisions:
+        D1:
+          decision: 30ab7fa9
+          reason: 4feb622a

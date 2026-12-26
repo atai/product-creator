@@ -7,11 +7,16 @@ import FeatureForm from '@/components/FeatureForm';
 import Link from 'next/link';
 import FormHelpHint from '@/components/FormHelpHint';
 import ImpactPanel from '@/components/ImpactPanel';
-import FeatureSpecView, { FeatureLinksView } from '../components/FeatureSpecView';
+import FeatureSpecView, { FeatureActorsGoals, FeatureLinksView, SpecBody } from '../components/FeatureSpecView';
+import FeatureReviewLayout from '../components/FeatureReviewLayout';
+import ClaimReviewMode from '../components/ClaimReviewMode';
 import LifecycleBadge from '../components/LifecycleBadge';
 import ApprovalGaps from '@/components/ApprovalGaps';
 import PendingChanges from '@/components/PendingChanges';
 import EntryDates from '@/components/EntryDates';
+import MetaRail from '@/components/ui/MetaRail';
+import SectionCard from '@/components/ui/SectionCard';
+import { useReviewedItems } from '@/hooks/useReviewedItems';
 import { t } from '@/i18n';
 import { useScreenParams } from '@/screenState';
 
@@ -20,21 +25,28 @@ import featureSchema from '@pc/core/schema/feature.schema.json';
 import { localize } from '@pc/core/i18n/text';
 import { LanguageTabs, useProjectLanguages } from '@/components/TranslationEditor';
 import ApproveButton from '@/components/ApproveButton';
+import { useSpecRefs } from '@/components/SpecRefs';
+
+const TABS = [
+  { id: 'overview', key: 'review.overview' as const },
+  { id: 'requirements', key: 'spec.requirements' as const },
+  { id: 'acceptance', key: 'spec.acceptance' as const },
+  { id: 'decisions', key: 'spec.decisions' as const },
+  { id: 'links', key: 'review.links' as const },
+];
 
 export default function FeatureDetail() {
   const params = useParams();
   const id = params.id as string;
   const searchParams = useSearchParams();
-  // a link of an approval gap opens the form at the field (catalog.problems.show R3)
   const wantedField = searchParams.get('field');
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [editMode, setEditMode] = useState(Boolean(searchParams.get('field')));
   const [feature, setFeature] = useState<Feature | null>(null);
-  // read a translation (PRODUCTCREATOR-37); editing happens in the form
+  const [claimMode, setClaimMode] = useState(false);
   const languages = useProjectLanguages();
-  // the content language tab is the saved view of the screen (PRODUCTCREATOR-50); an unknown language is the primary
   const { values: view, set: setView } = useScreenParams(VIEW);
   const language = languages.includes(view.lang) ? view.lang : '';
   const setLanguage = (value: string) => setView({ lang: value === languages[0] ? null : value });
@@ -88,112 +100,171 @@ export default function FeatureDetail() {
     <>
       {editMode ? (
         <FeatureForm mode="edit" existingCard={feature} />
+      ) : claimMode ? (
+        <div className="min-h-full p-6">
+          <ClaimReviewMode feature={shown} onExit={() => setClaimMode(false)} />
+        </div>
       ) : (
-        <div className="min-h-full p-8">
-          <div className="max-w-7xl mx-auto">
-            <PendingChanges kind="feature" id={feature.id} />
-            <ApprovalGaps id={feature.id} lifecycle={feature.lifecycle} />
-            <div className="mb-8 flex justify-between items-center">
-              <div>
-                <div className="flex items-center">
-                  <h1 className="text-2xl font-bold">{shown.name}</h1>
-                  <FormHelpHint hintKey="featureDetail" />
-                </div>
-                <p className="text-muted mt-1">{feature.id}</p>
-                <EntryDates entry={feature} className="mt-1" />
-              </div>
-              <div className="flex items-start gap-2">
-                <ApproveButton kind="feature" id={feature.id} lifecycle={feature.lifecycle} onDone={(lifecycle) => setFeature({ ...feature, lifecycle })} />
+        <FeatureReviewPage
+          feature={feature}
+          shown={shown}
+          languages={languages}
+          language={language || primary}
+          setLanguage={setLanguage}
+          onEdit={() => setEditMode(true)}
+          onClaim={() => setClaimMode(true)}
+          onLifecycle={(lifecycle) => setFeature({ ...feature, lifecycle })}
+        />
+      )}
+    </>
+  );
+}
+
+function FeatureReviewPage({
+  feature,
+  shown,
+  languages,
+  language,
+  setLanguage,
+  onEdit,
+  onClaim,
+  onLifecycle,
+}: {
+  feature: Feature;
+  shown: Feature;
+  languages: string[];
+  language: string;
+  setLanguage: (value: string) => void;
+  onEdit: () => void;
+  onClaim: () => void;
+  onLifecycle: (lifecycle: Feature['lifecycle']) => void;
+}) {
+  const refs = useSpecRefs(feature.id);
+  const requirements = shown.requirements ?? [];
+  const acceptance = shown.acceptance ?? [];
+  const { reviewed, toggle } = useReviewedItems(feature.id, requirements);
+  const uncovered = requirements.filter((r) => !acceptance.some((a) => (a.covers ?? []).includes(r.id))).length;
+  const noVerify = acceptance.filter((a) => !a.verify).length;
+  const linksCount =
+    (feature.tickets?.length ?? 0) + (feature.code_refs?.length ?? 0) + (feature.source_file ? 1 : 0) + (feature.objects?.length ?? 0) + (feature.calls?.length ?? 0);
+  const counts: Record<string, number | undefined> = {
+    overview: undefined,
+    requirements: requirements.length,
+    acceptance: acceptance.length,
+    decisions: shown.decisions?.length ?? 0,
+    links: linksCount,
+  };
+
+  const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ block: 'start' });
+
+  return (
+    <div className="min-h-full">
+      <div className="sticky top-0 z-30 border-b border-border bg-surface px-6 py-3" data-testid="feature-review-header">
+        <PendingChanges kind="feature" id={feature.id} />
+        <ApprovalGaps id={feature.id} lifecycle={feature.lifecycle} />
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="flex flex-wrap items-center gap-2 text-sm text-meta">
+              <span className="font-mono">{feature.id}</span>
+              <LifecycleBadge lifecycle={feature.lifecycle} />
+              <span>{t('review.progress', { done: reviewed.length, total: requirements.length })}</span>
+            </div>
+            <div className="mt-1 flex items-center">
+              <h1 className="text-2xl font-bold text-fg">{shown.name}</h1>
+              <FormHelpHint hintKey="featureDetail" />
+            </div>
+            <EntryDates entry={feature} className="mt-1" />
+          </div>
+          <div className="flex flex-wrap items-start gap-2">
+            <button type="button" className="rounded border border-border-strong bg-surface px-3 py-2 text-sm" data-testid="claim-mode-toggle" onClick={onClaim}>
+              {t('claim.toggle')}
+              <span className="ml-2 rounded-full bg-secondary-muted px-2 py-0.5 text-xs text-secondary-fg">{t('claim.experimentShort')}</span>
+            </button>
+            <button type="button" onClick={onEdit} className="rounded border border-border-strong bg-surface px-4 py-2 text-sm">
+              {t('common.edit')}
+            </button>
+            <ApproveButton kind="feature" id={feature.id} lifecycle={feature.lifecycle} onDone={onLifecycle} />
+          </div>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-1" data-testid="feature-review-tabs" role="tablist">
+          {TABS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              className="rounded px-3 py-1 text-sm text-fg-2 hover:bg-surface-muted"
+              onClick={() => jump(tab.id === 'overview' ? 'section-overview' : tab.id === 'links' ? 'section-links' : `section-${tab.id}`)}
+            >
+              {t(tab.key)}
+              {counts[tab.id] !== undefined && <span className="ml-1 text-meta">{counts[tab.id]}</span>}
+            </button>
+          ))}
+        </div>
+        <LanguageTabs languages={languages} value={language} onChange={setLanguage} />
+      </div>
+
+      <div className="px-6 py-4">
+        <FeatureReviewLayout
+          feature={shown}
+          reviewedCount={reviewed.length}
+          outline={
+            <nav className="space-y-1 text-sm">
+              {TABS.map((tab) => (
                 <button
-                  onClick={() => setEditMode(true)}
-                  className="px-4 py-2 bg-accent text-on rounded hover:bg-accent-hover"
+                  key={tab.id}
+                  type="button"
+                  className="block w-full rounded px-2 py-1 text-left text-fg-2 hover:bg-surface-muted"
+                  onClick={() => jump(tab.id === 'overview' ? 'section-overview' : tab.id === 'links' ? 'section-links' : `section-${tab.id}`)}
                 >
-                  {t('common.edit')}
+                  {t(tab.key)}
+                  {counts[tab.id] !== undefined && <span className="ml-1 text-meta">{counts[tab.id]}</span>}
                 </button>
+              ))}
+              <p className="mt-3 text-xs text-meta">{t('review.healthVerify', { count: noVerify })}</p>
+              <p className="text-xs text-meta">{t('review.healthCoverage', { count: uncovered })}</p>
+            </nav>
+          }
+          reading={
+            <div className="space-y-4">
+              <SectionCard title={t('common.description')} id="section-overview">
+                {shown.description ? <SpecBody text={shown.description} refs={refs} /> : <p className="text-meta">{t('common.none')}</p>}
+              </SectionCard>
+              <FeatureSpecView feature={shown} reviewed={reviewed} onToggleReviewed={toggle} />
+              <div id="section-links">
+                <ImpactPanel kind="feature" id={feature.id} />
               </div>
             </div>
-
-            <LanguageTabs languages={languages} value={language || primary} onChange={setLanguage} />
-            <div className="bg-surface p-6 rounded shadow">
-              <div className="grid grid-cols-2 gap-6">
+          }
+          rail={
+            <MetaRail title={t('review.properties')}>
+              <dl className="space-y-2" data-testid="feature-review-properties">
                 <div>
-                  <h3 className="text-sm font-medium text-meta">{t('feature.boundedContext')}</h3>
-                  <p>{feature.bounded_context}</p>
-                </div>
-                <div>
-                  <h3 className="text-sm font-medium text-meta">{t('feature.entity')}</h3>
-                  <p>{feature.entity}</p>
+                  <dt className="text-xs text-meta">{t('common.lifecycle')}</dt>
+                  <dd>
+                    <LifecycleBadge lifecycle={feature.lifecycle} />
+                  </dd>
                 </div>
                 <div>
-                  <h3 className="text-sm font-medium text-meta">{t('feature.action')}</h3>
-                  <p>{feature.action}</p>
+                  <dt className="text-xs text-meta">{t('feature.boundedContext')}</dt>
+                  <dd>{feature.bounded_context}</dd>
                 </div>
                 <div>
-                  <h3 className="text-sm font-medium text-meta">{t('common.owner')}</h3>
-                  <p>{feature.owner}</p>
+                  <dt className="text-xs text-meta">{t('feature.entity')}</dt>
+                  <dd>{feature.entity}</dd>
                 </div>
                 <div>
-                  <h3 className="text-sm font-medium text-meta">{t('common.lifecycle')}</h3>
-                  <LifecycleBadge lifecycle={feature.lifecycle} />
+                  <dt className="text-xs text-meta">{t('feature.action')}</dt>
+                  <dd>{feature.action}</dd>
                 </div>
-              </div>
-
-              {shown.description && (
-                <div className="mt-6">
-                  <h3 className="text-sm font-medium text-meta mb-2">{t('common.description')}</h3>
-                  <p className="text-fg-2">{shown.description}</p>
+                <div>
+                  <dt className="text-xs text-meta">{t('common.owner')}</dt>
+                  <dd>{feature.owner}</dd>
                 </div>
-              )}
-
-              <FeatureSpecView feature={shown} />
-
-              {feature.tags && feature.tags.length > 0 && (
-                <div className="mt-6">
-                  <h3 className="text-sm font-medium text-meta mb-2">{t('feature.tags')}</h3>
-                  <div className="flex gap-2">
-                    {feature.tags.map((tag, i) => (
-                      <span key={i} className="px-2 py-1 bg-surface-muted text-sm rounded">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {feature.emits && feature.emits.length > 0 && (
-                <div className="mt-6">
-                  <h3 className="text-sm font-medium text-meta mb-2">{t('feature.emits')}</h3>
-                  <ul className="list-disc list-inside">
-                    {feature.emits.map((event, i) => (
-                      <li key={i}>{event}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {feature.consumes && feature.consumes.length > 0 && (
-                <div className="mt-6">
-                  <h3 className="text-sm font-medium text-meta mb-2">{t('feature.consumes')}</h3>
-                  <ul className="list-disc list-inside">
-                    {feature.consumes.map((event, i) => (
-                      <li key={i}>{event}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {feature.source_file && (
-                <div className="mt-6">
-                  <h3 className="text-sm font-medium text-meta mb-2">{t('feature.implementedIn')}</h3>
-                  <p className="font-mono text-sm">{feature.source_file}</p>
-                </div>
-              )}
-
-              <FeatureLinksView feature={feature} />
-
+              </dl>
+              <FeatureActorsGoals feature={feature} />
               {feature.objects && feature.objects.length > 0 && (
-                <div className="mt-6">
-                  <h3 className="text-sm font-medium text-meta mb-2">{t('feature.objects')}</h3>
+                <div className="mt-3">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-meta mb-1">{t('feature.objects')}</h3>
                   <ul className="space-y-1 text-sm">
                     {feature.objects.map((o) => (
                       <li key={o.id}>
@@ -203,27 +274,39 @@ export default function FeatureDetail() {
                   </ul>
                 </div>
               )}
-
-              {feature.apis && feature.apis.length > 0 && (
-                <div className="mt-6">
-                  <h3 className="text-sm font-medium text-meta mb-2">{t('feature.apis')}</h3>
-                  <div className="space-y-2">
-                    {feature.apis.map((api, i) => (
-                      <div key={i} className="flex gap-2 items-center">
-                        <span className="px-2 py-1 bg-accent-muted text-accent-fg text-xs font-mono rounded">
-                          {api.method}
-                        </span>
-                        <span className="font-mono text-sm">{api.path}</span>
-                      </div>
+              <FeatureLinksView feature={feature} />
+              {feature.source_file && (
+                <div className="mt-3">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-meta mb-1">{t('feature.implementedIn')}</h3>
+                  <p className="font-mono text-sm">{feature.source_file}</p>
+                </div>
+              )}
+              {feature.tags && feature.tags.length > 0 && (
+                <div className="mt-3">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-meta mb-1">{t('feature.tags')}</h3>
+                  <div className="flex flex-wrap gap-1">
+                    {feature.tags.map((tag) => (
+                      <span key={tag} className="rounded bg-surface-muted px-2 py-0.5 text-xs">
+                        {tag}
+                      </span>
                     ))}
                   </div>
                 </div>
               )}
-              <ImpactPanel kind="feature" id={feature.id} />
-            </div>
-          </div>
-        </div>
-      )}
-    </>
+              {feature.apis && feature.apis.length > 0 && (
+                <div className="mt-3">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-meta mb-1">{t('feature.apis')}</h3>
+                  {feature.apis.map((api, i) => (
+                    <div key={i} className="font-mono text-xs">
+                      {api.method} {api.path}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </MetaRail>
+          }
+        />
+      </div>
+    </div>
   );
 }

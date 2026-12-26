@@ -9,12 +9,15 @@
     "./tailwind": "./tailwind-v4.css",
     "./tailwind-v4.css": "./tailwind-v4.css",
     "./chrome": "./chrome.css",
-    "./chrome.css": "./chrome.css"
+    "./chrome.css": "./chrome.css",
+    "./typography": "./typography.css",
+    "./typography.css": "./typography.css"
   },
   "files": [
     "tokens.css",
     "tailwind-v4.css",
     "chrome.css",
+    "typography.css",
     "USAGE.md"
   ]
 }

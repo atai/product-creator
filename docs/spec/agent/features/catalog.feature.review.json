@@ -1,0 +1,269 @@
+{
+  "kind": "feature",
+  "component": "desktop",
+  "feature": {
+    "id": "catalog.feature.review",
+    "name": "Review a feature on its detail page",
+    "bounded_context": "catalog",
+    "entity": "feature",
+    "action": "review",
+    "lifecycle": "implemented",
+    "description": "The feature detail page is a reading and review surface: a sticky header with status, dates, section tabs and Edit/Approve; on wide screens a three-column layout (outline, ~72ch reading column, metadata rail); requirement rows with coverage and a local reviewed toggle; acceptance cards with covers, verify and latest result.",
+    "calls": [
+      "app.ui.primitives",
+      "catalog.acceptance.edit",
+      "catalog.spec_refs.show",
+      "catalog.entry_date.show"
+    ],
+    "source_file": "renderer/src/pages/features-id.tsx",
+    "links_check": "auto",
+    "objects": [
+      {
+        "id": "feature",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "product_owner",
+      "client",
+      "developer"
+    ],
+    "goals": [
+      "G5",
+      "G2"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "A sticky review header shows the feature id, lifecycle badge, created and updated dates, section tabs with item counts (Overview, Requirements, Acceptance Criteria, Decisions, Links), and always-reachable Edit and Approve actions",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "On wide screens the page uses three columns: a left outline (On this page) with section jump links, a local reviewed-requirements progress bar and quick health checks (criteria without verify, requirements without acceptance coverage); a center reading column constrained to about 72ch with comfortable line-height; a right metadata rail with properties (status, context, entity, action, owner, actors, goals), business objects, tickets and code files. Narrower widths fall back gracefully without losing actions or content",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "Metadata that belongs in the rail is not repeated as a dense grid at the top of the reading column",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "Each requirement row shows an ID badge, SpecText with a bold lead-in and chips for code spans and cross-references (R9, feature ids, tickets), coverage chips (covered by A…), and a per-requirement reviewed toggle",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "The reviewed state of requirements is kept in local UI state and localStorage keyed by feature id plus a content fingerprint; it survives reloads and never mutates the YAML catalog",
+        "priority": "must"
+      },
+      {
+        "id": "R6",
+        "text": "Each acceptance criterion is a card with covers R… chips in the header, formatted criterion text, a VerifyChip for the verify command, and the latest acceptance result badge from catalog.acceptance.edit",
+        "priority": "must"
+      },
+      {
+        "id": "R7",
+        "text": "Existing edit, approve, pending-change banners, approval gaps, language tabs, print/export links and deep links (?item=, ?field=) keep working on the redesigned page",
+        "priority": "must"
+      },
+      {
+        "id": "R8",
+        "text": "All new UI strings of this page exist in every locale of the renderer (en, ru, de); Russian and English match the Pass 1 mockup wording",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2",
+          "R3"
+        ],
+        "text": "On a built app, the page of spec.document.layout shows the sticky header with tabs and counts, three columns at 1280px (outline, reading column ≤72ch, metadata rail), and no property grid above the description in the reading column",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs feature-review"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R4",
+          "R6"
+        ],
+        "text": "Requirement rows show ID, coverage chips and SpecText; acceptance cards show covers, VerifyChip and the acceptance badge",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs feature-review"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R5"
+        ],
+        "text": "Marking a requirement reviewed, reloading the page, keeps it reviewed for the same feature content and clears it when the requirement text fingerprint changes; no catalog YAML file is written",
+        "verify": "pnpm --filter desktop test useReviewedItems"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R7",
+          "R8"
+        ],
+        "text": "Edit and Approve remain reachable; ?item=R1 scrolls to the requirement; new strings exist in en, ru and de",
+        "verify": "pnpm --filter desktop test i18n && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs feature-review"
+      }
+    ],
+    "constraints": [
+      {
+        "id": "C1",
+        "kind": "usability",
+        "text": "The center reading column stays near 72ch so long agent prose stays scannable"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "desktop",
+        "file": "renderer/src/components/FeatureSpecView.tsx",
+        "symbol": "FeatureSpecView",
+        "role": "UI"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/components/FeatureReviewLayout.tsx",
+        "symbol": "FeatureReviewLayout",
+        "role": "UI"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/hooks/useReviewedItems.ts",
+        "symbol": "useReviewedItems",
+        "role": "local state"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/hooks/useReviewedItems.test.ts",
+        "role": "test"
+      },
+      {
+        "component": "desktop",
+        "file": "../scripts/smoke-screens.mjs",
+        "role": "smoke test"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-89"
+    ],
+    "created": "2026-12-26T12:27:49Z",
+    "updated": "2026-12-26T12:27:49Z"
+  },
+  "goals": [
+    {
+      "id": "G5",
+      "name": "Convenient work in the app without an agent"
+    },
+    {
+      "id": "G2",
+      "name": "One model, two specs"
+    }
+  ],
+  "objects": [
+    {
+      "id": "feature",
+      "access": "read",
+      "name": "Feature",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "<bounded_context>.<entity>.<action>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "calls",
+          "type": "feature[]"
+        },
+        {
+          "name": "objects",
+          "type": "feature.object_ref[]",
+          "description": "With access read | write"
+        },
+        {
+          "name": "source_file",
+          "type": "string?"
+        },
+        {
+          "name": "actors",
+          "type": "string[]"
+        },
+        {
+          "name": "requirements",
+          "type": "feature.requirement[]"
+        },
+        {
+          "name": "acceptance",
+          "type": "feature.acceptance[]"
+        },
+        {
+          "name": "constraints",
+          "type": "feature.constraint[]"
+        },
+        {
+          "name": "decisions",
+          "type": "feature.decision[]"
+        },
+        {
+          "name": "open_questions",
+          "type": "feature.question[]"
+        },
+        {
+          "name": "code_refs",
+          "type": "feature.code_ref[]",
+          "description": "component, file, symbol, role"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "screens",
+          "type": "feature.screen[]",
+          "description": "screenshots for the spec"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    }
+  ],
+  "calledBy": [
+    "catalog.feature.claim"
+  ],
+  "workflows": [],
+  "issues": []
+}

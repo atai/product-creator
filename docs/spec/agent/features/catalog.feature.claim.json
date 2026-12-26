@@ -1,0 +1,242 @@
+{
+  "kind": "feature",
+  "component": "desktop",
+  "feature": {
+    "id": "catalog.feature.claim",
+    "name": "Review a feature claim by claim",
+    "bounded_context": "catalog",
+    "entity": "feature",
+    "action": "claim",
+    "lifecycle": "implemented",
+    "description": "An experimental, toggleable review mode on the feature detail page splits a long requirement into numbered claims highlighted in the source text. The reviewer marks each claim Correct or Question (with an inline note), jumps with keyboard shortcuts, and can export a structured feedback summary for the agent. The mode is clearly marked as an experiment and exits back to the normal feature review.",
+    "calls": [
+      "catalog.feature.review",
+      "app.ui.primitives"
+    ],
+    "source_file": "renderer/src/components/ClaimReviewMode.tsx",
+    "links_check": "auto",
+    "objects": [
+      {
+        "id": "feature",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "product_owner",
+      "developer"
+    ],
+    "goals": [
+      "G5"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "The feature detail page offers a toggle into claim-by-claim mode, marked with a subtle experiment badge, and a control that exits back to the normal review view",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "In claim-by-claim mode a long requirement is split into numbered checkable claims; the same numbers highlight the matching spans in the original requirement text so the source context stays visible",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "When an automatic split is awkward, the reviewer can merge claims or show the requirement as a whole",
+        "priority": "must"
+      },
+      {
+        "id": "R4",
+        "text": "A left review queue lists the requirements of the feature with progress; each claim has Correct (Y) and Question (Q) actions, and J advances to the next claim",
+        "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "A Question on a claim opens an inline note attached to that exact claim; the page offers a copyable structured feedback summary for the agent (feature id, requirement id, claim index, note)",
+        "priority": "must"
+      },
+      {
+        "id": "R6",
+        "text": "Claim review state is local UI state only (localStorage allowed); it does not mutate the catalog YAML. New strings exist in en, ru and de",
+        "priority": "must"
+      },
+      {
+        "id": "R7",
+        "text": "The right rail of the experiment view states the hypothesis, why it may work, why it may not, and how it will be verified",
+        "priority": "should"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R2",
+          "R3"
+        ],
+        "text": "splitRequirementClaims turns a multi-clause requirement into ordered claims with source spans; merge/show-whole returns one claim covering the full text",
+        "verify": "pnpm --filter desktop test claimSplit"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R1",
+          "R4",
+          "R5"
+        ],
+        "text": "On a built app, opening claim mode on a feature shows the experiment badge, highlighted source spans, Correct/Question actions and a feedback summary that includes the feature id, R id and claim index",
+        "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs feature-claim"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R6",
+          "R7"
+        ],
+        "text": "Claim mode strings exist in en, ru and de; toggling mode writes no catalog YAML; the hypothesis rail is visible in the experiment view",
+        "verify": "pnpm --filter desktop test i18n && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs feature-claim"
+      }
+    ],
+    "decisions": [
+      {
+        "id": "D1",
+        "decision": "Claim-by-claim review stays behind an experiment toggle, off by default, for Pass 1; promotion or removal is decided after real review usage",
+        "reason": "Product owner: keep the experiment isolated until review practice shows whether claim splitting helps or adds click cost",
+        "date": "2026-12-26",
+        "status": "accepted"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "desktop",
+        "file": "renderer/src/components/ClaimReviewMode.tsx",
+        "symbol": "ClaimReviewMode",
+        "role": "UI"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/components/claimSplit.ts",
+        "symbol": "splitRequirementClaims",
+        "role": "splitter"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/components/claimSplit.test.ts",
+        "role": "test"
+      },
+      {
+        "component": "desktop",
+        "file": "../scripts/smoke-screens.mjs",
+        "role": "smoke test"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-89"
+    ],
+    "created": "2026-12-26T12:27:49Z",
+    "updated": "2026-12-26T12:27:49Z"
+  },
+  "goals": [
+    {
+      "id": "G5",
+      "name": "Convenient work in the app without an agent"
+    }
+  ],
+  "objects": [
+    {
+      "id": "feature",
+      "access": "read",
+      "name": "Feature",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "<bounded_context>.<entity>.<action>"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "lifecycle",
+          "type": "enum<draft|approved|implemented|deprecated|removed>"
+        },
+        {
+          "name": "description",
+          "type": "text?"
+        },
+        {
+          "name": "calls",
+          "type": "feature[]"
+        },
+        {
+          "name": "objects",
+          "type": "feature.object_ref[]",
+          "description": "With access read | write"
+        },
+        {
+          "name": "source_file",
+          "type": "string?"
+        },
+        {
+          "name": "actors",
+          "type": "string[]"
+        },
+        {
+          "name": "requirements",
+          "type": "feature.requirement[]"
+        },
+        {
+          "name": "acceptance",
+          "type": "feature.acceptance[]"
+        },
+        {
+          "name": "constraints",
+          "type": "feature.constraint[]"
+        },
+        {
+          "name": "decisions",
+          "type": "feature.decision[]"
+        },
+        {
+          "name": "open_questions",
+          "type": "feature.question[]"
+        },
+        {
+          "name": "code_refs",
+          "type": "feature.code_ref[]",
+          "description": "component, file, symbol, role"
+        },
+        {
+          "name": "goals",
+          "type": "project.goal[]",
+          "description": "Goals the entry serves"
+        },
+        {
+          "name": "tickets",
+          "type": "string[]"
+        },
+        {
+          "name": "screens",
+          "type": "feature.screen[]",
+          "description": "screenshots for the spec"
+        },
+        {
+          "name": "i18n",
+          "type": "translation[]"
+        },
+        {
+          "name": "created",
+          "type": "datetime?",
+          "description": "when the entry was added (set by the storage)"
+        },
+        {
+          "name": "updated",
+          "type": "datetime?",
+          "description": "when its content last changed (set by the storage)"
+        }
+      ]
+    }
+  ],
+  "calledBy": [],
+  "workflows": [],
+  "issues": []
+}

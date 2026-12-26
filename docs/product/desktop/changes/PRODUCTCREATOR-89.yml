@@ -1,0 +1,792 @@
+change: PRODUCTCREATOR-89
+name: 'Pass 1 UI redesign: Features, Changes, primitives, claim-by-claim'
+lifecycle: implemented
+description: 'Pass 1 of the desktop review UI: typography/UI primitives, Features detail three-column review, Changes structured review with word diffs, and an experimental claim-by-claim mode. Mockups approved; no version bump.'
+tickets:
+- PRODUCTCREATOR-89
+i18n:
+  ru:
+    name: 'Pass 1 UI-редизайн: Фичи, Изменения, примитивы, режим по утверждениям'
+    description: 'Pass 1 UI ревью в десктопе: типографика/UI-примитивы, трёхколоночное ревью фичи, структурированное ревью изменений с word-diff и экспериментальный режим «по утверждениям». Макеты согласованы; версию не поднимаем.'
+    _source:
+      name: af9199da
+      description: 20cc3a2c
+created: '2026-12-26T11:53:32Z'
+updated: '2026-12-26T12:27:49Z'
+entries:
+- kind: feature
+  id: app.ui.primitives
+  op: upsert
+  component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+  data:
+    id: app.ui.primitives
+    name: Format agent prose and shared UI primitives
+    bounded_context: app
+    entity: ui
+    action: primitives
+    owner: atai
+    lifecycle: approved
+    tags: []
+    emits: []
+    consumes: []
+    apis: []
+    description: 'The desktop renderer formats agent-written catalog prose for reading and reuses compact UI primitives for review screens: typography measure, ID badges, verify chips, section cards, metadata rails and review bars, all on design-system semantic tokens.'
+    source_file: renderer/src/components/ui/SpecText.tsx
+    calls: []
+    objects:
+    - id: feature
+      access: read
+    actors:
+    - product_owner
+    - developer
+    goals:
+    - G5
+    links_check: auto
+    tickets:
+    - PRODUCTCREATOR-89
+    code_refs:
+    - component: desktop
+      file: renderer/src/components/ui/SpecText.tsx
+      symbol: SpecText
+      role: UI
+    - component: desktop
+      file: renderer/src/components/ui/specText.ts
+      symbol: formatSpecText
+      role: formatter
+    - component: desktop
+      file: renderer/src/components/ui/IdBadge.tsx
+      symbol: IdBadge
+      role: UI
+    - component: desktop
+      file: renderer/src/components/ui/VerifyChip.tsx
+      symbol: VerifyChip
+      role: UI
+    - component: desktop
+      file: renderer/src/components/ui/SectionCard.tsx
+      symbol: SectionCard
+      role: UI
+    - component: desktop
+      file: renderer/src/components/ui/ItemRow.tsx
+      symbol: ItemRow
+      role: UI
+    - component: desktop
+      file: renderer/src/components/ui/MetaRail.tsx
+      symbol: MetaRail
+      role: UI
+    - component: desktop
+      file: renderer/src/components/ui/ReviewBar.tsx
+      symbol: ReviewBar
+      role: UI
+    - component: desktop
+      file: ../../../design-system/typography.css
+      role: styles
+    - component: desktop
+      file: renderer/src/components/ui/specText.test.ts
+      role: test
+    requirements:
+    - id: R1
+      priority: must
+      text: 'design-system ships typography.css with a .pc-prose component class: reading measure about 72ch, line-height about 1.6, comfortable spacing for long agent prose; the desktop globals import it through @pc/design-system'
+    - id: R2
+      priority: must
+      text: 'SpecText renders agent-written text safely: splits paragraphs, bolds the first clause or sentence where appropriate, turns backtick spans and known identifiers (R3, A1, feature slugs, ticket keys) into chips or links, and engages full Markdown only when Markdown syntax is present'
+    - id: R3
+      priority: must
+      text: 'Reusable React primitives live under renderer/src/components/ui/: SpecText, SectionCard, ItemRow, IdBadge, VerifyChip, MetaRail, ReviewBar; they use only design-system semantic utilities and chrome/typography classes, never raw Tailwind palette classes or !important'
+    - id: R4
+      priority: must
+      text: VerifyChip shows a verify command in a dark monospace chip; IdBadge shows a stable item id (R1, A2) as a compact badge
+    - id: R5
+      priority: must
+      text: USAGE.md of @pc/design-system documents typography.css and the rule to prefer .pc-prose for long catalog prose
+    acceptance:
+    - id: A1
+      covers:
+      - R2
+      text: formatSpecText turns a plain sentence with `code` and R9 into a bold lead-in plus chips, and leaves a Markdown list as Markdown
+      verify: pnpm --filter desktop test specText
+    - id: A2
+      covers:
+      - R1
+      - R5
+      text: typography.css defines .pc-prose with max-width ~72ch and line-height ~1.6; package exports include typography; USAGE.md names typography.css
+      verify: pnpm --filter desktop test typographyCss
+    - id: A3
+      covers:
+      - R3
+      - R4
+      text: The ui primitives module exports SpecText, SectionCard, ItemRow, IdBadge, VerifyChip, MetaRail and ReviewBar; a snapshot of their class strings has no raw gray-/blue-/red- palette utilities and no !important
+      verify: pnpm --filter desktop test uiPrimitives
+    - id: A4
+      covers:
+      - R1
+      - R3
+      text: pnpm typecheck and pnpm lint stay green with the new design-system export and ui components
+      verify: pnpm typecheck && pnpm lint
+    decisions:
+    - id: D1
+      decision: Typography CSS lives in @pc/design-system; React primitives stay in the desktop renderer
+      reason: 'USAGE.md: behaviour stays in the app; tokens and component classes ship from the design-system package'
+      date: '2026-12-26'
+      status: accepted
+    i18n:
+      ru:
+        name: Форматировать текст агента и общие UI-примитивы
+        description: 'Рендерер десктопа форматирует написанную агентом прозу каталога для чтения и переиспользует компактные UI-примитивы на экранах ревью: типографическая мера, бейджи id, чипы verify, карточки секций, рельс метаданных и панели ревью — только на семантических токенах design-system.'
+        requirements:
+          R1:
+            text: 'design-system поставляет typography.css с классом компонента .pc-prose: мера чтения около 72ch, межстрочный интервал около 1.6, удобные отступы для длинной прозы агента; globals десктопа подключают его через @pc/design-system'
+          R2:
+            text: 'SpecText безопасно показывает текст агента: делит абзацы, выделяет жирным первое предложение или клаузу где уместно, превращает backtick-фрагменты и известные идентификаторы (R3, A1, слаги фич, ключи тикетов) в чипы или ссылки и включает полный Markdown только когда в тексте есть синтаксис Markdown'
+          R3:
+            text: 'Переиспользуемые React-примитивы лежат в renderer/src/components/ui/: SpecText, SectionCard, ItemRow, IdBadge, VerifyChip, MetaRail, ReviewBar; они используют только семантические утилиты design-system и классы chrome/typography, без сырых palette-классов Tailwind и без !important'
+          R4:
+            text: VerifyChip показывает команду verify тёмным моноширинным чипом; IdBadge показывает стабильный id пункта (R1, A2) компактным бейджем
+          R5:
+            text: USAGE.md пакета @pc/design-system описывает typography.css и правило предпочитать .pc-prose для длинной прозы каталога
+        acceptance:
+          A1:
+            text: formatSpecText превращает обычное предложение с `code` и R9 в жирный lead-in плюс чипы, а Markdown-список оставляет Markdown
+          A2:
+            text: typography.css задаёт .pc-prose с max-width ~72ch и line-height ~1.6; экспорты пакета включают typography; USAGE.md называет typography.css
+          A3:
+            text: Модуль ui-примитивов экспортирует SpecText, SectionCard, ItemRow, IdBadge, VerifyChip, MetaRail и ReviewBar; снимок их class-строк не содержит сырых gray-/blue-/red- palette-утилит и !important
+          A4:
+            text: pnpm typecheck и pnpm lint остаются зелёными с новым экспортом design-system и ui-компонентами
+        decisions:
+          D1:
+            decision: CSS типографики живёт в @pc/design-system; React-примитивы остаются в рендерере десктопа
+            reason: 'USAGE.md: поведение — в приложении; токены и классы компонентов — в пакете design-system'
+        _source:
+          name: 5dd740ce
+          description: 04f4f662
+          requirements:
+            R1:
+              text: 1ab70871
+            R2:
+              text: c92b58e1
+            R3:
+              text: 61379c59
+            R4:
+              text: 68d458e0
+            R5:
+              text: e700b2c7
+          acceptance:
+            A1:
+              text: c97f2479
+            A2:
+              text: c10e79f4
+            A3:
+              text: 51bbe1fe
+            A4:
+              text: c99ae33c
+          decisions:
+            D1:
+              decision: 30ab7fa9
+              reason: 4feb622a
+- kind: feature
+  id: catalog.feature.review
+  op: upsert
+  component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+  data:
+    id: catalog.feature.review
+    name: Review a feature on its detail page
+    bounded_context: catalog
+    entity: feature
+    action: review
+    owner: atai
+    lifecycle: approved
+    tags: []
+    emits: []
+    consumes: []
+    apis: []
+    description: 'The feature detail page is a reading and review surface: a sticky header with status, dates, section tabs and Edit/Approve; on wide screens a three-column layout (outline, ~72ch reading column, metadata rail); requirement rows with coverage and a local reviewed toggle; acceptance cards with covers, verify and latest result.'
+    source_file: renderer/src/pages/features-id.tsx
+    calls:
+    - app.ui.primitives
+    - catalog.acceptance.edit
+    - catalog.spec_refs.show
+    - catalog.entry_date.show
+    objects:
+    - id: feature
+      access: read
+    actors:
+    - product_owner
+    - client
+    - developer
+    goals:
+    - G5
+    - G2
+    links_check: auto
+    tickets:
+    - PRODUCTCREATOR-89
+    code_refs:
+    - component: desktop
+      file: renderer/src/components/FeatureSpecView.tsx
+      symbol: FeatureSpecView
+      role: UI
+    - component: desktop
+      file: renderer/src/components/FeatureReviewLayout.tsx
+      symbol: FeatureReviewLayout
+      role: UI
+    - component: desktop
+      file: renderer/src/hooks/useReviewedItems.ts
+      symbol: useReviewedItems
+      role: local state
+    - component: desktop
+      file: renderer/src/hooks/useReviewedItems.test.ts
+      role: test
+    - component: desktop
+      file: ../scripts/smoke-screens.mjs
+      role: smoke test
+    requirements:
+    - id: R1
+      priority: must
+      text: A sticky review header shows the feature id, lifecycle badge, created and updated dates, section tabs with item counts (Overview, Requirements, Acceptance Criteria, Decisions, Links), and always-reachable Edit and Approve actions
+    - id: R2
+      priority: must
+      text: 'On wide screens the page uses three columns: a left outline (On this page) with section jump links, a local reviewed-requirements progress bar and quick health checks (criteria without verify, requirements without acceptance coverage); a center reading column constrained to about 72ch with comfortable line-height; a right metadata rail with properties (status, context, entity, action, owner, actors, goals), business objects, tickets and code files. Narrower widths fall back gracefully without losing actions or content'
+    - id: R3
+      priority: must
+      text: Metadata that belongs in the rail is not repeated as a dense grid at the top of the reading column
+    - id: R4
+      priority: must
+      text: Each requirement row shows an ID badge, SpecText with a bold lead-in and chips for code spans and cross-references (R9, feature ids, tickets), coverage chips (covered by A…), and a per-requirement reviewed toggle
+    - id: R5
+      priority: must
+      text: The reviewed state of requirements is kept in local UI state and localStorage keyed by feature id plus a content fingerprint; it survives reloads and never mutates the YAML catalog
+    - id: R6
+      priority: must
+      text: Each acceptance criterion is a card with covers R… chips in the header, formatted criterion text, a VerifyChip for the verify command, and the latest acceptance result badge from catalog.acceptance.edit
+    - id: R7
+      priority: must
+      text: Existing edit, approve, pending-change banners, approval gaps, language tabs, print/export links and deep links (?item=, ?field=) keep working on the redesigned page
+    - id: R8
+      priority: must
+      text: All new UI strings of this page exist in every locale of the renderer (en, ru, de); Russian and English match the Pass 1 mockup wording
+    acceptance:
+    - id: A1
+      covers:
+      - R1
+      - R2
+      - R3
+      text: On a built app, the page of spec.document.layout shows the sticky header with tabs and counts, three columns at 1280px (outline, reading column ≤72ch, metadata rail), and no property grid above the description in the reading column
+      verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs feature-review
+    - id: A2
+      covers:
+      - R4
+      - R6
+      text: Requirement rows show ID, coverage chips and SpecText; acceptance cards show covers, VerifyChip and the acceptance badge
+      verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs feature-review
+    - id: A3
+      covers:
+      - R5
+      text: Marking a requirement reviewed, reloading the page, keeps it reviewed for the same feature content and clears it when the requirement text fingerprint changes; no catalog YAML file is written
+      verify: pnpm --filter desktop test useReviewedItems
+    - id: A4
+      covers:
+      - R7
+      - R8
+      text: Edit and Approve remain reachable; ?item=R1 scrolls to the requirement; new strings exist in en, ru and de
+      verify: pnpm --filter desktop test i18n && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs feature-review
+    constraints:
+    - id: C1
+      kind: usability
+      text: The center reading column stays near 72ch so long agent prose stays scannable
+    i18n:
+      ru:
+        name: Ревью фичи на её странице
+        description: 'Страница фичи — поверхность чтения и ревью: липкий заголовок со статусом, датами, вкладками секций и кнопками «Изменить»/«Согласовать»; на широких экранах — три колонки (оглавление, колонка чтения ~72ch, рельс метаданных); строки требований с покрытием и локальным переключателем «просмотрено»; карточки критериев с covers, verify и последним результатом.'
+        requirements:
+          R1:
+            text: Липкий заголовок ревью показывает id фичи, бейдж жизненного цикла, даты создания и изменения, вкладки секций со счётчиками пунктов (Обзор, Требования, Критерии приёмки, Решения, Связи) и всегда доступные «Изменить» и «Согласовать»
+          R2:
+            text: 'На широких экранах страница в три колонки: слева оглавление («На странице») со ссылками на секции, локальной полосой прогресса просмотренных требований и быстрыми проверками здоровья (критерии без verify, требования без покрытия критериями); по центру колонка чтения около 72ch с удобным межстрочным; справа рельс метаданных со свойствами (статус, контекст, сущность, действие, владелец, участники, цели), бизнес-объектами, задачами и файлами кода. На узких ширинах раскладка деградирует без потери действий и содержимого'
+          R3:
+            text: Метаданные, которые относятся к рельсу, не дублируются плотной сеткой вверху колонки чтения
+          R4:
+            text: Каждая строка требования показывает бейдж id, SpecText с жирным lead-in и чипами для кода и перекрёстных ссылок (R9, id фич, тикеты), чипы покрытия (покрыто A…) и переключатель «просмотрено»
+          R5:
+            text: Состояние «просмотрено» у требований хранится в локальном UI-состоянии и localStorage с ключом feature id плюс отпечаток содержимого; оно переживает перезагрузку и никогда не меняет YAML каталога
+          R6:
+            text: Каждый критерий приёмки — карточка с чипами covers R… в заголовке, отформатированным текстом, VerifyChip для команды verify и бейджем последнего результата из catalog.acceptance.edit
+          R7:
+            text: Редактирование, согласование, баннеры ожидающих изменений, пробелы согласования, вкладки языка, ссылки печати/экспорта и глубокие ссылки (?item=, ?field=) продолжают работать на обновлённой странице
+          R8:
+            text: Все новые UI-строки этой страницы есть в каждой локали рендерера (en, ru, de); русские и английские формулировки соответствуют макету Pass 1
+        acceptance:
+          A1:
+            text: В собранном приложении страница spec.document.layout показывает липкий заголовок со вкладками и счётчиками, три колонки при 1280px (оглавление, колонка чтения ≤72ch, рельс метаданных) и нет сетки свойств над описанием в колонке чтения
+          A2:
+            text: Строки требований показывают id, чипы покрытия и SpecText; карточки критериев — covers, VerifyChip и бейдж приёмки
+          A3:
+            text: Отметка требования как просмотренного после перезагрузки страницы сохраняется для того же содержимого фичи и сбрасывается при смене отпечатка текста требования; YAML каталога не пишется
+          A4:
+            text: «Изменить» и «Согласовать» остаются доступны; ?item=R1 прокручивает к требованию; новые строки есть в en, ru и de
+        constraints:
+          C1:
+            text: Центральная колонка чтения остаётся около 72ch, чтобы длинная проза агента оставалась удобной для сканирования
+        _source:
+          name: e945753f
+          description: deae54e7
+          requirements:
+            R1:
+              text: 25eee08a
+            R2:
+              text: 5d0d0aaa
+            R3:
+              text: 6174c383
+            R4:
+              text: fbf65b20
+            R5:
+              text: e5eb1ad3
+            R6:
+              text: e5aefb7f
+            R7:
+              text: 1cc7554c
+            R8:
+              text: ae5e4d19
+          acceptance:
+            A1:
+              text: 9f5f6b18
+            A2:
+              text: '60202678'
+            A3:
+              text: 621bb4b8
+            A4:
+              text: c9815d24
+          constraints:
+            C1:
+              text: 01603c35
+- kind: feature
+  id: catalog.feature.claim
+  op: upsert
+  component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+  data:
+    acceptance:
+    - covers:
+      - R2
+      - R3
+      id: A1
+      text: splitRequirementClaims turns a multi-clause requirement into ordered claims with source spans; merge/show-whole returns one claim covering the full text
+      verify: pnpm --filter desktop test claimSplit
+    - covers:
+      - R1
+      - R4
+      - R5
+      id: A2
+      text: On a built app, opening claim mode on a feature shows the experiment badge, highlighted source spans, Correct/Question actions and a feedback summary that includes the feature id, R id and claim index
+      verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs feature-claim
+    - covers:
+      - R6
+      - R7
+      id: A3
+      text: Claim mode strings exist in en, ru and de; toggling mode writes no catalog YAML; the hypothesis rail is visible in the experiment view
+      verify: pnpm --filter desktop test i18n && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs feature-claim
+    action: claim
+    actors:
+    - product_owner
+    - developer
+    apis: []
+    bounded_context: catalog
+    calls:
+    - catalog.feature.review
+    - app.ui.primitives
+    code_refs:
+    - component: desktop
+      file: renderer/src/components/ClaimReviewMode.tsx
+      role: UI
+      symbol: ClaimReviewMode
+    - component: desktop
+      file: renderer/src/components/claimSplit.ts
+      role: splitter
+      symbol: splitRequirementClaims
+    - component: desktop
+      file: renderer/src/components/claimSplit.test.ts
+      role: test
+    - component: desktop
+      file: ../scripts/smoke-screens.mjs
+      role: smoke test
+    consumes: []
+    decisions:
+    - id: D1
+      decision: Claim-by-claim review stays behind an experiment toggle, off by default, for Pass 1; promotion or removal is decided after real review usage
+      reason: 'Product owner: keep the experiment isolated until review practice shows whether claim splitting helps or adds click cost'
+      date: '2026-12-26'
+      status: accepted
+    description: An experimental, toggleable review mode on the feature detail page splits a long requirement into numbered claims highlighted in the source text. The reviewer marks each claim Correct or Question (with an inline note), jumps with keyboard shortcuts, and can export a structured feedback summary for the agent. The mode is clearly marked as an experiment and exits back to the normal feature review.
+    emits: []
+    entity: feature
+    goals:
+    - G5
+    i18n:
+      ru:
+        _source:
+          acceptance:
+            A1:
+              text: c143c0e7
+            A2:
+              text: 6637b941
+            A3:
+              text: 6f44dc65
+          description: f4ea98d7
+          name: '53969250'
+          requirements:
+            R1:
+              text: 30eb9a89
+            R2:
+              text: 9d74464e
+            R3:
+              text: 25c061fb
+            R4:
+              text: ace10339
+            R5:
+              text: 2f09fe54
+            R6:
+              text: ed37ab33
+            R7:
+              text: 23b63a61
+          decisions:
+            D1:
+              decision: 378d4ddf
+              reason: 6bd31c47
+        acceptance:
+          A1:
+            text: splitRequirementClaims превращает многоклаузульное требование в упорядоченные утверждения с spans в источнике; merge/show-whole возвращает одно утверждение на весь текст
+          A2:
+            text: В собранном приложении режим утверждений на фиче показывает бейдж эксперимента, подсвеченные spans, действия «Верно»/«Вопрос» и сводку обратной связи с id фичи, R id и индексом утверждения
+          A3:
+            text: Строки режима есть в en, ru и de; переключение режима не пишет YAML каталога; рельс гипотезы виден в экспериментальном виде
+        decisions:
+          D1:
+            decision: Режим «по утверждениям» остаётся за переключателем эксперимента, выключенным по умолчанию, для Pass 1; продвижение или удаление решат после реального ревью
+            reason: 'Владелец продукта: держать эксперимент отдельно, пока практика ревью не покажет, помогает ли разбивка или только добавляет клики'
+        description: Экспериментальный переключаемый режим ревью на странице фичи делит длинное требование на нумерованные утверждения, подсвеченные в исходном тексте. Рецензент отмечает каждое «Верно» или «Вопрос» (с заметкой), ходит по клавишам и может экспортировать структурированную обратную связь для агента. Режим явно помечен как эксперимент и возвращает в обычный вид ревью.
+        name: Ревью фичи по утверждениям
+        requirements:
+          R1:
+            text: Страница фичи даёт переключатель в режим «по утверждениям», помеченный тонким бейджем эксперимента, и управление выходом обратно в обычный вид ревью
+          R2:
+            text: В режиме «по утверждениям» длинное требование делится на нумерованные проверяемые утверждения; те же номера подсвечивают соответствующие фрагменты в исходном тексте требования, чтобы контекст источника оставался видимым
+          R3:
+            text: Если автоматическая разбивка неудобна, рецензент может объединить утверждения или показать требование целиком
+          R4:
+            text: Слева очередь ревью перечисляет требования фичи с прогрессом; у каждого утверждения есть действия «Верно» (Y) и «Вопрос» (Q), а J переходит к следующему
+          R5:
+            text: «Вопрос» у утверждения открывает встроенную заметку, привязанную к этому утверждению; страница даёт копируемую структурированную сводку для агента (id фичи, id требования, индекс утверждения, заметка)
+          R6:
+            text: Состояние ревью утверждений — только локальный UI (localStorage допустим); YAML каталога не меняется. Новые строки есть в en, ru и de
+          R7:
+            text: Правый рельс экспериментального вида формулирует гипотезу, почему может сработать, почему может не сработать и как проверим
+    id: catalog.feature.claim
+    lifecycle: approved
+    links_check: auto
+    name: Review a feature claim by claim
+    objects:
+    - access: read
+      id: feature
+    owner: atai
+    requirements:
+    - id: R1
+      priority: must
+      text: The feature detail page offers a toggle into claim-by-claim mode, marked with a subtle experiment badge, and a control that exits back to the normal review view
+    - id: R2
+      priority: must
+      text: In claim-by-claim mode a long requirement is split into numbered checkable claims; the same numbers highlight the matching spans in the original requirement text so the source context stays visible
+    - id: R3
+      priority: must
+      text: When an automatic split is awkward, the reviewer can merge claims or show the requirement as a whole
+    - id: R4
+      priority: must
+      text: A left review queue lists the requirements of the feature with progress; each claim has Correct (Y) and Question (Q) actions, and J advances to the next claim
+    - id: R5
+      priority: must
+      text: A Question on a claim opens an inline note attached to that exact claim; the page offers a copyable structured feedback summary for the agent (feature id, requirement id, claim index, note)
+    - id: R6
+      priority: must
+      text: Claim review state is local UI state only (localStorage allowed); it does not mutate the catalog YAML. New strings exist in en, ru and de
+    - id: R7
+      priority: should
+      text: The right rail of the experiment view states the hypothesis, why it may work, why it may not, and how it will be verified
+    source_file: renderer/src/components/ClaimReviewMode.tsx
+    tags:
+    - experiment
+    tickets:
+    - PRODUCTCREATOR-89
+- kind: feature
+  id: catalog.change.review
+  op: upsert
+  component: ec457b8f-8d3a-4187-a38d-0e91adba0168
+  data:
+    id: catalog.change.review
+    name: Review and approve a change
+    bounded_context: catalog
+    entity: change
+    action: review
+    owner: atai
+    lifecycle: implemented
+    tags: []
+    emits:
+    - catalog.change.approved
+    consumes: []
+    apis: []
+    description: 'Pages for changes: the list with status and tickets; a change page with a summary strip, an entry sidebar with deltas and a pre-approval checklist, structured new-entry specs, before/after word-level diffs for modified entries, per-entry Reviewed/Question toggles, and a sticky approval bar; an entry with a pending change shows it.'
+    source_file: renderer/src/pages/changes-id.tsx
+    calls:
+    - catalog.change.apply
+    - catalog.change.plan
+    - spec.work_package.build
+    - validation.model.validate
+    - app.ui.primitives
+    objects:
+    - id: change
+      access: write
+    - id: feature
+      access: read
+    - id: workflow
+      access: read
+    - id: stream
+      access: read
+    - id: business_object
+      access: read
+    actors:
+    - product_owner
+    - developer
+    requirements:
+    - id: R1
+      text: The Changes page lists changes with name, status, tickets and the number of entries and issues
+      priority: must
+    - id: R2
+      text: A change page shows, per entry, the difference to the current version (added, changed, removed items and texts) and the issues of the change
+      priority: must
+    - id: R3
+      text: Approve sets the change to approved; Implement runs catalog.change.apply and shows a refusal with its reason
+      priority: must
+    - id: R4
+      text: A feature, object, workflow or stream page shows a banner for each pending change of the entry with a link
+      priority: must
+    - id: R5
+      text: 'A dropped change can be taken back to work: Back to work sets it to draft, so it can be planned into and needs approval again'
+      priority: must
+    - id: R6
+      priority: must
+      text: 'A draft feature, business object, workflow or stream is approved from its page (objects: from their row) with Approve, and an approved one is set back to draft, without opening the form; the save checks apply, unsaved edits of the form are not dropped silently'
+    - id: R7
+      priority: must
+      text: The change page shows the full old and new value of everything that changes, including nested properties and order. A long value can be folded, but it says how much is hidden and opens in place; nothing is cut
+    - id: R8
+      priority: must
+      text: 'The page of a draft or approved change shows the lifecycle that an entry gets when the change is implemented: approved for an entry proposed as draft, with a note that approving the change also approves the entry. Other lifecycles are shown as proposed and without the note. Work packages and the stored proposals are not changed for this'
+    - id: R9
+      priority: must
+      text: The change page has a top summary strip with chips for total entries, new vs modified counts, added requirements and criteria counts, validation issues count, size verdict (go / warn / no-go), and reviewed-entries progress
+    - id: R10
+      priority: must
+      text: A left sidebar lists each entry with status (new / modified), a delta summary (+N R · +M A), a reviewed indicator, and a pre-approval checklist (validation issues, stale proposals, new criteria without verify, size limits)
+    - id: R11
+      priority: must
+      text: 'A new entry is rendered as a structured specification grouped by section (Description, Properties as compact chips with empty service fields such as tags: [] and emits: [] hidden, Requirements, Acceptance Criteria), not as a flat green + field dump'
+    - id: R12
+      priority: must
+      text: A modified entry is rendered as a two-column Before / After comparison with word-level highlighting of only the changed words; long values stay foldable and complete as in R7
+    - id: R13
+      priority: must
+      text: Entries other than the focused one collapse into compact summary rows showing their delta; each entry has Reviewed and Question toggles kept in local UI state
+    - id: R14
+      priority: must
+      text: A sticky bottom approval bar shows reviewed progress, a Next unreviewed jump, Drop, and Approve change; existing Implement, Back to draft and size notices keep working
+    acceptance:
+    - id: A1
+      covers:
+      - R1
+      - R2
+      text: The change of PRODUCTCREATOR-47 is listed and its page shows the added events per feature
+      verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/changes/<id> PC_SMOKE_SCREENSHOT=<png> (development.rst)
+    - id: A2
+      covers:
+      - R3
+      text: Approve and Implement change the status; a stale change is refused with the entries named
+      verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/changes/<id> PC_SMOKE_SCREENSHOT=<png> (development.rst)
+    - id: A3
+      covers:
+      - R4
+      text: The page of a feature in the change shows the banner
+      verify: PC_SMOKE_TEST=1 PC_SMOKE_ROUTE=/changes/<id> PC_SMOKE_SCREENSHOT=<png> (development.rst)
+    - id: A4
+      covers:
+      - R5
+      text: A dropped change is set back to draft and a plan can be written into it again; the page of a dropped change shows Back to work
+      verify: pnpm --filter @pc/core test changes
+    - id: A5
+      covers:
+      - R6
+      text: /api/entry-lifecycle approves a draft feature and sets it back to draft; implemented and unknown entries are refused; the feature page shows Approve for a draft
+      verify: pnpm --filter @pc/core test features
+    - id: A6
+      covers:
+      - R7
+      text: A 5000-character description, a nested stage and reordered steps are complete on the page of their change
+      verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs change-diff
+    - id: A7
+      covers:
+      - R8
+      text: On the page of a change, a new entry proposed as draft shows approved with the note, in en, ru and de, and no draft as its lifecycle; an implemented entry that stays implemented has no note
+      verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs change-diff
+    - id: A8
+      covers:
+      - R9
+      - R10
+      text: On a built app, a change with new and modified features shows the summary strip chips (counts, size verdict, reviewed progress) and a sidebar entry list with status, delta and the pre-approval checklist
+      verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs change-review
+    - id: A9
+      covers:
+      - R11
+      - R12
+      text: A new feature entry shows Description / Properties chips / Requirements / Acceptance sections without empty tags or emits chips; a modified description shows Before/After with only changed words highlighted; diffWords unit tests cover insert, delete and replace
+      verify: pnpm --filter desktop test changeDiffWords && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs change-review
+    - id: A10
+      covers:
+      - R13
+      - R14
+      text: Marking an entry Reviewed updates the sticky bar progress; Next unreviewed jumps to the next one; Drop and Approve remain available for a draft change; new strings exist in en, ru and de
+      verify: pnpm --filter desktop test i18n && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs change-review
+    tickets:
+    - PRODUCTCREATOR-44
+    - PRODUCTCREATOR-47
+    - PRODUCTCREATOR-19
+    - PRODUCTCREATOR-38
+    - PRODUCTCREATOR-66
+    - PRODUCTCREATOR-89
+    code_refs:
+    - component: desktop
+      file: renderer/src/pages/changes.tsx
+      role: list
+    - component: desktop
+      file: renderer/src/components/PendingChanges.tsx
+      role: banner
+    - component: desktop
+      file: renderer/src/components/changeDiffWords.ts
+      symbol: diffWords
+      role: diff
+    - component: desktop
+      file: renderer/src/components/changeDiffWords.test.ts
+      role: test
+    - component: desktop
+      file: renderer/src/components/ChangeReviewLayout.tsx
+      symbol: ChangeReviewLayout
+      role: UI
+    - component: desktop
+      file: renderer/src/hooks/useReviewedEntries.ts
+      symbol: useReviewedEntries
+      role: local state
+    goals:
+    - G4
+    - G5
+    links_check: auto
+    i18n:
+      ru:
+        name: Просмотр и согласование изменения
+        description: 'Страницы изменений: список со статусом и задачами; страница изменения со сводной полосой, боковым списком записей с дельтами и чеклистом перед согласованием, структурированными новыми записями, сравнением «было/стало» с подсветкой слов для изменённых, переключателями «Просмотрено»/«Вопрос» и липкой панелью согласования; запись с ожидающим изменением показывает его.'
+        requirements:
+          R1:
+            text: Страница «Изменения» перечисляет изменения с именем, статусом, задачами, числом записей и замечаний
+          R2:
+            text: Страница изменения показывает по каждой записи разницу с текущей версией (добавленные, изменённые, удалённые пункты и тексты) и замечания изменения
+          R3:
+            text: «Согласовать» переводит изменение в approved; «Реализовать» вызывает catalog.change.apply и показывает отказ с причиной
+          R4:
+            text: Страница фичи, объекта, workflow или потока показывает баннер для каждого ожидающего изменения записи со ссылкой
+          R5:
+            text: 'Удалённое изменение можно вернуть в работу: «Вернуть в работу» переводит его в черновик, в него снова можно планировать, и оно требует нового согласования'
+          R6:
+            text: Черновую фичу, бизнес-объект, воркфлоу или поток согласуют на их странице (объект — в его строке) кнопкой «Согласовать», а согласованную возвращают в черновик, не открывая форму; действуют проверки сохранения, несохранённые правки формы молча не теряются
+          R7:
+            text: Страница change показывает полное прежнее и новое значение всего, что меняется, включая вложенные свойства и порядок. Длинное значение может быть свёрнуто, но видно, сколько скрыто, и оно раскрывается на месте; ничего не обрезается
+          R8:
+            text: 'Страница черновика или согласованного изменения показывает статус, который запись получит при реализации: approved для записи, предложенной в draft, с пояснением, что согласование изменения согласует и её. Другие статусы показаны как предложено и без пояснения. Пакеты работы и сохранённые предложения для этого не меняются'
+          R9:
+            text: 'У страницы изменения сверху сводная полоса с чипами: всего записей, сколько новых и изменяемых, сколько добавлено требований и критериев, число проблем валидации, вердикт размера (go / warn / no-go) и прогресс просмотренных записей'
+          R10:
+            text: Слева список записей со статусом (новая / изменяется), сводкой дельты (+N R · +M A), индикатором просмотрено и чеклистом перед согласованием (проблемы валидации, устаревшие предложения, новые критерии без verify, лимиты размера)
+          R11:
+            text: 'Новая запись показывается как структурированная спецификация по секциям (Описание, Свойства компактными чипами с скрытыми пустыми служебными полями вроде tags: [] и emits: [], Требования, Критерии приёмки), а не плоским зелёным дампом + field'
+          R12:
+            text: Изменённая запись показывается сравнением в две колонки «Было / Стало» с подсветкой только изменённых слов; длинные значения по-прежнему сворачиваются и остаются полными как в R7
+          R13:
+            text: Записи кроме текущей сворачиваются в компактные строки со сводкой дельты; у каждой есть переключатели «Просмотрено» и «Вопрос» в локальном UI-состоянии
+          R14:
+            text: Липкая нижняя панель согласования показывает прогресс просмотра, переход «Следующая непросмотренная», «Отменить» (Drop) и «Согласовать изменения»; «Реализовать», «Вернуть в черновик» и уведомления о размере продолжают работать
+        acceptance:
+          A1:
+            text: Изменение PRODUCTCREATOR-47 есть в списке, его страница показывает добавленные события по фичам
+          A2:
+            text: «Согласовать» и «Реализовать» меняют статус; устаревшее изменение отклоняется с названными записями
+          A3:
+            text: Страница фичи из изменения показывает баннер
+          A4:
+            text: Удалённое изменение возвращается в черновик, и в него снова записывается план; на странице удалённого изменения есть «Вернуть в работу»
+          A5:
+            text: /api/entry-lifecycle согласует черновую фичу и возвращает её в черновик; реализованные и неизвестные записи отклоняются; страница черновой фичи показывает «Согласовать»
+          A6:
+            text: Описание на 5000 символов, вложенный этап и переставленные шаги видны на странице change целиком
+          A7:
+            text: На странице изменения у новой записи, предложенной в draft, показан approved с пояснением на en, ru и de, а статуса draft нет; у реализованной записи, которая остаётся implemented, пояснения нет
+          A8:
+            text: В собранном приложении изменение с новыми и изменёнными фичами показывает чипы сводной полосы (счётчики, вердикт размера, прогресс) и боковой список со статусом, дельтой и чеклистом перед согласованием
+          A9:
+            text: Новая фича показывает секции Описание / Свойства-чипы / Требования / Критерии без пустых чипов tags и emits; у изменённого описания «Было/Стало» подсвечены только изменённые слова; unit-тесты diffWords покрывают вставку, удаление и замену
+          A10:
+            text: Отметка записи «Просмотрено» обновляет прогресс липкой панели; «Следующая непросмотренная» переходит к следующей; Drop и Approve доступны для черновика; новые строки есть в en, ru и de
+        _source:
+          name: 207cc13b
+          description: c4a6fec3
+          requirements:
+            R1:
+              text: 7235b2dd
+            R2:
+              text: edd6dcf8
+            R3:
+              text: 5175ca77
+            R4:
+              text: 0da5bbcc
+            R5:
+              text: bd5e232f
+            R6:
+              text: 2f0eec42
+            R7:
+              text: 156da25c
+            R8:
+              text: 9f6ed32d
+            R9:
+              text: 991abd28
+            R10:
+              text: 148ba906
+            R11:
+              text: d2a6dd36
+            R12:
+              text: fdd6e911
+            R13:
+              text: 14fcfafd
+            R14:
+              text: ba8204b6
+          acceptance:
+            A1:
+              text: 47991d13
+            A2:
+              text: ce03e9aa
+            A3:
+              text: 16b0fde9
+            A4:
+              text: 00a2a971
+            A5:
+              text: 9bcd56e8
+            A6:
+              text: 426b652e
+            A7:
+              text: 1e85d8df
+            A8:
+              text: 587be902
+            A9:
+              text: fa7b9061
+            A10:
+              text: 09dbfddd
