@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatSpecText } from './specText';
+import { formatSpecText } from './formatSpecText';
 
 describe('formatSpecText', () => {
   it('turns a plain sentence with `code` and R9 into a bold lead-in plus chips', () => {

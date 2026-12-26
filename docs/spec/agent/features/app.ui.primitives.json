@@ -106,7 +106,7 @@
       },
       {
         "component": "desktop",
-        "file": "renderer/src/components/ui/specText.ts",
+        "file": "renderer/src/components/ui/formatSpecText.ts",
         "symbol": "formatSpecText",
         "role": "formatter"
       },

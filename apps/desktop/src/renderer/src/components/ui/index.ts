@@ -5,4 +5,4 @@ export { default as IdBadge, ID_BADGE_CLASS } from './IdBadge';
 export { default as VerifyChip, VERIFY_CHIP_CLASS } from './VerifyChip';
 export { default as MetaRail, META_RAIL_CLASS } from './MetaRail';
 export { default as ReviewBar, REVIEW_BAR_CLASS } from './ReviewBar';
-export { formatSpecText } from './specText';
+export { formatSpecText } from './formatSpecText';

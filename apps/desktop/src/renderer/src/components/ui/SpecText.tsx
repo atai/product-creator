@@ -1,6 +1,6 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { formatSpecText, type SpecSpan } from './specText';
+import { formatSpecText, type SpecSpan } from './formatSpecText';
 
 export const SPEC_TEXT_CLASS = 'pc-prose text-fg-2';
 

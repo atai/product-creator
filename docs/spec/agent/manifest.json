@@ -426,7 +426,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/app.ui.primitives.json",
-      "bytes": 5739,
+      "bytes": 5745,
       "issues": 0
     },
     {
