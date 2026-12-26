@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.11] - 2026-12-26
+
+### Changed
+- PRODUCTCREATOR-91 Refresh the screens on catalog writes instead of reloading the window ([a5e3b64](https://github.com/atai/product-creator/commit/a5e3b64a86620f68d6c37a29f7916e80a99f6b36))
+- PRODUCTCREATOR-89 Pass 1 UI redesign: Features, Changes, primitives, claim-by-claim ([1bd4938](https://github.com/atai/product-creator/commit/1bd49382cd5979dd12162959f91fe4703cd19d33))
+- PRODUCTCREATOR-90 Plan the stateless MCP server (approved) ([5dabb22](https://github.com/atai/product-creator/commit/5dabb22485a479e51e682332d158c7c3bde1d8b7))
+- PRODUCTCREATOR-77 Plan token-economy rules in the skill and the implement brief (draft) ([f6a87ed](https://github.com/atai/product-creator/commit/f6a87edfaeb3cb65acff511a1cc5cd8e5ae8377b))
+
 ## [0.11.10] - 2026-12-25
 
 ### Changed
