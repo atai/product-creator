@@ -4,13 +4,13 @@
   "change": {
     "change": "PRODUCTCREATOR-90",
     "name": "Stateless MCP server",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "description": "The MCP server keeps no session state: every request authenticates itself, so app restarts and client reconnections no longer break tool calls.",
     "tickets": [
       "PRODUCTCREATOR-90"
     ],
     "created": "2026-12-26T11:52:12Z",
-    "updated": "2026-12-26T13:21:09Z"
+    "updated": "2026-12-26T13:22:26Z"
   },
   "entries": [
     {

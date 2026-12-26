@@ -236,6 +236,7 @@
       "name": "Agents change the catalog safely",
       "description": "Agents plan and change the catalog safely through MCP",
       "features": [
+        "app.ui.refresh",
         "catalog.acceptance.record",
         "catalog.change.apply",
         "catalog.change.plan",
@@ -278,6 +279,7 @@
         "app.screen_state.restore",
         "app.settings.edit",
         "app.ui.primitives",
+        "app.ui.refresh",
         "app.update.install",
         "catalog.acceptance.edit",
         "catalog.change.review",
@@ -347,11 +349,11 @@
     "errors": 0,
     "warnings": 0,
     "infos": 1,
-    "features": 90,
+    "features": 91,
     "objects": 45,
     "workflows": 3,
     "streams": 2,
-    "changes": 0
+    "changes": 2
   },
   "limits": {
     "chunk": {
@@ -427,6 +429,16 @@
       "component": "desktop",
       "file": "features/app.ui.primitives.json",
       "bytes": 5745,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "app.ui.refresh",
+      "name": "Refresh the screens on catalog writes",
+      "lifecycle": "implemented",
+      "component": "desktop",
+      "file": "features/app.ui.refresh.json",
+      "bytes": 2814,
       "issues": 0
     },
     {
@@ -926,7 +938,7 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/project.workspace.open.json",
-      "bytes": 4780,
+      "bytes": 4796,
       "issues": 0
     },
     {
@@ -1767,6 +1779,26 @@
       "component": "core",
       "file": "streams/catalog.change_lifecycle.json",
       "bytes": 3403,
+      "issues": 0
+    },
+    {
+      "kind": "change",
+      "id": "PRODUCTCREATOR-77",
+      "name": "Token-economy rules in the skill and the implement brief",
+      "lifecycle": "approved",
+      "component": "mcp",
+      "file": "changes/PRODUCTCREATOR-77.json",
+      "bytes": 8265,
+      "issues": 0
+    },
+    {
+      "kind": "change",
+      "id": "PRODUCTCREATOR-90",
+      "name": "Stateless MCP server",
+      "lifecycle": "approved",
+      "component": "mcp",
+      "file": "changes/PRODUCTCREATOR-90.json",
+      "bytes": 4172,
       "issues": 0
     },
     {

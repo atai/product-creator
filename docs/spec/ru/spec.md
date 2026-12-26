@@ -4,7 +4,7 @@
 
 *Сгенерировано из каталога Product Creator. Не редактируйте этот файл: измените каталог и сгенерируйте заново.*
 
-*279 текст(ов) ещё не переведены и показаны на основном языке (en), с пометкой EN.*
+*285 текст(ов) ещё не переведены и показаны на основном языке (en), с пометкой EN.*
 
 ## Содержание
 
@@ -13,7 +13,8 @@
 3. Данные
 4. Процессы
 5. Потоки
-6. Проблемы
+6. Изменения
+7. Проблемы
 
 ## 1. Продукт
 
@@ -32,9 +33,9 @@ Product Creator хранит логику продукта (фичи, данны
 - **G3 Фичи прослеживаются** — Каждая фича прослеживается до кода, задач и тестов
   *Служат:* Результаты приёмки на странице фичи (`catalog.acceptance.edit`), Запись результатов приёмки критериев (`catalog.acceptance.record`), Реализация изменения (`catalog.change.apply`), Показ дат добавления и изменения (`catalog.entry_date.show`), Простановка дат добавления и изменения (`catalog.entry.stamp`), Создание и изменение фичи (`catalog.feature.edit`), Ссылки на пункты спеки на странице фичи (`catalog.spec_refs.show`), Generate OpenAPI specs [EN] (`interfaces.openapi.generate`), List interface operations [EN] (`interfaces.operation.list`), Проверка связей записи агентом (`mcp.links.review`), Подключение репозитория из командной строки (`project.repository.init`), Link code to features [EN] (`sync.code.link`), Import business objects from Prisma [EN] (`sync.schema.import`), Проверка ключей тикетов в трекере (`tracker.ticket.check`), Провайдер YouTrack для проверки в трекере (`tracker.youtrack.query`), Show what a change affects [EN] (`validation.change.impact`), Сверка связей с кодом (`validation.code_links.compare`), Ссылки на пункты спеки других фич (`validation.spec_refs.check`)
 - **G4 Агенты меняют каталог безопасно** — Агенты безопасно планируют и меняют каталог через MCP
-  *Служат:* Запись результатов приёмки критериев (`catalog.acceptance.record`), Реализация изменения (`catalog.change.apply`), Планирование изменения существующих записей (`catalog.change.plan`), Просмотр и согласование изменения (`catalog.change.review`), Построение матрицы фич (`catalog.matrix.build`), Изолировать каталоги проектов (`catalog.project.isolate`), Список непереведённых текстов (`catalog.translation.list`), Log agent actions [EN] (`mcp.actions.log`), Read the catalog through MCP [EN] (`mcp.catalog.read`), Write the catalog through MCP [EN] (`mcp.catalog.write`), Работа с изменениями через MCP (`mcp.change.manage`), Правила передачи и приёмки в потоке PC (`mcp.flow.accept`), Правила планировщика в потоке PC (`mcp.flow.plan`), Reach the app remotely through the relay [EN] (`mcp.relay.connect`), Serve MCP to local agents [EN] (`mcp.server.serve`), Дать агентам метод работы с Product Creator (`mcp.skill.serve`), Подключение репозитория из командной строки (`project.repository.init`), Open projects [EN] (`project.workspace.open`), CLI как npm-пакет (`release.npm.publish`), Выбор скоупа ТЗ (`spec.scope.select`), Проверка размеров и решение go или no-go (`spec.size.check`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`), Link code to features [EN] (`sync.code.link`), Проверка изменений (`validation.change.check`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`), потоки: Жизнь изменения каталога (`catalog.change_lifecycle`)
+  *Служат:* Обновление экранов при записях каталога (`app.ui.refresh`), Запись результатов приёмки критериев (`catalog.acceptance.record`), Реализация изменения (`catalog.change.apply`), Планирование изменения существующих записей (`catalog.change.plan`), Просмотр и согласование изменения (`catalog.change.review`), Построение матрицы фич (`catalog.matrix.build`), Изолировать каталоги проектов (`catalog.project.isolate`), Список непереведённых текстов (`catalog.translation.list`), Log agent actions [EN] (`mcp.actions.log`), Read the catalog through MCP [EN] (`mcp.catalog.read`), Write the catalog through MCP [EN] (`mcp.catalog.write`), Работа с изменениями через MCP (`mcp.change.manage`), Правила передачи и приёмки в потоке PC (`mcp.flow.accept`), Правила планировщика в потоке PC (`mcp.flow.plan`), Reach the app remotely through the relay [EN] (`mcp.relay.connect`), Serve MCP to local agents [EN] (`mcp.server.serve`), Дать агентам метод работы с Product Creator (`mcp.skill.serve`), Подключение репозитория из командной строки (`project.repository.init`), Open projects [EN] (`project.workspace.open`), CLI как npm-пакет (`release.npm.publish`), Выбор скоупа ТЗ (`spec.scope.select`), Проверка размеров и решение go или no-go (`spec.size.check`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`), Link code to features [EN] (`sync.code.link`), Проверка изменений (`validation.change.check`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`), потоки: Жизнь изменения каталога (`catalog.change_lifecycle`)
 - **G5 С каталогом удобно работать в приложении без агента** — Люди планируют, просматривают и согласуют каталог в приложении без агента: навигация, формы, состояние экранов, изменения
-  *Служат:* Отправка ошибок приложения в GlitchTip (`app.error.report`), Переходить между страницами (`app.page.navigate`), Выбирать охват экранов (`app.scope.choose`), Восстанавливать состояние экранов (`app.screen_state.restore`), Edit the app settings [EN] (`app.settings.edit`), Форматировать текст агента и общие UI-примитивы (`app.ui.primitives`), Update the app [EN] (`app.update.install`), Результаты приёмки на странице фичи (`catalog.acceptance.edit`), Просмотр и согласование изменения (`catalog.change.review`), Ревью фичи по утверждениям (`catalog.feature.claim`), Ревью фичи на её странице (`catalog.feature.review`), Подхват файлов каталога, изменённых вне приложения (`catalog.files.watch`), Перенос папок functions/ в features/ (`project.catalog.migrate`), Изменение проектов, сервисов и библиотек (`project.component.edit`), Цели продукта (`project.goals.edit`), Import services and libraries on first open [EN] (`project.layout.import`), Open projects [EN] (`project.workspace.open`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Просмотр документа (`spec.document.preview`), Подключение трекера в настройках (`tracker.connection.edit`), потоки: От ошибки до исправленного релиза (`app.error_lifecycle`)
+  *Служат:* Отправка ошибок приложения в GlitchTip (`app.error.report`), Переходить между страницами (`app.page.navigate`), Выбирать охват экранов (`app.scope.choose`), Восстанавливать состояние экранов (`app.screen_state.restore`), Edit the app settings [EN] (`app.settings.edit`), Форматировать текст агента и общие UI-примитивы (`app.ui.primitives`), Обновление экранов при записях каталога (`app.ui.refresh`), Update the app [EN] (`app.update.install`), Результаты приёмки на странице фичи (`catalog.acceptance.edit`), Просмотр и согласование изменения (`catalog.change.review`), Ревью фичи по утверждениям (`catalog.feature.claim`), Ревью фичи на её странице (`catalog.feature.review`), Подхват файлов каталога, изменённых вне приложения (`catalog.files.watch`), Перенос папок functions/ в features/ (`project.catalog.migrate`), Изменение проектов, сервисов и библиотек (`project.component.edit`), Цели продукта (`project.goals.edit`), Import services and libraries on first open [EN] (`project.layout.import`), Open projects [EN] (`project.workspace.open`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Просмотр документа (`spec.document.preview`), Подключение трекера в настройках (`tracker.connection.edit`), потоки: От ошибки до исправленного релиза (`app.error_lifecycle`)
 - **G6 Контроль расхода токенов** — Токены, которые агенты тратят на change и фичи, записываются, когда агент их сообщает, и суммируются по фиче, change, тикету, роли и модели. Отчёт «Расход токенов» в разделе «Презентация» показывает, куда они ушли; существующие отчёты могут отмечать объём каждой записи.
   *Служат:* Запись и суммы расхода токенов (`catalog.usage.record`), Отчёт о расходе токенов (`catalog.usage.show`)
 
@@ -133,7 +134,7 @@ flowchart TB
 
 *Скруглённый: фича · шестиугольник: внешняя система · параллелограмм: сервис · флажок: событие, которое никто не отправляет или не получает · стрелка: событие · пунктирная линия: работа этапа потока · пунктирная рамка: черновик · красный: есть проблемы*
 
-*Фич не на схеме: 82 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
+*Фич не на схеме: 83 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
 
 ### Глоссарий
 
@@ -332,6 +333,33 @@ Settings: run the MCP server, its scope, port and token; remote access through t
 - **D1** CSS типографики живёт в @pc/design-system; React-примитивы остаются в рендерере десктопа — USAGE.md: поведение — в приложении; токены и классы компонентов — в пакете design-system (2026-12-26)
 
 **Бизнес-объекты:** `feature` (чтение)
+
+#### Обновление экранов при записях каталога (`app.ui.refresh`)
+
+*реализовано* · Компонент: Desktop app (Electron) · добавлено 2026-12-26 13:14 UTC · изменено 2026-12-26 13:14 UTC · Задачи: [PRODUCTCREATOR-91](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-91)
+
+Запись данных каталога — человеком в приложении или агентом через MCP — обновляет данные открытых экранов на месте. Окно перезагружается только при изменении набора открытых проектов или их компонентов либо языка интерфейса.
+
+**Участники:** Владелец продукта, ИИ-агент
+
+**Служит целям:** G4 Агенты меняют каталог безопасно, G5 С каталогом удобно работать в приложении без агента
+
+**Требования**
+
+- **R1** Запись данных каталога обновляет данные каждого открытого экрана без перезагрузки окна: экран сохраняет положение прокрутки, фокус и несохранённый ввод
+- **R2** Окно перезагружается при изменении набора открытых проектов или компонентов проекта; остальные записи каталога перезагрузки не вызывают
+- **R3** Серия записей подряд обновляет открытые экраны один раз, а не по разу на каждую запись
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1, R2): Решение между обновлением и перезагрузкой — чистая функция от состояния рабочего пространства до и после события: те же проекты с теми же компонентами — обновление; открытый или закрытый проект, добавленный или удалённый компонент — перезагрузка
+- **A2** (покрывает R3): С подменённым мостом: серия из трёх событий изменения рабочего пространства с неизменным пространством вызывает обновление ровно один раз
+- **A3** (покрывает R1, R2): Подписчик события обновления (список changes) снова запрашивает свои данные по событию; при изменившемся наборе проектов или компонентов окно перезагружается вместо обновления
+
+**Решения**
+
+- **D1** The reload decision is made in the renderer, from the workspace info the workspace-changed event already carries; the main process keeps sending that event for every catalog write [EN] — The renderer holds the previous workspace info of this window; the main process stays free of renderer state [EN]
+- **D2** Screens subscribe to one refresh event and fetch their data again; the event carries no payload about what was written [EN] — Which data a screen shows is its own knowledge; a payload would couple the main process to every screen [EN]
 
 #### Update the app [EN] (`app.update.install`)
 
@@ -1466,6 +1494,8 @@ Remote agents reach the local MCP server through the Emperor relay; scope is the
 
 *реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-10 10:01 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65), [PRODUCTCREATOR-40](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-40)
 
+*Ожидающее изменение: [PRODUCTCREATOR-90](#productcreator-90-stateless-режим-mcp-сервера)*
+
 Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default. [EN]
 
 **Участники:** ИИ-агент
@@ -1494,6 +1524,8 @@ Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write sc
 #### Дать агентам метод работы с Product Creator (`mcp.skill.serve`)
 
 *реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:05 UTC · изменено 2026-12-25 09:47 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-85](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-85), [PRODUCTCREATOR-87](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-87), [PRODUCTCREATOR-88](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-88)
+
+*Ожидающее изменение: [PRODUCTCREATOR-77](#productcreator-77-token-economy-rules-in-the-skill-and-the-implement-brief-en)*
 
 Скилл, который агент читает перед работой с Product Creator: PC flow по шагам, его правила и инструменты каждого шага. Его отдаёт MCP-сервер, он же выгружается как SKILL.md.
 
@@ -3885,7 +3917,67 @@ flowchart TB
   n10 -.- n14
 ```
 
-## 6. Проблемы
+## 6. Изменения
+
+*Запланированные изменения существующих и новых записей: разделы выше показывают текущее состояние, пока изменение не реализовано.*
+
+### PRODUCTCREATOR-77: Token-economy rules in the skill and the implement brief [EN]
+
+*согласовано* · Компонент: MCP server package · добавлено 2026-12-26 13:08 UTC · изменено 2026-12-26 13:20 UTC
+
+New feature mcp.flow.economize: the implementer role of product-creator://skill and of the implement brief carries three token-economy rules (batch independent tool calls, target ≤ 35 turns; no full read of files longer than 200 lines; compact stdout and one final type-check/lint/test, skip live E2E when no live stack under Not verified). Skill step 4 names that the brief carries these rules; steps 5 and 6 restate them. mcp.skill.serve gains a call to mcp.flow.economize and the ticket key. Code: packages/mcp/src/skill.ts (IMPLEMENTER_ROLE, skillText, implementBrief) and skill rule tests. [EN]
+
+**Фича Правила экономии токенов для исполнителя** (`mcp.flow.economize`) — новая запись
+
+Скилл и implement-бриф требуют от исполнителя батчить независимые вызовы инструментов, ограничивать чтение больших файлов и держать вывод команд и проверки проекта компактными, чтобы типичное изменение укладывалось в небольшое число ходов и токенов.
+
+- `bounded_context` mcp
+- `entity` flow
+- `action` economize
+- `owner` atai
+- `lifecycle` approved
+- `actors` ai_agent, developer
+- `goals` G4, G6
+- `requirements` **R1** Роль исполнителя в скилле и в implement-брифе требует батчить независимые вызовы инструментов в одном ходе: читать по 4–8 независимых файлов за ход, писать или править по 3–5 независимых файлов за ход и объединять последовательные shell-проверки; цель — не больше 35 ходов на типичное изменение. Вызовы, которым нужен результат предыдущего, остаются последовательными и не сгоняются в один параллельный батч.
+  priority: must
+- `requirements` **R2** Роль исполнителя в скилле и в implement-брифе требует не читать целиком файл длиннее 200 строк: исполнитель берёт диапазон не больше 120 строк или точечный поиск (grep -n). Файл из 200 строк или короче можно читать целиком.
+  priority: must
+- `requirements` **R3** Роль исполнителя в скилле и в implement-брифе требует компактный stdout команд (подрезать болтливый вывод, например через tail), точечные unit-тесты при итерации и один финальный прогон type-check, lint и test проекта. Живые end-to-end проверки пропускаются, если живой стек не поднят, и этот пропуск фиксируется в Not verified.
+  priority: must
+- `acceptance` **A1** Роль исполнителя в скилле и в implement-брифе задаёт правило батчинга (4–8 независимых чтений файлов, 3–5 независимых записей или правок, объединённые shell-проверки, цель не больше 35 ходов) и то, что зависимые вызовы остаются последовательными; шаг 4 скилла называет, что бриф несёт правила экономии токенов; шаги 5 и 6 называют правило батчинга там, где действует исполнитель. Ход, который должен дождаться результата одного вызова, прежде чем выбрать следующий путь, не обязан батчить эти вызовы вместе.
+  covers: R1
+- `acceptance` **A2** Роль исполнителя в скилле и в implement-брифе задаёт, что файл длиннее 200 строк читается диапазоном не больше 120 строк или точечным поиском, а файл из 200 строк или короче можно читать целиком. Правило не требует дробить короткий файл на диапазоны.
+  covers: R2
+- `acceptance` **A3** Роль исполнителя в скилле и в implement-брифе задаёт компактный stdout команд, точечные unit-тесты при итерации, один финальный прогон type-check, lint и test, и что живые end-to-end проверки пропускаются только когда живой стек не поднят, с фиксацией пропуска в Not verified. Проверки проекта, которые идут без живого стека, по этому правилу не пропускаются.
+  covers: R3
+- `decisions` **D1** Правила экономии токенов живут в IMPLEMENTER_ROLE как один источник для приложения скилла и implement-брифа; шаг 4 скилла называет, что бриф их несёт; шаги 5 и 6 повторяют их там, где действует исполнитель
+  reason: На INFO_CRAWLER-86 lean-правила сократили ходы примерно в 5× и токены примерно в 6×; исполнитель работает только по брифу, поэтому правила должны быть в брифе; повторять их в сообщении планировщика при передаче нельзя — это ломает правило короткой передачи; отдельная flow-фича держит mcp.skill.serve в пределах размера
+  date: 2026-12-26
+  status: accepted
+- `tickets` PRODUCTCREATOR-77
+
+**Фича Дать агентам метод работы с Product Creator** (`mcp.skill.serve`) — изменяется
+
+- Добавлено: `goals` **G6** G6
+- Добавлено: `tickets` **PRODUCTCREATOR-77** PRODUCTCREATOR-77
+
+### PRODUCTCREATOR-90: Stateless-режим MCP-сервера
+
+*согласовано* · Компонент: MCP server package · добавлено 2026-12-26 11:52 UTC · изменено 2026-12-26 13:22 UTC · Задачи: [PRODUCTCREATOR-90](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-90)
+
+MCP-сервер не хранит состояние сессий: каждый запрос аутентифицирует себя сам, поэтому рестарты приложения и переподключения клиентов не ломают вызовы инструментов.
+
+**Фича Serve MCP to local agents [EN]** (`mcp.server.serve`) — изменяется
+
+- Добавлено: `requirements` **R5** Запросы не сохраняют состояние: сервер не создаёт сессий, не хранит состояние вызывающего между запросами и отвечает на вызов одинаково при отсутствующем или неизвестном заголовке Mcp-Session-Id
+- Добавлено: `acceptance` **A4** POST с вызовом инструмента работает без предварительного initialize и без Mcp-Session-Id; тот же POST с неизвестным Mcp-Session-Id получает тот же ответ
+  covers: R5
+- Добавлено: `acceptance` **A5** GET и DELETE на /mcp отвечают 405 Method Not Allowed
+  covers: R5
+- Добавлено: `tickets` **PRODUCTCREATOR-90** PRODUCTCREATOR-90
+- Изменено: `description`: Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default. [EN] → Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; stateless: every request authenticates itself and the server keeps no session state between requests; off by default. [EN]
+
+## 7. Проблемы
 
 | Уровень | Запись | Поле | Сообщение |
 | --- | --- | --- | --- |
