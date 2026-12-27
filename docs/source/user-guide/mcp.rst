@@ -304,7 +304,11 @@ The work has two roles (PRODUCTCREATOR-63):
   the tests and the docs, runs the automatic checks (every ``verify`` of the checklist and the project checks) and
   reports their results. It never changes the plan or the catalog
   (no ``apply_plan``, ``update_catalog_entry``, ``set_change_lifecycle`` or ``implement_change``): a gap of the
-  plan goes back to the planner, who changes the plan (the owner approves it again).
+  plan goes back to the planner, who changes the plan (the owner approves it again). The implementer role in the
+  brief also carries the **token-economy rules** (PRODUCTCREATOR-77): batch independent tool calls (about 4–8 file
+  reads and 3–5 writes per turn, target at most 35 turns), do not read files longer than 200 lines in full, keep
+  command output compact, run targeted unit tests while iterating and the full type-check / lint / test suite once
+  at the end, and skip live end-to-end checks when no live stack is running (recorded under *Not verified*).
 
 The brief comes from one call: the MCP prompt ``implement`` with ``change`` (or ``feature``; ``project`` may be
 left out when one project is open) returns one message with the implementer role, the report form, the work

@@ -239,4 +239,34 @@ describe('the rules of the skill are at their steps (PRODUCTCREATOR-19-skill, mc
     expect(SKILL_SUMMARY).toMatch(/checks the proof at both ends of the brief before any code/);
     expect(SKILL_SUMMARY.length).toBeLessThan(1300);
   });
+
+  it('mcp.flow.economize A1 to A3 (PRODUCTCREATOR-77): token-economy rules in the role, the brief, and steps 4 to 6', () => {
+    const brief = implementBrief(makePackage({ entries: 1, criteria: 1 }), { slug: 'shop', name: 'Shop' });
+    const batch = /Batch independent tool calls[\s\S]*?read 4–8 independent files per turn[\s\S]*?at most 35 turns/;
+    const batchWrite = /Write or edit 3–5 independent files per turn|write or edit 3–5 independent files per turn/;
+    const dependent = /Calls that need the result\s+of a previous call stay sequential|Calls that need\s+the result of a previous call stay sequential/;
+    const largeFile = /Do not read a file longer than 200 lines in full[\s\S]*?at most 120 lines[\s\S]*?grep -n[\s\S]*?200 lines or fewer may be read in full/;
+    const compact = /Keep command stdout compact[\s\S]*?tail[\s\S]*?targeted\s+unit tests[\s\S]*?type-check, lint and test suite once at the end[\s\S]*?Skip live end-to-end checks[\s\S]*?Not verified[\s\S]*?Project checks that run without a live\s+stack are not skipped/;
+
+    for (const text of [IMPLEMENTER_ROLE, brief, secs.write[STEP.role] ?? '', secs.read[STEP.role] ?? '']) {
+      expect(batch.test(text), 'batching in role/brief').toBe(true);
+      expect(batchWrite.test(text), '3–5 writes in role/brief').toBe(true);
+      expect(dependent.test(text), 'dependent calls stay sequential').toBe(true);
+      expect(largeFile.test(text), '200-line read limit in role/brief').toBe(true);
+      expect(compact.test(text), 'compact verify in role/brief').toBe(true);
+    }
+
+    for (const variant of ['write', 'read'] as const) {
+      const s = secs[variant];
+      expect(s[STEP.handover]).toMatch(/The brief carries the \*\*token-economy rules\*\* of the implementer role \(batch independent tool calls, limited reading\s+of large files, compact command output and a single final run of the project checks\)/);
+      expect(s[STEP.build]).toMatch(/Batch independent tool calls[\s\S]*?read 4–8 independent files per turn[\s\S]*?write or edit 3–5 independent files per\s+turn[\s\S]*?at most 35 turns/);
+      expect(s[STEP.build]).toMatch(/Do not read a file longer than 200 lines in full[\s\S]*?at most 120 lines[\s\S]*?grep -n/);
+      expect(s[STEP.verify]).toMatch(/Keep command stdout compact[\s\S]*?tail[\s\S]*?targeted unit\s+tests[\s\S]*?type-check, lint and test suite once at the end/);
+      expect(s[STEP.verify]).toMatch(/Skip live end-to-end checks when no\s+live stack is running[\s\S]*?Not verified/);
+      expect(s[STEP.verify]).toMatch(/Batch independent tool calls the same way as in step 5 \(target at most 35 turns\)/);
+      // step 4 names the brief carries the rules; it does not repeat the numeric limits (those are in the brief)
+      expect(s[STEP.handover]).not.toMatch(/4–8 independent files/);
+      expect(s[STEP.handover]).not.toMatch(/200 lines/);
+    }
+  });
 });

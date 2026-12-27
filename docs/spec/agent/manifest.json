@@ -249,6 +249,7 @@
         "mcp.catalog.write",
         "mcp.change.manage",
         "mcp.flow.accept",
+        "mcp.flow.economize",
         "mcp.flow.plan",
         "mcp.relay.connect",
         "mcp.server.serve",
@@ -306,7 +307,9 @@
       "description": "The tokens agents spend on changes and features are recorded when the agent reports them and summed by feature, change, ticket, role and model. A Token spent report under Presentation shows where they went; existing reports can mark the volume of each entry.",
       "features": [
         "catalog.usage.record",
-        "catalog.usage.show"
+        "catalog.usage.show",
+        "mcp.flow.economize",
+        "mcp.skill.serve"
       ],
       "streams": []
     }
@@ -349,11 +352,11 @@
     "errors": 0,
     "warnings": 0,
     "infos": 1,
-    "features": 91,
+    "features": 92,
     "objects": 45,
     "workflows": 3,
     "streams": 2,
-    "changes": 2
+    "changes": 1
   },
   "limits": {
     "chunk": {
@@ -813,6 +816,16 @@
     },
     {
       "kind": "feature",
+      "id": "mcp.flow.economize",
+      "name": "Token-economy rules of the implementer",
+      "lifecycle": "implemented",
+      "component": "mcp",
+      "file": "features/mcp.flow.economize.json",
+      "bytes": 4283,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
       "id": "mcp.flow.plan",
       "name": "Planner rules of the PC flow",
       "lifecycle": "implemented",
@@ -868,7 +881,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.skill.serve.json",
-      "bytes": 6491,
+      "bytes": 6581,
       "issues": 0
     },
     {
@@ -1779,16 +1792,6 @@
       "component": "core",
       "file": "streams/catalog.change_lifecycle.json",
       "bytes": 3403,
-      "issues": 0
-    },
-    {
-      "kind": "change",
-      "id": "PRODUCTCREATOR-77",
-      "name": "Token-economy rules in the skill and the implement brief",
-      "lifecycle": "approved",
-      "component": "mcp",
-      "file": "changes/PRODUCTCREATOR-77.json",
-      "bytes": 8265,
       "issues": 0
     },
     {
