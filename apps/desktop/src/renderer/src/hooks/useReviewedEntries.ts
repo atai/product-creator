@@ -7,20 +7,18 @@ export function reviewedEntriesKey(changeId: string): string {
 
 export interface EntryReviewState {
   reviewed: string[];
-  questions: string[];
 }
 
 export function loadReviewedEntries(store: ReviewedStore, changeId: string): EntryReviewState {
   try {
     const raw = store.getItem(reviewedEntriesKey(changeId));
-    if (!raw) return { reviewed: [], questions: [] };
-    const parsed = JSON.parse(raw) as Partial<EntryReviewState>;
+    if (!raw) return { reviewed: [] };
+    const parsed = JSON.parse(raw) as Partial<{ reviewed: unknown; questions: unknown }>;
     return {
       reviewed: Array.isArray(parsed.reviewed) ? parsed.reviewed.filter((x): x is string => typeof x === 'string') : [],
-      questions: Array.isArray(parsed.questions) ? parsed.questions.filter((x): x is string => typeof x === 'string') : [],
     };
   } catch {
-    return { reviewed: [], questions: [] };
+    return { reviewed: [] };
   }
 }
 
@@ -28,24 +26,19 @@ export function saveReviewedEntries(store: ReviewedStore, changeId: string, stat
   store.setItem(reviewedEntriesKey(changeId), JSON.stringify(state));
 }
 
-/** Reviewed / Question flags of the entries of a change, local UI state only */
+/** Reviewed flags of the entries of a change, local UI state only */
 export function useReviewedEntries(changeId: string) {
-  const [state, setState] = useState<EntryReviewState>({ reviewed: [], questions: [] });
+  const [state, setState] = useState<EntryReviewState>({ reviewed: [] });
 
   useEffect(() => {
     setState(loadReviewedEntries(browserStore(), changeId));
   }, [changeId]);
 
-  const persist = (next: EntryReviewState) => {
-    saveReviewedEntries(browserStore(), changeId, next);
-    setState(next);
-  };
-
   const toggleReviewed = useCallback(
     (key: string) => {
       setState((prev) => {
         const reviewed = prev.reviewed.includes(key) ? prev.reviewed.filter((x) => x !== key) : [...prev.reviewed, key];
-        const next = { ...prev, reviewed };
+        const next = { reviewed };
         saveReviewedEntries(browserStore(), changeId, next);
         return next;
       });
@@ -53,17 +46,5 @@ export function useReviewedEntries(changeId: string) {
     [changeId]
   );
 
-  const toggleQuestion = useCallback(
-    (key: string) => {
-      setState((prev) => {
-        const questions = prev.questions.includes(key) ? prev.questions.filter((x) => x !== key) : [...prev.questions, key];
-        const next = { ...prev, questions };
-        saveReviewedEntries(browserStore(), changeId, next);
-        return next;
-      });
-    },
-    [changeId]
-  );
-
-  return { ...state, toggleReviewed, toggleQuestion, persist };
+  return { ...state, toggleReviewed };
 }

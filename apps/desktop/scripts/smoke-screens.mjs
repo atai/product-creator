@@ -2217,14 +2217,17 @@ try {
         const sidebar = $('[data-testid=change-review-sidebar]')?.innerText ?? '';
         const checklist = $('[data-testid=change-review-checklist]')?.innerText ?? '';
         const articles = $$('article');
-        const fresh = articles.find((a) => a.querySelector('h3 code')?.textContent === 'smoke.review.entry');
-        if (fresh) { $$('button').find((b) => b.innerText.trim() === 'Focus' && fresh.contains(b))?.click(); await sleep(400); }
-        const freshNow = $$('article').find((a) => a.querySelector('h3 code')?.textContent === 'smoke.review.entry');
+        const freshSidebar = [...$$('[data-testid=change-sidebar-entry]')].find((b) => b.innerText.includes('smoke.review.entry'));
+        freshSidebar?.click(); await sleep(500);
+        const freshNow = $$('article').find((a) => a.querySelector('h3 code')?.textContent === 'smoke.review.entry' && a.getAttribute('data-collapsed') !== 'true');
         const freshText = freshNow?.innerText ?? '';
+        const tabs = freshNow?.querySelector('[data-testid=change-entry-tabs]')?.innerText ?? '';
         const chips = [...(freshNow?.querySelectorAll('[data-testid=change-property-chip]') ?? [])].map((c) => c.innerText);
-        const modified = $$('article').find((a) => a.querySelector('h3 code')?.textContent === 'spec.document.layout');
-        $$('button').find((b) => b.innerText.trim() === 'Focus' && modified?.contains(b))?.click(); await sleep(500);
-        const modifiedNow = $$('article').find((a) => a.querySelector('h3 code')?.textContent === 'spec.document.layout');
+        const classification = Boolean(freshNow?.querySelector('[data-testid=change-properties-classification]'));
+        const modifiedSidebar = [...$$('[data-testid=change-sidebar-entry]')].find((b) => b.innerText.includes('spec.document.layout'));
+        modifiedSidebar?.click(); await sleep(500);
+        const modifiedNow = $$('article').find((a) => a.querySelector('h3 code')?.textContent === 'spec.document.layout' && a.getAttribute('data-collapsed') !== 'true');
+        const collapsedOthers = $$('article[data-collapsed=true]').length;
         const beforeAfter = modifiedNow?.querySelector('[data-testid=change-before-after]');
         const highlighted = Boolean(modifiedNow?.querySelector('[data-diff=insert], [data-diff=delete]'));
         const reviewedBtn = $$('[data-testid^=entry-reviewed-]')[0];
@@ -2236,7 +2239,11 @@ try {
           sidebar,
           checklist,
           chips,
-          freshHas: ['Description', 'Properties', 'Requirements', 'Acceptance'].every((x) => freshText.includes(x) || freshText.toLowerCase().includes(x.toLowerCase())),
+          tabs,
+          classification,
+          collapsedOthers,
+          freshHas: new RegExp('Specification', 'i').test(tabs) && new RegExp('requirements', 'i').test(freshText) && new RegExp('acceptance', 'i').test(freshText),
+          propertiesTab: new RegExp('Properties', 'i').test(tabs),
           emptyTags: chips.some((c) => /^tags\\s*$/.test(c) || c === 'tags' || /^tags\\s*\\[/.test(c)),
           emptyEmits: chips.some((c) => /^emits\\s*$/.test(c) || c === 'emits'),
           beforeAfter: Boolean(beforeAfter),
@@ -2251,7 +2258,8 @@ try {
     }).eval;
     expect('the summary strip shows counts, size verdict and reviewed progress', [/entries/.test(r.summary), /new/.test(r.summary), /modified/.test(r.summary), /Size:/.test(r.summary), /reviewed/.test(r.summary)], [true, true, true, true, true]);
     expect('the sidebar lists entries with status and delta, and the pre-approval checklist', [/new|changed/.test(r.sidebar), /\+\d+ R/.test(r.sidebar), r.checklist.length > 10], [true, true, true]);
-    expect('a new feature shows structured sections without empty tags or emits chips', [r.freshHas, r.emptyTags, r.emptyEmits], [true, false, false]);
+    expect('a new feature shows Specification and Properties tabs without property chips', [r.freshHas, r.propertiesTab, r.emptyTags, r.emptyEmits, r.chips.length === 0], [true, true, false, false, true]);
+    expect('non-focused entries stay collapsed summary rows', r.collapsedOthers >= 1, true);
     expect('a modified description shows Before/After with changed words highlighted', [r.beforeAfter, r.beforeWord, r.afterWord, r.highlighted], [true, true, true, true]);
     expect('Reviewed updates the sticky bar; Next unreviewed, Drop and Approve remain', [/1 of/.test(r.progress) || /1/.test(r.progress), r.next, r.drop, r.approve], [true, true, true, true]);
   }

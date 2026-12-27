@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.13] - 2026-12-27
+
+### Fixed
+- PRODUCTCREATOR-92 Change review: single Description, Specification/Properties tabs, real Focus collapse, Next unreviewed edge labels, and Question → YAML `open_questions` via apply-plan ([33077bc](https://github.com/atai/product-creator/commit/33077bcff8a4c94c5a7614defcb1fe57bad1d90b))
+
 ## [0.11.12] - 2026-12-27
 
 ### Changed

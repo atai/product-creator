@@ -30,6 +30,8 @@ export default function ChangeReviewLayout({
   focused,
   collapsed,
   bar,
+  focusKey,
+  onFocus,
 }: {
   summary: ChangeSummary;
   sidebar: SidebarEntry[];
@@ -37,6 +39,8 @@ export default function ChangeReviewLayout({
   focused: ReactNode;
   collapsed: ReactNode;
   bar: ReactNode;
+  focusKey: string;
+  onFocus: (key: string) => void;
 }) {
   return (
     <div data-testid="change-review-layout">
@@ -71,15 +75,23 @@ export default function ChangeReviewLayout({
           <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-meta">{t('changes.entries')}</h2>
           <ul className="space-y-1">
             {sidebar.map((e) => (
-              <li key={e.key} className="rounded border border-border px-2 py-1.5 text-sm" data-testid="change-sidebar-entry">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="truncate font-medium">{e.name}</span>
-                  <span className="text-xs text-meta">{e.status}</span>
-                </div>
-                <div className="text-xs text-meta">
-                  <code>{e.id}</code> · {e.delta}
-                  {e.reviewed ? ` · ${t('changeReview.reviewed')}` : ''}
-                </div>
+              <li key={e.key}>
+                <button
+                  type="button"
+                  data-testid="change-sidebar-entry"
+                  data-focused={e.key === focusKey ? 'true' : 'false'}
+                  onClick={() => onFocus(e.key)}
+                  className={`w-full rounded border px-2 py-1.5 text-left text-sm ${e.key === focusKey ? 'border-accent-border bg-accent-muted' : 'border-border hover:bg-surface-muted'}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate font-medium">{e.name}</span>
+                    <span className="text-xs text-meta">{e.status}</span>
+                  </div>
+                  <div className="text-xs text-meta">
+                    <code>{e.id}</code> · {e.delta}
+                    {e.reviewed ? ` · ${t('changeReview.reviewed')}` : ''}
+                  </div>
+                </button>
               </li>
             ))}
           </ul>

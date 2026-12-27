@@ -11,7 +11,7 @@
     "emits": [
       "catalog.change.approved"
     ],
-    "description": "Pages for changes: the list with status and tickets; a change page with a summary strip, an entry sidebar with deltas and a pre-approval checklist, structured new-entry specs, before/after word-level diffs for modified entries, per-entry Reviewed/Question toggles, and a sticky approval bar; an entry with a pending change shows it.",
+    "description": "Pages for changes: the list with status and tickets; a change page with a summary strip, a clickable entry sidebar with a pre-approval checklist, per-entry Specification and Properties tabs for new feature specs, before/after word diffs for modified entries, compact rows for non-focused entries, Reviewed toggles, a Question control bound to open_questions via catalog.change.plan, and a sticky approval bar whose Next unreviewed jump skips the focused entry; an entry with a pending change shows it.",
     "calls": [
       "catalog.change.apply",
       "catalog.change.plan",
@@ -104,7 +104,7 @@
       },
       {
         "id": "R11",
-        "text": "A new entry is rendered as a structured specification grouped by section (Description, Properties as compact chips with empty service fields such as tags: [] and emits: [] hidden, Requirements, Acceptance Criteria), not as a flat green + field dump",
+        "text": "A new feature entry has a per-entry Specification / Properties tab bar (Specification default, selection remembered per entry). Specification shows Description once via SpecText with the 400-character fold, Requirements, Acceptance, and when present Constraints, Decisions and Open questions. Empty service arrays stay hidden. Compact property chips are not used on Specification.",
         "priority": "must"
       },
       {
@@ -114,12 +114,22 @@
       },
       {
         "id": "R13",
-        "text": "Entries other than the focused one collapse into compact summary rows showing their delta; each entry has Reviewed and Question toggles kept in local UI state",
+        "text": "Entries other than the focused one collapse into compact summary rows (name, id, status, delta). The Show control that focuses an entry is hidden on the already-focused entry. Clicking an entry in the left sidebar focuses that entry. Each entry has a Reviewed toggle kept in local UI state.",
         "priority": "must"
       },
       {
         "id": "R14",
-        "text": "A sticky bottom approval bar shows reviewed progress, a Next unreviewed jump, Drop, and Approve change; existing Implement, Back to draft and size notices keep working",
+        "text": "A sticky bottom approval bar shows reviewed progress, a Next unreviewed jump that never targets the focused entry and is disabled with a clear status label when every entry is reviewed (All entries reviewed) or when the only unreviewed entry is the focused one (Only this entry is unreviewed), Drop, and Approve change; existing Implement, Back to draft and size notices keep working. The status labels exist in en, ru and de.",
+        "priority": "must"
+      },
+      {
+        "id": "R15",
+        "text": "The Question control of an entry shows the open-question count from the proposed entry (so it is visible whether the entry has open questions). Activating it focuses the entry, switches to the Specification tab when needed, scrolls to the Open questions section, and lets the reviewer append a real open question that is saved into open_questions of the proposed entry in the change YAML through catalog.change.plan (POST /api/apply-plan with the change id and the full proposed entry). A localStorage question flag is not used.",
+        "priority": "must"
+      },
+      {
+        "id": "R16",
+        "text": "The Properties tab of a new feature entry shows structured label/value groups at normal font size: Classification (bounded_context, entity, action, owner, lifecycle badge); Product links (actors, goals, tickets as links, objects with read/write, calls, apis, emits, consumes, tags); Code & UI (source_file, code_refs as component · file #symbol (role), links_check, screens); Translations (LanguageTabs per language with translated name, description via SpecText, requirements and acceptance, without _source); Other fields as plain label/value rows. Compact property chips are not used.",
         "priority": "must"
       }
     ],
@@ -194,9 +204,10 @@
         "id": "A9",
         "covers": [
           "R11",
-          "R12"
+          "R12",
+          "R16"
         ],
-        "text": "A new feature entry shows Description / Properties chips / Requirements / Acceptance sections without empty tags or emits chips; a modified description shows Before/After with only changed words highlighted; diffWords unit tests cover insert, delete and replace",
+        "text": "A new feature entry shows Specification and Properties tabs; Specification has Description once (SpecText), Requirements, Acceptance and present Constraints, Decisions and Open questions, without a second description Value and without property chips; Properties shows Classification and Code & UI groups; a modified description shows Before/After with only changed words highlighted; diffWords unit tests cover insert, delete and replace; smoke-screens change-review asserts the tabs instead of change-property-chip",
         "verify": "pnpm --filter desktop test changeDiffWords && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs change-review"
       },
       {
@@ -205,8 +216,25 @@
           "R13",
           "R14"
         ],
-        "text": "Marking an entry Reviewed updates the sticky bar progress; Next unreviewed jumps to the next one; Drop and Approve remain available for a draft change; new strings exist in en, ru and de",
+        "text": "Non-focused entries are compact summary rows (data-collapsed=true without full spec body); Show is absent on the focused entry; a sidebar click focuses that entry; Next unreviewed skips the focused entry and is disabled with All entries reviewed or Only this entry is unreviewed in en, ru and de when applicable; Drop and Approve remain available for a draft change",
         "verify": "pnpm --filter desktop test i18n && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs change-review"
+      },
+      {
+        "id": "A11",
+        "covers": [
+          "R15"
+        ],
+        "text": "On a draft change with a feature entry that has no open questions, the Question control shows count 0; adding a question through the Open questions section posts apply-plan for that change and after reload the proposed entry lists the new open question and the Question control shows count 1; useReviewedEntries no longer persists a questions list",
+        "verify": "pnpm --filter desktop test useReviewedEntries && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs change-review"
+      }
+    ],
+    "decisions": [
+      {
+        "id": "D1",
+        "decision": "Appending an open question from the change review screen reuses catalog.change.plan (POST /api/apply-plan with the change id and the full proposed entry); no dedicated change-entry open-question endpoint is added",
+        "reason": "planIntoChange already writes proposed open_questions into changes/<id>.yml and resets an approved change to draft when the proposal changes; a second write path would duplicate validation and stamping",
+        "date": "2026-12-27",
+        "status": "accepted"
       }
     ],
     "code_refs": [
@@ -242,6 +270,34 @@
         "file": "renderer/src/hooks/useReviewedEntries.ts",
         "symbol": "useReviewedEntries",
         "role": "local state"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/components/ChangeNewFeatureSpec.tsx",
+        "symbol": "NewFeatureSpec",
+        "role": "UI"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/components/ChangeNewFeatureSpec.tsx",
+        "symbol": "ChangeOpenQuestionsSection",
+        "role": "UI"
+      },
+      {
+        "component": "desktop",
+        "file": "../scripts/smoke-screens.mjs",
+        "role": "smoke"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/components/TranslationEditor.tsx",
+        "symbol": "LanguageTabs",
+        "role": "UI"
+      },
+      {
+        "component": "desktop",
+        "file": "renderer/src/pages/changes-id.tsx",
+        "role": "UI"
       }
     ],
     "tickets": [
@@ -250,10 +306,11 @@
       "PRODUCTCREATOR-19",
       "PRODUCTCREATOR-38",
       "PRODUCTCREATOR-66",
-      "PRODUCTCREATOR-89"
+      "PRODUCTCREATOR-89",
+      "PRODUCTCREATOR-92"
     ],
     "created": "2026-11-30T05:37:23Z",
-    "updated": "2026-12-26T12:27:49Z"
+    "updated": "2026-12-27T09:30:45Z"
   },
   "goals": [
     {

@@ -13,10 +13,9 @@ import type { SizeReport } from '@pc/core/spec/limits';
 import { invalidText } from '@/components/limitText';
 import ChangeReviewLayout from '@/components/ChangeReviewLayout';
 import { diffWords } from '@/components/changeDiffWords';
-import SpecText from '@/components/ui/SpecText';
-import IdBadge from '@/components/ui/IdBadge';
-import VerifyChip from '@/components/ui/VerifyChip';
 import { useReviewedEntries } from '@/hooks/useReviewedEntries';
+import { ChangeOpenQuestionsSection, NewFeatureSpec, nextOpenQuestionId } from '@/components/ChangeNewFeatureSpec';
+import type { FeatureQuestion } from '@pc/core/types';
 
 /**
  * A change of the catalog (PRODUCTCREATOR-44, catalog.change.review): structured review of new entries,
@@ -32,6 +31,7 @@ interface Entry {
   stale: boolean;
   current: Record<string, unknown> | null;
   data?: Record<string, unknown>;
+  component?: string;
 }
 interface ChangeView {
   change: { change: string; name: string; description?: string; lifecycle: Lifecycle; tickets?: string[]; entries: Entry[]; created?: string; updated?: string };
@@ -43,7 +43,7 @@ interface ChangeView {
 const KIND_TITLE: Record<Kind, MessageKey> = { feature: 'changes.kind.feature', business_object: 'changes.kind.business_object', workflow: 'changes.kind.workflow', stream: 'changes.kind.stream' };
 
 const FOLD_AT = 400;
-const HIDDEN_EMPTY = new Set(['tags', 'emits', 'consumes', 'apis', 'i18n', 'created', 'updated']);
+type EntryTab = 'specification' | 'properties';
 
 function Value({ text, tone }: { text: string; tone?: string }) {
   const [open, setOpen] = useState(false);
@@ -211,68 +211,6 @@ function listOf(v: unknown): Record<string, unknown>[] {
   return Array.isArray(v) ? v.filter((x): x is Record<string, unknown> => Boolean(x) && typeof x === 'object') : [];
 }
 
-function NewFeatureSpec({ data }: { data: Record<string, unknown> }) {
-  const chips = Object.entries(data).filter(([k, v]) => {
-    if (HIDDEN_EMPTY.has(k) && (v === undefined || v === '' || (Array.isArray(v) && !v.length))) return false;
-    if (['description', 'requirements', 'acceptance', 'constraints', 'decisions', 'open_questions', 'name', 'id'].includes(k)) return false;
-    if (v === undefined || v === null || v === '') return false;
-    if (Array.isArray(v) && !v.length) return false;
-    return true;
-  });
-  const requirements = listOf(data.requirements);
-  const acceptance = listOf(data.acceptance);
-  return (
-    <div className="space-y-3" data-testid="change-new-feature">
-      {typeof data.description === 'string' && data.description && (
-        <section data-testid="change-section-description">
-          <h4 className="text-xs font-semibold uppercase text-meta">{t('common.description')}</h4>
-          <SpecText text={data.description} />
-          <Value text={data.description} />
-        </section>
-      )}
-      <section data-testid="change-section-properties">
-        <h4 className="text-xs font-semibold uppercase text-meta">{t('review.properties')}</h4>
-        <div className="mt-1 flex flex-wrap gap-1">
-          {chips.map(([k, v]) => (
-            <span key={k} className="rounded bg-surface-muted px-2 py-0.5 text-xs" data-testid="change-property-chip">
-              {k} {typeof v === 'string' || typeof v === 'number' ? String(v) : describe(v)}
-            </span>
-          ))}
-        </div>
-      </section>
-      {requirements.length > 0 && (
-        <section data-testid="change-section-requirements">
-          <h4 className="text-xs font-semibold uppercase text-meta">{t('spec.requirements')}</h4>
-          <ul className="mt-1 space-y-1">
-            {requirements.map((r) => (
-              <li key={String(r.id)} className="text-sm">
-                <IdBadge id={String(r.id)} /> <SpecText text={String(r.text ?? '')} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {acceptance.length > 0 && (
-        <section data-testid="change-section-acceptance">
-          <h4 className="text-xs font-semibold uppercase text-meta">{t('spec.acceptance')}</h4>
-          <ul className="mt-1 space-y-2">
-            {acceptance.map((a) => (
-              <li key={String(a.id)} className="text-sm">
-                <IdBadge id={String(a.id)} /> {typeof a.text === 'string' && <SpecText text={a.text} />}
-                {typeof a.verify === 'string' && a.verify && (
-                  <div className="mt-1">
-                    <VerifyChip command={a.verify} />
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-    </div>
-  );
-}
-
 function deltaOf(entry: Entry, shown: Record<string, unknown> | undefined): string {
   const diff = entryDiff(entry.current, shown);
   const r = diff.added.filter((d) => d.field === 'requirements').length;
@@ -286,6 +224,8 @@ export default function ChangePage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [focus, setFocus] = useState(0);
+  const [entryTabs, setEntryTabs] = useState<Record<string, EntryTab>>({});
+  const [addingQuestion, setAddingQuestion] = useState(false);
   const review = useReviewedEntries(id);
 
   const load = useCallback(() => {
@@ -355,14 +295,52 @@ export default function ChangePage() {
     return n + listOf(asRecord(shown).acceptance).filter((a) => !currentA.has(String(a.id)) && !a.verify).length;
   }, 0);
 
+  const unreviewedIndices = c.entries.map((_, i) => i).filter((i) => !review.reviewed.includes(keys[i]));
+  const unreviewedExceptFocus = unreviewedIndices.filter((i) => i !== focus);
+  const nextUnreviewedDisabled = unreviewedExceptFocus.length === 0;
+  const nextUnreviewedHint =
+    unreviewedIndices.length === 0 ? t('changeReview.allReviewed') : unreviewedIndices.length === 1 && unreviewedIndices[0] === focus ? t('changeReview.onlyFocusedUnreviewed') : '';
+
+  const jumpToEntry = (index: number, tab?: EntryTab) => {
+    setFocus(index);
+    const key = keys[index];
+    if (tab) setEntryTabs((prev) => ({ ...prev, [key]: tab }));
+    queueMicrotask(() => document.getElementById(`change-entry-${index}`)?.scrollIntoView({ block: 'start' }));
+  };
+
+  const focusEntryByKey = (key: string) => {
+    const index = keys.indexOf(key);
+    if (index >= 0) jumpToEntry(index);
+  };
+
   const nextUnreviewed = () => {
-    const at = keys.findIndex((k, i) => i > focus && !review.reviewed.includes(k));
-    const first = keys.findIndex((k) => !review.reviewed.includes(k));
-    const next = at >= 0 ? at : first;
-    if (next >= 0) {
-      setFocus(next);
-      document.getElementById(`change-entry-${next}`)?.scrollIntoView({ block: 'start' });
+    const target = unreviewedExceptFocus[0];
+    if (target !== undefined) jumpToEntry(target);
+  };
+
+  const openQuestionCount = (shown: Record<string, unknown> | undefined) => listOf(shown?.open_questions).length;
+
+  const applyEntryPlan = async (entry: Entry, data: Record<string, unknown>) => {
+    await act('/api/apply-plan', {
+      change: id,
+      changes: [{ kind: entry.kind, op: 'upsert', id: entry.id, component: entry.component ?? view?.component, data }],
+    });
+  };
+
+  const addOpenQuestion = async (entry: Entry, shown: Record<string, unknown>, question: string, owner: string) => {
+    const existing = listOf(shown.open_questions) as unknown as FeatureQuestion[];
+    const nextQ: FeatureQuestion = { id: nextOpenQuestionId(existing), question, ...(owner ? { owner } : {}) };
+    setAddingQuestion(true);
+    try {
+      await applyEntryPlan(entry, { ...shown, open_questions: [...existing, nextQ] });
+    } finally {
+      setAddingQuestion(false);
     }
+  };
+
+  const onQuestionControl = (_entry: Entry, index: number, _shown: Record<string, unknown> | undefined) => {
+    jumpToEntry(index, 'specification');
+    queueMicrotask(() => document.getElementById('change-open-questions')?.scrollIntoView({ block: 'start' }));
   };
 
   const renderEntry = (e: Entry, index: number, collapsed: boolean) => {
@@ -372,6 +350,8 @@ export default function ChangePage() {
     const state = e.op === 'delete' ? t('changes.stateRemoved') : !e.current ? t('changes.stateNew') : t('changes.stateChanged');
     const key = `${e.kind}|${e.id}`;
     const isNewFeature = e.kind === 'feature' && !e.current && e.op !== 'delete';
+    const qCount = openQuestionCount(shown);
+    const entryTab = entryTabs[key] ?? 'specification';
     return (
       <article
         key={key}
@@ -389,34 +369,67 @@ export default function ChangePage() {
             name
           )}{' '}
           <code className="text-xs text-meta">{e.id}</code> <span className="ml-1 text-sm font-normal text-fg-2">— {state}</span>
+          {collapsed && <span className="ml-2 text-xs font-normal text-meta">{deltaOf(e, shown)}</span>}
         </h3>
-        <div className="mt-2 flex flex-wrap gap-2">
-          <button type="button" className="rounded border border-border-strong px-2 py-0.5 text-xs" data-testid={`entry-reviewed-${e.id}`} onClick={() => review.toggleReviewed(key)}>
-            {review.reviewed.includes(key) ? t('changeReview.reviewed') : t('review.markReviewed')}
-          </button>
-          <button type="button" className="rounded border border-border-strong px-2 py-0.5 text-xs" data-testid={`entry-question-${e.id}`} onClick={() => review.toggleQuestion(key)}>
-            {t('changeReview.question')}
-          </button>
-          <button type="button" className="text-xs text-accent-fg underline" onClick={() => setFocus(index)}>
+        {collapsed && (
+          <button type="button" className="mt-2 text-xs text-accent-fg underline" data-testid={`entry-show-${e.id}`} onClick={() => jumpToEntry(index)}>
             {t('changeReview.focus')}
           </button>
-        </div>
-        {e.stale && <p className="mt-2 rounded bg-warn-soft px-2 py-1 text-sm text-warn-fg">{t('changes.stale')}</p>}
-        <div className="mt-2">
-          {e.op === 'delete' ? null : c.lifecycle === 'implemented' ? (
-            <p className="text-sm text-meta">{t('changes.implementedEntry')}</p>
-          ) : (
-            <>
-              {becomesApproved && (
-                <p className="mb-2 text-sm text-fg" data-testid="lifecycle-after" data-lifecycle={String(shown?.lifecycle)}>
-                  <span className="text-fg-2">{t('changes.lifecycleAfter')}</span> <b>{t(`changes.lifecycle.${String(shown?.lifecycle)}` as MessageKey)}</b>
-                  <span className="block text-fg-2">{t('changes.lifecycleApproves')}</span>
-                </p>
-              )}
-              {isNewFeature && shown ? <NewFeatureSpec data={asRecord(shown)} /> : <DiffList diff={entryDiff(e.current, shown)} />}
-            </>
-          )}
-        </div>
+        )}
+        {!collapsed && (
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button type="button" className="rounded border border-border-strong px-2 py-0.5 text-xs" data-testid={`entry-reviewed-${e.id}`} onClick={() => review.toggleReviewed(key)}>
+              {review.reviewed.includes(key) ? t('changeReview.reviewed') : t('review.markReviewed')}
+            </button>
+            <button type="button" className="rounded border border-border-strong px-2 py-0.5 text-xs" data-testid={`entry-question-${e.id}`} onClick={() => onQuestionControl(e, index, shown)}>
+              {t('changeReview.questionCount', { count: qCount })}
+            </button>
+            {index !== focus && (
+              <button type="button" className="text-xs text-accent-fg underline" data-testid={`entry-show-${e.id}`} onClick={() => jumpToEntry(index)}>
+                {t('changeReview.focus')}
+              </button>
+            )}
+          </div>
+        )}
+        {e.stale && !collapsed && <p className="mt-2 rounded bg-warn-soft px-2 py-1 text-sm text-warn-fg">{t('changes.stale')}</p>}
+        {!collapsed && (
+          <div className="mt-2">
+            {e.op === 'delete' ? null : c.lifecycle === 'implemented' ? (
+              <p className="text-sm text-meta">{t('changes.implementedEntry')}</p>
+            ) : (
+              <>
+                {becomesApproved && (
+                  <p className="mb-2 text-sm text-fg" data-testid="lifecycle-after" data-lifecycle={String(shown?.lifecycle)}>
+                    <span className="text-fg-2">{t('changes.lifecycleAfter')}</span> <b>{t(`changes.lifecycle.${String(shown?.lifecycle)}` as MessageKey)}</b>
+                    <span className="block text-fg-2">{t('changes.lifecycleApproves')}</span>
+                  </p>
+                )}
+                {isNewFeature && shown ? (
+                  <NewFeatureSpec
+                    data={asRecord(shown)}
+                    tab={entryTab}
+                    onTabChange={(tab) => setEntryTabs((prev) => ({ ...prev, [key]: tab }))}
+                    addingQuestion={addingQuestion}
+                    onAddQuestion={(question, owner) => addOpenQuestion(e, asRecord(shown), question, owner)}
+                  />
+                ) : (
+                  <>
+                    <DiffList diff={entryDiff(e.current, shown)} />
+                    {e.kind === 'feature' && shown ? (
+                      <div className="mt-4" data-testid="change-section-specification">
+                        <ChangeOpenQuestionsSection
+                          openQuestions={listOf(asRecord(shown).open_questions) as unknown as FeatureQuestion[]}
+                          addingQuestion={addingQuestion}
+                          onAddQuestion={(question, owner) => addOpenQuestion(e, asRecord(shown), question, owner)}
+                        />
+                      </div>
+                    ) : null}
+                  </>
+                )}
+              </>
+            )}
+          </div>
+        )}
       </article>
     );
   };
@@ -481,6 +494,8 @@ export default function ChangePage() {
         {summary && (
           <div className="mt-6">
             <ChangeReviewLayout
+              focusKey={keys[focus] ?? keys[0]}
+              onFocus={focusEntryByKey}
               summary={summary}
               sidebar={c.entries.map((e, i) => {
                 const shown = waiting ? entryWhenImplemented(e).data : e.data;
@@ -515,8 +530,8 @@ export default function ChangePage() {
                 <>
                   <span data-testid="change-review-bar-progress">{t('changeReview.progress', { done: review.reviewed.length, total: c.entries.length })}</span>
                   <div className="flex flex-wrap gap-2">
-                    <button type="button" className={`${button} border border-border-strong bg-surface`} data-testid="change-next-unreviewed" onClick={nextUnreviewed}>
-                      {t('changeReview.nextUnreviewed')}
+                    <button type="button" className={`${button} border border-border-strong bg-surface`} data-testid="change-next-unreviewed" disabled={nextUnreviewedDisabled} title={nextUnreviewedHint} onClick={nextUnreviewed}>
+                      {nextUnreviewedHint || t('changeReview.nextUnreviewed')}
                     </button>
                     {(c.lifecycle === 'draft' || c.lifecycle === 'approved') && (
                       <button disabled={busy} className={`${button} border border-danger-border bg-surface text-danger-fg`} onClick={() => window.confirm(t('changes.dropConfirm')) && act('/api/change-lifecycle', { id, lifecycle: 'removed' })}>

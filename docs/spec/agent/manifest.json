@@ -501,7 +501,8 @@
       "lifecycle": "implemented",
       "component": "desktop",
       "file": "features/catalog.change.review.json",
-      "bytes": 12192,
+      "bytes": 16096,
+      "overBudget": true,
       "issues": 0
     },
     {

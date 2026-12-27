@@ -16,7 +16,7 @@ import ItemRow from '@/components/ui/ItemRow';
  * Issue link template of the open projects (PRODUCTCREATOR-33). Used only when exactly one tracker is configured:
  * with several, a key cannot be attributed to a project here and is shown without a link.
  */
-function useIssueUrl(): string | null {
+export function useIssueUrl(): string | null {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
     void window.pc.workspace.get().then((info) => {
