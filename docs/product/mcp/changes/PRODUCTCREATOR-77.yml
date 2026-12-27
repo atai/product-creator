@@ -1,6 +1,6 @@
 change: PRODUCTCREATOR-77
 name: Token-economy rules in the skill and the implement brief
-lifecycle: approved
+lifecycle: implemented
 entries:
   - kind: feature
     id: mcp.flow.economize
@@ -13,7 +13,7 @@ entries:
       entity: flow
       action: economize
       owner: atai
-      lifecycle: approved
+      lifecycle: implemented
       tags: []
       emits: []
       consumes: []

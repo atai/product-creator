@@ -12,11 +12,13 @@ apis: []
 description: 'The skill an agent reads before working with Product Creator: the PC flow step by step, its rules and the tools of each step. Served by the MCP server and exported as SKILL.md.'
 source_file: skill.ts
 calls:
-  - spec.work_package.build
   - mcp.flow.accept
+  - mcp.flow.economize
   - mcp.flow.plan
+  - spec.work_package.build
 goals:
   - G4
+  - G6
 tickets:
   - PRODUCTCREATOR-19
   - PRODUCTCREATOR-38
@@ -28,6 +30,7 @@ tickets:
   - PRODUCTCREATOR-85
   - PRODUCTCREATOR-87
   - PRODUCTCREATOR-88
+  - PRODUCTCREATOR-77
 actors:
   - ai_agent
   - developer
@@ -126,8 +129,6 @@ decisions:
     reason: 'The owner on PRODUCTCREATOR-19: the implementer used too many tokens; it needs only the result of a check (the last lines of its output), and the planner made the detailed checks again anyway'
     date: '2026-12-01'
     status: accepted
-created: '2026-11-30T06:05:17Z'
-updated: '2026-12-25T09:47:54Z'
 i18n:
   ru:
     name: Дать агентам метод работы с Product Creator
@@ -166,6 +167,13 @@ i18n:
         text: Размер, числа и оба кода соответствуют брифу как переданному (указанный размер равен числу его байт), код меняется при любом изменении содержания; бриф, обрезанный в любом месте, не проходит описанную в нём проверку; в части исполнителя сказано остановиться, а форма отчёта требует код и числа
       A12:
         text: 'Скилл задаёт правило текущего состояния в части планировщика (шаг 2) и в Rules: тексты требований, критериев и описаний описывают текущее состояние продукта, переходные формулировки остаются истории (git, changelog)'
+    decisions:
+      D1:
+        decision: Правила взяты из работы над PRODUCTCREATOR-19 и 38
+        reason: За зелёными проверками скрывались одна колонка вместо двух и обрезанные договоры; суженное правило прошло свои же тесты; два пункта меню появились из-за плана; каталог с реализованным change ни разу не пробовали
+      D2:
+        decision: Исполнитель строит и запускает автоматические проверки; детальные проверки делает планировщик
+        reason: 'Владелец на PRODUCTCREATOR-19: исполнитель тратил слишком много токенов; ему нужен только итог проверки (последние строки вывода), а детальные проверки планировщик всё равно делал заново'
     _source:
       name: ca19fcec
       description: 2f408dcd
@@ -180,32 +188,12 @@ i18n:
           text: c4369447
         R5:
           text: 1cca3538
-        R6:
-          text: 42285cb3
         R7:
           text: ab83a935
-        R8:
-          text: 723866df
-        R9:
-          text: b6112719
-        R10:
-          text: f5176d4b
         R11:
           text: c3470385
         R12:
           text: e9f59381
-        R13:
-          text: 71a7b77b
-        R14:
-          text: 6c7c16a8
-        R15:
-          text: 563117d7
-        R16:
-          text: 4de532d7
-        R17:
-          text: 653cfa25
-        R18:
-          text: 7b58dc3a
       acceptance:
         A1:
           text: 7583c768
@@ -217,26 +205,12 @@ i18n:
           text: 7d5857fc
         A5:
           text: c0e48eeb
-        A6:
-          text: b8353a37
         A7:
           text: 8b923940
-        A8:
-          text: bb22a46a
-        A9:
-          text: 80cb4bfe
-        A10:
-          text: d1ef846b
         A11:
           text: bbc93e92
         A12:
           text: 94bddbbf
-        A13:
-          text: 94b24caa
-        A14:
-          text: 90f7ff2a
-        A15:
-          text: d7958f7c
       decisions:
         D1:
           decision: 462497a1
@@ -244,10 +218,5 @@ i18n:
         D2:
           decision: cc1e212a
           reason: 0b4ac2db
-    decisions:
-      D1:
-        decision: Правила взяты из работы над PRODUCTCREATOR-19 и 38
-        reason: За зелёными проверками скрывались одна колонка вместо двух и обрезанные договоры; суженное правило прошло свои же тесты; два пункта меню появились из-за плана; каталог с реализованным change ни разу не пробовали
-      D2:
-        decision: Исполнитель строит и запускает автоматические проверки; детальные проверки делает планировщик
-        reason: 'Владелец на PRODUCTCREATOR-19: исполнитель тратил слишком много токенов; ему нужен только итог проверки (последние строки вывода), а детальные проверки планировщик всё равно делал заново'
+created: '2026-11-30T06:05:17Z'
+updated: '2026-12-27T04:40:34Z'

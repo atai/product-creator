@@ -1,0 +1,113 @@
+id: mcp.flow.economize
+name: Token-economy rules of the implementer
+bounded_context: mcp
+entity: flow
+action: economize
+owner: atai
+lifecycle: implemented
+tags: []
+emits: []
+consumes: []
+apis: []
+description: The skill and the implement brief require the implementer to batch independent tool calls, limit reading of large files, and keep command output and project checks compact, so a typical change stays within a small number of turns and tokens.
+source_file: skill.ts
+calls: []
+goals:
+  - G4
+  - G6
+tickets:
+  - PRODUCTCREATOR-77
+actors:
+  - ai_agent
+  - developer
+code_refs:
+  - component: mcp
+    file: skill.ts
+    symbol: IMPLEMENTER_ROLE
+    role: implementer role
+  - component: mcp
+    file: skill.ts
+    symbol: skillText
+    role: skill text
+  - component: mcp
+    file: skill.ts
+    symbol: implementBrief
+    role: brief
+requirements:
+  - id: R1
+    priority: must
+    text: 'The implementer role of the skill and of the implement brief requires the implementer to batch independent tool calls in one turn: read 4–8 independent files per turn, write or edit 3–5 independent files per turn, and combine sequential shell checks; the target is at most 35 turns for a typical change. Calls that need the result of a previous call stay sequential and are not forced into the same parallel batch.'
+  - id: R2
+    priority: must
+    text: 'The implementer role of the skill and of the implement brief requires that a file longer than 200 lines is not read in full: the implementer uses a line range of at most 120 lines or a targeted search (grep -n). A file of 200 lines or fewer may be read in full.'
+  - id: R3
+    priority: must
+    text: The implementer role of the skill and of the implement brief requires compact command stdout (trim verbose output, for example with tail), targeted unit tests while iterating, and a single final run of the project type-check, lint and test suite. Live end-to-end checks are skipped when no live stack is running, and that skip is recorded under Not verified.
+acceptance:
+  - id: A1
+    covers:
+      - R1
+    text: The implementer role in the skill and in the implement brief states the batching rule (4–8 independent file reads, 3–5 independent writes or edits, combined shell checks, target of at most 35 turns) and that dependent calls stay sequential; skill step 4 names that the brief carries the token-economy rules; steps 5 and 6 name the batching rule where the implementer acts. A turn that must wait for one tool result before choosing the next path is not required to batch those calls together.
+    verify: pnpm --filter @pc/mcp test skill
+  - id: A2
+    covers:
+      - R2
+    text: The implementer role in the skill and in the implement brief states that a file longer than 200 lines is read by a line range of at most 120 lines or by a targeted search, and that a file of 200 lines or fewer may be read in full. The rule does not require splitting a short file into ranges.
+    verify: pnpm --filter @pc/mcp test skill
+  - id: A3
+    covers:
+      - R3
+    text: The implementer role in the skill and in the implement brief states compact command stdout, targeted unit tests while iterating, one final run of type-check, lint and test, and that live end-to-end checks are skipped only when no live stack is running with that skip under Not verified. Project checks that run without a live stack are not skipped under this rule.
+    verify: pnpm --filter @pc/mcp test skill
+decisions:
+  - id: D1
+    decision: The token-economy rules live in IMPLEMENTER_ROLE as one source for the skill appendix and the implement brief; skill step 4 names that the brief carries them; steps 5 and 6 restate them where the implementer acts
+    reason: On INFO_CRAWLER-86 the lean rules cut turns about 5× and tokens about 6×; the implementer works from the brief only, so the rules must be in the brief; repeating them in the planner hand-over message would break the short hand-over rule; a separate flow feature keeps mcp.skill.serve under its size limit
+    date: '2026-12-26'
+    status: accepted
+open_questions: []
+i18n:
+  ru:
+    name: Правила экономии токенов для исполнителя
+    description: Скилл и implement-бриф требуют от исполнителя батчить независимые вызовы инструментов, ограничивать чтение больших файлов и держать вывод команд и проверки проекта компактными, чтобы типичное изменение укладывалось в небольшое число ходов и токенов.
+    requirements:
+      R1:
+        text: 'Роль исполнителя в скилле и в implement-брифе требует батчить независимые вызовы инструментов в одном ходе: читать по 4–8 независимых файлов за ход, писать или править по 3–5 независимых файлов за ход и объединять последовательные shell-проверки; цель — не больше 35 ходов на типичное изменение. Вызовы, которым нужен результат предыдущего, остаются последовательными и не сгоняются в один параллельный батч.'
+      R2:
+        text: 'Роль исполнителя в скилле и в implement-брифе требует не читать целиком файл длиннее 200 строк: исполнитель берёт диапазон не больше 120 строк или точечный поиск (grep -n). Файл из 200 строк или короче можно читать целиком.'
+      R3:
+        text: Роль исполнителя в скилле и в implement-брифе требует компактный stdout команд (подрезать болтливый вывод, например через tail), точечные unit-тесты при итерации и один финальный прогон type-check, lint и test проекта. Живые end-to-end проверки пропускаются, если живой стек не поднят, и этот пропуск фиксируется в Not verified.
+    acceptance:
+      A1:
+        text: Роль исполнителя в скилле и в implement-брифе задаёт правило батчинга (4–8 независимых чтений файлов, 3–5 независимых записей или правок, объединённые shell-проверки, цель не больше 35 ходов) и то, что зависимые вызовы остаются последовательными; шаг 4 скилла называет, что бриф несёт правила экономии токенов; шаги 5 и 6 называют правило батчинга там, где действует исполнитель. Ход, который должен дождаться результата одного вызова, прежде чем выбрать следующий путь, не обязан батчить эти вызовы вместе.
+      A2:
+        text: Роль исполнителя в скилле и в implement-брифе задаёт, что файл длиннее 200 строк читается диапазоном не больше 120 строк или точечным поиском, а файл из 200 строк или короче можно читать целиком. Правило не требует дробить короткий файл на диапазоны.
+      A3:
+        text: Роль исполнителя в скилле и в implement-брифе задаёт компактный stdout команд, точечные unit-тесты при итерации, один финальный прогон type-check, lint и test, и что живые end-to-end проверки пропускаются только когда живой стек не поднят, с фиксацией пропуска в Not verified. Проверки проекта, которые идут без живого стека, по этому правилу не пропускаются.
+    decisions:
+      D1:
+        decision: Правила экономии токенов живут в IMPLEMENTER_ROLE как один источник для приложения скилла и implement-брифа; шаг 4 скилла называет, что бриф их несёт; шаги 5 и 6 повторяют их там, где действует исполнитель
+        reason: На INFO_CRAWLER-86 lean-правила сократили ходы примерно в 5× и токены примерно в 6×; исполнитель работает только по брифу, поэтому правила должны быть в брифе; повторять их в сообщении планировщика при передаче нельзя — это ломает правило короткой передачи; отдельная flow-фича держит mcp.skill.serve в пределах размера
+    _source:
+      name: 95756d44
+      description: 2a2866c9
+      requirements:
+        R1:
+          text: 88d43b84
+        R2:
+          text: fbbb717f
+        R3:
+          text: c70e01b0
+      acceptance:
+        A1:
+          text: 7bbf45d4
+        A2:
+          text: 76ef4b79
+        A3:
+          text: 9f08b6d5
+      decisions:
+        D1:
+          decision: 0cc37dd4
+          reason: 2d72daa6
+created: '2026-12-27T04:40:34Z'
+updated: '2026-12-27T04:41:35Z'

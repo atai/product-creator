@@ -31,11 +31,11 @@ Product Creator keeps the logic of a product (features, data, workflows) as YAML
 - **G3 Traceable features** — Every feature is traceable to its code, tickets and tests
   *Served by:* Acceptance results on the feature page (`catalog.acceptance.edit`), Record acceptance results of criteria (`catalog.acceptance.record`), Implement a change (`catalog.change.apply`), Show creation and change dates (`catalog.entry_date.show`), Stamp creation and change dates (`catalog.entry.stamp`), Create and edit a feature (`catalog.feature.edit`), References to spec items on the feature page (`catalog.spec_refs.show`), Generate OpenAPI specs (`interfaces.openapi.generate`), List interface operations (`interfaces.operation.list`), Review the links of an entry by an agent (`mcp.links.review`), Connect a repository from the command line (`project.repository.init`), Link code to features (`sync.code.link`), Import business objects from Prisma (`sync.schema.import`), Check ticket keys in the issue tracker (`tracker.ticket.check`), YouTrack provider of the tracker check (`tracker.youtrack.query`), Show what a change affects (`validation.change.impact`), Compare links with the code (`validation.code_links.compare`), References to spec items of other features (`validation.spec_refs.check`)
 - **G4 Agents change the catalog safely** — Agents plan and change the catalog safely through MCP
-  *Served by:* Refresh the screens on catalog writes (`app.ui.refresh`), Record acceptance results of criteria (`catalog.acceptance.record`), Implement a change (`catalog.change.apply`), Plan a change of existing entries (`catalog.change.plan`), Review and approve a change (`catalog.change.review`), Build the feature matrix (`catalog.matrix.build`), Keep the catalogs of projects isolated (`catalog.project.isolate`), List texts that are not translated (`catalog.translation.list`), Log agent actions (`mcp.actions.log`), Read the catalog through MCP (`mcp.catalog.read`), Write the catalog through MCP (`mcp.catalog.write`), Work with changes through MCP (`mcp.change.manage`), Hand-over and acceptance rules of the PC flow (`mcp.flow.accept`), Planner rules of the PC flow (`mcp.flow.plan`), Reach the app remotely through the relay (`mcp.relay.connect`), Serve MCP to local agents (`mcp.server.serve`), Give agents the working method of Product Creator (`mcp.skill.serve`), Connect a repository from the command line (`project.repository.init`), Open projects (`project.workspace.open`), The CLI as an npm package (`release.npm.publish`), Select the scope of a spec (`spec.scope.select`), Check sizes and decide go or no-go (`spec.size.check`), Build the work package of a change or a feature (`spec.work_package.build`), Link code to features (`sync.code.link`), Check changes (`validation.change.check`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`), streams: The life of a catalog change (`catalog.change_lifecycle`)
+  *Served by:* Refresh the screens on catalog writes (`app.ui.refresh`), Record acceptance results of criteria (`catalog.acceptance.record`), Implement a change (`catalog.change.apply`), Plan a change of existing entries (`catalog.change.plan`), Review and approve a change (`catalog.change.review`), Build the feature matrix (`catalog.matrix.build`), Keep the catalogs of projects isolated (`catalog.project.isolate`), List texts that are not translated (`catalog.translation.list`), Log agent actions (`mcp.actions.log`), Read the catalog through MCP (`mcp.catalog.read`), Write the catalog through MCP (`mcp.catalog.write`), Work with changes through MCP (`mcp.change.manage`), Hand-over and acceptance rules of the PC flow (`mcp.flow.accept`), Token-economy rules of the implementer (`mcp.flow.economize`), Planner rules of the PC flow (`mcp.flow.plan`), Reach the app remotely through the relay (`mcp.relay.connect`), Serve MCP to local agents (`mcp.server.serve`), Give agents the working method of Product Creator (`mcp.skill.serve`), Connect a repository from the command line (`project.repository.init`), Open projects (`project.workspace.open`), The CLI as an npm package (`release.npm.publish`), Select the scope of a spec (`spec.scope.select`), Check sizes and decide go or no-go (`spec.size.check`), Build the work package of a change or a feature (`spec.work_package.build`), Link code to features (`sync.code.link`), Check changes (`validation.change.check`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`), streams: The life of a catalog change (`catalog.change_lifecycle`)
 - **G5 Convenient work in the app without an agent** — People plan, review and approve the catalog in the desktop app without an agent: navigation, forms, state of screens, changes
   *Served by:* Report app errors to GlitchTip (`app.error.report`), Navigate between pages (`app.page.navigate`), Choose the scope of the screens (`app.scope.choose`), Restore the state of screens (`app.screen_state.restore`), Edit the app settings (`app.settings.edit`), Format agent prose and shared UI primitives (`app.ui.primitives`), Refresh the screens on catalog writes (`app.ui.refresh`), Update the app (`app.update.install`), Acceptance results on the feature page (`catalog.acceptance.edit`), Review and approve a change (`catalog.change.review`), Review a feature claim by claim (`catalog.feature.claim`), Review a feature on its detail page (`catalog.feature.review`), Pick up catalog files changed outside the app (`catalog.files.watch`), Move functions/ folders to features/ (`project.catalog.migrate`), Edit projects, services and libraries (`project.component.edit`), Goals of the product (`project.goals.edit`), Import services and libraries on first open (`project.layout.import`), Open projects (`project.workspace.open`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Preview a document (`spec.document.preview`), Tracker connection in the settings (`tracker.connection.edit`), streams: From an error to the fixed release (`app.error_lifecycle`)
 - **G6 Token spending control** — The tokens agents spend on changes and features are recorded when the agent reports them and summed by feature, change, ticket, role and model. A Token spent report under Presentation shows where they went; existing reports can mark the volume of each entry.
-  *Served by:* Record and sum token usage (`catalog.usage.record`), Token spent report (`catalog.usage.show`)
+  *Served by:* Record and sum token usage (`catalog.usage.record`), Token spent report (`catalog.usage.show`), Token-economy rules of the implementer (`mcp.flow.economize`), Give agents the working method of Product Creator (`mcp.skill.serve`)
 
 ### Actors
 
@@ -132,7 +132,7 @@ flowchart TB
 
 *Rounded: feature · hexagon: external system · parallelogram: service · flag: event nobody emits or consumes · arrow: event · dotted line: work of a stream stage · dashed: draft · red: has problems*
 
-*83 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
+*84 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
 
 ### Glossary
 
@@ -1393,6 +1393,32 @@ The rules the skill gives for handing work over and accepting it: the report of 
 - **A5** (covers R7): The hand-over and acceptance rules of the skill contain "Record the usage" naming record_usage and saying that nothing is recorded when the client reports nothing
 - **A6** (covers R8): The acceptance rules of the skill name sent_bytes and received_bytes at record_usage with what each counts
 
+#### Token-economy rules of the implementer (`mcp.flow.economize`)
+
+*implemented* · Component: MCP server package · added 2026-12-27 04:40 UTC · changed 2026-12-27 04:41 UTC · Tickets: [PRODUCTCREATOR-77](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-77)
+
+The skill and the implement brief require the implementer to batch independent tool calls, limit reading of large files, and keep command output and project checks compact, so a typical change stays within a small number of turns and tokens.
+
+**Actors:** AI agent, Developer
+
+**Serves goals:** G4 Agents change the catalog safely, G6 Token spending control
+
+**Requirements**
+
+- **R1** The implementer role of the skill and of the implement brief requires the implementer to batch independent tool calls in one turn: read 4–8 independent files per turn, write or edit 3–5 independent files per turn, and combine sequential shell checks; the target is at most 35 turns for a typical change. Calls that need the result of a previous call stay sequential and are not forced into the same parallel batch.
+- **R2** The implementer role of the skill and of the implement brief requires that a file longer than 200 lines is not read in full: the implementer uses a line range of at most 120 lines or a targeted search (grep -n). A file of 200 lines or fewer may be read in full.
+- **R3** The implementer role of the skill and of the implement brief requires compact command stdout (trim verbose output, for example with tail), targeted unit tests while iterating, and a single final run of the project type-check, lint and test suite. Live end-to-end checks are skipped when no live stack is running, and that skip is recorded under Not verified.
+
+**Acceptance criteria**
+
+- **A1** (covers R1): The implementer role in the skill and in the implement brief states the batching rule (4–8 independent file reads, 3–5 independent writes or edits, combined shell checks, target of at most 35 turns) and that dependent calls stay sequential; skill step 4 names that the brief carries the token-economy rules; steps 5 and 6 name the batching rule where the implementer acts. A turn that must wait for one tool result before choosing the next path is not required to batch those calls together.
+- **A2** (covers R2): The implementer role in the skill and in the implement brief states that a file longer than 200 lines is read by a line range of at most 120 lines or by a targeted search, and that a file of 200 lines or fewer may be read in full. The rule does not require splitting a short file into ranges.
+- **A3** (covers R3): The implementer role in the skill and in the implement brief states compact command stdout, targeted unit tests while iterating, one final run of type-check, lint and test, and that live end-to-end checks are skipped only when no live stack is running with that skip under Not verified. Project checks that run without a live stack are not skipped under this rule.
+
+**Decisions**
+
+- **D1** The token-economy rules live in IMPLEMENTER_ROLE as one source for the skill appendix and the implement brief; skill step 4 names that the brief carries them; steps 5 and 6 restate them where the implementer acts — On INFO_CRAWLER-86 the lean rules cut turns about 5× and tokens about 6×; the implementer works from the brief only, so the rules must be in the brief; repeating them in the planner hand-over message would break the short hand-over rule; a separate flow feature keeps mcp.skill.serve under its size limit (2026-12-26)
+
 #### Planner rules of the PC flow (`mcp.flow.plan`)
 
 *implemented* · Component: MCP server package · added 2026-12-09 10:06 UTC · changed 2026-12-09 10:58 UTC · Tickets: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
@@ -1521,15 +1547,13 @@ Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write sc
 
 #### Give agents the working method of Product Creator (`mcp.skill.serve`)
 
-*implemented* · Component: MCP server package · added 2026-11-30 06:05 UTC · changed 2026-12-25 09:47 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-85](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-85), [PRODUCTCREATOR-87](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-87), [PRODUCTCREATOR-88](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-88)
-
-*Pending change: [PRODUCTCREATOR-77](#productcreator-77-token-economy-rules-in-the-skill-and-the-implement-brief)*
+*implemented* · Component: MCP server package · added 2026-11-30 06:05 UTC · changed 2026-12-27 04:40 UTC · Tickets: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-85](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-85), [PRODUCTCREATOR-87](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-87), [PRODUCTCREATOR-88](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-88), [PRODUCTCREATOR-77](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-77)
 
 The skill an agent reads before working with Product Creator: the PC flow step by step, its rules and the tools of each step. Served by the MCP server and exported as SKILL.md.
 
 **Actors:** AI agent, Developer
 
-**Serves goals:** G4 Agents change the catalog safely
+**Serves goals:** G4 Agents change the catalog safely, G6 Token spending control
 
 **Requirements**
 
@@ -3918,46 +3942,6 @@ flowchart TB
 ## 6. Changes
 
 *Planned changes of entries that exist or are new: the entries above show the current state until a change is implemented.*
-
-### PRODUCTCREATOR-77: Token-economy rules in the skill and the implement brief
-
-*approved* · Component: MCP server package · added 2026-12-26 13:08 UTC · changed 2026-12-26 13:20 UTC
-
-New feature mcp.flow.economize: the implementer role of product-creator://skill and of the implement brief carries three token-economy rules (batch independent tool calls, target ≤ 35 turns; no full read of files longer than 200 lines; compact stdout and one final type-check/lint/test, skip live E2E when no live stack under Not verified). Skill step 4 names that the brief carries these rules; steps 5 and 6 restate them. mcp.skill.serve gains a call to mcp.flow.economize and the ticket key. Code: packages/mcp/src/skill.ts (IMPLEMENTER_ROLE, skillText, implementBrief) and skill rule tests.
-
-**Feature Token-economy rules of the implementer** (`mcp.flow.economize`) — new
-
-The skill and the implement brief require the implementer to batch independent tool calls, limit reading of large files, and keep command output and project checks compact, so a typical change stays within a small number of turns and tokens.
-
-- `bounded_context` mcp
-- `entity` flow
-- `action` economize
-- `owner` atai
-- `lifecycle` approved
-- `actors` ai_agent, developer
-- `goals` G4, G6
-- `requirements` **R1** The implementer role of the skill and of the implement brief requires the implementer to batch independent tool calls in one turn: read 4–8 independent files per turn, write or edit 3–5 independent files per turn, and combine sequential shell checks; the target is at most 35 turns for a typical change. Calls that need the result of a previous call stay sequential and are not forced into the same parallel batch.
-  priority: must
-- `requirements` **R2** The implementer role of the skill and of the implement brief requires that a file longer than 200 lines is not read in full: the implementer uses a line range of at most 120 lines or a targeted search (grep -n). A file of 200 lines or fewer may be read in full.
-  priority: must
-- `requirements` **R3** The implementer role of the skill and of the implement brief requires compact command stdout (trim verbose output, for example with tail), targeted unit tests while iterating, and a single final run of the project type-check, lint and test suite. Live end-to-end checks are skipped when no live stack is running, and that skip is recorded under Not verified.
-  priority: must
-- `acceptance` **A1** The implementer role in the skill and in the implement brief states the batching rule (4–8 independent file reads, 3–5 independent writes or edits, combined shell checks, target of at most 35 turns) and that dependent calls stay sequential; skill step 4 names that the brief carries the token-economy rules; steps 5 and 6 name the batching rule where the implementer acts. A turn that must wait for one tool result before choosing the next path is not required to batch those calls together.
-  covers: R1
-- `acceptance` **A2** The implementer role in the skill and in the implement brief states that a file longer than 200 lines is read by a line range of at most 120 lines or by a targeted search, and that a file of 200 lines or fewer may be read in full. The rule does not require splitting a short file into ranges.
-  covers: R2
-- `acceptance` **A3** The implementer role in the skill and in the implement brief states compact command stdout, targeted unit tests while iterating, one final run of type-check, lint and test, and that live end-to-end checks are skipped only when no live stack is running with that skip under Not verified. Project checks that run without a live stack are not skipped under this rule.
-  covers: R3
-- `decisions` **D1** The token-economy rules live in IMPLEMENTER_ROLE as one source for the skill appendix and the implement brief; skill step 4 names that the brief carries them; steps 5 and 6 restate them where the implementer acts
-  reason: On INFO_CRAWLER-86 the lean rules cut turns about 5× and tokens about 6×; the implementer works from the brief only, so the rules must be in the brief; repeating them in the planner hand-over message would break the short hand-over rule; a separate flow feature keeps mcp.skill.serve under its size limit
-  date: 2026-12-26
-  status: accepted
-- `tickets` PRODUCTCREATOR-77
-
-**Feature Give agents the working method of Product Creator** (`mcp.skill.serve`) — changed
-
-- Added: `goals` **G6** G6
-- Added: `tickets` **PRODUCTCREATOR-77** PRODUCTCREATOR-77
 
 ### PRODUCTCREATOR-90: Stateless MCP server
 

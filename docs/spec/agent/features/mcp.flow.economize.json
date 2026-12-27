@@ -1,0 +1,115 @@
+{
+  "kind": "feature",
+  "component": "mcp",
+  "feature": {
+    "id": "mcp.flow.economize",
+    "name": "Token-economy rules of the implementer",
+    "bounded_context": "mcp",
+    "entity": "flow",
+    "action": "economize",
+    "lifecycle": "implemented",
+    "description": "The skill and the implement brief require the implementer to batch independent tool calls, limit reading of large files, and keep command output and project checks compact, so a typical change stays within a small number of turns and tokens.",
+    "source_file": "skill.ts",
+    "actors": [
+      "ai_agent",
+      "developer"
+    ],
+    "goals": [
+      "G4",
+      "G6"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "The implementer role of the skill and of the implement brief requires the implementer to batch independent tool calls in one turn: read 4–8 independent files per turn, write or edit 3–5 independent files per turn, and combine sequential shell checks; the target is at most 35 turns for a typical change. Calls that need the result of a previous call stay sequential and are not forced into the same parallel batch.",
+        "priority": "must"
+      },
+      {
+        "id": "R2",
+        "text": "The implementer role of the skill and of the implement brief requires that a file longer than 200 lines is not read in full: the implementer uses a line range of at most 120 lines or a targeted search (grep -n). A file of 200 lines or fewer may be read in full.",
+        "priority": "must"
+      },
+      {
+        "id": "R3",
+        "text": "The implementer role of the skill and of the implement brief requires compact command stdout (trim verbose output, for example with tail), targeted unit tests while iterating, and a single final run of the project type-check, lint and test suite. Live end-to-end checks are skipped when no live stack is running, and that skip is recorded under Not verified.",
+        "priority": "must"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1"
+        ],
+        "text": "The implementer role in the skill and in the implement brief states the batching rule (4–8 independent file reads, 3–5 independent writes or edits, combined shell checks, target of at most 35 turns) and that dependent calls stay sequential; skill step 4 names that the brief carries the token-economy rules; steps 5 and 6 name the batching rule where the implementer acts. A turn that must wait for one tool result before choosing the next path is not required to batch those calls together.",
+        "verify": "pnpm --filter @pc/mcp test skill"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R2"
+        ],
+        "text": "The implementer role in the skill and in the implement brief states that a file longer than 200 lines is read by a line range of at most 120 lines or by a targeted search, and that a file of 200 lines or fewer may be read in full. The rule does not require splitting a short file into ranges.",
+        "verify": "pnpm --filter @pc/mcp test skill"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R3"
+        ],
+        "text": "The implementer role in the skill and in the implement brief states compact command stdout, targeted unit tests while iterating, one final run of type-check, lint and test, and that live end-to-end checks are skipped only when no live stack is running with that skip under Not verified. Project checks that run without a live stack are not skipped under this rule.",
+        "verify": "pnpm --filter @pc/mcp test skill"
+      }
+    ],
+    "decisions": [
+      {
+        "id": "D1",
+        "decision": "The token-economy rules live in IMPLEMENTER_ROLE as one source for the skill appendix and the implement brief; skill step 4 names that the brief carries them; steps 5 and 6 restate them where the implementer acts",
+        "reason": "On INFO_CRAWLER-86 the lean rules cut turns about 5× and tokens about 6×; the implementer works from the brief only, so the rules must be in the brief; repeating them in the planner hand-over message would break the short hand-over rule; a separate flow feature keeps mcp.skill.serve under its size limit",
+        "date": "2026-12-26",
+        "status": "accepted"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "mcp",
+        "file": "skill.ts",
+        "symbol": "IMPLEMENTER_ROLE",
+        "role": "implementer role"
+      },
+      {
+        "component": "mcp",
+        "file": "skill.ts",
+        "symbol": "skillText",
+        "role": "skill text"
+      },
+      {
+        "component": "mcp",
+        "file": "skill.ts",
+        "symbol": "implementBrief",
+        "role": "brief"
+      }
+    ],
+    "tickets": [
+      "PRODUCTCREATOR-77"
+    ],
+    "created": "2026-12-27T04:40:34Z",
+    "updated": "2026-12-27T04:41:35Z"
+  },
+  "goals": [
+    {
+      "id": "G4",
+      "name": "Agents change the catalog safely"
+    },
+    {
+      "id": "G6",
+      "name": "Token spending control"
+    }
+  ],
+  "objects": [],
+  "calledBy": [
+    "mcp.skill.serve"
+  ],
+  "workflows": [],
+  "issues": []
+}

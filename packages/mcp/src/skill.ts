@@ -33,7 +33,7 @@ export const PROOF_PREFIX = 'Brief proof:';
 /** The last line of the brief: its code is the code of the first line */
 export const END_PREFIX = 'End of the brief:';
 
-/** What the implementer does and must not do (PRODUCTCREATOR-63, mcp.flow.plan R1, mcp.skill.serve R11, mcp.flow.accept R4, R5) */
+/** What the implementer does and must not do (PRODUCTCREATOR-63, mcp.flow.plan R1, mcp.skill.serve R11, mcp.flow.accept R4, R5, mcp.flow.economize R1 to R3) */
 export const IMPLEMENTER_ROLE = `## The implementer
 
 You build an approved change. Everything you need is in the brief; the plan was made and approved without you,
@@ -63,13 +63,24 @@ and you do not talk to the product owner.
 2. Work from the brief only (and the files handed over with it): the work package in the brief is the plan. Read
    the code places it names and whatever code you need around them. To read more of the catalog use the read tools
    only (${READ_TOOLS.map((t) => `\`${t}\``).join(', ')}).
+   - **Batch independent tool calls** in one turn: read 4–8 independent files per turn. Calls that need the result
+     of a previous call stay sequential and are not forced into the same parallel batch. Aim for at most 35 turns
+     for a typical change.
+   - **Do not read a file longer than 200 lines in full**: use a line range of at most 120 lines or a targeted
+     search (\`grep -n\`). A file of 200 lines or fewer may be read in full.
 3. Write the code, the tests and the documentation the work needs (the docs folder of the project), and keep
    the translations of the texts you add or change in every language of the project.
+   - Write or edit 3–5 independent files per turn when they do not depend on each other; combine sequential shell
+     checks into one turn when you can.
 4. Run **every** \`verify\` of the checklist and the project checks (the automatic checks) and report their
    results. A \`verify\` must really check its criterion; if it does not, say so in the report. Never claim a
    check you did not run.
    - Give every program you start a time limit, so that it ends also on an error. A script that uses MCP closes
      its session.
+   - Keep command stdout compact (trim verbose output, for example with \`tail\`). While iterating, run targeted
+     unit tests; run the full project type-check, lint and test suite once at the end. Skip live end-to-end checks
+     when no live stack is running, and record that skip under Not verified. Project checks that run without a live
+     stack are not skipped.
    - Run \`validate_catalog\` and report the \`code_call_*\` and \`code_field_*\` problems of the entries of your change
      (the comparison of links with the code) under "Gaps of the plan"; never fix them in the catalog.
 5. Report in the report form (below) and stop. If the planner asks you for a short state report instead (what is done
@@ -289,6 +300,8 @@ conversation.
   implementer role, the work package and the report form, in one message (at no-go it is an error: step 2). The brief
   starts with its size, its number of entries and criteria and a code, and ends with a line with the same code: the
   implementer checks them before any code.
+- The brief carries the **token-economy rules** of the implementer role (batch independent tool calls, limited reading
+  of large files, compact command output and a single final run of the project checks).
 - Large work goes in stages: hand over one stage, accept its report (step 7), then the next.
 - A new implementer that takes over after a stop (step 7) gets the state report as a file.
 ${write ? `- Known defects go to a **new** implementer (after two rejected reports, or in a later change) as criteria added to
@@ -319,6 +332,10 @@ ${write ? `- Known defects go to a **new** implementer (after two rejected repor
 - Entries of the ticket approved directly (no change): one \`get_work_package\` per feature; business objects,
   workflows and streams have no package, read them with \`get_catalog_entry\`. Find them with \`list_catalog\`
   (\`query\`: the ticket key).
+- **Batch independent tool calls**: read 4–8 independent files per turn, write or edit 3–5 independent files per
+  turn, and combine sequential shell checks; the target is at most 35 turns for a typical change. Calls that need
+  the result of a previous call stay sequential. Do not read a file longer than 200 lines in full: use a line range
+  of at most 120 lines or a targeted search (\`grep -n\`); a file of 200 lines or fewer may be read in full.
 - Write the code. When the code needs something the plan does not have, do not change the plan: report it as
   a gap of the plan, and the planner changes it (a planned change of an approved change sets it back to draft:
   the owner approves it again).
@@ -328,6 +345,10 @@ ${write ? `- Known defects go to a **new** implementer (after two rejected repor
 - Run **every** \`verify\` of the checklist and the project checks (the automatic checks). A criterion without \`verify\`, or whose
   \`verify\` does not really check it (a criterion about a screen needs a UI or smoke check, not a unit test of
   the core), is not done: write the test it names, or report it as a gap.
+- Keep command stdout compact (trim verbose output, for example with \`tail\`). While iterating, run targeted unit
+  tests; run the full project type-check, lint and test suite once at the end. Skip live end-to-end checks when no
+  live stack is running, and record that skip under Not verified. Project checks that run without a live stack are
+  not skipped. Batch independent tool calls the same way as in step 5 (target at most 35 turns).
 - Update the documentation the change affects (user and developer guides of the project) and the
   translations of the texts you changed.
 - Report the results of the automatic checks and what was not verified in the report form, short: for a failed

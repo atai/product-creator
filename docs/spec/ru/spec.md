@@ -4,7 +4,7 @@
 
 *Сгенерировано из каталога Product Creator. Не редактируйте этот файл: измените каталог и сгенерируйте заново.*
 
-*285 текст(ов) ещё не переведены и показаны на основном языке (en), с пометкой EN.*
+*283 текст(ов) ещё не переведены и показаны на основном языке (en), с пометкой EN.*
 
 ## Содержание
 
@@ -33,11 +33,11 @@ Product Creator хранит логику продукта (фичи, данны
 - **G3 Фичи прослеживаются** — Каждая фича прослеживается до кода, задач и тестов
   *Служат:* Результаты приёмки на странице фичи (`catalog.acceptance.edit`), Запись результатов приёмки критериев (`catalog.acceptance.record`), Реализация изменения (`catalog.change.apply`), Показ дат добавления и изменения (`catalog.entry_date.show`), Простановка дат добавления и изменения (`catalog.entry.stamp`), Создание и изменение фичи (`catalog.feature.edit`), Ссылки на пункты спеки на странице фичи (`catalog.spec_refs.show`), Generate OpenAPI specs [EN] (`interfaces.openapi.generate`), List interface operations [EN] (`interfaces.operation.list`), Проверка связей записи агентом (`mcp.links.review`), Подключение репозитория из командной строки (`project.repository.init`), Link code to features [EN] (`sync.code.link`), Import business objects from Prisma [EN] (`sync.schema.import`), Проверка ключей тикетов в трекере (`tracker.ticket.check`), Провайдер YouTrack для проверки в трекере (`tracker.youtrack.query`), Show what a change affects [EN] (`validation.change.impact`), Сверка связей с кодом (`validation.code_links.compare`), Ссылки на пункты спеки других фич (`validation.spec_refs.check`)
 - **G4 Агенты меняют каталог безопасно** — Агенты безопасно планируют и меняют каталог через MCP
-  *Служат:* Обновление экранов при записях каталога (`app.ui.refresh`), Запись результатов приёмки критериев (`catalog.acceptance.record`), Реализация изменения (`catalog.change.apply`), Планирование изменения существующих записей (`catalog.change.plan`), Просмотр и согласование изменения (`catalog.change.review`), Построение матрицы фич (`catalog.matrix.build`), Изолировать каталоги проектов (`catalog.project.isolate`), Список непереведённых текстов (`catalog.translation.list`), Log agent actions [EN] (`mcp.actions.log`), Read the catalog through MCP [EN] (`mcp.catalog.read`), Write the catalog through MCP [EN] (`mcp.catalog.write`), Работа с изменениями через MCP (`mcp.change.manage`), Правила передачи и приёмки в потоке PC (`mcp.flow.accept`), Правила планировщика в потоке PC (`mcp.flow.plan`), Reach the app remotely through the relay [EN] (`mcp.relay.connect`), Serve MCP to local agents [EN] (`mcp.server.serve`), Дать агентам метод работы с Product Creator (`mcp.skill.serve`), Подключение репозитория из командной строки (`project.repository.init`), Open projects [EN] (`project.workspace.open`), CLI как npm-пакет (`release.npm.publish`), Выбор скоупа ТЗ (`spec.scope.select`), Проверка размеров и решение go или no-go (`spec.size.check`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`), Link code to features [EN] (`sync.code.link`), Проверка изменений (`validation.change.check`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`), потоки: Жизнь изменения каталога (`catalog.change_lifecycle`)
+  *Служат:* Обновление экранов при записях каталога (`app.ui.refresh`), Запись результатов приёмки критериев (`catalog.acceptance.record`), Реализация изменения (`catalog.change.apply`), Планирование изменения существующих записей (`catalog.change.plan`), Просмотр и согласование изменения (`catalog.change.review`), Построение матрицы фич (`catalog.matrix.build`), Изолировать каталоги проектов (`catalog.project.isolate`), Список непереведённых текстов (`catalog.translation.list`), Log agent actions [EN] (`mcp.actions.log`), Read the catalog through MCP [EN] (`mcp.catalog.read`), Write the catalog through MCP [EN] (`mcp.catalog.write`), Работа с изменениями через MCP (`mcp.change.manage`), Правила передачи и приёмки в потоке PC (`mcp.flow.accept`), Правила экономии токенов для исполнителя (`mcp.flow.economize`), Правила планировщика в потоке PC (`mcp.flow.plan`), Reach the app remotely through the relay [EN] (`mcp.relay.connect`), Serve MCP to local agents [EN] (`mcp.server.serve`), Дать агентам метод работы с Product Creator (`mcp.skill.serve`), Подключение репозитория из командной строки (`project.repository.init`), Open projects [EN] (`project.workspace.open`), CLI как npm-пакет (`release.npm.publish`), Выбор скоупа ТЗ (`spec.scope.select`), Проверка размеров и решение go или no-go (`spec.size.check`), Собрать рабочий пакет изменения или фичи (`spec.work_package.build`), Link code to features [EN] (`sync.code.link`), Проверка изменений (`validation.change.check`), Check a plan before writing [EN] (`validation.plan.check`), Reject saves that break the model [EN] (`validation.save.guard`), потоки: Жизнь изменения каталога (`catalog.change_lifecycle`)
 - **G5 С каталогом удобно работать в приложении без агента** — Люди планируют, просматривают и согласуют каталог в приложении без агента: навигация, формы, состояние экранов, изменения
   *Служат:* Отправка ошибок приложения в GlitchTip (`app.error.report`), Переходить между страницами (`app.page.navigate`), Выбирать охват экранов (`app.scope.choose`), Восстанавливать состояние экранов (`app.screen_state.restore`), Edit the app settings [EN] (`app.settings.edit`), Форматировать текст агента и общие UI-примитивы (`app.ui.primitives`), Обновление экранов при записях каталога (`app.ui.refresh`), Update the app [EN] (`app.update.install`), Результаты приёмки на странице фичи (`catalog.acceptance.edit`), Просмотр и согласование изменения (`catalog.change.review`), Ревью фичи по утверждениям (`catalog.feature.claim`), Ревью фичи на её странице (`catalog.feature.review`), Подхват файлов каталога, изменённых вне приложения (`catalog.files.watch`), Перенос папок functions/ в features/ (`project.catalog.migrate`), Изменение проектов, сервисов и библиотек (`project.component.edit`), Цели продукта (`project.goals.edit`), Import services and libraries on first open [EN] (`project.layout.import`), Open projects [EN] (`project.workspace.open`), Настройка документов, сторон и брендов (`spec.document.configure`), Экспорт документа в PDF и HTML (`spec.document.export`), Просмотр документа (`spec.document.preview`), Подключение трекера в настройках (`tracker.connection.edit`), потоки: От ошибки до исправленного релиза (`app.error_lifecycle`)
 - **G6 Контроль расхода токенов** — Токены, которые агенты тратят на change и фичи, записываются, когда агент их сообщает, и суммируются по фиче, change, тикету, роли и модели. Отчёт «Расход токенов» в разделе «Презентация» показывает, куда они ушли; существующие отчёты могут отмечать объём каждой записи.
-  *Служат:* Запись и суммы расхода токенов (`catalog.usage.record`), Отчёт о расходе токенов (`catalog.usage.show`)
+  *Служат:* Запись и суммы расхода токенов (`catalog.usage.record`), Отчёт о расходе токенов (`catalog.usage.show`), Правила экономии токенов для исполнителя (`mcp.flow.economize`), Дать агентам метод работы с Product Creator (`mcp.skill.serve`)
 
 ### Участники
 
@@ -134,7 +134,7 @@ flowchart TB
 
 *Скруглённый: фича · шестиугольник: внешняя система · параллелограмм: сервис · флажок: событие, которое никто не отправляет или не получает · стрелка: событие · пунктирная линия: работа этапа потока · пунктирная рамка: черновик · красный: есть проблемы*
 
-*Фич не на схеме: 83 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
+*Фич не на схеме: 84 — у них нет связей этого вида (см. раздел фич; несвязанные перечислены в «Проблемах»).*
 
 ### Глоссарий
 
@@ -1395,6 +1395,32 @@ apply_plan, create_catalog_entry, update_catalog_entry, update_project; writes a
 - **A5** (покрывает R7): Правила передачи и приёмки в скиле содержат «Запиши расход» с record_usage и тем, что без данных клиента ничего не записывается
 - **A6** (покрывает R8): Правила приёмки в скиле называют sent_bytes и received_bytes при record_usage и что каждый считает
 
+#### Правила экономии токенов для исполнителя (`mcp.flow.economize`)
+
+*реализовано* · Компонент: MCP server package · добавлено 2026-12-27 04:40 UTC · изменено 2026-12-27 04:41 UTC · Задачи: [PRODUCTCREATOR-77](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-77)
+
+Скилл и implement-бриф требуют от исполнителя батчить независимые вызовы инструментов, ограничивать чтение больших файлов и держать вывод команд и проверки проекта компактными, чтобы типичное изменение укладывалось в небольшое число ходов и токенов.
+
+**Участники:** ИИ-агент, Разработчик
+
+**Служит целям:** G4 Агенты меняют каталог безопасно, G6 Контроль расхода токенов
+
+**Требования**
+
+- **R1** Роль исполнителя в скилле и в implement-брифе требует батчить независимые вызовы инструментов в одном ходе: читать по 4–8 независимых файлов за ход, писать или править по 3–5 независимых файлов за ход и объединять последовательные shell-проверки; цель — не больше 35 ходов на типичное изменение. Вызовы, которым нужен результат предыдущего, остаются последовательными и не сгоняются в один параллельный батч.
+- **R2** Роль исполнителя в скилле и в implement-брифе требует не читать целиком файл длиннее 200 строк: исполнитель берёт диапазон не больше 120 строк или точечный поиск (grep -n). Файл из 200 строк или короче можно читать целиком.
+- **R3** Роль исполнителя в скилле и в implement-брифе требует компактный stdout команд (подрезать болтливый вывод, например через tail), точечные unit-тесты при итерации и один финальный прогон type-check, lint и test проекта. Живые end-to-end проверки пропускаются, если живой стек не поднят, и этот пропуск фиксируется в Not verified.
+
+**Критерии приёмки**
+
+- **A1** (покрывает R1): Роль исполнителя в скилле и в implement-брифе задаёт правило батчинга (4–8 независимых чтений файлов, 3–5 независимых записей или правок, объединённые shell-проверки, цель не больше 35 ходов) и то, что зависимые вызовы остаются последовательными; шаг 4 скилла называет, что бриф несёт правила экономии токенов; шаги 5 и 6 называют правило батчинга там, где действует исполнитель. Ход, который должен дождаться результата одного вызова, прежде чем выбрать следующий путь, не обязан батчить эти вызовы вместе.
+- **A2** (покрывает R2): Роль исполнителя в скилле и в implement-брифе задаёт, что файл длиннее 200 строк читается диапазоном не больше 120 строк или точечным поиском, а файл из 200 строк или короче можно читать целиком. Правило не требует дробить короткий файл на диапазоны.
+- **A3** (покрывает R3): Роль исполнителя в скилле и в implement-брифе задаёт компактный stdout команд, точечные unit-тесты при итерации, один финальный прогон type-check, lint и test, и что живые end-to-end проверки пропускаются только когда живой стек не поднят, с фиксацией пропуска в Not verified. Проверки проекта, которые идут без живого стека, по этому правилу не пропускаются.
+
+**Решения**
+
+- **D1** Правила экономии токенов живут в IMPLEMENTER_ROLE как один источник для приложения скилла и implement-брифа; шаг 4 скилла называет, что бриф их несёт; шаги 5 и 6 повторяют их там, где действует исполнитель — На INFO_CRAWLER-86 lean-правила сократили ходы примерно в 5× и токены примерно в 6×; исполнитель работает только по брифу, поэтому правила должны быть в брифе; повторять их в сообщении планировщика при передаче нельзя — это ломает правило короткой передачи; отдельная flow-фича держит mcp.skill.serve в пределах размера (2026-12-26)
+
 #### Правила планировщика в потоке PC (`mcp.flow.plan`)
 
 *реализовано* · Компонент: MCP server package · добавлено 2026-12-09 10:06 UTC · изменено 2026-12-09 10:58 UTC · Задачи: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-53](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-53), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65)
@@ -1523,15 +1549,13 @@ Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write sc
 
 #### Дать агентам метод работы с Product Creator (`mcp.skill.serve`)
 
-*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:05 UTC · изменено 2026-12-25 09:47 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-85](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-85), [PRODUCTCREATOR-87](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-87), [PRODUCTCREATOR-88](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-88)
-
-*Ожидающее изменение: [PRODUCTCREATOR-77](#productcreator-77-token-economy-rules-in-the-skill-and-the-implement-brief-en)*
+*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:05 UTC · изменено 2026-12-27 04:40 UTC · Задачи: [PRODUCTCREATOR-19](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-19), [PRODUCTCREATOR-38](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-38), [PRODUCTCREATOR-52](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-52), [PRODUCTCREATOR-61](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-61), [PRODUCTCREATOR-63](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-63), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-85](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-85), [PRODUCTCREATOR-87](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-87), [PRODUCTCREATOR-88](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-88), [PRODUCTCREATOR-77](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-77)
 
 Скилл, который агент читает перед работой с Product Creator: PC flow по шагам, его правила и инструменты каждого шага. Его отдаёт MCP-сервер, он же выгружается как SKILL.md.
 
 **Участники:** ИИ-агент, Разработчик
 
-**Служит целям:** G4 Агенты меняют каталог безопасно
+**Служит целям:** G4 Агенты меняют каталог безопасно, G6 Контроль расхода токенов
 
 **Требования**
 
@@ -3920,46 +3944,6 @@ flowchart TB
 ## 6. Изменения
 
 *Запланированные изменения существующих и новых записей: разделы выше показывают текущее состояние, пока изменение не реализовано.*
-
-### PRODUCTCREATOR-77: Token-economy rules in the skill and the implement brief [EN]
-
-*согласовано* · Компонент: MCP server package · добавлено 2026-12-26 13:08 UTC · изменено 2026-12-26 13:20 UTC
-
-New feature mcp.flow.economize: the implementer role of product-creator://skill and of the implement brief carries three token-economy rules (batch independent tool calls, target ≤ 35 turns; no full read of files longer than 200 lines; compact stdout and one final type-check/lint/test, skip live E2E when no live stack under Not verified). Skill step 4 names that the brief carries these rules; steps 5 and 6 restate them. mcp.skill.serve gains a call to mcp.flow.economize and the ticket key. Code: packages/mcp/src/skill.ts (IMPLEMENTER_ROLE, skillText, implementBrief) and skill rule tests. [EN]
-
-**Фича Правила экономии токенов для исполнителя** (`mcp.flow.economize`) — новая запись
-
-Скилл и implement-бриф требуют от исполнителя батчить независимые вызовы инструментов, ограничивать чтение больших файлов и держать вывод команд и проверки проекта компактными, чтобы типичное изменение укладывалось в небольшое число ходов и токенов.
-
-- `bounded_context` mcp
-- `entity` flow
-- `action` economize
-- `owner` atai
-- `lifecycle` approved
-- `actors` ai_agent, developer
-- `goals` G4, G6
-- `requirements` **R1** Роль исполнителя в скилле и в implement-брифе требует батчить независимые вызовы инструментов в одном ходе: читать по 4–8 независимых файлов за ход, писать или править по 3–5 независимых файлов за ход и объединять последовательные shell-проверки; цель — не больше 35 ходов на типичное изменение. Вызовы, которым нужен результат предыдущего, остаются последовательными и не сгоняются в один параллельный батч.
-  priority: must
-- `requirements` **R2** Роль исполнителя в скилле и в implement-брифе требует не читать целиком файл длиннее 200 строк: исполнитель берёт диапазон не больше 120 строк или точечный поиск (grep -n). Файл из 200 строк или короче можно читать целиком.
-  priority: must
-- `requirements` **R3** Роль исполнителя в скилле и в implement-брифе требует компактный stdout команд (подрезать болтливый вывод, например через tail), точечные unit-тесты при итерации и один финальный прогон type-check, lint и test проекта. Живые end-to-end проверки пропускаются, если живой стек не поднят, и этот пропуск фиксируется в Not verified.
-  priority: must
-- `acceptance` **A1** Роль исполнителя в скилле и в implement-брифе задаёт правило батчинга (4–8 независимых чтений файлов, 3–5 независимых записей или правок, объединённые shell-проверки, цель не больше 35 ходов) и то, что зависимые вызовы остаются последовательными; шаг 4 скилла называет, что бриф несёт правила экономии токенов; шаги 5 и 6 называют правило батчинга там, где действует исполнитель. Ход, который должен дождаться результата одного вызова, прежде чем выбрать следующий путь, не обязан батчить эти вызовы вместе.
-  covers: R1
-- `acceptance` **A2** Роль исполнителя в скилле и в implement-брифе задаёт, что файл длиннее 200 строк читается диапазоном не больше 120 строк или точечным поиском, а файл из 200 строк или короче можно читать целиком. Правило не требует дробить короткий файл на диапазоны.
-  covers: R2
-- `acceptance` **A3** Роль исполнителя в скилле и в implement-брифе задаёт компактный stdout команд, точечные unit-тесты при итерации, один финальный прогон type-check, lint и test, и что живые end-to-end проверки пропускаются только когда живой стек не поднят, с фиксацией пропуска в Not verified. Проверки проекта, которые идут без живого стека, по этому правилу не пропускаются.
-  covers: R3
-- `decisions` **D1** Правила экономии токенов живут в IMPLEMENTER_ROLE как один источник для приложения скилла и implement-брифа; шаг 4 скилла называет, что бриф их несёт; шаги 5 и 6 повторяют их там, где действует исполнитель
-  reason: На INFO_CRAWLER-86 lean-правила сократили ходы примерно в 5× и токены примерно в 6×; исполнитель работает только по брифу, поэтому правила должны быть в брифе; повторять их в сообщении планировщика при передаче нельзя — это ломает правило короткой передачи; отдельная flow-фича держит mcp.skill.serve в пределах размера
-  date: 2026-12-26
-  status: accepted
-- `tickets` PRODUCTCREATOR-77
-
-**Фича Дать агентам метод работы с Product Creator** (`mcp.skill.serve`) — изменяется
-
-- Добавлено: `goals` **G6** G6
-- Добавлено: `tickets` **PRODUCTCREATOR-77** PRODUCTCREATOR-77
 
 ### PRODUCTCREATOR-90: Stateless-режим MCP-сервера
 

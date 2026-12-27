@@ -10,9 +10,10 @@
     "lifecycle": "implemented",
     "description": "The skill an agent reads before working with Product Creator: the PC flow step by step, its rules and the tools of each step. Served by the MCP server and exported as SKILL.md.",
     "calls": [
-      "spec.work_package.build",
       "mcp.flow.accept",
-      "mcp.flow.plan"
+      "mcp.flow.economize",
+      "mcp.flow.plan",
+      "spec.work_package.build"
     ],
     "source_file": "skill.ts",
     "actors": [
@@ -20,7 +21,8 @@
       "developer"
     ],
     "goals": [
-      "G4"
+      "G4",
+      "G6"
     ],
     "requirements": [
       {
@@ -183,15 +185,20 @@
       "PRODUCTCREATOR-66",
       "PRODUCTCREATOR-85",
       "PRODUCTCREATOR-87",
-      "PRODUCTCREATOR-88"
+      "PRODUCTCREATOR-88",
+      "PRODUCTCREATOR-77"
     ],
     "created": "2026-11-30T06:05:17Z",
-    "updated": "2026-12-25T09:47:54Z"
+    "updated": "2026-12-27T04:40:34Z"
   },
   "goals": [
     {
       "id": "G4",
       "name": "Agents change the catalog safely"
+    },
+    {
+      "id": "G6",
+      "name": "Token spending control"
     }
   ],
   "objects": [],
