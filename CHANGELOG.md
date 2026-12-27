@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.12] - 2026-12-27
+
+### Changed
+- PRODUCTCREATOR-77 Add token-economy rules to `product-creator://skill` and the `implement` brief ([af83509](https://github.com/atai/product-creator/commit/af835092c9a1afd49384d43d0a6093ae0b4995f1))
+
+### Fixed
+- PRODUCTCREATOR-77 Fix screens.test.ts CI flake: bind a free ephemeral port instead of a random high port (`EADDRINUSE`) ([cd32b69](https://github.com/atai/product-creator/commit/cd32b6945e73131ac81933d45db275ad48103fb7))
+
 ## [0.11.11] - 2026-12-26
 
 ### Changed
