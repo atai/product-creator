@@ -1,6 +1,8 @@
 import * as fs from 'fs';
+import * as http from 'http';
 import * as os from 'os';
 import * as path from 'path';
+import type { AddressInfo } from 'net';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { ProjectModel, ScreenshotSettings } from '../src/project/model';
 import { readScreenshotSettings } from '../src/project/model';
@@ -8,6 +10,15 @@ import type { Feature } from '../src/types';
 import type { CatalogModel } from '../src/validation/model';
 import { captureScreens, screensRequest } from '../src/screens/index';
 import { generateSpec } from '../src/spec/index';
+
+/** An OS-assigned free port on 127.0.0.1 (avoids EADDRINUSE from a random high port) */
+async function freePort(): Promise<number> {
+  const server = http.createServer();
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = (server.address() as AddressInfo).port;
+  await new Promise<void>((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())));
+  return port;
+}
 
 let root: string;
 beforeEach(() => {
@@ -87,13 +98,13 @@ describe('capture (PRODUCTCREATOR-36)', () => {
   });
 
   it('runs setup → start (until ready) → capture → teardown, removes stale images, the spec embeds the images', async () => {
-    const port = 40000 + Math.floor(Math.random() * 20000);
+    const port = await freePort();
     fs.mkdirSync(path.join(out(), 'shop.order.gone'), { recursive: true });
     fs.writeFileSync(path.join(out(), 'shop.order.gone/S1.png'), 'old');
     const p = project({
       baseUrl: `http://127.0.0.1:${port}`,
       setup: [{ command: mark('setup') }],
-      start: [{ command: node(`require('fs').appendFileSync('steps.log','start\\n'); require('http').createServer((q,r)=>r.end('ok')).listen(${port})`), readyUrl: `http://127.0.0.1:${port}/`, readyTimeoutSec: 20 }],
+      start: [{ command: node(`require('fs').appendFileSync('steps.log','start\\n'); require('http').createServer((q,r)=>r.end('ok')).listen(${port}, '127.0.0.1')`), readyUrl: `http://127.0.0.1:${port}/`, readyTimeoutSec: 20 }],
       capture: { command: CAPTURER },
       teardown: [{ command: mark('teardown') }],
     });
