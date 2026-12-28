@@ -2,7 +2,7 @@
 /**
  * Smoke checks of navigation and saved screen state (PRODUCTCREATOR-50) in the built desktop app:
  *
- *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|scope|change-diff|limits|links-check|goals|goal-view|usage|usage-views|approval-gaps|matrix|spec-refs|translations|acceptance|graph-diagram|graph-flow|graph-dataflow|graph-unlinked|doc-diagrams|services-table|feature-review|feature-claim|change-review
+ *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|scope|change-diff|limits|links-check|goals|goal-view|usage|usage-views|approval-gaps|matrix|spec-refs|translations|acceptance|graph-diagram|graph-flow|graph-dataflow|graph-unlinked|doc-diagrams|services-table|feature-review|feature-claim|change-review|spec-tables|list-tables
  *
  * - navigation: crumbs of the features list and of a feature; Back / Forward by the buttons, Cmd/Ctrl+[ ],
  *   the mouse buttons; after a reload of the window Back still works (app.page.navigate A2)
@@ -81,6 +81,10 @@
  * - services-table: the services and libraries tables of the Workspace page of this repository in a window 1280 px wide (en and ru):
  *   each table is not wider than its container, every column header and the actions of every row are inside the visible area, and no
  *   cell has content wider than the cell (project.component.edit A5, PRODUCTCREATOR-80)
+ * - spec-tables: with a feature with long dotted ids and two problems in the copy, in windows 1280 and 1000 px wide: no table of the Spec tab
+ *   (found by its headers: the Problems table) goes past the inner edge of the article or is cut, no plain word is broken in the middle (PRODUCTCREATOR-80)
+ * - list-tables: with long ids in the copy, the lists of changes, workflows and business objects in the same windows: the table stays in its
+ *   card, nothing is cut, no cell has content wider than the cell, no plain word is broken in the middle (PRODUCTCREATOR-80)
  * - graph-diagram: the Graph page on a copy of this repository: each mode opens from its URL with its own content, a click opens the entry
  *   and focus keeps the entry and its neighbours, filters change the nodes and the legend matches the styles drawn, a feature with a design
  *   issue (added to the copy) is marked and the hover names the issue, the exported SVG and PNG show the current view
@@ -122,7 +126,7 @@ const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoDir = resolve(desktopDir, '../..');
 const appDir = resolve(process.env.PC_SMOKE_APP_DIR || desktopDir);
 const check = process.argv[2];
-const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'scope', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'usage-views', 'approval-gaps', 'matrix', 'spec-refs', 'tracker', 'translations', 'acceptance', 'graph-diagram', 'graph-flow', 'graph-dataflow', 'graph-unlinked', 'doc-diagrams', 'streams-list', 'services-table', 'project-form', 'goal-view', 'feature-review', 'feature-claim', 'change-review'];
+const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'scope', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'usage-views', 'approval-gaps', 'matrix', 'spec-refs', 'tracker', 'translations', 'acceptance', 'graph-diagram', 'graph-flow', 'graph-dataflow', 'graph-unlinked', 'doc-diagrams', 'streams-list', 'services-table', 'project-form', 'goal-view', 'feature-review', 'feature-claim', 'change-review', 'spec-tables', 'list-tables'];
 if (!CHECKS.includes(check)) {
   console.error(`usage: smoke-screens.mjs ${CHECKS.join('|')}`);
   process.exit(2);
@@ -2262,6 +2266,96 @@ try {
     expect('non-focused entries stay collapsed summary rows', r.collapsedOthers >= 1, true);
     expect('a modified description shows Before/After with changed words highlighted', [r.beforeAfter, r.beforeWord, r.afterWord, r.highlighted], [true, true, true, true]);
     expect('Reviewed updates the sticky bar; Next unreviewed, Drop and Approve remain', [/1 of/.test(r.progress) || /1/.test(r.progress), r.next, r.drop, r.approve], [true, true, true, true]);
+  }
+
+  if (check === 'spec-tables' || check === 'list-tables') {
+    // Long ids in the copy, so that the tables have what overflowed: dotted ids in the Problems table of the spec and in the lists (PRODUCTCREATOR-80)
+    const yaml = createRequire(join(repoDir, 'packages/core/package.json'))('js-yaml');
+    const long = 'smoke_long_identifier_of_a_context.smoke_long_identifier_of_an_entity';
+    const put = (file, data) => {
+      mkdirSync(dirname(join(project, file)), { recursive: true });
+      writeFileSync(join(project, file), yaml.dump(data, { lineWidth: -1 }));
+    };
+    const [context, entity] = long.split('.');
+    const probe = `${long}.probe`;
+    put(`docs/product/core/features/${context}/${entity}.probe.yml`, {
+      id: probe, name: 'Smoke long ids', bounded_context: context, entity, action: 'probe', owner: 'atai', lifecycle: 'implemented', description: 'Probe of long ids in tables.',
+      calls: ['app.settings.edit'], decisions: [{ id: 'D1', decision: `As decided in ${long}.missing#D2` }],
+    });
+    put('docs/product/core/workflows/smoke.long.yml', { workflow: `${long}.workflow`, name: `Workflow ${long}`, lifecycle: 'draft', steps: ['app.settings.edit'], emits: [`${long}.done`] });
+    put('docs/product/core/business-objects/smoke_long.yml', { id: long.replace('.', '_'), name: `Object ${long}`, owner: 'atai', lifecycle: 'draft', fields: [{ name: 'value', type: 'string' }] });
+    put('docs/product/core/changes/SMOKE-LONG.yml', { change: `SMOKE-LONG-${long.replace('.', '-')}`, name: `Change ${long}`, lifecycle: 'draft', entries: [{ kind: 'feature', id: probe, action: 'remove' }] });
+
+    // What a person sees of a table: its right edge, or that of the element that scrolls it, against the inner right edge of its card;
+    // content cut without a way to scroll to it; and plain words broken in the middle
+    const MEASURE = `
+      const bounds = (table, card) => {
+        let scroller = null; let cut = false;
+        for (let e = table.parentElement; e; e = e === card ? null : e.parentElement) {
+          const x = getComputedStyle(e).overflowX;
+          if (e !== card || !card.matches('article')) { if (!scroller && (x === 'auto' || x === 'scroll')) scroller = e; }
+          if (!scroller && x === 'hidden' && e.scrollWidth > e.clientWidth + 1) cut = true;
+        }
+        const inner = card.getBoundingClientRect().right - parseFloat(getComputedStyle(card).paddingRight);
+        const broken = [...table.querySelectorAll('th, td')].flatMap((th) => {
+          const walker = document.createTreeWalker(th, NodeFilter.SHOW_TEXT); const words = [];
+          for (let n = walker.nextNode(); n; n = walker.nextNode()) for (const m of n.data.matchAll(/(?<![^ ])[a-z]{2,14}(?![^ ])/gi)) {
+            const range = document.createRange(); range.setStart(n, m.index); range.setEnd(n, m.index + m[0].length);
+            if (new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1) words.push(m[0]);
+          }
+          return words;
+        });
+        return { past: Math.max(0, Math.round((scroller ?? table).getBoundingClientRect().right - inner)), cut, broken, scrolls: scroller ? scroller.scrollWidth - scroller.clientWidth : 0 };
+      };
+      const resize = async (want) => { window.resizeTo(want + (outerWidth - innerWidth), 900 + (outerHeight - innerHeight)); await sleep(1000); };`;
+    const shotOf = (name) => (process.env.PC_SMOKE_SHOT_DIR ? (mkdirSync(process.env.PC_SMOKE_SHOT_DIR, { recursive: true }), { PC_SMOKE_SCREENSHOT: join(process.env.PC_SMOKE_SHOT_DIR, `${name}.png`) }) : {});
+
+    if (check === 'spec-tables') {
+      for (const width of [1280, 1000]) {
+        const r = run(`spec-tables-${width}`, {
+          ...shotOf(`spec-tables-${width}`),
+          PC_SMOKE_ROUTE: '/doc',
+          PC_SMOKE_EVAL: script(`${MEASURE}
+            await resize(${width});
+            for (let i = 0; i < 80 && !$('article table'); i++) await sleep(500);
+            await sleep(1500);
+            const article = $('article');
+            const all = $$('article table').map((table) => ({ head: [...table.querySelectorAll('th')].map((h) => h.innerText.trim()).join('|'), table, ...bounds(table, article) }));
+            const problems = all.filter((x) => x.head === 'Severity|Entry|Field|Message');
+            problems[0]?.table.scrollIntoView({ block: 'center', behavior: 'instant' }); await sleep(500);
+            const plain = ({ table, ...x }) => x;
+            return { tables: all.length, problems: problems.map(plain), ids: problems.flatMap((x) => [...x.table.querySelectorAll('code')].map((c) => c.innerText)),
+              past: all.filter((x) => x.past > 1 || x.cut).map(plain), broken: all.flatMap((x) => x.broken) };`),
+        }).eval;
+        expect(`${width}: the spec has tables and one Problems table`, [r.tables > 1, r.problems.length], [true, 1]);
+        expect(`${width}: the Problems table names the long id and the field of its problem`, [r.ids.includes(probe), r.ids.includes('decisions[0].decision')], [true, true]);
+        expect(`${width}: no table of the spec goes past the inner edge of the article or is cut`, r.past, []);
+        expect(`${width}: no plain word is broken in the middle`, r.broken, []);
+      }
+    } else {
+      for (const width of [1280, 1000]) {
+        for (const [route, text] of [['/changes', 'SMOKE-LONG'], ['/workflows', long], ['/business-objects', long.replace('.', '_')]]) {
+          const name = `list-tables${route.replace('/', '-')}-${width}`;
+          const r = run(name, {
+            ...shotOf(name),
+            PC_SMOKE_ROUTE: route,
+            PC_SMOKE_EVAL: script(`${MEASURE}
+              await resize(${width});
+              for (let i = 0; i < 60 && !$('main table'); i++) await sleep(500);
+              await sleep(800);
+              const table = $('main table');
+              const row = [...(table?.querySelectorAll('tbody tr') ?? [])].find((tr) => tr.innerText.includes(${JSON.stringify(text)}));
+              row?.scrollIntoView({ block: 'center', behavior: 'instant' }); await sleep(300);
+              return { row: !!row, page: document.documentElement.scrollWidth - innerWidth, ...(table ? bounds(table, table.parentElement) : {}),
+                over: [...(table?.querySelectorAll('td') ?? [])].filter((td) => td.scrollWidth > td.clientWidth + 1).map((td) => td.innerText.trim().slice(0, 40)) };`),
+          }).eval;
+          expect(`${route} ${width}: the row with the long id is in the table`, r.row, true);
+          expect(`${route} ${width}: the table stays in its card, nothing is cut, the page does not scroll sideways`, [r.past, r.cut, r.page <= 1], [0, false, true]);
+          expect(`${route} ${width}: no cell has content wider than the cell`, r.over, []);
+          expect(`${route} ${width}: no plain word is broken in the middle`, r.broken, []);
+        }
+      }
+    }
   }
 } finally {
   rmSync(work, { recursive: true, force: true });

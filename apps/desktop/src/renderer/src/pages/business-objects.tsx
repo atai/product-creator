@@ -9,6 +9,7 @@ import ImpactPanel from '@/components/ImpactPanel';
 import LifecycleBadge from '../components/LifecycleBadge';
 import PendingChanges from '@/components/PendingChanges';
 import EntryDates, { byUpdated, ChangedHeader, formatDate } from '@/components/EntryDates';
+import { breakable } from '@/components/ui/breakable';
 import { t } from '@/i18n';
 import { useScreenParams } from '@/screenState';
 import { useProductGoals } from '@/components/GoalPicker';
@@ -174,8 +175,8 @@ export default function BusinessObjectsPage() {
             : t('objects.noMatch')}
         </div>
       ) : (
-        <div className="bg-surface rounded-lg shadow overflow-hidden">
-          <table className="min-w-full divide-y divide-border">
+        <div className="bg-surface rounded-lg shadow overflow-x-auto" data-testid="objects-table">
+          <table className="w-full divide-y divide-border">
             <thead className="bg-bg">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-meta uppercase tracking-wider">
@@ -206,19 +207,19 @@ export default function BusinessObjectsPage() {
                 return (
                   <Fragment key={bo.id}>
                     <tr className="hover:bg-bg">
-                      <td className="px-6 py-4 text-sm font-medium text-fg">
-                        {bo.id}
+                      <td className="px-6 py-4 text-sm font-medium text-fg break-words">
+                        {breakable(bo.id)}
                         {hasChildren && (
                           <span className="ml-2 text-xs text-meta">
                             {t('objects.childCount', { count: bo.childObjects!.length })}
                           </span>
                         )}
                       </td>
-                      <td className="px-6 py-4 text-sm text-fg">
-                        {bo.name}
+                      <td className="px-6 py-4 text-sm text-fg break-words">
+                        {breakable(bo.name)}
                         {bo.kind && bo.kind !== 'entity' && <span className="ml-2 rounded bg-surface-muted px-1.5 py-0.5 text-xs text-meta">{bo.kind}</span>}
                       </td>
-                      <td className="px-6 py-4 text-sm text-muted">{bo.owner}</td>
+                      <td className="px-6 py-4 text-sm text-muted break-words">{bo.owner}</td>
                       <td className="px-6 py-4">
                         <span className="inline-flex items-center gap-2">
                           <LifecycleBadge lifecycle={bo.lifecycle} />
@@ -226,7 +227,7 @@ export default function BusinessObjectsPage() {
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-meta">{formatDate(bo.updated)}</td>
-                      <td className="px-6 py-4 text-sm text-muted">
+                      <td className="px-6 py-4 text-sm text-muted break-words">
                         {bo.description || '-'}
                       </td>
                       <td className="px-6 py-4 text-sm">
@@ -300,8 +301,8 @@ export default function BusinessObjectsPage() {
                                         )}
                                       </div>
                                       {table.columns && table.columns.length > 0 && (
-                                        <div className="p-3">
-                                          <table className="w-full text-sm">
+                                        <div className="p-3 max-w-full overflow-x-auto">
+                                          <table className="w-full table-fixed text-sm">
                                             <thead>
                                               <tr className="text-left text-xs uppercase text-meta">
                                                 <th className="pb-1">{t('objects.column')}</th>
@@ -312,11 +313,11 @@ export default function BusinessObjectsPage() {
                                             <tbody>
                                               {table.columns.map((column) => (
                                                 <tr key={column.name} className="text-fg-2">
-                                                  <td className="py-1 font-medium">{column.name}</td>
-                                                  <td className="py-1 text-xs uppercase text-meta">
+                                                  <td className="py-1 font-medium break-words">{breakable(column.name)}</td>
+                                                  <td className="py-1 text-xs uppercase text-meta break-words">
                                                     {column.type}
                                                   </td>
-                                                  <td className="py-1 text-meta">
+                                                  <td className="py-1 text-meta break-words">
                                                     {column.description || '-'}
                                                   </td>
                                                 </tr>

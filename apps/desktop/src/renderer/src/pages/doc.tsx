@@ -9,6 +9,8 @@ import DocumentPreview, { markDocumentsChanged } from '@/components/DocumentPrev
 import DocumentsSettings from '@/pages/documents';
 import MermaidDiagram from '@/components/MermaidDiagram';
 import FormHelpHint from '@/components/FormHelpHint';
+import { breakable } from '@/components/ui/breakable';
+import { markdownTableComponents } from '@/components/ui/markdownTable';
 import { headingAnchor } from '@pc/core/spec/anchor';
 
 /** Plain text of rendered Markdown children (for the id of a heading) */
@@ -125,12 +127,10 @@ const md: Components = {
     className?.includes('language-mermaid') ? (
       <MermaidDiagram source={String(children).replace(/\n$/, '')} />
     ) : (
-      <code className="rounded bg-surface-muted px-1 py-0.5 font-mono text-sm">{children}</code>
+      <code className="rounded bg-surface-muted px-1 py-0.5 font-mono text-sm">{typeof children === 'string' && children.includes('\n') ? children : breakable(children)}</code>
     ),
   a: ({ href, children }) => <SpecLink href={href}>{children}</SpecLink>,
-  table: ({ children }) => <table className="my-3 w-full border-collapse text-sm">{children}</table>,
-  th: ({ children }) => <th className="border border-border bg-surface-muted px-2 py-1 text-left font-medium">{children}</th>,
-  td: ({ children }) => <td className="border border-border px-2 py-1 align-top">{children}</td>,
+  ...markdownTableComponents,
 };
 
 /** The spec tab: the Markdown spec of the project, its scope, its screens and the files written to spec.output */

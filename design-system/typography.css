@@ -24,6 +24,13 @@
   color: var(--fg);
   border-radius: var(--radius-sm);
   padding: 0.05rem 0.3rem;
+  overflow-wrap: break-word;
+}
+
+/* The box of a Markdown table: a table wider than the reading column scrolls in it (PRODUCTCREATOR-80) */
+.pc-md-table {
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .pc-chip-id {

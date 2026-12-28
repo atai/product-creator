@@ -1117,7 +1117,7 @@ export default function ProjectsManagementPage() {
                     {/* Matched Objects/Functions Table */}
                     {((syncType === 'code' && matchedFunctions.length > 0) || (syncType === 'schema' && matchedObjects.length > 0)) && (
                       <div className="border border-border rounded-lg overflow-hidden">
-                        <div className="max-h-96 overflow-y-auto">
+                        <div className="max-h-96 overflow-x-auto overflow-y-auto">
                           <table className="w-full text-sm">
                           <thead className="bg-bg">
                             <tr>

@@ -325,31 +325,33 @@ export default function SettingsPage() {
         {log.length === 0 ? (
           <p className="text-sm text-meta mt-3">{t('settings.noCalls')}</p>
         ) : (
-          <table className="mt-3 w-full text-xs">
-            <thead>
-              <tr className="text-left text-meta">
-                <th className="py-1 pr-3">{t('settings.time')}</th>
-                <th className="pr-3">{t('settings.caller')}</th>
-                <th className="pr-3">{t('settings.action')}</th>
-                <th className="pr-3">{t('settings.result')}</th>
-                <th>{t('settings.arguments')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {log.map((e, i) => (
-                <tr key={`${e.ts}-${i}`} className="border-t border-border align-top">
-                  <td className="py-1 pr-3 whitespace-nowrap">{new Date(e.ts).toLocaleTimeString()}</td>
-                  <td className="pr-3">{e.principal}{e.userAgent ? ` (${e.userAgent.slice(0, 24)})` : ''}</td>
-                  <td className="pr-3 font-mono">
-                    {e.action}
-                    {e.write ? ' ✎' : ''}
-                  </td>
-                  <td className={`pr-3 ${e.outcome === 'ok' ? 'text-success' : 'text-danger-fg'}`}>{e.outcome}{e.message ? `: ${e.message}` : ''}</td>
-                  <td className="text-muted break-all">{e.args ? JSON.stringify(e.args) : ''}</td>
+          <div className="mt-3 max-w-full overflow-x-auto" data-testid="settings-log-table">
+            <table className="w-full table-fixed text-xs">
+              <thead>
+                <tr className="text-left text-meta">
+                  <th className="py-1 pr-3 w-20">{t('settings.time')}</th>
+                  <th className="pr-3 w-28">{t('settings.caller')}</th>
+                  <th className="pr-3 w-36">{t('settings.action')}</th>
+                  <th className="pr-3 w-28">{t('settings.result')}</th>
+                  <th>{t('settings.arguments')}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {log.map((e, i) => (
+                  <tr key={`${e.ts}-${i}`} className="border-t border-border align-top">
+                    <td className="py-1 pr-3 whitespace-nowrap">{new Date(e.ts).toLocaleTimeString()}</td>
+                    <td className="pr-3 break-words">{e.principal}{e.userAgent ? ` (${e.userAgent.slice(0, 24)})` : ''}</td>
+                    <td className="pr-3 font-mono break-words">
+                      {e.action}
+                      {e.write ? ' ✎' : ''}
+                    </td>
+                    <td className={`pr-3 break-words ${e.outcome === 'ok' ? 'text-success' : 'text-danger-fg'}`}>{e.outcome}{e.message ? `: ${e.message}` : ''}</td>
+                    <td className="text-muted break-all">{e.args ? JSON.stringify(e.args) : ''}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
     </div>

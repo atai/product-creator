@@ -282,39 +282,41 @@ export default function UsageReport({ group, view, sort, app, onGroup, onView, o
               })}
             </div>
           ) : (
-            <table className="w-full">
-              <thead>
-                <tr>
-                  {head('name', t(GROUP_TITLE[group]))}
-                  {kinds.map((k) => head(k, k === 'exact' ? t('usage.exact') : k === 'shared' ? t('usage.shared') : t('usage.total'), k === 'exact' ? t('usage.exactHint') : k === 'shared' ? t('usage.sharedHint') : undefined))}
-                  {head('share', t('usage.share'), t('usage.shareHint'))}
-                  {head('sent', t('usage.sent'), t('usage.sentHint'))}
-                  {head('received', t('usage.received'), t('usage.receivedHint'))}
-                  {head('runs', t('usage.runs'))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {rows.map((r) => (
-                  <tr key={r.key} data-testid="usage-row" data-key={r.key}>
-                    <td className="px-4 py-3 text-sm">{link(r)}</td>
-                    {r.cells.map((c) => (
-                      <Sum key={c.kind} usage={c.usage} kind={c.kind} />
-                    ))}
-                    <td className="px-4 py-3 text-sm w-48" data-testid="usage-share" data-percent={percent(r)}>
-                      <div className="flex items-center gap-2">
-                        <div className="h-2 flex-1 rounded bg-surface-muted overflow-hidden">
-                          <div className="h-2 bg-accent" style={{ width: `${percent(r)}%` }} data-testid="usage-bar" />
-                        </div>
-                        <span className="w-14 text-right text-xs text-fg-2">{percent(r)}%</span>
-                      </div>
-                    </td>
-                    <Bytes value={r.sent} kind="sent" />
-                    <Bytes value={r.received} kind="received" />
-                    <td className="px-4 py-3 text-sm">{r.runs}</td>
+            <div className="max-w-full overflow-x-auto" data-testid="usage-table">
+              <table className="w-full">
+                <thead>
+                  <tr>
+                    {head('name', t(GROUP_TITLE[group]))}
+                    {kinds.map((k) => head(k, k === 'exact' ? t('usage.exact') : k === 'shared' ? t('usage.shared') : t('usage.total'), k === 'exact' ? t('usage.exactHint') : k === 'shared' ? t('usage.sharedHint') : undefined))}
+                    {head('share', t('usage.share'), t('usage.shareHint'))}
+                    {head('sent', t('usage.sent'), t('usage.sentHint'))}
+                    {head('received', t('usage.received'), t('usage.receivedHint'))}
+                    {head('runs', t('usage.runs'))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {rows.map((r) => (
+                    <tr key={r.key} data-testid="usage-row" data-key={r.key}>
+                      <td className="px-4 py-3 text-sm">{link(r)}</td>
+                      {r.cells.map((c) => (
+                        <Sum key={c.kind} usage={c.usage} kind={c.kind} />
+                      ))}
+                      <td className="px-4 py-3 text-sm w-48" data-testid="usage-share" data-percent={percent(r)}>
+                        <div className="flex items-center gap-2">
+                          <div className="h-2 flex-1 rounded bg-surface-muted overflow-hidden">
+                            <div className="h-2 bg-accent" style={{ width: `${percent(r)}%` }} data-testid="usage-bar" />
+                          </div>
+                          <span className="w-14 text-right text-xs text-fg-2">{percent(r)}%</span>
+                        </div>
+                      </td>
+                      <Bytes value={r.sent} kind="sent" />
+                      <Bytes value={r.received} kind="received" />
+                      <td className="px-4 py-3 text-sm">{r.runs}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
           {without.length > 0 && (
             <div className="mt-4" data-testid="usage-without">
