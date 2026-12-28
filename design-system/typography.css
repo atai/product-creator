@@ -24,35 +24,13 @@
   color: var(--fg);
   border-radius: var(--radius-sm);
   padding: 0.05rem 0.3rem;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
-/* Markdown / Spec tables (PRODUCTCREATOR-80): stay inside the reading column; long ids wrap or scroll */
-.pc-prose .pc-md-table,
+/* The box of a Markdown table: a table wider than the reading column scrolls in it (PRODUCTCREATOR-80) */
 .pc-md-table {
   max-width: 100%;
   overflow-x: auto;
-}
-
-.pc-prose table,
-.pc-md-table table {
-  width: 100%;
-  max-width: 100%;
-  border-collapse: collapse;
-  table-layout: auto;
-}
-
-.pc-prose th,
-.pc-prose td,
-.pc-md-table th,
-.pc-md-table td {
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
-.pc-prose :not(pre) > code {
-  overflow-wrap: anywhere;
-  word-break: break-word;
 }
 
 .pc-chip-id {

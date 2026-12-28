@@ -586,8 +586,8 @@ function LimitsEditor({ cells, onChange, invalid, problems, onClear }: { cells: 
           <tbody>
             {LIMIT_NAMES.map((n) => (
               <tr key={n}>
-                <td className="py-0.5 pr-3 break-words [overflow-wrap:anywhere]">
-                  <code className="text-xs [overflow-wrap:anywhere]">{n}</code> <span className="text-fg-2">{t(`size.limit.${n}`)}</span>
+                <td className="py-0.5 pr-3 break-words">
+                  <code className="text-xs">{n}</code> <span className="text-fg-2">{t(`size.limit.${n}`)}</span>
                 </td>
                 <td className="py-0.5 pr-2">{cell(n, 'warn')}</td>
                 <td className="py-0.5">{cell(n, 'block')}</td>

@@ -341,7 +341,7 @@ export default function SettingsPage() {
                   <tr key={`${e.ts}-${i}`} className="border-t border-border align-top">
                     <td className="py-1 pr-3 whitespace-nowrap">{new Date(e.ts).toLocaleTimeString()}</td>
                     <td className="pr-3 break-words">{e.principal}{e.userAgent ? ` (${e.userAgent.slice(0, 24)})` : ''}</td>
-                    <td className="pr-3 font-mono break-words [overflow-wrap:anywhere]">
+                    <td className="pr-3 font-mono break-words">
                       {e.action}
                       {e.write ? ' ✎' : ''}
                     </td>

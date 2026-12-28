@@ -81,11 +81,10 @@
  * - services-table: the services and libraries tables of the Workspace page of this repository in a window 1280 px wide (en and ru):
  *   each table is not wider than its container, every column header and the actions of every row are inside the visible area, and no
  *   cell has content wider than the cell (project.component.edit A5, PRODUCTCREATOR-80)
- * - spec-tables: the Documents Spec tab of this repository in a window 1280 px wide (en and ru): every Markdown table
- *   (including the Problems table with dotted identifiers) stays inside the white article card; wrappers scroll instead of
- *   spilling onto the app background (PRODUCTCREATOR-80 reopen)
- * - list-tables: Changes, Workflows and Business objects list tables at 1280 px (en): each table wrapper does not spill past
- *   its card; content wider than the cell wraps or the wrapper scrolls (PRODUCTCREATOR-80 reopen)
+ * - spec-tables: with a feature with long dotted ids and two problems in the copy, in windows 1280 and 1000 px wide: no table of the Spec tab
+ *   (found by its headers: the Problems table) goes past the inner edge of the article or is cut, no plain word is broken in the middle (PRODUCTCREATOR-80)
+ * - list-tables: with long ids in the copy, the lists of changes, workflows and business objects in the same windows: the table stays in its
+ *   card, nothing is cut, no cell has content wider than the cell, no plain word is broken in the middle (PRODUCTCREATOR-80)
  * - graph-diagram: the Graph page on a copy of this repository: each mode opens from its URL with its own content, a click opens the entry
  *   and focus keeps the entry and its neighbours, filters change the nodes and the legend matches the styles drawn, a feature with a design
  *   issue (added to the copy) is marked and the hover names the issue, the exported SVG and PNG show the current view
@@ -2269,90 +2268,93 @@ try {
     expect('Reviewed updates the sticky bar; Next unreviewed, Drop and Approve remain', [/1 of/.test(r.progress) || /1/.test(r.progress), r.next, r.drop, r.approve], [true, true, true, true]);
   }
 
-  if (check === 'spec-tables') {
-    // Documents Spec tab: Markdown tables (Problems with dotted ids) stay inside the article card (PRODUCTCREATOR-80)
-    for (const language of ['en', 'ru']) {
-      uiLanguage(language);
-      const r = run(`spec-tables-${language}`, {
-        PC_SMOKE_ROUTE: '/doc',
-        PC_SMOKE_EVAL: script(`
-          const want = 1280;
-          window.resizeTo(want + (outerWidth - innerWidth), 900 + (outerHeight - innerHeight)); await sleep(1000);
-          for (let i = 0; i < 40 && !$('[data-testid=spec-article]'); i++) await sleep(500);
-          await sleep(800);
-          const article = $('[data-testid=spec-article]');
-          const wraps = $$('[data-testid=md-table]');
-          const box = article?.getBoundingClientRect();
-          const tables = wraps.map((w) => {
-            const table = w.querySelector('table');
-            const tb = table?.getBoundingClientRect();
-            const wb = w.getBoundingClientRect();
-            return {
-              table: tb ? Math.round(tb.width) : 0,
-              wrap: Math.round(wb.width),
-              scroll: [w.scrollWidth, w.clientWidth],
-              pastArticle: box ? Math.round(wb.right - box.right) : 0,
-              sample: (table?.innerText || '').replace(/\\s+/g, ' ').slice(0, 80),
-            };
-          });
-          const problems = wraps.find((w) => /Severity|Уровень/i.test(w.innerText) && /Message|Сообщение/i.test(w.innerText) && /Entry|Запись/i.test(w.innerText));
-          const codes = problems ? [...problems.querySelectorAll('code')].map((c) => c.innerText.trim()) : [];
-          const problemsCode = codes.filter((t) => t.includes('.') || t.includes('_') || t.includes('[')).slice(0, 5);
-          const cellTexts = problems ? [...problems.querySelectorAll('td')].map((td) => td.innerText.trim()).filter((t) => /[._]/.test(t)).slice(0, 8) : [];
-          return {
-            innerWidth,
-            article: !!article,
-            articleW: box ? Math.round(box.width) : 0,
-            tables: tables.length,
-            problems: !!problems,
-            problemsCode: problemsCode.length ? problemsCode : cellTexts,
-            past: tables.filter((t) => t.pastArticle > 1),
-          };`),
-      }).eval;
-      expect(`${language}: the window is about 1280 px wide`, Math.abs(r.innerWidth - 1280) <= 2, true);
-      expect(`${language}: the Spec article is on the page`, r.article, true);
-      expect(`${language}: the Spec has Markdown tables`, r.tables > 0, true);
-      expect(`${language}: no Markdown table spills past the article right edge`, r.past, []);
-      expect(`${language}: the Problems table is present with dotted identifiers`, [r.problems, r.problemsCode.length > 0], [true, true]);
-    }
-  }
+  if (check === 'spec-tables' || check === 'list-tables') {
+    // Long ids in the copy, so that the tables have what overflowed: dotted ids in the Problems table of the spec and in the lists (PRODUCTCREATOR-80)
+    const yaml = createRequire(join(repoDir, 'packages/core/package.json'))('js-yaml');
+    const long = 'smoke_long_identifier_of_a_context.smoke_long_identifier_of_an_entity';
+    const put = (file, data) => {
+      mkdirSync(dirname(join(project, file)), { recursive: true });
+      writeFileSync(join(project, file), yaml.dump(data, { lineWidth: -1 }));
+    };
+    const [context, entity] = long.split('.');
+    const probe = `${long}.probe`;
+    put(`docs/product/core/features/${context}/${entity}.probe.yml`, {
+      id: probe, name: 'Smoke long ids', bounded_context: context, entity, action: 'probe', owner: 'atai', lifecycle: 'implemented', description: 'Probe of long ids in tables.',
+      calls: ['app.settings.edit'], decisions: [{ id: 'D1', decision: `As decided in ${long}.missing#D2` }],
+    });
+    put('docs/product/core/workflows/smoke.long.yml', { workflow: `${long}.workflow`, name: `Workflow ${long}`, lifecycle: 'draft', steps: ['app.settings.edit'], emits: [`${long}.done`] });
+    put('docs/product/core/business-objects/smoke_long.yml', { id: long.replace('.', '_'), name: `Object ${long}`, owner: 'atai', lifecycle: 'draft', fields: [{ name: 'value', type: 'string' }] });
+    put('docs/product/core/changes/SMOKE-LONG.yml', { change: `SMOKE-LONG-${long.replace('.', '-')}`, name: `Change ${long}`, lifecycle: 'draft', entries: [{ kind: 'feature', id: probe, action: 'remove' }] });
 
-  if (check === 'list-tables') {
-    // list screens: Changes / Workflows / Business objects tables stay in their cards (PRODUCTCREATOR-80)
-    const pages = [
-      { route: '/changes', id: 'changes-table', label: 'changes' },
-      { route: '/workflows', id: 'workflows-table', label: 'workflows' },
-      { route: '/business-objects', id: 'objects-table', label: 'objects' },
-    ];
-    for (const page of pages) {
-      const r = run(`list-tables-${page.label}`, {
-        PC_SMOKE_ROUTE: page.route,
-        PC_SMOKE_EVAL: script(`
-          const want = 1280;
-          window.resizeTo(want + (outerWidth - innerWidth), 900 + (outerHeight - innerHeight)); await sleep(1000);
-          for (let i = 0; i < 30 && !$('[data-testid=${page.id}]'); i++) await sleep(500);
-          await sleep(500);
-          const wrap = $('[data-testid=${page.id}]');
-          if (!wrap) return { found: false };
-          const table = wrap.querySelector('table');
-          const parent = wrap.parentElement;
-          const box = wrap.getBoundingClientRect();
-          const pbox = parent?.getBoundingClientRect();
-          return {
-            found: true,
-            innerWidth,
-            wrap: Math.round(box.width),
-            table: table ? Math.round(table.getBoundingClientRect().width) : 0,
-            scroll: [wrap.scrollWidth, wrap.clientWidth],
-            pastParent: pbox ? Math.round(box.right - pbox.right) : 0,
-            overflowX: getComputedStyle(wrap).overflowX,
-          };`),
-      }).eval;
-      expect(`${page.label}: the table wrapper is on the page`, r.found, true);
-      if (!r.found) continue;
-      expect(`${page.label}: the window is about 1280 px wide`, Math.abs(r.innerWidth - 1280) <= 2, true);
-      expect(`${page.label}: the wrapper scrolls or contains the table (no spill past parent)`, r.pastParent <= 1, true);
-      expect(`${page.label}: overflow-x is auto (not hidden clipping)`, r.overflowX === 'auto' || r.overflowX === 'scroll', true);
+    // What a person sees of a table: its right edge, or that of the element that scrolls it, against the inner right edge of its card;
+    // content cut without a way to scroll to it; and plain words broken in the middle
+    const MEASURE = `
+      const bounds = (table, card) => {
+        let scroller = null; let cut = false;
+        for (let e = table.parentElement; e; e = e === card ? null : e.parentElement) {
+          const x = getComputedStyle(e).overflowX;
+          if (e !== card || !card.matches('article')) { if (!scroller && (x === 'auto' || x === 'scroll')) scroller = e; }
+          if (!scroller && x === 'hidden' && e.scrollWidth > e.clientWidth + 1) cut = true;
+        }
+        const inner = card.getBoundingClientRect().right - parseFloat(getComputedStyle(card).paddingRight);
+        const broken = [...table.querySelectorAll('th, td')].flatMap((th) => {
+          const walker = document.createTreeWalker(th, NodeFilter.SHOW_TEXT); const words = [];
+          for (let n = walker.nextNode(); n; n = walker.nextNode()) for (const m of n.data.matchAll(/(?<![^ ])[a-z]{2,14}(?![^ ])/gi)) {
+            const range = document.createRange(); range.setStart(n, m.index); range.setEnd(n, m.index + m[0].length);
+            if (new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1) words.push(m[0]);
+          }
+          return words;
+        });
+        return { past: Math.max(0, Math.round((scroller ?? table).getBoundingClientRect().right - inner)), cut, broken, scrolls: scroller ? scroller.scrollWidth - scroller.clientWidth : 0 };
+      };
+      const resize = async (want) => { window.resizeTo(want + (outerWidth - innerWidth), 900 + (outerHeight - innerHeight)); await sleep(1000); };`;
+    const shotOf = (name) => (process.env.PC_SMOKE_SHOT_DIR ? (mkdirSync(process.env.PC_SMOKE_SHOT_DIR, { recursive: true }), { PC_SMOKE_SCREENSHOT: join(process.env.PC_SMOKE_SHOT_DIR, `${name}.png`) }) : {});
+
+    if (check === 'spec-tables') {
+      for (const width of [1280, 1000]) {
+        const r = run(`spec-tables-${width}`, {
+          ...shotOf(`spec-tables-${width}`),
+          PC_SMOKE_ROUTE: '/doc',
+          PC_SMOKE_EVAL: script(`${MEASURE}
+            await resize(${width});
+            for (let i = 0; i < 80 && !$('article table'); i++) await sleep(500);
+            await sleep(1500);
+            const article = $('article');
+            const all = $$('article table').map((table) => ({ head: [...table.querySelectorAll('th')].map((h) => h.innerText.trim()).join('|'), table, ...bounds(table, article) }));
+            const problems = all.filter((x) => x.head === 'Severity|Entry|Field|Message');
+            problems[0]?.table.scrollIntoView({ block: 'center', behavior: 'instant' }); await sleep(500);
+            const plain = ({ table, ...x }) => x;
+            return { tables: all.length, problems: problems.map(plain), ids: problems.flatMap((x) => [...x.table.querySelectorAll('code')].map((c) => c.innerText)),
+              past: all.filter((x) => x.past > 1 || x.cut).map(plain), broken: all.flatMap((x) => x.broken) };`),
+        }).eval;
+        expect(`${width}: the spec has tables and one Problems table`, [r.tables > 1, r.problems.length], [true, 1]);
+        expect(`${width}: the Problems table names the long id and the field of its problem`, [r.ids.includes(probe), r.ids.includes('decisions[0].decision')], [true, true]);
+        expect(`${width}: no table of the spec goes past the inner edge of the article or is cut`, r.past, []);
+        expect(`${width}: no plain word is broken in the middle`, r.broken, []);
+      }
+    } else {
+      for (const width of [1280, 1000]) {
+        for (const [route, text] of [['/changes', 'SMOKE-LONG'], ['/workflows', long], ['/business-objects', long.replace('.', '_')]]) {
+          const name = `list-tables${route.replace('/', '-')}-${width}`;
+          const r = run(name, {
+            ...shotOf(name),
+            PC_SMOKE_ROUTE: route,
+            PC_SMOKE_EVAL: script(`${MEASURE}
+              await resize(${width});
+              for (let i = 0; i < 60 && !$('main table'); i++) await sleep(500);
+              await sleep(800);
+              const table = $('main table');
+              const row = [...(table?.querySelectorAll('tbody tr') ?? [])].find((tr) => tr.innerText.includes(${JSON.stringify(text)}));
+              row?.scrollIntoView({ block: 'center', behavior: 'instant' }); await sleep(300);
+              return { row: !!row, page: document.documentElement.scrollWidth - innerWidth, ...(table ? bounds(table, table.parentElement) : {}),
+                over: [...(table?.querySelectorAll('td') ?? [])].filter((td) => td.scrollWidth > td.clientWidth + 1).map((td) => td.innerText.trim().slice(0, 40)) };`),
+          }).eval;
+          expect(`${route} ${width}: the row with the long id is in the table`, r.row, true);
+          expect(`${route} ${width}: the table stays in its card, nothing is cut, the page does not scroll sideways`, [r.past, r.cut, r.page <= 1], [0, false, true]);
+          expect(`${route} ${width}: no cell has content wider than the cell`, r.over, []);
+          expect(`${route} ${width}: no plain word is broken in the middle`, r.broken, []);
+        }
+      }
     }
   }
 } finally {

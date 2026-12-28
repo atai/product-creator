@@ -1,25 +1,24 @@
-import * as fs from 'fs';
-import * as path from 'path';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { breakable } from './breakable';
+import SpecText from './SpecText';
 
-const desktopDir = path.resolve(__dirname, '../../../../..');
+const html = (text: string) => renderToStaticMarkup(createElement(SpecText, { text }));
 
-describe('markdownTable', () => {
-  it('shared markdown table module wraps tables in overflow-x-auto and wraps cell/code text (PRODUCTCREATOR-80)', () => {
-    const src = fs.readFileSync(path.join(desktopDir, 'src/renderer/src/components/ui/markdownTable.tsx'), 'utf8');
-    expect(src).toMatch(/overflow-x-auto/);
-    expect(src).toMatch(/data-testid="md-table"/);
-    expect(src).toMatch(/overflow-wrap:anywhere/);
-    expect(src).toMatch(/table:/);
-    expect(src).toMatch(/th:/);
-    expect(src).toMatch(/td:/);
+describe('Markdown tables (PRODUCTCREATOR-80)', () => {
+  it('a table of SpecText is in a box that scrolls, and an id in a cell may wrap between its parts', () => {
+    const out = html('- item\n\n| Entry | Field |\n| --- | --- |\n| `news.news_signal.ingest` | decisions[3].decision |');
+    expect(out).toMatch(/<div class="pc-md-table[^"]*"[^>]*><table/);
+    expect(out).toContain('news.<wbr/>news_<wbr/>signal.<wbr/>ingest');
+    expect(out).toContain('decisions[3].<wbr/>decision');
   });
 
-  it('doc.tsx and SpecText.tsx use the shared markdown table components', () => {
-    const doc = fs.readFileSync(path.join(desktopDir, 'src/renderer/src/pages/doc.tsx'), 'utf8');
-    const spec = fs.readFileSync(path.join(desktopDir, 'src/renderer/src/components/ui/SpecText.tsx'), 'utf8');
-    expect(doc).toMatch(/markdownTableComponents/);
-    expect(spec).toMatch(/markdownTableComponents/);
-    expect(spec).toMatch(/components=\{markdownTableComponents\}/);
+  it('a code block stays as it is', () => {
+    expect(html('- item\n\n```\na.b_c\n```')).toContain('a.b_c\n');
+  });
+
+  it('text without ids gets no break, nor the end of a sentence', () => {
+    expect(renderToStaticMarkup(createElement('p', null, breakable('A plain sentence. Another one.')))).toBe('<p>A plain sentence. Another one.</p>');
   });
 });

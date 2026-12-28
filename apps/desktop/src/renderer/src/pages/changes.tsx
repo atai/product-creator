@@ -5,6 +5,7 @@ import { useOnCatalogRefresh } from '@/catalogRefresh';
 import CatalogPageLayout from '@/components/CatalogPageLayout';
 import { byUpdated, ChangedHeader, formatDate } from '@/components/EntryDates';
 import type { ChangeRow } from '@/components/PendingChanges';
+import { breakable } from '@/components/ui/breakable';
 import { t } from '@/i18n';
 import { loadChanges } from '@/pages/changesData';
 import { useScreenParams } from '@/screenState';
@@ -85,7 +86,7 @@ export default function ChangesPage() {
         </div>
       ) : (
         <div className="bg-surface rounded-lg shadow overflow-x-auto" data-testid="changes-table">
-          <table className="w-full min-w-0 divide-y divide-border">
+          <table className="w-full divide-y divide-border">
             <thead className="bg-bg">
               <tr>
                 <th className={th}>{t('changes.change')}</th>
@@ -99,17 +100,17 @@ export default function ChangesPage() {
             <tbody className="bg-surface divide-y divide-border">
               {shown.map((c) => (
                 <tr key={c.change} className="hover:bg-bg">
-                  <td className="px-6 py-4 break-words [overflow-wrap:anywhere]">
+                  <td className="px-6 py-4 break-words">
                     <Link href={`/changes/${encodeURIComponent(c.change)}`} className="text-accent hover:text-accent-fg-strong font-medium">
-                      {c.change}
+                      {breakable(c.change)}
                     </Link>
-                    <div className="text-sm text-muted break-words">{c.name}</div>
+                    <div className="text-sm text-muted break-words">{breakable(c.name)}</div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span className={`inline-block rounded px-2 py-1 text-xs font-medium ${STATUS_CLASS[c.lifecycle]}`}>{t(`changes.lifecycle.${c.lifecycle}`)}</span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-meta">{formatDate(c.updated)}</td>
-                  <td className="px-6 py-4 text-sm text-muted break-words [overflow-wrap:anywhere]">{c.tickets.join(', ') || '—'}</td>
+                  <td className="px-6 py-4 text-sm text-muted break-words">{c.tickets.join(', ') || '—'}</td>
                   <td className="px-6 py-4 text-sm text-muted">{c.entries.length}</td>
                   <td className="px-6 py-4 text-sm">
                     {c.errors > 0 && <span className="text-danger-fg">{t('changes.errors', { count: c.errors })} </span>}

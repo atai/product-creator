@@ -24,7 +24,7 @@ Agent-facing package guide for `@pc/design-system`.
 - Use semantic Tailwind utilities from the bridge (`bg-bg`, `bg-surface`, `text-fg`, `text-muted`, `border-border`, `bg-accent`, `text-danger`).
 - Use chrome classes (`.app-shell`, `.app-header`, `.app-main`, `.app-nav-link`) for the window frame and header.
 - Prefer `.pc-prose` from `typography.css` for long catalog and agent prose (reading measure about 72ch, line-height about 1.6).
-- Markdown tables inside `.pc-prose` (and `.pc-md-table` wrappers) scroll horizontally and wrap long identifiers; do not drop those rules when editing typography.
+- Put a Markdown table in a `.pc-md-table` box: a table wider than its card scrolls in the box. Do not use `overflow-wrap: anywhere` in table cells: it lets short columns shrink to single letters.
 
 ## Avoid
 

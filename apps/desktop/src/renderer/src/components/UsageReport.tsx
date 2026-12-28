@@ -283,7 +283,7 @@ export default function UsageReport({ group, view, sort, app, onGroup, onView, o
             </div>
           ) : (
             <div className="max-w-full overflow-x-auto" data-testid="usage-table">
-              <table className="w-full min-w-0">
+              <table className="w-full">
                 <thead>
                   <tr>
                     {head('name', t(GROUP_TITLE[group]))}

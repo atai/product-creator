@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useOnCatalogRefresh } from '@/catalogRefresh';
+import { breakable } from '@/components/ui/breakable';
 import { t } from '@/i18n';
 import CatalogPageLayout from '@/components/CatalogPageLayout';
 
@@ -74,8 +75,8 @@ export default function InterfacesPage() {
                     {spec.operations.map((op) => (
                       <tr key={op.key} className={`border-b last:border-0 ${op.deprecated ? 'text-meta line-through' : ''}`}>
                         <td className="py-1 pr-3 font-mono text-xs w-20">{op.method}</td>
-                        <td className="py-1 pr-3 font-mono text-xs break-words [overflow-wrap:anywhere]">{op.path}</td>
-                        <td className="py-1 pr-3 text-xs text-meta break-words [overflow-wrap:anywhere]">{op.operationId}</td>
+                        <td className="py-1 pr-3 font-mono text-xs break-words">{breakable(op.path)}</td>
+                        <td className="py-1 pr-3 text-xs text-meta break-words">{op.operationId}</td>
                         <td className="py-1 text-xs break-words">{op.summary}</td>
                       </tr>
                     ))}

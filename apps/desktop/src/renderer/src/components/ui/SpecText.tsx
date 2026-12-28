@@ -1,7 +1,9 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { formatSpecText, type SpecSpan } from './formatSpecText';
-import { markdownTableComponents } from './markdownTable';
+import { codeText, markdownTableComponents } from './markdownTable';
+
+const MARKDOWN = { ...markdownTableComponents, code: codeText };
 
 export const SPEC_TEXT_CLASS = 'pc-prose text-fg-2';
 
@@ -19,7 +21,7 @@ export default function SpecText({ text, className = '' }: { text: string; class
   if (formatted.markdown) {
     return (
       <div className={`${SPEC_TEXT_CLASS} ${className}`} data-testid="spec-text" data-markdown="true">
-        <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownTableComponents}>
+        <ReactMarkdown remarkPlugins={[remarkGfm]} components={MARKDOWN}>
           {text}
         </ReactMarkdown>
       </div>

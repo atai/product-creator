@@ -22,7 +22,6 @@ describe('typographyCss', () => {
     const css = fs.readFileSync(path.join(repoDir, 'design-system/typography.css'), 'utf8');
     expect(css).toMatch(/\.pc-md-table/);
     expect(css).toMatch(/overflow-x:\s*auto/);
-    expect(css).toMatch(/overflow-wrap:\s*anywhere/);
     const usage = fs.readFileSync(path.join(repoDir, 'design-system/USAGE.md'), 'utf8');
     expect(usage).toMatch(/pc-md-table|Markdown tables/);
   });

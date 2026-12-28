@@ -7,6 +7,7 @@ import { useEntityList } from '@/hooks/useEntityList';
 import CatalogPageLayout from '@/components/CatalogPageLayout';
 import LifecycleBadge from '../components/LifecycleBadge';
 import { byUpdated, ChangedHeader, formatDate } from '@/components/EntryDates';
+import { breakable } from '@/components/ui/breakable';
 import { t } from '@/i18n';
 import { useScreenParams } from '@/screenState';
 
@@ -70,7 +71,7 @@ export default function WorkflowsPage() {
         </div>
       ) : (
         <div className="bg-surface rounded-lg shadow overflow-x-auto" data-testid="workflows-table">
-          <table className="w-full min-w-0 table-fixed divide-y divide-border">
+          <table className="w-full divide-y divide-border">
             <thead className="bg-bg">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-meta uppercase tracking-wider">
@@ -97,16 +98,16 @@ export default function WorkflowsPage() {
             <tbody className="bg-surface divide-y divide-border">
               {(sortChanged ? byUpdated(filteredWorkflows) : filteredWorkflows).map((workflow) => (
                 <tr key={workflow.workflow} className="hover:bg-bg">
-                  <td className="px-6 py-4 break-words [overflow-wrap:anywhere]">
+                  <td className="px-6 py-4 break-words">
                     <Link
                       href={`/workflows/${workflow.workflow}${selectedApp ? `?app=${encodeURIComponent(selectedApp)}` : ''}`}
                       className="text-accent hover:text-accent-fg-strong font-medium"
                     >
-                      {workflow.workflow}
+                      {breakable(workflow.workflow)}
                     </Link>
                   </td>
-                  <td className="px-6 py-4 break-words text-fg" title={workflow.name || undefined}>
-                    {workflow.name || '-'}
+                  <td className="px-6 py-4 break-words text-fg">
+                    {breakable(workflow.name || '-')}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     {workflow.lifecycle ? <LifecycleBadge lifecycle={workflow.lifecycle} /> : <span className="text-xs text-danger">{t('workflows.missing')}</span>}
@@ -125,7 +126,7 @@ export default function WorkflowsPage() {
                             key={event}
                             className="inline-block px-2 py-1 text-xs font-medium bg-secondary-muted text-secondary-fg rounded"
                           >
-                            {event}
+                            {breakable(event)}
                           </span>
                         ))
                       ) : (
