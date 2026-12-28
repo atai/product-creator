@@ -574,26 +574,28 @@ function LimitsEditor({ cells, onChange, invalid, problems, onClear }: { cells: 
           ))}
         </ul>
       )}
-      <table className="mt-2 w-full text-sm">
-        <thead>
-          <tr className="text-left text-[11px] text-meta">
-            <th className="w-1/2 pb-1 font-normal" />
-            <th className="pb-1 font-normal">{t('ws.limitWarn')}</th>
-            <th className="pb-1 font-normal">{t('ws.limitBlock')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {LIMIT_NAMES.map((n) => (
-            <tr key={n}>
-              <td className="py-0.5 pr-3">
-                <code className="text-xs">{n}</code> <span className="text-fg-2">{t(`size.limit.${n}`)}</span>
-              </td>
-              <td className="py-0.5 pr-2">{cell(n, 'warn')}</td>
-              <td className="py-0.5">{cell(n, 'block')}</td>
+      <div className="mt-2 max-w-full overflow-x-auto" data-testid="limits-table">
+        <table className="w-full table-fixed text-sm">
+          <thead>
+            <tr className="text-left text-[11px] text-meta">
+              <th className="w-1/2 pb-1 font-normal" />
+              <th className="pb-1 font-normal">{t('ws.limitWarn')}</th>
+              <th className="pb-1 font-normal">{t('ws.limitBlock')}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {LIMIT_NAMES.map((n) => (
+              <tr key={n}>
+                <td className="py-0.5 pr-3 break-words [overflow-wrap:anywhere]">
+                  <code className="text-xs [overflow-wrap:anywhere]">{n}</code> <span className="text-fg-2">{t(`size.limit.${n}`)}</span>
+                </td>
+                <td className="py-0.5 pr-2">{cell(n, 'warn')}</td>
+                <td className="py-0.5">{cell(n, 'block')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <button type="button" className={`${btn} mt-2`} data-testid="limits-defaults" onClick={() => onChange(limitCells(undefined))}>
         {t('ws.limitsDefaults')}
       </button>

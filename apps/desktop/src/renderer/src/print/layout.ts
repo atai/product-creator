@@ -361,7 +361,7 @@ export function buildLayout(input: LayoutInput): LayoutResult {
           rev.append(head);
           for (const r of b.content.revisions) {
             const tr = el('tr');
-            for (const v of [r.version, r.date ?? '', r.summary ?? '']) tr.append(el('td', undefined, v));
+            for (const v of [r.version, r.date ?? '', r.summary ?? '']) tr.append(el('td', undefined, breakable(v)));
             rev.append(tr);
           }
           s.append(rev);

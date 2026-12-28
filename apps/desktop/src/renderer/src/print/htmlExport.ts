@@ -14,8 +14,9 @@ const DROPPED = 'script, link, base, iframe, frame, object, embed, applet, audio
 /** What a page of the file may load: data URLs and its own styles, nothing else (no script, no network) */
 export const POLICY = "default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'";
 
-/** Screen only (print has its own pages): the pages as a column on grey */
-const SCREEN = '@media screen{html{background:#e5e7eb}body{margin:10mm auto;padding:14mm;background:#fff;box-sizing:content-box}section.sheet{overflow-x:auto}}';
+/** Screen only (print has its own pages): grey page column; sheets and text tables scroll sideways instead of spilling */
+const SCREEN =
+  '@media screen{html{background:#e5e7eb}body{margin:10mm auto;padding:14mm;background:#fff;box-sizing:content-box;overflow-x:auto}section.sheet{overflow-x:auto}main.text{overflow-x:auto}table{max-width:100%}}';
 
 const escapeText = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escapeAttr = (s: string) => escapeText(s).replace(/"/g, '&quot;');

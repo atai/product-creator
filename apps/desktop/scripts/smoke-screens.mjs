@@ -2,7 +2,7 @@
 /**
  * Smoke checks of navigation and saved screen state (PRODUCTCREATOR-50) in the built desktop app:
  *
- *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|scope|change-diff|limits|links-check|goals|goal-view|usage|usage-views|approval-gaps|matrix|spec-refs|translations|acceptance|graph-diagram|graph-flow|graph-dataflow|graph-unlinked|doc-diagrams|services-table|feature-review|feature-claim|change-review
+ *   node apps/desktop/scripts/smoke-screens.mjs navigation|diagram|doc|documents|restore|reset|stale|scope|change-diff|limits|links-check|goals|goal-view|usage|usage-views|approval-gaps|matrix|spec-refs|translations|acceptance|graph-diagram|graph-flow|graph-dataflow|graph-unlinked|doc-diagrams|services-table|feature-review|feature-claim|change-review|spec-tables|list-tables
  *
  * - navigation: crumbs of the features list and of a feature; Back / Forward by the buttons, Cmd/Ctrl+[ ],
  *   the mouse buttons; after a reload of the window Back still works (app.page.navigate A2)
@@ -81,6 +81,11 @@
  * - services-table: the services and libraries tables of the Workspace page of this repository in a window 1280 px wide (en and ru):
  *   each table is not wider than its container, every column header and the actions of every row are inside the visible area, and no
  *   cell has content wider than the cell (project.component.edit A5, PRODUCTCREATOR-80)
+ * - spec-tables: the Documents Spec tab of this repository in a window 1280 px wide (en and ru): every Markdown table
+ *   (including the Problems table with dotted identifiers) stays inside the white article card; wrappers scroll instead of
+ *   spilling onto the app background (PRODUCTCREATOR-80 reopen)
+ * - list-tables: Changes, Workflows and Business objects list tables at 1280 px (en): each table wrapper does not spill past
+ *   its card; content wider than the cell wraps or the wrapper scrolls (PRODUCTCREATOR-80 reopen)
  * - graph-diagram: the Graph page on a copy of this repository: each mode opens from its URL with its own content, a click opens the entry
  *   and focus keeps the entry and its neighbours, filters change the nodes and the legend matches the styles drawn, a feature with a design
  *   issue (added to the copy) is marked and the hover names the issue, the exported SVG and PNG show the current view
@@ -122,7 +127,7 @@ const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoDir = resolve(desktopDir, '../..');
 const appDir = resolve(process.env.PC_SMOKE_APP_DIR || desktopDir);
 const check = process.argv[2];
-const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'scope', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'usage-views', 'approval-gaps', 'matrix', 'spec-refs', 'tracker', 'translations', 'acceptance', 'graph-diagram', 'graph-flow', 'graph-dataflow', 'graph-unlinked', 'doc-diagrams', 'streams-list', 'services-table', 'project-form', 'goal-view', 'feature-review', 'feature-claim', 'change-review'];
+const CHECKS = ['navigation', 'diagram', 'doc', 'documents', 'restore', 'reset', 'stale', 'scope', 'change-diff', 'limits', 'links-check', 'goals', 'usage', 'usage-views', 'approval-gaps', 'matrix', 'spec-refs', 'tracker', 'translations', 'acceptance', 'graph-diagram', 'graph-flow', 'graph-dataflow', 'graph-unlinked', 'doc-diagrams', 'streams-list', 'services-table', 'project-form', 'goal-view', 'feature-review', 'feature-claim', 'change-review', 'spec-tables', 'list-tables'];
 if (!CHECKS.includes(check)) {
   console.error(`usage: smoke-screens.mjs ${CHECKS.join('|')}`);
   process.exit(2);
@@ -2262,6 +2267,93 @@ try {
     expect('non-focused entries stay collapsed summary rows', r.collapsedOthers >= 1, true);
     expect('a modified description shows Before/After with changed words highlighted', [r.beforeAfter, r.beforeWord, r.afterWord, r.highlighted], [true, true, true, true]);
     expect('Reviewed updates the sticky bar; Next unreviewed, Drop and Approve remain', [/1 of/.test(r.progress) || /1/.test(r.progress), r.next, r.drop, r.approve], [true, true, true, true]);
+  }
+
+  if (check === 'spec-tables') {
+    // Documents Spec tab: Markdown tables (Problems with dotted ids) stay inside the article card (PRODUCTCREATOR-80)
+    for (const language of ['en', 'ru']) {
+      uiLanguage(language);
+      const r = run(`spec-tables-${language}`, {
+        PC_SMOKE_ROUTE: '/doc',
+        PC_SMOKE_EVAL: script(`
+          const want = 1280;
+          window.resizeTo(want + (outerWidth - innerWidth), 900 + (outerHeight - innerHeight)); await sleep(1000);
+          for (let i = 0; i < 40 && !$('[data-testid=spec-article]'); i++) await sleep(500);
+          await sleep(800);
+          const article = $('[data-testid=spec-article]');
+          const wraps = $$('[data-testid=md-table]');
+          const box = article?.getBoundingClientRect();
+          const tables = wraps.map((w) => {
+            const table = w.querySelector('table');
+            const tb = table?.getBoundingClientRect();
+            const wb = w.getBoundingClientRect();
+            return {
+              table: tb ? Math.round(tb.width) : 0,
+              wrap: Math.round(wb.width),
+              scroll: [w.scrollWidth, w.clientWidth],
+              pastArticle: box ? Math.round(wb.right - box.right) : 0,
+              sample: (table?.innerText || '').replace(/\\s+/g, ' ').slice(0, 80),
+            };
+          });
+          const problems = wraps.find((w) => /Severity|Уровень/i.test(w.innerText) && /Message|Сообщение/i.test(w.innerText) && /Entry|Запись/i.test(w.innerText));
+          const codes = problems ? [...problems.querySelectorAll('code')].map((c) => c.innerText.trim()) : [];
+          const problemsCode = codes.filter((t) => t.includes('.') || t.includes('_') || t.includes('[')).slice(0, 5);
+          const cellTexts = problems ? [...problems.querySelectorAll('td')].map((td) => td.innerText.trim()).filter((t) => /[._]/.test(t)).slice(0, 8) : [];
+          return {
+            innerWidth,
+            article: !!article,
+            articleW: box ? Math.round(box.width) : 0,
+            tables: tables.length,
+            problems: !!problems,
+            problemsCode: problemsCode.length ? problemsCode : cellTexts,
+            past: tables.filter((t) => t.pastArticle > 1),
+          };`),
+      }).eval;
+      expect(`${language}: the window is about 1280 px wide`, Math.abs(r.innerWidth - 1280) <= 2, true);
+      expect(`${language}: the Spec article is on the page`, r.article, true);
+      expect(`${language}: the Spec has Markdown tables`, r.tables > 0, true);
+      expect(`${language}: no Markdown table spills past the article right edge`, r.past, []);
+      expect(`${language}: the Problems table is present with dotted identifiers`, [r.problems, r.problemsCode.length > 0], [true, true]);
+    }
+  }
+
+  if (check === 'list-tables') {
+    // list screens: Changes / Workflows / Business objects tables stay in their cards (PRODUCTCREATOR-80)
+    const pages = [
+      { route: '/changes', id: 'changes-table', label: 'changes' },
+      { route: '/workflows', id: 'workflows-table', label: 'workflows' },
+      { route: '/business-objects', id: 'objects-table', label: 'objects' },
+    ];
+    for (const page of pages) {
+      const r = run(`list-tables-${page.label}`, {
+        PC_SMOKE_ROUTE: page.route,
+        PC_SMOKE_EVAL: script(`
+          const want = 1280;
+          window.resizeTo(want + (outerWidth - innerWidth), 900 + (outerHeight - innerHeight)); await sleep(1000);
+          for (let i = 0; i < 30 && !$('[data-testid=${page.id}]'); i++) await sleep(500);
+          await sleep(500);
+          const wrap = $('[data-testid=${page.id}]');
+          if (!wrap) return { found: false };
+          const table = wrap.querySelector('table');
+          const parent = wrap.parentElement;
+          const box = wrap.getBoundingClientRect();
+          const pbox = parent?.getBoundingClientRect();
+          return {
+            found: true,
+            innerWidth,
+            wrap: Math.round(box.width),
+            table: table ? Math.round(table.getBoundingClientRect().width) : 0,
+            scroll: [wrap.scrollWidth, wrap.clientWidth],
+            pastParent: pbox ? Math.round(box.right - pbox.right) : 0,
+            overflowX: getComputedStyle(wrap).overflowX,
+          };`),
+      }).eval;
+      expect(`${page.label}: the table wrapper is on the page`, r.found, true);
+      if (!r.found) continue;
+      expect(`${page.label}: the window is about 1280 px wide`, Math.abs(r.innerWidth - 1280) <= 2, true);
+      expect(`${page.label}: the wrapper scrolls or contains the table (no spill past parent)`, r.pastParent <= 1, true);
+      expect(`${page.label}: overflow-x is auto (not hidden clipping)`, r.overflowX === 'auto' || r.overflowX === 'scroll', true);
+    }
   }
 } finally {
   rmSync(work, { recursive: true, force: true });

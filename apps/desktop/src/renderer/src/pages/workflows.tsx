@@ -69,8 +69,8 @@ export default function WorkflowsPage() {
           </p>
         </div>
       ) : (
-        <div className="bg-surface rounded-lg shadow overflow-hidden">
-          <table className="min-w-full divide-y divide-border">
+        <div className="bg-surface rounded-lg shadow overflow-x-auto" data-testid="workflows-table">
+          <table className="w-full min-w-0 table-fixed divide-y divide-border">
             <thead className="bg-bg">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-meta uppercase tracking-wider">
@@ -97,7 +97,7 @@ export default function WorkflowsPage() {
             <tbody className="bg-surface divide-y divide-border">
               {(sortChanged ? byUpdated(filteredWorkflows) : filteredWorkflows).map((workflow) => (
                 <tr key={workflow.workflow} className="hover:bg-bg">
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-6 py-4 break-words [overflow-wrap:anywhere]">
                     <Link
                       href={`/workflows/${workflow.workflow}${selectedApp ? `?app=${encodeURIComponent(selectedApp)}` : ''}`}
                       className="text-accent hover:text-accent-fg-strong font-medium"
@@ -105,7 +105,7 @@ export default function WorkflowsPage() {
                       {workflow.workflow}
                     </Link>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-fg">
+                  <td className="px-6 py-4 break-words text-fg" title={workflow.name || undefined}>
                     {workflow.name || '-'}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
