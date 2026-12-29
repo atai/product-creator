@@ -1149,6 +1149,8 @@ Mode Unlinked: features that nothing links to the rest of the product and entiti
 
 *implemented* · Component: Core package · added 2026-12-09 10:26 UTC · changed 2026-12-09 11:26 UTC · Tickets: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
 
+*Pending change: [PRODUCTCREATOR-76](#productcreator-76-track-token-usage-by-model-for-planning-and-implementation)*
+
 Stores the token usage an agent reports for a run on a change, in the repository next to the change, and sums it by feature, change, ticket, role and model.
 
 **Actors:** Developer
@@ -1175,6 +1177,8 @@ Stores the token usage an agent reports for a run on a change, in the repository
 #### Token spent report (`catalog.usage.show`)
 
 *implemented* · Component: Desktop app (Electron) · added 2026-12-09 10:26 UTC · changed 2026-12-09 11:26 UTC · Tickets: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
+
+*Pending change: [PRODUCTCREATOR-76](#productcreator-76-track-token-usage-by-model-for-planning-and-implementation)*
 
 The Token spent mode of the Graph page (Presentation): the tokens agents reported, by feature, change, ticket, role or model.
 
@@ -1373,6 +1377,8 @@ Agents plan into a change, read changes and implement them through MCP, with the
 #### Hand-over and acceptance rules of the PC flow (`mcp.flow.accept`)
 
 *implemented* · Component: MCP server package · added 2026-12-09 10:06 UTC · changed 2026-12-09 11:26 UTC · Tickets: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
+
+*Pending change: [PRODUCTCREATOR-76](#productcreator-76-track-token-usage-by-model-for-planning-and-implementation)*
 
 The rules the skill gives for handing work over and accepting it: the report of the implementer, the hand-over message, the detailed checks of the planner, time limits of runs and the link check.
 
@@ -3674,6 +3680,8 @@ A stage of a stream: the events that start and end it and who does the work
 
 *implemented* · stored entity · Component: Core package · added 2026-12-09 10:26 UTC · changed 2026-12-09 10:26 UTC
 
+*Pending change: [PRODUCTCREATOR-76](#productcreator-76-track-token-usage-by-model-for-planning-and-implementation)*
+
 Tickets: [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64)
 
 Tokens an agent reported for one run on a change
@@ -3949,6 +3957,69 @@ flowchart TB
 ## 6. Changes
 
 *Planned changes of entries that exist or are new: the entries above show the current state until a change is implemented.*
+
+### PRODUCTCREATOR-76: Track token usage by model for planning and implementation
+
+*draft* · Component: Core package · added 2026-12-29 15:32 UTC · changed 2026-12-29 15:32 UTC · Tickets: [PRODUCTCREATOR-76](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-76)
+
+Record every model of a planning or implementation run with its token counts, keep retries idempotent, and show the breakdown per change and role in get_usage and Token spent.
+
+**Business object Token usage** (`token_usage`) — changed
+
+- Added: `tickets` **PRODUCTCREATOR-76** PRODUCTCREATOR-76
+- Changed: `description`: Tokens an agent reported for one run on a change → Tokens an agent reported for one model of a run on a change (or an attributable total without a model breakdown)
+- Changed: `fields` **model**: type: string
+  description: Model id as the agent reports it → type: string
+  description: Model id as the agent reports it; empty when only a total is attributable and the model breakdown is unknown
+- Changed: `fields` **run**: type: string
+  description: Id of the run given by the agent (A-Z, a-z, 0-9, _ and -, at most 64); a new record of the same run replaces the old one → type: string
+  description: Id of the run given by the agent (A-Z, a-z, 0-9, _ and -, at most 64); a new record of the same run and model replaces the old one
+- Changed: `fields` **total**: type: integer
+  description: Tokens of the run in total, as the agent reports them → type: integer
+  description: Tokens of this model (or of the run when no model breakdown is known), as the agent reports them; omitted when the model is known but no attributable count was reported
+
+**Feature Record and sum token usage** (`catalog.usage.record`) — changed
+
+- Added: `requirements` **R6** A run may report several models: each model keeps its own total and optional input, output, cache_read and cache_write. Existing single-model callers that send one model and one total keep working. When only a run total is attributable (multi-model without per-model counts, or a session spanning changes), that total is stored where it can be attributed and the unavailable model breakdown stays unknown
+  priority: must
+- Added: `acceptance` **A5** Two models under the same run id are both kept with their totals; a retry of the same reports leaves one entry per model and the change and role totals count them once; a model without a total is stored with an unknown count; a total without a model is stored and summed without a model breakdown; a single-model record with model and total still works
+  covers: R6, R1, R2, R3
+- Added: `tickets` **PRODUCTCREATOR-76** PRODUCTCREATOR-76
+- Changed: `description`: Stores the token usage an agent reports for a run on a change, in the repository next to the change, and sums it by feature, change, ticket, role and model. → Stores the token usage an agent reports for a run on a change, including every model of the run, in the repository next to the change, and sums it by feature, change, ticket, role and model.
+- Changed: `requirements` **R1**: A record names an existing change, optionally features that are entries of that change, the role (planner, implementer, reviewer, other), agent, model, run id and the total tokens; input, output, cache_read and cache_write are optional, the source is one of notification, transcript, hook, api, manual. A record with an unknown change, a feature outside the change, a bad run id or a negative or fractional number is refused and names the field
+  priority: must → A record names an existing change, optionally features that are entries of that change, the role (planner, implementer, reviewer, other), agent and run id. The model id and the total tokens are each optional: a model without a total records the model with an unknown count; a total without a model records an attributable total with unknown model breakdown; input, output, cache_read and cache_write are optional when a total is given; the source is one of notification, transcript, hook, api, manual. A record with an unknown change, a feature outside the change, a bad run id, neither model nor total, or a negative or fractional number is refused and names the field
+  priority: must
+- Changed: `requirements` **R2**: Records are stored in the repository in <catalog root>/<component of the change>/usage/<change id>.yml, ordered by recorded time and run; a record of the same change and run replaces the earlier one. The file is not part of the change: saving a record does not change the lifecycle, approval or staleness of the change, and records are not in the brief, the spec or the agent bundle
+  priority: must → Records are stored in the repository in <catalog root>/<component of the change>/usage/<change id>.yml, ordered by recorded time, run and model; a record of the same change, run and model (empty model when none was reported) replaces the earlier one, so a retry of the same report keeps every model entry and counts the usage once. The file is not part of the change: saving a record does not change the lifecycle, approval or staleness of the change, and records are not in the brief, the spec or the agent bundle
+  priority: must
+- Changed: `requirements` **R3**: GET /api/usage returns the totals by change, by ticket of the change, by role and by model, and by feature: exact (records naming only this feature, and records naming no feature of a change whose only feature entry is this feature) and shared (the other records of a change with this feature: naming several features, or none in a change with several), each split into total and the reported parts. Changes without records are listed as without data, never as 0
+  priority: must → GET /api/usage returns the totals by change, by ticket of the change, by role and by model, and by feature: exact (records naming only this feature, and records naming no feature of a change whose only feature entry is this feature) and shared (the other records of a change with this feature: naming several features, or none in a change with several), each split into total and the reported parts. Each change also carries its role breakdown with the models of that role. A sum with no known token total is without data for that total, never 0; a model recorded without a count appears with an unknown total. Changes without records are listed as without data, never as 0
+  priority: must
+- Changed: `acceptance` **A1**: Valid records are saved to the usage file of the change in order, a second record of the same run replaces the first; each kind of bad record is refused with its field; the change file, its lifecycle and staleness, the brief and the spec stay byte-identical
+  covers: R1, R2 → Valid single-model records are saved to the usage file of the change in order; a second record of the same run and model replaces the first; each kind of bad record is refused with its field; the change file, its lifecycle and staleness, the brief and the spec stay byte-identical
+  covers: R1, R2
+- Changed: `acceptance` **A2**: For records of two changes (one naming a single feature, one naming two, one naming none) and a record naming none of a change with one feature entry the totals by change, ticket, role, model and the exact and shared totals by feature are the expected ones; a change without records is listed as without data; the record naming none of the change with one feature entry is in the exact total of that feature
+  covers: R3 → For records of two changes (one naming a single feature, one naming two, one naming none) and a record naming none of a change with one feature entry the totals by change, ticket, role, model and the exact and shared totals by feature are the expected ones; a change without records is listed as without data; the record naming none of the change with one feature entry is in the exact total of that feature; each change with records exposes its role and model breakdown
+  covers: R3
+
+**Feature Token spent report** (`catalog.usage.show`) — changed
+
+- Added: `acceptance` **A4** With a change that has a planning run of two models and an implementation run of one model: grouping by change shows the change total and its role totals with each model; grouping by role and by model shows the same parts; a model recorded without a count appears without a total
+  covers: R1
+- Added: `tickets` **PRODUCTCREATOR-76** PRODUCTCREATOR-76
+- Changed: `requirements` **R1**: The Graph page has the mode Token spent: the reported tokens grouped by feature, change, ticket, role or model (the grouping is chosen on the page and kept in the saved view), largest first, with the total and the reported parts; a feature shows its exact and shared tokens apart; changes without data are listed as such
+  priority: must → The Graph page has the mode Token spent: the reported tokens grouped by feature, change, ticket, role or model (the grouping is chosen on the page and kept in the saved view), largest first, with the total and the reported parts; a feature shows its exact and shared tokens apart; a change shows its role totals and the models of each role; a model or role without a known token total is shown as without data, never as 0; changes without data are listed as such
+  priority: must
+
+**Feature Hand-over and acceptance rules of the PC flow** (`mcp.flow.accept`) — changed
+
+- Added: `tickets` **PRODUCTCREATOR-76** PRODUCTCREATOR-76
+- Changed: `requirements` **R7**: Planner rule "Record the usage": after each run of a sub-agent the planner records the tokens the client reported for it with record_usage (role implementer or reviewer, source notification when they come from the completion notification); when the client reports nothing, nothing is recorded
+  priority: must → Planner rule "Record the usage": the planner records the tokens the client reported for its own planning on the change with record_usage (role planner) and, after each run of a sub-agent, the tokens reported for that run (role implementer or reviewer, source notification when they come from the completion notification); when several models are reported for one run, each model is recorded; when the client reports nothing, nothing is recorded
+  priority: must
+- Changed: `acceptance` **A5**: The hand-over and acceptance rules of the skill contain "Record the usage" naming record_usage and saying that nothing is recorded when the client reports nothing
+  covers: R7 → The hand-over and acceptance rules of the skill contain "Record the usage" naming record_usage for planning (role planner) and for sub-agent runs (implementer or reviewer), and saying that nothing is recorded when the client reports nothing
+  covers: R7
 
 ### PRODUCTCREATOR-90: Stateless MCP server
 

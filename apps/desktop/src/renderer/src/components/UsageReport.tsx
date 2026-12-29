@@ -176,7 +176,17 @@ function rowsOf(group: UsageGroup, totals: UsageTotals, app: string): { rows: Ro
     case 'role':
       return { rows: totals.roles.map((x) => withBytes({ key: x.role, label: x.role, cells: [{ kind: 'total', usage: x.usage }], runs: x.usage.runs })), without: [] };
     case 'model':
-      return { rows: totals.models.map((x) => withBytes({ key: x.model, label: x.model, cells: [{ kind: 'total', usage: x.usage }], runs: x.usage.runs })), without: [] };
+      return {
+        rows: totals.models.map((x) =>
+          withBytes({
+            key: x.model,
+            label: x.model === '' ? t('usage.unknownModel') : x.model,
+            cells: [{ kind: 'total', usage: x.usage }],
+            runs: x.usage.runs,
+          }),
+        ),
+        without: [],
+      };
   }
 }
 
