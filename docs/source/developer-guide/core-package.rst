@@ -14,7 +14,9 @@ features, workflows, streams, business_objects, projects, apps, events, edges). 
 ``configureStorage({ watch: false })`` disables the watcher (CLI). The catalog rows are keyed by the
 project of their catalog file and the entry id (``BaseRepository``, row key ``<projectId>|<id>``,
 PRODUCTCREATOR-83), so equal ids of different projects never shadow each other; the getters by id take
-the project (or fall back to an id that only one project defines).
+the project (or fall back to an id that only one project defines). Entry HTTP routes accept ``app`` as
+a component id or a project id (PRODUCTCREATOR-93); list responses include ``project`` and ``component``
+on each row so the UI can pass that scope on Approve and other mutations.
 
 * **Manifest mode** (desktop): ``configureStorage({ manifest: toStorageEntities(projects) })`` — projects
   and components come from the project models; project/app CRUD over HTTP returns an error (the
