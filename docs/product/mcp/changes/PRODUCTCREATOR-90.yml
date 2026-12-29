@@ -1,6 +1,6 @@
 change: PRODUCTCREATOR-90
 name: Stateless MCP server
-lifecycle: approved
+lifecycle: implemented
 entries:
   - kind: feature
     id: mcp.server.serve
@@ -132,7 +132,7 @@ description: 'The MCP server keeps no session state: every request authenticates
 tickets:
   - PRODUCTCREATOR-90
 created: '2026-12-26T11:52:12Z'
-updated: '2026-12-26T13:22:26Z'
+updated: '2026-12-29T15:38:29Z'
 i18n:
   ru:
     name: Stateless-режим MCP-сервера

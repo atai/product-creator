@@ -130,9 +130,40 @@ describe('authentication and transport', () => {
     expect((await rawRequest({ ...bearer(), host: 'evil.example:80' })).status).toBe(403);
   });
 
-  it('requires initialize before any other call', async () => {
-    const res = await rawRequest(bearer(), 'POST', JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }));
-    expect(res.status).toBe(400);
+  it('tools/list and tools/call work without initialize or Mcp-Session-Id (stateless)', async () => {
+    const parseBody = (body: string) => (body.startsWith('event:') ? JSON.parse(body.split('\n').find((l) => l.startsWith('data:'))!.slice(5)) : JSON.parse(body));
+    const list = await rawRequest(bearer(), 'POST', JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }));
+    expect(list.status).toBe(200);
+    expect(parseBody(list.body).result.tools.map((t: { name: string }) => t.name)).toContain('list_projects');
+
+    const call = JSON.stringify({ jsonrpc: '2.0', id: 10, method: 'tools/call', params: { name: 'list_projects', arguments: {} } });
+    const withoutSid = await rawRequest(bearer(), 'POST', call);
+    expect(withoutSid.status).toBe(200);
+    expect(parseBody(withoutSid.body).result.content[0].text).toContain('"components"');
+
+    const withSid = await rawRequest({ ...bearer(), 'mcp-session-id': 'unknown-session' }, 'POST', call.replace('"id": 10', '"id": 11'));
+    expect(withSid.status).toBe(200);
+    expect(parseBody(withSid.body).result.content[0].text).toBe(parseBody(withoutSid.body).result.content[0].text);
+
+    const initBody = JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } });
+    expect((await rawRequest(bearer(), 'POST', initBody)).status).toBe(200);
+    expect((await rawRequest(bearer(), 'POST', initBody.replace('"id": 3', '"id": 4'))).status).toBe(200);
+  });
+
+  it('rejects GET and DELETE with 405', async () => {
+    const get405 = await new Promise<{ status: number; allow?: string }>((resolve, reject) => {
+      const req = http.request({ host: '127.0.0.1', port: server.port, path: '/mcp', method: 'GET', headers: { ...bearer(), accept: 'application/json' } }, (res) => {
+        res.resume();
+        resolve({ status: res.statusCode ?? 0, allow: res.headers.allow as string | undefined });
+      });
+      req.on('error', reject);
+      req.end();
+    });
+    expect(get405.status).toBe(405);
+    expect(get405.allow).toBe('POST');
+    const del = await rawRequest(bearer(), 'DELETE');
+    expect(del.status).toBe(405);
+    expect(JSON.parse(del.body).error).toBe('method_not_allowed');
   });
 
   it('answers only on /mcp', async () => {
@@ -1161,7 +1192,7 @@ describe('check_tickets (PRODUCTCREATOR-40, mcp.server.serve A3)', () => {
 });
 
 describe('scope and callers', () => {
-  it('read-only relay token: no write tools, session bound to the caller', async () => {
+  it('read-only relay token: no write tools; local token works with a stray session id', async () => {
     const relay = { authorization: `Bearer ${RELAY_KEY}`, [RELAY_HEADERS.token]: 'bot-1', [RELAY_HEADERS.scope]: 'READ', [RELAY_HEADERS.userAgent]: 'ChatGPT-User' };
     const { client, transport } = await connect(relay);
     const names = (await client.listTools()).tools.map((t) => t.name);
@@ -1173,9 +1204,8 @@ describe('scope and callers', () => {
     await client.callTool({ name: 'list_projects', arguments: {} });
     expect(audit.recent(50).find((e) => e.principal === 'relay:bot-1' && e.userAgent === 'ChatGPT-User' && e.action === 'list_projects')).toBeTruthy();
 
-    // the local token cannot ride on the relay session
-    const hijack = await rawRequest({ ...bearer(), 'mcp-session-id': transport.sessionId ?? '' }, 'POST', JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }));
-    expect(hijack.status).toBe(404);
+    const hijack = await rawRequest({ ...bearer(), 'mcp-session-id': transport.sessionId ?? 'stray' }, 'POST', JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }));
+    expect(hijack.status).toBe(200);
     await client.close();
   });
 
@@ -1193,12 +1223,12 @@ describe('scope and callers', () => {
     await client.close();
   });
 
-  it('changing the token ends local sessions', async () => {
+  it('after configure({ token }) the new token works with a stray session id; the old token is 401', async () => {
     server.configure({ scope: 'write' });
     const { client, transport } = await connect(bearer());
     server.configure({ token: 'rotated' });
-    const res = await rawRequest({ ...bearer('rotated'), 'mcp-session-id': transport.sessionId ?? '' }, 'POST', JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }));
-    expect(res.status).toBe(404);
+    const res = await rawRequest({ ...bearer('rotated'), 'mcp-session-id': transport.sessionId ?? 'stray' }, 'POST', JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }));
+    expect(res.status).toBe(200);
     expect((await rawRequest(bearer())).status).toBe(401);
     server.configure({ token: TOKEN });
     await client.close().catch(() => undefined);

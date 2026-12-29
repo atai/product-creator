@@ -1,9 +1,8 @@
-import { createHash, randomUUID, timingSafeEqual } from 'crypto';
+import { createHash, timingSafeEqual } from 'crypto';
 import * as http from 'http';
 import type { AddressInfo } from 'net';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
-import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
 import { ActionLog } from './audit.js';
 import type { McpHost, McpScope, Principal } from './host.js';
 import { z } from 'zod';
@@ -17,8 +16,6 @@ export const MCP_PATH = '/mcp';
 export const RELAY_HEADERS = { token: 'x-pc-relay-token', scope: 'x-pc-relay-scope', userAgent: 'x-pc-relay-ua' } as const;
 
 const MAX_BODY = 4 * 1024 * 1024;
-const MAX_SESSIONS = 50;
-const SESSION_IDLE_MS = 30 * 60 * 1000;
 
 export interface McpHttpServerOptions {
   host: McpHost;
@@ -39,11 +36,9 @@ export interface McpHttpServerOptions {
   relayKey?: string;
 }
 
-interface Session {
+interface RequestServer {
   transport: StreamableHTTPServerTransport;
   server: McpServer;
-  principalId: string;
-  lastSeen: number;
 }
 
 const digest = (value: string) => createHash('sha256').update(value).digest();
@@ -52,14 +47,12 @@ function safeEqual(a: string, b: string): boolean {
 }
 
 /**
- * MCP over Streamable HTTP on 127.0.0.1: bearer token, scope read/write, stateful sessions bound to the
- * caller, every tool call in the action log. Tools only see projects the host reports as open.
+ * MCP over Streamable HTTP on 127.0.0.1: bearer token, scope read/write, stateless mode (one fresh
+ * transport and McpServer per POST), every tool call in the action log. Tools only see projects the host reports as open.
  */
 export class McpHttpServer {
   readonly audit: ActionLog;
   private httpServer?: http.Server;
-  private sessions = new Map<string, Session>();
-  private sweeper?: NodeJS.Timeout;
   private lastAuthFailureLog = 0;
   private token: string;
   private scope: McpScope;
@@ -83,16 +76,10 @@ export class McpHttpServer {
     return Boolean(this.httpServer?.listening);
   }
 
-  /**
-   * New token and/or scope: open sessions end, clients must reconnect with the new credentials.
-   * A scope change ends relay sessions too (their effective scope depends on the local scope);
-   * a token change only affects local clients.
-   */
+  /** New token and/or scope: later requests use the updated credentials; `mcp-session-id` is ignored. */
   configure(update: { token?: string; scope?: McpScope }) {
-    const scopeChanged = update.scope !== undefined && update.scope !== this.scope;
     if (update.token !== undefined) this.token = update.token;
     if (update.scope !== undefined) this.scope = update.scope;
-    void this.closeSessions(scopeChanged ? undefined : 'local');
   }
 
   async start(): Promise<void> {
@@ -111,38 +98,15 @@ export class McpHttpServer {
     });
     this.httpServer = server;
     this.boundPort = (server.address() as AddressInfo).port;
-    this.sweeper = setInterval(() => void this.sweep(), 60_000);
-    this.sweeper.unref();
   }
 
   async stop(): Promise<void> {
-    if (this.sweeper) clearInterval(this.sweeper);
-    await this.closeSessions();
     const server = this.httpServer;
     this.httpServer = undefined;
     this.boundPort = 0;
     if (server) {
       server.closeAllConnections();
       await new Promise<void>((resolve) => server.close(() => resolve()));
-    }
-  }
-
-  /** Close sessions (all, or only those of local clients) */
-  async closeSessions(only?: 'local'): Promise<void> {
-    const entries = [...this.sessions.entries()].filter(([, s]) => !only || s.principalId === 'local');
-    for (const [id, s] of entries) {
-      this.sessions.delete(id);
-      await s.transport.close().catch(() => undefined);
-    }
-  }
-
-  private async sweep() {
-    const limit = Date.now() - SESSION_IDLE_MS;
-    for (const [id, s] of [...this.sessions.entries()]) {
-      if (s.lastSeen < limit) {
-        this.sessions.delete(id);
-        await s.transport.close().catch(() => undefined);
-      }
     }
   }
 
@@ -218,38 +182,29 @@ export class McpHttpServer {
     }
 
     const method = req.method ?? 'GET';
-    if (!['POST', 'GET', 'DELETE'].includes(method)) return this.json(res, 405, { error: 'method_not_allowed' }, { allow: 'GET, POST, DELETE' });
+    if (method !== 'POST') return this.json(res, 405, { error: 'method_not_allowed' }, { allow: 'POST' });
 
     let body: unknown;
-    if (method === 'POST') {
-      try {
-        body = await this.readBody(req);
-      } catch (error) {
-        const status = (error as { status?: number }).status ?? 400;
-        return this.rpcError(res, status, -32700, error instanceof Error ? error.message : 'Bad request');
-      }
+    try {
+      body = await this.readBody(req);
+    } catch (error) {
+      const status = (error as { status?: number }).status ?? 400;
+      return this.rpcError(res, status, -32700, error instanceof Error ? error.message : 'Bad request');
     }
 
-    const sessionId = typeof req.headers['mcp-session-id'] === 'string' ? req.headers['mcp-session-id'] : undefined;
-    let session: Session | undefined;
-    if (sessionId) {
-      session = this.sessions.get(sessionId);
-      // a session of another caller is indistinguishable from an unknown one
-      if (!session || session.principalId !== principal.id) return this.rpcError(res, 404, -32001, 'Session not found');
-    } else if (method !== 'POST' || !isInitializeRequest(body)) {
-      return this.rpcError(res, 400, -32000, 'Bad request: send "initialize" first and pass Mcp-Session-Id afterwards');
-    } else {
-      if (this.sessions.size >= MAX_SESSIONS) return this.rpcError(res, 429, -32000, 'Too many MCP sessions');
-      session = await this.createSession(principal);
+    // mcp-session-id is ignored in stateless mode (relay may still forward it)
+    const { transport, server } = await this.createRequestServer(principal);
+    try {
+      const authed = req as http.IncomingMessage & { auth?: { token: string; clientId: string; scopes: string[] } };
+      authed.auth = { token: '', clientId: principal.id, scopes: [principal.scope] };
+      await transport.handleRequest(authed, res, body);
+    } finally {
+      await transport.close().catch(() => undefined);
+      await server.close().catch(() => undefined);
     }
-
-    session.lastSeen = Date.now();
-    const authed = req as http.IncomingMessage & { auth?: { token: string; clientId: string; scopes: string[] } };
-    authed.auth = { token: '', clientId: principal.id, scopes: [principal.scope] };
-    await session.transport.handleRequest(authed, res, body);
   }
 
-  private async createSession(principal: Principal): Promise<Session> {
+  private async createRequestServer(principal: Principal): Promise<RequestServer> {
     const server = new McpServer(
       { name: 'product-creator', version: this.options.version ?? '0.0.0' },
       {
@@ -341,19 +296,11 @@ export class McpHttpServer {
         }
       }
     );
-    const sessions = this.sessions;
     const transport = new StreamableHTTPServerTransport({
-      sessionIdGenerator: () => randomUUID(),
+      sessionIdGenerator: undefined,
       enableJsonResponse: true,
-      onsessioninitialized: (id) => {
-        sessions.set(id, session);
-      },
     });
-    const session: Session = { transport, server, principalId: principal.id, lastSeen: Date.now() };
-    transport.onclose = () => {
-      if (transport.sessionId) sessions.delete(transport.sessionId);
-    };
     await server.connect(transport);
-    return session;
+    return { transport, server };
   }
 }

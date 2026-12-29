@@ -356,7 +356,7 @@
     "objects": 45,
     "workflows": 3,
     "streams": 2,
-    "changes": 1
+    "changes": 0
   },
   "limits": {
     "chunk": {
@@ -872,7 +872,7 @@
       "lifecycle": "implemented",
       "component": "mcp",
       "file": "features/mcp.server.serve.json",
-      "bytes": 2452,
+      "bytes": 3140,
       "issues": 0
     },
     {
@@ -1793,16 +1793,6 @@
       "component": "core",
       "file": "streams/catalog.change_lifecycle.json",
       "bytes": 3403,
-      "issues": 0
-    },
-    {
-      "kind": "change",
-      "id": "PRODUCTCREATOR-90",
-      "name": "Stateless MCP server",
-      "lifecycle": "approved",
-      "component": "mcp",
-      "file": "changes/PRODUCTCREATOR-90.json",
-      "bytes": 4172,
       "issues": 0
     },
     {
