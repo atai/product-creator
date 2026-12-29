@@ -1,5 +1,6 @@
 import { getStorage } from '../../../storage';
 import logger from '../../../logger';
+import { projectIdFromApp } from '../../handlers';
 import { validateModel } from '../../../validation/model';
 import { currentEntry, currentModel, entryFingerprint, isLive } from '../../../change/model';
 import { readProject } from '../../../project/model';
@@ -11,11 +12,15 @@ import { changeSize } from '../../../spec/work';
  */
 export async function GET(request: Request) {
   try {
-    const id = new URL(request.url).searchParams.get('id');
+    const params = new URL(request.url).searchParams;
+    const id = params.get('id');
     if (!id) return Response.json({ error: 'id is required' }, { status: 400 });
     const storage = await getStorage();
+    const project = params.get('project') ?? projectIdFromApp(storage, params.get('app')) ?? undefined;
+    const change = storage.getChangeById(id, project);
+    if (!change) return Response.json({ error: `change "${id}" does not exist` }, { status: 404 });
     const model = storage.modelSnapshot();
-    const entry = (model.changes ?? []).find((c) => c.data.change === id);
+    const entry = (model.changes ?? []).find((c) => c.data.change === id && (!project || c.project === project));
     if (!entry) return Response.json({ error: `change "${id}" does not exist` }, { status: 404 });
     const now = currentModel(model);
     const entries = entry.data.entries.map((e) => {

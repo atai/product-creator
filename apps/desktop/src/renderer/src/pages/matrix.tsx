@@ -16,6 +16,7 @@ interface MatrixFeature {
   planned?: 'new' | 'removed';
   change?: string;
   /** The project of the row, when another open project defines the same id (PRODUCTCREATOR-83) */
+  project?: string;
   projectName?: string;
 }
 
@@ -187,7 +188,7 @@ export default function MatrixPage() {
                                   data-feature={f.id}
                                   data-planned={f.planned ?? ''}
                                   data-change={f.change ?? ''}
-                                  href={`#/features/${f.id}`}
+                                  href={`#/features/${f.id}${f.project || appParam ? `?app=${encodeURIComponent(f.project || appParam || '')}` : ''}`}
                                   className={`text-xs hover:underline ${f.planned === 'removed' ? 'text-danger-fg line-through' : 'text-success hover:text-success-strong'}`}
                                   title={f.projectName ? `${f.id} · ${f.projectName}` : f.id}
                                 >

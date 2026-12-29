@@ -6,7 +6,9 @@ import {
 } from '../../../businessObjects/hierarchy';
 
 export interface BusinessObjectWithChildren extends BusinessObject {
-  childObjects?: BusinessObject[];
+  childObjects?: BusinessObjectWithChildren[];
+  project?: string;
+  component?: string;
 }
 
 export async function GET(request: Request) {
@@ -15,7 +17,7 @@ export async function GET(request: Request) {
     const appId = new URL(request.url).searchParams.get('app');
     const hierarchical = new URL(request.url).searchParams.get('hierarchical') === 'true';
 
-    const businessObjects = storage.entriesOf('business_object', appId);
+    const businessObjects = storage.entriesOfWithMeta('business_object', appId);
 
     // If hierarchical mode is requested, group objects by parent
     if (hierarchical) {

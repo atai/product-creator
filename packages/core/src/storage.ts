@@ -450,16 +450,28 @@ class FunctionStorage {
    * does not know (yet) has none: a list for it never falls back to the whole catalog.
    */
   entriesOf<K extends EntityKind>(kind: K, appId?: string | null): EntryOf[K][] {
-    const all = this.repositories()[kind].entries();
-    if (!appId) return all.map((e) => e.data);
-    const directories = new Set(this.appsOfScope(appId).map((a) => a.directory));
-    if (!directories.size) return [];
-    return all
-      .filter(({ file }) => {
+    return this.entriesOfWithMeta(kind, appId).map(({ project: _p, component: _c, ...data }) => data as EntryOf[K]);
+  }
+
+  /** Entries with the project and component of each row (list APIs, PRODUCTCREATOR-93 R6) */
+  entriesOfWithMeta<K extends EntityKind>(
+    kind: K,
+    appId?: string | null
+  ): (EntryOf[K] & { project?: string; component?: string })[] {
+    let all = this.repositories()[kind].entries();
+    if (appId) {
+      const directories = new Set(this.appsOfScope(appId).map((a) => a.directory));
+      if (!directories.size) return [];
+      all = all.filter(({ file }) => {
         const root = this.getRootForFilePath(file);
         return root !== null && directories.has(root);
-      })
-      .map((e) => e.data);
+      });
+    }
+    return all.map(({ data, file, project }) => ({
+      ...data,
+      ...(project ? { project } : {}),
+      ...(file ? { component: this.getAppIdForFilePath(file) } : {}),
+    }));
   }
 
   // Workflows

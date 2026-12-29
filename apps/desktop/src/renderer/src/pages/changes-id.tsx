@@ -362,7 +362,7 @@ export default function ChangePage() {
         <h3 className="font-semibold text-fg">
           {t(KIND_TITLE[e.kind])}{' '}
           {e.current ? (
-            <Link href={entryHref(e.kind, e.id)} className="text-accent-fg underline">
+            <Link href={entryHref(e.kind, e.id, e.component ?? view.component)} className="text-accent-fg underline">
               {name}
             </Link>
           ) : (

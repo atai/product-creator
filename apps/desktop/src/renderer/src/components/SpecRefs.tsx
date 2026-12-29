@@ -23,18 +23,19 @@ export interface ItemRefs {
 export type SpecRefsOf = Record<string, ItemRefs>;
 
 /** The references of the items of a feature (GET /api/spec-refs) */
-export function useSpecRefs(featureId: string): SpecRefsOf {
+export function useSpecRefs(featureId: string, app?: string): SpecRefsOf {
   const [refs, setRefs] = useState<SpecRefsOf>({});
   useEffect(() => {
     let alive = true;
-    fetch(`/api/spec-refs?feature=${encodeURIComponent(featureId)}`)
+    const q = app ? `&app=${encodeURIComponent(app)}` : '';
+    fetch(`/api/spec-refs?feature=${encodeURIComponent(featureId)}${q}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((data: { items: ({ item: string } & ItemRefs)[] } | null) => alive && setRefs(Object.fromEntries((data?.items ?? []).map(({ item, ...rest }) => [item, rest]))))
       .catch(() => alive && setRefs({}));
     return () => {
       alive = false;
     };
-  }, [featureId]);
+  }, [featureId, app]);
   return refs;
 }
 

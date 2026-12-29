@@ -11,6 +11,7 @@ import EntryDates from '@/components/EntryDates';
 import ApproveButton from '@/components/ApproveButton';
 import { t } from '@/i18n';
 import { useScreenParams } from '@/screenState';
+import { appendApp } from '@/entryScope';
 
 const VIEW = { lang: '' };
 import workflowSchema from '@pc/core/schema/workflow.schema.json';
@@ -34,6 +35,7 @@ export default function WorkflowEditPage() {
   const searchParams = useSearchParams();
   const workflowId = params.id as string;
   const isNew = workflowId === 'new';
+  const appScope = searchParams.get('app') ?? undefined;
 
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
@@ -101,7 +103,7 @@ export default function WorkflowEditPage() {
   const loadWorkflow = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await fetch(`/api/workflow?id=${encodeURIComponent(workflowId)}`);
+      const response = await fetch(appendApp(`/api/workflow?id=${encodeURIComponent(workflowId)}`, appScope));
 
       if (!response.ok) {
         throw new Error(t('wf.notFound'));
@@ -130,7 +132,7 @@ export default function WorkflowEditPage() {
     } finally {
       setLoading(false);
     }
-  }, [workflowId, reset]);
+  }, [workflowId, reset, appScope]);
 
   useEffect(() => {
     const appParam = searchParams.get('app');
@@ -176,7 +178,7 @@ export default function WorkflowEditPage() {
       const response = await fetch('/api/save-workflow', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workflow, ...(isNew && selectedApp ? { appId: selectedApp } : {}) }),
+        body: JSON.stringify({ workflow, ...((isNew ? selectedApp : appScope || selectedApp) ? { appId: isNew ? selectedApp : appScope || selectedApp } : {}) }),
       });
 
       if (!response.ok) {
@@ -214,11 +216,11 @@ export default function WorkflowEditPage() {
           <FormHelpHint hintKey="workflowDetail" />
           {!isNew && loaded && (
             <span className="ml-auto">
-              <ApproveButton kind="workflow" id={loaded.workflow} lifecycle={loaded.lifecycle} dirty={isDirty} onDone={() => void loadWorkflow()} />
+              <ApproveButton kind="workflow" id={loaded.workflow} lifecycle={loaded.lifecycle} dirty={isDirty} onDone={() => void loadWorkflow()} app={appScope || selectedApp || undefined} />
             </span>
           )}
         </div>
-        <PendingChanges kind="workflow" id={workflowId} />
+        <PendingChanges kind="workflow" id={workflowId} app={appScope || selectedApp || undefined} />
         {!isNew && <EntryDates entry={loaded} className="-mt-4 mb-6" />}
 
         {error && (

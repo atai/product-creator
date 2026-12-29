@@ -13,14 +13,16 @@ import { t } from '@/i18n';
 import { useResetScreen, useScreenParams } from '@/screenState';
 import { useProductGoals } from '@/components/GoalPicker';
 import { featuresOfGoal } from '@/goals';
+import { appendApp, rowAppScope, scopedRowKey, type CatalogRowScope } from '@/entryScope';
 
 // filters, search and sorting are the saved view of the screen (PRODUCTCREATOR-50)
 const VIEW = { q: '', context: '', owner: '', lifecycle: '', goal: '', sort: 'default' };
 
 export default function FeaturesPage() {
   const searchParams = useSearchParams();
-  const [functions, setFunctions] = useState<Feature[]>([]);
-  const [filteredFunctions, setFilteredFunctions] = useState<Feature[]>([]);
+  type FeatureRow = Feature & CatalogRowScope;
+  const [functions, setFunctions] = useState<FeatureRow[]>([]);
+  const [filteredFunctions, setFilteredFunctions] = useState<FeatureRow[]>([]);
   // streams give their goals to the features of their stages (PRODUCTCREATOR-71)
   const [streams, setStreams] = useState<Stream[]>([]);
   const goals = useProductGoals();
@@ -212,8 +214,8 @@ export default function FeaturesPage() {
           <div className="divide-y">
             {filteredFunctions.map((func) => (
               <Link
-                key={func.id}
-                href={`/features/${func.id}`}
+                key={scopedRowKey({ ...func, id: func.id })}
+                href={appendApp(`/features/${encodeURIComponent(func.id)}`, rowAppScope(func, appParam ?? undefined))}
                 className="block p-4 hover:bg-bg"
               >
                 <div className="flex justify-between items-start">

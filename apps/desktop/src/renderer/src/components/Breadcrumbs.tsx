@@ -103,13 +103,17 @@ const ENTRY_URL: Record<Exclude<EntryKind, 'goal'>, string> = {
 };
 
 /** Name of the entry: a goal of the product comes from the open projects (first project wins), the others from the API */
-async function entryInfo(kind: EntryKind, id: string): Promise<EntryInfo | null> {
+async function entryInfo(kind: EntryKind, id: string, app?: string | null): Promise<EntryInfo | null> {
   if (kind === 'goal') {
     const info = await window.pc.workspace.get();
     const goal = info.projects.flatMap((p) => p.project?.goals ?? []).find((g) => g.id === id);
     return goal ? { name: goal.name } : null;
   }
-  const r = await fetch(`${ENTRY_URL[kind]}?id=${encodeURIComponent(id)}`);
+  const r = await fetch(
+    app
+      ? `${ENTRY_URL[kind]}?id=${encodeURIComponent(id)}&app=${encodeURIComponent(app)}`
+      : `${ENTRY_URL[kind]}?id=${encodeURIComponent(id)}`
+  );
   const body = (r.ok ? await r.json() : null) as { name?: string; bounded_context?: string; change?: { name?: string } } | null;
   if (!body) return null;
   const data = kind === 'change' ? body.change : body;
@@ -117,13 +121,13 @@ async function entryInfo(kind: EntryKind, id: string): Promise<EntryInfo | null>
 }
 
 /** Name (and bounded context) of the entry the page shows */
-function useEntry(kind: EntryKind | undefined, id: string | undefined): EntryInfo | undefined {
+function useEntry(kind: EntryKind | undefined, id: string | undefined, app?: string | null): EntryInfo | undefined {
   const [entry, setEntry] = useState<{ key: string; info: EntryInfo } | undefined>();
-  const key = kind && id && id !== 'new' ? `${kind}:${id}` : '';
+  const key = kind && id && id !== 'new' ? `${kind}:${id}:${app ?? ''}` : '';
   useEffect(() => {
     if (!kind || !key || !id) return;
     let live = true;
-    entryInfo(kind, id)
+    entryInfo(kind, id, app)
       .then((info) => {
         if (live && info) setEntry({ key, info });
       })
@@ -131,7 +135,7 @@ function useEntry(kind: EntryKind | undefined, id: string | undefined): EntryInf
     return () => {
       live = false;
     };
-  }, [kind, id, key]);
+  }, [kind, id, key, app]);
   return entry?.key === key ? entry.info : undefined;
 }
 
@@ -143,9 +147,9 @@ export default function Breadcrumbs() {
   const resetScreen = useResetScreen();
   const { page, params } = useMemo(() => matchPage(location.pathname), [location.pathname]);
   const entryKind = page.crumbs.map((c) => ('entry' in c ? c.entry : undefined)).find(Boolean);
-  const entry = useEntry(entryKind, params.id);
-  const crumbs = buildCrumbs(page, params, entry, t);
   const app = new URLSearchParams(location.search).get('app');
+  const entry = useEntry(entryKind, params.id, app);
+  const crumbs = buildCrumbs(page, params, entry, t);
   // a crumb keeps the chosen component
   const withApp = (to: string) => (app ? `${to}${to.includes('?') ? '&' : '?'}app=${encodeURIComponent(app)}` : to);
   const shortcut = isMac ? '⌘' : 'Ctrl+';
