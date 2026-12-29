@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-29
+
+### Changed
+- PRODUCTCREATOR-76 Track token usage by model for planning and implementation (#39) ([d4a6315](https://github.com/atai/product-creator/commit/d4a63151be233b93de29dfb0238f2edc12644465))
+- PRODUCTCREATOR-90 Stateless MCP Streamable HTTP server (#40) ([5140baf](https://github.com/atai/product-creator/commit/5140baf9f2cf5e98d31ddb4b351495a9b29cc070))
+- PRODUCTCREATOR-94 Node 24 minimum (`engines.node` >= 24) (#41) ([3c8bb77](https://github.com/atai/product-creator/commit/3c8bb774ea29845d3557549c8beeeee6586f1ccc))
+
+### Fixed
+- PRODUCTCREATOR-93 Project-scoped entry lookups; Approve no longer fails with "business object not found" (#38) ([04cd78a](https://github.com/atai/product-creator/commit/04cd78a6767758ba0f0cd6ec296e82ace071233b))
+- PRODUCTCREATOR-80 Table overflow containment across Spec, Desktop lists, and document export (#37) ([5c2072c](https://github.com/atai/product-creator/commit/5c2072c2e71ef1a29f48da24a92da9c0bc8c3bd4))
+
+
 ## [0.11.13] - 2026-12-27
 
 ### Fixed
