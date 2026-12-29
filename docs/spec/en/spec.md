@@ -11,7 +11,8 @@ No errors or warnings; 1 design hint(s) in “Problems”.
 3. Data
 4. Workflows
 5. Streams
-6. Problems
+6. Changes
+7. Problems
 
 ## 1. Product
 
@@ -991,6 +992,8 @@ The Problems page lists validation errors and warnings with links to the entries
 #### Keep the catalogs of projects isolated (`catalog.project.isolate`)
 
 *implemented* · Component: Core package · added 2026-12-24 19:57 UTC · changed 2026-12-25 09:47 UTC · Tickets: [PRODUCTCREATOR-83](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-83), [PRODUCTCREATOR-88](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-88)
+
+*Pending change: [PRODUCTCREATOR-93](#productcreator-93-scoped-entry-actions-for-shared-ids-across-open-projects)*
 
 Every catalog entry belongs to its project: entries of different projects stay separate even with equal ids, references resolve inside the project, and a lookup by id finds the project's own entry.
 
@@ -3949,7 +3952,35 @@ flowchart TB
   n10 -.- n14
 ```
 
-## 6. Problems
+## 6. Changes
+
+*Planned changes of entries that exist or are new: the entries above show the current state until a change is implemented.*
+
+### PRODUCTCREATOR-93: Scoped entry actions for shared ids across open projects
+
+*draft* · Component: Core package · added 2026-12-29 15:15 UTC · Tickets: [PRODUCTCREATOR-93](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-93)
+
+When several open projects define the same entry ids, Approve and every other id-based lookup, save, lifecycle, rename, delete, link, diff and navigation name the project or component so they never return not found or act on the wrong project. List APIs return project and component per row, including in All projects.
+
+**Feature Keep the catalogs of projects isolated** (`catalog.project.isolate`) — changed
+
+- Added: `goals` **G5** G5
+- Added: `requirements` **R6** List APIs of features, business objects, workflows and streams include the project and the component of each row, including in the All projects view, so the UI can pass that scope on every lookup, navigation and mutation
+  priority: must
+- Added: `requirements` **R7** Single-entry reads and mutations (entry pages, entry lifecycle, save target, change lifecycle and implement, impact, spec-refs, acceptance) accept a project id or a component id as scope; with that scope they act only on that project's entry; without it an id defined by more than one open project is refused and never silently hits another project
+  priority: must
+- Added: `acceptance` **A5** In a workspace of two projects that define the same feature, business object, workflow and stream ids as drafts, POST /api/entry-lifecycle with the component id or the project id of one project approves that project's entry; without scope it returns not found; with the other project's scope it does not change the first; GET /api/workflow and GET /api/stream with ?app= return that project's entry; resolveSaveTarget accepts a project id and writes into the component that holds the entry
+  covers: R3, R7
+- Added: `acceptance` **A6** GET list routes for features, business objects, workflows and streams return project and component on each row when the same id exists in more than one open project (including without ?app=); Approve and entry navigation pass that scope so Approve succeeds for each project's own draft and never for the ambiguous id alone
+  covers: R4, R6
+- Added: `tickets` **PRODUCTCREATOR-93** PRODUCTCREATOR-93
+- Added: `decisions` **D1** The existing app (or appId) parameter of entry HTTP routes accepts either a component id or a project id; a project id scopes the lookup to that project and, for writes, resolves the save target to the component that already holds the entry
+  reason: Header scope and list filters already use app for both; Approve and detail pages must pass the same value without a second parameter name
+  date: 2026-12-29
+  status: accepted
+- Changed: `description`: Every catalog entry belongs to its project: entries of different projects stay separate even with equal ids, references resolve inside the project, and a lookup by id finds the project's own entry. → Every catalog entry belongs to its project: entries of different projects stay separate even with equal ids, references resolve inside the project, a lookup by id finds the project's own entry, and every UI and API action that names an entry by id also names its project or component.
+
+## 7. Problems
 
 | Severity | Entry | Field | Message |
 | --- | --- | --- | --- |
