@@ -8,7 +8,7 @@
     "entity": "server",
     "action": "serve",
     "lifecycle": "implemented",
-    "description": "Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default.",
+    "description": "Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; stateless: every request authenticates itself and the server keeps no session state between requests; off by default.",
     "calls": [
       "catalog.change.apply",
       "catalog.change.plan",
@@ -64,6 +64,10 @@
         "id": "R4",
         "text": "The read tool check_tickets runs the tracker check through POST /api/tracker/check",
         "priority": "must"
+      },
+      {
+        "id": "R5",
+        "text": "Requests are stateless: the server creates no sessions, keeps no caller state between requests, and answers a call the same way with a missing, stale or unknown Mcp-Session-Id header"
       }
     ],
     "acceptance": [
@@ -91,6 +95,22 @@
         ],
         "text": "check_tickets returns the issues of POST /api/tracker/check with the read scope",
         "verify": "pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R5"
+        ],
+        "text": "A tools/call POST without a prior initialize and without Mcp-Session-Id works; the same POST with an unknown Mcp-Session-Id gets the same answer",
+        "verify": "pnpm --filter @pc/mcp test server"
+      },
+      {
+        "id": "A5",
+        "covers": [
+          "R5"
+        ],
+        "text": "GET and DELETE on /mcp answer 405 Method Not Allowed",
+        "verify": "pnpm --filter @pc/mcp test server"
       }
     ],
     "constraints": [
@@ -105,10 +125,11 @@
       "PRODUCTCREATOR-66",
       "PRODUCTCREATOR-64",
       "PRODUCTCREATOR-65",
-      "PRODUCTCREATOR-40"
+      "PRODUCTCREATOR-40",
+      "PRODUCTCREATOR-90"
     ],
     "created": "2026-11-30T06:03:04Z",
-    "updated": "2026-12-10T10:01:06Z"
+    "updated": "2026-12-29T15:38:29Z"
   },
   "goals": [
     {

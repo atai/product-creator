@@ -45,7 +45,7 @@ export type McpScope = 'read' | 'write';
 
 /** Who is calling: the local token or a bot token of the relay */
 export interface Principal {
-  /** `local` or `relay:<botTokenId>`; sessions are bound to it */
+  /** `local` or `relay:<botTokenId>` */
   id: string;
   kind: 'local' | 'relay';
   /** Effective scope. For a relay caller: the stricter of the bot-token scope and the local scope setting */

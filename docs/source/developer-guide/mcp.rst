@@ -9,11 +9,11 @@ Architecture
 
 .. code-block:: text
 
-   agent ──HTTP──► McpHttpServer (127.0.0.1:<port>/mcp)      packages/mcp/src/server.ts
+   agent ──HTTP POST──► McpHttpServer (127.0.0.1:<port>/mcp)   packages/mcp/src/server.ts
                       │  bearer token → Principal {id, scope}
-                      │  session per initialize, bound to the Principal
+                      │  stateless: one fresh transport + McpServer per POST
                       ▼
-                   McpServer (per session) + registerTools()  packages/mcp/src/tools.ts
+                   McpServer (per request) + registerTools()  packages/mcp/src/tools.ts
                       │
                       ▼  McpHost (interface)                  packages/mcp/src/host.ts
                    apps/desktop/src/main/index.ts: workspace projects, core API dispatcher,
@@ -44,8 +44,10 @@ Security model
 * Every request needs ``Authorization: Bearer <token>`` (constant-time comparison). The token is
   ``pcmcp_`` + 32 random bytes; the scope belongs to the token (setting); relay callers get the stricter of their bot-token scope and this setting.
 * A write tool is registered only for a ``write`` principal and checks the scope again when called.
-* Sessions (``Mcp-Session-Id``) are bound to the caller; another caller gets ``404``. Changing the
-  token, scope or port closes the sessions of local clients.
+* Stateless Streamable HTTP (``sessionIdGenerator: undefined``): only ``POST`` is allowed (``GET``/``DELETE``
+  → ``405``). Each request is authenticated and served on a new transport; ``Mcp-Session-Id`` is ignored
+  (the relay may still forward it). Token and scope apply on every request; changing them in
+  ``configure()`` does not close connections.
 * Tools resolve the ``project`` argument against the open workspace only; component ids must belong to
   that project. Sync applies default actions with deletions turned into ``skip`` unless asked.
 * Every tool call and rejected request is recorded by ``ActionLog`` (``mcp-actions.log``, rotated at
@@ -55,7 +57,7 @@ Security model
 Prompts
 -------
 
-Besides the tools the server registers prompts (``server.ts``), for every session: ``product-creator`` (the skill,
+Besides the tools the server registers prompts (``server.ts``), on every request: ``product-creator`` (the skill,
 ``skill.ts``), ``implement`` (the brief of an implementer, ``skill.ts``) and ``check_links`` (PRODUCTCREATOR-66,
 ``linkReview.ts``). ``check_links`` takes ``id``, ``kind`` (``feature`` by default, or ``business_object``) and
 ``project``; it calls the read-only route ``GET /api/links/review?kind=&id=&project=`` (``reviewLinks`` in
@@ -119,8 +121,8 @@ service ``integrations/mcp-relay``); the PC side is ``packages/mcp/src/relay/`` 
   ``reconnectAfterMs``. Close ``4004``/``GOAWAY revoked`` and ``4003`` (replaced) stop the client until
   the user acts. PC sends ``PING`` every 30 s and expects ``PONG`` within 10 s; ``ws`` answers the
   relay's own WebSocket pings.
-* **Requests**: at most 16 streams (relay maximum 32). Only ``/mcp`` with GET/POST/DELETE is served
-  (``404``/``405`` otherwise). Body ≤ 4 MiB (``RST_STREAM TOO_LARGE``), credit is returned with
+* **Requests**: at most 16 streams (relay maximum 32). The relay may send GET/POST/DELETE to ``/mcp``;
+  the local server allows **POST** only (``404`` on other paths, ``405`` on GET/DELETE). Body ≤ 4 MiB (``RST_STREAM TOO_LARGE``), credit is returned with
   ``WINDOW_UPDATE``; responses are chunked to ≤ 64 KiB and sent within the 256 KiB stream window
   (flow control; the local response is paused when the queue is full). Non-SSE responses are capped at
   16 MiB, SSE streams get ``: ping`` keep-alive comments every 30 s. A ``deadlineMs`` timer resets the
@@ -134,13 +136,11 @@ service ``integrations/mcp-relay``); the PC side is ``packages/mcp/src/relay/`` 
   * the local request carries the **in-process relay key** (random per app start, never shown or stored)
     plus ``x-pc-relay-token`` / ``x-pc-relay-scope`` / ``x-pc-relay-ua``. ``McpHttpServer`` honours these
     headers **only** with that key, so a local client with the normal token cannot claim ``READ_WRITE``
-    (covered by tests), and a relay session cannot be used with the local token (sessions are bound to
-    the caller);
+    (covered by tests);
   * scope is enforced by PC and is the **stricter** of ``token.scope`` and the local ``scope`` setting
     (``McpHttpServer.authenticate``: ``write`` only if both allow it): ``READ`` tokens, and every token while
     the app is read-only, get no write tools and cannot call them (the ``instructions`` of such a session say
-    why; ``Principal.tokenScope`` / ``cappedByLocal`` record it). ``configure({scope})`` with a changed scope
-    closes **all** sessions, relay ones included, because the tool list depends on the scope; the action log records ``relay:<botTokenId>`` and the bot's User-Agent;
+    why; ``Principal.tokenScope`` / ``cappedByLocal`` record it). The next request after a scope change gets the new tool list; the action log records ``relay:<botTokenId>`` and the bot's User-Agent;
   * the device key is stored with Electron ``safeStorage`` (OS keychain) in ``settings.json`` and is
     refused when secure storage is unavailable; it is never logged and never sent to the renderer
     (``keyHint`` shows ``rld_<deviceId>.••••`` only);
@@ -160,18 +160,18 @@ service ``integrations/mcp-relay``); the PC side is ``packages/mcp/src/relay/`` 
 
 * ``ws://`` endpoints are accepted only for loopback (a relay started locally for tests); the endpoint is
   editable under *Advanced* in Settings.
-* The MCP sessions live in PC; ``Last-Event-ID`` resume is not used by the relay in v1, so a broken tunnel
-  fails the requests in flight (bots reinitialise).
+* The local MCP server is stateless; ``Last-Event-ID`` resume is not used by the relay in v1. A broken tunnel
+  fails the requests in flight; bots send a new ``POST`` per call.
 
 Tests
 -----
 
 ``packages/mcp/test/server.test.ts`` runs the real server on a free port with the real core on a
-temporary project and talks to it with the SDK client: authentication, Host check, sessions, scope,
+temporary project and talks to it with the SDK client: authentication, Host check, stateless POST, scope,
 create/list/get/update with ``source_file``, code sync preview/apply, action log.
 ``packages/mcp/test/relay.test.ts`` runs the real ``RelayClient`` against a fake relay (``ws`` server that
 speaks ``pc-relay.v1``) in front of the real MCP server: handshake and headers, 401/503 on upgrade,
-reconnect, 4003/4004, ``GOAWAY``, ``PING``/``PONG``, full MCP sessions with ``READ`` and ``READ_WRITE``
+reconnect, 4003/4004, ``GOAWAY``, ``PING``/``PONG``, relayed MCP with ``READ`` and ``READ_WRITE``
 tokens, forged-header and path/method checks, ``503`` while the local server is off, stream resets.
 ``apps/desktop/src/main/settings.test.ts`` covers the settings store (including the encrypted key and
 URL validation).

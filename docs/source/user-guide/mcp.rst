@@ -26,8 +26,9 @@ The default port is ``47631`` in the installed app and ``47632`` in a developmen
 together). Change it in the settings if it is taken.
 
 The token is stored in the app's data folder (``settings.json``) and differs between the installed
-app and a development run. **Regenerate** creates a new token and ends all agent sessions that use
-the old one. Changing the scope or the token also ends open sessions.
+app and a development run. **Regenerate** creates a new token: older tokens stop working on the next
+request. Changing the scope or the token applies from the next request (there are no long-lived MCP
+sessions on the server).
 
 Connect an agent
 ----------------
@@ -459,8 +460,8 @@ The scope of a remote agent is the **stricter** of its bot token scope and the *
      - read-write
      - read and write
 
-If you want a remote agent to write, set the local scope to *read-write* as well. Changing the scope ends open
-remote sessions too; the agent reconnects (a new ``initialize``) and gets the new tool list.
+If you want a remote agent to write, set the local scope to *read-write* as well. After you change the scope,
+the next request gets the new tool list.
 
 The app reports its local mode (*read_only* or *read_write*) to Emperor when it connects and again whenever you
 change the scope, so Emperor can warn you when a READ_WRITE token belongs to a read-only device. This needs a

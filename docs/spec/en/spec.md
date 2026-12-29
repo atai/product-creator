@@ -11,8 +11,7 @@ No errors or warnings; 1 design hint(s) in “Problems”.
 3. Data
 4. Workflows
 5. Streams
-6. Changes
-7. Problems
+6. Problems
 
 ## 1. Product
 
@@ -1526,11 +1525,9 @@ Remote agents reach the local MCP server through the Emperor relay; scope is the
 
 #### Serve MCP to local agents (`mcp.server.serve`)
 
-*implemented* · Component: MCP server package · added 2026-11-30 06:03 UTC · changed 2026-12-10 10:01 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65), [PRODUCTCREATOR-40](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-40)
+*implemented* · Component: MCP server package · added 2026-11-30 06:03 UTC · changed 2026-12-29 15:38 UTC · Tickets: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65), [PRODUCTCREATOR-40](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-40), [PRODUCTCREATOR-90](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-90)
 
-*Pending change: [PRODUCTCREATOR-90](#productcreator-90-stateless-mcp-server)*
-
-Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default.
+Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; stateless: every request authenticates itself and the server keeps no session state between requests; off by default.
 
 **Actors:** AI agent
 
@@ -1542,12 +1539,15 @@ Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write sc
 - **R2** Requests without the token are rejected
 - **R3** Read scope cannot call write tools
 - **R4** The read tool check_tickets runs the tracker check through POST /api/tracker/check
+- **R5** Requests are stateless: the server creates no sessions, keeps no caller state between requests, and answers a call the same way with a missing, stale or unknown Mcp-Session-Id header
 
 **Acceptance criteria**
 
 - **A1** (covers R2, R3): Wrong token → 401; write tool with read token → error
 - **A2** (covers R1): The server is not reachable on other network interfaces
 - **A3** (covers R4): check_tickets returns the issues of POST /api/tracker/check with the read scope
+- **A4** (covers R5): A tools/call POST without a prior initialize and without Mcp-Session-Id works; the same POST with an unknown Mcp-Session-Id gets the same answer
+- **A5** (covers R5): GET and DELETE on /mcp answer 405 Method Not Allowed
 
 **Constraints**
 
@@ -3949,27 +3949,7 @@ flowchart TB
   n10 -.- n14
 ```
 
-## 6. Changes
-
-*Planned changes of entries that exist or are new: the entries above show the current state until a change is implemented.*
-
-### PRODUCTCREATOR-90: Stateless MCP server
-
-*approved* · Component: MCP server package · added 2026-12-26 11:52 UTC · changed 2026-12-26 13:22 UTC · Tickets: [PRODUCTCREATOR-90](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-90)
-
-The MCP server keeps no session state: every request authenticates itself, so app restarts and client reconnections no longer break tool calls.
-
-**Feature Serve MCP to local agents** (`mcp.server.serve`) — changed
-
-- Added: `requirements` **R5** Requests are stateless: the server creates no sessions, keeps no caller state between requests, and answers a call the same way with a missing, stale or unknown Mcp-Session-Id header
-- Added: `acceptance` **A4** A tools/call POST without a prior initialize and without Mcp-Session-Id works; the same POST with an unknown Mcp-Session-Id gets the same answer
-  covers: R5
-- Added: `acceptance` **A5** GET and DELETE on /mcp answer 405 Method Not Allowed
-  covers: R5
-- Added: `tickets` **PRODUCTCREATOR-90** PRODUCTCREATOR-90
-- Changed: `description`: Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default. → Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; stateless: every request authenticates itself and the server keeps no session state between requests; off by default.
-
-## 7. Problems
+## 6. Problems
 
 | Severity | Entry | Field | Message |
 | --- | --- | --- | --- |

@@ -13,8 +13,7 @@
 3. Данные
 4. Процессы
 5. Потоки
-6. Изменения
-7. Проблемы
+6. Проблемы
 
 ## 1. Продукт
 
@@ -1528,11 +1527,9 @@ Remote agents reach the local MCP server through the Emperor relay; scope is the
 
 #### Serve MCP to local agents [EN] (`mcp.server.serve`)
 
-*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-10 10:01 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65), [PRODUCTCREATOR-40](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-40)
+*реализовано* · Компонент: MCP server package · добавлено 2026-11-30 06:03 UTC · изменено 2026-12-29 15:38 UTC · Задачи: [PRODUCTCREATOR-18](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-18), [PRODUCTCREATOR-66](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-66), [PRODUCTCREATOR-64](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-64), [PRODUCTCREATOR-65](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-65), [PRODUCTCREATOR-40](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-40), [PRODUCTCREATOR-90](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-90)
 
-*Ожидающее изменение: [PRODUCTCREATOR-90](#productcreator-90-stateless-режим-mcp-сервера)*
-
-Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default. [EN]
+Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; stateless: every request authenticates itself and the server keeps no session state between requests; off by default. [EN]
 
 **Участники:** ИИ-агент
 
@@ -1544,12 +1541,15 @@ Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write sc
 - **R2** Requests without the token are rejected [EN]
 - **R3** Read scope cannot call write tools [EN]
 - **R4** Инструмент чтения check_tickets запускает проверку в трекере через POST /api/tracker/check
+- **R5** Запросы не сохраняют состояние: сервер не создаёт сессий, не хранит состояние вызывающего между запросами и отвечает на вызов одинаково при отсутствующем или неизвестном заголовке Mcp-Session-Id
 
 **Критерии приёмки**
 
 - **A1** (покрывает R2, R3): Wrong token → 401; write tool with read token → error [EN]
 - **A2** (покрывает R1): The server is not reachable on other network interfaces [EN]
 - **A3** (покрывает R4): check_tickets возвращает проблемы POST /api/tracker/check в области чтения
+- **A4** (покрывает R5): POST с вызовом инструмента работает без предварительного initialize и без Mcp-Session-Id; тот же POST с неизвестным Mcp-Session-Id получает тот же ответ
+- **A5** (покрывает R5): GET и DELETE на /mcp отвечают 405 Method Not Allowed
 
 **Ограничения**
 
@@ -3951,27 +3951,7 @@ flowchart TB
   n10 -.- n14
 ```
 
-## 6. Изменения
-
-*Запланированные изменения существующих и новых записей: разделы выше показывают текущее состояние, пока изменение не реализовано.*
-
-### PRODUCTCREATOR-90: Stateless-режим MCP-сервера
-
-*согласовано* · Компонент: MCP server package · добавлено 2026-12-26 11:52 UTC · изменено 2026-12-26 13:22 UTC · Задачи: [PRODUCTCREATOR-90](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-90)
-
-MCP-сервер не хранит состояние сессий: каждый запрос аутентифицирует себя сам, поэтому рестарты приложения и переподключения клиентов не ломают вызовы инструментов.
-
-**Фича Serve MCP to local agents [EN]** (`mcp.server.serve`) — изменяется
-
-- Добавлено: `requirements` **R5** Запросы не сохраняют состояние: сервер не создаёт сессий, не хранит состояние вызывающего между запросами и отвечает на вызов одинаково при отсутствующем или неизвестном заголовке Mcp-Session-Id
-- Добавлено: `acceptance` **A4** POST с вызовом инструмента работает без предварительного initialize и без Mcp-Session-Id; тот же POST с неизвестным Mcp-Session-Id получает тот же ответ
-  covers: R5
-- Добавлено: `acceptance` **A5** GET и DELETE на /mcp отвечают 405 Method Not Allowed
-  covers: R5
-- Добавлено: `tickets` **PRODUCTCREATOR-90** PRODUCTCREATOR-90
-- Изменено: `description`: Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; off by default. [EN] → Streamable HTTP MCP server on 127.0.0.1 with a bearer token and read or write scope; stateless: every request authenticates itself and the server keeps no session state between requests; off by default. [EN]
-
-## 7. Проблемы
+## 6. Проблемы
 
 | Уровень | Запись | Поле | Сообщение |
 | --- | --- | --- | --- |

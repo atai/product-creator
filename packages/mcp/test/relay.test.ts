@@ -302,7 +302,7 @@ describe('local mode reported to the relay', () => {
 });
 
 describe('relayed requests', () => {
-  it('serves an MCP session; READ scope has no write tools; the bot is audited with its User-Agent', async () => {
+  it('serves stateless MCP; READ scope has no write tools; the bot is audited with its User-Agent', async () => {
     client = newClient();
     client.start();
     await relay.until(() => client.status().state === 'online');
@@ -310,19 +310,15 @@ describe('relayed requests', () => {
     const r1 = await relay.request(1, { body: init, scope: 'READ' });
     expect(r1.status).toBe(200);
     expect(r1.headers['content-type']).toContain('application/json');
-    const sid = r1.headers['mcp-session-id'];
-    expect(sid).toBeTruthy();
     expect(parse(r1.text).result.serverInfo.name).toBe('product-creator');
 
-    const r2 = await relay.request(2, { body: { jsonrpc: '2.0', method: 'notifications/initialized' }, headers: { 'mcp-session-id': sid } });
-    expect(r2.status).toBe(202);
-
-    const r3 = await relay.request(3, { body: rpc(2, 'tools/list'), headers: { 'mcp-session-id': sid } });
+    const straySid = 'client-or-relay-session-id';
+    const r3 = await relay.request(3, { body: rpc(2, 'tools/list'), headers: { 'mcp-session-id': straySid } });
     const names = parse(r3.text).result.tools.map((t: { name: string }) => t.name);
     expect(names).toContain('list_projects');
     expect(names).not.toContain('create_catalog_entry');
 
-    const r4 = await relay.request(4, { body: rpc(3, 'tools/call', { name: 'list_projects', arguments: {} }), headers: { 'mcp-session-id': sid } });
+    const r4 = await relay.request(4, { body: rpc(3, 'tools/call', { name: 'list_projects', arguments: {} }), headers: { 'mcp-session-id': straySid } });
     expect(parse(r4.text).result.content[0].text).toContain('"components": 1');
     expect(audit.recent(20).find((e) => e.principal === 'relay:bot-7' && e.userAgent === 'ChatGPT-User' && e.action === 'list_projects')).toBeTruthy();
   });
@@ -332,9 +328,7 @@ describe('relayed requests', () => {
     client = newClient();
     client.start();
     await relay.until(() => client.status().state === 'online');
-    const r1 = await relay.request(11, { body: init, scope: 'READ_WRITE' });
-    const sid = r1.headers['mcp-session-id'];
-    const r3 = await relay.request(12, { body: rpc(2, 'tools/list'), scope: 'READ_WRITE', headers: { 'mcp-session-id': sid } });
+    const r3 = await relay.request(12, { body: rpc(2, 'tools/list'), scope: 'READ_WRITE', headers: { 'mcp-session-id': 'stray' } });
     expect(parse(r3.text).result.tools.map((t: { name: string }) => t.name)).toContain('create_catalog_entry');
   });
 
@@ -345,31 +339,27 @@ describe('relayed requests', () => {
     await relay.until(() => client.status().state === 'online');
     const r1 = await relay.request(71, { body: init, scope: 'READ_WRITE' });
     expect(parse(r1.text).result.instructions).toContain('read-only');
-    const sid = r1.headers['mcp-session-id'];
-    const list = await relay.request(72, { body: rpc(2, 'tools/list'), scope: 'READ_WRITE', headers: { 'mcp-session-id': sid } });
+    const list = await relay.request(72, { body: rpc(2, 'tools/list'), scope: 'READ_WRITE', headers: { 'mcp-session-id': 'stray' } });
     const names = parse(list.text).result.tools.map((t: { name: string }) => t.name);
     expect(names).toContain('list_projects');
     for (const w of ['create_catalog_entry', 'update_catalog_entry', 'sync_code_apply', 'sync_schema_apply', 'generate_openapi']) expect(names).not.toContain(w);
-    const call = await relay.request(73, { body: rpc(3, 'tools/call', { name: 'create_catalog_entry', arguments: { project: 'demo', component: 'svc', kind: 'feature', data: {} } }), scope: 'READ_WRITE', headers: { 'mcp-session-id': sid } });
+    const call = await relay.request(73, { body: rpc(3, 'tools/call', { name: 'create_catalog_entry', arguments: { project: 'demo', component: 'svc', kind: 'feature', data: {} } }), scope: 'READ_WRITE', headers: { 'mcp-session-id': 'stray' } });
     expect(parse(call.text).error ?? parse(call.text).result.isError).toBeTruthy();
     expect(audit.recent(50).some((e) => e.action === 'create_catalog_entry' && e.principal === 'relay:bot-7' && e.outcome === 'ok')).toBe(false);
   });
 
-  it('switching the local scope ends relayed sessions; the new session gets the new effective scope', async () => {
+  it('switching the local scope changes the effective scope on the next request (no session invalidation)', async () => {
     setLocalScope('write');
     client = newClient();
     client.start();
     await relay.until(() => client.status().state === 'online');
-    const r1 = await relay.request(81, { body: init, scope: 'READ_WRITE' });
-    const sid = r1.headers['mcp-session-id'];
+    const sid = 'same-stray-id-throughout';
     const before = await relay.request(82, { body: rpc(2, 'tools/list'), scope: 'READ_WRITE', headers: { 'mcp-session-id': sid } });
     expect(parse(before.text).result.tools.map((t: { name: string }) => t.name)).toContain('create_catalog_entry');
 
     setLocalScope('read');
-    const stale = await relay.request(83, { body: rpc(3, 'tools/list'), scope: 'READ_WRITE', headers: { 'mcp-session-id': sid } });
-    expect(stale.status).toBe(404);
-    const r2 = await relay.request(84, { body: init, scope: 'READ_WRITE' });
-    const after = await relay.request(85, { body: rpc(2, 'tools/list'), scope: 'READ_WRITE', headers: { 'mcp-session-id': r2.headers['mcp-session-id'] } });
+    const after = await relay.request(83, { body: rpc(3, 'tools/list'), scope: 'READ_WRITE', headers: { 'mcp-session-id': sid } });
+    expect(after.status).toBe(200);
     expect(parse(after.text).result.tools.map((t: { name: string }) => t.name)).not.toContain('create_catalog_entry');
   });
 
@@ -378,24 +368,18 @@ describe('relayed requests', () => {
     client = newClient();
     client.start();
     await relay.until(() => client.status().state === 'online');
-    const r1 = await relay.request(91, { body: init, scope: 'READ' });
-    const list = await relay.request(92, { body: rpc(2, 'tools/list'), scope: 'READ', headers: { 'mcp-session-id': r1.headers['mcp-session-id'] } });
+    const list = await relay.request(92, { body: rpc(2, 'tools/list'), scope: 'READ', headers: { 'mcp-session-id': 'stray' } });
     expect(parse(list.text).result.tools.map((t: { name: string }) => t.name)).not.toContain('create_catalog_entry');
   });
 
-  it('forwards session DELETE as an empty 2xx, not RST_STREAM', async () => {
+  it('forwards DELETE as 405 from the local server, not RST_STREAM', async () => {
     client = newClient();
     client.start();
     await relay.until(() => client.status().state === 'online');
-    const opened = await relay.request(71, { body: init });
-    expect(opened.status).toBe(200);
-    const sid = opened.headers['mcp-session-id'];
-    expect(sid).toBeTruthy();
-    const closed = await relay.request(72, { method: 'DELETE', headers: { 'mcp-session-id': sid } });
+    const closed = await relay.request(72, { method: 'DELETE', headers: { 'mcp-session-id': 'stray' } });
     expect(closed.rst).toBeUndefined();
-    expect(closed.status).toBe(204);
-    expect(closed.text).toBe('');
-    expect(closed.headers['content-type']).toBeUndefined();
+    expect(closed.status).toBe(405);
+    expect(JSON.parse(closed.text).error).toBe('method_not_allowed');
   });
 
   it('cannot escalate the scope with forged headers (only the allow-list is forwarded)', async () => {
@@ -403,9 +387,7 @@ describe('relayed requests', () => {
     client.start();
     await relay.until(() => client.status().state === 'online');
     const forged = { 'x-pc-relay-scope': 'READ_WRITE', authorization: `Bearer ${LOCAL_TOKEN}`, host: 'evil' };
-    const r1 = await relay.request(21, { body: init, scope: 'READ', headers: forged });
-    const sid = r1.headers['mcp-session-id'];
-    const r3 = await relay.request(22, { body: rpc(2, 'tools/list'), scope: 'READ', headers: { 'mcp-session-id': sid, ...forged } });
+    const r3 = await relay.request(22, { body: rpc(2, 'tools/list'), scope: 'READ', headers: { 'mcp-session-id': 'stray', ...forged } });
     expect(parse(r3.text).result.tools.map((t: { name: string }) => t.name)).not.toContain('create_catalog_entry');
   });
 
