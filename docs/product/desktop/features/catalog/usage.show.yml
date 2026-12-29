@@ -25,7 +25,7 @@ code_refs: []
 requirements:
   - id: R1
     priority: must
-    text: 'The Graph page has the mode Token spent: the reported tokens grouped by feature, change, ticket, role or model (the grouping is chosen on the page and kept in the saved view), largest first, with the total and the reported parts; a feature shows its exact and shared tokens apart; changes without data are listed as such'
+    text: 'The Graph page has the mode Token spent: the reported tokens grouped by feature, change, ticket, role or model (the grouping is chosen on the page and kept in the saved view), largest first, with the total and the reported parts; a feature shows its exact and shared tokens apart; a change shows its role totals and the models of each role; a model or role without a known token total is shown as without data, never as 0; changes without data are listed as such'
   - id: R2
     priority: must
     text: A feature, change or ticket of the report links to its page
@@ -56,17 +56,24 @@ acceptance:
       - R5
     text: 'With records of which some carry sent_bytes and received_bytes: the columns show their sums in a readable size, a row without them a dash, and a click on the column sorts by it'
     verify: pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs usage-views
+  - id: A4
+    covers:
+      - R1
+    text: 'With a change that has a planning run of two models and an implementation run of one model: grouping by change shows the change total and its role totals with each model; grouping by role and by model shows the same parts; a model recorded without a count appears without a total'
+    verify: pnpm --filter @pc/core test usage
 tickets:
   - PRODUCTCREATOR-64
+  - PRODUCTCREATOR-76
+links_check: agent
 created: '2026-12-09T10:26:25Z'
-updated: '2026-12-09T11:26:21Z'
+updated: '2026-12-29T15:57:44Z'
 i18n:
   ru:
     name: Отчёт о расходе токенов
     description: 'Режим «Расход токенов» страницы «Граф» (Презентация): токены, которые сообщили агенты, по фиче, change, тикету, роли или модели.'
     requirements:
       R1:
-        text: 'На странице «Граф» есть режим «Расход токенов»: сообщённые токены по фиче, change, тикету, роли или модели (группировка выбирается на странице и хранится в сохранённом виде экрана), по убыванию, со всего и сообщёнными частями; у фичи точные и общие токены показаны отдельно; change без данных перечислены как таковые'
+        text: 'На странице «Граф» есть режим «Расход токенов»: сообщённые токены по фиче, change, тикету, роли или модели (группировка выбирается на странице и хранится в сохранённом виде экрана), по убыванию, со всего и сообщёнными частями; у фичи точные и общие токены показаны отдельно; у change — итоги по ролям и модели каждой роли; модель или роль без известного итога токенов показана как без данных, никогда как 0; change без данных перечислены как таковые'
       R2:
         text: Фича, change или тикет отчёта ссылаются на свою страницу
       R3:
@@ -82,12 +89,14 @@ i18n:
         text: 'На копии этого репозитория с записями расхода трёх change: у наибольшей строки полоса 100%, у другой — её доля; щелчок по заголовку колонки сортирует по ней, второй — в обратном порядке; пузыри — по одному на строку с данными, площади в отношении итогов, следуют переключателю группировки, пузырь открывает свою страницу; вид, группировка и сортировка переживают перезагрузку'
       A3:
         text: 'С записями, часть которых несёт sent_bytes и received_bytes: колонки показывают их суммы в читаемом размере, строка без них — прочерк, щелчок по колонке сортирует по ней'
+      A4:
+        text: 'У change с планированием на двух моделях и реализацией на одной: группировка по change показывает итог change и итоги ролей с каждой моделью; группировки по роли и по модели показывают те же части; модель без счёта появляется без итога'
     _source:
       name: ee3723e9
       description: ad2ff687
       requirements:
         R1:
-          text: 122275aa
+          text: f679e016
         R2:
           text: 3bc5de07
         R3:
@@ -103,3 +112,5 @@ i18n:
           text: c5e47c7b
         A3:
           text: 85ab01ac
+        A4:
+          text: '02313920'

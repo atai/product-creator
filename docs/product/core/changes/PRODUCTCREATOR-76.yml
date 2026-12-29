@@ -1,6 +1,6 @@
 change: PRODUCTCREATOR-76
 name: Track token usage by model for planning and implementation
-lifecycle: draft
+lifecycle: implemented
 entries:
   - kind: business_object
     id: token_usage
@@ -544,7 +544,7 @@ description: Record every model of a planning or implementation run with its tok
 tickets:
   - PRODUCTCREATOR-76
 created: '2026-12-29T15:32:46Z'
-updated: '2026-12-29T15:32:55Z'
+updated: '2026-12-29T15:57:44Z'
 i18n:
   ru:
     name: Учёт расхода токенов по моделям для планирования и реализации

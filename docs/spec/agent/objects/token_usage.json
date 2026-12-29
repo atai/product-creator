@@ -4,9 +4,10 @@
   "object": {
     "id": "token_usage",
     "name": "Token usage",
-    "description": "Tokens an agent reported for one run on a change",
+    "description": "Tokens an agent reported for one model of a run on a change (or an attributable total without a model breakdown)",
     "owner": "atai",
     "lifecycle": "implemented",
+    "links_check": "agent",
     "active": true,
     "fields": [
       {
@@ -32,17 +33,17 @@
       {
         "name": "model",
         "type": "string",
-        "description": "Model id as the agent reports it"
+        "description": "Model id as the agent reports it; empty when only a total is attributable and the model breakdown is unknown"
       },
       {
         "name": "run",
         "type": "string",
-        "description": "Id of the run given by the agent (A-Z, a-z, 0-9, _ and -, at most 64); a new record of the same run replaces the old one"
+        "description": "Id of the run given by the agent (A-Z, a-z, 0-9, _ and -, at most 64); a new record of the same run and model replaces the old one"
       },
       {
         "name": "total",
         "type": "integer",
-        "description": "Tokens of the run in total, as the agent reports them"
+        "description": "Tokens of this model (or of the run when no model breakdown is known), as the agent reports them; omitted when the model is known but no attributable count was reported"
       },
       {
         "name": "input",
@@ -76,10 +77,11 @@
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-64"
+      "PRODUCTCREATOR-64",
+      "PRODUCTCREATOR-76"
     ],
     "created": "2026-12-09T10:26:25Z",
-    "updated": "2026-12-09T10:26:26Z"
+    "updated": "2026-12-29T15:57:44Z"
   },
   "usedBy": [
     {
