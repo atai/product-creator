@@ -1,0 +1,90 @@
+{
+  "kind": "change",
+  "component": "cli",
+  "change": {
+    "change": "PRODUCTCREATOR-94",
+    "name": "Raise Node.js baseline to engines >=24",
+    "lifecycle": "draft",
+    "description": "Update release.npm.publish R1 (and ru translation) so the published CLI engines requirement matches the repo baseline Node >= 24.",
+    "tickets": [
+      "PRODUCTCREATOR-94"
+    ],
+    "created": "2026-12-29T15:33:12Z",
+    "updated": "2026-12-29T15:33:12Z"
+  },
+  "entries": [
+    {
+      "kind": "feature",
+      "id": "release.npm.publish",
+      "op": "upsert",
+      "component": "cli",
+      "name": "The CLI as an npm package",
+      "lifecycle": "implemented",
+      "requirements": {
+        "added": [],
+        "changed": [
+          {
+            "id": "R1",
+            "from": {
+              "id": "R1",
+              "priority": "must",
+              "text": "packages/cli builds the package @atai-ecooz/product-creator: bin product-creator, engines node >= 22, no dependency on Electron; the CLI of the desktop app, the core and the skill text are bundled into it (the core is not published on its own); package.json has a description for npm search (what Product Creator is and what the CLI does: feature catalog, product specification, CI, AI agents), keywords for these topics, homepage (the Product Creator page on ecooz.net, https://ecooz.net/support/docs/product-creator), repository and bugs (https://github.com/atai/product-creator), license and a files whitelist"
+            },
+            "to": {
+              "id": "R1",
+              "priority": "must",
+              "text": "packages/cli builds the package @atai-ecooz/product-creator: bin product-creator, engines node >= 24, no dependency on Electron; the CLI of the desktop app, the core and the skill text are bundled into it (the core is not published on its own); package.json has a description for npm search (what Product Creator is and what the CLI does: feature catalog, product specification, CI, AI agents), keywords for these topics, homepage (the Product Creator page on ecooz.net, https://ecooz.net/support/docs/product-creator), repository and bugs (https://github.com/atai/product-creator), license and a files whitelist"
+            }
+          }
+        ],
+        "removed": []
+      },
+      "fields": {
+        "added": [
+          {
+            "field": "tickets",
+            "key": "PRODUCTCREATOR-94",
+            "value": "PRODUCTCREATOR-94"
+          }
+        ],
+        "removed": [],
+        "changed": [],
+        "reordered": []
+      }
+    }
+  ],
+  "context": {
+    "goals": [
+      {
+        "id": "G4",
+        "name": "Agents change the catalog safely"
+      },
+      {
+        "id": "G1",
+        "name": "Errors visible early"
+      }
+    ],
+    "objects": [],
+    "calls": [
+      {
+        "id": "validation.catalog.lint",
+        "name": "Lint the catalog from a terminal and CI"
+      },
+      {
+        "id": "project.repository.init",
+        "name": "Connect a repository from the command line"
+      }
+    ],
+    "code": [
+      {
+        "component": "cli",
+        "file": "package.json",
+        "path": "packages/cli/package.json",
+        "role": "source_file"
+      }
+    ]
+  },
+  "checklist": [],
+  "stale": [],
+  "issues": []
+}

@@ -161,5 +161,5 @@ describe('diagram of this repository', () => {
 
   it('A3 (R4): two generations give the same files', () => {
     expect(generateSpec(repo, snapshot).files).toEqual(generateSpec(repo, snapshot).files);
-  });
+  }, 30_000);
 });

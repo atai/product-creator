@@ -4,7 +4,7 @@ Installation
 Requirements
 ------------
 
-* Node.js 22+ and pnpm 11+ (the repository uses pnpm workspaces)
+* Node.js 24+ and pnpm 11+ (the repository uses pnpm workspaces)
 * macOS, Linux or Windows (Electron)
 * Python 3.13+ only if you want to build this documentation (Sphinx 9.2)
 
@@ -80,7 +80,7 @@ Command line from npm (agents and CI)
 -------------------------------------
 
 The command line of Product Creator is published to npmjs.org as ``@atai-ecooz/product-creator``. It needs
-Node.js 22+ and nothing else: it does not contain Electron or the window. Agents and CI use it without
+Node.js 24+ and nothing else: it does not contain Electron or the window. Agents and CI use it without
 the desktop app:
 
 .. code-block:: bash

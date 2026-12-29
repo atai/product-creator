@@ -19,7 +19,7 @@ const result = await build({
   bundle: true,
   platform: 'node',
   format: 'esm',
-  target: 'node22',
+  target: 'node24',
   packages: 'external',
   alias: { '@pc/core': resolve(repo, 'packages/core/src'), '@pc/mcp': resolve(repo, 'packages/mcp/src') },
   metafile: true,
