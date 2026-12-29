@@ -11,8 +11,7 @@ No errors or warnings; 1 design hint(s) in “Problems”.
 3. Data
 4. Workflows
 5. Streams
-6. Changes
-7. Problems
+6. Problems
 
 ## 1. Product
 
@@ -33,7 +32,7 @@ Product Creator keeps the logic of a product (features, data, workflows) as YAML
 - **G4 Agents change the catalog safely** — Agents plan and change the catalog safely through MCP
   *Served by:* Refresh the screens on catalog writes (`app.ui.refresh`), Record acceptance results of criteria (`catalog.acceptance.record`), Implement a change (`catalog.change.apply`), Plan a change of existing entries (`catalog.change.plan`), Review and approve a change (`catalog.change.review`), Build the feature matrix (`catalog.matrix.build`), Keep the catalogs of projects isolated (`catalog.project.isolate`), List texts that are not translated (`catalog.translation.list`), Log agent actions (`mcp.actions.log`), Read the catalog through MCP (`mcp.catalog.read`), Write the catalog through MCP (`mcp.catalog.write`), Work with changes through MCP (`mcp.change.manage`), Hand-over and acceptance rules of the PC flow (`mcp.flow.accept`), Token-economy rules of the implementer (`mcp.flow.economize`), Planner rules of the PC flow (`mcp.flow.plan`), Reach the app remotely through the relay (`mcp.relay.connect`), Serve MCP to local agents (`mcp.server.serve`), Give agents the working method of Product Creator (`mcp.skill.serve`), Connect a repository from the command line (`project.repository.init`), Open projects (`project.workspace.open`), The CLI as an npm package (`release.npm.publish`), Select the scope of a spec (`spec.scope.select`), Check sizes and decide go or no-go (`spec.size.check`), Build the work package of a change or a feature (`spec.work_package.build`), Link code to features (`sync.code.link`), Check changes (`validation.change.check`), Check a plan before writing (`validation.plan.check`), Reject saves that break the model (`validation.save.guard`), streams: The life of a catalog change (`catalog.change_lifecycle`)
 - **G5 Convenient work in the app without an agent** — People plan, review and approve the catalog in the desktop app without an agent: navigation, forms, state of screens, changes
-  *Served by:* Report app errors to GlitchTip (`app.error.report`), Navigate between pages (`app.page.navigate`), Choose the scope of the screens (`app.scope.choose`), Restore the state of screens (`app.screen_state.restore`), Edit the app settings (`app.settings.edit`), Format agent prose and shared UI primitives (`app.ui.primitives`), Refresh the screens on catalog writes (`app.ui.refresh`), Update the app (`app.update.install`), Acceptance results on the feature page (`catalog.acceptance.edit`), Review and approve a change (`catalog.change.review`), Review a feature claim by claim (`catalog.feature.claim`), Review a feature on its detail page (`catalog.feature.review`), Pick up catalog files changed outside the app (`catalog.files.watch`), Move functions/ folders to features/ (`project.catalog.migrate`), Edit projects, services and libraries (`project.component.edit`), Goals of the product (`project.goals.edit`), Import services and libraries on first open (`project.layout.import`), Open projects (`project.workspace.open`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Preview a document (`spec.document.preview`), Tracker connection in the settings (`tracker.connection.edit`), streams: From an error to the fixed release (`app.error_lifecycle`)
+  *Served by:* Report app errors to GlitchTip (`app.error.report`), Navigate between pages (`app.page.navigate`), Choose the scope of the screens (`app.scope.choose`), Restore the state of screens (`app.screen_state.restore`), Edit the app settings (`app.settings.edit`), Format agent prose and shared UI primitives (`app.ui.primitives`), Refresh the screens on catalog writes (`app.ui.refresh`), Update the app (`app.update.install`), Acceptance results on the feature page (`catalog.acceptance.edit`), Review and approve a change (`catalog.change.review`), Review a feature claim by claim (`catalog.feature.claim`), Review a feature on its detail page (`catalog.feature.review`), Pick up catalog files changed outside the app (`catalog.files.watch`), Keep the catalogs of projects isolated (`catalog.project.isolate`), Move functions/ folders to features/ (`project.catalog.migrate`), Edit projects, services and libraries (`project.component.edit`), Goals of the product (`project.goals.edit`), Import services and libraries on first open (`project.layout.import`), Open projects (`project.workspace.open`), Set up documents, parties and brands (`spec.document.configure`), Export a document to PDF and HTML (`spec.document.export`), Preview a document (`spec.document.preview`), Tracker connection in the settings (`tracker.connection.edit`), streams: From an error to the fixed release (`app.error_lifecycle`)
 - **G6 Token spending control** — The tokens agents spend on changes and features are recorded when the agent reports them and summed by feature, change, ticket, role and model. A Token spent report under Presentation shows where they went; existing reports can mark the volume of each entry.
   *Served by:* Record and sum token usage (`catalog.usage.record`), Token spent report (`catalog.usage.show`), Token-economy rules of the implementer (`mcp.flow.economize`), Give agents the working method of Product Creator (`mcp.skill.serve`)
 
@@ -991,15 +990,13 @@ The Problems page lists validation errors and warnings with links to the entries
 
 #### Keep the catalogs of projects isolated (`catalog.project.isolate`)
 
-*implemented* · Component: Core package · added 2026-12-24 19:57 UTC · changed 2026-12-25 09:47 UTC · Tickets: [PRODUCTCREATOR-83](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-83), [PRODUCTCREATOR-88](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-88)
+*implemented* · Component: Core package · added 2026-12-24 19:57 UTC · changed 2026-12-29 15:40 UTC · Tickets: [PRODUCTCREATOR-83](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-83), [PRODUCTCREATOR-88](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-88), [PRODUCTCREATOR-93](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-93)
 
-*Pending change: [PRODUCTCREATOR-93](#productcreator-93-scoped-entry-actions-for-shared-ids-across-open-projects)*
-
-Every catalog entry belongs to its project: entries of different projects stay separate even with equal ids, references resolve inside the project, and a lookup by id finds the project's own entry.
+Every catalog entry belongs to its project: entries of different projects stay separate even with equal ids, references resolve inside the project, a lookup by id finds the project's own entry, and every UI and API action that names an entry by id also names its project or component.
 
 **Actors:** AI agent, Developer, Product owner
 
-**Serves goals:** G1 Errors visible early, G4 Agents change the catalog safely
+**Serves goals:** G1 Errors visible early, G4 Agents change the catalog safely, G5 Convenient work in the app without an agent
 
 **Requirements**
 
@@ -1008,6 +1005,8 @@ Every catalog entry belongs to its project: entries of different projects stay s
 - **R3** A lookup by id (a card, an entry page, a read tool, save and change operations) happens within a project: it finds the project's own entry and never the same-id entry of another project
 - **R4** Lists and reports of the whole workspace (the «All projects» view, the graph, the matrix, the problems) show the entries of every project with their project, so equal ids never mix
 - **R5** A catalog file that changes outside the app is reloaded into its project's namespace; a workspace change that adds or removes a project adds or removes exactly that project's entries
+- **R6** List APIs of features, business objects, workflows and streams include the project and the component of each row, including in the All projects view, so the UI can pass that scope on every lookup, navigation and mutation
+- **R7** Single-entry reads and mutations (entry pages, entry lifecycle, save target, change lifecycle and implement, impact, spec-refs, acceptance) accept a project id or a component id as scope; with that scope they act only on that project's entry; without it an id defined by more than one open project is refused and never silently hits another project
 
 **Acceptance criteria**
 
@@ -1015,6 +1014,12 @@ Every catalog entry belongs to its project: entries of different projects stay s
 - **A2** (covers R2): With the same business object defined differently in the two projects, each project's validation resolves its references to its own object, and a reference to an entry that only the other project has is an unknown-reference error
 - **A3** (covers R4): In the app a workspace of two projects with equal entry ids: every list, page and scope filter shows each project only its own entries (the two-project smoke scenario defines equal ids in both projects)
 - **A4** (covers R5): A catalog file changed outside the app and a workspace change that removes a project keep the namespaces correct
+- **A5** (covers R3, R7): In a workspace of two projects that define the same feature, business object, workflow and stream ids as drafts, POST /api/entry-lifecycle with the component id or the project id of one project approves that project's entry; without scope it returns not found; with the other project's scope it does not change the first; GET /api/workflow and GET /api/stream with ?app= return that project's entry; resolveSaveTarget accepts a project id and writes into the component that holds the entry
+- **A6** (covers R4, R6): GET list routes for features, business objects, workflows and streams return project and component on each row when the same id exists in more than one open project (including without ?app=); Approve and entry navigation pass that scope so Approve succeeds for each project's own draft and never for the ambiguous id alone
+
+**Decisions**
+
+- **D1** The existing app (or appId) parameter of entry HTTP routes accepts either a component id or a project id; a project id scopes the lookup to that project and, for writes, resolves the save target to the component that already holds the entry — Header scope and list filters already use app for both; Approve and detail pages must pass the same value without a second parameter name (2026-12-29)
 
 **Business objects:** `feature` (read), `business_object` (read), `workflow` (read), `stream` (read)
 
@@ -3952,35 +3957,7 @@ flowchart TB
   n10 -.- n14
 ```
 
-## 6. Changes
-
-*Planned changes of entries that exist or are new: the entries above show the current state until a change is implemented.*
-
-### PRODUCTCREATOR-93: Scoped entry actions for shared ids across open projects
-
-*draft* · Component: Core package · added 2026-12-29 15:15 UTC · Tickets: [PRODUCTCREATOR-93](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-93)
-
-When several open projects define the same entry ids, Approve and every other id-based lookup, save, lifecycle, rename, delete, link, diff and navigation name the project or component so they never return not found or act on the wrong project. List APIs return project and component per row, including in All projects.
-
-**Feature Keep the catalogs of projects isolated** (`catalog.project.isolate`) — changed
-
-- Added: `goals` **G5** G5
-- Added: `requirements` **R6** List APIs of features, business objects, workflows and streams include the project and the component of each row, including in the All projects view, so the UI can pass that scope on every lookup, navigation and mutation
-  priority: must
-- Added: `requirements` **R7** Single-entry reads and mutations (entry pages, entry lifecycle, save target, change lifecycle and implement, impact, spec-refs, acceptance) accept a project id or a component id as scope; with that scope they act only on that project's entry; without it an id defined by more than one open project is refused and never silently hits another project
-  priority: must
-- Added: `acceptance` **A5** In a workspace of two projects that define the same feature, business object, workflow and stream ids as drafts, POST /api/entry-lifecycle with the component id or the project id of one project approves that project's entry; without scope it returns not found; with the other project's scope it does not change the first; GET /api/workflow and GET /api/stream with ?app= return that project's entry; resolveSaveTarget accepts a project id and writes into the component that holds the entry
-  covers: R3, R7
-- Added: `acceptance` **A6** GET list routes for features, business objects, workflows and streams return project and component on each row when the same id exists in more than one open project (including without ?app=); Approve and entry navigation pass that scope so Approve succeeds for each project's own draft and never for the ambiguous id alone
-  covers: R4, R6
-- Added: `tickets` **PRODUCTCREATOR-93** PRODUCTCREATOR-93
-- Added: `decisions` **D1** The existing app (or appId) parameter of entry HTTP routes accepts either a component id or a project id; a project id scopes the lookup to that project and, for writes, resolves the save target to the component that already holds the entry
-  reason: Header scope and list filters already use app for both; Approve and detail pages must pass the same value without a second parameter name
-  date: 2026-12-29
-  status: accepted
-- Changed: `description`: Every catalog entry belongs to its project: entries of different projects stay separate even with equal ids, references resolve inside the project, and a lookup by id finds the project's own entry. → Every catalog entry belongs to its project: entries of different projects stay separate even with equal ids, references resolve inside the project, a lookup by id finds the project's own entry, and every UI and API action that names an entry by id also names its project or component.
-
-## 7. Problems
+## 6. Problems
 
 | Severity | Entry | Field | Message |
 | --- | --- | --- | --- |

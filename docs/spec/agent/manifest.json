@@ -287,6 +287,7 @@
         "catalog.feature.claim",
         "catalog.feature.review",
         "catalog.files.watch",
+        "catalog.project.isolate",
         "project.catalog.migrate",
         "project.component.edit",
         "project.goals.edit",
@@ -356,7 +357,7 @@
     "objects": 45,
     "workflows": 3,
     "streams": 2,
-    "changes": 1
+    "changes": 0
   },
   "limits": {
     "chunk": {
@@ -662,7 +663,7 @@
       "lifecycle": "implemented",
       "component": "core",
       "file": "features/catalog.project.isolate.json",
-      "bytes": 7219,
+      "bytes": 10186,
       "issues": 0
     },
     {
@@ -1793,16 +1794,6 @@
       "component": "core",
       "file": "streams/catalog.change_lifecycle.json",
       "bytes": 3403,
-      "issues": 0
-    },
-    {
-      "kind": "change",
-      "id": "PRODUCTCREATOR-93",
-      "name": "Scoped entry actions for shared ids across open projects",
-      "lifecycle": "draft",
-      "component": "core",
-      "file": "changes/PRODUCTCREATOR-93.json",
-      "bytes": 11556,
       "issues": 0
     },
     {
