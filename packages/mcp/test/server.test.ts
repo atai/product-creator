@@ -130,15 +130,20 @@ describe('authentication and transport', () => {
     expect((await rawRequest({ ...bearer(), host: 'evil.example:80' })).status).toBe(403);
   });
 
-  it('tools/list works without initialize or Mcp-Session-Id (stateless)', async () => {
+  it('tools/list and tools/call work without initialize or Mcp-Session-Id (stateless)', async () => {
     const parseBody = (body: string) => (body.startsWith('event:') ? JSON.parse(body.split('\n').find((l) => l.startsWith('data:'))!.slice(5)) : JSON.parse(body));
     const list = await rawRequest(bearer(), 'POST', JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }));
     expect(list.status).toBe(200);
     expect(parseBody(list.body).result.tools.map((t: { name: string }) => t.name)).toContain('list_projects');
 
-    const stray = await rawRequest({ ...bearer(), 'mcp-session-id': 'unknown-session' }, 'POST', JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }));
-    expect(stray.status).toBe(200);
-    expect(parseBody(stray.body).result.tools.map((t: { name: string }) => t.name)).toContain('list_projects');
+    const call = JSON.stringify({ jsonrpc: '2.0', id: 10, method: 'tools/call', params: { name: 'list_projects', arguments: {} } });
+    const withoutSid = await rawRequest(bearer(), 'POST', call);
+    expect(withoutSid.status).toBe(200);
+    expect(parseBody(withoutSid.body).result.content[0].text).toContain('"components"');
+
+    const withSid = await rawRequest({ ...bearer(), 'mcp-session-id': 'unknown-session' }, 'POST', call.replace('"id": 10', '"id": 11'));
+    expect(withSid.status).toBe(200);
+    expect(parseBody(withSid.body).result.content[0].text).toBe(parseBody(withoutSid.body).result.content[0].text);
 
     const initBody = JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } });
     expect((await rawRequest(bearer(), 'POST', initBody)).status).toBe(200);
