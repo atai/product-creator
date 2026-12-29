@@ -235,6 +235,7 @@ export const ru: Record<MessageKey, string> = {
   "usage.exact": "Точно",
   "usage.shared": "Общие",
   "usage.noData": "нет данных",
+  "usage.unknownModel": "итог (без разбивки по моделям)",
   "usage.empty": "Расход пока не сообщался.",
   "usage.withoutData": "Изменения без данных",
   "usage.exactHint": "Запуски, назвавшие только эту фичу",

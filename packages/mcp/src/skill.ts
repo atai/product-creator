@@ -360,12 +360,15 @@ ${write ? `- Known defects go to a **new** implementer (after two rejected repor
   is the first line of the brief: otherwise the implementer did not check the brief; send it back.
 - Check the report against the checklist of the package: every criterion is there, with its command and PASS or
   FAIL (the last lines of the output for a FAIL).
-${write ? `- **Record the usage.** After each run of a sub-agent, record the tokens your client reported for it with \`record_usage\`
-  (\`change\`, \`role\` implementer or reviewer, \`agent\`, \`model\`, a \`run\` id, \`total\` and the parts it reports; \`source\`
+${write ? `- **Record the usage.** Record the tokens your client reported for your own planning on the change with \`record_usage\`
+  (\`role\` planner, \`change\`, \`agent\`, \`model\` and/or \`total\`, a \`run\` id, the parts it reports; \`source\` as appropriate).
+  After each run of a sub-agent, record the tokens your client reported for that run (\`role\` implementer or reviewer,
+  \`change\`, \`agent\`, \`model\` and/or \`total\`, the same \`run\` id for that run, the parts it reports; \`source\`
   notification when they come from the completion notification; \`sent_bytes\` the bytes you handed over (the cover letter
   and the brief), \`received_bytes\` the bytes of the report you got back; \`features\` when the run worked on some features of the
-  change only). When your client reports nothing, nothing is recorded: never estimate or invent numbers, usage that is not
-  reported is shown as no data (\`get_usage\`, the Token spent mode of the Graph page).
+  change only). When several models are reported for one run, record each model separately (the same \`run\` id; a retry of the
+  same run and model replaces its record). When your client reports nothing, nothing is recorded: never estimate or invent numbers,
+  usage that is not reported is shown as no data (\`get_usage\`, the Token spent mode of the Graph page).
 ` : ''}- The detailed checks are yours, not the implementer's: break each new check of a requirement once (undo the code
   it guards, see the check fail, restore the code); run the verifies you doubt yourself, each with a time limit.
 - **Review the links** of every entry of the change that is in \`links_check: agent\`: the prompt \`check_links\` (\`id\`, \`kind\`
