@@ -62,7 +62,7 @@ afterEach(async () => {
 });
 
 describe('record usage (catalog.usage.record A1)', () => {
-  it('saves valid records into the usage file of the change in order; a second record of the same run replaces the first', async () => {
+  it('saves valid records into the usage file of the change in order; a second record of the same run and model replaces the first', async () => {
     const first = await post('/api/usage', run({ features: ['orders.order.create'], input: 60, output: 40, source: 'notification' }));
     expect(first).toMatchObject({ status: 200, body: { ok: true, records: 1 } });
     await post('/api/usage', run({ run: 'a0', total: 7 }));
@@ -86,7 +86,8 @@ describe('record usage (catalog.usage.record A1)', () => {
     ['features that are no list', run({ features: 'orders.order.create' }), 'features'],
     ['an unknown role', run({ role: 'boss' }), 'role'],
     ['no agent', run({ agent: '' }), 'agent'],
-    ['no model', run({ model: undefined }), 'model'],
+    ['neither model nor total', { ...run(), model: undefined, total: undefined }, 'model'],
+    ['input without total', run({ total: undefined, model: 'sonnet', input: 1 }), 'input'],
     ['a run id with a space', run({ run: 'a b' }), 'run'],
     ['a run id over 64 characters', run({ run: 'x'.repeat(65) }), 'run'],
     ['a negative total', run({ total: -1 }), 'total'],
@@ -149,6 +150,11 @@ describe('sum usage (catalog.usage.record A2)', () => {
     ]);
     expect(totals.roles.map((r: { role: string; usage: { total: number } }) => [r.role, r.usage.total])).toEqual([['implementer', 100], ['reviewer', 50], ['planner', 30]]);
     expect(totals.models.map((m: { model: string; usage: { total: number } }) => [m.model, m.usage.total])).toEqual([['sonnet', 100], ['opus', 80]]);
+    const prj1 = totals.changes.find((c: { change: string }) => c.change === 'PRJ-1');
+    expect(prj1?.roles.map((r: { role: string; models: { model: string }[] }) => [r.role, r.models.map((m) => m.model)])).toEqual([
+      ['implementer', ['sonnet']],
+      ['reviewer', ['opus']],
+    ]);
     // create: exact 100 (run a); shared 50 (run b names two features). notify: exact 30 (run c names none, PRJ-2 has only notify); shared 50 (run b)
     const feature = (id: string) => totals.features.find((f: { feature: string }) => f.feature === id);
     expect(feature('orders.order.create')).toEqual({ feature: 'orders.order.create', exact: expect.objectContaining({ total: 100, input: 60, output: 40 }), shared: expect.objectContaining({ total: 50 }) });
@@ -171,6 +177,58 @@ describe('sum usage (catalog.usage.record A2)', () => {
     const totals = await get('/api/usage');
     expect(totals.changes.map((c: { usage: unknown }) => c.usage)).toEqual([null, null, null]);
     expect([totals.tickets, totals.roles, totals.models, totals.features]).toEqual([[], [], [], []]);
+  });
+});
+
+describe('multi-model usage (catalog.usage.record A5)', () => {
+  it('keeps two models under the same run id; retries replace per model; unknown total; total without model', async () => {
+    await post('/api/usage', run({ run: 'multi', model: 'opus', total: 40, role: 'planner' }));
+    await post('/api/usage', run({ run: 'multi', model: 'sonnet', total: 60, role: 'planner' }));
+    expect(saved('PRJ-1')).toHaveLength(2);
+    await post('/api/usage', run({ run: 'multi', model: 'opus', total: 45, role: 'planner' }));
+    expect(saved('PRJ-1').filter((r) => r.run === 'multi')).toEqual([
+      expect.objectContaining({ model: 'opus', total: 45 }),
+      expect.objectContaining({ model: 'sonnet', total: 60 }),
+    ]);
+    await post('/api/usage', run({ run: 'unk', model: 'haiku', role: 'implementer', total: undefined }));
+    expect(saved('PRJ-1').find((r) => r.run === 'unk')).toMatchObject({ model: 'haiku' });
+    expect(saved('PRJ-1').find((r) => r.run === 'unk')).not.toHaveProperty('total');
+    await post('/api/usage', { change: 'PRJ-1', role: 'other', agent: 'claude-code', run: 'plain', total: 99 });
+    expect(saved('PRJ-1').find((r) => r.run === 'plain')).toMatchObject({ model: '', total: 99 });
+    const totals = await get('/api/usage');
+    const prj1 = totals.changes.find((c: { change: string }) => c.change === 'PRJ-1');
+    expect(prj1?.usage).toMatchObject({ runs: 3, total: 45 + 60 + 99 });
+    const planner = prj1?.roles.find((r: { role: string }) => r.role === 'planner');
+    expect(planner?.usage.total).toBe(105);
+    expect(planner?.models.map((m: { model: string; usage: { total: number | null } }) => [m.model, m.usage.total])).toEqual([
+      ['sonnet', 60],
+      ['opus', 45],
+    ]);
+    const implementer = prj1?.roles.find((r: { role: string }) => r.role === 'implementer');
+    expect(implementer?.models[0]?.usage.total).toBeNull();
+    expect(totals.models.find((m: { model: string }) => m.model === 'haiku')?.usage.total).toBeNull();
+    expect(totals.models.find((m: { model: string }) => m.model === '')?.usage.total).toBe(99);
+  });
+
+  it('a planning run of two models and an implementation run of one model: change role and model breakdown', async () => {
+    await post('/api/usage', run({ run: 'plan', model: 'opus', total: 30, role: 'planner' }));
+    await post('/api/usage', run({ run: 'plan', model: 'sonnet', total: 20, role: 'planner' }));
+    await post('/api/usage', run({ run: 'impl', model: 'sonnet', total: 100, role: 'implementer' }));
+    const totals = await get('/api/usage');
+    const prj1 = totals.changes.find((c: { change: string }) => c.change === 'PRJ-1');
+    expect(prj1?.usage?.total).toBe(150);
+    expect(prj1?.roles.map((r: { role: string; usage: { total: number } }) => [r.role, r.usage.total])).toEqual([
+      ['implementer', 100],
+      ['planner', 50],
+    ]);
+    expect(totals.roles.map((r: { role: string; usage: { total: number } }) => [r.role, r.usage.total])).toEqual([
+      ['implementer', 100],
+      ['planner', 50],
+    ]);
+    expect(totals.models.map((m: { model: string; usage: { total: number } }) => [m.model, m.usage.total])).toEqual([
+      ['sonnet', 120],
+      ['opus', 30],
+    ]);
   });
 });
 

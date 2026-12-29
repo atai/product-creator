@@ -75,9 +75,10 @@ function Sum({ usage, kind }: { usage: UsageSum | null; kind: string }) {
     );
   }
   const parts = PARTS.filter((p) => usage[p.part] !== null).map((p) => `${t(p.title)} ${count(usage[p.part] as number)}`);
+  const totalKnown = usage.total !== null;
   return (
-    <td className="px-4 py-3 text-sm" data-testid="usage-cell" data-kind={kind} data-total={usage.total} data-runs={usage.runs}>
-      <div className="font-medium text-fg">{count(usage.total)}</div>
+    <td className="px-4 py-3 text-sm" data-testid="usage-cell" data-kind={kind} data-total={totalKnown ? usage.total! : ''} data-runs={usage.runs}>
+      <div className={`font-medium ${totalKnown ? 'text-fg' : 'text-meta'}`}>{totalKnown ? count(usage.total as number) : t('usage.noData')}</div>
       {parts.length > 0 && <div className="text-xs text-fg-2">{parts.join(' · ')}</div>}
     </td>
   );
@@ -99,7 +100,9 @@ const bytesOf = (cells: { usage: UsageSum | null }[], field: 'sent_bytes' | 'rec
   cells.reduce<number | null>((n, c) => (c.usage?.[field] == null ? n : (n ?? 0) + c.usage[field]), null);
 const withBytes = (r: Omit<Row, 'sent' | 'received'>): Row => ({ ...r, sent: bytesOf(r.cells, 'sent_bytes'), received: bytesOf(r.cells, 'received_bytes') });
 
+/** Known token total for sorting and bars; rows without a known total count as 0 in the bar */
 const rowTotal = (r: Row) => r.cells.reduce((n, c) => n + (c.usage?.total ?? 0), 0);
+const rowTotalKnown = (r: Row) => r.cells.some((c) => c.usage && c.usage.total !== null);
 const cellTotal = (r: Row, kind: string) => r.cells.find((c) => c.kind === kind)?.usage?.total ?? null;
 
 /** Sorts by the column; equal values keep the largest first, then the name, so that the order is the same on every computer */
@@ -126,6 +129,11 @@ function sortRows(rows: Row[], sort: UsageSort): Row[] {
     const y = value(b);
     // a cell with no data is last in both directions
     if ((x === null) !== (y === null)) return x === null ? 1 : -1;
+    if (sort.key === 'share' || sort.key === 'total') {
+      const xk = rowTotalKnown(a);
+      const yk = rowTotalKnown(b);
+      if (xk !== yk) return xk ? -1 : 1;
+    }
     let c = 0;
     if (typeof x === 'string' && typeof y === 'string') c = compareEn(x, y);
     else if (x !== null && y !== null) c = (x as number) - (y as number);
@@ -144,15 +152,41 @@ function rowsOf(group: UsageGroup, totals: UsageTotals, app: string): { rows: Ro
         without: [],
       };
     case 'change': {
-      const all = totals.changes.map((c) => withBytes({ key: c.change, label: `${c.change} ${c.name}`, to: `/changes/${encodeURIComponent(c.change)}`, cells: [{ kind: 'total', usage: c.usage }], runs: c.usage?.runs ?? 0 }));
-      return { rows: all.filter((r) => r.cells[0].usage), without: all.filter((r) => !r.cells[0].usage) };
+      const rows: Row[] = [];
+      const without: Row[] = [];
+      for (const c of totals.changes) {
+        const main = withBytes({ key: c.change, label: `${c.change} ${c.name}`, to: `/changes/${encodeURIComponent(c.change)}`, cells: [{ kind: 'total', usage: c.usage }], runs: c.usage?.runs ?? 0 });
+        if (!c.usage) {
+          without.push(main);
+          continue;
+        }
+        rows.push(main);
+        for (const role of c.roles) {
+          rows.push(withBytes({ key: `${c.change}\t${role.role}`, label: `↳ ${role.role}`, cells: [{ kind: 'total', usage: role.usage }], runs: role.usage.runs }));
+          for (const m of role.models) {
+            const name = m.model === '' ? t('usage.unknownModel') : m.model;
+            rows.push(withBytes({ key: `${c.change}\t${role.role}\t${m.model}`, label: `↳↳ ${name}`, cells: [{ kind: 'total', usage: m.usage }], runs: m.usage.runs }));
+          }
+        }
+      }
+      return { rows, without };
     }
     case 'ticket':
       return { rows: totals.tickets.map((x) => withBytes({ key: x.ticket, label: x.ticket, to: `/changes?q=${encodeURIComponent(x.ticket)}`, cells: [{ kind: 'total', usage: x.usage }], runs: x.usage.runs })), without: [] };
     case 'role':
       return { rows: totals.roles.map((x) => withBytes({ key: x.role, label: x.role, cells: [{ kind: 'total', usage: x.usage }], runs: x.usage.runs })), without: [] };
     case 'model':
-      return { rows: totals.models.map((x) => withBytes({ key: x.model, label: x.model, cells: [{ kind: 'total', usage: x.usage }], runs: x.usage.runs })), without: [] };
+      return {
+        rows: totals.models.map((x) =>
+          withBytes({
+            key: x.model,
+            label: x.model === '' ? t('usage.unknownModel') : x.model,
+            cells: [{ kind: 'total', usage: x.usage }],
+            runs: x.usage.runs,
+          }),
+        ),
+        without: [],
+      };
   }
 }
 
@@ -254,7 +288,7 @@ export default function UsageReport({ group, view, sort, app, onGroup, onView, o
         <>
           {view === 'bubbles' ? (
             <div className="flex flex-wrap items-end gap-6 py-2" data-testid="usage-bubbles" data-group={group}>
-              {rows.map((r) => {
+              {(group === 'change' ? rows.filter((r) => !r.key.includes('\t')) : rows).map((r) => {
                 const total = rowTotal(r);
                 // the area is in proportion to the total: the diameter follows the square root
                 const d = largest > 0 ? BUBBLE_MAX * Math.sqrt(total / largest) : 0;

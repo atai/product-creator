@@ -2,7 +2,7 @@ id: token_usage
 name: Token usage
 owner: atai
 lifecycle: implemented
-description: Tokens an agent reported for one run on a change
+description: Tokens an agent reported for one model of a run on a change (or an attributable total without a model breakdown)
 active: true
 fields:
   - name: change
@@ -19,13 +19,13 @@ fields:
     description: The client that ran the model (e.g. claude-code, codex, cursor)
   - name: model
     type: string
-    description: Model id as the agent reports it
+    description: Model id as the agent reports it; empty when only a total is attributable and the model breakdown is unknown
   - name: run
     type: string
-    description: Id of the run given by the agent (A-Z, a-z, 0-9, _ and -, at most 64); a new record of the same run replaces the old one
+    description: Id of the run given by the agent (A-Z, a-z, 0-9, _ and -, at most 64); a new record of the same run and model replaces the old one
   - name: total
     type: integer
-    description: Tokens of the run in total, as the agent reports them
+    description: Tokens of this model (or of the run when no model breakdown is known), as the agent reports them; omitted when the model is known but no attributable count was reported
   - name: input
     type: integer
     description: Uncached input tokens, when reported
@@ -47,12 +47,14 @@ fields:
 tables: []
 tickets:
   - PRODUCTCREATOR-64
+  - PRODUCTCREATOR-76
+links_check: agent
 created: '2026-12-09T10:26:25Z'
-updated: '2026-12-09T10:26:26Z'
+updated: '2026-12-29T15:57:44Z'
 i18n:
   ru:
     name: Расход токенов
-    description: Токены, которые агент сообщил за один прогон по change
+    description: Токены, которые агент сообщил за одну модель прогона по change (или относимый итог без разбивки по моделям)
     fields:
       change:
         description: Id change, над которым работал прогон
@@ -63,11 +65,11 @@ i18n:
       agent:
         description: Клиент, который запускал модель (например claude-code, codex, cursor)
       model:
-        description: Id модели, как его сообщает агент
+        description: Id модели, как его сообщает агент; пусто, когда относим только итог и разбивка по моделям неизвестна
       run:
-        description: Id прогона от агента (A-Z, a-z, 0-9, _ и -, не длиннее 64); новая запись того же прогона заменяет старую
+        description: Id прогона от агента (A-Z, a-z, 0-9, _ и -, не длиннее 64); новая запись того же прогона и модели заменяет старую
       total:
-        description: Всего токенов прогона, как их сообщает агент
+        description: Токены этой модели (или прогона, если разбивка по моделям неизвестна), как их сообщает агент; опускается, когда модель известна, а относимого счёта нет
       input:
         description: Входные токены без кэша, если сообщены
       output:
@@ -82,7 +84,7 @@ i18n:
         description: Когда запись сохранена
     _source:
       name: 67908a8d
-      description: 1d5303b6
+      description: 16095af7
       fields:
         change:
           description: a8973c9a
@@ -93,11 +95,11 @@ i18n:
         agent:
           description: dd633ce5
         model:
-          description: 977191af
+          description: 726c08db
         run:
-          description: 22ac87bd
+          description: 6c64ca3a
         total:
-          description: 57f1ce34
+          description: 4e8dbef2
         input:
           description: 7555f510
         output:

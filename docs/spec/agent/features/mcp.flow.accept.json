@@ -10,6 +10,7 @@
     "lifecycle": "implemented",
     "description": "The rules the skill gives for handing work over and accepting it: the report of the implementer, the hand-over message, the detailed checks of the planner, time limits of runs and the link check.",
     "source_file": "skill.ts",
+    "links_check": "agent",
     "actors": [
       "ai_agent",
       "developer"
@@ -50,7 +51,7 @@
       },
       {
         "id": "R7",
-        "text": "Planner rule \"Record the usage\": after each run of a sub-agent the planner records the tokens the client reported for it with record_usage (role implementer or reviewer, source notification when they come from the completion notification); when the client reports nothing, nothing is recorded",
+        "text": "Planner rule \"Record the usage\": the planner records the tokens the client reported for its own planning on the change with record_usage (role planner) and, after each run of a sub-agent, the tokens reported for that run (role implementer or reviewer, source notification when they come from the completion notification); when several models are reported for one run, each model is recorded; when the client reports nothing, nothing is recorded",
         "priority": "must"
       },
       {
@@ -99,7 +100,7 @@
         "covers": [
           "R7"
         ],
-        "text": "The hand-over and acceptance rules of the skill contain \"Record the usage\" naming record_usage and saying that nothing is recorded when the client reports nothing",
+        "text": "The hand-over and acceptance rules of the skill contain \"Record the usage\" naming record_usage for planning (role planner) and for sub-agent runs (implementer or reviewer), and saying that nothing is recorded when the client reports nothing",
         "verify": "pnpm --filter @pc/mcp test skill"
       },
       {
@@ -112,10 +113,11 @@
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-64"
+      "PRODUCTCREATOR-64",
+      "PRODUCTCREATOR-76"
     ],
     "created": "2026-12-09T10:06:31Z",
-    "updated": "2026-12-09T11:26:21Z"
+    "updated": "2026-12-29T15:57:44Z"
   },
   "goals": [
     {

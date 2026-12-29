@@ -922,16 +922,16 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       title: 'Record the token usage of a run',
       write: true,
       description:
-        'Save the tokens a run reported for a change (PRODUCTCREATOR-64): the records are kept in the repository next to the change (usage/<change>.yml; not part of the change, its brief or the spec) and summed by feature, change, ticket, role and model (get_usage, the Token spent mode of the Graph page). Record only numbers the client reported (the completion notification of a sub-agent, a transcript, a hook); when it reports nothing, record nothing: usage that is not reported is shown as no data. `run` is the id of the run: a new record of the same change and run replaces the old one. `features` are features of the change the run worked on; leave it out when the run covered the whole change. A record with an unknown change, a feature outside the change, a bad run id or a negative or fractional number is refused and names the field.',
+        'Save the tokens a run reported for a change (PRODUCTCREATOR-64, PRODUCTCREATOR-76): the records are kept in the repository next to the change (usage/<change>.yml; not part of the change, its brief or the spec) and summed by feature, change, ticket, role and model (get_usage, the Token spent mode of the Graph page). Record only numbers the client reported (the completion notification of a sub-agent, a transcript, a hook); when it reports nothing, record nothing: usage that is not reported is shown as no data. A run may report several models: each model is a separate record with the same `run` id; a new record of the same change, run and model (empty model when none was reported) replaces the earlier one. At least one of `model` (non-empty) or `total` is required; a model without `total` records the model with an unknown count; `total` without `model` records an attributable total with unknown model breakdown. Token parts (input, output, cache_read, cache_write) only when `total` is given. `features` are features of the change the run worked on; leave it out when the run covered the whole change. A record with an unknown change, a feature outside the change, a bad run id, neither model nor total, or a negative or fractional number is refused and names the field.',
       input: {
         project: projectArg,
         change: z.string().describe('Id of the change the run worked on'),
         features: z.array(z.string()).optional().describe('Features of the change the run worked on; omit when it covered the whole change'),
         role: z.enum(['planner', 'implementer', 'reviewer', 'other']),
         agent: z.string().describe('The client that ran the model (claude-code, codex, cursor, ...)'),
-        model: z.string().describe('Model id as the client reports it'),
-        run: z.string().describe('Id of the run (A-Z, a-z, 0-9, _ and -, at most 64); the same run again replaces its record'),
-        total: z.number().describe('Tokens of the run in total, as reported (a whole number, 0 or more)'),
+        model: z.string().optional().describe('Model id as the client reports it; omit when only an attributable total is known'),
+        run: z.string().describe('Id of the run (A-Z, a-z, 0-9, _ and -, at most 64); the same run and model again replaces its record'),
+        total: z.number().optional().describe('Tokens of this model or of the run in total, as reported (a whole number, 0 or more); omit when the model is known but no count was reported'),
         input: z.number().optional().describe('Uncached input tokens, when reported'),
         output: z.number().optional().describe('Output tokens, when reported'),
         cache_read: z.number().optional().describe('Tokens read from the cache, when reported'),
@@ -955,7 +955,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Token usage totals',
       description:
-        'The tokens agents reported, summed by change (every change; `usage: null` is no data, never 0), by ticket, role and model, and by feature: `exact` (records naming only this feature, and records naming none in a change whose only feature entry is this feature) and `shared` (the other records of a change with this feature: several features named, or none in a change with several). Each sum has `runs`, `total` and the reported parts (input, output, cache_read, cache_write, sent_bytes, received_bytes; null when none was reported). `change` limits the answer to one change.',
+        'The tokens agents reported, summed by change (every change; `usage: null` is no data, never 0), by ticket, role and model, and by feature: `exact` (records naming only this feature, and records naming none in a change whose only feature entry is this feature) and `shared` (the other records of a change with this feature: several features named, or none in a change with several). Each sum has `runs` (unique run ids where that applies), `total` (null when no known token total, never 0 for no data) and the reported parts (input, output, cache_read, cache_write, sent_bytes, received_bytes; null when none was reported). Each change with records also has `roles`: role totals with the `models` of that role. `change` limits the answer to one change.',
       input: { project: projectArg, change: z.string().optional() },
     },
     async ({ project, change }) => {

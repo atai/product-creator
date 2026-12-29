@@ -235,6 +235,7 @@ export const de: Record<MessageKey, string> = {
   "usage.exact": "Genau",
   "usage.shared": "Geteilt",
   "usage.noData": "keine Daten",
+  "usage.unknownModel": "Gesamt (ohne Modellaufteilung)",
   "usage.empty": "Es wurde noch kein Verbrauch gemeldet.",
   "usage.withoutData": "Änderungen ohne Daten",
   "usage.exactHint": "Läufe, die nur dieses Feature nannten",

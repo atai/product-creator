@@ -13,6 +13,7 @@
       "catalog.usage.record"
     ],
     "source_file": "renderer/src/pages/graph.tsx",
+    "links_check": "agent",
     "objects": [
       {
         "id": "token_usage",
@@ -29,7 +30,7 @@
     "requirements": [
       {
         "id": "R1",
-        "text": "The Graph page has the mode Token spent: the reported tokens grouped by feature, change, ticket, role or model (the grouping is chosen on the page and kept in the saved view), largest first, with the total and the reported parts; a feature shows its exact and shared tokens apart; changes without data are listed as such",
+        "text": "The Graph page has the mode Token spent: the reported tokens grouped by feature, change, ticket, role or model (the grouping is chosen on the page and kept in the saved view), largest first, with the total and the reported parts; a feature shows its exact and shared tokens apart; a change shows its role totals and the models of each role; a model or role without a known token total is shown as without data, never as 0; changes without data are listed as such",
         "priority": "must"
       },
       {
@@ -79,13 +80,22 @@
         ],
         "text": "With records of which some carry sent_bytes and received_bytes: the columns show their sums in a readable size, a row without them a dash, and a click on the column sorts by it",
         "verify": "pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs usage-views"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R1"
+        ],
+        "text": "With a change that has a planning run of two models and an implementation run of one model: grouping by change shows the change total and its role totals with each model; grouping by role and by model shows the same parts; a model recorded without a count appears without a total",
+        "verify": "pnpm --filter @pc/core test usage"
       }
     ],
     "tickets": [
-      "PRODUCTCREATOR-64"
+      "PRODUCTCREATOR-64",
+      "PRODUCTCREATOR-76"
     ],
     "created": "2026-12-09T10:26:25Z",
-    "updated": "2026-12-09T11:26:21Z"
+    "updated": "2026-12-29T15:57:44Z"
   },
   "goals": [
     {
@@ -122,17 +132,17 @@
         {
           "name": "model",
           "type": "string",
-          "description": "Model id as the agent reports it"
+          "description": "Model id as the agent reports it; empty when only a total is attributable and the model breakdown is unknown"
         },
         {
           "name": "run",
           "type": "string",
-          "description": "Id of the run given by the agent (A-Z, a-z, 0-9, _ and -, at most 64); a new record of the same run replaces the old one"
+          "description": "Id of the run given by the agent (A-Z, a-z, 0-9, _ and -, at most 64); a new record of the same run and model replaces the old one"
         },
         {
           "name": "total",
           "type": "integer",
-          "description": "Tokens of the run in total, as the agent reports them"
+          "description": "Tokens of this model (or of the run when no model breakdown is known), as the agent reports them; omitted when the model is known but no attributable count was reported"
         },
         {
           "name": "input",

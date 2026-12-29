@@ -233,6 +233,7 @@ export const en = {
   "usage.exact": "Exact",
   "usage.shared": "Shared",
   "usage.noData": "no data",
+  "usage.unknownModel": "total (no model breakdown)",
   "usage.empty": "No usage has been reported yet.",
   "usage.withoutData": "Changes without data",
   "usage.exactHint": "Runs that named only this feature",
