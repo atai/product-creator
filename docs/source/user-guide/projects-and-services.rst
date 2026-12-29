@@ -104,7 +104,9 @@ that adds or removes a project adds or removes exactly that project's entries. R
 business objects, workflow steps, field types) resolve within the entry's own project: a reference to
 an entry that only another project defines is an unknown-reference error. The same id defined by two
 different projects is one ``duplicate_id`` warning in each of the two projects; equal ids inside one
-project stay an error.
+project stay an error. Actions that name an entry by id (Approve, open, save, change lifecycle) also
+pass the project or component of that row, including in *All projects*, so the same id in another
+open project is never touched (PRODUCTCREATOR-93).
 
 Stable ids (UUID)
 -----------------

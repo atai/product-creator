@@ -16,6 +16,7 @@ import { useScreenParams } from '@/screenState';
 
 const VIEW = { lang: '' };
 import { GoalPicker } from '@/components/GoalPicker';
+import { appendApp } from '@/entryScope';
 
 /**
  * Stream editor (PRODUCTCREATOR-43): a business process across stages. Each stage starts and ends with events and
@@ -155,6 +156,7 @@ export default function StreamEditPage() {
   const searchParams = useSearchParams();
   const streamId = params.id as string;
   const isNew = streamId === 'new';
+  const appScope = searchParams.get('app') ?? undefined;
 
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
@@ -197,7 +199,7 @@ export default function StreamEditPage() {
   const loadStream = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await fetch(`/api/stream?id=${encodeURIComponent(streamId)}`);
+      const response = await fetch(appendApp(`/api/stream?id=${encodeURIComponent(streamId)}`, appScope));
       if (!response.ok) throw new Error(t('st.notFound'));
       const stream: Stream = await response.json();
       setLoaded(stream);
@@ -220,7 +222,7 @@ export default function StreamEditPage() {
     } finally {
       setLoading(false);
     }
-  }, [streamId, reset]);
+  }, [streamId, reset, appScope]);
 
   useEffect(() => {
     const appParam = searchParams.get('app');
@@ -263,7 +265,7 @@ export default function StreamEditPage() {
       const response = await fetch('/api/save-stream', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ stream: toStream(data), ...(isNew && selectedApp ? { appId: selectedApp } : {}) }),
+        body: JSON.stringify({ stream: toStream(data), ...((isNew ? selectedApp : appScope || selectedApp) ? { appId: isNew ? selectedApp : appScope || selectedApp } : {}) }),
       });
       if (!response.ok) {
         const result = await response.json();
@@ -296,11 +298,11 @@ export default function StreamEditPage() {
           <FormHelpHint hintKey="streamDetail" />
           {!isNew && loaded && (
             <span className="ml-auto">
-              <ApproveButton kind="stream" id={loaded.stream} lifecycle={loaded.lifecycle} dirty={isDirty} onDone={() => void loadStream()} />
+              <ApproveButton kind="stream" id={loaded.stream} lifecycle={loaded.lifecycle} dirty={isDirty} onDone={() => void loadStream()} app={appScope || selectedApp || undefined} />
             </span>
           )}
         </div>
-        <PendingChanges kind="stream" id={streamId} />
+        <PendingChanges kind="stream" id={streamId} app={appScope || selectedApp || undefined} />
         {!isNew && <EntryDates entry={loaded} className="-mt-4 mb-6" />}
 
         {error && <div className="mb-6 p-4 bg-danger-muted border border-danger-border-soft rounded text-danger-fg">{error}</div>}

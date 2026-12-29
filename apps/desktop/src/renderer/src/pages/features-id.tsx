@@ -27,6 +27,7 @@ import { localize } from '@pc/core/i18n/text';
 import { LanguageTabs, useProjectLanguages } from '@/components/TranslationEditor';
 import ApproveButton from '@/components/ApproveButton';
 import { useSpecRefs } from '@/components/SpecRefs';
+import { appendApp } from '@/entryScope';
 
 const TABS = [
   { id: 'overview', key: 'review.overview' as const },
@@ -41,6 +42,7 @@ export default function FeatureDetail() {
   const id = params.id as string;
   const searchParams = useSearchParams();
   const wantedField = searchParams.get('field');
+  const appScope = searchParams.get('app') ?? undefined;
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -59,7 +61,7 @@ export default function FeatureDetail() {
   const load = useCallback(() => {
     // the open form keeps its input; the card is re-read when the screen shows it (app.ui.refresh R1)
     if (editMode) return;
-    fetch(`/api/feature?id=${id}`)
+    fetch(appendApp(`/api/feature?id=${id}`, appScope))
       .then((res) => {
         if (!res.ok) throw new Error(t('feature.notFound'));
         return res.json();
@@ -72,7 +74,7 @@ export default function FeatureDetail() {
         setError(t('feature.notFound'));
         setLoading(false);
       });
-  }, [id, editMode]);
+  }, [id, editMode, appScope]);
   useEffect(load, [load]);
   useOnCatalogRefresh(load);
 
@@ -119,6 +121,7 @@ export default function FeatureDetail() {
           onEdit={() => setEditMode(true)}
           onClaim={() => setClaimMode(true)}
           onLifecycle={(lifecycle) => setFeature({ ...feature, lifecycle })}
+          appScope={appScope}
         />
       )}
     </>
@@ -134,6 +137,7 @@ function FeatureReviewPage({
   onEdit,
   onClaim,
   onLifecycle,
+  appScope,
 }: {
   feature: Feature;
   shown: Feature;
@@ -143,8 +147,9 @@ function FeatureReviewPage({
   onEdit: () => void;
   onClaim: () => void;
   onLifecycle: (lifecycle: Feature['lifecycle']) => void;
+  appScope?: string;
 }) {
-  const refs = useSpecRefs(feature.id);
+  const refs = useSpecRefs(feature.id, appScope);
   const requirements = shown.requirements ?? [];
   const acceptance = shown.acceptance ?? [];
   const { reviewed, toggle } = useReviewedItems(feature.id, requirements);
@@ -165,7 +170,7 @@ function FeatureReviewPage({
   return (
     <div className="min-h-full">
       <div className="sticky top-0 z-30 border-b border-border bg-surface px-6 py-3" data-testid="feature-review-header">
-        <PendingChanges kind="feature" id={feature.id} />
+        <PendingChanges kind="feature" id={feature.id} app={appScope} />
         <ApprovalGaps id={feature.id} lifecycle={feature.lifecycle} />
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -188,7 +193,7 @@ function FeatureReviewPage({
             <button type="button" onClick={onEdit} className="rounded border border-border-strong bg-surface px-4 py-2 text-sm">
               {t('common.edit')}
             </button>
-            <ApproveButton kind="feature" id={feature.id} lifecycle={feature.lifecycle} onDone={onLifecycle} />
+            <ApproveButton kind="feature" id={feature.id} lifecycle={feature.lifecycle} onDone={onLifecycle} app={appScope} />
           </div>
         </div>
         <div className="mt-3 flex flex-wrap gap-1" data-testid="feature-review-tabs" role="tablist">
@@ -236,7 +241,7 @@ function FeatureReviewPage({
               </SectionCard>
               <FeatureSpecView feature={shown} reviewed={reviewed} onToggleReviewed={toggle} />
               <div id="section-links">
-                <ImpactPanel kind="feature" id={feature.id} />
+                <ImpactPanel kind="feature" id={feature.id} app={appScope} />
               </div>
             </div>
           }

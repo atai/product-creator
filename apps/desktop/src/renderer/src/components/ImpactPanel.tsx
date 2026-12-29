@@ -22,14 +22,15 @@ export default function ImpactPanel({ kind, id, app }: { kind: 'feature' | 'busi
   const [impact, setImpact] = useState<Impact | null>(null);
   const load = useCallback(() => {
     let alive = true;
-    fetch(`/api/impact?kind=${kind}&id=${encodeURIComponent(id)}`)
+    const q = app ? `&app=${encodeURIComponent(app)}` : '';
+    fetch(`/api/impact?kind=${kind}&id=${encodeURIComponent(id)}${q}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => alive && setImpact(data))
       .catch(() => alive && setImpact(null));
     return () => {
       alive = false;
     };
-  }, [kind, id]);
+  }, [kind, id, app]);
   useEffect(load, [load]);
   // a catalog write updates the impact in place (app.ui.refresh R1)
   useOnCatalogRefresh(load);

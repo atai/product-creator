@@ -18,6 +18,7 @@ import { objectsOfGoal } from '@/goals';
 const VIEW = { q: '', sort: '', id: '', goal: '' };
 import ApproveButton from '@/components/ApproveButton';
 import type { Lifecycle } from '@pc/core/types';
+import { rowAppScope, scopedRowKey, type CatalogRowScope } from '@/entryScope';
 
 export default function BusinessObjectsPage() {
   const searchParams = useSearchParams();
@@ -30,7 +31,8 @@ export default function BusinessObjectsPage() {
   const openId = view.id;
   const [expanded, setExpanded] = useState<Record<string, boolean>>(openId ? { [openId]: true } : {});
   const [expandedChildren, setExpandedChildren] = useState<Record<string, boolean>>({});
-  const [businessObjects, setBusinessObjects] = useState<BusinessObject[]>([]);
+  type BusinessObjectRow = BusinessObject & CatalogRowScope & { childObjects?: BusinessObjectRow[] };
+  const [businessObjects, setBusinessObjects] = useState<BusinessObjectRow[]>([]);
   const [loading, setLoading] = useState(true);
   // the goal filter: features (and the streams that give them goals) say which objects serve a goal (PRODUCTCREATOR-71)
   const [features, setFeatures] = useState<Feature[]>([]);
@@ -108,7 +110,7 @@ export default function BusinessObjectsPage() {
 
   /** The new status of an object approved from its row (it may be a child of another one) */
   const setLifecycle = (id: string, lifecycle: Lifecycle) => {
-    const update = (list: BusinessObject[]): BusinessObject[] => list.map((o) => (o.id === id ? { ...o, lifecycle } : o.childObjects ? { ...o, childObjects: update(o.childObjects) } : o));
+    const update = (list: BusinessObjectRow[]): BusinessObjectRow[] => list.map((o) => (o.id === id ? { ...o, lifecycle } : o.childObjects ? { ...o, childObjects: update(o.childObjects) } : o));
     setBusinessObjects((prev) => update(prev));
   };
 
@@ -205,7 +207,7 @@ export default function BusinessObjectsPage() {
                 const isExpanded = expanded[bo.id];
                 const hasChildren = bo.childObjects && bo.childObjects.length > 0;
                 return (
-                  <Fragment key={bo.id}>
+                  <Fragment key={scopedRowKey({ ...bo, id: bo.id })}>
                     <tr className="hover:bg-bg">
                       <td className="px-6 py-4 text-sm font-medium text-fg break-words">
                         {breakable(bo.id)}
@@ -223,7 +225,7 @@ export default function BusinessObjectsPage() {
                       <td className="px-6 py-4">
                         <span className="inline-flex items-center gap-2">
                           <LifecycleBadge lifecycle={bo.lifecycle} />
-                          <ApproveButton compact kind="business_object" id={bo.id} lifecycle={bo.lifecycle} onDone={(lifecycle) => setLifecycle(bo.id, lifecycle)} />
+                          <ApproveButton compact kind="business_object" id={bo.id} lifecycle={bo.lifecycle} onDone={(lifecycle) => setLifecycle(bo.id, lifecycle)} app={rowAppScope(bo, selectedApp || undefined)} />
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-meta">{formatDate(bo.updated)}</td>
@@ -335,7 +337,7 @@ export default function BusinessObjectsPage() {
                             </section>
                           </div>
 
-                          <ImpactPanel kind="business_object" id={bo.id} app={selectedApp || undefined} />
+                          <ImpactPanel kind="business_object" id={bo.id} app={rowAppScope(bo, selectedApp || undefined)} />
 
                           {/* Table Parts Section */}
                           {hasChildren && (

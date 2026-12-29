@@ -258,8 +258,8 @@ export async function planIntoChange(storage: CatalogStorage, project: ProjectMo
  * conflicting one is refused (R2), a draft too (R4); then it is implemented and kept as the record (R3). Entries
  * proposed as draft are written as approved (R5); a refusal or a failed write leaves the entries and the change as they were.
  */
-export async function implementChange(storage: CatalogStorage, id: string): Promise<WriteResult> {
-  const change = storage.getChangeById(id);
+export async function implementChange(storage: CatalogStorage, id: string, project?: string): Promise<WriteResult> {
+  const change = storage.getChangeById(id, project);
   if (!change) return { status: 404, body: { error: `change "${id}" does not exist` } };
   if (change.lifecycle !== 'approved') return { status: 400, body: { error: `change "${id}" is ${change.lifecycle}: only an approved change can be implemented` } };
   const model = storage.modelSnapshot();
@@ -269,7 +269,7 @@ export async function implementChange(storage: CatalogStorage, id: string): Prom
   const others = { ...model, changes: (model.changes ?? []).filter((c) => c.data.change !== id) };
   // catalog.change.apply R5: an entry proposed as draft is written as approved; the change keeps what was written
   const written = changeWhenImplemented(change);
-  const root = storage.getChangeRoot(id);
+  const root = storage.getChangeRoot(id, project);
   const result = await writeEntries(storage, planChangesOf(written), others, async () => {
     const saved = root ? await storage.saveChange({ ...written, lifecycle: 'implemented' }, root) : { success: false, error: 'change file not found' };
     if (!saved.success) throw new Error(`change "${id}" could not be marked implemented: ${saved.error ?? 'unknown error'}`);
@@ -279,11 +279,11 @@ export async function implementChange(storage: CatalogStorage, id: string): Prom
 }
 
 /** Lifecycle of a change (approve, drop); implementing goes through implementChange */
-export async function setChangeLifecycle(storage: CatalogStorage, id: string, lifecycle: 'draft' | 'approved' | 'removed'): Promise<WriteResult> {
-  const change = storage.getChangeById(id);
+export async function setChangeLifecycle(storage: CatalogStorage, id: string, lifecycle: 'draft' | 'approved' | 'removed', project?: string): Promise<WriteResult> {
+  const change = storage.getChangeById(id, project);
   if (!change) return { status: 404, body: { error: `change "${id}" does not exist` } };
   if (change.lifecycle === 'implemented') return { status: 400, body: { error: `change "${id}" is implemented` } };
-  const root = storage.getChangeRoot(id);
+  const root = storage.getChangeRoot(id, project);
   if (!root) return { status: 404, body: { error: `change "${id}" has no file` } };
   const saved = await storage.saveChange({ ...change, lifecycle }, root);
   return saved.success ? { status: 200, body: { ok: true, change: id, lifecycle } } : { status: 500, body: { error: saved.error ?? 'could not save' } };

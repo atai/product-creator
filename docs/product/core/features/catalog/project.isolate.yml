@@ -9,8 +9,9 @@ tags: []
 emits: []
 consumes: []
 apis: []
-description: 'Every catalog entry belongs to its project: entries of different projects stay separate even with equal ids, references resolve inside the project, and a lookup by id finds the project''s own entry.'
+description: 'Every catalog entry belongs to its project: entries of different projects stay separate even with equal ids, references resolve inside the project, a lookup by id finds the project''s own entry, and every UI and API action that names an entry by id also names its project or component.'
 source_file: repository/BaseRepository.ts
+links_check: agent
 objects:
   - access: read
     id: feature
@@ -42,6 +43,18 @@ acceptance:
     id: A4
     text: A catalog file changed outside the app and a workspace change that removes a project keep the namespaces correct
     verify: pnpm --filter @pc/core test isolation
+  - covers:
+      - R3
+      - R7
+    id: A5
+    text: In a workspace of two projects that define the same feature, business object, workflow and stream ids as drafts, POST /api/entry-lifecycle with the component id or the project id of one project approves that project's entry; without scope it returns not found; with the other project's scope it does not change the first; GET /api/workflow and GET /api/stream with ?app= return that project's entry; resolveSaveTarget accepts a project id and writes into the component that holds the entry
+    verify: pnpm --filter @pc/core test isolation
+  - covers:
+      - R4
+      - R6
+    id: A6
+    text: GET list routes for features, business objects, workflows and streams return project and component on each row when the same id exists in more than one open project (including without ?app=); Approve and entry navigation pass that scope so Approve succeeds for each project's own draft and never for the ambiguous id alone
+    verify: pnpm --filter @pc/core test isolation && pnpm desktop:build && node apps/desktop/scripts/smoke-screens.mjs scope
 actors:
   - ai_agent
   - developer
@@ -56,6 +69,22 @@ code_refs:
   - component: core
     file: http/routes/validation/route.ts
     role: per-project issues
+  - component: core
+    file: http/handlers.ts
+    symbol: resolveSaveTarget
+    role: save target with project or component scope
+  - component: core
+    file: http/routes/entry-lifecycle/route.ts
+    role: lifecycle with project or component scope
+  - component: core
+    file: http/routes/business-objects/route.ts
+    role: list rows with project and component
+  - component: core
+    file: http/routes/index/route.ts
+    role: feature list rows with project and component
+  - component: desktop
+    file: renderer/src/components/ApproveButton.tsx
+    role: Approve passes app scope
   - component: desktop
     file: ../scripts/smoke-screens.mjs
     role: two-project fixture with equal ids
@@ -63,6 +92,7 @@ component: core
 goals:
   - G1
   - G4
+  - G5
 requirements:
   - id: R1
     priority: must
@@ -79,11 +109,24 @@ requirements:
   - id: R5
     priority: must
     text: A catalog file that changes outside the app is reloaded into its project's namespace; a workspace change that adds or removes a project adds or removes exactly that project's entries
+  - id: R6
+    priority: must
+    text: List APIs of features, business objects, workflows and streams include the project and the component of each row, including in the All projects view, so the UI can pass that scope on every lookup, navigation and mutation
+  - id: R7
+    priority: must
+    text: Single-entry reads and mutations (entry pages, entry lifecycle, save target, change lifecycle and implement, impact, spec-refs, acceptance) accept a project id or a component id as scope; with that scope they act only on that project's entry; without it an id defined by more than one open project is refused and never silently hits another project
+decisions:
+  - id: D1
+    decision: The existing app (or appId) parameter of entry HTTP routes accepts either a component id or a project id; a project id scopes the lookup to that project and, for writes, resolves the save target to the component that already holds the entry
+    reason: Header scope and list filters already use app for both; Approve and detail pages must pass the same value without a second parameter name
+    date: '2026-12-29'
+    status: accepted
 tickets:
   - PRODUCTCREATOR-83
   - PRODUCTCREATOR-88
+  - PRODUCTCREATOR-93
 created: '2026-12-24T19:57:15Z'
-updated: '2026-12-25T09:47:54Z'
+updated: '2026-12-29T15:40:43Z'
 i18n:
   ru:
     acceptance:
@@ -95,7 +138,11 @@ i18n:
         text: 'В приложении workspace из двух проектов с одинаковыми id записей: каждый список, страница и фильтр охвата показывает каждому проекту только его записи (сценарий smoke для двух проектов задаёт одинаковые id в обоих проектах)'
       A4:
         text: Файл каталога, изменённый вне приложения, и изменение workspace, убирающее проект, сохраняют корректность пространств имён
-    description: 'Каждая запись каталога принадлежит своему проекту: записи разных проектов остаются раздельными даже с одинаковыми id, ссылки разрешаются внутри проекта, а поиск по id находит запись своего проекта.'
+      A5:
+        text: В workspace из двух проектов с одинаковыми id черновых feature, business object, workflow и stream POST /api/entry-lifecycle с id компонента или проекта одного из них согласует запись этого проекта; без охвата возвращает «не найдено»; с охватом другого проекта первую не меняет; GET /api/workflow и GET /api/stream с ?app= возвращают запись этого проекта; resolveSaveTarget принимает id проекта и пишет в компонент, где лежит запись
+      A6:
+        text: GET списков features, business objects, workflows и streams возвращает project и component в каждой строке, когда один и тот же id есть в нескольких открытых проектах (в том числе без ?app=); Approve и навигация к записи передают этот охват, поэтому Approve согласует черновик каждого проекта и не работает для неоднозначного id без охвата
+    description: 'Каждая запись каталога принадлежит своему проекту: записи разных проектов остаются раздельными даже с одинаковыми id, ссылки разрешаются внутри проекта, поиск по id находит запись своего проекта, а каждое действие UI и API, которое называет запись по id, также называет её проект или компонент.'
     name: Изолировать каталоги проектов
     requirements:
       R1:
@@ -108,9 +155,17 @@ i18n:
         text: Списки и отчёты всего workspace (вид «Все проекты», граф, матрица, проблемы) показывают записи каждого проекта с его проектом, поэтому одинаковые id не смешиваются
       R5:
         text: Файл каталога, изменённый вне приложения, перечитывается в пространство имён своего проекта; изменение workspace, добавляющее или убирающее проект, добавляет или убирает ровно записи этого проекта
+      R6:
+        text: API списков features, business objects, workflows и streams включает project и component каждой строки, в том числе во виде «Все проекты», чтобы UI передавал этот охват при каждом поиске, навигации и изменении
+      R7:
+        text: Чтения и изменения одной записи (страницы записей, lifecycle записи, цель сохранения, lifecycle и implement изменения, impact, spec-refs, acceptance) принимают id проекта или компонента как охват; с ним они действуют только на запись этого проекта; без него id, заданный несколькими открытыми проектами, отклоняется и никогда молча не попадает в другой проект
+    decisions:
+      D1:
+        decision: Существующий параметр app (или appId) маршрутов записей принимает id компонента или id проекта; id проекта ограничивает поиск этим проектом и для записи определяет цель сохранения как компонент, в котором запись уже лежит
+        reason: Охват в шапке и фильтры списков уже используют app для обоих; Approve и страницы деталей должны передавать то же значение без второго имени параметра
     _source:
       name: ad743910
-      description: 87ab980f
+      description: b86f9ff4
       requirements:
         R1:
           text: 7d8abb77
@@ -122,6 +177,10 @@ i18n:
           text: 57336e2f
         R5:
           text: 3c367424
+        R6:
+          text: 66efdcba
+        R7:
+          text: 8d071b77
       acceptance:
         A1:
           text: 14fc17ff
@@ -131,3 +190,11 @@ i18n:
           text: 712088bd
         A4:
           text: 28575b69
+        A5:
+          text: 63f16c8a
+        A6:
+          text: bdfd278b
+      decisions:
+        D1:
+          decision: d73709e1
+          reason: 103abdb2

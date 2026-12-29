@@ -877,7 +877,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
     },
     async ({ project, id }) => {
       const p = resolveProject(host, project);
-      const res = (await api(host, 'GET', `/api/change?id=${encodeURIComponent(id)}`)) as { change: Rec; component?: string; issues: Issue[] };
+      const res = (await api(host, 'GET', `/api/change?id=${encodeURIComponent(id)}&app=${encodeURIComponent(p.id)}`)) as { change: Rec; component?: string; issues: Issue[] };
       return { change: res.change, component: p.components.find((c) => c.id === res.component)?.slug, issues: projectView(p, res.issues, true) };
     }
   );
@@ -892,8 +892,8 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       input: { project: projectArg, id: z.string(), lifecycle: z.enum(['draft', 'approved', 'removed']) },
     },
     async ({ project, id, lifecycle }) => {
-      resolveProject(host, project);
-      const res = (await api(host, 'POST', '/api/change-lifecycle', { id, lifecycle })) as Rec;
+      const p = resolveProject(host, project);
+      const res = (await api(host, 'POST', '/api/change-lifecycle', { id, lifecycle, project: p.id })) as Rec;
       await host.changed?.();
       return res;
     }
@@ -910,7 +910,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
     },
     async ({ project, id }) => {
       const p = resolveProject(host, project);
-      const res = (await api(host, 'POST', '/api/implement-change', { id })) as Rec & { warnings?: Issue[] };
+      const res = (await api(host, 'POST', '/api/implement-change', { id, project: p.id })) as Rec & { warnings?: Issue[] };
       await host.changed?.();
       return { ...res, ...(res.warnings ? { warnings: projectView(p, res.warnings, true) } : {}) };
     }

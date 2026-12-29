@@ -2,7 +2,7 @@ import { getStorage } from '../../../storage';
 import logger from '../../../logger';
 import { KIND_INFO, normalizeKind } from '../../../catalog/kinds';
 import { rejectInvalidSave } from '../../../validation/guard';
-import { resolveSaveTarget } from '../../handlers';
+import { projectIdFromApp, resolveSaveTarget } from '../../handlers';
 
 /**
  * POST /api/entry-lifecycle { kind, id, lifecycle: approved | draft }: approve a draft entry or set an approved one
@@ -17,9 +17,9 @@ export async function POST(request: Request) {
     if (typeof body.id !== 'string' || !body.id) return Response.json({ error: 'id is required' }, { status: 400 });
     if (body.lifecycle !== 'approved' && body.lifecycle !== 'draft') return Response.json({ error: 'lifecycle must be approved or draft' }, { status: 400 });
     const storage = await getStorage();
-    // the lookup happens within the project of the given component or project scope (PRODUCTCREATOR-83)
-    const appArg = typeof body.app === 'string' && storage.getAppById(body.app) ? body.app : undefined;
-    const scope = typeof body.app === 'string' && body.app ? storage.appsOfScope(body.app)[0]?.projectId ?? undefined : undefined;
+    // the lookup happens within the project of the given component or project scope (PRODUCTCREATOR-83, D1)
+    const appArg = typeof body.app === 'string' && body.app ? body.app : undefined;
+    const scope = projectIdFromApp(storage, appArg);
     const entry = storage.getEntry(kind, body.id, scope) as { lifecycle?: string } | null;
     const target = resolveSaveTarget(storage, kind, body.id, appArg);
     if (!entry || 'error' in target) return Response.json({ error: `${KIND_INFO[kind].label} "${body.id}" not found` }, { status: 404 });

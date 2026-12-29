@@ -8,7 +8,7 @@ import { t } from '@/i18n';
  * an approval is a decision of the product owner and needs a button, not a field). Other statuses show nothing.
  * `dirty`: the page has unsaved edits, which the reload after the change would drop — ask first.
  */
-export default function ApproveButton({ kind, id, lifecycle, dirty, onDone, compact }: { kind: EntityKind; id: string; lifecycle?: Lifecycle; dirty?: boolean; onDone: (lifecycle: Lifecycle) => void; compact?: boolean }) {
+export default function ApproveButton({ kind, id, lifecycle, dirty, onDone, compact, app }: { kind: EntityKind; id: string; lifecycle?: Lifecycle; dirty?: boolean; onDone: (lifecycle: Lifecycle) => void; compact?: boolean; app?: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const current = lifecycle ?? 'draft';
@@ -19,7 +19,7 @@ export default function ApproveButton({ kind, id, lifecycle, dirty, onDone, comp
     setBusy(true);
     setError('');
     try {
-      const r = await fetch('/api/entry-lifecycle', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, id, lifecycle: next }) });
+      const r = await fetch('/api/entry-lifecycle', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, id, lifecycle: next, ...(app ? { app } : {}) }) });
       const body = (await r.json()) as { error?: string };
       if (!r.ok) setError(body.error ?? t('approve.failed'));
       else onDone(next);

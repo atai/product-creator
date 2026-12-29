@@ -6,6 +6,7 @@ import { openProject, toStorageEntities, PROJECT_FILE, type ProjectModel } from 
 import { configureStorage, getStorage, resetStorage, type FunctionStorage } from '../src/storage';
 import { validateModel } from '../src/validation/model';
 import { dispatch } from '../src/http/router';
+import { resolveSaveTarget } from '../src/http/handlers';
 import { buildMatrix } from '../src/catalog/matrix';
 import { buildDiagram } from '../src/diagram/build';
 import type { CatalogModel } from '../src/validation/model';
@@ -31,6 +32,8 @@ const card = (id: string, name: string) => {
 };
 const objectCard = (id: string, name: string, field: string) =>
   `id: ${id}\nname: ${name}\nowner: team\nlifecycle: implemented\nfields:\n  - name: ${field}\n    type: string\n`;
+const workflowCard = (id: string, name: string) => `workflow: ${id}\nname: ${name}\nlifecycle: draft\nsteps: []\n`;
+const streamCard = (id: string, name: string) => `stream: ${id}\nname: ${name}\ngoal: ${name}\nlifecycle: draft\nstages: []\n`;
 
 /** A project with one component (svc) and the same entry ids as the other project, but its own content */
 async function makeProject(name: string): Promise<ProjectModel> {
@@ -261,5 +264,86 @@ describe('matrix and diagram of the workspace (catalog.project.isolate R4)', () 
     const scopedDiagram = buildDiagram(model, 'calls', { components: ['c2'] });
     expect(scopedDiagram.nodes.map((n) => n.id).sort()).toEqual(['feature:orders.order.create', 'feature:orders.order.pay']);
     expect(scopedDiagram.nodes.every((n) => n.project === undefined)).toBe(true);
+  });
+});
+
+/** Scoped entry actions when the same ids exist in two projects (PRODUCTCREATOR-93 A5, A6) */
+describe('scoped entry actions for shared ids (catalog.project.isolate A5, A6)', () => {
+  const writeSharedDrafts = () => {
+    for (const [proj, name] of [
+      [first, 'first'],
+      [second, 'second'],
+    ] as const) {
+      const catalog = path.join(root, name, proj.components[0].catalog);
+      write(catalog, 'features/orders/order.create.yml', card('orders.order.create', `${name} create`).replace('lifecycle: implemented', 'lifecycle: draft'));
+      write(catalog, 'business-objects/order.yml', objectCard('order', `${name} order`, name).replace('lifecycle: implemented', 'lifecycle: draft'));
+      write(catalog, 'workflows/shared.flow.yml', workflowCard('shared.flow', `${name} flow`));
+      write(catalog, 'streams/shared.stream.yml', streamCard('shared.stream', `${name} stream`));
+    }
+  };
+
+  const post = async (url: string, body: unknown) => {
+    const res = await dispatch(new Request(`http://pc.local${url}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }));
+    return { status: res.status, body: (await res.json()) as { ok?: boolean; error?: string; lifecycle?: string } };
+  };
+  const get = async (url: string) => {
+    const res = await dispatch(new Request(`http://pc.local${url}`));
+    return { status: res.status, body: (await res.json()) as Record<string, unknown> & { name?: string; error?: string } };
+  };
+
+  it('POST /api/entry-lifecycle scopes approve; GET workflow and stream use ?app=; resolveSaveTarget accepts project id', async () => {
+    writeSharedDrafts();
+    const storage = await load();
+    const componentOf = (p: ProjectModel) => p.components[0].id;
+
+    expect((await post('/api/entry-lifecycle', { kind: 'feature', id: 'orders.order.create', lifecycle: 'approved' })).status).toBe(404);
+
+    const byComponent = await post('/api/entry-lifecycle', { kind: 'feature', id: 'orders.order.create', lifecycle: 'approved', app: componentOf(first) });
+    expect(byComponent.status).toBe(200);
+    expect(storage.getFeatureById('orders.order.create', first.id)?.lifecycle).toBe('approved');
+    expect(storage.getFeatureById('orders.order.create', second.id)?.lifecycle).toBe('draft');
+
+    const byProject = await post('/api/entry-lifecycle', { kind: 'business_object', id: 'order', lifecycle: 'approved', app: second.id });
+    expect(byProject.status).toBe(200);
+    expect(storage.getBusinessObjectById('order', second.id)?.lifecycle).toBe('approved');
+    expect(storage.getBusinessObjectById('order', first.id)?.lifecycle).toBe('draft');
+
+    const target = resolveSaveTarget(storage, 'workflow', 'shared.flow', first.id);
+    expect(target).toMatchObject({ appId: componentOf(first) });
+
+    await post('/api/entry-lifecycle', { kind: 'workflow', id: 'shared.flow', lifecycle: 'approved', app: first.id });
+    expect(storage.getWorkflowById('shared.flow', first.id)?.lifecycle).toBe('approved');
+    expect(storage.getWorkflowById('shared.flow', second.id)?.lifecycle).toBe('draft');
+
+    const wf = await get(`/api/workflow?id=shared.flow&app=${encodeURIComponent(second.id)}`);
+    expect(wf.status).toBe(200);
+    expect(wf.body.name).toBe('second flow');
+    const st = await get(`/api/stream?id=shared.stream&app=${encodeURIComponent(componentOf(second))}`);
+    expect(st.status).toBe(200);
+    expect(st.body.name).toBe('second stream');
+  });
+
+  it('list routes return project and component on each row for shared ids', async () => {
+    writeSharedDrafts();
+    await load();
+
+    const lists = [
+      ['/api/features', 'orders.order.create'],
+      ['/api/business-objects', 'order'],
+      ['/api/workflows', 'shared.flow'],
+      ['/api/streams', 'shared.stream'],
+    ] as const;
+
+    for (const [route, id] of lists) {
+      const res = await get(route);
+      expect(res.status).toBe(200);
+      const rows = res.body as unknown as { id?: string; workflow?: string; stream?: string; project?: string; component?: string }[];
+      expect(Array.isArray(rows)).toBe(true);
+      const key = (r: (typeof rows)[number]) => r.id ?? r.workflow ?? r.stream;
+      const shared = rows.filter((r) => key(r) === id);
+      expect(shared).toHaveLength(2);
+      expect(shared.map((r) => r.project).sort()).toEqual([first.id, second.id].sort());
+      expect(shared.every((r) => r.component)).toBe(true);
+    }
   });
 });

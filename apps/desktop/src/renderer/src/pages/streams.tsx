@@ -12,6 +12,7 @@ import { useScreenParams } from '@/screenState';
 // search and sorting are the saved view of the screen (PRODUCTCREATOR-50)
 const VIEW = { q: '', sort: '' };
 import LifecycleBadge from '@/components/LifecycleBadge';
+import { appendApp, rowAppScope, type CatalogRowScope } from '@/entryScope';
 
 export default function StreamsPage() {
   const searchParams = useSearchParams();
@@ -25,7 +26,7 @@ export default function StreamsPage() {
     items: streams,
     filteredItems: filteredStreams,
     loading,
-  } = useEntityList<Stream>(
+  } = useEntityList<Stream & CatalogRowScope>(
     '/api/streams',
     (stream) => [
     stream.stream,
@@ -108,11 +109,14 @@ export default function StreamsPage() {
               </tr>
             </thead>
             <tbody className="bg-surface divide-y divide-border">
-              {(sortChanged ? byUpdated(filteredStreams) : filteredStreams).map((stream) => (
-                <tr key={stream.stream} className="hover:bg-bg">
+              {(sortChanged ? byUpdated(filteredStreams) : filteredStreams).map((stream) => {
+                const app = rowAppScope(stream, selectedApp || undefined);
+                const href = appendApp(`/streams/${encodeURIComponent(stream.stream)}`, app);
+                return (
+                <tr key={`${stream.project ?? ''}:${stream.stream}`} className="hover:bg-bg">
                   <td className="px-3 py-4 whitespace-nowrap truncate" title={stream.stream}>
                     <Link
-                      href={`/streams/${stream.stream}${selectedApp ? `?app=${encodeURIComponent(selectedApp)}` : ''}`}
+                      href={href}
                       className="text-accent hover:text-accent-fg-strong font-medium"
                     >
                       {stream.stream}
@@ -156,14 +160,14 @@ export default function StreamsPage() {
                   </td>
                   <td className="px-3 py-4 whitespace-nowrap text-sm">
                     <Link
-                      href={`/streams/${stream.stream}${selectedApp ? `?app=${encodeURIComponent(selectedApp)}` : ''}`}
+                      href={href}
                       className="text-accent hover:text-accent-fg-strong"
                     >
                       {t('common.edit')}
                     </Link>
                   </td>
                 </tr>
-              ))}
+              );})}
             </tbody>
           </table>
         </div>

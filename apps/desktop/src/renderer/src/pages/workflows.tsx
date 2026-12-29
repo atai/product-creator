@@ -10,6 +10,7 @@ import { byUpdated, ChangedHeader, formatDate } from '@/components/EntryDates';
 import { breakable } from '@/components/ui/breakable';
 import { t } from '@/i18n';
 import { useScreenParams } from '@/screenState';
+import { appendApp, rowAppScope, type CatalogRowScope } from '@/entryScope';
 
 // search and sorting are the saved view of the screen (PRODUCTCREATOR-50)
 const VIEW = { q: '', sort: '' };
@@ -26,7 +27,7 @@ export default function WorkflowsPage() {
     items: workflows,
     filteredItems: filteredWorkflows,
     loading,
-  } = useEntityList<Workflow>(
+  } = useEntityList<Workflow & CatalogRowScope>(
     '/api/workflows',
     (workflow) => [
     workflow.workflow,
@@ -96,11 +97,14 @@ export default function WorkflowsPage() {
               </tr>
             </thead>
             <tbody className="bg-surface divide-y divide-border">
-              {(sortChanged ? byUpdated(filteredWorkflows) : filteredWorkflows).map((workflow) => (
-                <tr key={workflow.workflow} className="hover:bg-bg">
+              {(sortChanged ? byUpdated(filteredWorkflows) : filteredWorkflows).map((workflow) => {
+                const app = rowAppScope(workflow, selectedApp || undefined);
+                const href = appendApp(`/workflows/${encodeURIComponent(workflow.workflow)}`, app);
+                return (
+                <tr key={`${workflow.project ?? ''}:${workflow.workflow}`} className="hover:bg-bg">
                   <td className="px-6 py-4 break-words">
                     <Link
-                      href={`/workflows/${workflow.workflow}${selectedApp ? `?app=${encodeURIComponent(selectedApp)}` : ''}`}
+                      href={href}
                       className="text-accent hover:text-accent-fg-strong font-medium"
                     >
                       {breakable(workflow.workflow)}
@@ -136,14 +140,14 @@ export default function WorkflowsPage() {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm">
                     <Link
-                      href={`/workflows/${workflow.workflow}${selectedApp ? `?app=${encodeURIComponent(selectedApp)}` : ''}`}
+                      href={href}
                       className="text-accent hover:text-accent-fg-strong"
                     >
                       {t('common.edit')}
                     </Link>
                   </td>
                 </tr>
-              ))}
+              );})}
             </tbody>
           </table>
         </div>
