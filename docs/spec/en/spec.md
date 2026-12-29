@@ -1828,7 +1828,7 @@ Opens one or several project folders, and closes them: from the command line, fr
 
 #### The CLI as an npm package (`release.npm.publish`)
 
-*implemented* · Component: npm package of the CLI · added 2026-12-10 09:16 UTC · changed 2026-12-17 10:00 UTC · Tickets: [PRODUCTCREATOR-68](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-68), [PRODUCTCREATOR-79](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-79)
+*implemented* · Component: npm package of the CLI · added 2026-12-10 09:16 UTC · changed 2026-12-29 15:57 UTC · Tickets: [PRODUCTCREATOR-68](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-68), [PRODUCTCREATOR-79](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-79), [PRODUCTCREATOR-94](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-94)
 
 The command line of Product Creator is published to npmjs.org as @atai-ecooz/product-creator: Node only, without Electron, with the version of the app, so a project or a CI pins it and runs npx @atai-ecooz/product-creator spec --check .
 
@@ -1838,7 +1838,7 @@ The command line of Product Creator is published to npmjs.org as @atai-ecooz/pro
 
 **Requirements**
 
-- **R1** packages/cli builds the package @atai-ecooz/product-creator: bin product-creator, engines node >= 22, no dependency on Electron; the CLI of the desktop app, the core and the skill text are bundled into it (the core is not published on its own); package.json has a description for npm search (what Product Creator is and what the CLI does: feature catalog, product specification, CI, AI agents), keywords for these topics, homepage (the Product Creator page on ecooz.net, https://ecooz.net/support/docs/product-creator), repository and bugs (https://github.com/atai/product-creator), license and a files whitelist
+- **R1** packages/cli builds the package @atai-ecooz/product-creator: bin product-creator, engines node >= 24, no dependency on Electron; the CLI of the desktop app, the core and the skill text are bundled into it (the core is not published on its own); package.json has a description for npm search (what Product Creator is and what the CLI does: feature catalog, product specification, CI, AI agents), keywords for these topics, homepage (the Product Creator page on ecooz.net, https://ecooz.net/support/docs/product-creator), repository and bugs (https://github.com/atai/product-creator), license and a files whitelist
 - **R2** The package runs lint, spec, spec --check, migrate, skill and init with the output and exit codes of the desktop CLI; spec captures screenshots when the project configures them (same as the desktop CLI); --no-screens reuses images that are already there; without a command it prints the usage and that the window needs the desktop app
 - **R3** The version of the package is the version of the app: pnpm version:* sets it with the other package.json files
 - **R4** On a release tag the release workflow builds the package, installs the packed file into an empty folder, runs it there, and publishes it to npmjs.org with --access public through npm Trusted Publishing (OIDC of GitHub Actions, npm 11.5.1 or later, provenance made by npm), with no token or secret; a version that is already on npm is not published again; a failed publish fails only this job, the installers and the GitHub Release go on

@@ -15,7 +15,7 @@ npx @atai-ecooz/product-creator lint .          # validate the feature catalog
 npx @atai-ecooz/product-creator spec --check .  # fail when the generated spec is out of date
 ```
 
-Requires Node.js 22 or later.
+Requires Node.js 24 or later.
 
 ## Commands
 

@@ -963,7 +963,7 @@
       "lifecycle": "implemented",
       "component": "cli",
       "file": "features/release.npm.publish.json",
-      "bytes": 5267,
+      "bytes": 5287,
       "issues": 0
     },
     {

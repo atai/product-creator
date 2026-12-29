@@ -6,7 +6,7 @@ Full developer docs are in `docs/source/developer-guide/` (start with `developme
 
 ## Stack
 
-- pnpm monorepo (`pnpm@12`, Node >= 22, CI uses Node 24), TypeScript, ESM.
+- pnpm monorepo (`pnpm@12`, Node >= 24), TypeScript, ESM.
 - `apps/desktop`: Electron + electron-vite, React renderer, electron-builder for distributables. CLI launcher at `bin/product-creator.mjs`.
 - `packages/core` (`@pc/core`): domain core. Covers the YAML-as-DB project model, catalog storage, validation, OpenAPI, code and Prisma sync, and HTTP API routes.
 - `packages/mcp` (`@pc/mcp`): MCP server (Streamable HTTP, tools, action log, relay).

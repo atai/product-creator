@@ -47,7 +47,7 @@ describe('@atai-ecooz/product-creator, packed and installed', () => {
     expect(pkg.name).toBe('@atai-ecooz/product-creator');
     expect(pkg.version).toBe(root.version);
     expect(pkg.bin['product-creator']).toBe('bin/product-creator.mjs');
-    expect(pkg.engines.node).toBe('>=22');
+    expect(pkg.engines.node).toBe('>=24');
     for (const field of ['description', 'keywords', 'homepage', 'license']) expect(pkg[field], field).toBeTruthy();
     expect(pkg.repository.url).toContain('atai/product-creator');
     expect(pkg.files.length).toBeGreaterThan(0);

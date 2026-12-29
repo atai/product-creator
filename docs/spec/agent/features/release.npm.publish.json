@@ -27,7 +27,7 @@
     "requirements": [
       {
         "id": "R1",
-        "text": "packages/cli builds the package @atai-ecooz/product-creator: bin product-creator, engines node >= 22, no dependency on Electron; the CLI of the desktop app, the core and the skill text are bundled into it (the core is not published on its own); package.json has a description for npm search (what Product Creator is and what the CLI does: feature catalog, product specification, CI, AI agents), keywords for these topics, homepage (the Product Creator page on ecooz.net, https://ecooz.net/support/docs/product-creator), repository and bugs (https://github.com/atai/product-creator), license and a files whitelist",
+        "text": "packages/cli builds the package @atai-ecooz/product-creator: bin product-creator, engines node >= 24, no dependency on Electron; the CLI of the desktop app, the core and the skill text are bundled into it (the core is not published on its own); package.json has a description for npm search (what Product Creator is and what the CLI does: feature catalog, product specification, CI, AI agents), keywords for these topics, homepage (the Product Creator page on ecooz.net, https://ecooz.net/support/docs/product-creator), repository and bugs (https://github.com/atai/product-creator), license and a files whitelist",
         "priority": "must"
       },
       {
@@ -95,10 +95,11 @@
     ],
     "tickets": [
       "PRODUCTCREATOR-68",
-      "PRODUCTCREATOR-79"
+      "PRODUCTCREATOR-79",
+      "PRODUCTCREATOR-94"
     ],
     "created": "2026-12-10T09:16:52Z",
-    "updated": "2026-12-17T10:00:00Z"
+    "updated": "2026-12-29T15:57:48Z"
   },
   "goals": [
     {

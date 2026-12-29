@@ -42,7 +42,7 @@
     "README.md"
   ],
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
   "publishConfig": {
     "access": "public"
@@ -64,7 +64,7 @@
     "@pc/core": "workspace:*",
     "@pc/mcp": "workspace:*",
     "@types/js-yaml": "^4.0.9",
-    "@types/node": "^22",
+    "@types/node": "^24",
     "esbuild": "0.28.2",
     "js-yaml": "^5.6.0",
     "vitest": "^5.1.2"

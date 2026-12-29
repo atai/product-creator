@@ -1830,7 +1830,7 @@ Opens one or several project folders, and closes them: from the command line, fr
 
 #### CLI как npm-пакет (`release.npm.publish`)
 
-*реализовано* · Компонент: npm package of the CLI · добавлено 2026-12-10 09:16 UTC · изменено 2026-12-17 10:00 UTC · Задачи: [PRODUCTCREATOR-68](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-68), [PRODUCTCREATOR-79](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-79)
+*реализовано* · Компонент: npm package of the CLI · добавлено 2026-12-10 09:16 UTC · изменено 2026-12-29 15:57 UTC · Задачи: [PRODUCTCREATOR-68](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-68), [PRODUCTCREATOR-79](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-79), [PRODUCTCREATOR-94](https://ecooz.youtrack.cloud/issue/PRODUCTCREATOR-94)
 
 Командная строка Product Creator публикуется на npmjs.org как @atai-ecooz/product-creator: только Node, без Electron, с версией приложения, чтобы проект или CI закреплял её и запускал npx @atai-ecooz/product-creator spec --check .
 
@@ -1840,7 +1840,7 @@ Opens one or several project folders, and closes them: from the command line, fr
 
 **Требования**
 
-- **R1** packages/cli собирает пакет @atai-ecooz/product-creator: bin product-creator, engines node >= 22, без зависимости от Electron; CLI десктоп-приложения, ядро и текст навыка входят в него (ядро отдельно не публикуется); в package.json есть описание для поиска npm (что такое Product Creator и что делает CLI: каталог фич, спецификация продукта, CI, AI-агенты), keywords по этим темам, homepage (страница Product Creator на ecooz.net, https://ecooz.net/support/docs/product-creator), repository и bugs (https://github.com/atai/product-creator), license и белый список files
+- **R1** packages/cli собирает пакет @atai-ecooz/product-creator: bin product-creator, engines node >= 24, без зависимости от Electron; CLI десктоп-приложения, ядро и текст навыка входят в него (ядро отдельно не публикуется); в package.json есть описание для поиска npm (что такое Product Creator и что делает CLI: каталог фич, спецификация продукта, CI, AI-агенты), keywords по этим темам, homepage (страница Product Creator на ecooz.net, https://ecooz.net/support/docs/product-creator), repository и bugs (https://github.com/atai/product-creator), license и белый список files
 - **R2** Пакет выполняет lint, spec, spec --check, migrate, skill и init с выводом и кодами выхода CLI десктоп-приложения; spec делает снимки экранов, когда проект их настроил (как CLI десктоп-приложения); --no-screens оставляет уже имеющиеся изображения; без команды он печатает строку использования и то, что для окна нужно десктоп-приложение
 - **R3** Версия пакета — версия приложения: pnpm version:* выставляет её вместе с остальными package.json
 - **R4** На теге релиза release-воркфлоу собирает пакет, ставит упакованный файл в пустую папку, запускает его там и публикует на npmjs.org с --access public через npm Trusted Publishing (OIDC GitHub Actions, npm 11.5.1 или новее, provenance делает npm), без токена и секрета; версия, уже опубликованная на npm, повторно не публикуется; неудачная публикация роняет только это задание, установщики и GitHub Release продолжаются
